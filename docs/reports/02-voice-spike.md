@@ -4,8 +4,16 @@
 
 - Started at 87cb050. Reviewed T1, M1, E2, the control contract, step 03 report and approved softphone and base styles. Reused the device, orb, controls and typography with local fonts.
 - Built a SIMULATED call around a browser-independent session. The local launcher opens a file in offline Chrome. No server, telephony, LLM, bank, verification, AWS, cloud speech or new account is involved.
-- Exercised six browser tests locally. [First browser CI](https://github.com/yashkumarvaibhav/bharatvoice/actions/runs/49254251533) covered five. Added Chrome's native permission denial and retry with a synthetic device. The completion message identifies the final six-test run.
+- Exercised six browser tests locally. [First browser CI](https://github.com/yashkumarvaibhav/bharatvoice/actions/runs/49254251533) covered five. Added Chrome's native permission denial and retry with a synthetic device. [Original six-test CI](https://github.com/yashkumarvaibhav/bharatvoice/actions/runs/49254903928) passed at 9e03d8a.
 - Measured 30 synthetic interruptions and captured 112 screenshots. An English recognition probe missed the requested language. Live STT remains blocked.
+
+- Fix 1 restored the approved purple header, responsive handset, active status and elapsed time, and Under the hood panel. Seven local browser tests passed, including timer advance, reconnect isolation and desktop control visibility. The original timing measurements below are from the pre-layout spike.
+
+## Fix 1 · Layout and event privacy
+
+The event panel uses only fixed session labels, language and microphone states with relative timestamps. It shows the last seven transitions in memory and clears on a new connection attempt. Event time starts with the attempt. The handset clock starts when the audio endpoint opens and stops on disconnect. The panel receives no keypad values, transcripts, identifiers, raw audio or banking results. No review selector or navigation to other pages is present.
+
+At 1440×900 the approved 390×844 frame uses 80% scale. At 1280×720 it uses 74% so the bottom controls clear the viewport. Below the desktop breakpoint the panel follows the phone. The mobile handset fills the area below the bar. The screenshot script checks horizontal overflow, phone scrolling, desktop panel bounds and hit testing near the lower edge of every visible call and action button. It waits for a real timer tick before the first speaking capture.
 
 ## Results
 
@@ -40,6 +48,13 @@ The [English probe](02-recognition.json) used FFmpeg 6.1.1 ASR with the installe
 Remaining tests include offline recognition across accents, noise, code switching and corrections, unsolicited-secret suppression, listener-rated intelligibility of all three greetings, streaming synthesis and echo-resistant interruption. E2 end-of-turn meaningful audio, backend wait, load, cost, security and journey outcomes remain unmeasured. No WER or live dialogue claim.
 
 ## Screenshots
+
+Fix 1 replaces all 112 original captures and adds 32 desktop viewport captures, for 144 images across 16 states. Desktop shots are viewport-only. Mobile and tablet shots include the panel below the fold.
+
+| Desktop viewport | Start | Active call | Keypad | All states |
+|---|---|---|---|---|
+| 1280×720 | [Idle](02-screens/1280x720/idle.jpg) | [English](02-screens/1280x720/english.jpg) | [Paused](02-screens/1280x720/keypad.jpg) | [16 captures](02-screens/1280x720) |
+| 1440×900 | [Idle](02-screens/1440x900/idle.jpg) | [Hinglish](02-screens/1440x900/hinglish.jpg) | [Paused](02-screens/1440x900/keypad.jpg) | [16 captures](02-screens/1440x900) |
 
 [360](02-screens/360) · [390](02-screens/390) · [768](02-screens/768) · [1024](02-screens/1024) · [1280](02-screens/1280) · [1440](02-screens/1440) · [1920](02-screens/1920)
 

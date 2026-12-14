@@ -13,7 +13,7 @@ Paths in planned rows and items marked “later” are proposed. Step 03 covers 
 | T4 | 01,03 | bank/reads.py, bank/writes.py, db/schema.sql | tests/test_reads.py, tests/test_control.py | Verified, SIMULATED |
 | T5 | 01,03,06,07 | control/, app/contracts.py, app/main.py | tests/test_internal.py, tests/test_control.py, later deployment checks | Partial, policy and import boundary |
 | T6 | 03,05,07 | db/schema.sql, control/policy.py | tests/test_control.py, later queues and analytics | Partial, events |
-| M1 | 02,04 | voice/session.js, voice/speak.py, web/phone.js | [greetings and switches](reports/02-voice-spike.md) | In-memory button choice, offline TTS and text fallback. Spoken selection blocked |
+| M1 | 02,04 | voice/session.js, voice/speak.py, web/phone.js | [greetings, switches and status panel](reports/02-voice-spike.md#screenshots) | In-memory button choice, offline TTS and text fallback. Spoken selection blocked |
 | M2 | 04 | dialogue/ | MT A–F replay | Planned |
 | M3 | 03 | control/verifier.py, bank/seed.py | tests/test_control.py, tests/test_seed.py | Verified, keypad API |
 | M4 | 01,03 | bank/reads.py, control/policy.py | tests/test_reads.py, tests/test_policy_cases.py | Verified, scoped data |
