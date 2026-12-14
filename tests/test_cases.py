@@ -55,3 +55,26 @@ def test_caller_turns():
             )
             <= citations
         )
+
+
+def test_requirement_coverage():
+    spec = Path("docs/SPEC.md").read_text()
+    trace = Path("docs/TRACEABILITY.md").read_text()
+    expected = {
+        f"{prefix}{n}"
+        for prefix, count in {
+            "T": 6,
+            "M": 7,
+            "J": 6,
+            "E": 2,
+            "G": 6,
+            "D": 8,
+            "TC": 8,
+        }.items()
+        for n in range(1, count + 1)
+    }
+    assert (
+        set(re.findall(r"^(?:- \*\*|### )([A-Z]+\d+)", spec, re.MULTILINE)) == expected
+    )
+    rows = re.findall(r"^\| ([A-Z]+\d+) \| 0[1-8]", trace, re.MULTILINE)
+    assert len(rows) == len(expected) and set(rows) == expected
