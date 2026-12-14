@@ -1,5 +1,6 @@
 """Validate the fixed SIMULATED workbook before writing anything to PostgreSQL."""
 
+import argparse
 import os
 import re
 from datetime import datetime
@@ -7,6 +8,8 @@ from pathlib import Path
 
 import openpyxl
 import psycopg
+
+from control.verifier import provision, save_demo
 
 ROOT = Path(__file__).resolve().parents[1]
 BOOK = ROOT / "data/organiser/Inbound_Voice_Agent_Dummy_Data.xlsx"
@@ -180,7 +183,7 @@ def validate(book):
     return products, customers, accounts, cards, txns
 
 
-def seed(conn, path=BOOK):
+def seed(conn, path=BOOK, *, rotate=False):
     products, customers, accounts, cards, txns = validate(
         openpyxl.load_workbook(path, data_only=True)
     )
@@ -198,7 +201,7 @@ def seed(conn, path=BOOK):
             )
         for cif, label, *flags in cards:
             cur.execute(
-                "INSERT INTO debit_card(cif,last4) VALUES (%s,%s) ON CONFLICT(cif) DO NOTHING",
+                "INSERT INTO debit_card(cif,last4) VALUES (%s,%s) ON CONFLICT(cif,last4) DO NOTHING",
                 (cif, label),
             )
             cur.execute(
@@ -206,15 +209,20 @@ def seed(conn, path=BOOK):
                 (*flags, cif, label),
             )
         cur.execute(
-            "SELECT count(DISTINCT card_id) FROM debit_product_candidates JOIN card_controls USING(card_id)"
+            "SELECT count(DISTINCT cif) FROM debit_product_candidates JOIN card_controls USING(card_id) JOIN debit_card USING(card_id)"
         )
         check(cur.fetchone()[0] == len(cards), "mapped controls")
+        return provision(cur, [r[0] for r in customers], rotate)
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--rotate-demo", action="store_true")
+    args = parser.parse_args()
     try:
         with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
-            seed(conn)
+            demo = seed(conn, rotate=args.rotate_demo)
+        save_demo(demo)
     except psycopg.Error:
         raise SystemExit(
             "SIMULATED bank seed failed. Check database and schema."

@@ -1,5 +1,6 @@
 import os
 from datetime import date
+from uuid import uuid4
 
 import openpyxl
 import psycopg
@@ -64,11 +65,22 @@ def test_reseed():
         psycopg.connect(os.environ["DATABASE_URL"]) as conn,
         conn.transaction(force_rollback=True),
     ):
-        conn.execute("CREATE TEMP TABLE init(i int)")
-        conn.execute("SET LOCAL search_path TO pg_temp")
-        seed(conn)
+        schema = "seed_" + uuid4().hex
+        conn.execute(f"CREATE SCHEMA {schema}")
+        conn.execute(f"SET LOCAL search_path TO {schema}")
+        assert len(seed(conn)) == 5
         conn.execute("UPDATE card_controls SET block_state='TEMPORARY', ecom=false")
-        seed(conn)
+        assert seed(conn) == []
+        assert conn.execute(
+            "SELECT count(distinct salt),count(distinct digest) FROM keypad_credential"
+        ).fetchone() == (100, 100)
+        for statement in [
+            "UPDATE audit_event SET detail=NULL",
+            "DELETE FROM audit_event",
+            "TRUNCATE audit_event",
+        ]:
+            with pytest.raises(psycopg.errors.RaiseException), conn.transaction():
+                conn.execute(statement)
         for table, n in [
             ("customer", 100),
             ("savings", 177),

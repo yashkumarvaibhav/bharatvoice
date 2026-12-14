@@ -34,3 +34,42 @@ CREATE OR REPLACE VIEW debit_product_candidates AS
  FROM debit_card d JOIN savings s USING(cif) JOIN card_product p USING(account_type);
 CREATE OR REPLACE VIEW savings_labels AS
  SELECT cif,slot,right(account_no,4) AS last4,balance,account_type FROM savings;
+
+-- One customer can hold multiple cards. Never infer a savings linkage.
+ALTER TABLE debit_card DROP CONSTRAINT IF EXISTS debit_card_cif_key;
+CREATE UNIQUE INDEX IF NOT EXISTS debit_owner_label ON debit_card(cif,last4);
+
+CREATE TABLE IF NOT EXISTS keypad_credential (
+ customer_id uuid PRIMARY KEY, cif text UNIQUE NOT NULL REFERENCES customer,
+ salt bytea NOT NULL, digest bytea NOT NULL,
+ failures integer NOT NULL DEFAULT 0, locked_until timestamptz
+);
+CREATE TABLE IF NOT EXISTS verified_call (
+ call_id uuid PRIMARY KEY, customer_id uuid NOT NULL REFERENCES keypad_credential,
+ nonce uuid NOT NULL, expires_at timestamptz NOT NULL
+);
+CREATE TABLE IF NOT EXISTS pending_action (
+ call_id uuid PRIMARY KEY REFERENCES verified_call ON DELETE CASCADE,
+ customer_id uuid NOT NULL REFERENCES keypad_credential, request_id uuid UNIQUE NOT NULL,
+ action text NOT NULL, last4 text NOT NULL CHECK(last4 ~ '^[0-9]{4}$'),
+ expires_at timestamptz NOT NULL
+);
+CREATE TABLE IF NOT EXISTS card_write (
+ request_id uuid PRIMARY KEY, card_id bigint NOT NULL REFERENCES debit_card,
+ action text NOT NULL, before_state jsonb NOT NULL, after_state jsonb NOT NULL,
+ recorded_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+CREATE TABLE IF NOT EXISTS audit_event (
+ event_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+ occurred_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ call_id uuid NOT NULL, event text NOT NULL, detail text, request_id uuid,
+ last4 text CHECK(last4 ~ '^[0-9]{4}$')
+);
+CREATE INDEX IF NOT EXISTS call_events ON audit_event(call_id,event_id);
+CREATE OR REPLACE FUNCTION reject_audit_change() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+ RAISE EXCEPTION 'audit events are append-only';
+END
+$$;
+CREATE OR REPLACE TRIGGER append_only BEFORE UPDATE OR DELETE OR TRUNCATE ON audit_event
+ FOR EACH STATEMENT EXECUTE FUNCTION reject_audit_change();
