@@ -1,0 +1,22 @@
+{
+  "region": "ap-south-1",
+  "source": "local SQLite reservations (before send, no refunds)",
+  "transcribe": {
+    "prior_streams_including_probe": 17,
+    "prior_completed_sample_turns": 12,
+    "additional_sample_turns": 17,
+    "sample_reserved_seconds": 510,
+    "completed_sample_audio_seconds": 142.005,
+    "live_attempts": 1,
+    "live_reserved_seconds": 15,
+    "usd_per_minute_assumption": 0.024
+  },
+  "polly": {
+    "prior_turns": 184,
+    "prior_raw_text_characters": 12657,
+    "prior_reserved_characters_including_ssml": 16803,
+    "additional_characters": 0,
+    "usd_per_million_assumption": 16
+  },
+  "estimated_usd_reserved": 0.478848
+}

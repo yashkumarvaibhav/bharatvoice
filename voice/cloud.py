@@ -15,7 +15,7 @@ CAPS = (600, 60, 5000)
 HISTORICAL = (510, 16803)
 
 
-def reserve(seconds=0, characters=0, *, path=LEDGER, live=False):
+def reserve(seconds=0, characters=0, *, path=LEDGER, live=False, start=False):
     path.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(path)) as db, db:
         db.execute(
@@ -32,6 +32,7 @@ def reserve(seconds=0, characters=0, *, path=LEDGER, live=False):
         c = max(c, HISTORICAL[1]) + characters
         if (
             min(seconds, characters) < 0
+            or (live and start and m > seconds)
             or s > CAPS[0]
             or m > CAPS[1]
             or (characters and c > CAPS[2])
@@ -139,7 +140,7 @@ class Transcribe:
         from voice.providers import Transcript, language
 
         client = await self.client()
-        reserve(seconds=15, live=self.live)
+        reserve(seconds=15, live=self.live, start=True)
         async with await client.start_stream_transcription(
             media_sample_rate_hertz=16000,
             media_encoding="pcm",

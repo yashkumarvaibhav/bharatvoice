@@ -33,3 +33,32 @@ def test_digits_and_language():
     assert text.count('interpret-as="digits"') == 2
     assert "०१२३" in text and "123456" in text and "&amp;" in text
     assert language("मेरा balance", {"hi"}) == "hinglish"
+
+
+def test_scoring_and_strata():
+    from pathlib import Path
+
+    from scripts.bench_speech import fixtures, sample
+    from scripts.speech_scores import distance, lines, normalise, stats
+
+    assert normalise("ending ०४२७, ₹1,23,456!") == ["ending", "0427", "123456"]
+    assert normalise("zero four two seven") == ["0427"]
+    assert normalise("शून्य चार दो सात") == ["0427"]
+    assert distance("kitten", "sitting") == 3
+    assert distance(["a", "big", "dog"], ["a", "dog"]) == 1
+    assert stats([1, 2, None, 3, 4]) == {"n": 4, "p50": 2, "p95": 4}
+
+    def strata(rows):
+        return {(r["group"], r["language"]) for r in rows}
+
+    assert strata(sample()) == strata(fixtures())
+    assert {d["id"] for d in sample()} <= {
+        d["id"] for d in lines(Path("bench/results/aws.jsonl"))
+    }
+
+
+def test_caption_redaction():
+    from app.live import caption
+
+    assert caption("my balance 0123") == "my balance"
+    assert caption("my pin 0123") == ""
