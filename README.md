@@ -2,6 +2,35 @@
 
 Private AUreka UC3 prototype. All banking and integrations are SIMULATED. Step 03 adds an internal policy API. The mock bank has no HTTP routes.
 
+## Local integrated replay · SIMULATED
+
+From the repository root use uv, Node 22 or 24, installed Chrome and a local PostgreSQL 16
+database where you can create schemas. The example uses a local Unix socket. Substitute an
+existing local database as needed. No API keys, manual codes or separate seed step are needed.
+
+```sh
+export DATABASE_URL=postgresql:///postgres
+uv sync --frozen
+npm ci --ignore-scripts --no-audit --no-fund
+npm test
+make test
+uv run --frozen python -m scripts.integration
+```
+
+The last command opens headless Chrome and runs J1–J6 plus adverse cases. Add
+`--headed` to watch the automated clicks with the [offline greeting prerequisites](#browser-softphone--simulated).
+The harness supplies synthetic mic tracks, selects a language and sends fixed synthetic turns to
+the real dialogue session. **Live STT is unavailable.** Responses after the greeting are text.
+Use no real customer input. The softphone runs offline and the agent console listens only on
+127.0.0.1 at a temporary port. The harness checks the same BV reference and timeline on
+acknowledged transfers. It drops its fresh schema on normal exit or a handled test failure.
+
+See the [05a report](docs/reports/05a-local-integration.md), [redacted export](docs/reports/05a-traces.json)
+and [captures](docs/reports/05a-screens/). For an intentional refresh, run
+`uv run --frozen python -m scripts.integration --capture` with the reference fonts installed.
+This replaces the JPEGs and JSON. Repeat without flags to compare a new run against the export.
+The standalone demos below remain independent.
+
 ## Offline dialogue · SIMULATED
 
 Run from the repository root with Python 3.12 and uv. Public text turns need no speech

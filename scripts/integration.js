@@ -39,7 +39,13 @@ async function replay(browser, config, name, lang) {
   const errors = []
   let release, waiting
   const delayed = new Promise(resolve=>{ waiting = resolve })
-  const bridge = async (action,value,previous) => {
+  let pending = Promise.resolve()
+  const bridge = (...args) => {
+    const result = pending.then(()=>dispatch(...args))
+    pending = result.then(()=>{},()=>{})
+    return result
+  }
+  const dispatch = async (action,value,previous) => {
     if (action==='end') {
       closing = rpc('close',null,cursor)
       return
@@ -53,10 +59,14 @@ async function replay(browser, config, name, lang) {
     }
     cursor = result.cursor
     last = result
-    if (name==='late') await new Promise(resolve=>{ release = resolve; waiting() })
+
     return result
   }
-  const p = await phone(browser,config.headed?synthesize:async()=>tone(),bridge)
+  const p = await phone(browser,config.headed?synthesize:async()=>tone(),async (...args)=>{
+    const result = await bridge(...args)
+    if (name==='late' && args[0]==='turn') await new Promise(resolve=>{ release = resolve; waiting() })
+    return result
+  })
   p.setDefaultTimeout(6000)
   p.on('pageerror',()=>errors.push('phone error'))
   await installMic(p)
@@ -118,6 +128,9 @@ async function replay(browser, config, name, lang) {
   } else if (name==='J2') {
     await turn('balance','verify','verify-hi')
     assert.doesNotMatch(last.text,/\d|₹/)
+    await p.evaluate(()=>document.querySelector('.keys button').click())
+    await shot(p,'masked')
+    await p.evaluate(()=>document.querySelector('.keys button:nth-child(10)').click())
     await keypad(true)
     await p.waitForFunction(()=>document.querySelector('#prompt').textContent.includes('विफल'))
     await state('verify','retry-hi')
@@ -125,6 +138,15 @@ async function replay(browser, config, name, lang) {
     await state('clarify','accounts')
     await turn('first','read','balance')
     assert.equal(last.language,'en')
+  } else if (name==='locked') {
+    await turn('balance','verify')
+    for (let i=0;i<3;i++) {
+      await p.evaluate(()=>{window.oldKey=document.querySelector('.keys button')})
+      await keypad(true)
+      await p.waitForFunction(()=>!window.oldKey.isConnected)
+    }
+    await state('handoff','locked')
+    assert.match(last.text,/लॉक/)
   } else if (name==='J4') {
     await turn('dispute','handoff','dispute')
     assert.equal(last.queue,'Card Disputes')
@@ -184,7 +206,7 @@ async function replay(browser, config, name, lang) {
   const browser = await launch(!config.headed)
   try {
     for (const [name,lang] of [['J1','en'],['J2','hi'],['J4','mix'],['J5','en'],['late','hi'],
-      ['correction','mix'],['cancel','mix'],['J6-before','mix'],['J6-after','mix'],['J3','mix']]) {
+      ['correction','mix'],['cancel','mix'],['J6-before','mix'],['J6-after','mix'],['J3','mix'],['locked','hi']]) {
       await replay(browser,config,name,lang)
     }
   } finally {

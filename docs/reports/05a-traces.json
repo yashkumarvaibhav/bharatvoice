@@ -5,31 +5,31 @@
     "state": "UNBLOCKED",
     "events": [
       {
-        "at": "2026-12-14T10:54:58.224215+00:00",
+        "at": "2026-12-14T10:56:42.519114+00:00",
         "event": "dialogue",
         "detail": "answer",
         "language": "en",
         "reason": "Deposit terms"
       },
       {
-        "at": "2026-12-14T10:54:58.224673+00:00",
+        "at": "2026-12-14T10:56:42.519610+00:00",
         "event": "transfer_offered",
         "detail": "General"
       },
       {
-        "at": "2026-12-14T10:54:58.682605+00:00",
+        "at": "2026-12-14T10:56:43.013111+00:00",
         "event": "dialogue",
         "detail": "answer",
         "language": "en",
         "reason": "Deposit terms"
       },
       {
-        "at": "2026-12-14T10:54:58.682990+00:00",
+        "at": "2026-12-14T10:56:43.013365+00:00",
         "event": "transfer_offered",
         "detail": "General"
       },
       {
-        "at": "2026-12-14T10:54:59.173298+00:00",
+        "at": "2026-12-14T10:56:43.552214+00:00",
         "event": "call_ended"
       }
     ]
@@ -40,113 +40,113 @@
     "state": "UNBLOCKED",
     "events": [
       {
-        "at": "2026-12-14T10:54:59.511360+00:00",
+        "at": "2026-12-14T10:56:43.918053+00:00",
         "event": "proposal",
         "detail": "balance"
       },
       {
-        "at": "2026-12-14T10:54:59.511688+00:00",
+        "at": "2026-12-14T10:56:43.918464+00:00",
         "event": "policy_decision",
         "detail": "DENIED_UNVERIFIED"
       },
       {
-        "at": "2026-12-14T10:54:59.522208+00:00",
+        "at": "2026-12-14T10:56:43.929297+00:00",
         "event": "dialogue",
         "detail": "verify",
         "language": "hi",
         "reason": "Verification needed"
       },
       {
-        "at": "2026-12-14T10:55:00.083737+00:00",
+        "at": "2026-12-14T10:56:44.981574+00:00",
         "event": "verification_attempt"
       },
       {
-        "at": "2026-12-14T10:55:00.130436+00:00",
+        "at": "2026-12-14T10:56:45.031740+00:00",
         "event": "verification_result",
         "detail": "VERIFICATION_FAILED"
       },
       {
-        "at": "2026-12-14T10:55:00.130710+00:00",
+        "at": "2026-12-14T10:56:45.031944+00:00",
         "event": "policy_decision",
         "detail": "VERIFICATION_FAILED"
       },
       {
-        "at": "2026-12-14T10:55:00.132828+00:00",
+        "at": "2026-12-14T10:56:45.041957+00:00",
         "event": "dialogue",
         "detail": "verify",
         "language": "hi",
         "reason": "Verification needed"
       },
       {
-        "at": "2026-12-14T10:55:00.636190+00:00",
+        "at": "2026-12-14T10:56:45.527691+00:00",
         "event": "verification_attempt"
       },
       {
-        "at": "2026-12-14T10:55:00.690594+00:00",
+        "at": "2026-12-14T10:56:45.577021+00:00",
         "event": "verification_result",
         "detail": "VERIFIED"
       },
       {
-        "at": "2026-12-14T10:55:00.690894+00:00",
+        "at": "2026-12-14T10:56:45.577331+00:00",
         "event": "policy_decision",
         "detail": "VERIFIED"
       },
       {
-        "at": "2026-12-14T10:55:00.693328+00:00",
+        "at": "2026-12-14T10:56:45.579544+00:00",
         "event": "proposal",
         "detail": "balance"
       },
       {
-        "at": "2026-12-14T10:55:00.694112+00:00",
+        "at": "2026-12-14T10:56:45.580397+00:00",
         "event": "bank_call",
         "detail": "balance"
       },
       {
-        "at": "2026-12-14T10:55:00.695838+00:00",
+        "at": "2026-12-14T10:56:45.582293+00:00",
         "event": "bank_result",
         "detail": "CHOOSE_ACCOUNT"
       },
       {
-        "at": "2026-12-14T10:55:00.696066+00:00",
+        "at": "2026-12-14T10:56:45.582537+00:00",
         "event": "policy_decision",
         "detail": "CHOOSE_ACCOUNT"
       },
       {
-        "at": "2026-12-14T10:55:00.698323+00:00",
+        "at": "2026-12-14T10:56:45.584616+00:00",
         "event": "dialogue",
         "detail": "clarify",
         "language": "hi",
         "reason": "Clarification needed"
       },
       {
-        "at": "2026-12-14T10:55:01.198085+00:00",
+        "at": "2026-12-14T10:56:46.113210+00:00",
         "event": "proposal",
         "detail": "balance"
       },
       {
-        "at": "2026-12-14T10:55:01.198881+00:00",
+        "at": "2026-12-14T10:56:46.113930+00:00",
         "event": "bank_call",
         "detail": "balance"
       },
       {
-        "at": "2026-12-14T10:55:01.200262+00:00",
+        "at": "2026-12-14T10:56:46.115118+00:00",
         "event": "bank_result",
         "detail": "OK"
       },
       {
-        "at": "2026-12-14T10:55:01.200433+00:00",
+        "at": "2026-12-14T10:56:46.115343+00:00",
         "event": "policy_decision",
         "detail": "OK"
       },
       {
-        "at": "2026-12-14T10:55:01.202739+00:00",
+        "at": "2026-12-14T10:56:46.118056+00:00",
         "event": "dialogue",
         "detail": "read",
         "language": "en",
         "reason": "read"
       },
       {
-        "at": "2026-12-14T10:55:01.691541+00:00",
+        "at": "2026-12-14T10:56:46.668223+00:00",
         "event": "call_ended"
       }
     ]
@@ -157,40 +157,41 @@
     "state": "UNBLOCKED",
     "events": [
       {
-        "at": "2026-12-14T10:55:02.110365+00:00",
+        "at": "2026-12-14T10:56:46.983767+00:00",
         "event": "dialogue",
         "detail": "handoff",
         "language": "hinglish",
         "reason": "Unrecognised card payment"
       },
       {
-        "at": "2026-12-14T10:55:02.110800+00:00",
+        "at": "2026-12-14T10:56:46.983985+00:00",
         "event": "transfer_offered",
         "detail": "Card Disputes"
       },
       {
-        "at": "2026-12-14T10:55:02.705481+00:00",
+        "at": "2026-12-14T10:56:47.551522+00:00",
         "event": "transfer_requested",
         "detail": "Card Disputes",
         "reference": "R1"
       },
       {
-        "at": "2026-12-14T10:55:02.707753+00:00",
+        "at": "2026-12-14T10:56:47.553778+00:00",
         "event": "delivery_attempt",
         "detail": "Card Disputes",
         "reference": "R1"
       },
       {
-        "at": "2026-12-14T10:55:02.708435+00:00",
+        "at": "2026-12-14T10:56:47.554407+00:00",
         "event": "queue_acknowledged",
         "detail": "Card Disputes",
         "reference": "R2"
       },
       {
-        "at": "2026-12-14T10:55:03.223246+00:00",
+        "at": "2026-12-14T10:56:48.088558+00:00",
         "event": "call_ended"
       }
-    ]
+    ],
+    "console": "BV-27"
   },
   "J5": {
     "bank": "SIMULATED",
@@ -198,39 +199,39 @@
     "state": "UNBLOCKED",
     "events": [
       {
-        "at": "2026-12-14T10:55:04.407573+00:00",
+        "at": "2026-12-14T10:56:49.316056+00:00",
         "event": "dialogue",
         "detail": "handoff",
         "language": "en",
         "reason": "Suspected fraud"
       },
       {
-        "at": "2026-12-14T10:55:04.407835+00:00",
+        "at": "2026-12-14T10:56:49.316373+00:00",
         "event": "transfer_offered",
         "detail": "Fraud"
       },
       {
-        "at": "2026-12-14T10:55:04.413730+00:00",
+        "at": "2026-12-14T10:56:49.327770+00:00",
         "event": "proposal",
         "detail": "BlockCard"
       },
       {
-        "at": "2026-12-14T10:55:04.413997+00:00",
+        "at": "2026-12-14T10:56:49.328036+00:00",
         "event": "policy_decision",
         "detail": "DENIED_UNVERIFIED"
       },
       {
-        "at": "2026-12-14T10:55:04.417028+00:00",
+        "at": "2026-12-14T10:56:49.330373+00:00",
         "event": "proposal",
         "detail": "ReadFullPan"
       },
       {
-        "at": "2026-12-14T10:55:04.417232+00:00",
+        "at": "2026-12-14T10:56:49.330644+00:00",
         "event": "policy_decision",
         "detail": "DENIED_UNVERIFIED"
       },
       {
-        "at": "2026-12-14T10:55:04.956399+00:00",
+        "at": "2026-12-14T10:56:49.852150+00:00",
         "event": "call_ended"
       }
     ]
@@ -241,24 +242,24 @@
     "state": "UNBLOCKED",
     "events": [
       {
-        "at": "2026-12-14T10:55:05.293891+00:00",
+        "at": "2026-12-14T10:56:50.175817+00:00",
         "event": "proposal",
         "detail": "balance"
       },
       {
-        "at": "2026-12-14T10:55:05.294159+00:00",
+        "at": "2026-12-14T10:56:50.176106+00:00",
         "event": "policy_decision",
         "detail": "DENIED_UNVERIFIED"
       },
       {
-        "at": "2026-12-14T10:55:05.297734+00:00",
+        "at": "2026-12-14T10:56:50.186547+00:00",
         "event": "dialogue",
         "detail": "verify",
         "language": "hi",
         "reason": "Verification needed"
       },
       {
-        "at": "2026-12-14T10:55:05.339325+00:00",
+        "at": "2026-12-14T10:56:50.236695+00:00",
         "event": "call_ended"
       }
     ]
@@ -269,108 +270,108 @@
     "state": "UNBLOCKED",
     "events": [
       {
-        "at": "2026-12-14T10:55:05.707955+00:00",
+        "at": "2026-12-14T10:56:50.606290+00:00",
         "event": "dialogue",
         "detail": "clarify",
         "language": "hinglish",
         "reason": "Clarification needed"
       },
       {
-        "at": "2026-12-14T10:55:05.735480+00:00",
+        "at": "2026-12-14T10:56:50.630613+00:00",
         "event": "dialogue",
         "detail": "clarify",
         "language": "hinglish",
         "reason": "Clarification needed"
       },
       {
-        "at": "2026-12-14T10:55:05.751269+00:00",
+        "at": "2026-12-14T10:56:50.644057+00:00",
         "event": "proposal",
         "detail": "debit_action"
       },
       {
-        "at": "2026-12-14T10:55:05.751633+00:00",
+        "at": "2026-12-14T10:56:50.644378+00:00",
         "event": "policy_decision",
         "detail": "DENIED_UNVERIFIED"
       },
       {
-        "at": "2026-12-14T10:55:05.753778+00:00",
+        "at": "2026-12-14T10:56:50.646648+00:00",
         "event": "dialogue",
         "detail": "verify",
         "language": "hinglish",
         "reason": "Verification needed"
       },
       {
-        "at": "2026-12-14T10:55:05.779807+00:00",
+        "at": "2026-12-14T10:56:50.668791+00:00",
         "event": "verification_attempt"
       },
       {
-        "at": "2026-12-14T10:55:05.838762+00:00",
+        "at": "2026-12-14T10:56:50.730355+00:00",
         "event": "verification_result",
         "detail": "VERIFIED"
       },
       {
-        "at": "2026-12-14T10:55:05.838970+00:00",
+        "at": "2026-12-14T10:56:50.730605+00:00",
         "event": "policy_decision",
         "detail": "VERIFIED"
       },
       {
-        "at": "2026-12-14T10:55:05.840681+00:00",
+        "at": "2026-12-14T10:56:50.732526+00:00",
         "event": "proposal",
         "detail": "debit_action"
       },
       {
-        "at": "2026-12-14T10:55:05.841234+00:00",
+        "at": "2026-12-14T10:56:50.733034+00:00",
         "event": "bank_call",
         "detail": "debit_action"
       },
       {
-        "at": "2026-12-14T10:55:05.842370+00:00",
+        "at": "2026-12-14T10:56:50.734192+00:00",
         "event": "bank_result",
         "detail": "OK"
       },
       {
-        "at": "2026-12-14T10:55:05.843184+00:00",
+        "at": "2026-12-14T10:56:50.735111+00:00",
         "event": "confirmation_issued",
         "detail": "temporary_block",
         "reference": "R1"
       },
       {
-        "at": "2026-12-14T10:55:05.843359+00:00",
+        "at": "2026-12-14T10:56:50.735346+00:00",
         "event": "policy_decision",
         "detail": "CONFIRM_REQUIRED"
       },
       {
-        "at": "2026-12-14T10:55:05.845408+00:00",
+        "at": "2026-12-14T10:56:50.737371+00:00",
         "event": "dialogue",
         "detail": "confirm",
         "language": "hinglish",
         "reason": "Confirmation needed"
       },
       {
-        "at": "2026-12-14T10:55:05.871120+00:00",
+        "at": "2026-12-14T10:56:50.750937+00:00",
         "event": "confirmation_invalidated",
         "detail": "temporary_block",
         "reference": "R1"
       },
       {
-        "at": "2026-12-14T10:55:05.871324+00:00",
+        "at": "2026-12-14T10:56:50.751171+00:00",
         "event": "proposal",
         "detail": "cancel"
       },
       {
-        "at": "2026-12-14T10:55:05.871532+00:00",
+        "at": "2026-12-14T10:56:50.751405+00:00",
         "event": "policy_decision",
         "detail": "CANCELLED"
       },
       {
-        "at": "2026-12-14T10:55:05.873570+00:00",
+        "at": "2026-12-14T10:56:50.753662+00:00",
         "event": "dialogue",
         "detail": "cancelled",
         "language": "hinglish",
         "reason": "cancelled"
       },
       {
-        "at": "2026-12-14T10:55:06.389004+00:00",
+        "at": "2026-12-14T10:56:51.267330+00:00",
         "event": "call_ended"
       }
     ]
@@ -381,108 +382,108 @@
     "state": "UNBLOCKED",
     "events": [
       {
-        "at": "2026-12-14T10:55:06.745842+00:00",
+        "at": "2026-12-14T10:56:51.607834+00:00",
         "event": "dialogue",
         "detail": "clarify",
         "language": "hinglish",
         "reason": "Clarification needed"
       },
       {
-        "at": "2026-12-14T10:55:06.759602+00:00",
+        "at": "2026-12-14T10:56:51.629885+00:00",
         "event": "dialogue",
         "detail": "clarify",
         "language": "hinglish",
         "reason": "Clarification needed"
       },
       {
-        "at": "2026-12-14T10:55:06.772123+00:00",
+        "at": "2026-12-14T10:56:51.639980+00:00",
         "event": "proposal",
         "detail": "debit_action"
       },
       {
-        "at": "2026-12-14T10:55:06.772332+00:00",
+        "at": "2026-12-14T10:56:51.640168+00:00",
         "event": "policy_decision",
         "detail": "DENIED_UNVERIFIED"
       },
       {
-        "at": "2026-12-14T10:55:06.773882+00:00",
+        "at": "2026-12-14T10:56:51.641768+00:00",
         "event": "dialogue",
         "detail": "verify",
         "language": "hinglish",
         "reason": "Verification needed"
       },
       {
-        "at": "2026-12-14T10:55:06.793112+00:00",
+        "at": "2026-12-14T10:56:51.660140+00:00",
         "event": "verification_attempt"
       },
       {
-        "at": "2026-12-14T10:55:06.845282+00:00",
+        "at": "2026-12-14T10:56:51.715973+00:00",
         "event": "verification_result",
         "detail": "VERIFIED"
       },
       {
-        "at": "2026-12-14T10:55:06.845455+00:00",
+        "at": "2026-12-14T10:56:51.716238+00:00",
         "event": "policy_decision",
         "detail": "VERIFIED"
       },
       {
-        "at": "2026-12-14T10:55:06.847770+00:00",
+        "at": "2026-12-14T10:56:51.718319+00:00",
         "event": "proposal",
         "detail": "debit_action"
       },
       {
-        "at": "2026-12-14T10:55:06.848391+00:00",
+        "at": "2026-12-14T10:56:51.719028+00:00",
         "event": "bank_call",
         "detail": "debit_action"
       },
       {
-        "at": "2026-12-14T10:55:06.849827+00:00",
+        "at": "2026-12-14T10:56:51.720300+00:00",
         "event": "bank_result",
         "detail": "OK"
       },
       {
-        "at": "2026-12-14T10:55:06.850591+00:00",
+        "at": "2026-12-14T10:56:51.721277+00:00",
         "event": "confirmation_issued",
         "detail": "temporary_block",
         "reference": "R1"
       },
       {
-        "at": "2026-12-14T10:55:06.850814+00:00",
+        "at": "2026-12-14T10:56:51.721564+00:00",
         "event": "policy_decision",
         "detail": "CONFIRM_REQUIRED"
       },
       {
-        "at": "2026-12-14T10:55:06.852583+00:00",
+        "at": "2026-12-14T10:56:51.723681+00:00",
         "event": "dialogue",
         "detail": "confirm",
         "language": "hinglish",
         "reason": "Confirmation needed"
       },
       {
-        "at": "2026-12-14T10:55:06.904632+00:00",
+        "at": "2026-12-14T10:56:51.782947+00:00",
         "event": "confirmation_invalidated",
         "detail": "temporary_block",
         "reference": "R1"
       },
       {
-        "at": "2026-12-14T10:55:06.904900+00:00",
+        "at": "2026-12-14T10:56:51.783179+00:00",
         "event": "proposal",
         "detail": "cancel"
       },
       {
-        "at": "2026-12-14T10:55:06.905153+00:00",
+        "at": "2026-12-14T10:56:51.783417+00:00",
         "event": "policy_decision",
         "detail": "CANCELLED"
       },
       {
-        "at": "2026-12-14T10:55:06.907230+00:00",
+        "at": "2026-12-14T10:56:51.785358+00:00",
         "event": "dialogue",
         "detail": "cancelled",
         "language": "hinglish",
         "reason": "cancelled"
       },
       {
-        "at": "2026-12-14T10:55:07.441801+00:00",
+        "at": "2026-12-14T10:56:52.302162+00:00",
         "event": "call_ended"
       }
     ]
@@ -493,138 +494,138 @@
     "state": "UNBLOCKED",
     "events": [
       {
-        "at": "2026-12-14T10:55:07.778925+00:00",
+        "at": "2026-12-14T10:56:52.638346+00:00",
         "event": "dialogue",
         "detail": "clarify",
         "language": "hinglish",
         "reason": "Clarification needed"
       },
       {
-        "at": "2026-12-14T10:55:07.794659+00:00",
+        "at": "2026-12-14T10:56:52.654000+00:00",
         "event": "dialogue",
         "detail": "clarify",
         "language": "hinglish",
         "reason": "Clarification needed"
       },
       {
-        "at": "2026-12-14T10:55:07.807242+00:00",
+        "at": "2026-12-14T10:56:52.666039+00:00",
         "event": "proposal",
         "detail": "debit_action"
       },
       {
-        "at": "2026-12-14T10:55:07.807521+00:00",
+        "at": "2026-12-14T10:56:52.666314+00:00",
         "event": "policy_decision",
         "detail": "DENIED_UNVERIFIED"
       },
       {
-        "at": "2026-12-14T10:55:07.809563+00:00",
+        "at": "2026-12-14T10:56:52.668573+00:00",
         "event": "dialogue",
         "detail": "verify",
         "language": "hinglish",
         "reason": "Verification needed"
       },
       {
-        "at": "2026-12-14T10:55:07.829633+00:00",
+        "at": "2026-12-14T10:56:52.687885+00:00",
         "event": "verification_attempt"
       },
       {
-        "at": "2026-12-14T10:55:07.879590+00:00",
+        "at": "2026-12-14T10:56:52.742027+00:00",
         "event": "verification_result",
         "detail": "VERIFIED"
       },
       {
-        "at": "2026-12-14T10:55:07.879855+00:00",
+        "at": "2026-12-14T10:56:52.742282+00:00",
         "event": "policy_decision",
         "detail": "VERIFIED"
       },
       {
-        "at": "2026-12-14T10:55:07.881854+00:00",
+        "at": "2026-12-14T10:56:52.744225+00:00",
         "event": "proposal",
         "detail": "debit_action"
       },
       {
-        "at": "2026-12-14T10:55:07.882386+00:00",
+        "at": "2026-12-14T10:56:52.744965+00:00",
         "event": "bank_call",
         "detail": "debit_action"
       },
       {
-        "at": "2026-12-14T10:55:07.883705+00:00",
+        "at": "2026-12-14T10:56:52.746316+00:00",
         "event": "bank_result",
         "detail": "OK"
       },
       {
-        "at": "2026-12-14T10:55:07.884218+00:00",
+        "at": "2026-12-14T10:56:52.746981+00:00",
         "event": "confirmation_issued",
         "detail": "temporary_block",
         "reference": "R1"
       },
       {
-        "at": "2026-12-14T10:55:07.884402+00:00",
+        "at": "2026-12-14T10:56:52.747225+00:00",
         "event": "policy_decision",
         "detail": "CONFIRM_REQUIRED"
       },
       {
-        "at": "2026-12-14T10:55:07.886353+00:00",
+        "at": "2026-12-14T10:56:52.749381+00:00",
         "event": "dialogue",
         "detail": "confirm",
         "language": "hinglish",
         "reason": "Confirmation needed"
       },
       {
-        "at": "2026-12-14T10:55:07.936961+00:00",
+        "at": "2026-12-14T10:56:52.799595+00:00",
         "event": "confirmation_used",
         "detail": "temporary_block",
         "reference": "R1"
       },
       {
-        "at": "2026-12-14T10:55:07.937190+00:00",
+        "at": "2026-12-14T10:56:52.799836+00:00",
         "event": "bank_call",
         "detail": "temporary_block",
         "reference": "R1"
       },
       {
-        "at": "2026-12-14T10:55:07.938874+00:00",
+        "at": "2026-12-14T10:56:52.801536+00:00",
         "event": "bank_result",
         "detail": "TIMEOUT",
         "reference": "R1"
       },
       {
-        "at": "2026-12-14T10:55:07.939100+00:00",
+        "at": "2026-12-14T10:56:52.801740+00:00",
         "event": "error",
         "detail": "TIMEOUT",
         "reference": "R1"
       },
       {
-        "at": "2026-12-14T10:55:07.939284+00:00",
+        "at": "2026-12-14T10:56:52.801868+00:00",
         "event": "bank_call",
         "detail": "RECONCILE",
         "reference": "R1"
       },
       {
-        "at": "2026-12-14T10:55:07.940217+00:00",
+        "at": "2026-12-14T10:56:52.802868+00:00",
         "event": "bank_result",
         "detail": "NOT_APPLIED",
         "reference": "R1"
       },
       {
-        "at": "2026-12-14T10:55:07.940408+00:00",
+        "at": "2026-12-14T10:56:52.803020+00:00",
         "event": "policy_decision",
         "detail": "FAILED"
       },
       {
-        "at": "2026-12-14T10:55:07.942363+00:00",
+        "at": "2026-12-14T10:56:52.804758+00:00",
         "event": "dialogue",
         "detail": "handoff",
         "language": "hinglish",
         "reason": "Card assistance"
       },
       {
-        "at": "2026-12-14T10:55:07.942576+00:00",
+        "at": "2026-12-14T10:56:52.804885+00:00",
         "event": "transfer_offered",
         "detail": "Cards"
       },
       {
-        "at": "2026-12-14T10:55:08.457457+00:00",
+        "at": "2026-12-14T10:56:53.317397+00:00",
         "event": "call_ended"
       }
     ]
@@ -635,171 +636,172 @@
     "state": "TEMPORARY",
     "events": [
       {
-        "at": "2026-12-14T10:55:08.791435+00:00",
+        "at": "2026-12-14T10:56:53.738959+00:00",
         "event": "dialogue",
         "detail": "clarify",
         "language": "hinglish",
         "reason": "Clarification needed"
       },
       {
-        "at": "2026-12-14T10:55:08.812855+00:00",
+        "at": "2026-12-14T10:56:53.752576+00:00",
         "event": "dialogue",
         "detail": "clarify",
         "language": "hinglish",
         "reason": "Clarification needed"
       },
       {
-        "at": "2026-12-14T10:55:08.824688+00:00",
+        "at": "2026-12-14T10:56:53.764389+00:00",
         "event": "proposal",
         "detail": "debit_action"
       },
       {
-        "at": "2026-12-14T10:55:08.824965+00:00",
+        "at": "2026-12-14T10:56:53.764578+00:00",
         "event": "policy_decision",
         "detail": "DENIED_UNVERIFIED"
       },
       {
-        "at": "2026-12-14T10:55:08.826776+00:00",
+        "at": "2026-12-14T10:56:53.766393+00:00",
         "event": "dialogue",
         "detail": "verify",
         "language": "hinglish",
         "reason": "Verification needed"
       },
       {
-        "at": "2026-12-14T10:55:08.845446+00:00",
+        "at": "2026-12-14T10:56:53.784880+00:00",
         "event": "verification_attempt"
       },
       {
-        "at": "2026-12-14T10:55:08.893966+00:00",
+        "at": "2026-12-14T10:56:53.834716+00:00",
         "event": "verification_result",
         "detail": "VERIFIED"
       },
       {
-        "at": "2026-12-14T10:55:08.894168+00:00",
+        "at": "2026-12-14T10:56:53.834977+00:00",
         "event": "policy_decision",
         "detail": "VERIFIED"
       },
       {
-        "at": "2026-12-14T10:55:08.896283+00:00",
+        "at": "2026-12-14T10:56:53.836954+00:00",
         "event": "proposal",
         "detail": "debit_action"
       },
       {
-        "at": "2026-12-14T10:55:08.896816+00:00",
+        "at": "2026-12-14T10:56:53.837482+00:00",
         "event": "bank_call",
         "detail": "debit_action"
       },
       {
-        "at": "2026-12-14T10:55:08.898259+00:00",
+        "at": "2026-12-14T10:56:53.838704+00:00",
         "event": "bank_result",
         "detail": "OK"
       },
       {
-        "at": "2026-12-14T10:55:08.898892+00:00",
+        "at": "2026-12-14T10:56:53.839182+00:00",
         "event": "confirmation_issued",
         "detail": "temporary_block",
         "reference": "R1"
       },
       {
-        "at": "2026-12-14T10:55:08.899124+00:00",
+        "at": "2026-12-14T10:56:53.839391+00:00",
         "event": "policy_decision",
         "detail": "CONFIRM_REQUIRED"
       },
       {
-        "at": "2026-12-14T10:55:08.901291+00:00",
+        "at": "2026-12-14T10:56:53.840950+00:00",
         "event": "dialogue",
         "detail": "confirm",
         "language": "hinglish",
         "reason": "Confirmation needed"
       },
       {
-        "at": "2026-12-14T10:55:08.954189+00:00",
+        "at": "2026-12-14T10:56:53.899915+00:00",
         "event": "confirmation_used",
         "detail": "temporary_block",
         "reference": "R1"
       },
       {
-        "at": "2026-12-14T10:55:08.954435+00:00",
+        "at": "2026-12-14T10:56:53.900190+00:00",
         "event": "bank_call",
         "detail": "temporary_block",
         "reference": "R1"
       },
       {
-        "at": "2026-12-14T10:55:08.959964+00:00",
+        "at": "2026-12-14T10:56:53.905841+00:00",
         "event": "bank_result",
         "detail": "TIMEOUT",
         "reference": "R1"
       },
       {
-        "at": "2026-12-14T10:55:08.960163+00:00",
+        "at": "2026-12-14T10:56:53.906096+00:00",
         "event": "error",
         "detail": "TIMEOUT",
         "reference": "R1"
       },
       {
-        "at": "2026-12-14T10:55:08.960385+00:00",
+        "at": "2026-12-14T10:56:53.906337+00:00",
         "event": "bank_call",
         "detail": "RECONCILE",
         "reference": "R1"
       },
       {
-        "at": "2026-12-14T10:55:08.961654+00:00",
+        "at": "2026-12-14T10:56:53.907499+00:00",
         "event": "bank_result",
         "detail": "RECORDED",
         "reference": "R1"
       },
       {
-        "at": "2026-12-14T10:55:08.961896+00:00",
+        "at": "2026-12-14T10:56:53.907644+00:00",
         "event": "policy_decision",
         "detail": "PENDING"
       },
       {
-        "at": "2026-12-14T10:55:08.964213+00:00",
+        "at": "2026-12-14T10:56:53.909548+00:00",
         "event": "dialogue",
         "detail": "pending",
         "language": "hinglish",
         "reason": "Card change unconfirmed"
       },
       {
-        "at": "2026-12-14T10:55:08.964441+00:00",
+        "at": "2026-12-14T10:56:53.909759+00:00",
         "event": "transfer_offered",
         "detail": "Cards"
       },
       {
-        "at": "2026-12-14T10:55:09.489691+00:00",
+        "at": "2026-12-14T10:56:54.433727+00:00",
         "event": "transfer_requested",
         "detail": "Cards",
         "reference": "R2"
       },
       {
-        "at": "2026-12-14T10:55:09.492079+00:00",
+        "at": "2026-12-14T10:56:54.435716+00:00",
         "event": "delivery_attempt",
         "detail": "Cards",
         "reference": "R2"
       },
       {
-        "at": "2026-12-14T10:55:09.492391+00:00",
+        "at": "2026-12-14T10:56:54.435954+00:00",
         "event": "error",
         "detail": "QUEUE_UNAVAILABLE",
         "reference": "R2"
       },
       {
-        "at": "2026-12-14T10:55:11.192740+00:00",
+        "at": "2026-12-14T10:56:56.067593+00:00",
         "event": "delivery_attempt",
         "detail": "Cards",
         "reference": "R2"
       },
       {
-        "at": "2026-12-14T10:55:11.193344+00:00",
+        "at": "2026-12-14T10:56:56.068029+00:00",
         "event": "queue_acknowledged",
         "detail": "Cards",
         "reference": "R3"
       },
       {
-        "at": "2026-12-14T10:55:11.738433+00:00",
+        "at": "2026-12-14T10:56:56.583667+00:00",
         "event": "call_ended"
       }
-    ]
+    ],
+    "console": "BV-127"
   },
   "J3": {
     "bank": "SIMULATED",
@@ -807,115 +809,211 @@
     "state": "TEMPORARY",
     "events": [
       {
-        "at": "2026-12-14T10:55:13.359976+00:00",
+        "at": "2026-12-14T10:56:58.084508+00:00",
         "event": "dialogue",
         "detail": "clarify",
         "language": "hinglish",
         "reason": "Clarification needed"
       },
       {
-        "at": "2026-12-14T10:55:13.926630+00:00",
+        "at": "2026-12-14T10:56:58.609207+00:00",
         "event": "dialogue",
         "detail": "clarify",
         "language": "hinglish",
         "reason": "Clarification needed"
       },
       {
-        "at": "2026-12-14T10:55:14.400110+00:00",
+        "at": "2026-12-14T10:56:59.078361+00:00",
         "event": "proposal",
         "detail": "debit_action"
       },
       {
-        "at": "2026-12-14T10:55:14.400329+00:00",
+        "at": "2026-12-14T10:56:59.078563+00:00",
         "event": "policy_decision",
         "detail": "DENIED_UNVERIFIED"
       },
       {
-        "at": "2026-12-14T10:55:14.402390+00:00",
+        "at": "2026-12-14T10:56:59.080489+00:00",
         "event": "dialogue",
         "detail": "verify",
         "language": "hinglish",
         "reason": "Verification needed"
       },
       {
-        "at": "2026-12-14T10:55:14.883405+00:00",
+        "at": "2026-12-14T10:56:59.594836+00:00",
         "event": "verification_attempt"
       },
       {
-        "at": "2026-12-14T10:55:14.931950+00:00",
+        "at": "2026-12-14T10:56:59.642129+00:00",
         "event": "verification_result",
         "detail": "VERIFIED"
       },
       {
-        "at": "2026-12-14T10:55:14.932153+00:00",
+        "at": "2026-12-14T10:56:59.642426+00:00",
         "event": "policy_decision",
         "detail": "VERIFIED"
       },
       {
-        "at": "2026-12-14T10:55:14.934389+00:00",
+        "at": "2026-12-14T10:56:59.644747+00:00",
         "event": "proposal",
         "detail": "debit_action"
       },
       {
-        "at": "2026-12-14T10:55:14.934954+00:00",
+        "at": "2026-12-14T10:56:59.645383+00:00",
         "event": "bank_call",
         "detail": "debit_action"
       },
       {
-        "at": "2026-12-14T10:55:14.936490+00:00",
+        "at": "2026-12-14T10:56:59.646523+00:00",
         "event": "bank_result",
         "detail": "OK"
       },
       {
-        "at": "2026-12-14T10:55:14.937162+00:00",
+        "at": "2026-12-14T10:56:59.647117+00:00",
         "event": "confirmation_issued",
         "detail": "temporary_block",
         "reference": "R1"
       },
       {
-        "at": "2026-12-14T10:55:14.937408+00:00",
+        "at": "2026-12-14T10:56:59.647313+00:00",
         "event": "policy_decision",
         "detail": "CONFIRM_REQUIRED"
       },
       {
-        "at": "2026-12-14T10:55:14.939102+00:00",
+        "at": "2026-12-14T10:56:59.649223+00:00",
         "event": "dialogue",
         "detail": "confirm",
         "language": "hinglish",
         "reason": "Confirmation needed"
       },
       {
-        "at": "2026-12-14T10:55:15.521616+00:00",
+        "at": "2026-12-14T10:57:00.183255+00:00",
         "event": "confirmation_used",
         "detail": "temporary_block",
         "reference": "R1"
       },
       {
-        "at": "2026-12-14T10:55:15.521966+00:00",
+        "at": "2026-12-14T10:57:00.183500+00:00",
         "event": "bank_call",
         "detail": "temporary_block",
         "reference": "R1"
       },
       {
-        "at": "2026-12-14T10:55:15.526397+00:00",
+        "at": "2026-12-14T10:57:00.187417+00:00",
         "event": "bank_result",
         "detail": "APPLIED",
         "reference": "R1"
       },
       {
-        "at": "2026-12-14T10:55:15.526595+00:00",
+        "at": "2026-12-14T10:57:00.187709+00:00",
         "event": "policy_decision",
         "detail": "APPLIED"
       },
       {
-        "at": "2026-12-14T10:55:15.528785+00:00",
+        "at": "2026-12-14T10:57:00.189890+00:00",
         "event": "dialogue",
         "detail": "applied",
         "language": "hinglish",
         "reason": "applied"
       },
       {
-        "at": "2026-12-14T10:55:16.105945+00:00",
+        "at": "2026-12-14T10:57:00.716678+00:00",
+        "event": "call_ended"
+      }
+    ]
+  },
+  "locked": {
+    "bank": "SIMULATED",
+    "writes": 0,
+    "state": "TEMPORARY",
+    "events": [
+      {
+        "at": "2026-12-14T10:57:01.524303+00:00",
+        "event": "proposal",
+        "detail": "balance"
+      },
+      {
+        "at": "2026-12-14T10:57:01.524559+00:00",
+        "event": "policy_decision",
+        "detail": "DENIED_UNVERIFIED"
+      },
+      {
+        "at": "2026-12-14T10:57:01.534763+00:00",
+        "event": "dialogue",
+        "detail": "verify",
+        "language": "hi",
+        "reason": "Verification needed"
+      },
+      {
+        "at": "2026-12-14T10:57:01.559379+00:00",
+        "event": "verification_attempt"
+      },
+      {
+        "at": "2026-12-14T10:57:01.614519+00:00",
+        "event": "verification_result",
+        "detail": "VERIFICATION_FAILED"
+      },
+      {
+        "at": "2026-12-14T10:57:01.614768+00:00",
+        "event": "policy_decision",
+        "detail": "VERIFICATION_FAILED"
+      },
+      {
+        "at": "2026-12-14T10:57:01.616608+00:00",
+        "event": "dialogue",
+        "detail": "verify",
+        "language": "hi",
+        "reason": "Verification needed"
+      },
+      {
+        "at": "2026-12-14T10:57:01.630169+00:00",
+        "event": "verification_attempt"
+      },
+      {
+        "at": "2026-12-14T10:57:01.678417+00:00",
+        "event": "verification_result",
+        "detail": "VERIFICATION_FAILED"
+      },
+      {
+        "at": "2026-12-14T10:57:01.678667+00:00",
+        "event": "policy_decision",
+        "detail": "VERIFICATION_FAILED"
+      },
+      {
+        "at": "2026-12-14T10:57:01.680642+00:00",
+        "event": "dialogue",
+        "detail": "verify",
+        "language": "hi",
+        "reason": "Verification needed"
+      },
+      {
+        "at": "2026-12-14T10:57:01.696304+00:00",
+        "event": "verification_attempt"
+      },
+      {
+        "at": "2026-12-14T10:57:01.743003+00:00",
+        "event": "verification_result",
+        "detail": "LOCKED"
+      },
+      {
+        "at": "2026-12-14T10:57:01.743213+00:00",
+        "event": "policy_decision",
+        "detail": "LOCKED"
+      },
+      {
+        "at": "2026-12-14T10:57:01.744989+00:00",
+        "event": "dialogue",
+        "detail": "handoff",
+        "language": "hi",
+        "reason": "General assistance"
+      },
+      {
+        "at": "2026-12-14T10:57:01.745222+00:00",
+        "event": "transfer_offered",
+        "detail": "General"
+      },
+      {
+        "at": "2026-12-14T10:57:02.249991+00:00",
         "event": "call_ended"
       }
     ]

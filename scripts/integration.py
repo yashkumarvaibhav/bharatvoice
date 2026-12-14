@@ -89,7 +89,11 @@ def check(db, call, name, view):
         (call.ids["call_id"],),
     ).fetchone()[0]
     assert writes == int(name in ("J3", "J6-after"))
-    assert state == ("TEMPORARY" if writes else "UNBLOCKED",)
+    assert state == ("TEMPORARY" if writes or name == "locked" else "UNBLOCKED",)
+    if name == "locked":
+        assert pairs.count(("verification_result", "VERIFICATION_FAILED")) == 2
+        assert ("verification_result", "LOCKED") in pairs
+        assert not any(event == "bank_call" for event, _ in pairs)
     if name in ("J1", "J4", "J5"):
         assert not any(e in ("verification_attempt", "bank_call") for e, _ in pairs)
     if name == "J2":
@@ -127,7 +131,19 @@ def check(db, call, name, view):
             )
             == 1
         )
-    return {"bank": "SIMULATED", "writes": writes, "state": state[0], "events": events}
+    sample = {
+        "bank": "SIMULATED",
+        "writes": writes,
+        "state": state[0],
+        "events": events,
+    }
+    transfer = db.execute(
+        "SELECT offer_id FROM transfer WHERE call_id=%s", (call.ids["call_id"],)
+    ).fetchone()
+    if transfer:
+        assert transfer == (view["ref"],)
+        sample["console"] = f"BV-{transfer[0]}"
+    return sample
 
 
 def run(db, demo, url, args):
@@ -175,7 +191,7 @@ def run(db, demo, url, args):
                         {
                             "cursor": call.cursor,
                             "code": entry["code"]
-                            if name not in ("J1", "J4", "J5")
+                            if name not in ("J1", "J4", "J5", "late")
                             else None,
                         }
                     )
@@ -212,6 +228,7 @@ def run(db, demo, url, args):
         "J5",
         "J6-before",
         "J6-after",
+        "locked",
         "late",
         "correction",
         "cancel",
