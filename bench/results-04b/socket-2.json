@@ -1,0 +1,74 @@
+{
+  "bank": "SIMULATED",
+  "provider": "openai",
+  "events": [
+    {
+      "expected": "greet",
+      "audio_bytes": 133600,
+      "kind": "greet"
+    },
+    {
+      "expected": "verify",
+      "audio_bytes": 54000,
+      "ack_ms": 1420,
+      "first_ms": 7269,
+      "kind": "verify"
+    },
+    {
+      "expected": "confirm",
+      "audio_bytes": 243200,
+      "kind": "confirm"
+    },
+    {
+      "expected": "cancelled",
+      "audio_bytes": 40000,
+      "kind": "cancelled"
+    },
+    {
+      "expected": "confirm",
+      "audio_bytes": 217200,
+      "ack_ms": 1421,
+      "first_ms": 7077,
+      "kind": "confirm"
+    },
+    {
+      "expected": "applied",
+      "audio_bytes": 136800,
+      "kind": "applied"
+    }
+  ],
+  "caller": "tts-1 alloy",
+  "before": {
+    "last4": "3257",
+    "block_state": "UNBLOCKED",
+    "ecom": true,
+    "pos": true,
+    "atm": true
+  },
+  "fresh": true,
+  "writes": [
+    "disable_ecom"
+  ],
+  "after": {
+    "last4": "3257",
+    "block_state": "UNBLOCKED",
+    "ecom": false,
+    "pos": true,
+    "atm": true
+  },
+  "passed": true,
+  "llm": [
+    {
+      "status": "ValidationError",
+      "prompt": 770,
+      "completion": 57,
+      "ms": 1778
+    },
+    {
+      "status": "ok",
+      "prompt": 778,
+      "completion": 58,
+      "ms": 1764
+    }
+  ]
+}
