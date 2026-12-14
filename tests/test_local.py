@@ -101,3 +101,57 @@ def test_rechecked_block(caller, db):
     assert "rechecked" in view["text"] and "now blocked" in view["text"]
     assert view["queue"] == "Cards"
     assert db.execute("SELECT count(*) FROM card_write").fetchone() == (1,)
+
+
+@pytest.mark.parametrize("action", list(writes.TARGETS))
+def test_voice_action(action, caller, db):
+    key, value = writes.TARGETS[action]
+    initial = (
+        "TEMPORARY"
+        if action == "unblock"
+        else "UNBLOCKED"
+        if key == "block_state"
+        else not value
+    )
+    db.execute(f"UPDATE card_controls SET {key}=%s", (initial,))
+    call = start(caller)
+    text = action.replace("_", " ") + " debit card"
+    assert call.step(call.cursor, "turn", text)["kind"] == "verify"
+    readback = call.step(call.cursor, "verify", caller.entry.code)
+    assert readback["kind"] == "confirm" and call.binding.action == action
+    assert call.binding.last4 in readback["text"]
+    answer = call.step(call.cursor, "confirm")
+    assert answer["kind"] == "applied"
+    for t in ("repeat that", "what did you do?"):
+        assert call.step(call.cursor, "turn", t)["text"] == answer["text"]
+    assert db.execute("SELECT action FROM card_write").fetchall() == [(action,)]
+    db.execute("DELETE FROM verified_call")
+    assert call.step(call.cursor, "turn", "repeat that")["kind"] != "applied"
+
+
+@pytest.mark.parametrize(
+    "turn",
+    [
+        "Sirf online payments band karo, ATM chalu rehne do",
+        "Only disable online payments, keep ATM active",
+        "सिर्फ ऑनलाइन भुगतान बंद करें, एटीएम चालू रहने दें",
+    ],
+)
+def test_replacement(caller, db, turn):
+    db.execute("UPDATE card_controls SET ecom=true,pos=true,atm=true")
+    call = start(caller)
+    old = prepare(call, caller)
+    binding = call.binding
+    assert call.step(old, "cancel")["kind"] == "cancelled"
+    assert caller.control.confirm(binding, call.proof).code == "DENIED_CONFIRMATION"
+    assert call.step(call.cursor, "turn", turn)["kind"] == "confirm"
+    assert call.binding.request_id != binding.request_id
+    with pytest.raises(Stale):
+        call.step(old, "confirm")
+    assert call.step(call.cursor, "confirm")["kind"] == "applied"
+    assert db.execute("SELECT action,after_state FROM card_write").fetchall() == [
+        (
+            "disable_ecom",
+            {"ecom": False, "atm": True, "pos": True, "block_state": "UNBLOCKED"},
+        )
+    ]

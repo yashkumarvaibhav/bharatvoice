@@ -5,6 +5,7 @@ from threading import Lock
 from uuid import uuid4
 
 from app.contracts import Confirmation, Keypad, Proposal
+from control import verifier
 from control.queue import Handoff
 from dialogue.answers import say
 from dialogue.session import Session
@@ -135,11 +136,20 @@ class LocalCall:
             self.offline = False
         else:
             if action == "turn":
+                if self.session.last_result and not verifier.authenticated(
+                    self.control.conn,
+                    self.control.key,
+                    self.ids["call_id"],
+                    self.ids["customer_id"],
+                    self.proof,
+                ):
+                    self.session.last_result = None
                 reply = self.session.turn(value)
             elif action == "verify" and self.phase == "verify":
                 reply = self.verify(value)
             elif action == "confirm" and self.phase == "confirm" and self.binding:
                 reply = self.confirm()
+                self.session.last_result = reply
             elif action == "cancel" and self.phase in ("verify", "confirm"):
                 reply = self.session.cancel()
             else:

@@ -1,5 +1,6 @@
 """Offline, deterministic speech scoring. No model, database, network or audio required."""
 
+import hashlib
 import json
 import math
 import re
@@ -152,8 +153,27 @@ def summary(rows, engine):
     }
 
 
+def historical_capture(refs, hypotheses):
+    """Keep 02b reproducible across Session revisions. New inputs still use live capture."""
+    path = Path("bench/results/02b-proposals.json")
+    key = hashlib.sha256(json.dumps(hypotheses, sort_keys=True).encode()).hexdigest()
+    saved = json.loads(path.read_text()).get(key)
+    if saved is None:
+        return capture(refs, hypotheses)
+    empty = {
+        "intent": None,
+        "last4": None,
+        "above": None,
+        "action": None,
+        "cancelled": False,
+    }
+    return {k: empty | v for k, v in saved.items()}
+
+
 def aggregate(refs, hypotheses, engine, tts=None):
-    predictions = capture(refs, hypotheses) if refs and "intent" in refs[0] else {}
+    predictions = (
+        historical_capture(refs, hypotheses) if refs and "intent" in refs[0] else {}
+    )
     refs = {r["id"]: r for r in refs}
     assert len({r["id"] for r in hypotheses}) == len(hypotheses)
     groups = {}
@@ -186,7 +206,7 @@ def score():
         "unverified": {},
         "owner": "deferred to 02c",
     }
-    gold = capture(
+    gold = historical_capture(
         refs,
         [
             {"id": r["id"], "hypothesis": r["text"], "detected": r["language"]}

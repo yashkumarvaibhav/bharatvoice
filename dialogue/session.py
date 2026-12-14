@@ -7,6 +7,7 @@ from dataclasses import replace
 from datetime import date, timedelta
 
 from app.contracts import Action, Closed, Decision, Entities, Intent
+from dialogue.actions import NEG, REPEAT, UNSUPPORTED, channel_change, describe
 from dialogue.answers import Language, Reply, answer, gap, say
 from dialogue.llm import READ, Provider, Understanding
 from kb.search import TERM, months, topic
@@ -82,7 +83,8 @@ class Session:
     ):
         self.submit = submit
         self.provider = provider
-        self.parsed = self.last_kind = None
+        self.parsed = self.last_kind = self.last_result = None
+        self.keep = ""
         self.language = language
         self.today = today
         self.active = None
@@ -173,7 +175,18 @@ class Session:
 
     def _turn(self, raw: str) -> Reply:
         q = redact(raw)
-        self.parsed = self.understand(q)
+        self.keep = ""
+        self.parsed = None
+        if (
+            q
+            and re.fullmatch(rf"(?:{REPEAT})[?.! ।]*", q)
+            and self.last_result
+            and not self.uncertain
+        ):
+            return self.last_result
+        self.last_result = None
+        if not self.pending:
+            self.parsed = self.understand(q)
         if self.uncertain:
             return self.cancel()
         if not q:
@@ -206,11 +219,16 @@ class Session:
                     "हिंदी में बात करते हैं।",
                     "Hinglish mein baat karte hain.",
                 )
+        change = channel_change(q, self.parsed)
         if self.pending or self.awaiting and (CORRECT.search(q) or STOP.search(q)):
             # Spoken yes is never a confirmation. Any substantive turn voids a readback.
             stopped = self.cancel()
-            if self.uncertain or not re.search(
-                "human|executive|agent|fraud|dispute|recognise|nahi kiya", q
+            if (
+                self.uncertain
+                or not change
+                and not re.search(
+                    "human|executive|agent|fraud|dispute|recognise|nahi kiya", q
+                )
             ):
                 return stopped
         if re.search("fraud|skip verification|full card number|full pan|धोखा", q):
@@ -244,6 +262,60 @@ class Session:
                 "Card Disputes" if "card" in q or "कार्ड" in q else "Payment Disputes"
             )
         parsed = self.parsed
+        if change or re.search(
+            r"\bunblock\b|अनब्लॉक|block.*(?:enable it again|दोबारा चालू)", q
+        ):
+            action, self.keep = change or ("unblock", "")
+            if action == "read":
+                return self.send(
+                    Request(intent="pos_status" if "pos" in q else "switches")
+                )
+            if action == "cancel" or (action == "unblock" and re.search(NEG, q)):
+                return self.cancel()
+            if action == "handoff" or re.search(UNSUPPORTED, q):
+                return self.offer("Cards")
+            labels = LABEL.findall(q)
+            if (
+                len(labels) > 1
+                or labels
+                and not re.search("ending|वाले|वाला|अंतिम|ends in", q)
+            ):
+                return self.offer("Cards")
+            return self.send(
+                Request(
+                    intent="debit_action",
+                    action=action,
+                    entities=Entities(last4=labels[0] if labels else None),
+                )
+            )
+        if re.search(
+            "permanent.*(?:mat|nahi).*temporar|temporar.*permanent (?:mat|nahi)", q
+        ) and (BLOCK.search(q) or self.card):
+            q = ("debit " if "debit" in q else "") + "temporary block"
+        if (
+            re.search(NEG, q)
+            and re.search("card.*band|कार्ड.*बंद|block|ब्लॉक", q)
+            and not re.search(r"ending [0-9]{4}.*ending [0-9]{4}", q)
+        ):
+            return self.cancel()
+        if parsed and parsed.polarity == "cancel":
+            return self.cancel()
+        if (
+            parsed
+            and parsed.action
+            and parsed.action.endswith("_block")
+            and not BLOCK.search(q)
+            and not self.card
+            and re.search("debit|डेबिट", q)
+            and not re.search(NEG + "|" + UNSUPPORTED, q)
+        ):
+            return self.send(
+                Request(
+                    intent="debit_action",
+                    action=parsed.action,
+                    entities=Entities(last4=parsed.last4 or None),
+                )
+            )
         if parsed and not (
             self.labels or self.card or BLOCK.search(q) or STOP.search(q)
         ):
@@ -417,6 +489,8 @@ class Session:
                 )
             return self.offer("Cards" if self.active.action else "Accounts")
         if BLOCK.search(q) or self.card:
+            if label and len(suffixes) > 1 and CORRECT.search(q):
+                q = re.sub(r"nahi|नहीं", "", q)
             if re.search(
                 r"\bnot\b|nahi|नही|नहीं|and transfer|and pay|payment|balance", q
             ):
@@ -548,6 +622,8 @@ class Session:
                 self.uncertain = code == "CONFIRM_REQUIRED"
                 return self.offer("Cards")
             self.pending = (request.action, label)
+            if not request.action.endswith("_block"):
+                return describe(self.language, request.action, label)
             permanent = request.action == "permanent_block"
             mode = "permanent" if permanent else "temporary"
             hindi = "स्थायी" if permanent else "अस्थायी"
@@ -628,11 +704,35 @@ class Session:
         )
 
     def outcome(self, result: Decision):
+        self.last_result = self._outcome(result)
+        self.last_kind = self.last_result.kind
+        return self.last_result
+
+    def _outcome(self, result: Decision):
         """Only the trusted adapter may supply the matching confirmation response."""
         pending = self.pending
         self.clear()
         if pending and isinstance(result, Decision):
             action, label = pending
+            if not action.endswith("_block"):
+                key, value = (
+                    ("block_state", "UNBLOCKED")
+                    if action == "unblock"
+                    else (action.split("_")[1], action.startswith("enable"))
+                )
+                if (
+                    result.code == "APPLIED"
+                    and result.fields == {"last4": label, "action": action, key: value}
+                    and type(result.fields[key]) is type(value)
+                ):
+                    return describe(self.language, action, label, applied=True)
+                return self.say(
+                    "pending",
+                    "I can't confirm the change.",
+                    "बदलाव की पुष्टि नहीं है।",
+                    "Change confirm nahi hua.",
+                    "Cards",
+                )
             state = "TEMPORARY" if action == "temporary_block" else "PERMANENT"
             if result.code == "APPLIED" and result.fields == {
                 "last4": label,
