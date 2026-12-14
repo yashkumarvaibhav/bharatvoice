@@ -1,0 +1,8 @@
+*
+!app/
+!bank/
+!db/
+!data/organiser/*.xlsx
+!uv.lock
+!pyproject.toml
+**/__pycache__/

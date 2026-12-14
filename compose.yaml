@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+    command: ["postgres", "-c", "listen_addresses="]
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - socket:/var/run/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres && test \"$$(head -1 /var/lib/postgresql/data/postmaster.pid)\" = 1"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres@/postgres?host=/var/run/postgresql
+    volumes:
+      - socket:/var/run/postgresql
+    ports:
+      - "127.0.0.1:8000:8000"
+volumes:
+  dbdata:
+  socket:

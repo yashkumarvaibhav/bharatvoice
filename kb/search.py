@@ -25,7 +25,18 @@ def index():
 
 
 def search(query, limit=5):
-    words = tokens(query) - set("what how the for can get are tell and account".split())
+    words = tokens(query) - {
+        "what",
+        "how",
+        "the",
+        "for",
+        "can",
+        "get",
+        "are",
+        "tell",
+        "and",
+        "account",
+    }
     fd = "fd" in words or {"fixed", "deposit"} <= words
     if fd:
         words.update(["fixed", "deposit", "fd"])
@@ -62,7 +73,7 @@ def search(query, limit=5):
                     n = (
                         int(amount)
                         if amount.isdigit()
-                        else "one two three four five".split().index(amount) + 1
+                        else ["one", "two", "three", "four", "five"].index(amount) + 1
                     )
                     months = n * (12 if unit.startswith("y") else 1)
                     # Rank by the PDF's stated inclusive endpoints. Never compute a quote here.

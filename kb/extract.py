@@ -3,6 +3,7 @@
 import json
 import re
 from pathlib import Path
+
 import pdfplumber
 from docx import Document
 from docx.table import Table
@@ -41,14 +42,14 @@ PRODUCTS = {
 
 
 def passage(key, file, path, text, page=None):
-    return dict(
-        id=key,
-        source=file.name,
-        section=path,
-        page=page,
-        effective_date="2026-04-23" if page else None,
-        text=text,
-    )
+    return {
+        "id": key,
+        "source": file.name,
+        "section": path,
+        "page": page,
+        "effective_date": "2026-04-23" if page else None,
+        "text": text,
+    }
 
 
 def word(file):
@@ -77,9 +78,12 @@ def word(file):
             continue
         if i in boundaries:
             path = [text]
-        elif i in (987, 991, 992, 1049) and prefix == "casa":
-            path = [path[0], text]
-        elif re.match(r"^\d+\. ", text) and item.runs[0].bold:
+        elif (
+            i in (987, 991, 992, 1049)
+            and prefix == "casa"
+            or re.match(r"^\d+\. ", text)
+            and item.runs[0].bold
+        ):
             path = [path[0], text]
         elif (
             len(text) < 75

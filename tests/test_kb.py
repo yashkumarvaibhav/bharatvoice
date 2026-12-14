@@ -1,6 +1,8 @@
 import json
+
 import pytest
-from kb.extract import extract, OUTPUT
+
+from kb.extract import OUTPUT, extract
 from kb.search import search
 
 
