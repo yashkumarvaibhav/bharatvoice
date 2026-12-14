@@ -45,7 +45,28 @@ EXTRA = [
 ]
 
 
+# Added after freezing the ranker at 8fc31e0. No tuning on this set.
+BLIND = [
+    ("How much does an unsecured personal loan cost to process?", "rates-3-1-15"),
+    ("Can I pledge an FD to get cash without closing it?", "casa-p971 casa-p975"),
+    ("एक वर्ष के लिए एफडी पर वरिष्ठ नागरिक को क्या दर मिलेगी?", "rates-2-0-9"),
+    ("NRO mein 18 mahine ke FD ka return?", "rates-2-0-28"),
+    (
+        "Is there a no-frills account with no monthly minimum to keep?",
+        "rates-1-1-7 casa-p159",
+    ),
+    ("What spend unlocks Royale lounge visits?", "casa-p36"),
+    ("When I buy on the internet, which credit card rewards me best?", ""),
+    (
+        "What if I cash out my fixed deposit ahead of schedule, any penalty?",
+        "casa-p996",
+    ),
+]
+
+
 def cases():
+    for i, (query, target) in enumerate(BLIND, 1):
+        yield f"blind-{i}", query, target.split()
     for row in map(
         json.loads, (ROOT / "tests/fixtures/test_cases.jsonl").read_text().splitlines()
     ):
@@ -61,7 +82,7 @@ def measure():
 
 
 def summary(rows):
-    for group in ("TC8", "TC1", "TC2", "new", ""):
+    for group in ("TC8", "TC1", "TC2", "new", "blind", ""):
         subset = [(rows[k], gold) for k, _, gold in cases() if k.startswith(group)]
         hits = [(r, g) for r, g in subset if g]
         negatives = [r for r, g in subset if not g]

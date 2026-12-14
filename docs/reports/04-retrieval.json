@@ -254,9 +254,100 @@
       "casa-p941",
       "casa-p943",
       "casa-p991"
+    ],
+    "blind-1": [
+      "assets-p1",
+      "assets-p275",
+      "assets-p13",
+      "assets-p73",
+      "assets-p19"
+    ],
+    "blind-2": [
+      "casa-t9-2",
+      "casa-p422",
+      "casa-p943",
+      "casa-p944",
+      "casa-p975"
+    ],
+    "blind-3": [],
+    "blind-4": [
+      "rates-2-0-3",
+      "rates-2-0-19",
+      "casa-p950",
+      "rates-2-0-20",
+      "casa-t9-2"
+    ],
+    "blind-5": [
+      "casa-p2",
+      "casa-p52",
+      "casa-p488",
+      "casa-p546",
+      "casa-p827"
+    ],
+    "blind-6": [
+      "casa-p36",
+      "casa-p86",
+      "casa-p893",
+      "casa-t1-5",
+      "casa-t3-7"
+    ],
+    "blind-7": [
+      "rates-5-0-35",
+      "assets-t5-6",
+      "casa-p153",
+      "casa-p396",
+      "rates-5-0-0"
+    ],
+    "blind-8": [
+      "casa-t9-2",
+      "casa-p943",
+      "casa-p944",
+      "rates-2-0-3",
+      "rates-2-0-19"
     ]
   },
   "after": {
+    "blind-1": [
+      "rates-3-1-15"
+    ],
+    "blind-2": [
+      "casa-p948",
+      "casa-p949"
+    ],
+    "blind-3": [
+      "rates-2-0-9",
+      "casa-p948",
+      "casa-p949"
+    ],
+    "blind-4": [
+      "rates-2-0-28",
+      "casa-p948",
+      "casa-p949"
+    ],
+    "blind-5": [
+      "rates-1-1-7",
+      "rates-1-1-6",
+      "rates-1-1-8",
+      "rates-1-1-9",
+      "rates-1-1-10"
+    ],
+    "blind-6": [
+      "casa-p36",
+      "casa-p86",
+      "casa-p894",
+      "casa-p4",
+      "casa-p41"
+    ],
+    "blind-7": [
+      "rates-5-0-35",
+      "assets-t5-6",
+      "casa-p153",
+      "casa-p396",
+      "rates-5-0-0"
+    ],
+    "blind-8": [
+      "casa-p996"
+    ],
     "TC1.05-en": [
       "rates-1-1-7",
       "rates-1-1-6",

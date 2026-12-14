@@ -120,23 +120,21 @@ def search(query, limit=5):
     kind = topic(q)
     if kind in {"shopping", "profile"}:
         return []
-    words = tokens(q) - set(
-        [
-            "what",
-            "how",
-            "the",
-            "for",
-            "can",
-            "get",
-            "are",
-            "tell",
-            "and",
-            "account",
-            "which",
-            "this",
-            "with",
-        ]
-    )
+    words = tokens(q) - {
+        "what",
+        "how",
+        "the",
+        "for",
+        "can",
+        "get",
+        "are",
+        "tell",
+        "and",
+        "account",
+        "which",
+        "this",
+        "with",
+    }
     term = months(q)
     residence = "nre" if "nre" in q else "nro" if "nro" in q else "domestic"
     target = slab_id(term, residence)
