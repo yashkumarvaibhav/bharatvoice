@@ -5,7 +5,7 @@ import ctypes as c
 import json
 import sys
 
-# Only fixed prompts, never user input.
+# Only stock prompts or trusted Session replies.
 PROMPTS = {
     "caller-en": ("en", "Wait, please switch to Hindi."),
     "caller-hi": ("hi", "रुकिए, मुझे अंग्रेज़ी में बात करनी है।"),
@@ -19,7 +19,7 @@ PROMPTS = {
 }
 
 
-def render(language):
+def render(language, reply=None):
     voice, prompt = PROMPTS[language]
     lib = c.CDLL("libespeak-ng.so.1")
     rate = lib.espeak_Initialize(2, 0, None, 0)  # AUDIO_OUTPUT_SYNCHRONOUS
@@ -34,7 +34,7 @@ def render(language):
         return 0
 
     lib.espeak_SetSynthCallback(collect)
-    text = prompt.encode()
+    text = (reply or prompt).encode()
     if (
         lib.espeak_Synth(text, c.c_size_t(len(text) + 1), 0, 1, 0, 1, None, None)
         or not audio
