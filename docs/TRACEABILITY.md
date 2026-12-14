@@ -14,7 +14,10 @@ T1–T5, M1–M6, J1–J6, TC5, TC6.04, E1–E2, G2–G5 and D5. See
 [reviewed evidence](../dialogue/answers.py), [wording validator](../dialogue/wording.py),
 [adapter replay](../tests/test_local.py), [live overlap regression](../tests/test_streaming.py),
 [provider tests](../tests/test_llm.py) and [browser states](reports/04b-sheet.jpg).
-The v2 scorer remains frozen. Bedrock inference and human evaluation remain unverified.
+The v2 scorer remains frozen. [Attempt two](../bench/results-04b/socket-2.json)
+verified one ECOM write after keypad cancellation. Live latency missed target.
+The [blind comparison](reports/04b-dialogue-llm.md#measured-comparison) shows lower
+OpenAI citation coverage. Bedrock inference and human evaluation remain unverified.
 
 | ID | Step | Code or artefact | Tests or review | Status |
 |---|---|---|---|---|

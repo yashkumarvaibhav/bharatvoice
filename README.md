@@ -22,7 +22,9 @@ timeouts on reference text, the saved transcripts and the 24 scripts. It refresh
 the development rules rows. The second runs a synthetic caller through the real
 loopback WebSocket with fake providers, muted verification and a fresh confirmation.
 The last command checks the pinned manifest, including the holdout, without inference.
-Read the committed comparison for the one-shot blind results. The historical
+Run `.venv/bin/python -m scripts.summary_04b` to refresh the report from the
+committed rows. The OpenAI arm improved saved transcript scores but lost blind KB
+coverage and missed the live latency goal. Keep rules as the default for demonstrations. The historical
 `python -m scripts.eval_v2` command rewrites 04a files, so use the 04a revision
 in a separate checkout for historical reproduction.
 
