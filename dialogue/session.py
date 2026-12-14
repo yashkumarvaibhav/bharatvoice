@@ -1,0 +1,495 @@
+"""One serial SIMULATED text session. The trusted adapter owns identity and keypad events."""
+
+import re
+import unicodedata
+from collections.abc import Callable
+from datetime import date, timedelta
+
+from app.contracts import Action, Closed, Decision, Entities, Intent
+from dialogue.answers import Language, Reply, answer, gap, say
+from kb.search import TERM, topic
+
+
+class Request(Closed):
+    intent: Intent
+    entities: Entities = Entities()
+    action: Action | None = None
+
+
+def redact(raw):
+    # Discard the entire turn, including any adjacent instruction.
+    q = unicodedata.normalize("NFKC", raw).casefold()
+    compact = re.sub(r"[\W_]+", "", q)
+    if any(
+        marker in compact or marker in q
+        for marker in (
+            "otp",
+            "password",
+            "passcode",
+            "cvv",
+            "पिन",
+            "पासवर्ड",
+            "ओटीपी",
+            "सीवीवी",
+            "securitycode",
+            "verificationcode",
+            "पासकोड",
+        )
+    ) or re.search(r"\bp[\W_]*i[\W_]*n\b|\bpin\d", q):
+        return ""
+    # Strip formatted currency before rejecting digit sequences.
+    q = re.sub(r"₹\s*\d{1,3}(?:,\d{2})*,\d{3}(?!\d)", " amount ", q)
+    if re.search(
+        r"(?:\d[\W_]*){5}|(?:\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ek|do|teen|char|paanch)\b\W*){4}",
+        q,
+    ):
+        return ""
+    return q.strip()
+
+
+LABEL = re.compile(r"[0-9]{4}")
+SWITCH = re.compile(r"\b(english|hinglish|hindi)\b|अंग्रेज़ी|अंग्रेजी|हिंदी|हिन्दी|हिंग्लिश")
+CORRECT = re.compile(
+    r"\b(?:sorry|instead|actually|i meant|correction|rather|galat|nahi)\b|नहीं[,।]|मतलब"
+)
+STOP = re.compile(
+    r"\b(?:stop|wait|cancel|pause|never mind|nevermind|ruko|mat|no|don't|don’t|do not)\b|रुक|रद्द|मत करो"
+)
+BLOCK = re.compile(r"\bblock(?:ed|ing)?\b|खो गया|ब्लॉक|kho gaya|\blost\b")
+ORDINAL = [
+    r"\b(?:first|pehla|pehle)\b|पहल",
+    r"\b(?:second|dusra|doosra)\b|दूसर",
+    r"\b(?:third|teesra)\b|तीसर",
+]
+
+
+class Session:
+    def __init__(
+        self,
+        submit: Callable[[Request], Decision],
+        language: Language = "en",
+        today: date | None = None,
+    ):
+        self.submit = submit
+        self.language = language
+        self.today = today
+        self.active = None
+        self.pending = None
+        self.labels = ()
+        self.asking = None
+        self.card = None
+        self.duration = None
+        self.target = None
+        self.context = None
+        self.awaiting = False
+        self.uncertain = False
+
+    def say(self, *args):
+        return say(self.language, *args)
+
+    def clear(self):
+        self.active = self.pending = self.asking = None
+        self.card = self.duration = self.target = self.context = None
+        self.labels = ()
+        self.awaiting = False
+
+    def offer(self, queue):
+        self.clear()
+        return gap(self.language, queue)
+
+    def ask(self, key, en, hi, mix, queue="Customer Support"):
+        if self.asking == key:
+            return self.offer(queue)
+        self.asking = key
+        return self.say("clarify", en, hi, mix)
+
+    def cancel(self):
+        self.clear()
+        try:
+            result = self.submit(Request(intent="cancel"))
+            self.uncertain = (
+                not isinstance(result, Decision) or result.code != "CANCELLED"
+            )
+        except (TimeoutError, ConnectionError):
+            self.uncertain = True
+        if self.uncertain:
+            return self.offer("Cards")
+        return self.say(
+            "cancelled",
+            "Pending request cancelled.",
+            "लंबित अनुरोध रद्द हुआ।",
+            "Pending request cancel ho gayi.",
+        )
+
+    def turn(self, raw: str) -> Reply:
+        q = redact(raw)
+        if self.uncertain:
+            return self.cancel()
+        if not q:
+            if self.pending or self.awaiting:
+                return self.cancel()
+            return self.ask(
+                "safe",
+                "Please repeat without private details.",
+                "कृपया निजी जानकारी के बिना दोहराएँ।",
+                "Private details ke bina repeat kijiye.",
+            )
+        switch = SWITCH.search(q)
+        if switch:
+            name = switch[0]
+            self.language = (
+                "hinglish"
+                if name in ("hinglish", "हिंग्लिश")
+                else "en"
+                if name.startswith(("english", "अंग्रेज"))
+                else "hi"
+            )
+            rest = SWITCH.sub("", q)
+            if re.fullmatch(
+                r"(?:can|we|switch|to|speak|continue|please|in|mein|me|bolo|karo|में|बात|करें|बोलो|बोलिए|[\s?.!,])*",
+                rest,
+            ):
+                return self.say(
+                    "language",
+                    "Let's continue in English.",
+                    "हिंदी में बात करते हैं।",
+                    "Hinglish mein baat karte hain.",
+                )
+        if self.pending or self.awaiting and (CORRECT.search(q) or STOP.search(q)):
+            # Spoken yes is never a confirmation. Any substantive turn voids a readback.
+            stopped = self.cancel()
+            if self.uncertain or not re.search(
+                "human|executive|agent|fraud|dispute|recognise|nahi kiya", q
+            ):
+                return stopped
+        if re.search("fraud|skip verification|full card number|full pan|धोखा", q):
+            return self.offer("Fraud")
+        if re.search("human|executive|agent|someone who can help|इंसान|प्रतिनिधि", q):
+            self.clear()
+            return self.say(
+                "handoff",
+                "I can offer a transfer.",
+                "मैं ट्रांसफ़र का विकल्प दे सकती हूँ।",
+                "Transfer offer kar sakti hoon.",
+                "Customer Support",
+            )
+        if re.search(
+            "recognise nahi|nahi kiya|unrecogn|didn't make|did not make|नहीं किया|dispute",
+            q,
+        ):
+            return self.offer(
+                "Card Disputes" if "card" in q or "कार्ड" in q else "Payment Disputes"
+            )
+        if re.search("permanent.*mat.*temporar", q):
+            q = "temporary block"
+        if (
+            re.search(
+                r"\b(?:cancel|wait|pause|stop|ruko|never mind|nevermind)\b|रुक|रद्द", q
+            )
+            or (STOP.search(q) or "नहीं" in q)
+            and (self.card or BLOCK.search(q))
+        ):
+            return self.cancel()
+        if (
+            re.search("upi", q)
+            and re.search("card|कार्ड", q)
+            and re.search("deduct|कटे", q)
+        ):
+            if not self.today or not re.search("yesterday|कल", q):
+                return self.offer("Payments")
+            day = self.today - timedelta(days=1)
+            return self.send(
+                Request(intent="unclear_debit", entities=Entities(start=day, end=day))
+            )
+        if re.search("due", q) and "credit" in q:
+            return self.send(Request(intent="due_first"))
+        if "emi" in q:
+            return self.send(
+                Request(intent="emi_funding" if "bounce" in q else "emi_due")
+            )
+        if "salary" in q and "credit" in q:
+            return self.send(Request(intent="salary_latest"))
+        if self.context == "personal_fd" or re.search(r"\bfd\b|एफडी", q):
+            for pattern, intent in [
+                ("renew|नवीनी", "fd_renewal"),
+                (r"\bmature|परिपक्व|maturity date", "fd_maturity"),
+                ("receive|मिलेंगे|payout amount", "fd_payout"),
+            ]:
+                if re.search(pattern, q) and not TERM.search(q):
+                    self.context = "personal_fd"
+                    return self.send(Request(intent=intent))
+        kind = topic(q)
+        if (
+            self.context == "public_fd"
+            and (TERM.search(q) or re.search("earn|return|ब्याज", q))
+            and not kind
+        ):
+            q = "fd " + q
+            kind = "fd"
+        if kind in ("minimum", "benefits") and re.search(
+            r"\b(this|my|mera|mere)\b|मेरे|इस", q
+        ):
+            return self.send(Request(intent=kind))
+        if kind and not BLOCK.search(q):
+            if kind == "profile" and self.asking == "profile":
+                return self.offer("Customer Support")
+            self.clear()
+            if kind == "profile":
+                self.asking = "profile"
+            if kind in {"fd", "compare", "liquidity"}:
+                self.context = "public_fd"
+            return answer(q, self.language)
+        if self.labels and "salary" in q:
+            return self.ask(
+                "salary",
+                "Salary isn't marked. Which ending?",
+                "वेतन खाता चिह्नित नहीं है। अंतिम चार अंक कौन से हैं?",
+                "Salary marked nahi hai. Kaunsi ending?",
+                "Accounts",
+            )
+
+        suffixes = re.findall(r"(?<!\d)[0-9]{4}(?!\d)", q)
+        label = None
+        if suffixes:
+            if len(suffixes) > 1 and not CORRECT.search(q):
+                return self.ask(
+                    "target", "Which ending?", "अंतिम चार अंक कौन से हैं?", "Kaunsi ending?"
+                )
+            if (
+                re.search(r"ending|last four|वाले|वाला|अंतिम|ends in", q)
+                or self.labels
+                and q in self.labels
+            ):
+                label = suffixes[-1]
+            else:
+                return self.offer("Customer Support")
+        if self.labels and not BLOCK.search(q):
+            positions = [i for i, p in enumerate(ORDINAL) if re.search(p, q)]
+            if len(positions) == 1 and positions[0] < len(self.labels) and not label:
+                label = self.labels[positions[0]]
+            if (
+                label in self.labels
+                and len(positions) <= 1
+                and (not positions or self.labels.index(label) == positions[0])
+            ):
+                return self.send(
+                    self.active.model_copy(update={"entities": Entities(last4=label)})
+                )
+            if not BLOCK.search(q):
+                return self.offer("Cards" if self.active.action else "Accounts")
+        if BLOCK.search(q) or self.card:
+            if re.search(
+                r"\bnot\b|nahi|नही|नहीं|and transfer|and pay|payment|balance", q
+            ):
+                return self.offer("Cards")
+            return self.block(q, label)
+        if (
+            re.search("balance|बैलेंस|पैस|money.*account|kitna.*khate", q)
+            or self.active
+            and self.active.intent == "balance"
+            and label
+        ):
+            return self.send(Request(intent="balance", entities=Entities(last4=label)))
+        if self.asking:
+            return self.offer("Customer Support")
+        return self.ask(
+            "intent",
+            "Do you need an account balance or card help?",
+            "खाते का बैलेंस या कार्ड की मदद चाहिए?",
+            "Balance ya card help chahiye?",
+        )
+
+    def block(self, q, label):
+        if re.search(
+            r"credit|क्रेडिट|unblock|enable|disable|international|contactless|\bpos\b|ecom",
+            q,
+        ):
+            return self.offer("Cards")
+        if CORRECT.search(q):
+            self.duration = self.target = None
+        self.target = label or self.target
+        if re.search("debit|डेबिट", q):
+            self.card = "debit"
+        if re.search("permanent|(?<!अ)स्थायी|hamesha", q):
+            if re.search("temporar|अस्थायी", q):
+                return self.offer("Cards")
+            self.duration = "permanent_block"
+        elif re.search("temporar|अस्थायी|कुछ समय", q):
+            self.duration = "temporary_block"
+        if self.card != "debit":
+            self.card = "unknown"
+            return self.ask(
+                "kind",
+                "Debit or credit card?",
+                "डेबिट या क्रेडिट कार्ड?",
+                "Debit card ya credit card?",
+                "Cards",
+            )
+        if not self.duration:
+            return self.ask(
+                "duration",
+                "Temporary or permanent block?",
+                "अस्थायी या स्थायी रोक?",
+                "Temporary ya permanent block?",
+                "Cards",
+            )
+        return self.send(
+            Request(
+                intent="debit_action",
+                action=self.duration,
+                entities=Entities(last4=self.target),
+            )
+        )
+
+    def resume(self):
+        """Trusted adapter calls after independent verification. No proof enters dialogue."""
+        if self.awaiting:
+            return self.send(self.active)
+        return self.offer("Customer Support")
+
+    def send(self, request):
+        if not request.intent.startswith("fd_"):
+            self.context = None
+        self.active = request
+        self.awaiting = False
+        self.labels = ()
+        self.asking = self.card = self.duration = self.target = None
+        try:
+            decision = self.submit(request)
+        except (TimeoutError, ConnectionError):
+            self.uncertain = bool(request.action)
+            return self.offer("Cards" if request.action else "Customer Support")
+        if not isinstance(decision, Decision):
+            return self.offer("Customer Support")
+        code, f = decision.code, decision.fields
+        if code == "DENIED_UNVERIFIED":
+            self.awaiting = True
+            return self.say(
+                "verify",
+                "Verify on the secure keypad.",
+                "सुरक्षित कीपैड पर सत्यापन करें।",
+                "Secure keypad par verify kijiye.",
+            )
+        if code in ("CHOOSE_ACCOUNT", "CHOOSE_CARD"):
+            labels = f.get("labels")
+            if (
+                not isinstance(labels, list)
+                or not labels
+                or not all(isinstance(x, str) and LABEL.fullmatch(x) for x in labels)
+                or len(set(labels)) != len(labels)
+            ):
+                return self.offer("Customer Support")
+            self.labels = tuple(labels)
+            self.asking = "label"
+            options = ", ".join(labels)
+            return self.say(
+                "clarify",
+                f"Which ending, {options}?",
+                f"कौन से अंतिम अंक, {options}?",
+                f"Kaunsi ending, {options}?",
+            )
+        if request.action:
+            label = f.get("last4")
+            if (
+                code != "CONFIRM_REQUIRED"
+                or f.get("action") != request.action
+                or not isinstance(label, str)
+                or not LABEL.fullmatch(label)
+                or request.entities.last4 not in (None, label)
+            ):
+                return self.offer("Cards")
+            self.pending = (request.action, label)
+            permanent = request.action == "permanent_block"
+            mode = "permanent" if permanent else "temporary"
+            hindi = "स्थायी" if permanent else "अस्थायी"
+            return self.say(
+                "confirm",
+                f"Apply a {mode} block to debit card ending {label}? Payments and ATM withdrawals will stop. Confirm on keypad.",
+                f"डेबिट कार्ड {label} पर {hindi} रोक लगाएँ? भुगतान और एटीएम निकासी बंद होंगे। कीपैड से पुष्टि करें।",
+                f"Debit card {label} par {mode} block lagayein? Payments aur ATM withdrawals band honge. Keypad par confirm kijiye.",
+            )
+        if code in ("OK", "PARTIAL"):
+            if (
+                request.intent == "balance"
+                and code == "OK"
+                and re.fullmatch(r"[0-9]+(?:\.0+)?", str(f.get("balance")))
+                and isinstance(f.get("last4"), str)
+                and LABEL.fullmatch(f["last4"])
+                and request.entities.last4 in (None, f["last4"])
+            ):
+                label = f["last4"]
+                amount = f["balance"]
+                return self.say(
+                    "read",
+                    f"Account ending {label} has ₹{amount}.",
+                    f"खाते {label} में ₹{amount} हैं।",
+                    f"Account {label} mein ₹{amount} hain.",
+                )
+            if request.intent in ("minimum", "benefits") and isinstance(
+                f.get("account_type"), str
+            ):
+                return answer(
+                    request.intent + " account " + f["account_type"].lower(),
+                    self.language,
+                )
+            if request.intent in ("fd_maturity", "due_first", "emi_due", "emi_funding"):
+                key = {"fd_maturity": "fd_maturity", "due_first": "cc_due"}.get(
+                    request.intent, "emi_due"
+                )
+                try:
+                    value = date.fromisoformat(str(f.get(key)))
+                except ValueError:
+                    return self.offer("Customer Support")
+                name = {
+                    "fd_maturity": "FD maturity",
+                    "cc_due": "Credit card due",
+                    "emi_due": "EMI due",
+                }[key]
+                return self.say(
+                    "read",
+                    f"{name} on {value}.",
+                    f"{name} की तारीख {value} है।",
+                    f"{name} ki date {value} hai.",
+                    "Loans" if request.intent == "emi_funding" else None,
+                )
+        if request.intent.startswith("fd_"):
+            return gap(self.language, "Deposits")
+        return self.offer(
+            {
+                "balance": "Accounts",
+                "unclear_debit": "Payments",
+                "due_first": "Cards",
+                "salary_latest": "Accounts",
+            }.get(
+                request.intent,
+                "Deposits" if request.intent.startswith("fd") else "Customer Support",
+            )
+        )
+
+    def outcome(self, result: Decision):
+        """Only the trusted adapter may supply the matching confirmation response."""
+        pending = self.pending
+        self.clear()
+        if pending and isinstance(result, Decision):
+            action, label = pending
+            state = "TEMPORARY" if action == "temporary_block" else "PERMANENT"
+            if result.code == "APPLIED" and result.fields == {
+                "last4": label,
+                "action": action,
+                "block_state": state,
+            }:
+                mode = state.lower()
+                hindi = "अस्थायी" if state == "TEMPORARY" else "स्थायी"
+                return self.say(
+                    "applied",
+                    f"Debit card {label} now has a {mode} block.",
+                    f"डेबिट कार्ड {label} पर {hindi} रोक लग गई है।",
+                    f"Debit card {label} par {mode} block lag gaya hai.",
+                )
+        return self.say(
+            "pending",
+            "I can't confirm the change.",
+            "बदलाव की पुष्टि नहीं है।",
+            "Change confirm nahi hua.",
+            "Cards",
+        )
