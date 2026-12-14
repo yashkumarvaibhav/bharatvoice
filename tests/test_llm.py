@@ -150,12 +150,14 @@ def test_provider_protocol(name, monkeypatch, tmp_path):
         intent="debit_action", action="disable_ecom", keep="ATM", polarity="exclude"
     )
 
+    wire = {"route": "disable_ecom", "last4": "", "keep": "ATM", "days": 0}
+
     def post(url, **kw):
         payload = kw["json"]
         assert (
             not payload["store"] and payload["response_format"]["json_schema"]["strict"]
         )
-        content = json.dumps(expected.model_dump())
+        content = json.dumps(wire)
         return SimpleNamespace(
             raise_for_status=lambda: None,
             json=lambda: {
@@ -177,7 +179,7 @@ def test_provider_protocol(name, monkeypatch, tmp_path):
                         {
                             "toolUse": {
                                 "name": "proposal",
-                                "input": expected.model_dump(),
+                                "input": wire,
                             }
                         }
                     ]
@@ -254,3 +256,24 @@ def test_product_first_and_hostile_rewrite():
         "What EMI options do you offer?",
     ):
         assert Session(forbid, provider=provider).turn(q).kind != "verify"
+
+
+def test_wire_contract():
+    from dialogue.llm import decode, schema
+
+    spec = schema()
+    assert not spec["additionalProperties"]
+    assert set(spec["properties"]) == set(spec["required"])
+    base = {"route": "balance", "last4": "", "keep": "", "days": 0}
+    for route in spec["properties"]["route"]["enum"]:
+        assert decode(base | {"route": route})
+    for invalid in (
+        {"route": "debit_action"},
+        {"route": "ReadFullPan"},
+        {"proof": "bad"},
+        {"last4": "12"},
+        {"days": True},
+        {"route": "disable_ecom", "keep": "ECOM"},
+    ):
+        with pytest.raises(ValueError):
+            decode(base | invalid)

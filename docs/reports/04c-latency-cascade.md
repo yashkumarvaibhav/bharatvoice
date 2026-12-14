@@ -23,3 +23,7 @@ The [free outage replay](../../bench/results-04c/offline.txt) matched rules row 
 ## Public product routing
 
 Product questions enter a separate lookup path before private handlers. It first checks unmodified constraints and reviewed passage bundles. An unsupported result may use a proposed approved search term, with citation validation repeated. Personal reads proposed on unclear inputs require independent evidence. [Regression](../../tests/test_llm.py) uses a deliberately wrong private FD proposal against development information turns and all saved variants. Existing personal account selection tests still pass. Only development inputs informed changes. A classifier cannot guarantee correct interpretation of arbitrary unseen or garbled speech.
+
+## Closed provider format
+
+04b already requested strict JSON but permitted incompatible field combinations. [Four-field schema](../../dialogue/llm.py) uses one route for a read, action, public expansion, transfer or other response, a constrained ending, protected channel set and bounded day count. Code expands this into the existing validated proposal. Amounts, dates, language and wording remain deterministic. The shorter instruction and 80-token cap replace 04b's 192-token cap. The provider can no longer generate arbitrary framing text or propose a read and write together. Protocol tests cover both providers, all routes and conflicting fields.
