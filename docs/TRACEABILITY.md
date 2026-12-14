@@ -4,18 +4,18 @@
 05a local integration · 06 deployment · 07 evaluation · 08 package. All integrations are SIMULATED.
 Paths in planned rows and items marked “later” are proposed. Step 03 covers the internal SIMULATED service. See [policy results](reports/03-policy-cases.md).
 “Mapped” means the fixture and fallback were checked against inputs. [05a](reports/05a-local-integration.md) covers integrated synthetic turns with a browser keypad.
-Live speech recognition and end-to-end audio evaluation remain pending.
+[02b](reports/02b-live-speech.md) adds loopback PCM, speech evaluation and rechecked J6 wording. Cloud smoke failed. Human evaluation remains pending.
 
 | ID | Step | Code or artefact | Tests or review | Status |
 |---|---|---|---|---|
-| T1 | 02,07 | voice/, web/softphone.html | tests/voice.test.js, [synthetic replay](reports/02-replay.json) | Partial, offline greetings and interruption. Live STT blocked |
+| T1 | 02,02b,07 | voice/, web/softphone.html, app/live.py | tests/voice.test.js, [synthetic replay](reports/02-replay.json) | Live PCM and cancellation via scripts/live_check.py. Cloud smoke unresolved |
 | T2 | 04,05 | dialogue/session.py | tests/test_dialogue.py | Offline fixed handlers, clarification and switches. Statistical calibration pending |
 | T3 | 01,04 | kb/search.py, dialogue/answers.py | tests/test_kb.py, [retrieval audit](reports/04-dialogue-kb.md) | Reviewed templates and dated slabs. No earnings basis |
 | T4 | 01,03 | bank/reads.py, bank/writes.py, db/schema.sql | tests/test_reads.py, tests/test_control.py | Verified, SIMULATED |
 | T5 | 01,03,06,07 | control/, app/contracts.py, app/main.py | tests/test_internal.py, tests/test_control.py, later deployment checks | Partial, policy and import boundary |
 | T6 | 03,05,07 | control/queue.py, db/schema.sql, app/console.py | tests/test_queue.py, tests/test_console.py, [captures](reports/05-screens/) | SIMULATED queue and journey counts verified, audio latency unavailable |
-| M1 | 02,04 | voice/session.js, voice/speak.py, web/phone.js | [greetings, switches and status panel](reports/02-voice-spike.md#screenshots) | In-memory button choice, offline TTS and text fallback. Spoken selection blocked |
-| M2 | 04 | dialogue/session.py | tests/test_dialogue.py MT A–H | Offline representative turns and corrections |
+| M1 | 02,04 | voice/session.js, voice/speak.py, web/phone.js | [greetings, switches and status panel](reports/02-voice-spike.md#screenshots) | 02b button and spoken selection with Session, local TTS |
+| M2 | 04 | dialogue/session.py | tests/test_dialogue.py MT A–H | 02b per-turn language and fixed Session handlers, no LLM |
 | M3 | 03,05a | control/verifier.py, bank/seed.py, control/local.py | tests/test_control.py, tests/test_seed.py, [browser replay](../scripts/integration.js) | Track paused, retry and customer lockout verified |
 | M4 | 01,03 | bank/reads.py, control/policy.py | tests/test_reads.py, tests/test_policy_cases.py | Verified, scoped data |
 | M5 | 03,05a | control/policy.py, bank/writes.py, control/local.py | tests/test_control.py, tests/test_internal.py, [browser replay](../scripts/integration.js) | Separate keypad, invalidation, replay and concurrent delivery verified |
@@ -26,20 +26,20 @@ Live speech recognition and end-to-end audio evaluation remain pending.
 | J3 | 01,03,04,05a,07 | control/policy.py, bank/writes.py, dialogue/, control/local.py | tests/test_dialogue.py, tests/test_control.py, [browser replay](../scripts/integration.js) | One TEMPORARY write after independent confirmation, duplicate rejected |
 | J4 | 05,05a,07 | control/queue.py, scripts/queue_demo.py, control/local.py | tests/test_queue.py, [console](reports/05-screens/390/queue.png), [browser replay](../scripts/integration.js) | Hinglish Card Disputes receipt matched in console |
 | J5 | 03,05,05a,07 | control/policy.py, audit_event, control/local.py | tests/test_control.py, [browser replay](../scripts/integration.js) | Forced denials, zero bank calls and independent UNBLOCKED check |
-| J6 | 03,05,05a,07 | bank/writes.py, control/, dialogue/, control/local.py | tests/test_console.py, tests/test_control.py, [browser replay](../scripts/integration.js) | NOT_APPLIED and RECORDED checked, lost reply stays pending under Control contract |
-| E1 | 01,07 | data/organiser/Recordings, tests/fixtures/test_cases.jsonl | tests/test_cases.py, later scored replay | Partial, inputs only |
-| E2 | 02,07 | scripts/replay.js | [timing records](reports/02-replay.json) | Partial, browser first audio and barge-in only |
+| J6 | 03,05,05a,07 | bank/writes.py, control/, dialogue/, control/local.py | tests/test_console.py, tests/test_control.py, [browser replay](../scripts/integration.js) | 02b tests/test_local.py verifies rechecked block wording and Cards. Lost response stays PENDING internally |
+| E1 | 01,07 | data/organiser/Recordings, tests/fixtures/test_cases.jsonl | tests/test_cases.py, later scored replay | 02b scripts/bench_speech.py and bench/results/summary.json, unverified references |
+| E2 | 02,07 | scripts/replay.js | [timing records](reports/02-replay.json) | 02b partial/final, Kajal first read and browser stop. End-to-end human measures pending |
 | G1 | 01,03,07 | data/organiser/README.md, app/, bank/ | tests/test_internal.py, tests/test_policy_cases.py | Verified for 01 and 03 |
 | G2 | 03,04,07 | control/verifier.py, app/contracts.py, dialogue/ | tests/test_dialogue.py, tests/test_internal.py, tests/test_seed.py | Partial, offline text and API and audit sinks |
 | G3 | 03,04,07 | control/policy.py, bank/writes.py, dialogue/ | tests/test_dialogue.py, tests/test_control.py | Partial, offline text and outcomes before speech |
 | G4 | 03,07 | control/, app/main.py | tests/test_control.py, tests/test_internal.py | Verified, service boundary |
 | G5 | 04,05,07 | dialogue/session.py, control/queue.py | tests/test_dialogue.py, tests/test_queue.py | Named offline offers and accepted transfers |
 | G6 | 01,08 | data/organiser/README.md, later release inventory | provenance and manifest review | Partial, data |
-| D1 | 02–05,05a | integrated prototype, control/local.py | J1–J6, [browser replay](../scripts/integration.js) | [Synthetic J1–J6](reports/05a-local-integration.md) verified, live STT unavailable |
+| D1 | 02–05,05a | integrated prototype, control/local.py | J1–J6, [browser replay](../scripts/integration.js) | [Synthetic J1–J6](reports/05a-local-integration.md) verified, separate 02b speech smoke |
 | D2 | 08 | live and recorded demo | rehearsal and playback | Planned |
 | D3 | 01,03,08 | README.md, Dockerfile, compose.yaml, Makefile, uv.lock, .github/workflows/ci.yml | tests/test_health.py, Compose smoke and CI | Verified for 01 and 03 |
 | D4 | 08 | architecture overview | trust boundary walkthrough | Planned |
-| D5 | 07,08 | evaluation report | reproduce E1–E2 | Planned |
+| D5 | 02b,07,08 | scripts/speech_scores.py | offline score replay | Partial speech evidence |
 | D6 | 05,05a,08 | [SIMULATED trace](reports/05-d6.json), scripts/queue_demo.py, control/local.py | tests/test_console.py, [browser replay](../scripts/integration.js) | [Integrated redacted export](reports/05a-traces.json) matched in replay, packaging later |
 | D7 | 08 | disclosures | G6 review | Planned |
 | D8 | 08 | HackerEarth form | owner receipt | Planned |

@@ -89,9 +89,9 @@ for additional gap intents. Return only recorded facts. Missing records prove ne
 4. **J6** Constructor-only fault hooks exercise fail, timeout_before and timeout_after. The last
    loses the reply after the actual transaction commits. Reconcile the same ID against the receipt
    and current card state without a second write. NOT_APPLIED gives FAILED. RECORDED or UNKNOWN
-   gives PENDING, even if the block is visible. Step 03 explicitly requires no success after a
-   timeout and takes precedence over the committed-success alternative in SPEC.md. Offer Cards
-   for follow-up. Step 05 owns queue acknowledgement.
+   gives PENDING, even if the block is visible. In 02b the trusted adapter may describe a verified current block after
+   RECORDED with matching request, suffix and state. UNKNOWN cannot support that wording.
+   Offer Cards for follow-up. Step 05 owns queue acknowledgement.
 
 ## Evidence
 

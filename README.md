@@ -2,6 +2,55 @@
 
 Private AUreka UC3 prototype. All banking and integrations are SIMULATED. Step 03 adds an internal policy API. The mock bank has no HTTP routes.
 
+## Live softphone · SIMULATED banking
+
+For laptop development use Python 3.12, uv, Chrome, PostgreSQL 16, FFmpeg and
+`libespeak-ng.so.1`. Use a private empty local database. Seed once, then reuse the
+same database and the private verifier file. The queue console uses the same DATABASE_URL.
+
+```sh
+createdb bv_live
+export DATABASE_URL=postgresql:///bv_live
+uv sync --locked --extra speech
+.venv/bin/python -m bank.seed
+# One-time download of public weights. Live CPU recognition uses local files only.
+.venv/bin/python -c 'from faster_whisper import WhisperModel; WhisperModel("small", device="cpu", compute_type="int8")'
+SPEECH=local .venv/bin/uvicorn app.live:app --host 127.0.0.1 --port 8010 --no-access-log
+```
+
+Open [the softphone](http://127.0.0.1:8010/), select a language, start the call and
+grant microphone permission. Use headphones and synthetic example requests only.
+Try “What is my savings account balance?” Pause after each turn. Use the first
+SIMULATED customer from the private verifier file for keypad entry. Never speak
+a code. The keypad masks input and disables the mic. Confirm and Cancel remain
+separate buttons. An acknowledged transfer ends recognition. Hang up before
+starting another call. Run `DATABASE_URL=postgresql:///bv_live .venv/bin/uvicorn app.console:app --host 127.0.0.1 --port 8011 --no-access-log`
+in another terminal for [the console](http://127.0.0.1:8011/).
+
+The development server is for trusted loopback use. Never expose or forward it.
+The default is the laptop fallback. The optional borrowed GPU is strictly for
+development with approved synthetic input, never demo or owner recordings.
+See [development setup and evidence](docs/reports/02b-live-speech.md).
+No LLM, remote queue, persistent microphone audio or transcript history.
+
+For an authorised Mumbai cloud run, the SSO setup and entry point are below.
+**The 02b smoke attempt has already been consumed.** The ledger blocks another.
+The historical Polly reservation exceeds the owner's revised cap, so replies use
+local stock speech. Leave the ledger intact. Do not run cloud commands for CI or
+offline development.
+
+```sh
+export AWS_PROFILE=aureka
+aws sso login --profile aureka
+aws sts get-caller-identity --region ap-south-1
+# Check AWSReservedSSO_TeamDeveloper before starting a separately authorised run.
+SPEECH=aws .venv/bin/uvicorn app.live:app --host 127.0.0.1 --port 8010 --no-access-log
+```
+
+Replay committed scores offline with `uv run --frozen python -m scripts.bench_speech score`.
+The live browser check uses synthetic media, fake speech providers and a disposable
+schema. Follow the next section's prerequisites and run `uv run --frozen python -m scripts.live_check`.
+
 ## Local integrated replay · SIMULATED
 
 From the repository root use uv, Node 22 or 24, installed Chrome and a local PostgreSQL 16

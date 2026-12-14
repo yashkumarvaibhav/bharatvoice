@@ -13,6 +13,7 @@ LEDGER = Path.home() / ".local/state/bharatvoice/02b.sqlite3"
 CAPS = (600, 60, 5000)
 # Include pre-change work even if this checkout is used with a fresh ledger.
 HISTORICAL = (510, 16803)
+LIVE_RESERVED = 15  # the one authorised smoke has already started
 
 
 def reserve(seconds=0, characters=0, *, path=LEDGER, live=False, start=False):
@@ -26,7 +27,10 @@ def reserve(seconds=0, characters=0, *, path=LEDGER, live=False, start=False):
         s, c = db.execute(
             "SELECT coalesce(sum(seconds),0), coalesce(sum(characters),0) FROM usage"
         ).fetchone()
-        m = db.execute("SELECT coalesce(sum(seconds),0) FROM smoke").fetchone()[0]
+        m = max(
+            LIVE_RESERVED,
+            db.execute("SELECT coalesce(sum(seconds),0) FROM smoke").fetchone()[0],
+        )
         s = max(s, HISTORICAL[0]) + (0 if live else seconds)
         m += seconds if live else 0
         c = max(c, HISTORICAL[1]) + characters
@@ -41,7 +45,8 @@ def reserve(seconds=0, characters=0, *, path=LEDGER, live=False, start=False):
         db.execute("DELETE FROM usage")
         db.execute("INSERT INTO usage VALUES (?,?)", (s, c))
         if live and seconds:
-            db.execute("INSERT INTO smoke VALUES (?)", (seconds,))
+            db.execute("DELETE FROM smoke")
+            db.execute("INSERT INTO smoke VALUES (?)", (m,))
         return {
             "sample_seconds": s,
             "live_seconds": m,

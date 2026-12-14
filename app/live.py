@@ -6,8 +6,9 @@ import json
 import os
 import re
 import secrets
+import unicodedata
 from collections import deque
-from contextlib import asynccontextmanager, suppress
+from contextlib import ExitStack, asynccontextmanager, suppress
 from pathlib import Path
 
 import psycopg
@@ -24,82 +25,15 @@ from voice.providers import Recogniser, Synthesiser, Whisper
 from voice.speak import PROMPTS
 
 # Partial captions are provisional. Only display closed banking vocabulary, never numbers.
-WORDS = {
-    "my",
-    "i",
-    "have",
-    "accounts",
-    "with",
-    "your",
-    "bank",
-    "please",
-    "both",
-    "in",
-    "separately",
-    "account",
-    "balance",
-    "savings",
-    "debit",
-    "credit",
-    "card",
-    "block",
-    "temporarily",
-    "permanent",
-    "lost",
-    "payment",
-    "check",
-    "show",
-    "tell",
-    "me",
-    "what",
-    "is",
-    "how",
-    "much",
-    "the",
-    "english",
-    "hindi",
-    "hinglish",
-    "switch",
-    "to",
-    "fixed",
-    "deposit",
-    "emi",
-    "fd",
-    "loan",
-    "interest",
-    "rate",
-    "charges",
-    "transaction",
-    "dispute",
-    "help",
-    "agent",
-    "mera",
-    "mere",
-    "hai",
-    "karo",
-    "kar",
-    "do",
-    "paisa",
-    "gaya",
-    "kitna",
-    "मेरे",
-    "खाते",
-    "में",
-    "कितना",
-    "पैसा",
-    "है",
-    "बचत",
-    "कार्ड",
-    "डेबिट",
-    "क्रेडिट",
-    "ब्लॉक",
-    "कर",
-    "दो",
-    "बैलेंस",
-    "बताओ",
-    "हिंदी",
-    "अंग्रेजी",
-}
+CAPTION_VOCABULARY = (
+    "account accounts agent balance bank block both card charges check credit "
+    "debit deposit dispute emi english fd fixed gaya hai have help hindi "
+    "hinglish how i in interest is kar karo kitna loan lost me mera mere much "
+    "my paisa payment permanent please rate savings separately show switch "
+    "tell temporarily the to transaction what with your अंग्रेजी कर कार्ड "
+    "कितना क्रेडिट खाते डेबिट पैसा बचत बताओ बैलेंस ब्लॉक में मेरे हिंदी है"
+)
+WORDS = frozenset(CAPTION_VOCABULARY.split())
 PAUSED = {"verify", "confirm", "receipt_pending", "acknowledged"}
 
 
@@ -108,6 +42,39 @@ def caption(text):
     return " ".join(w for w in re.sub(r"[.,?!।]", " ", safe).split() if w in WORDS)[
         -90:
     ]
+
+
+def spoken_turn(text):
+    # Restore only an explicitly scoped last-four slot, before Session's own secret check.
+    text = "".join(
+        str(unicodedata.decimal(c)) if c.isdecimal() else c for c in text.casefold()
+    )
+    numbers = {
+        w: str(i)
+        for words in (
+            "zero one two three four five six seven eight nine",
+            "शून्य एक दो तीन चार पाँच छह सात आठ नौ",
+        )
+        for i, w in enumerate(words.split())
+    }
+    unit = r"(?:[0-9]|" + "|".join(numbers) + ")"
+
+    def suffix(match):
+        parts = re.split(r"[ ,-]+", match[2])
+        return match[1] + "".join(numbers.get(w, w) for w in parts)
+
+    text = re.sub(
+        r"(\bending (?:in )?|आखिरी )("
+        + unit
+        + "(?:[ ,-]+"
+        + unit
+        + r"){3})(?![ ,-]*"
+        + unit
+        + r")(?!\w)",
+        suffix,
+        text,
+    )
+    return redact(text)
 
 
 def providers():
@@ -202,7 +169,10 @@ class Stream:
                 if hypothesis.language in {"en", "hi", "hinglish"}:
                     self.call.session.language = hypothesis.language
                 view = await asyncio.to_thread(
-                    self.call.step, self.call.cursor, "turn", redact(hypothesis.text)
+                    self.call.step,
+                    self.call.cursor,
+                    "turn",
+                    spoken_turn(hypothesis.text),
                 )
                 await self.reply(view)
                 self.busy = False
@@ -280,15 +250,15 @@ class Stream:
 
 
 def open_call(key):
-    conn = psycopg.connect(os.environ["DATABASE_URL"], autocommit=True)
-    try:
+    with ExitStack() as cleanup:
+        conn = psycopg.connect(os.environ["DATABASE_URL"], autocommit=True)
+        cleanup.callback(conn.close)
         customer = conn.execute(
             "SELECT customer_id FROM keypad_credential ORDER BY cif LIMIT 1"
         ).fetchone()[0]
-        return LocalCall(Control(conn, key), customer, "en")
-    except (ExceptionGroup, psycopg.Error):
-        conn.close()
-        raise
+        call = LocalCall(Control(conn, key), customer, "en")
+        cleanup.pop_all()
+        return call
 
 
 @app.websocket("/call")
@@ -301,10 +271,12 @@ async def call_socket(ws: WebSocket):
     try:
         call = await asyncio.to_thread(open_call, app.state.key)
         await Stream(ws, call, *app.state.engines).run()
-    except (ExceptionGroup, psycopg.Error):
+    except (ExceptionGroup, psycopg.Error) as exc:
+        while isinstance(exc, ExceptionGroup):
+            exc = exc.exceptions[0]
         # No payloads, exception strings or transcripts in application logs.
         with suppress(Exception):
-            await ws.close(1011)
+            await ws.close(1011, reason=type(exc).__name__[:60])
     finally:
         if call:
             try:
