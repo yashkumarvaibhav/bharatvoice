@@ -131,3 +131,71 @@ def test_hybrid():
     for kind in ("read", "confirm", "applied", "pending", "verify"):
         private = Reply("en", kind, "Keep this intact")
         assert render(private, "Hello. {facts}") == private
+
+
+@pytest.mark.parametrize("name", ["openai", "bedrock"])
+def test_provider_protocol(name, monkeypatch, tmp_path):
+    import json
+    from types import SimpleNamespace
+
+    from dialogue.llm import Model
+
+    for k in ("CI", "GITHUB_ACTIONS"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setattr(budget, "PATH", tmp_path / "db")
+    m = Model(name)
+    expected = Understanding(
+        intent="debit_action", action="disable_ecom", keep="ATM", polarity="exclude"
+    )
+
+    def post(url, **kw):
+        payload = kw["json"]
+        assert (
+            not payload["store"] and payload["response_format"]["json_schema"]["strict"]
+        )
+        content = json.dumps(expected.model_dump())
+        return SimpleNamespace(
+            raise_for_status=lambda: None,
+            json=lambda: {
+                "usage": {"prompt_tokens": 20, "completion_tokens": 10},
+                "choices": [{"finish_reason": "stop", "message": {"content": content}}],
+            },
+        )
+
+    def converse(**kw):
+        assert (
+            kw["inferenceConfig"]["maxTokens"] and len(kw["toolConfig"]["tools"]) == 1
+        )
+        return {
+            "stopReason": "tool_use",
+            "usage": {"inputTokens": 20, "outputTokens": 10},
+            "output": {
+                "message": {
+                    "content": [
+                        {
+                            "toolUse": {
+                                "name": "proposal",
+                                "input": expected.model_dump(),
+                            }
+                        }
+                    ]
+                }
+            },
+        }
+
+    m.client = SimpleNamespace(post=post, converse=converse)
+    assert m.propose("Only online off, keep ATM", {}) == expected
+    assert budget.totals()[0][4:] == (20, 10)
+
+
+def test_no_implied_action():
+    s = session(None)
+    for q in (
+        "online payment on my debit card",
+        "online status",
+        "disable ATM and POS",
+        "do not disable ECOM, keep ATM active",
+        "turn off contactless and online",
+    ):
+        s.turn(q)
+        assert not s.active or not s.active.action, q

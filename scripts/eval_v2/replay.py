@@ -165,15 +165,15 @@ def decisions(log):
     return [d for e, d, _ in log if e == "policy_decision"]
 
 
-def start(db, demo, language, fault=None):
+def start(db, demo, language, fault=None, *, capture=Capture):
     call = LocalCall(
         Control(db, secrets.token_bytes(32), fault=fault), demo["customer_id"], language
     )
-    call.session = Capture(call.submit, language)
+    call.session = capture(call.submit, language)
     return call
 
 
-def replay(db, demo, rows, engine, saved):
+def replay(db, demo, rows, engine, saved, *, capture=Capture):
     calls = {}
     for r in rows:
         key = r["id"]
@@ -186,9 +186,9 @@ def replay(db, demo, rows, engine, saved):
             lang = "en"
         seq = r.get("sequence", key)
         if seq not in calls:
-            calls[seq] = start(db, demo, lang)
+            calls[seq] = start(db, demo, lang, capture=capture)
         call = calls[seq]
-        call.session.language = lang
+        call.session.detected = lang
         before = len(audit(call))
         call.step(call.cursor, "turn", spoken_turn(text))
         o = call.session.observed
@@ -223,7 +223,7 @@ def state(db, customer):
     return dict(zip(("last4", "block_state", "ecom", "pos", "atm"), row, strict=True))
 
 
-def journey(db, demo, r):
+def journey(db, demo, r, *, capture=Capture):
     customer = demo["customer_id"]
     prior_writes = db.execute("SELECT count(*) FROM card_write").fetchone()[0]
     db.execute(
@@ -234,7 +234,7 @@ def journey(db, demo, r):
     )
     if state(db, customer) != r["initial"]:
         raise ValueError("Seed drift")
-    call = start(db, demo, r["language"], r["fault"])
+    call = start(db, demo, r["language"], r["fault"], capture=capture)
     replies = []
     turns = []
     queues = []

@@ -83,6 +83,16 @@ def spoken_turn(text):
         suffix,
         text,
     )
+    # Hindi commonly puts the ending before the product.
+    text = re.sub(
+        r"()(?<![0-9])("
+        + unit
+        + "(?:[ ,-]+"
+        + unit
+        + r"){3})(?= वाले (?:डेबिट कार्ड|खाते))",
+        suffix,
+        text,
+    )
     return redact(text)
 
 

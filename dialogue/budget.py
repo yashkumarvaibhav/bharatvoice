@@ -30,8 +30,12 @@ def reserve(provider, stage, cost, *, limit=None):
             "SELECT sum(cost),count(*),sum(stage=?) FROM charges WHERE provider=?",
             (stage, provider),
         ).fetchone()
+        # Leave headroom for final holdout and two bounded socket attempts.
+        ceiling = CAP
+        if stage == "comparison":
+            ceiling -= 120_000_000 if provider == "openai" else 50_000_000
         if (
-            (total or 0) + cost > CAP
+            (total or 0) + cost > ceiling
             or turns >= 850
             or (limit and (attempts or 0) >= limit)
         ):

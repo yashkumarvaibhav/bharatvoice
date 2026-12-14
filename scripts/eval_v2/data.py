@@ -13,14 +13,15 @@ def verify(path, expected):
         raise ValueError(f"Changed input {path}")
 
 
-def load():
+def load(*, include_blind=True):
     manifest = ROOT / "manifest.json"
     verify(manifest, PIN)
     spec = json.loads(manifest.read_text())
     if {f.name for f in ROOT.iterdir()} != set(spec["sha256"]) | {manifest.name}:
         raise ValueError("Unexpected corpus inventory")
     for name, digest in spec["sha256"].items():
-        verify(ROOT / name, digest)
+        if name != "blind.jsonl" or include_blind:
+            verify(ROOT / name, digest)
     for name, digest in spec["inputs"].items():
         verify(Path(name), digest)
     verify(Path(spec["original"]), spec["sha256"]["original.jsonl"])
@@ -43,4 +44,8 @@ def load():
             r["id"] for r in turns
         }:
             raise ValueError("Hypothesis alignment")
-    return turns + read("new") + read("blind"), saved, read("journeys")
+    return (
+        turns + read("new") + (read("blind") if include_blind else []),
+        saved,
+        read("journeys"),
+    )

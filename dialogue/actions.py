@@ -10,7 +10,7 @@ CHANNELS = {
     "POS": r"\bpos\b|point of sale|पीओएस",
 }
 OFF = r"\b(?:disable|deactivate|off|band|stop)\b|बंद"
-ON = r"\b(?:enable|activate|on|chalu|chaalu)\b|चालू"
+ON = r"\b(?:enable|activate|(?:turn|switch) on|chalu|chaalu)\b|चालू"
 NEG = r"\b(?:never|no|not|don.t|nahi|nahin|mat|wait|cancel|ruko)\b|नहीं|मत |रुक|रद्द"
 UNSUPPORTED = r"credit|क्रेडिट|international|domestic|contactless|tap to pay|विदेश|and (?:pay|transfer)"
 REPEAT = r"\b(?:repeat(?: that)?|what did you do|say that again|dobara batao|phir se batao)\b|फिर से बता|दोहराइ"
@@ -26,7 +26,8 @@ def channel_change(q, proposal):
     ):
         return ("read", "")
     # Remove whole keep clauses before looking for polarity.
-    rest = q
+    rest = re.sub(r"\bon(?=\s+(?:my |the |this )?(?:debit |credit )?card)", " ", q)
+    rest = re.sub(r"\bon(?=\s*(?:please)?[?.! ]*$)", "enable", rest)
     kept = set()
     for c, p in CHANNELS.items():
         pattern = rf"(?:\b(?:keep|leave)\s+(?:the )?(?:{p})|(?:{p})[^,।]{{0,28}}?(?:rehne|rahne|रहने|unchanged|alone))"
@@ -34,10 +35,16 @@ def channel_change(q, proposal):
         if count:
             kept.add(c)
     if not re.search(OFF + "|" + ON, rest):
+        if re.search("enabled|disabled", q) and re.search(UNSUPPORTED, q):
+            return ("handoff", "")
         return None
     if re.search(UNSUPPORTED + "|block|ब्लॉक", q):
         return ("handoff", "")
-    if kept and re.search(r"nahi[, ]", rest):
+    if (
+        kept
+        and re.search(r"nahi[, ]", rest)
+        and re.search(ON + "|" + OFF, rest.split("nahi")[-1])
+    ):
         rest = rest.split("nahi")[-1]
     if re.search(NEG, rest):
         return ("cancel", "")

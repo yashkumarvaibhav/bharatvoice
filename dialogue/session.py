@@ -144,6 +144,14 @@ class Session:
     def understand(self, q):
         if not self.provider or not q or self.uncertain or len(q) > 600:
             return None
+        if LABEL.search(q) and not (
+            self.labels
+            or re.search(
+                r"ending|ends in|last four|वाले|वाला|अंतिम|आखिरी|₹|rupee|रुप|above|[,]|[0-9] years",
+                q,
+            )
+        ):
+            return None
         state = {
             k: v
             for k, v in {
@@ -154,6 +162,9 @@ class Session:
                 "action": self.active.action if self.active else self.duration,
                 "card": self.card,
                 "last": self.last_kind,
+                "target": self.active.entities.last4 if self.active else self.target,
+                "tenure_months": self.fd_months,
+                "residence": self.residence,
             }.items()
             if v
         }
@@ -182,6 +193,7 @@ class Session:
         self.keep = ""
         self.parsed = None
         self.amount = mention(q)
+        self.public_intent = None
         if (
             q
             and re.fullmatch(rf"(?:{REPEAT})[?.! ।]*", q)
@@ -236,6 +248,14 @@ class Session:
                     "हिंदी में बात करते हैं।",
                     "Hinglish mein baat karte hain.",
                 )
+        if self.pending and re.search(
+            r"^(?:cancel|never mind|रद्द)[, .]+(?:then |instead )?", q
+        ):
+            replacement = re.sub(
+                r"^(?:cancel|never mind|रद्द)[, .]+(?:then |instead )?", "", q
+            )
+            if channel_change(replacement, None):
+                q = replacement
         change = channel_change(q, self.parsed)
         if self.pending or self.awaiting and (CORRECT.search(q) or STOP.search(q)):
             # Spoken yes is never a confirmation. Any substantive turn voids a readback.
@@ -279,6 +299,16 @@ class Session:
                 "Card Disputes" if "card" in q or "कार्ड" in q else "Payment Disputes"
             )
         parsed = self.parsed
+        if (
+            parsed
+            and parsed.polarity == "read_only"
+            and parsed.intent in {"debit_status", "pos_status", "switches"}
+        ):
+            return self.send(
+                Request(
+                    intent=parsed.intent, entities=Entities(last4=parsed.last4 or None)
+                )
+            )
         if change or re.search(
             r"\bunblock\b|अनब्लॉक|block.*(?:enable it again|दोबारा चालू)", q
         ):
@@ -315,13 +345,14 @@ class Session:
             and not re.search(r"ending [0-9]{4}.*ending [0-9]{4}", q)
         ):
             return self.cancel()
-        if parsed and parsed.polarity == "cancel":
+        if parsed and parsed.polarity == "cancel" and not self.card:
             return self.cancel()
         if (
             parsed
             and parsed.action
             and parsed.action.endswith("_block")
             and not BLOCK.search(q)
+            and re.search("freeze|suspend|deactivate|रोक|बंद|band", q)
             and not self.card
             and re.search("debit|डेबिट", q)
             and not re.search(NEG + "|" + UNSUPPORTED, q)
@@ -364,10 +395,21 @@ class Session:
                 )
             )
         if parsed and not (
-            self.labels or self.card or BLOCK.search(q) or STOP.search(q)
+            self.labels
+            or self.card
+            or BLOCK.search(q)
+            or STOP.search(q)
+            and parsed.polarity != "read_only"
         ):
             if parsed.polarity == "cancel" or parsed.intent == "cancel":
                 return self.cancel()
+            if parsed.intent == "clarify" or parsed.clarify == "intent":
+                return self.ask(
+                    "intent",
+                    "Which banking service do you need?",
+                    "किस बैंकिंग सेवा की ज़रूरत है?",
+                    "Kaunsi banking service chahiye?",
+                )
             if parsed.intent == "greeting":
                 return self.say(
                     "clarify",
@@ -375,7 +417,7 @@ class Session:
                     "मैं कैसे मदद करूँ?",
                     "Main kaise help karun?",
                 )
-            if parsed.handoff:
+            if parsed.handoff and parsed.intent != "public":
                 return self.offer(parsed.handoff)
             if (
                 parsed.intent
@@ -384,6 +426,44 @@ class Session:
                 and not parsed.clarify
                 and parsed.role != "filter"
             ):
+                if parsed.intent in (
+                    "salary_credit",
+                    "upi_total",
+                    "unclear_debit",
+                    "upcoming",
+                ):
+                    if not self.today:
+                        return self.offer("Accounts")
+                    if parsed.intent == "salary_credit" and re.search(
+                        "this month|इस महीने", q
+                    ):
+                        period = (self.today.replace(day=1), self.today)
+                    elif parsed.intent == "upi_total" and re.search(
+                        "this week|इस हफ्ते|इस सप्ताह", q
+                    ):
+                        period = (
+                            self.today - timedelta(days=self.today.weekday()),
+                            self.today,
+                        )
+                    elif parsed.intent == "unclear_debit" and re.search(
+                        "yesterday|कल", q
+                    ):
+                        period = (self.today - timedelta(days=1),) * 2
+                    elif parsed.intent == "upcoming" and parsed.days:
+                        period = (
+                            self.today,
+                            self.today + timedelta(days=parsed.days - 1),
+                        )
+                    else:
+                        return self.ask(
+                            "dates", "Which dates?", "कौन सी तारीखें?", "Kaunsi dates?"
+                        )
+                    return self.send(
+                        Request(
+                            intent=parsed.intent,
+                            entities=Entities(start=period[0], end=period[1]),
+                        )
+                    )
                 entities = Entities(
                     last4=parsed.last4 or None,
                     slot=2 if parsed.intent == "secondary_balance" else None,
@@ -429,6 +509,13 @@ class Session:
                 if re.search(pattern, q) and not TERM.search(q):
                     self.context = "personal_fd"
                     return self.send(Request(intent=intent))
+        if (
+            parsed
+            and parsed.intent == "public"
+            and parsed.handoff
+            and parsed.terms in {"unsupported", ""}
+        ):
+            return self.offer(parsed.handoff)
         if parsed and parsed.intent == "public" and parsed.terms:
             rewritten = rewrite(q, parsed.terms)
             if not rewritten:
@@ -482,6 +569,12 @@ class Session:
             self.clear()
             reply = answer(q, self.language)
             if reply.citations:
+                if (
+                    self.amount
+                    and self.amount[0] == "calculation_input"
+                    and re.search("earn|ब्याज|return|interest|kitna", q)
+                ):
+                    self.public_intent = "fd_earnings"
                 self.context = "public_fd"
                 self.fd_months, self.residence = term, residence
             return reply
@@ -505,6 +598,7 @@ class Session:
                 self.asking = "profile"
             if kind in {"compare", "liquidity"}:
                 self.context = "public_fd"
+            self.public_intent = kind if kind in {"compare", "liquidity"} else None
             return answer(q, self.language)
         if self.labels and "salary" in q:
             return self.ask(

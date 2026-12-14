@@ -10,3 +10,5 @@ node_modules/
 .demo-codes*
 bench/owner/audio/
 docs/reports/*-screens/
+
+bench/results-04b/fake/
