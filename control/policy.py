@@ -192,7 +192,7 @@ class Control:
                     raise RuntimeError
                 response = writes.apply(self.conn, event)
                 if not isinstance(response, Decision):
-                    raise RuntimeError("missing write result")
+                    raise TypeError("missing write result")
                 if response.code == "APPLIED":
                     field, expected = writes.TARGETS[event.action]
                     if response.fields != {
@@ -201,7 +201,7 @@ class Control:
                         field: expected,
                     }:
                         raise RuntimeError("unverified write result")
-            except (TimeoutError, RuntimeError, psycopg.Error) as exc:
+            except (TimeoutError, RuntimeError, TypeError, psycopg.Error) as exc:
                 failure = "TIMEOUT" if isinstance(exc, TimeoutError) else "WRITE_ERROR"
             else:
                 if self.fault != "timeout_after":
