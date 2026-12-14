@@ -1,0 +1,186 @@
+"""Trusted adapter for one terminal SIMULATED transfer per call."""
+
+from dataclasses import replace
+from uuid import uuid4
+
+import psycopg
+
+from dialogue.answers import say
+
+ROUTES = {
+    "Cards": ("Cards", "Card assistance"),
+    "Card Disputes": ("Card Disputes", "Unrecognised card payment"),
+    "Payment Disputes": ("Card Disputes", "Disputed payment"),
+    "Fraud": ("Fraud", "Suspected fraud"),
+    "Loans": ("Loans", "Loan assistance"),
+    "Customer Support": ("General", "General assistance"),
+    "Accounts": ("General", "Account enquiry"),
+    "Deposits": ("General", "Deposit terms"),
+    "Payments": ("General", "Payment enquiry"),
+    "General": ("General", "General assistance"),
+}
+KINDS = {
+    "read",
+    "answer",
+    "applied",
+    "cancelled",
+    "language",
+    "clarify",
+    "verify",
+    "confirm",
+    "pending",
+    "handoff",
+}
+
+
+class Handoff:
+    """Use observe on each serial Session reply. Only accept on explicit consent."""
+
+    def __init__(self, control, call):
+        self.control = control
+        self.call = call
+        self.db = control.conn
+        self.offer = None
+
+    def observe(self, reply):
+        if reply.kind not in KINDS or reply.language not in ("en", "hi", "hinglish"):
+            raise ValueError("Unknown dialogue state")
+        team, reason = ROUTES[reply.queue or "General"]
+        if reply.kind == "pending":
+            reason = "Card change unconfirmed"
+        elif reply.reason:
+            if reply.reason not in (
+                "Repeated confusion",
+                "Human requested",
+                "Service unavailable",
+            ):
+                raise ValueError("Unknown reason")
+            reason = reply.reason
+        elif not reply.queue:
+            reason = {
+                "clarify": "Clarification needed",
+                "verify": "Verification needed",
+                "confirm": "Confirmation needed",
+            }.get(reply.kind, reply.kind)
+        with self.control._serial(self.call):
+            if self.db.execute(
+                "SELECT 1 FROM transfer WHERE call_id=%s", (self.call,)
+            ).fetchone():
+                raise ValueError("Call already handed off")
+            event = self.db.execute(
+                """INSERT INTO audit_event(call_id,event,detail,language,reason)
+                VALUES (%s,'dialogue',%s,%s,%s) RETURNING event_id""",
+                (self.call, reply.kind, reply.language, reason),
+            ).fetchone()[0]
+            if reply.queue:
+                self.control._audit(self.call, "transfer_offered", team)
+        self.offer = (event, team, reply.language) if reply.queue else None
+        if reply.queue and reply.queue != team:
+            return replace(
+                reply, text=reply.text.replace(reply.queue, team), queue=team
+            )
+        return reply
+
+    def accept(self, *, available=True, lose_reply=False):
+        """Constructor-independent fault switches are local test inputs only."""
+        if self.db.info.transaction_status != psycopg.pq.TransactionStatus.IDLE:
+            raise ValueError("Delivery requires independent commit")
+        if not self.offer:
+            raise ValueError("No active offer")
+        event, team, lang = self.offer
+        try:
+            receipt = self._deliver(event, team, available)
+            if lose_reply:
+                receipt = None
+        except psycopg.Error:
+            receipt = None
+        if not receipt:
+            return say(
+                lang,
+                "receipt_pending",
+                f"Receipt from {team} is pending. Would you like me to retry?",
+                f"{team} से पुष्टि बाकी है। फिर कोशिश करूँ?",
+                f"{team} ki receipt pending hai. Phir try karoon?",
+            )
+        return say(
+            lang,
+            "acknowledged",
+            f"{team} received your request. The team will check your identity before helping.",
+            f"{team} को अनुरोध मिल गया है। टीम पहले आपकी पहचान जाँचेगी।",
+            f"{team} queue ko aapki request mil gayi hai. Team aapki pehchaan verify karegi.",
+        )
+
+    def _deliver(self, event, team, available):
+        call = self.call
+        with self.control._serial(call):
+            latest = self.db.execute(
+                """SELECT event_id FROM audit_event
+                WHERE call_id=%s AND event='dialogue' ORDER BY event_id DESC LIMIT 1""",
+                (call,),
+            ).fetchone()
+            if latest != (event,):
+                raise ValueError("Stale offer")
+            created = self.db.execute(
+                """INSERT INTO transfer(call_id,offer_id,ticket,team,verified)
+                SELECT %s,%s,%s,%s,EXISTS(
+                  SELECT 1 FROM verified_call JOIN keypad_credential USING(customer_id)
+                  WHERE call_id=%s AND expires_at>clock_timestamp()
+                  AND (locked_until IS NULL OR locked_until<=clock_timestamp()))
+                ON CONFLICT(call_id) DO NOTHING RETURNING ticket""",
+                (call, event, uuid4(), team, call),
+            ).fetchone()
+            if created:
+                self.control._consume(call, invalidate=True)
+                self.control._audit(call, "transfer_requested", team, created[0])
+        return deliver(self.control, call, available=available)
+
+
+def deliver(control, call, *, available=True):
+    """Retry from durable state on reconnect. Commit receipt before returning it."""
+    if control.conn.info.transaction_status != psycopg.pq.TransactionStatus.IDLE:
+        raise ValueError("Delivery requires independent commit")
+    with control._serial(call):
+        row = control.conn.execute(
+            "SELECT ticket,receipt,team FROM transfer WHERE call_id=%s FOR UPDATE",
+            (call,),
+        ).fetchone()
+        if not row:
+            raise ValueError("No transfer")
+        ticket, receipt, team = row
+        if not receipt:
+            control._audit(call, "delivery_attempt", team, ticket)
+            if available:
+                receipt = uuid4()
+                control.conn.execute(
+                    "UPDATE transfer SET receipt=%s WHERE call_id=%s", (receipt, call)
+                )
+                control._audit(call, "queue_acknowledged", team, receipt)
+            else:
+                control._audit(call, "error", "QUEUE_UNAVAILABLE", ticket)
+    return receipt
+
+
+def assign(conn, ticket, agent, *, release=False):
+    with conn.transaction():
+        row = conn.execute(
+            """SELECT call_id,agent FROM transfer WHERE ticket=%s
+            AND receipt IS NOT NULL FOR UPDATE""",
+            (ticket,),
+        ).fetchone()
+        if not row:
+            return False
+        call, owner = row
+        if owner == agent and not release:
+            return True
+        if owner != (agent if release else None):
+            return False
+        conn.execute(
+            "UPDATE transfer SET agent=%s WHERE ticket=%s",
+            (None if release else agent, ticket),
+        )
+        conn.execute(
+            """INSERT INTO audit_event(call_id,event,request_id)
+            VALUES (%s,%s,%s)""",
+            (call, "released" if release else "assigned", ticket),
+        )
+    return True

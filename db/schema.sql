@@ -73,3 +73,42 @@ END
 $$;
 CREATE OR REPLACE TRIGGER append_only BEFORE UPDATE OR DELETE OR TRUNCATE ON audit_event
  FOR EACH STATEMENT EXECUTE FUNCTION reject_audit_change();
+
+-- SIMULATED. Each dialogue event carries only a closed category and language.
+ALTER TABLE audit_event ADD COLUMN IF NOT EXISTS language text
+ CHECK (language IN ('en','hi','hinglish'));
+ALTER TABLE audit_event ADD COLUMN IF NOT EXISTS reason text;
+CREATE TABLE IF NOT EXISTS transfer (
+ call_id uuid PRIMARY KEY,
+ offer_id bigint UNIQUE NOT NULL REFERENCES audit_event(event_id),
+ ticket uuid UNIQUE NOT NULL, team text NOT NULL
+ CHECK(team IN ('General','Loans','Cards','Card Disputes','Fraud')),
+ verified boolean NOT NULL,
+ receipt uuid UNIQUE, agent uuid,
+ CHECK(agent IS NULL OR receipt IS NOT NULL)
+);
+
+CREATE OR REPLACE VIEW journey AS
+WITH last_turn AS (
+ SELECT DISTINCT ON (call_id) call_id,language,reason,detail
+ FROM audit_event WHERE event='dialogue' ORDER BY call_id,event_id DESC
+), counts AS (
+ SELECT call_id,
+ count(*) FILTER (WHERE event='dialogue' AND detail='clarify') AS clarifications,
+ count(*) FILTER (WHERE event='error' OR
+   (event='verification_result' AND detail<>'VERIFIED')) AS failures,
+ count(*) FILTER (WHERE event='delivery_attempt') AS attempts
+ FROM audit_event GROUP BY call_id
+)
+SELECT call_id,language,reason,clarifications,failures,attempts,
+ detail NOT IN ('read','answer','applied','cancelled') OR ticket IS NOT NULL AS unresolved,
+ clarifications>=2 OR failures>0 OR attempts>1 OR reason='Repeated confusion' AS high_friction
+FROM last_turn JOIN counts USING(call_id) LEFT JOIN transfer USING(call_id);
+
+CREATE OR REPLACE VIEW journey_report AS
+ SELECT language,reason,count(*) AS calls,
+ count(*) FILTER (WHERE unresolved) AS unresolved,
+ count(*) FILTER (WHERE high_friction) AS high_friction,
+ sum(clarifications)::bigint AS clarifications,
+ NULL::numeric AS median_audio_ms
+ FROM journey GROUP BY language,reason;

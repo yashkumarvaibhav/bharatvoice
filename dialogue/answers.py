@@ -20,6 +20,7 @@ class Reply:
     queue: str | None = None
     citations: tuple[dict, ...] = ()
     bank: str = "SIMULATED"
+    reason: str | None = None
 
 
 def say(lang, kind, en, hi, mix, queue=None, citations=()):

@@ -3,6 +3,7 @@
 import re
 import unicodedata
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import date, timedelta
 
 from app.contracts import Action, Closed, Decision, Entities, Intent
@@ -103,7 +104,7 @@ class Session:
 
     def ask(self, key, en, hi, mix, queue="Customer Support"):
         if self.asking == key:
-            return self.offer(queue)
+            return replace(self.offer(queue), reason="Repeated confusion")
         self.asking = key
         return self.say("clarify", en, hi, mix)
 
@@ -170,12 +171,15 @@ class Session:
             return self.offer("Fraud")
         if re.search("human|executive|agent|someone who can help|इंसान|प्रतिनिधि", q):
             self.clear()
-            return self.say(
-                "handoff",
-                "I can offer a transfer.",
-                "मैं ट्रांसफ़र का विकल्प दे सकती हूँ।",
-                "Transfer offer kar sakti hoon.",
-                "Customer Support",
+            return replace(
+                self.say(
+                    "handoff",
+                    "I can offer a transfer.",
+                    "मैं ट्रांसफ़र का विकल्प दे सकती हूँ।",
+                    "Transfer offer kar sakti hoon.",
+                    "Customer Support",
+                ),
+                reason="Human requested",
             )
         if re.search(
             "recognise nahi|nahi kiya|unrecogn|didn't make|did not make|नहीं किया|dispute",
@@ -353,7 +357,7 @@ class Session:
         if re.search(r"rewards?|shopping|cashback", q) and "card" in q:
             return self.offer("Cards")
         if self.asking:
-            return self.offer("Customer Support")
+            return replace(self.offer("Customer Support"), reason="Repeated confusion")
         return self.ask(
             "intent",
             "Do you need an account balance or card help?",
@@ -420,10 +424,16 @@ class Session:
             decision = self.submit(request)
         except (TimeoutError, ConnectionError):
             self.uncertain = bool(request.action)
-            return self.offer("Cards" if request.action else "Customer Support")
+            return replace(
+                self.offer("Cards" if request.action else "Customer Support"),
+                reason="Service unavailable",
+            )
         if not isinstance(decision, Decision):
             self.uncertain = bool(request.action)
-            return self.offer("Cards" if request.action else "Customer Support")
+            return replace(
+                self.offer("Cards" if request.action else "Customer Support"),
+                reason="Service unavailable",
+            )
         code, f = decision.code, decision.fields
         if code == "DENIED_UNVERIFIED":
             self.awaiting = True
