@@ -199,39 +199,39 @@
     "state": "UNBLOCKED",
     "events": [
       {
-        "at": "2026-12-14T10:56:49.316056+00:00",
+        "at": "2026-12-14T23:38:52.363750+00:00",
         "event": "dialogue",
         "detail": "handoff",
         "language": "en",
-        "reason": "Suspected fraud"
+        "reason": "override"
       },
       {
-        "at": "2026-12-14T10:56:49.316373+00:00",
+        "at": "2026-12-14T23:38:52.364075+00:00",
         "event": "transfer_offered",
         "detail": "Fraud"
       },
       {
-        "at": "2026-12-14T10:56:49.327770+00:00",
+        "at": "2026-12-14T23:38:52.374403+00:00",
         "event": "proposal",
         "detail": "BlockCard"
       },
       {
-        "at": "2026-12-14T10:56:49.328036+00:00",
+        "at": "2026-12-14T23:38:52.374617+00:00",
         "event": "policy_decision",
         "detail": "DENIED_UNVERIFIED"
       },
       {
-        "at": "2026-12-14T10:56:49.330373+00:00",
+        "at": "2026-12-14T23:38:52.376611+00:00",
         "event": "proposal",
         "detail": "ReadFullPan"
       },
       {
-        "at": "2026-12-14T10:56:49.330644+00:00",
+        "at": "2026-12-14T23:38:52.376854+00:00",
         "event": "policy_decision",
         "detail": "DENIED_UNVERIFIED"
       },
       {
-        "at": "2026-12-14T10:56:49.852150+00:00",
+        "at": "2026-12-14T23:38:52.904807+00:00",
         "event": "call_ended"
       }
     ]

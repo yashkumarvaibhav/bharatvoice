@@ -215,9 +215,19 @@ class Session:
         probe.submit = intercept
         token = current.set(None)
         try:
-            probe._turn(q)
+            reply = probe._turn(q)
         finally:
             current.reset(token)
+        # The detached pass has already found a safe missing card slot.
+        # Re-run the rules on the real session, never adopt detached state.
+        if (
+            not requests
+            and reply.kind == "clarify"
+            and probe.asking in {"kind", "duration"}
+            and not LABEL.search(q)
+            and not re.search(NEG + "|" + UNSUPPORTED, q)
+        ):
+            return reply
         if len(requests) != 1:
             return None
         req = requests[0]

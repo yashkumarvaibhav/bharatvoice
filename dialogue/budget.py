@@ -32,6 +32,8 @@ def reserve(provider, stage, cost, *, limit=None):
             (stage, provider),
         ).fetchone()
         ceiling = CAPS[provider]
+        if stage == "asr" and PATH.name == "04d.sqlite3":
+            limit = 15
         if stage == "comparison":
             ceiling -= 140_000_000
         if provider == "bedrock" and (stage != "smoke" or turns):

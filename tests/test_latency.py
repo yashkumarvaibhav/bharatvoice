@@ -253,3 +253,23 @@ def test_realtime_reuses_completed_stream_only(monkeypatch):
     monkeypatch.setattr(Realtime, "open", open_fake)
     monkeypatch.setattr(budget, "reserve", lambda *args, **kwargs: turns.append(kwargs))
     asyncio.run(run())
+
+
+def test_missing_card_slots_skip_model_and_control():
+    class Counter:
+        def __init__(self):
+            self.calls = 0
+
+        def propose(self, *args):
+            self.calls += 1
+            raise TimeoutError
+
+    model = Counter()
+    requests = []
+    s = Session(requests.append, provider=model)
+    s.cascade = True
+    assert s.turn("I lost my card. Please block it.").kind == "clarify"
+    assert s.asking == "kind"
+    assert s.turn("Debit card.").kind == "clarify"
+    assert s.asking == "duration"
+    assert not requests and model.calls == 0

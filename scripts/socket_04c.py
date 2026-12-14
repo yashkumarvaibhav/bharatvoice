@@ -115,7 +115,7 @@ async def replay(port, ctx):
                 report["journey_failed"] = True
         async with connection() as ws:
             await key("greet")
-            for name, text in PROBES:
+            for name, text in ctx.get("probes", PROBES):
                 view = await say(name, text)
                 if view["kind"] in {"verify", "confirm"}:
                     await key("cancel", view)

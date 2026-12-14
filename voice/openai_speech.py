@@ -255,7 +255,21 @@ class MiniSpeech:
                 "Main iski pushti nahi kar sakti.",
             ),
         }[language]
-        for text in (*fixed[:1], *openings, *fixed[1:]):
+        from dialogue.refusals import LINES
+
+        i = ("en", "hi", "hinglish").index(language)
+        denials = [
+            re.split(r"(?<=[.!?।])\s+", pair[i][0], maxsplit=1)[0]
+            for pair in LINES.values()
+        ]
+        for text in (
+            *fixed[:1],
+            *openings[:1],
+            *fixed[1:3],
+            *denials,
+            *openings[1:],
+            *fixed[3:],
+        ):
             if (language, text) not in self.prompts:
                 try:
                     self.prompts[language, text] = [
