@@ -25,7 +25,12 @@ class Fake:
         async for chunk in chunks:
             assert len(chunk) == 3200
             yield Transcript("do not block my card", "en", False)
-        yield Transcript("temporarily block debit card", "en", True)
+        text = (
+            "temporarily block debit card"
+            if self.turns % 2
+            else "Only disable online payments, keep ATM active"
+        )
+        yield Transcript(text, "en", True)
 
     async def speak(self, text, language):
         try:
@@ -37,11 +42,27 @@ class Fake:
             raise
 
 
+class FakeAcknowledgement:
+    async def speak(self, text, language):
+        yield b"\x80\x20\x80\xdf" * 800
+
+
 def run():
     fake = Fake()
     capture = os.getenv("CAPTURE") == "1"
     live.providers = lambda: (fake, fake)
-    with sandbox() as (_, demo), socket.socket() as sock:
+    live.Stock = FakeAcknowledgement
+    os.environ["DIALOGUE"] = "rules"
+    with sandbox() as (db, demo), socket.socket() as sock:
+        original = live.open_call
+
+        def reset(key):
+            db.execute(
+                "UPDATE card_controls SET block_state='UNBLOCKED',atm=true,ecom=true,pos=true"
+            )
+            return original(key)
+
+        live.open_call = reset
         sock.bind(("127.0.0.1", 0))
         server = uvicorn.Server(
             uvicorn.Config(live.app, access_log=False, log_level="error")
@@ -61,12 +82,16 @@ def run():
             if child.returncode:
                 raise RuntimeError(child.stderr.replace(demo[0]["code"], "REDACTED"))
             timings = json.loads(child.stdout)
-            assert fake.turns == len(timings) and fake.cancelled >= len(timings)
+            assert db.execute(
+                "SELECT count(*) FROM card_write WHERE action='disable_ecom'"
+            ).fetchone() == (len(timings),)
+            assert fake.turns == 2 * len(timings) and fake.cancelled >= len(timings)
             if capture:
                 Path("docs/reports/04b-barge.json").write_text(
                     json.dumps(timings, indent=2) + "\n"
                 )
         finally:
+            live.open_call = original
             server.should_exit = True
             thread.join()
 

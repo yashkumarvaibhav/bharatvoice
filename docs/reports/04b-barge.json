@@ -2,36 +2,64 @@
   {
     "width": 360,
     "lang": "en",
-    "stopMs": 197.09999999403954
+    "stopMs": 198.19999998807907,
+    "scheduledMs": [
+      944,
+      938
+    ]
   },
   {
     "width": 390,
     "lang": "hi",
-    "stopMs": 192.29999999701977
+    "stopMs": 197.5,
+    "scheduledMs": [
+      956,
+      930
+    ]
   },
   {
     "width": 768,
     "lang": "mix",
-    "stopMs": 197.59999999403954
+    "stopMs": 200,
+    "scheduledMs": [
+      926,
+      928
+    ]
   },
   {
     "width": 1024,
     "lang": "en",
-    "stopMs": 192.8999999910593
+    "stopMs": 94.5,
+    "scheduledMs": [
+      955,
+      908
+    ]
   },
   {
     "width": 1280,
     "lang": "hi",
-    "stopMs": 95.09999999403954
+    "stopMs": 192.90000000596046,
+    "scheduledMs": [
+      903,
+      930
+    ]
   },
   {
     "width": 1440,
     "lang": "mix",
-    "stopMs": 102.90000000596046
+    "stopMs": 95.40000000596046,
+    "scheduledMs": [
+      953,
+      922
+    ]
   },
   {
     "width": 1920,
     "lang": "en",
-    "stopMs": 101
+    "stopMs": 99.30000001192093,
+    "scheduledMs": [
+      954,
+      923
+    ]
   }
 ]

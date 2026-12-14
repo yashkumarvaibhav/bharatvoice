@@ -61,10 +61,22 @@ async function check(browser,width,lang) {
   await p.waitForSelector('body[data-reply=cancelled]')
   await shot('resumed')
   assert.equal(await p.evaluate(()=>fake.tracks[0].enabled),true)
+  await p.evaluate(()=>{fake.volume.gain.value=.4})
+  await p.waitForFunction(()=>document.querySelector('#detail').textContent.includes('Listening…'))
+  await p.evaluate(()=>{fake.volume.gain.value=0})
+  await p.waitForSelector('body[data-reply=confirm]')
+  assert.equal(await p.evaluate(()=>fake.tracks[0].enabled),false)
+  await shot('online-only')
+  await p.waitForFunction(()=>performance.getEntriesByName('end-of-speech-to-reply').length===2)
+  const scheduledMs = await p.evaluate(()=>performance.getEntriesByName('end-of-speech-to-reply').map(e=>Math.round(e.duration)))
+  await p.click('#action')
+  await p.waitForSelector('body[data-reply=applied]')
+  assert.equal(await p.evaluate(()=>fake.tracks[0].enabled),true)
+  await shot('applied')
   await p.click('#end')
   await shot('ended')
   await p.close()
-  return {width,lang,stopMs}
+  return {width,lang,stopMs,scheduledMs}
 }
 
 ;(async()=>{

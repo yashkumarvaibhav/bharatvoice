@@ -224,3 +224,57 @@ def test_finalising_barge():
         )
 
     asyncio.run(run())
+
+
+def test_overlap_during_control():
+    from threading import Event as ThreadEvent
+
+    from voice.providers import Transcript
+
+    started, release = ThreadEvent(), ThreadEvent()
+
+    class Worker(Call):
+        def __init__(self):
+            self.actions = []
+            self.samples = iter(["temporary block debit card", "wait"])
+
+        def step(self, cursor, action, text=None):
+            self.actions.append((action, text))
+            if text == "temporary block debit card":
+                started.set()
+                assert release.wait(2)
+                self.phase = "confirm"
+            else:
+                self.phase = "ready"
+            return {"text": "SIMULATED", "language": "hi"}
+
+        async def listen(self, chunks):
+            async for _ in chunks:
+                pass
+            yield Transcript(next(self.samples), "en", True)
+
+    async def run():
+        ws = Socket()
+        call = Worker()
+        stream = live.Stream(ws, call, call, call)
+
+        async def speak():
+            await stream.frame(b"\xff\x1f" * 1600)
+            for _ in range(9):
+                await stream.frame(bytes(3200))
+
+        async with asyncio.TaskGroup() as stream.tasks:
+            await speak()
+            assert await asyncio.to_thread(started.wait, 2)
+            await speak()
+            release.set()
+        assert call.actions == [
+            ("turn", "temporary block debit card"),
+            ("cancel", None),
+            ("turn", "wait"),
+        ]
+        assert (
+            sum(m["type"] == "reply" for m in ws.messages if isinstance(m, dict)) == 1
+        )
+
+    asyncio.run(run())
