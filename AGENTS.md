@@ -22,7 +22,8 @@ Read first: `docs/SPEC.md` (requirement IDs), `docs/TRACEABILITY.md`, and the pr
 6. **App secrets** (API keys) never in git: `.env` is gitignored, `.env.example` lists names only; the app reads
    the environment or AWS SSM at start-up.
 7. **AWS:** create no AWS resource unless your prompt says so. Region `ap-south-1`; tags `Owner=yashkumarvaibhav`,
-   `Project=bharatvoice`.
+   `Project=GitBooster` (organiser manual). Use only `AWS_PROFILE=aureka` (SSO, short-lived); never access keys. No real
+   personal data and no stored audio in the AWS account; on-demand calls only, with `max_tokens` and turn caps on Bedrock.
 8. **Tests:** fast unit tests locally are fine as a pre-check; GitHub Actions on your pushed tip is the gate. Keep CI
    quick (dependency cache, no matrix): the repo runs on limited free minutes.
 9. **Git:** work only on your `task/NN-name` branch; small commits pushed often; never push to `main`. No
