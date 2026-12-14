@@ -9,7 +9,7 @@ import re
 import secrets
 import unicodedata
 from collections import deque
-from contextlib import ExitStack, asynccontextmanager, suppress
+from contextlib import ExitStack, aclosing, asynccontextmanager, suppress
 from pathlib import Path
 from time import monotonic
 
@@ -206,18 +206,19 @@ class Stream:
 
     async def speak(self, text, language, ended=None):
         mark("tts_start")
-        async for chunk in sentences(self.tts, text, language):
-            mark("pcm")
-            if ended is not None:
-                self.timings.append(
-                    round(1000 * (asyncio.get_running_loop().time() - ended))
-                )
-                ended = None
-            await self.ws.send_bytes(chunk)
-            mark("sent")
-            if (timer := current.get()) and "reported" not in timer:
-                self.profiles.append(relative(timer))
-                mark("reported")
+        async with aclosing(sentences(self.tts, text, language)) as pcm:
+            async for chunk in pcm:
+                mark("pcm")
+                if ended is not None:
+                    self.timings.append(
+                        round(1000 * (asyncio.get_running_loop().time() - ended))
+                    )
+                    ended = None
+                await self.ws.send_bytes(chunk)
+                mark("sent")
+                if (timer := current.get()) and "reported" not in timer:
+                    self.profiles.append(relative(timer))
+                    mark("reported")
         await self.ws.send_json({"type": "done"})
 
     async def reply(self, view, ended=None):

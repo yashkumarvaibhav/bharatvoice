@@ -99,7 +99,13 @@ const live = {
         current.port.onmessage = ({data}) => {
           if (node !== current || signal.aborted || session.state === 'keypad' || session.muted) return
           if (data.reduce((sum,x)=>sum+x*x,0) > data.length*400*400) { lastSpeech = performance.now(); session.interrupt() }
-          if (socket.bufferedAmount < 64000 && socket.readyState === WebSocket.OPEN) socket.send(data.buffer)
+          // Preserve the entire PCM sequence under temporary backpressure.
+          // Fail the call on a full turn of backlog instead of decoding gaps.
+          if (socket.readyState !== WebSocket.OPEN || socket.bufferedAmount >= 3200*300) {
+            session.close('unavailable')
+            return
+          }
+          socket.send(data.buffer)
         }
         input.connect(node).connect(context.destination)
       }

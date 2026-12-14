@@ -34,6 +34,8 @@ async function check(browser,width,lang) {
   await shot('muted')
   await p.click('#mute')
   await p.evaluate(()=>{
+    // A backlog of two seconds used to silently discard the microphone.
+    Object.defineProperty(WebSocket.prototype, 'bufferedAmount', {get:()=>64000})
     const original = AudioBufferSourceNode.prototype.stop
     AudioBufferSourceNode.prototype.stop = function() {
       window.stopMs ??= performance.now()-window.onset
