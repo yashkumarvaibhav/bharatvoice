@@ -68,9 +68,17 @@ def check(event):
 
 
 class Realtime:
+    def __init__(self, *, capped=False):
+        self.capped = capped
+
     async def listen(self, chunks):
         from websockets.asyncio.client import connect
 
+        if self.capped:
+            from dialogue.budget import reserve as charge
+
+            # At most 302 x 100 ms including pre-roll. Bill 31 seconds up front.
+            charge("openai", "asr", 8_783_334)
         async with connect(
             "wss://api.openai.com/v1/realtime?intent=transcription",
             additional_headers=headers(),
@@ -102,9 +110,15 @@ class Realtime:
 
             async def send():
                 state = None
+                samples = 0
                 async for frame in chunks:
                     data, state = audioop.ratecv(frame, 2, 1, 16000, 24000, state)
-                    reserve(samples=len(data) // 2)
+                    samples += len(data) // 2
+                    if self.capped:
+                        if samples > 31 * 24000:
+                            raise RuntimeError("ASR limit")
+                    else:
+                        reserve(samples=len(data) // 2)
                     await ws.send(
                         json.dumps(
                             {
@@ -141,12 +155,22 @@ class Realtime:
 
 
 class MiniSpeech:
+    def __init__(self, *, capped=False):
+        self.capped = capped
+
     async def speak(self, text, language):
         import httpx
 
         auth = headers()
         prompt = "Read the supplied reply exactly, clearly in Indian English, Hindi or Hinglish as written. Read numeric strings digit by digit."
-        reserve(characters=len(text) + len(prompt))
+        if self.capped:
+            from dialogue.budget import reserve as charge
+
+            # Character-priced streaming is bounded even on cancelled synthesis.
+            text = re.sub(r"(?<!\d)\d{4}(?!\d)", lambda m: " ".join(m[0]), text)
+            charge("openai", "tts", len(text) * 15000)
+        else:
+            reserve(characters=len(text) + len(prompt))
         body = {
             "model": "gpt-4o-mini-tts",
             "voice": "coral",
@@ -154,6 +178,9 @@ class MiniSpeech:
             "input": text,
             "response_format": "pcm",
         }
+        if self.capped:
+            body.update(model="tts-1", voice="nova")
+            del body["instructions"]
         async with (
             httpx.AsyncClient(trust_env=False, timeout=30) as client,
             client.stream(

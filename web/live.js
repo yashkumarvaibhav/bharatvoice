@@ -6,6 +6,7 @@ const live = {
     const socket = new WebSocket('ws://' + location.host + '/call')
     socket.binaryType = 'arraybuffer'
     const sources = new Set()
+    let lastSpeech, meaningful = false
     let stream, input, node, next = 0, accepting = false, finished = false
     function send(action, value, cursor) {
       if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({action,value,cursor}))
@@ -56,6 +57,11 @@ const live = {
         sources.add(source)
         source.onended = () => { sources.delete(source); source.disconnect(); settled() }
         next = Math.max(next,context.currentTime)
+        if (meaningful && lastSpeech) {
+          performance.measure('end-of-speech-to-reply', {start:lastSpeech, end:performance.now()+1000*(next-context.currentTime)})
+          meaningful = false
+          lastSpeech = null
+        }
         source.start(next)
         next += buffer.duration
         if (session.state !== 'keypad' && session.state !== 'speaking') session.show('speaking')
@@ -67,10 +73,14 @@ const live = {
         if (session.state === 'speaking') session.show('interrupted')
       } else if (event.type === 'partial') {
         if (session.state !== 'keypad' && !session.muted) $('#detail').textContent = event.text ? event.text + '…' : 'Listening…'
+      } else if (event.type === 'ack') {
+        accepting = true
+        finished = meaningful = false
       } else if (event.type === 'done') {
         finished = true
         settled()
       } else if (event.type === 'reply' || event.type === 'start') {
+        meaningful = !!event.view
         if (event.view) localPhone.apply(event.view)
         accepting = true
         finished = false
@@ -88,7 +98,7 @@ const live = {
         const current = node = new AudioWorkletNode(context, 'pcm16')
         current.port.onmessage = ({data}) => {
           if (node !== current || signal.aborted || session.state === 'keypad' || session.muted) return
-          if (data.reduce((sum,x)=>sum+x*x,0) > data.length*400*400) session.interrupt()
+          if (data.reduce((sum,x)=>sum+x*x,0) > data.length*400*400) { lastSpeech = performance.now(); session.interrupt() }
           if (socket.bufferedAmount < 64000 && socket.readyState === WebSocket.OPEN) socket.send(data.buffer)
         }
         input.connect(node).connect(context.destination)

@@ -1,0 +1,60 @@
+{
+  "bank": "SIMULATED",
+  "provider": "fake",
+  "events": [
+    {
+      "expected": "greet",
+      "audio_bytes": 3200,
+      "kind": "greet"
+    },
+    {
+      "expected": "verify",
+      "audio_bytes": 3200,
+      "ack_ms": 1215,
+      "first_ms": 1295,
+      "kind": "verify"
+    },
+    {
+      "expected": "confirm",
+      "audio_bytes": 3200,
+      "kind": "confirm"
+    },
+    {
+      "expected": "cancelled",
+      "audio_bytes": 3200,
+      "kind": "cancelled"
+    },
+    {
+      "expected": "confirm",
+      "audio_bytes": 3200,
+      "ack_ms": 1323,
+      "first_ms": 1326,
+      "kind": "confirm"
+    },
+    {
+      "expected": "applied",
+      "audio_bytes": 3200,
+      "kind": "applied"
+    }
+  ],
+  "before": {
+    "last4": "3257",
+    "block_state": "UNBLOCKED",
+    "ecom": true,
+    "pos": true,
+    "atm": true
+  },
+  "fresh": true,
+  "writes": [
+    "disable_ecom"
+  ],
+  "after": {
+    "last4": "3257",
+    "block_state": "UNBLOCKED",
+    "ecom": false,
+    "pos": true,
+    "atm": true
+  },
+  "passed": true,
+  "llm": []
+}

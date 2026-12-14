@@ -20,6 +20,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from control.local import LocalCall
 from control.policy import Control
+from dialogue.llm import Model
 from dialogue.session import redact
 from voice.cloud import StreamFailure
 from voice.offline import Stock
@@ -90,7 +91,7 @@ def providers():
     if name == "openai":
         from voice.openai_speech import MiniSpeech, Realtime
 
-        return Realtime(), MiniSpeech()
+        return Realtime(capped=True), MiniSpeech(capped=True)
     if name == "local":
         return Whisper(), Stock()
     if name == "gpu-dev":
@@ -107,6 +108,15 @@ def providers():
 @asynccontextmanager
 async def lifespan(app):
     app.state.engines = providers()
+    app.state.ack = {}
+    for language, words in (
+        ("en", "One moment, I'll check."),
+        ("hi", "एक सेकंड, मैं देखती हूँ।"),
+        ("hinglish", "एक सेकंड, मैं चेक करती हूँ।"),
+    ):
+        app.state.ack[language] = b"".join(
+            [c async for c in Stock().speak(words, language)]
+        )
     app.state.key = secrets.token_bytes(32)
     yield
 
@@ -152,6 +162,9 @@ class Stream:
         self.serial = asyncio.Lock()
         self.generation = 0
         self.paused = call.phase in PAUSED
+        self.last_voice = None
+        self.ack = None
+        self.timings = []
 
     async def stop(self):
         if self.output:
@@ -161,17 +174,31 @@ class Stream:
             self.output = None
         await self.ws.send_json({"type": "stop"})
 
-    async def speak(self, text, language):
+    async def acknowledge(self, generation):
+        await asyncio.sleep(0.28)
+        pcm = getattr(app.state, "ack", {}).get(self.call.session.language)
+        if pcm and generation == self.generation and self.busy:
+            await self.ws.send_json({"type": "ack"})
+            await self.ws.send_bytes(pcm)
+
+    async def speak(self, text, language, ended=None):
         async for chunk in self.tts.speak(text, language):
+            if ended is not None:
+                self.timings.append(
+                    round(1000 * (asyncio.get_running_loop().time() - ended))
+                )
+                ended = None
             await self.ws.send_bytes(chunk)
         await self.ws.send_json({"type": "done"})
 
-    async def reply(self, view):
+    async def reply(self, view, ended=None):
         self.paused = self.call.phase in PAUSED
         await self.stop()
         self.pre.clear()
         await self.ws.send_json({"type": "reply", "view": view})
-        self.output = self.tasks.create_task(self.speak(view["text"], view["language"]))
+        self.output = self.tasks.create_task(
+            self.speak(view["text"], view["language"], ended)
+        )
 
     async def recognise(self, frames, generation):
         async def read():
@@ -204,7 +231,7 @@ class Stream:
                             )
                         return
                     self.busy = False
-                    await self.reply(view)
+                    await self.reply(view, self.last_voice)
                 return
             else:
                 await self.ws.send_json(
@@ -236,10 +263,13 @@ class Stream:
             self.pre.clear()
         else:
             self.frames.put_nowait(pcm)
+        if loud:
+            self.last_voice = asyncio.get_running_loop().time()
         self.count += 1
         self.quiet = 0 if loud else self.quiet + 1
         if self.quiet >= 9 or self.count >= 300:
             self.busy = True
+            self.ack = self.tasks.create_task(self.acknowledge(self.generation))
             self.frames.put_nowait(None)
             self.frames = None
 
@@ -293,6 +323,11 @@ def open_call(key):
             "SELECT customer_id FROM keypad_credential ORDER BY cif LIMIT 1"
         ).fetchone()[0]
         call = LocalCall(Control(conn, key), customer, "en")
+        name = os.getenv("DIALOGUE", "rules")
+        if name in ("openai", "bedrock"):
+            call.session.provider = Model(name, "live")
+        elif name != "rules":
+            raise ValueError("Unknown dialogue provider")
         cleanup.pop_all()
         return call
 
