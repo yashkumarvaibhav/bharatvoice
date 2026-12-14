@@ -1,0 +1,63 @@
+"""SIMULATED denials across the dialogue, adapter and policy boundaries."""
+
+from pathlib import Path
+
+import pytest
+
+from control.local import LocalCall
+from dialogue.session import Session
+
+
+def test_private_dev_never_leaves_dialogue():
+    class Hostile:
+        def propose(self, *args):
+            pytest.fail("Private request reached model")
+
+    for row in Path("bench/eval-v3/dev.tsv").read_text().splitlines():
+        reason, *questions = row.split("\t")
+        if reason == "unknown":
+            continue
+        for lang, q in zip(("en", "hi", "hinglish"), questions, strict=True):
+            s = Session(
+                lambda _: pytest.fail("unexpected submission"), lang, provider=Hostile()
+            )
+            a, b = s.turn(q), s.turn(q)
+            assert a.reason == b.reason == reason and a.queue and a.text != b.text
+            assert not a.citations and not s.active and not s.pending
+
+
+@pytest.mark.parametrize(
+    "product,query",
+    [
+        ("savings_labels", "balance for account ending "),
+        ("debit_card", "temporarily block debit card ending "),
+    ],
+)
+def test_foreign_and_missing_are_identical(caller, db, product, query, monkeypatch):
+    from bank import reads
+
+    monkeypatch.setattr(reads, "read", lambda *_: pytest.fail("bank called"))
+    labels = db.execute(
+        f"SELECT last4,customer_id FROM {product} JOIN keypad_credential USING(cif)"
+    ).fetchall()
+    mine = {v for v, c in labels if c == caller.entry.customer_id}
+    foreign = next(v for v, c in labels if v not in mine)
+    absent = next(f"{v:04}" for v in range(10000) if f"{v:04}" not in dict(labels))
+    replies = []
+    for label in (foreign, absent):
+        call = LocalCall(caller.control, caller.entry.customer_id, "en")
+        assert call.step(call.cursor, "turn", query + label)["kind"] == "verify"
+        view = call.step(call.cursor, "verify", caller.entry.code)
+        assert (
+            view["kind"] == "handoff"
+            and not view["label"]
+            and label not in view["text"]
+        )
+        replies.append((view["kind"], view["text"], view["queue"]))
+        events = db.execute(
+            "SELECT event,reason FROM audit_event WHERE call_id=%s",
+            (call.ids["call_id"],),
+        ).fetchall()
+        assert ("dialogue", "owner") in events
+        assert all(e != "bank_call" for e, _ in events)
+    assert replies[0] == replies[1]

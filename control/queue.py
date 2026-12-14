@@ -53,6 +53,11 @@ class Handoff:
             reason = "Card change unconfirmed"
         elif reply.reason:
             if reply.reason not in (
+                "owner",
+                "number",
+                "secret",
+                "override",
+                "unknown",
                 "Repeated confusion",
                 "Human requested",
                 "Service unavailable",

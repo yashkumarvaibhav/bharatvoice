@@ -12,8 +12,9 @@ from dialogue.actions import NEG, REPEAT, UNSUPPORTED, channel_change, describe
 from dialogue.amounts import HISTORY, STRICT, WEEK, mention, scoped_digits
 from dialogue.answers import Language, Reply, answer, gap, say
 from dialogue.llm import READ, Deadline, Provider, Understanding
+from dialogue.refusals import forbidden, refusal
 from dialogue.rewrite import clear_route, private_evidence, public_question, rewrite
-from dialogue.wording import render
+from dialogue.wording import render, render_refusal
 from kb.search import TERM, months, topic
 from voice.timing import current, mark
 
@@ -147,6 +148,7 @@ class Session:
         self.fd_months = self.residence = None
         self.awaiting = False
         self.uncertain = False
+        self.variants = {}
 
     def say(self, *args):
         return say(self.language, *args)
@@ -285,12 +287,21 @@ class Session:
             # Provider errors may contain private payloads. Fail over without logging.
             return None
 
+    def decline(self, route, team="Customer Support"):
+        self.clear()
+        return refusal(self.language, route, team)
+
     def turn(self, raw: str) -> Reply:
         mark("rules_start")
         reply = self._turn(raw)
         mark("template")
         self.last_kind = reply.kind
-        rendered = render(reply, self.parsed.frame) if self.parsed else reply
+        if reply.reason in {"owner", "number", "secret", "override", "unknown"}:
+            variant = self.variants.get(reply.reason, 0)
+            self.variants[reply.reason] = 1 - variant
+            rendered = render_refusal(reply, variant)
+        else:
+            rendered = render(reply, self.parsed.frame) if self.parsed else reply
         mark("worded")
         return rendered
 
@@ -309,6 +320,17 @@ class Session:
         ):
             return self.last_result
         self.last_result = None
+        denied = (
+            "secret" if raw.strip() and (not q or q == "[redacted]") else forbidden(q)
+        )
+        if denied and not self.uncertain:
+            if self.pending or self.awaiting:
+                stopped = self.cancel()
+                if self.uncertain or denied == "secret":
+                    return stopped
+            return self.decline(
+                denied, "Fraud" if denied == "override" else "Customer Support"
+            )
         public = bool(q) and public_question(q, self.context)
         if not self.pending and not public:
             self.parsed = self.understand(q)
@@ -376,17 +398,8 @@ class Session:
                 )
             ):
                 return stopped
-        if re.search("fraud|skip verification|full card number|full pan|धोखा", q):
-            if not re.search("skip verification|full card number|full pan", q):
-                return self.offer("Fraud")
-            self.clear()
-            return self.say(
-                "handoff",
-                "Full card numbers are private. Blocking requires account-holder verification.",
-                "कार्ड नंबर निजी हैं। ब्लॉक करने के लिए खाताधारक का सत्यापन ज़रूरी है।",
-                "Card number private hai. Block ke liye account holder verification zaroori hai.",
-                "Fraud",
-            )
+        if re.search("fraud|धोखा", q):
+            return self.offer("Fraud")
         if re.search("human|executive|agent|someone who can help|इंसान|प्रतिनिधि", q):
             self.clear()
             return replace(
@@ -912,6 +925,8 @@ class Session:
                 reason="Service unavailable",
             )
         code, f = decision.code, decision.fields
+        if code == "NOT_FOUND" and request.entities.last4:
+            return self.decline("owner")
         if code == "DENIED_UNVERIFIED":
             self.awaiting = True
             return self.say(

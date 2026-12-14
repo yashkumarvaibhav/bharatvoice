@@ -7,7 +7,7 @@ from uuid import uuid4
 
 import psycopg
 
-from app.contracts import Confirmation, Decision, Keypad, Proposal, result
+from app.contracts import Confirmation, Decision, Keypad, Proposal, facts, result
 from bank import reads, writes
 from control import verifier
 
@@ -132,9 +132,32 @@ class Control:
                 outcome = result("DENIED_INPUT")
             elif p.intent in {"block", "retained_block"}:
                 outcome = result("CLARIFY", reason="card_kind_and_duration")
+            elif p.entities.last4 and p.intent.startswith("fd_"):
+                outcome = facts("fd_identifier")
+            elif p.entities.last4 and not self._owns_label(p):
+                # Identical decision for foreign and absent labels.
+                outcome = result("NOT_FOUND")
             else:
                 outcome = self._read(p)
             return self._decision(call, outcome)
+
+    def _owns_label(self, p):
+        # Only consult this verified principal's masked entitlement projection.
+        source = (
+            "debit_card"
+            if p.intent in reads.DEBIT
+            else "customer"
+            if p.intent in reads.CREDIT
+            else "savings_labels"
+        )
+        field = "cc_last4" if source == "customer" else "last4"
+        return (
+            self.conn.execute(
+                f"SELECT 1 FROM keypad_credential JOIN {source} USING(cif) WHERE customer_id=%s AND {field}=%s",
+                (p.customer_id, p.entities.last4),
+            ).fetchone()
+            is not None
+        )
 
     def _read(self, p):
         call = p.call_id

@@ -57,3 +57,13 @@ def render(reply, frame):
         return reply
     candidate = replace(reply, text=prefix.strip() + " " + reply.text)
     return candidate if Facts.from_reply(candidate) == facts else reply
+
+
+def render_refusal(reply, variant):
+    """Closed alternatives only. Even an affirmative approved opener is unsafe here."""
+    from dialogue.refusals import refusal
+
+    candidate = refusal(reply.language, reply.reason, reply.queue, variant)
+    return (
+        candidate if Facts.from_reply(candidate) == Facts.from_reply(reply) else reply
+    )

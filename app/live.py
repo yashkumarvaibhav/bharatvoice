@@ -262,7 +262,8 @@ class Stream:
                         self.call.step,
                         self.call.cursor,
                         "turn",
-                        spoken_turn(hypothesis.text),
+                        spoken_turn(hypothesis.text)
+                        or ("[redacted]" if hypothesis.text.strip() else ""),
                     )
                     if generation != self.generation:
                         # A worker thread cannot be cancelled safely. Invalidate any
