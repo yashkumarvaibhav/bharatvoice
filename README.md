@@ -2,31 +2,34 @@
 
 Private AUreka UC3 prototype. All banking and integrations are SIMULATED. Step 03 adds an internal policy API. The mock bank has no HTTP routes.
 
-## 04b dialogue · SIMULATED banking
+## 04c latency and dialogue · SIMULATED banking
 
-[Results, caveats and provider status](docs/reports/04b-dialogue-llm.md) · [browser states](docs/reports/04b-sheet.jpg)
+[Report and stage timings](docs/reports/04c-latency-cascade.md) · [Measured rows](bench/results-04c/) · [Earlier baseline](docs/reports/04b-dialogue-llm.md)
 
-Use Python 3.12 and PostgreSQL 16 with server binaries under `pg_config --bindir`.
-Run as an ordinary local user. The following checks use a disposable Unix-socket
-database. The socket check also needs the system eSpeak NG library.
+The OpenAI demo uses a rules-first cascade. A complete, unambiguous typed
+request skips inference. Other eligible turns have a 1.6 s proposal deadline.
+Product questions try reviewed passages first. A model can propose a search
+phrase after a miss. Only the trusted adapter can submit typed requests and
+confirmations. The re-used holdout still exposes unreliable abstention on
+unsupported products. Use synthetic examples only.
+
+For an offline replay use Python 3.12, PostgreSQL 16 with server binaries under
+`pg_config --bindir`, and the system eSpeak NG library. Run as an ordinary user.
+The comparison uses a disposable database on a private Unix socket. The socket
+checks run a real loopback server with fake providers. They refresh only fake
+timings. The summary reads the committed measurements without provider access.
 
 ```sh
 uv sync --locked
-.venv/bin/python -m scripts.compare_dialogue compare rules fake
-.venv/bin/python -m scripts.change_smoke
-.venv/bin/python -c 'from scripts.eval_v2.data import load; print(len(load()[0]))'
+.venv/bin/python -m scripts.compare_04c
+.venv/bin/python -m scripts.profile_04c
+.venv/bin/python -m scripts.socket_04c
+.venv/bin/python -m scripts.summary_04c
 ```
 
-The first command after setup compares deterministic fallback with forced provider
-timeouts on reference text, the saved transcripts and the 24 scripts. It refreshes
-the development rules rows. The second runs a synthetic caller through the real
-loopback WebSocket with fake providers, muted verification and a fresh confirmation.
-The last command checks the pinned manifest, including the holdout, without inference.
-Run `.venv/bin/python -m scripts.summary_04b` to refresh the report from the
-committed rows. The OpenAI arm improved saved transcript scores but lost blind KB
-coverage and missed the live latency goal. Keep rules as the default for demonstrations. The historical
-`python -m scripts.eval_v2` command rewrites 04a files, so use the 04a revision
-in a separate checkout for historical reproduction.
+Use the historical checkout for 04a or 04b replay commands. Those scripts write
+to earlier results directories. The 04c paid comparisons and socket samples
+are complete. Do not repeat them or reset their ledger.
 
 For the live change-of-mind demo, say “Temporarily block my debit card”, verify on
 the keypad, press Cancel, then say “Only disable online payments, keep ATM active”.
@@ -46,25 +49,25 @@ export DATABASE_URL=postgresql:///bv_live
 uv sync --locked --extra speech
 .venv/bin/python -m bank.seed
 # Only for authorised paid calls using the private demo project.
-DIALOGUE=openai SPEECH=openai .venv/bin/uvicorn app.live:app --host 127.0.0.1 --port 8010 --no-access-log
+DIALOGUE=cascade SPEECH=openai .venv/bin/uvicorn app.live:app --host 127.0.0.1 --port 8010 --no-access-log
 ```
 
 The OpenAI provider loads only `OPENAI_API_KEY_DEMO` from the private
 `~/.config/aureka/openai-api-key-demo.env` file at runtime. Keep that file mode 0600.
 The server sends speech for transcription and trusted reply text for synthesis.
 Use only approved synthetic content. Never paste a key into the browser or terminal.
-Use `DIALOGUE=rules` (default), `openai`, or `bedrock`. The last two send a
-redacted turn and minimal slots, never the keypad value, proof or bank result text.
-Bedrock uses `AWS_PROFILE=aureka` SSO, TeamDeveloper and the Mumbai endpoint with
-Nova 2 Lite global routing. The recorded smoke was denied. No additional paid run
-is part of the offline setup.
+With `SPEECH=openai`, the default is `DIALOGUE=cascade` (alias `openai`).
+For local speech the default is `DIALOGUE=rules`, which also disables model
+proposals when selected explicitly with cloud speech. The cascade sends a
+redacted turn and minimal slots, never keypad values, proof or bank results.
+Bedrock is smoke-only in this step. The single attempt was throttled.
 
-One 04b ledger at `~/.local/state/bharatvoice/04b.sqlite3` caps each provider at
-USD 1 across processes including failed attempts, speech and comparison. Inspect
-provider, stage, count, reserved nanodollars and reported model tokens offline with
+The local ledger at `~/.local/state/bharatvoice/04c.sqlite3` enforces USD 0.50
+for OpenAI and USD 0.10 for Bedrock across processes, including synthesis,
+speech recognition, comparisons and failed attempts. Inspect the stage counts,
+reserved nanodollars and tokens offline with
 `.venv/bin/python -c 'from dialogue.budget import totals; print(totals())'`.
-Do not clear the ledger or distribute the run over multiple hosts. Keep the historical
-02b ledgers intact. CI uses fakes. An inference failure falls back to rules.
+Keep the historical 02b and 04b ledgers intact. CI uses fakes.
 
 For the slower offline fallback, use the same setup and run these commands
 instead of starting the OpenAI server.

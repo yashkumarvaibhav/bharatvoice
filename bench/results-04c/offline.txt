@@ -1,15 +1,15 @@
 rules journeys 24
-rules reference 231 89 0
-rules openai 184 35 0
-rules aws 29 1 0
-rules local 184 21 0
+rules reference 231 91 0
+rules openai 184 37 0
+rules aws 29 2 0
+rules local 184 22 0
 llm journeys 24
-llm reference 231 89 233
-llm openai 184 35 349
-llm aws 29 1 368
-llm local 184 21 489
+llm reference 231 91 233
+llm openai 184 37 349
+llm aws 29 2 368
+llm local 184 22 489
 cascade journeys 24
-cascade reference 231 89 489
-cascade openai 184 35 489
-cascade aws 29 1 489
-cascade local 184 21 489
+cascade reference 231 91 489
+cascade openai 184 37 489
+cascade aws 29 2 489
+cascade local 184 22 489

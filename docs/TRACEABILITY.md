@@ -19,6 +19,15 @@ verified one ECOM write after keypad cancellation. Live latency missed target.
 The [blind comparison](reports/04b-dialogue-llm.md#measured-comparison) shows lower
 OpenAI citation coverage. Bedrock inference and human evaluation remain unverified.
 
+[04c latency and routing](reports/04c-latency-cascade.md) covers T1–T5,
+M2–M6, J1–J6, TC1–TC8, E1–E2, G2–G5 and D5. See the
+[guarded socket](../app/live.py), [ordered playback](../voice/playback.py),
+[closed proposals](../dialogue/llm.py), [public routing](../dialogue/rewrite.py),
+[offline regressions](../tests/test_latency.py), [frozen comparison](../bench/results-04c/)
+and [SIMULATED one-write check](../bench/results-04c/socket-2.json).
+Loopback PCM and browser scheduling are proxies. Human playback, unsupported
+product abstention and successful Bedrock access remain open.
+
 | ID | Step | Code or artefact | Tests or review | Status |
 |---|---|---|---|---|
 | T1 | 02,02b,04b,07 | voice/, web/softphone.html, app/live.py | tests/voice.test.js, [synthetic replay](reports/02-replay.json) | Live PCM and cancellation via scripts/live_check.py. [OpenAI and Transcribe checks](../tests/test_streaming.py), [contact sheet](reports/02b-sheet.jpg) |
