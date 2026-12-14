@@ -91,3 +91,13 @@ def test_simultaneous_confirmation_and_redaction(caller, db, caplog, capsys):
     sinks = str(results) + str(trace) + caplog.text + out + err
     for value in secrets:
         assert value not in sinks
+
+
+def test_rechecked_block(caller, db):
+    call = start(caller)
+    cursor = prepare(call, caller)
+    caller.control.fault = "timeout_after"
+    view = call.step(cursor, "confirm")
+    assert "rechecked" in view["text"] and "now blocked" in view["text"]
+    assert view["queue"] == "Cards"
+    assert db.execute("SELECT count(*) FROM card_write").fetchone() == (1,)

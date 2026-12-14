@@ -175,6 +175,7 @@ async function replay(browser, config, name, lang) {
         assert.match(last.text,/block nahi hua/)
       } else {
         await state('pending','pending')
+        assert.match(last.text,/dobara check.*block ho gaya/)
         await p.click('#action')
         await state('receipt_pending','delivery-retry')
         ref=last.ref

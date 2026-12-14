@@ -237,6 +237,7 @@ class Control:
                 result(
                     "FAILED" if status.code == "NOT_APPLIED" else "PENDING",
                     request_id=event.request_id,
+                    reconciled=status.code == "RECORDED",
                     **status.fields,
                 ),
             )

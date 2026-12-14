@@ -77,10 +77,33 @@ class LocalCall:
         event, self.binding = self.binding, None
         decision = self.control.confirm(event, self.proof)
         reply = self.session.outcome(decision)
+        state = {"temporary_block": "TEMPORARY", "permanent_block": "PERMANENT"}.get(
+            event.action
+        )
+        if (
+            state
+            and decision.code == "PENDING"
+            and decision.fields
+            == {
+                "request_id": event.request_id,
+                "last4": event.last4,
+                "reconciled": True,
+                "block_state": state,
+            }
+        ):
+            return say(
+                reply.language,
+                "pending",
+                "I rechecked. Your debit card is now blocked.",
+                "मैंने फिर जाँच की। आपका डेबिट कार्ड अब ब्लॉक है।",
+                "Maine dobara check kiya. Aapka debit card ab block ho gaya hai.",
+                "Cards",
+            )
         if decision.code == "FAILED" and decision.fields == {
             "request_id": event.request_id,
             "last4": event.last4,
             "block_state": "UNBLOCKED",
+            "reconciled": False,
         }:
             return say(
                 reply.language,
