@@ -1,0 +1,65 @@
+{
+  "bank": "SIMULATED",
+  "provider": "openai",
+  "rows": [
+    {
+      "ack_ms": 1105,
+      "drain_ms": 1515,
+      "kind": "clarify",
+      "signal_ms": 3042,
+      "first_ms": 3042,
+      "probe": "block"
+    }
+  ],
+  "before": {
+    "last4": "3257",
+    "block_state": "UNBLOCKED",
+    "ecom": true,
+    "pos": true,
+    "atm": true
+  },
+  "writes": [],
+  "after": {
+    "last4": "3257",
+    "block_state": "UNBLOCKED",
+    "ecom": true,
+    "pos": true,
+    "atm": true
+  },
+  "passed": false,
+  "error": "AssertionError",
+  "models": [
+    {
+      "status": "ok",
+      "prompt": 505,
+      "completion": 20,
+      "ms": 1190
+    }
+  ],
+  "profiles": [
+    {
+      "speech_end": 0.0,
+      "asr_start": -1521.96,
+      "endpoint": 302.43,
+      "asr_ready": 392.5,
+      "commit": 404.54,
+      "final": 1825.33,
+      "worker": 1825.35,
+      "rules_start": 1828.59,
+      "llm_start": 1841.95,
+      "llm_end": 3032.3,
+      "template": 3032.57,
+      "worded": 3033.35,
+      "view": 3036.62,
+      "tts_start": 3036.93,
+      "cached": 3036.96,
+      "pcm": 3036.96,
+      "sent": 3037.18
+    }
+  ],
+  "meaningful_ms": {
+    "n": 1,
+    "p50": 3042,
+    "p95": 3042
+  }
+}
