@@ -2,6 +2,31 @@
 
 Private AUreka UC3 prototype. All banking and integrations are SIMULATED. Step 03 adds an internal policy API. The mock bank has no HTTP routes.
 
+## Browser softphone · SIMULATED
+
+This standalone step needs no keys, database, web server or bank service. Use Linux with
+Chrome, Node 22 or 24, Python 3.12 and system eSpeak NG (libespeak-ng.so.1 with English
+and Hindi data). Use installed Noto Sans and Noto Sans Devanagari for the reference layout.
+From the repository root install the locked browser driver once, then launch offline.
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm run phone
+```
+
+Choose English, हिंदी or Hinglish. **Listen without microphone** plays the stock
+greeting. **Start call** requests microphone permission for sound detection. Use only
+synthetic or organiser audio. Interrupt playback with sound or **Stop greeting**.
+Changing language cancels the previous turn. Keypad pauses input and accepts no digits.
+End the call to release the microphone. Opening web/softphone.html directly gives
+text fallback without the local synthesis bridge.
+
+**Speech recognition is blocked.** Language changes use buttons. Hinglish uses the Hindi
+voice with transliterated English. See [step 02](docs/reports/02-voice-spike.md) for
+measurements, provider gaps, screenshots and reproduction. Run `npm test` for the browser
+suite without eSpeak or microphone hardware. The following setup applies to the separate
+SIMULATED backend.
+
 ## Local keys
 
 Generate two independent keys before either startup path. Use a private shell with tracing off.

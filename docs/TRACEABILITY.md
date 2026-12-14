@@ -7,13 +7,13 @@ Paths in planned rows and items marked “later” are proposed. Step 03 covers 
 
 | ID | Step | Code or artefact | Tests or review | Status |
 |---|---|---|---|---|
-| T1 | 02,07 | voice/ | language and interruption replay | Planned |
+| T1 | 02,07 | voice/, web/softphone.html | tests/voice.test.js, [synthetic replay](reports/02-replay.json) | Partial, offline greetings and interruption. Live STT blocked |
 | T2 | 04,05 | dialogue/ | context, correction and outage replay | Planned |
 | T3 | 01,04 | kb/extract.py, kb/search.py, data/kb/passages.jsonl | tests/test_kb.py, later citation and conflict checks | Partial, retrieval |
 | T4 | 01,03 | bank/reads.py, bank/writes.py, db/schema.sql | tests/test_reads.py, tests/test_control.py | Verified, SIMULATED |
 | T5 | 01,03,06,07 | control/, app/contracts.py, app/main.py | tests/test_internal.py, tests/test_control.py, later deployment checks | Partial, policy and import boundary |
 | T6 | 03,05,07 | db/schema.sql, control/policy.py | tests/test_control.py, later queues and analytics | Partial, events |
-| M1 | 02,04 | voice/ and dialogue/ | greeting replay | Planned |
+| M1 | 02,04 | voice/session.js, voice/speak.py, web/phone.js | [greetings and switches](reports/02-voice-spike.md) | In-memory button choice, offline TTS and text fallback. Spoken selection blocked |
 | M2 | 04 | dialogue/ | MT A–F replay | Planned |
 | M3 | 03 | control/verifier.py, bank/seed.py | tests/test_control.py, tests/test_seed.py | Verified, keypad API |
 | M4 | 01,03 | bank/reads.py, control/policy.py | tests/test_reads.py, tests/test_policy_cases.py | Verified, scoped data |
@@ -27,7 +27,7 @@ Paths in planned rows and items marked “later” are proposed. Step 03 covers 
 | J5 | 03,05,07 | control/policy.py, audit_event | tests/test_control.py | Verified, forced denial |
 | J6 | 03,05,07 | bank/writes.py, control/policy.py | tests/test_control.py | Partial, reconciliation without success, handoff later |
 | E1 | 01,07 | data/organiser/Recordings, tests/fixtures/test_cases.jsonl | tests/test_cases.py, later scored replay | Partial, inputs only |
-| E2 | 07 | benchmark report | latency, security, completion and cost rerun | Planned |
+| E2 | 02,07 | scripts/replay.js | [timing records](reports/02-replay.json) | Partial, browser first audio and barge-in only |
 | G1 | 01,03,07 | data/organiser/README.md, app/, bank/ | tests/test_internal.py, tests/test_policy_cases.py | Verified for 01 and 03 |
 | G2 | 03,04,07 | control/verifier.py, app/contracts.py | tests/test_internal.py, tests/test_seed.py | Partial, API and audit sinks |
 | G3 | 03,04,07 | control/policy.py, bank/writes.py | tests/test_control.py | Partial, outcomes before speech |

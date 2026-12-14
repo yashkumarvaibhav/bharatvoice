@@ -1,0 +1,46 @@
+# 02 · Browser voice spike
+
+## Progress
+
+- Started at 87cb050. Reviewed T1, M1, E2, the control contract, step 03 report and approved softphone and base styles. Reused the device, orb, controls and typography with local fonts.
+- Built a SIMULATED call around a browser-independent session. The local launcher opens a file in offline Chrome. No server, telephony, LLM, bank, verification, AWS, cloud speech or new account is involved.
+- Exercised six browser tests locally. [First browser CI](https://github.com/yashkumarvaibhav/bharatvoice/actions/runs/49254251533) covered five. Added Chrome's native permission denial and retry with a synthetic device. The completion message identifies the final six-test run.
+- Measured 30 synthetic interruptions and captured 112 screenshots. An English recognition probe missed the requested language. Live STT remains blocked.
+
+## Results
+
+[Raw measurements and summaries](02-replay.json) use milliseconds and nearest-rank percentiles. Each row has ten first-audio samples and ten cancellations. With ten samples p95 is the maximum.
+
+| Greeting | n | First audio p50 | p95 | Cancellation p50 | p95 |
+|---|---:|---:|---:|---:|---:|
+| English | 10 | 157.2 | 261.3 | 62.3 | 76.5 |
+| Hindi | 10 | 151.3 | 182.8 | 60.0 | 75.9 |
+| Hinglish | 10 | 161.3 | 197.7 | 58.5 | 74.0 |
+
+Run the [README setup](../../README.md#browser-softphone--simulated), then use the commands below from the repository root. The three evidence scripts replace their corresponding outputs.
+
+```sh
+npm test
+node scripts/replay.js
+python3 -m scripts.check_recognition
+node scripts/screens.js
+```
+
+- Linux, headless Chrome 159.0.8154.58, Node 24.20.0, Playwright Core 1.57.0, Python 3.12.3, eSpeak NG 1.51. Each attempt uses a fresh page. The real synthesizer renders one complete fixed greeting in memory before Web Audio plays it. Incremental synthesis remains open. Only an allowlisted language ID crosses to the Node launcher.
+- First audio starts at Start call dispatch, includes synthetic mic setup, process startup, rendering and decoding, and ends at the first sample above 0.001 absolute amplitude in a 256-sample analyser window polled about every 4 ms. No human permission time. The tap observes the playing source on a parallel branch of the output graph.
+- After at least 350 ms and an audible window, a SIMULATED mic plays the corresponding synthetic interruption from voice/speak.py at 4× gain with clipping. Five per language add deterministic uniform noise of peak 0.025. English uses the default English caller voice against US English. Hindi and mixed speech use the Hindi voice. The local English caller voice name en-gb failed before sampling, so the replay uses en.
+- Cancellation starts at caller source start dispatch, including any leading silence. The detector requires two consecutive animation frames above mean-square 0.0025. stopMs ends at the output stop call. quietMs ends at the first silent window after stop and the interrupted state. All 30 passed a further 20 silence checks spaced at least 5 ms apart. These are browser graph timings. Hardware latency, echo, background tab throttling and false triggers require separate testing.
+
+## Boundaries and provider gaps
+
+VoiceSession owns language in memory, call identity, cancellation and stale result rejection. A future transport provides open, capture, play, stop and close. The browser owns tracks, the analyser and audio context. Mute and keypad disable tracks and disconnect analysis. Leaving keypad restores the previous mute choice. Hang-up, device loss and pagehide stop tracks and playback. A late permission grant is stopped. The keypad is a disabled preview with no submission path. No caller audio, transcript, digits or secrets are saved.
+
+The [English probe](02-recognition.json) used FFmpeg 6.1.1 ASR with the installed PocketSphinx en-us model on the fixed caller-en sample only. It produced a nonempty hypothesis and missed both the target and exact phrase in one attempt. Only flags are saved. No suitable offline Hindi or Hinglish recognizer was available. The browser never forwards mic input to recognition. Sound detection cannot infer words or corrections. The language buttons are authoritative.
+
+Remaining tests include offline recognition across accents, noise, code switching and corrections, unsolicited-secret suppression, listener-rated intelligibility of all three greetings, streaming synthesis and echo-resistant interruption. E2 end-of-turn meaningful audio, backend wait, load, cost, security and journey outcomes remain unmeasured. No WER or live dialogue claim.
+
+## Screenshots
+
+[360](02-screens/360) · [390](02-screens/390) · [768](02-screens/768) · [1024](02-screens/1024) · [1280](02-screens/1280) · [1440](02-screens/1440) · [1920](02-screens/1920)
+
+Each width covers idle, connecting, preparing, English, Hindi, Hinglish, muted, interrupted, keypad, ready, device loss, denial, listen-only, ended, text fallback and audio unavailable. The browser suite and screenshots use deterministic tones, synthetic tracks and controlled errors. The replay uses synthesized speech. Screenshots show the application while consent is pending. Native browser chrome is outside the page.
