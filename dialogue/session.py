@@ -89,6 +89,7 @@ class Session:
         self.submit = submit
         self.provider = provider
         self.cascade = False
+        self.timed_out = False
         self.parsed = self.last_kind = self.last_result = None
         self.keep = ""
         self.language = language
@@ -359,17 +360,6 @@ class Session:
         ):
             return self.offer(
                 "Card Disputes" if "card" in q or "कार्ड" in q else "Payment Disputes"
-            )
-        if (
-            self.timed_out
-            and not self.pending
-            and not (STOP.search(q) or re.search(NEG, q))
-        ):
-            return self.ask(
-                "intent",
-                "Which banking service do you need?",
-                "किस बैंकिंग सेवा की ज़रूरत है?",
-                "Kaunsi banking service chahiye?",
             )
         parsed = self.parsed
         route = clear_route(q, self.context)
@@ -747,6 +737,13 @@ class Session:
             return self.send(Request(intent="balance", entities=Entities(last4=label)))
         if re.search(r"rewards?|shopping|cashback", q) and "card" in q:
             return self.offer("Cards")
+        if self.timed_out:
+            return self.ask(
+                "intent",
+                "Which banking service do you need?",
+                "किस बैंकिंग सेवा की ज़रूरत है?",
+                "Kaunsi banking service chahiye?",
+            )
         if self.asking:
             return replace(self.offer("Customer Support"), reason="Repeated confusion")
         return self.ask(
@@ -805,6 +802,15 @@ class Session:
         return self.offer("Customer Support")
 
     def send(self, request):
+        # Allow deterministic refusals, cancellations and focused slot
+        # questions after the deadline, never submit a guessed operation.
+        if self.timed_out:
+            return self.ask(
+                "intent",
+                "Which banking service do you need?",
+                "किस बैंकिंग सेवा की ज़रूरत है?",
+                "Kaunsi banking service chahiye?",
+            )
         if not request.intent.startswith("fd_"):
             self.context = self.fd_months = self.residence = None
         self.active = request
