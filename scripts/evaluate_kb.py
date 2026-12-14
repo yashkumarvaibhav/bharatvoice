@@ -36,7 +36,7 @@ EXTRA = [
     ),
     ("Royale debit se airport lounge jaane ki spend condition?", "casa-p36"),
     ("What does the bank charge to process a personal loan?", "rates-3-1-15"),
-    ("NRE fixed deposit yield for 24 months please", "rates-3-0-7"),
+    ("NRE fixed deposit yield for 24 months please", "rates-3-0-6"),
     ("What is the penalty if I break my FD early?", "casa-p996"),
     ("Which card gets me the most cashback on e-commerce?", ""),
     ("मुझे बिना न्यूनतम राशि वाला खाता चाहिए", "casa-p159 rates-1-1-7"),

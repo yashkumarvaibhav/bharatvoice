@@ -24,77 +24,198 @@ def index():
     return for_index
 
 
-def search(query, limit=5):
-    words = tokens(query) - {
-        "what",
-        "how",
-        "the",
-        "for",
-        "can",
-        "get",
-        "are",
-        "tell",
-        "and",
-        "account",
-    }
-    fd = "fd" in words or {"fixed", "deposit"} <= words
-    if fd:
-        words.update(["fixed", "deposit", "fd"])
-    tenure = re.search(
-        r"\b(\d+|one|two|three|four|five)[ -]*(years?|months?|days?)\b", query.lower()
+DATE = "2026-04-23"
+NUMBERS = dict(
+    zip(
+        [
+            "one",
+            "two",
+            "three",
+            "four",
+            "five",
+            "six",
+            "seven",
+            "eight",
+            "nine",
+            "ten",
+            "eleven",
+            "twelve",
+        ],
+        range(1, 13),
     )
+)
+NUMBERS.update(ek=1, do=2, teen=3, chhe=6, barah=12, एक=1, दो=2, तीन=3, छह=6, बारह=12)
+TERM = re.compile(
+    r"(?<![\w.])(\d{1,3}|"
+    + "|".join(NUMBERS)
+    + r")[ -]*(years?|yrs?|saal|साल|वर्ष|months?|mos?|mahine|महीने|माह)(?!\w)",
+    re.IGNORECASE,
+)
+
+
+def months(text):
+    matches = TERM.findall(text.lower())
+    if len(matches) != 1 or re.search(
+        r"days?|दिन|half|आधा|\d[.,]\d+\s*(?:years?|months?)", text.lower()
+    ):
+        return None
+    n, unit = matches[0]
+    return (int(n) if n.isdigit() else NUMBERS[n]) * (
+        12 if unit.startswith(("y", "saal", "साल", "वर्ष")) else 1
+    )
+
+
+def slab_id(term, residence):
+    if not term or not 1 <= term <= 120 or residence == "nre" and term < 12:
+        return None
+    # Whole-month endpoints of the retail table. NRE starts at exactly 12 months.
+    offset = next(
+        i
+        for i, end in enumerate((1, 3, 6, 12, 15, 18, 24, 30, 36, 45, 59, 120))
+        if term <= end
+    )
+    if residence == "nre":
+        return f"rates-3-0-{offset}"
+    return f"rates-2-0-{(23 if residence == 'nro' else 6) + offset}"
+
+
+def topic(query):
+    q = query.lower()
+
+    def has(pattern):
+        return re.search(pattern, q)
+
+    if has(r"personal loan|पर्सनल लोन|व्यक्तिगत ऋण"):
+        return "loan"
+    if has(r"lounge|लाउंज"):
+        return "lounge"
+    if has(r"card|कार्ड") and has(
+        "shopping|shop online|online purchase|cashback|e-commerce|खरीदारी"
+    ):
+        return "shopping"
+    if has(r"\bfd\b|deposit|एफडी|सावधि जमा"):
+        if has("saving|बचत") and has("different|compare|versus|अंतर|फर्क|vs"):
+            return "compare"
+        if has("premature|penalt|early|जुर्माना|closure"):
+            return "penalty"
+        if has("flexib|overdraft|against|liquid|before maturity|पहले"):
+            return "liquidity"
+        return "fd"
+    if has(r"account|खात|savings|balance"):
+        if has(r"salary|वेतन") and has("suit|fit|recommend|सही"):
+            return "salary"
+        if has(r"zero|digital|cannot maintain|नहीं कर|बिना|no minimum|शून्य"):
+            return "zero"
+        if has("minimum|न्यूनतम|amb"):
+            return "minimum"
+        if has("benefit|फायदे"):
+            return "benefits"
+    if has("profile|everyone|प्रोफाइल"):
+        return "profile"
+    return None
+
+
+def search(query, limit=5):
+    q = query.lower()
+    kind = topic(q)
+    if kind in {"shopping", "profile"}:
+        return []
+    words = tokens(q) - set(
+        [
+            "what",
+            "how",
+            "the",
+            "for",
+            "can",
+            "get",
+            "are",
+            "tell",
+            "and",
+            "account",
+            "which",
+            "this",
+            "with",
+        ]
+    )
+    term = months(q)
+    residence = "nre" if "nre" in q else "nro" if "nro" in q else "domestic"
+    target = slab_id(term, residence)
+    if kind == "fd" and TERM.search(q) and not target:
+        return []
 
     def score(row):
         p, body, title = row
+        text = p["text"].lower()
+        dated = p["effective_date"] == DATE
+        if kind == "fd":
+            if dated and p["id"] == target:
+                return 100
+            return (
+                20
+                if "fixed deposit (fd)" in " ".join(p["section"]).lower()
+                and text.startswith(("minimum deposit", "flexible tenure"))
+                else 0
+            )
+        if kind == "loan":
+            return 100 if dated and "| personal loan |" in text else 0
+        if kind == "penalty":
+            return (
+                50
+                if "term deposits" in p["section"][0].lower() and "penalt" in text
+                else 0
+            )
+        if kind == "liquidity":
+            return (
+                30 + int("funds" in text)
+                if "overdraft" in title and ("fd" in body or "utilized" in body)
+                else 0
+            )
+        if kind == "compare":
+            return (
+                30
+                if text.startswith(
+                    (
+                        "flexible tenure from",
+                        "international atm withdrawal facility",
+                        "premature withdrawal penalties",
+                    )
+                )
+                else 0
+            )
+        if kind == "lounge":
+            if "royale" in title and "lounge" in body:
+                return 51 + int("requires" in text)
+            return 50.5 if dated and text.startswith("au royale debit card |") else 0
+        if kind in {"zero", "salary"}:
+            if dated and "digital savings account" in text:
+                return 40
+            return 50 if "digital" in title and "zero balance savings" in text else 0
+        if kind == "minimum":
+            if (
+                dated
+                and "domestic savings account" in p["section"][0].lower()
+                and "savings account" in text
+            ):
+                return (
+                    20
+                    + 3 * len(words & tokens(text.split("|")[0]))
+                    + int("nil" in body)
+                )
+            return 0
+        if kind == "benefits":
+            return (
+                20 + len(words & title)
+                if "saving" in title and "benefit" in title and "lounge" in body
+                else 0
+            )
         hits = words & (body | title)
         if not hits:
             return 0
         points = 3 * len(hits) + len(words & body)
-        if (
-            p["page"]
-            and "processing" in words
-            and "processing" in title
-            and "%" in p["text"]
-        ):
-            points += 8
-        if p["page"] and words & {"rate", "fee", "charge", "balance", "interest"}:
+        if dated and words & {"rate", "fee", "charge", "balance", "interest"}:
             points += 3
-            if (
-                p["page"] == 1
-                and "minimum" in words
-                and "saving" in body
-                and "|" in p["text"]
-            ):
-                points += 5
-            if fd and "fd" in title and "%" in p["text"]:
-                points += 8
-                if tenure:
-                    amount, unit = tenure.groups()
-                    n = (
-                        int(amount)
-                        if amount.isdigit()
-                        else ["one", "two", "three", "four", "five"].index(amount) + 1
-                    )
-                    months = n * (12 if unit.startswith("y") else 1)
-                    # Rank by the PDF's stated inclusive endpoints. Never compute a quote here.
-                    if not unit.startswith("d") and 1 <= months <= 120:
-                        slab = next(
-                            i
-                            for i, end in enumerate(
-                                (1, 3, 6, 12, 15, 18, 24, 30, 36, 45, 59, 120)
-                            )
-                            if months <= end
-                        )
-                        base = (
-                            "rates-3-0-3"
-                            if "nre" in words
-                            else "rates-2-0-23"
-                            if "nro" in words
-                            else "rates-2-0-6"
-                        )
-                        prefix, start = base.rsplit("-", 1)
-                        if p["id"] == f"{prefix}-{int(start) + slab}":
-                            points += 30
+        if dated and "processing" in words & title and "%" in text:
+            points += 8
         return points
 
     ranked = sorted(

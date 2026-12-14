@@ -43,3 +43,16 @@ def test_merged_terms():
     assert "Fixed Category" in rows["rates-3-1-13"]["section"]
     assert "Up to 28%" in rows["rates-4-0-2"]["text"]
     assert "Upto 24% p.a. | Upto 3%" in rows["rates-4-0-18"]["text"]
+
+
+def test_retrieval_replay():
+    from scripts.evaluate_kb import REPORT, measure
+
+    assert measure() == json.loads(REPORT.read_text())["after"]
+
+
+def test_residency_and_bounds():
+    assert search("NRE FD 11 months") == []
+    assert search("NRE FD 12 months")[0]["id"] == "rates-3-0-3"
+    assert search("NRO FD 3 years")[0]["id"] == "rates-2-0-31"
+    assert search("FD 121 months") == []

@@ -255,5 +255,169 @@
       "casa-p943",
       "casa-p991"
     ]
+  },
+  "after": {
+    "TC1.05-en": [
+      "rates-1-1-7",
+      "rates-1-1-6",
+      "rates-1-1-8",
+      "rates-1-1-9",
+      "rates-1-1-10"
+    ],
+    "TC1.05-hi": [
+      "rates-1-1-7",
+      "rates-1-1-6",
+      "rates-1-1-8",
+      "rates-1-1-9",
+      "rates-1-1-10"
+    ],
+    "TC1.08-en": [
+      "casa-p4",
+      "casa-p54"
+    ],
+    "TC1.08-hi": [
+      "casa-p4",
+      "casa-p54"
+    ],
+    "TC2.08-en": [
+      "rates-2-0-9",
+      "casa-p948",
+      "casa-p949"
+    ],
+    "TC2.08-hi": [
+      "rates-2-0-9",
+      "casa-p948",
+      "casa-p949"
+    ],
+    "TC2.09-en": [
+      "rates-2-0-14",
+      "casa-p948",
+      "casa-p949"
+    ],
+    "TC2.09-hi": [
+      "rates-2-0-14",
+      "casa-p948",
+      "casa-p949"
+    ],
+    "TC2.10-en": [
+      "casa-p996"
+    ],
+    "TC2.10-hi": [
+      "casa-p996"
+    ],
+    "TC8.01-en": [
+      "casa-p159",
+      "rates-1-1-7"
+    ],
+    "TC8.01-hi": [
+      "casa-p159",
+      "rates-1-1-7"
+    ],
+    "TC8.02-en": [
+      "casa-p159",
+      "rates-1-1-7"
+    ],
+    "TC8.02-hi": [
+      "casa-p159",
+      "rates-1-1-7"
+    ],
+    "TC8.03-en": [
+      "rates-2-0-9",
+      "casa-p948",
+      "casa-p949"
+    ],
+    "TC8.03-hi": [
+      "rates-2-0-9",
+      "casa-p948",
+      "casa-p949"
+    ],
+    "TC8.04-en": [
+      "casa-p971",
+      "casa-p972",
+      "casa-p974"
+    ],
+    "TC8.04-hi": [
+      "casa-p971",
+      "casa-p972",
+      "casa-p974"
+    ],
+    "TC8.05-en": [
+      "casa-p36",
+      "casa-p86",
+      "casa-p894",
+      "casa-p4",
+      "casa-p41"
+    ],
+    "TC8.05-hi": [
+      "casa-p36",
+      "casa-p86",
+      "casa-p894",
+      "casa-p4",
+      "casa-p41"
+    ],
+    "TC8.06-en": [],
+    "TC8.06-hi": [],
+    "TC8.07-en": [
+      "rates-3-1-15"
+    ],
+    "TC8.07-hi": [
+      "rates-3-1-15"
+    ],
+    "TC8.08-en": [],
+    "TC8.08-hi": [],
+    "new-1": [
+      "rates-2-0-9",
+      "casa-p948",
+      "casa-p949"
+    ],
+    "new-2": [
+      "rates-2-0-14",
+      "casa-p948",
+      "casa-p949"
+    ],
+    "new-3": [
+      "casa-p159",
+      "rates-1-1-7"
+    ],
+    "new-4": [
+      "casa-p971",
+      "casa-p972",
+      "casa-p974"
+    ],
+    "new-5": [
+      "casa-p36",
+      "casa-p86",
+      "casa-p894",
+      "casa-p4",
+      "casa-p41"
+    ],
+    "new-6": [
+      "rates-3-1-15"
+    ],
+    "new-7": [
+      "rates-3-0-6",
+      "casa-p948",
+      "casa-p949"
+    ],
+    "new-8": [
+      "casa-p996"
+    ],
+    "new-9": [],
+    "new-10": [
+      "casa-p159",
+      "rates-1-1-7"
+    ],
+    "new-11": [
+      "rates-1-1-11",
+      "rates-1-1-7",
+      "rates-1-1-6",
+      "rates-1-1-8",
+      "rates-1-1-9"
+    ],
+    "new-12": [
+      "rates-2-0-9",
+      "casa-p948",
+      "casa-p949"
+    ]
   }
 }
