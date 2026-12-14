@@ -76,3 +76,16 @@ def test_reserve(tmp_path, monkeypatch):
     budget.settle(1, 100, 50)
     assert budget.totals()[0][3] == 300000
     budget.reserve("bedrock", "test", budget.CAP)
+
+
+def test_language_preference():
+    s = Session(lambda r: result("CHOOSE_ACCOUNT", labels=["1234", "0001"]), "hinglish")
+    s.turn("my balance")
+    assert s.turn("English nahi, Hindi mein baat karo").language == "hi"
+    assert s.labels == ("1234", "0001")
+    s.detected = "en"
+    assert s.turn("first one").language == "hi"
+    assert s.active.entities.last4 == "1234"
+    s.turn("English please")
+    s.detected = "hi"
+    assert s.turn("हिंदी पुस्तक भंडार").language == "en"

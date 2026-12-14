@@ -173,7 +173,7 @@ class Stream:
                 if not self.busy:
                     raise ValueError("premature final")
                 if hypothesis.language in {"en", "hi", "hinglish"}:
-                    self.call.session.language = hypothesis.language
+                    self.call.session.detected = hypothesis.language
                 view = await asyncio.to_thread(
                     self.call.step,
                     self.call.cursor,

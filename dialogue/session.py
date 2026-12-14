@@ -86,6 +86,7 @@ class Session:
         self.parsed = self.last_kind = self.last_result = None
         self.keep = ""
         self.language = language
+        self.detected = None
         self.today = today
         self.active = None
         self.pending = None
@@ -198,9 +199,21 @@ class Session:
                 "कृपया निजी जानकारी के बिना दोहराएँ।",
                 "Private details ke bina repeat kijiye.",
             )
-        switch = SWITCH.search(q)
-        if switch:
-            name = switch[0]
+        # Only an explicit preference changes the selected voice. A merchant,
+        # product name or a single noisy detector tag is not sufficient.
+        switches = list(SWITCH.finditer(q))
+        if (
+            switches
+            and (
+                not SWITCH.sub("", q).strip(" .,?!")
+                or re.search(
+                    r"\b(?:switch|speak|language|continue|please|mein|bolo|baat|reply|in english|in hindi|in hinglish)\b|में बोल|में बात|में बत|में कर",
+                    q,
+                )
+            )
+            and not re.search(r"don't switch|do not switch|मत बोल", q)
+        ):
+            name = switches[-1][0]
             self.language = (
                 "hinglish"
                 if name in ("hinglish", "हिंग्लिश")
@@ -210,7 +223,7 @@ class Session:
             )
             rest = SWITCH.sub("", q)
             if re.fullmatch(
-                r"(?:can|we|switch|to|speak|continue|please|in|mein|me|bolo|karo|में|बात|करें|बोलो|बोलिए|[\s?.!,])*",
+                r"(?:can|we|switch|to|speak|continue|please|in|mein|me|bolo|karo|nahi|baat|अब|में|बात|करें|बोलो|बोलिए|[\s?.!,])*",
                 rest,
             ):
                 return self.say(

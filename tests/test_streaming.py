@@ -106,7 +106,7 @@ class Call:
 
     async def speak(self, text, language):
         await asyncio.sleep(0.07)
-        assert language == "en"
+        assert language == "hi" and self.session.detected == "en"
         yield bytes(100)
 
 
