@@ -1,0 +1,11 @@
+[project]
+name = "bharatvoice"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = ["fastapi", "uvicorn", "psycopg[binary]", "openpyxl"]
+
+[dependency-groups]
+dev = ["pytest", "ruff", "python-docx", "pdfplumber"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

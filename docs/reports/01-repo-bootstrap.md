@@ -4,3 +4,4 @@
 
 - Verified private remote and compared all ten organiser files byte for byte.
 - TRACEABILITY.md absent at baseline. Creating it from SPEC.md and the step plan.
+- Validated 100 customer rows, 177 accounts, 79 debit labels and 1,742 transactions. Added a transactional PostgreSQL seed and mutation tests.
