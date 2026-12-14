@@ -4,8 +4,6 @@ import asyncio
 import json
 import os
 import socket
-import threading
-import time
 from pathlib import Path
 
 import uvicorn
@@ -23,7 +21,7 @@ async def replay(port, pcm):
         await ws.send(json.dumps({"action": "greet", "value": "en"}))
         while not isinstance(await ws.recv(), bytes):
             pass
-        for i in range(0, len(pcm) + 22400, 3200):
+        for i in range(0, len(pcm) + 32000, 3200):
             await ws.send(pcm[i : i + 3200].ljust(3200, b"\0"))
             await asyncio.sleep(0.1)
         view = None
@@ -47,27 +45,22 @@ async def replay(port, pcm):
     raise RuntimeError("No reply")
 
 
+async def smoke(sock, audio):
+    server = uvicorn.Server(uvicorn.Config(app, access_log=False, log_level="error"))
+    task = asyncio.create_task(server.serve(sockets=[sock]))
+    try:
+        while not server.started and not task.done():
+            await asyncio.sleep(0.05)
+        if not server.started:
+            raise RuntimeError("Startup failed")
+        return await asyncio.wait_for(replay(sock.getsockname()[1], audio), 60)
+    finally:
+        server.should_exit = True
+        await task
+
+
 if __name__ == "__main__":
     audio = Path("../logs/evidence-02b/tts-kajal-pcm/TC1.02-en.pcm").read_bytes()
     with sandbox(), socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
-        server = uvicorn.Server(
-            uvicorn.Config(app, access_log=False, log_level="error")
-        )
-        thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]})
-        thread.start()
-        try:
-            while not server.started and thread.is_alive():
-                time.sleep(0.05)
-            if not server.started:
-                raise RuntimeError("Startup failed")
-            print(
-                json.dumps(
-                    asyncio.run(
-                        asyncio.wait_for(replay(sock.getsockname()[1], audio), 120)
-                    )
-                )
-            )
-        finally:
-            server.should_exit = True
-            thread.join()
+        print(json.dumps(asyncio.run(smoke(sock, audio))))

@@ -7,8 +7,8 @@
     "additional_sample_turns": 17,
     "sample_reserved_seconds": 510,
     "completed_sample_audio_seconds": 142.005,
-    "live_attempts": 1,
-    "live_reserved_seconds": 15,
+    "live_attempts": 2,
+    "live_reserved_seconds": 30,
     "usd_per_minute_assumption": 0.024
   },
   "polly": {
@@ -18,5 +18,5 @@
     "additional_characters": 0,
     "usd_per_million_assumption": 16
   },
-  "estimated_usd_reserved": 0.478848
+  "estimated_usd_reserved": 0.484848
 }

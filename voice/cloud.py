@@ -13,7 +13,7 @@ LEDGER = Path.home() / ".local/state/bharatvoice/02b.sqlite3"
 CAPS = (600, 60, 5000)
 # Include pre-change work even if this checkout is used with a fresh ledger.
 HISTORICAL = (510, 16803)
-LIVE_RESERVED = 15  # the one authorised smoke has already started
+LIVE_RESERVED = 30  # both approved smoke attempts already charged
 
 
 def reserve(seconds=0, characters=0, *, path=LEDGER, live=False, start=False):
@@ -32,11 +32,12 @@ def reserve(seconds=0, characters=0, *, path=LEDGER, live=False, start=False):
             db.execute("SELECT coalesce(sum(seconds),0) FROM smoke").fetchone()[0],
         )
         s = max(s, HISTORICAL[0]) + (0 if live else seconds)
+        if live and start and m >= 30:
+            raise RuntimeError("02b retry already used")
         m += seconds if live else 0
         c = max(c, HISTORICAL[1]) + characters
         if (
             min(seconds, characters) < 0
-            or (live and start and m > seconds)
             or s > CAPS[0]
             or m > CAPS[1]
             or (characters and c > CAPS[2])
@@ -103,6 +104,10 @@ class Polly:
         with closing(response["AudioStream"]) as stream:
             while chunk := await asyncio.to_thread(stream.read, 3200):
                 yield chunk
+
+
+class StreamFailure(RuntimeError):
+    """Transport failed. Never expose arbitrary service payloads to the socket."""
 
 
 class Transcribe:
@@ -172,9 +177,11 @@ class Transcribe:
                 _, events = await stream.await_output()
                 async for event in events:
                     if not isinstance(event, TranscriptResultStreamTranscriptEvent):
-                        raise TypeError(str(event.value))
+                        raise StreamFailure(type(event).__name__)
+                    if event.value.transcript is None:
+                        continue
                     for r in event.value.transcript.results or []:
-                        if not r.alternatives:
+                        if not r.alternatives or r.is_partial is None:
                             continue
                         text = r.alternatives[0].transcript or ""
                         code = (r.language_code or "").split("-")[0]

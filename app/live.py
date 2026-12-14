@@ -3,6 +3,7 @@
 import asyncio
 import audioop
 import json
+import logging
 import os
 import re
 import secrets
@@ -20,6 +21,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from control.local import LocalCall
 from control.policy import Control
 from dialogue.session import redact
+from voice.cloud import StreamFailure
 from voice.offline import Stock
 from voice.providers import Recogniser, Synthesiser, Whisper
 from voice.speak import PROMPTS
@@ -204,7 +206,7 @@ class Stream:
             self.frames.put_nowait(pcm)
         self.count += 1
         self.quiet = 0 if loud else self.quiet + 1
-        if self.quiet >= 6 or self.count >= 300:
+        if self.quiet >= 9 or self.count >= 300:
             self.busy = True
             self.frames.put_nowait(None)
             self.frames = None
@@ -274,9 +276,17 @@ async def call_socket(ws: WebSocket):
     except (ExceptionGroup, psycopg.Error) as exc:
         while isinstance(exc, ExceptionGroup):
             exc = exc.exceptions[0]
+        if isinstance(exc, WebSocketDisconnect):
+            return
+        logging.getLogger(__name__).error(
+            "SIMULATED speech socket closed: %s", type(exc).__name__
+        )
         # No payloads, exception strings or transcripts in application logs.
         with suppress(Exception):
-            await ws.close(1011, reason=type(exc).__name__[:60])
+            await ws.close(
+                1013 if isinstance(exc, StreamFailure) else 1011,
+                reason=type(exc).__name__[:60],
+            )
     finally:
         if call:
             try:

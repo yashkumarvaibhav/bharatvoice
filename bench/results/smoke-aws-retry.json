@@ -1,0 +1,7 @@
+{
+  "provider":"aws","id":"TC1.02-en","tts":"local","reserved_seconds":15,
+  "server_log":"SIMULATED speech socket closed: RuntimeError",
+  "error":"received 1011 (internal error) RuntimeError; then sent 1011 (internal error) RuntimeError",
+  "reply_audio_verified":false,
+  "offline_replay":{"frame_ms":100,"rms_threshold":400,"speech_mask":"01110111111111111100000001101111111111111111111111100","before_quiet_frames":6,"before_start_attempts":2,"after_quiet_frames":9,"after_start_attempts":1}
+}
