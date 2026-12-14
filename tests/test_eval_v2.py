@@ -25,6 +25,12 @@ def test_frozen_inventory():
         ) == {True: 6, False: 2}
     amounts = [r["amount"] for r in turns[:184] if "amount" in r]
     assert len(amounts) == 28 and sum(a["spoken"] for a in amounts) == 26
+    for script in scripts:
+        for event in script["events"]:
+            if isinstance(event, dict):
+                assert score(event, Observed(), event["text"]).get("heard", True), (
+                    script["id"]
+                )
     for r in turns:
         assert score(r, Observed(), r["text"]).get("heard", True), r["id"]
 

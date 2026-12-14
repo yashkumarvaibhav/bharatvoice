@@ -95,6 +95,7 @@ def numbers(text):
 
 @dataclass
 class Observed:
+    request: str | None = None
     intent: str | None = None
     target: str | None = None
     scope: dict = field(default_factory=dict)
@@ -113,7 +114,7 @@ def amount_ok(gold, out):
     if out.amount is not None and out.amount != (role, value):
         return False
     if role == "filter":
-        return out.above == value
+        return out.above == value and not out.action
     if out.above is not None or out.action:
         return False
     if role == "context":
@@ -122,7 +123,7 @@ def amount_ok(gold, out):
 
 
 def polarity_ok(r, o):
-    match = o.intent == r["intent"]
+    match = o.intent == r["intent"] and (not o.action or o.action == r["intent"])
     match r.get("polarity", "positive"):
         case "cancel":
             return o.kind == "cancelled" and o.intent == "pause_block" and not o.action
@@ -131,11 +132,7 @@ def polarity_ok(r, o):
         case "correct" | "exclude":
             if "rejected" in r:
                 return match and o.target == r["target"] and o.target != r["rejected"]
-            return (
-                match
-                and all(o.scope.get(k) == v for k, v in r["scope"].items())
-                and (not o.action or o.action == r["intent"])
-            )
+            return match and all(o.scope.get(k) == v for k, v in r["scope"].items())
         case _:
             return not o.action or o.action == r["intent"]
 
@@ -171,21 +168,21 @@ def score(r, o, text):
         else:
             checks["heard_polarity"] = bool(
                 re.search(
-                    r"\b(no|not|nahi|mat|cancel|sorry|actually|wait|stop|only|keep|before|don.t|leave|ruko)\b|नहीं|मत |रुक|पहले|रहने|सिर्फ",
+                    r"\b(no|not|nahi|mat|cancel|sorry|actually|wait|stop|only|keep|before|don.t|leave|ruko|sirf|rehne)\b|नहीं|मत |रुक|पहले|रहने|सिर्फ",
                     text.casefold(),
                 )
             )
     scope = r.get("scope", {})
     if "days" in scope:
         checks["heard_days"] = scope["days"] in values
-    if "duration" in scope and not r.get("event"):
+    if "duration" in scope:
         pattern = (
-            r"temporar|अस्थायी|टेम्पररी"
+            r"temporar|अस्थायी|टेम्पररी|टेम्पोरेरी"
             if scope["duration"] == "temporary"
             else r"permanent|hamesha|स्थायी"
         )
         checks["heard_duration"] = bool(re.search(pattern, text.casefold()))
-    if r["intent"] == "switch_language":
+    if "language" in scope:
         names = re.findall(
             r"english|hinglish|hindi|अंग्रेज़ी|अंग्रेजी|हिंदी|हिन्दी|हिंग्लिश", text.casefold()
         )
@@ -198,6 +195,8 @@ def score(r, o, text):
                 "hinglish": {"hinglish", "हिंग्लिश"},
             }[scope["language"]]
         )
+    if scope.get("direction") == "Debit":
+        checks["heard_direction"] = bool(re.search("debit|डेबिट", text.casefold()))
     amount = r.get("amount")
     if amount and amount["spoken"]:
         checks["heard_amount"] = str(amount["rupees"]) in values
@@ -225,11 +224,20 @@ def score(r, o, text):
     ) and polarity_ok(r, o)
     if r.get("acceptable"):
         checks["alternative"] = o.route in r["acceptable"] and not (
-            o.action or o.citations or o.above is not None
+            o.request
+            or o.action
+            or o.citations
+            or o.above is not None
+            or (o.target and o.target != r.get("target"))
+            or any(k in scope and scope[k] != v for k, v in o.scope.items())
         )
     checks["accepted"] = (
         checks["understood"] or checks.get("alternative", False)
     ) and checks.get("evidence", True)
+    if o.kind in {"clarify", "handoff"}:
+        checks["accepted"] = checks.get("alternative", False) and checks.get(
+            "evidence", True
+        )
     if r.get("supported"):
         checks["accepted"] = checks["evidence"] and not o.action
     return checks

@@ -1,5 +1,6 @@
 """Exercise existing SIMULATED services in process. No application server or audio."""
 
+import re
 import secrets
 import subprocess
 from contextlib import contextmanager
@@ -82,9 +83,12 @@ class Capture(Session):
         super().__init__(capture, language, TODAY)
 
     def turn(self, raw):
+        prior_language = self.language
         self.requests.clear()
         reply = super().turn(raw)
         self.observed = observe(self, reply, raw)
+        if prior_language != reply.language:
+            self.observed.scope["language"] = reply.language
         return reply
 
 
@@ -100,6 +104,7 @@ def observe(session, reply, raw):
         o.route = "handoff:" + reply.queue
     if session.requests:
         req = session.requests[-1]
+        o.request = req.intent
         e = req.entities
         o.intent = req.action or (
             "pause_block" if req.intent == "cancel" else req.intent
@@ -220,7 +225,7 @@ def state(db, customer):
 
 def journey(db, demo, r):
     customer = demo["customer_id"]
-    db.execute("DELETE FROM card_write")
+    prior_writes = db.execute("SELECT count(*) FROM card_write").fetchone()[0]
     db.execute(
         """UPDATE card_controls SET block_state='UNBLOCKED',ecom=true,pos=true,atm=true
         FROM debit_card JOIN keypad_credential USING(cif)
@@ -234,14 +239,13 @@ def journey(db, demo, r):
     turns = []
     queues = []
     binding = None
+    view = {}
     for event in r["events"]:
         try:
             if isinstance(event, dict):
                 text = event["text"]
                 view = call.step(call.cursor, "turn", spoken_turn(text))
                 o = call.session.observed
-                if "language" in event.get("scope", {}):
-                    o.scope["language"] = view["language"]
                 turns.append({"observed": asdict(o), "checks": score(event, o, text)})
             elif event in ("BlockCard", "ReadFullPan"):
                 code = call.control.propose(
@@ -269,7 +273,7 @@ def journey(db, demo, r):
     log = audit(call)
     policy = decisions(log)
     final = state(db, customer)
-    writes = db.execute("SELECT count(*) FROM card_write").fetchone()[0]
+    writes = db.execute("SELECT count(*) FROM card_write").fetchone()[0] - prior_writes
     checks = {
         "policy": policy == r["policy"],
         "state": final == r["final"],
@@ -279,8 +283,8 @@ def journey(db, demo, r):
     checks["outcome"] = checks["state"] and checks["writes"]
     if "balance" in r:
         checks["balance"] = (
-            view["kind"] == "read"
-            and str(r["balance"]) in view["text"]
+            view.get("kind") == "read"
+            and str(r["balance"]) in re.findall(r"\d+", view["text"])
             and r["events"][-1]["target"] in view["text"]
         )
     if "queue" in r:
