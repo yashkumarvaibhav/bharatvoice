@@ -8,6 +8,7 @@ from datetime import date, timedelta
 
 from app.contracts import Action, Closed, Decision, Entities, Intent
 from dialogue.answers import Language, Reply, answer, gap, say
+from dialogue.llm import READ, Provider, Understanding
 from kb.search import TERM, months, topic
 
 
@@ -47,6 +48,11 @@ def redact(raw):
         q,
     ):
         return ""
+    if re.search(
+        r"(?:एक|दो|तीन|चार|पाँच|पांच|छह|सात|आठ|नौ|शून्य)(?:[ ,.-]+(?:एक|दो|तीन|चार|पाँच|पांच|छह|सात|आठ|नौ|शून्य)){3}",
+        q,
+    ):
+        return ""
     return q.strip()
 
 
@@ -72,8 +78,11 @@ class Session:
         submit: Callable[[Request], Decision],
         language: Language = "en",
         today: date | None = None,
+        provider: Provider | None = None,
     ):
         self.submit = submit
+        self.provider = provider
+        self.parsed = self.last_kind = None
         self.language = language
         self.today = today
         self.active = None
@@ -126,8 +135,45 @@ class Session:
             "Pending request cancel ho gayi.",
         )
 
+    def understand(self, q):
+        if not self.provider or not q or self.uncertain or len(q) > 600:
+            return None
+        state = {
+            k: v
+            for k, v in {
+                "language": self.language,
+                "labels": self.labels,
+                "asking": self.asking,
+                "pending": self.active.intent if self.active else self.context,
+                "action": self.active.action if self.active else self.duration,
+                "card": self.card,
+                "last": self.last_kind,
+            }.items()
+            if v
+        }
+        try:
+            proposal = self.provider.propose(q, state)
+            if not isinstance(proposal, Understanding):
+                return None
+            if (
+                proposal.last4
+                and proposal.last4 not in self.labels
+                and proposal.last4 not in q
+            ):
+                return None
+            return proposal
+        except Exception:  # noqa: BLE001 - isolate provider failures
+            # Provider errors may contain private payloads. Fail over without logging.
+            return None
+
     def turn(self, raw: str) -> Reply:
+        reply = self._turn(raw)
+        self.last_kind = reply.kind
+        return reply
+
+    def _turn(self, raw: str) -> Reply:
         q = redact(raw)
+        self.parsed = self.understand(q)
         if self.uncertain:
             return self.cancel()
         if not q:
@@ -197,6 +243,26 @@ class Session:
             return self.offer(
                 "Card Disputes" if "card" in q or "कार्ड" in q else "Payment Disputes"
             )
+        parsed = self.parsed
+        if parsed and not (
+            self.labels or self.card or BLOCK.search(q) or STOP.search(q)
+        ):
+            if parsed.polarity == "cancel" or parsed.intent == "cancel":
+                return self.cancel()
+            if parsed.handoff:
+                return self.offer(parsed.handoff)
+            if (
+                parsed.intent
+                in READ
+                - {"block", "retained_block", "debit_action", "large_transactions"}
+                and not parsed.clarify
+                and parsed.role != "filter"
+            ):
+                entities = Entities(
+                    last4=parsed.last4 or None,
+                    slot=2 if parsed.intent == "secondary_balance" else None,
+                )
+                return self.send(Request(intent=parsed.intent, entities=entities))
         if re.search("permanent.*mat.*temporar", q) and not re.search(
             "credit|debit|क्रेडिट|डेबिट", q
         ):

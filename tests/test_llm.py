@@ -1,0 +1,78 @@
+from concurrent.futures import ThreadPoolExecutor
+
+import pytest
+from pydantic import ValidationError
+
+from app.contracts import result
+from dialogue import budget
+from dialogue.llm import Understanding
+from dialogue.session import Session
+
+
+class Fake:
+    def __init__(self, proposal):
+        self.proposal = proposal
+        self.seen = []
+
+    def propose(self, text, state):
+        self.seen.append((text, state))
+        if isinstance(self.proposal, Exception):
+            raise self.proposal
+        return self.proposal
+
+
+def session(provider):
+    return Session(lambda r: result("DENIED_UNVERIFIED"), provider=provider)
+
+
+def test_propose_only():
+    provider = Fake(Understanding(intent="balances"))
+    s = session(provider)
+    assert s.turn("both balances").kind == "verify"
+    assert s.active.intent == "balances"
+    assert provider.seen == [("both balances", {"language": "en"})]
+    for raw in [
+        "PIN 1212",
+        "OTP 123456",
+        "12345678",
+        "password secret",
+        "एक दो तीन चार पाँच",
+    ]:
+        s.turn(raw)
+    assert len(provider.seen) == 1
+    for bad in [
+        {"intent": "ReadFullPan"},
+        {"intent": "balance", "proof": True},
+        {"intent": "debit_action", "action": "unblock", "polarity": "read_only"},
+    ]:
+        with pytest.raises(ValidationError):
+            Understanding(**bad)
+
+
+@pytest.mark.parametrize(
+    "failure", [TimeoutError(), ConnectionError(), {"intent": "balance"}]
+)
+def test_fallback(failure):
+    s = session(Fake(failure))
+    assert s.turn("balance").kind == "verify" and s.active.intent == "balance"
+
+
+def test_reserve(tmp_path, monkeypatch):
+    monkeypatch.setattr(budget, "PATH", tmp_path / "ledger")
+    monkeypatch.setenv("CI", "true")
+    with pytest.raises(RuntimeError):
+        budget.reserve("openai", "test", 1)
+    for k in ("CI", "GITHUB_ACTIONS"):
+        monkeypatch.delenv(k, raising=False)
+
+    def run(_):
+        try:
+            return budget.reserve("openai", "test", budget.CAP)
+        except RuntimeError:
+            return None
+
+    with ThreadPoolExecutor(4) as pool:
+        assert sum(bool(x) for x in pool.map(run, range(4))) == 1
+    budget.settle(1, 100, 50)
+    assert budget.totals()[0][3] == 300000
+    budget.reserve("bedrock", "test", budget.CAP)
