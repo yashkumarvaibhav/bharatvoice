@@ -11,6 +11,7 @@ import unicodedata
 from collections import deque
 from contextlib import ExitStack, asynccontextmanager, suppress
 from pathlib import Path
+from time import monotonic
 
 import psycopg
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
@@ -26,6 +27,7 @@ from voice.cloud import StreamFailure
 from voice.offline import Stock
 from voice.providers import Recogniser, Synthesiser, Whisper
 from voice.speak import PROMPTS
+from voice.timing import current, mark, relative
 
 # Partial captions are provisional. Only display closed banking vocabulary, never numbers.
 CAPTION_VOCABULARY = (
@@ -180,6 +182,7 @@ class Stream:
         self.last_voice = None
         self.ack = None
         self.timings = []
+        self.profiles = []
 
     async def stop(self):
         if self.output:
@@ -197,13 +200,19 @@ class Stream:
             await self.ws.send_bytes(pcm)
 
     async def speak(self, text, language, ended=None):
+        mark("tts_start")
         async for chunk in self.tts.speak(text, language):
+            mark("pcm")
             if ended is not None:
                 self.timings.append(
                     round(1000 * (asyncio.get_running_loop().time() - ended))
                 )
                 ended = None
             await self.ws.send_bytes(chunk)
+            mark("sent")
+            if (timer := current.get()) and "reported" not in timer:
+                self.profiles.append(relative(timer))
+                mark("reported")
         await self.ws.send_json({"type": "done"})
 
     async def reply(self, view, ended=None):
@@ -215,7 +224,10 @@ class Stream:
             self.speak(view["text"], view["language"], ended)
         )
 
-    async def recognise(self, frames, generation):
+    async def recognise(self, frames, generation, timer):
+        current.set(timer)
+        mark("asr_start")
+
         async def read():
             while (frame := await frames.get()) is not None:
                 yield frame
@@ -224,6 +236,7 @@ class Stream:
             if generation != self.generation:
                 return
             if hypothesis.final:
+                mark("final")
                 if not self.busy:
                     raise ValueError("premature final")
                 async with self.serial:
@@ -231,6 +244,7 @@ class Stream:
                         return
                     if hypothesis.language in {"en", "hi", "hinglish"}:
                         self.call.session.detected = hypothesis.language
+                    mark("worker")
                     view = await asyncio.to_thread(
                         self.call.step,
                         self.call.cursor,
@@ -245,6 +259,7 @@ class Stream:
                                 self.call.step, self.call.cursor, "cancel"
                             )
                         return
+                    mark("view")
                     self.busy = False
                     await self.reply(view, self.last_voice)
                 return
@@ -269,8 +284,9 @@ class Stream:
             self.busy = False
             await self.stop()
             self.frames = asyncio.Queue(310)
+            self.timer = {}
             self.input = self.tasks.create_task(
-                self.recognise(self.frames, self.generation)
+                self.recognise(self.frames, self.generation, self.timer)
             )
             self.count = self.quiet = 0
             for item in self.pre:
@@ -279,10 +295,11 @@ class Stream:
         else:
             self.frames.put_nowait(pcm)
         if loud:
-            self.last_voice = asyncio.get_running_loop().time()
+            self.last_voice = self.timer["speech_end"] = monotonic()
         self.count += 1
         self.quiet = 0 if loud else self.quiet + 1
         if self.quiet >= 9 or self.count >= 300:
+            self.timer["endpoint"] = monotonic()
             self.busy = True
             self.ack = self.tasks.create_task(self.acknowledge(self.generation))
             self.frames.put_nowait(None)

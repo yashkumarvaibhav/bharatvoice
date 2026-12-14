@@ -14,6 +14,7 @@ from dialogue.llm import READ, Provider, Understanding
 from dialogue.rewrite import clear_route, rewrite
 from dialogue.wording import render
 from kb.search import TERM, months, topic
+from voice.timing import mark
 
 
 class Request(Closed):
@@ -169,7 +170,11 @@ class Session:
             if v
         }
         try:
-            proposal = self.provider.propose(q, state)
+            mark("llm_start")
+            try:
+                proposal = self.provider.propose(q, state)
+            finally:
+                mark("llm_end")
             if not isinstance(proposal, Understanding):
                 return None
             if (
@@ -184,9 +189,13 @@ class Session:
             return None
 
     def turn(self, raw: str) -> Reply:
+        mark("rules_start")
         reply = self._turn(raw)
+        mark("template")
         self.last_kind = reply.kind
-        return render(reply, self.parsed.frame) if self.parsed else reply
+        rendered = render(reply, self.parsed.frame) if self.parsed else reply
+        mark("worded")
+        return rendered
 
     def _turn(self, raw: str) -> Reply:
         q = redact(raw)
@@ -739,7 +748,9 @@ class Session:
         self.labels = ()
         self.asking = self.card = self.duration = self.target = None
         try:
+            mark("control")
             decision = self.submit(request)
+            mark("decision")
         except (TimeoutError, ConnectionError):
             self.uncertain = bool(request.action)
             return replace(

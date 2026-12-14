@@ -11,6 +11,7 @@ from contextlib import closing
 from pathlib import Path
 
 from voice.providers import Transcript, language
+from voice.timing import mark
 
 LEDGER = Path.home() / ".local/state/bharatvoice/02b-openai.sqlite3"
 KEY = Path.home() / ".config/aureka/openai-api-key-demo.env"
@@ -106,6 +107,7 @@ class Realtime:
                     event = json.loads(await ws.recv())
                     check(event)
                     if event["type"] == "session.updated":
+                        mark("asr_ready")
                         break
 
             async def send():
@@ -128,6 +130,7 @@ class Realtime:
                         )
                     )
                 await ws.send(json.dumps({"type": "input_audio_buffer.commit"}))
+                mark("commit")
 
             text = ""
             item = None
@@ -202,5 +205,6 @@ class MiniSpeech:
                 raise RuntimeError(f"Speech status {response.status_code}")
             state = None
             async for chunk in response.aiter_bytes(4800):
+                mark("tts_byte")
                 pcm, state = audioop.ratecv(chunk, 2, 1, 24000, 16000, state)
                 yield pcm
