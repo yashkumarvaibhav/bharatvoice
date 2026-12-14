@@ -4,7 +4,15 @@ from datetime import date
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, StrictInt, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SecretStr,
+    StrictInt,
+    field_validator,
+    model_validator,
+)
 
 Last4 = Annotated[str, Field(pattern=r"^[0-9]{4}$", max_length=4)]
 Action = Literal[
@@ -108,6 +116,21 @@ class Entities(Closed):
     end: date | None = None
     above: StrictInt | None = Field(None, ge=0, le=99999999)
 
+    @field_validator("start", "end", mode="before")
+    @classmethod
+    def calendar_date(cls, value):
+        if (
+            value is not None
+            and not isinstance(value, date)
+            and not (
+                isinstance(value, str)
+                and len(value) == 10
+                and value[4] == value[7] == "-"
+            )
+        ):
+            raise ValueError("expected calendar date")
+        return value
+
     @model_validator(mode="after")
     def valid_range(self):
         if self.start and self.end and self.start > self.end:
@@ -128,6 +151,14 @@ class Proposal(Call):
 
 class Keypad(Call):
     code: SecretStr = Field(min_length=8, max_length=8, repr=False)
+
+    @field_validator("code")
+    @classmethod
+    def digits(cls, value):
+        raw = value.get_secret_value()
+        if not (raw.isascii() and raw.isdigit()):
+            raise ValueError("invalid keypad input")
+        return value
 
 
 class Confirmation(Call):

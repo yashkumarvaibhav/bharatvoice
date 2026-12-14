@@ -19,6 +19,8 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql://postgres@/postgres?host=/var/run/postgresql
+      HMAC_KEY: ${HMAC_KEY:?set HMAC_KEY}
+      KEYPAD_KEY: ${KEYPAD_KEY:?set KEYPAD_KEY}
     volumes:
       - socket:/var/run/postgresql
     ports:

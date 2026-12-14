@@ -6,4 +6,4 @@ test:
 	uv run --frozen ruff format --check .
 	uv run --frozen pytest -q
 run: seed
-	uv run --frozen uvicorn app.main:app
+	uv run --frozen uvicorn app.main:app --no-access-log
