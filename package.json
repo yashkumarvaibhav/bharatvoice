@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "scripts": {
+    "phone": "node scripts/phone.js",
+    "test": "node --test tests/voice.test.js"
+  },
+  "devDependencies": {"playwright-core":"1.57.0"}
+}

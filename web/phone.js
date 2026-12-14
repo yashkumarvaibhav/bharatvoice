@@ -1,0 +1,85 @@
+const $ = selector => document.querySelector(selector)
+const labels = {
+  idle: 'Try AU Voice Assist',
+  connecting: 'Connecting…',
+  preparing: 'Preparing greeting…',
+  speaking: 'Speaking',
+  interrupted: 'Greeting stopped',
+  ready: "Greeting options",
+  fallback: 'Text only',
+  denied: 'Microphone unavailable',
+  unavailable: 'Audio unavailable',
+  lost: 'Microphone disconnected',
+  keypad: 'Keypad preview',
+  ended: 'Call ended'
+}
+const prompts = {
+  en: "Hello. I’m AU’s automated assistant. Choose English, Hindi or Hinglish.",
+  hi: 'नमस्ते। मैं ए यू की स्वचालित सहायक हूँ। अंग्रेज़ी, हिंदी या हिंग्लिश चुनें।',
+  mix: 'नमस्ते। मैं AU की automated assistant हूँ। English, Hindi या Hinglish select करें।'
+}
+const session = new VoiceSession({
+  open: openBrowserAudio,
+  synthesize: language => window.stockGreeting(language)
+}, render)
+
+for (const key of '123456789*0#') {
+  const button = document.createElement('button')
+  button.textContent = key
+  button.disabled = true
+  $('.keys').append(button)
+}
+for (const button of document.querySelectorAll('[data-lang]')) {
+  button.onclick = () => session.select(button.dataset.lang)
+}
+$('#start').onclick = () => session.connect(true)
+$('#mute').onclick = () => session.mute()
+$('#end').onclick = () => session.close()
+$('#pad').onclick = () => session.keypad()
+window.addEventListener('pagehide', () => session.close())
+
+function render({state, language, endpoint, mic, muted}) {
+  const pad = state === 'keypad'
+  const playing = state === 'speaking' || state === 'preparing'
+  const connecting = state === 'connecting'
+  const active = !!endpoint
+  document.body.dataset.state = state
+  $('h1').textContent = labels[state]
+  $('nav').hidden = pad
+  for (const b of document.querySelectorAll('[data-lang]')) {
+    b.setAttribute('aria-pressed', b.dataset.lang === language)
+  }
+  $('.orbx').hidden = pad
+  $('.orbx').classList.toggle('calm', state !== 'speaking')
+  $('.keys').hidden = !pad
+  $('#prompt').lang = active && !pad && language !== 'en' ? 'hi' : 'en'
+  $('#prompt').textContent = pad ? 'Microphone off. This preview does not accept digits.'
+    : active ? prompts[language]
+    : connecting ? 'Waiting for audio access. You can end the call at any time.'
+    : 'Choose a language. Start a call with your microphone or listen without it.'
+  const mode = !mic ? 'Listen only.' : muted ? 'Microphone muted.' : 'Make a sound to interrupt.'
+  $('#detail').textContent = pad ? 'Verification is unavailable in this demo.'
+    : active ? (state === 'fallback' ? 'Offline voice unavailable. ' : '') +
+      (playing ? mode : !mic ? 'Listen only.' : muted ? 'Microphone muted.' : 'Microphone on.') +
+      ' Speech recognition unavailable. Tap a language to switch.'
+    : connecting ? 'No audio is saved.'
+    : 'Start call requests microphone access for sound detection only. Use synthetic audio. Nothing is recorded.'
+  const action = $('#action')
+  action.hidden = connecting
+  action.textContent = pad ? 'Close keypad' : playing ? 'Stop greeting' :
+    active ? 'Play greeting' : 'Listen without microphone'
+  action.onclick = () => {
+    if (pad) session.keypad()
+    else if (playing) session.interrupt()
+    else if (active) session.greet()
+    else session.connect(false)
+  }
+  $('#start').hidden = active || connecting
+  $('#start span:last-child').textContent = state === 'idle' ? 'Start call' : 'Reconnect'
+  $('#end').hidden = !active && !connecting
+  $('#mute').hidden = !active || !mic || pad
+  $('#mute').setAttribute('aria-pressed', muted)
+  $('#mute span:last-child').textContent = muted ? 'Unmute' : 'Mute'
+  $('#pad').hidden = !active || pad
+}
+render(session)
