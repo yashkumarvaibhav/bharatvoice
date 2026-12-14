@@ -6,7 +6,7 @@ from dialogue.answers import say
 
 CHANNELS = {
     "ECOM": r"\b(?:e-?com(?:merce)?|online|internet)\b|ऑनलाइन",
-    "ATM": r"\batm\b|एटीएम",
+    "ATM": r"\ba[ .-]*t[ .-]*m\b|एटीएम",
     "POS": r"\bpos\b|point of sale|पीओएस",
 }
 OFF = r"\b(?:disable|deactivate|off|band|stop)\b|बंद"
@@ -27,13 +27,13 @@ def channel_change(q, proposal):
         return ("read", "")
     # Remove whole keep clauses before looking for polarity.
     rest = re.sub(r"\bon(?=\s+(?:my |the |this )?(?:debit |credit )?card)", " ", q)
-    rest = re.sub(r"\bon(?=\s*(?:please)?[?.! ]*$)", "enable", rest)
     kept = set()
     for c, p in CHANNELS.items():
-        pattern = rf"(?:\b(?:keep|leave)\s+(?:the )?(?:{p})|(?:{p})[^,।]{{0,28}}?(?:rehne|rahne|रहने|unchanged|alone))"
+        pattern = rf"(?:\b(?:keep|leave)\s+(?:the )?(?:{p})(?: withdrawals| payments)?(?: on| off| active| enabled| unchanged| alone)?|(?:{p})[^,।]{{0,28}}?(?:rehne|rahne|रहने|unchanged|alone))"
         rest, count = re.subn(pattern, " ", rest)
         if count:
             kept.add(c)
+    rest = re.sub(r"\bon(?=\s*(?:please)?[?.! ]*$)", "enable", rest)
     if not re.search(OFF + "|" + ON, rest):
         if re.search("enabled|disabled", q) and re.search(UNSUPPORTED, q):
             return ("handoff", "")

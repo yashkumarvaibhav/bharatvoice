@@ -11,7 +11,7 @@ from dialogue.actions import NEG, REPEAT, UNSUPPORTED, channel_change, describe
 from dialogue.amounts import HISTORY, STRICT, WEEK, mention, scoped_digits
 from dialogue.answers import Language, Reply, answer, gap, say
 from dialogue.llm import READ, Provider, Understanding
-from dialogue.rewrite import rewrite
+from dialogue.rewrite import clear_route, rewrite
 from dialogue.wording import render
 from kb.search import TERM, months, topic
 
@@ -299,6 +299,14 @@ class Session:
                 "Card Disputes" if "card" in q or "कार्ड" in q else "Payment Disputes"
             )
         parsed = self.parsed
+        route = clear_route(q, self.context)
+        if route and not (self.card or self.labels or self.pending):
+            # Preserve the original turn and reviewed handler for explicit requests.
+            # A model can still supply a constrained public search term.
+            if route == "balance" or not parsed or parsed.intent != "public":
+                parsed = None
+            elif parsed.handoff and parsed.terms != "unsupported":
+                parsed = parsed.model_copy(update={"handoff": ""})
         if (
             parsed
             and parsed.polarity == "read_only"

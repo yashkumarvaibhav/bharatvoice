@@ -199,3 +199,20 @@ def test_no_implied_action():
     ):
         s.turn(q)
         assert not s.active or not s.active.action, q
+
+
+def test_context_guards():
+    s = session(Fake(Understanding(intent="handoff", handoff="Accounts")))
+    assert s.turn("how much money is in my account?").kind == "verify"
+    s = session(Fake(Understanding(intent="fd_rate")))
+    assert s.turn("Compare savings vs fixed deposit").kind == "answer"
+    assert s.turn("what would I earn on one lakh for one year?").citations
+    assert not s.active
+    for text in [
+        "turn off online payments on my debit card",
+        "online payments off, keep ATM on",
+        "disable online payments, leave A.T.M. alone",
+    ]:
+        s = session(None)
+        assert s.turn(text).kind == "verify", text
+        assert s.active.action == "disable_ecom"
