@@ -1,0 +1,115 @@
+{
+  "bank": "SIMULATED",
+  "provider": "openai",
+  "rows": [
+    {
+      "kind": "verify",
+      "first_ms": 1118,
+      "signal_ms": 1118,
+      "drain_ms": 1422,
+      "probe": "block"
+    },
+    {
+      "kind": "confirm",
+      "signal_ms": 1199,
+      "first_ms": 1199,
+      "drain_ms": 1419,
+      "probe": "replacement"
+    },
+    {
+      "kind": "clarify",
+      "signal_ms": 1294,
+      "first_ms": 1294,
+      "drain_ms": 1320,
+      "probe": "lost"
+    }
+  ],
+  "before": {
+    "last4": "3257",
+    "block_state": "UNBLOCKED",
+    "ecom": true,
+    "pos": true,
+    "atm": true
+  },
+  "fresh": true,
+  "writes": [
+    "disable_ecom"
+  ],
+  "after": {
+    "last4": "3257",
+    "block_state": "UNBLOCKED",
+    "ecom": false,
+    "pos": true,
+    "atm": true
+  },
+  "passed": true,
+  "models": [],
+  "profiles": [
+    {
+      "speech_end": 0.0,
+      "asr_start": -2545.62,
+      "asr_reuse": -2529.21,
+      "asr_ready": -2529.2,
+      "endpoint": 305.15,
+      "commit": 306.98,
+      "final": 1031.35,
+      "worker": 1031.38,
+      "rules_start": 1036.56,
+      "fast_request": 1057.95,
+      "control": 1058.32,
+      "decision": 1067.38,
+      "template": 1067.43,
+      "worded": 1067.43,
+      "view": 1073.08,
+      "tts_start": 1073.81,
+      "cached": 1073.91,
+      "pcm": 1073.92,
+      "sent": 1074.04
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -3375.38,
+      "asr_reuse": -3357.96,
+      "asr_ready": -3357.95,
+      "endpoint": 302.56,
+      "commit": 303.08,
+      "final": 1164.64,
+      "worker": 1164.65,
+      "rules_start": 1164.93,
+      "fast_request": 1170.32,
+      "control": 1170.44,
+      "decision": 1174.68,
+      "template": 1174.7,
+      "worded": 1174.7,
+      "view": 1175.83,
+      "tts_start": 1176.08,
+      "cached": 1176.11,
+      "pcm": 1176.12,
+      "sent": 1176.25
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -1530.56,
+      "asr_reuse": -1524.55,
+      "asr_ready": -1524.55,
+      "endpoint": 305.3,
+      "commit": 306.35,
+      "final": 1280.71,
+      "worker": 1280.71,
+      "rules_start": 1281.15,
+      "fast_request": 1282.4,
+      "template": 1282.56,
+      "worded": 1282.56,
+      "view": 1285.82,
+      "tts_start": 1286.22,
+      "cached": 1286.26,
+      "pcm": 1286.26,
+      "sent": 1286.54
+    }
+  ],
+  "meaningful_ms": {
+    "n": 3,
+    "p50": 1199,
+    "p95": 1294
+  }
+}

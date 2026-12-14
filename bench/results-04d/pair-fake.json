@@ -1,0 +1,83 @@
+{
+  "bank": "SIMULATED",
+  "provider": "delayed fake",
+  "rows": [
+    {
+      "kind": "verify",
+      "signal_ms": 926,
+      "first_ms": 926,
+      "drain_ms": 1121,
+      "probe": "block"
+    },
+    {
+      "kind": "confirm",
+      "signal_ms": 928,
+      "first_ms": 928,
+      "drain_ms": 1122,
+      "probe": "replacement"
+    }
+  ],
+  "before": {
+    "last4": "3257",
+    "block_state": "UNBLOCKED",
+    "ecom": true,
+    "pos": true,
+    "atm": true
+  },
+  "fresh": true,
+  "writes": [
+    "disable_ecom"
+  ],
+  "after": {
+    "last4": "3257",
+    "block_state": "UNBLOCKED",
+    "ecom": false,
+    "pos": true,
+    "atm": true
+  },
+  "passed": true,
+  "models": [],
+  "profiles": [
+    {
+      "speech_end": 0.0,
+      "asr_start": -911.17,
+      "endpoint": 303.37,
+      "final": 303.52,
+      "guard_clear": 903.95,
+      "worker": 903.96,
+      "rules_start": 908.77,
+      "fast_request": 918.18,
+      "control": 918.33,
+      "decision": 922.07,
+      "template": 922.09,
+      "worded": 922.1,
+      "view": 924.1,
+      "tts_start": 924.4,
+      "pcm": 924.42,
+      "sent": 924.51
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -909.68,
+      "endpoint": 303.8,
+      "final": 304.04,
+      "guard_clear": 904.24,
+      "worker": 904.26,
+      "rules_start": 904.78,
+      "fast_request": 918.23,
+      "control": 918.46,
+      "decision": 924.9,
+      "template": 924.96,
+      "worded": 924.97,
+      "view": 926.28,
+      "tts_start": 926.64,
+      "pcm": 926.69,
+      "sent": 926.78
+    }
+  ],
+  "meaningful_ms": {
+    "n": 2,
+    "p50": 926,
+    "p95": 928
+  }
+}

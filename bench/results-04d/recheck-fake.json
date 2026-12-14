@@ -1,0 +1,106 @@
+{
+  "bank": "SIMULATED",
+  "provider": "delayed fake",
+  "rows": [
+    {
+      "kind": "verify",
+      "signal_ms": 916,
+      "first_ms": 916,
+      "drain_ms": 1112,
+      "probe": "block"
+    },
+    {
+      "kind": "confirm",
+      "signal_ms": 912,
+      "first_ms": 912,
+      "drain_ms": 1108,
+      "probe": "replacement"
+    },
+    {
+      "kind": "clarify",
+      "signal_ms": 921,
+      "first_ms": 921,
+      "drain_ms": 1116,
+      "probe": "lost"
+    }
+  ],
+  "before": {
+    "last4": "3257",
+    "block_state": "UNBLOCKED",
+    "ecom": true,
+    "pos": true,
+    "atm": true
+  },
+  "fresh": true,
+  "writes": [
+    "disable_ecom"
+  ],
+  "after": {
+    "last4": "3257",
+    "block_state": "UNBLOCKED",
+    "ecom": false,
+    "pos": true,
+    "atm": true
+  },
+  "passed": true,
+  "models": [],
+  "profiles": [
+    {
+      "speech_end": 0.0,
+      "asr_start": -906.3,
+      "endpoint": 301.84,
+      "final": 301.87,
+      "guard_clear": 902.03,
+      "worker": 902.04,
+      "rules_start": 905.72,
+      "fast_request": 910.88,
+      "control": 911.03,
+      "decision": 914.0,
+      "template": 914.01,
+      "worded": 914.01,
+      "view": 915.24,
+      "tts_start": 915.46,
+      "pcm": 915.48,
+      "sent": 915.53
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -905.46,
+      "endpoint": 301.88,
+      "final": 301.93,
+      "guard_clear": 902.37,
+      "worker": 902.38,
+      "rules_start": 902.55,
+      "fast_request": 905.96,
+      "control": 906.1,
+      "decision": 910.49,
+      "template": 910.52,
+      "worded": 910.52,
+      "view": 911.46,
+      "tts_start": 911.66,
+      "pcm": 911.69,
+      "sent": 911.74
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -908.0,
+      "endpoint": 304.56,
+      "final": 304.7,
+      "guard_clear": 905.56,
+      "worker": 905.58,
+      "rules_start": 906.2,
+      "fast_request": 908.98,
+      "template": 909.28,
+      "worded": 909.29,
+      "view": 918.17,
+      "tts_start": 919.02,
+      "pcm": 919.08,
+      "sent": 919.35
+    }
+  ],
+  "meaningful_ms": {
+    "n": 3,
+    "p50": 916,
+    "p95": 921
+  }
+}

@@ -1,0 +1,320 @@
+{
+  "bank": "SIMULATED",
+  "provider": "delayed fake",
+  "rows": [
+    {
+      "kind": "verify",
+      "signal_ms": 917,
+      "first_ms": 917,
+      "drain_ms": 1114,
+      "probe": "block"
+    },
+    {
+      "kind": "confirm",
+      "signal_ms": 913,
+      "first_ms": 913,
+      "drain_ms": 1109,
+      "probe": "replacement"
+    },
+    {
+      "kind": "answer",
+      "signal_ms": 968,
+      "first_ms": 968,
+      "drain_ms": 1112,
+      "probe": "product"
+    },
+    {
+      "kind": "verify",
+      "signal_ms": 929,
+      "first_ms": 929,
+      "drain_ms": 1120,
+      "probe": "balance"
+    },
+    {
+      "kind": "verify",
+      "signal_ms": 919,
+      "first_ms": 919,
+      "drain_ms": 1115,
+      "probe": "multiple"
+    },
+    {
+      "kind": "verify",
+      "signal_ms": 919,
+      "first_ms": 919,
+      "drain_ms": 1114,
+      "probe": "emi"
+    },
+    {
+      "kind": "verify",
+      "signal_ms": 918,
+      "first_ms": 918,
+      "drain_ms": 1115,
+      "probe": "history"
+    },
+    {
+      "kind": "verify",
+      "signal_ms": 918,
+      "first_ms": 918,
+      "drain_ms": 1113,
+      "probe": "loan"
+    },
+    {
+      "kind": "clarify",
+      "signal_ms": 913,
+      "first_ms": 913,
+      "drain_ms": 1115,
+      "probe": "lost"
+    },
+    {
+      "kind": "clarify",
+      "signal_ms": 912,
+      "first_ms": 912,
+      "drain_ms": 1114,
+      "probe": "debit"
+    },
+    {
+      "kind": "handoff",
+      "signal_ms": 916,
+      "first_ms": 916,
+      "drain_ms": 1117,
+      "probe": "unknown"
+    },
+    {
+      "kind": "handoff",
+      "signal_ms": 913,
+      "first_ms": 913,
+      "drain_ms": 1116,
+      "probe": "owner"
+    }
+  ],
+  "before": {
+    "last4": "3257",
+    "block_state": "UNBLOCKED",
+    "ecom": true,
+    "pos": true,
+    "atm": true
+  },
+  "fresh": true,
+  "writes": [
+    "disable_ecom"
+  ],
+  "after": {
+    "last4": "3257",
+    "block_state": "UNBLOCKED",
+    "ecom": false,
+    "pos": true,
+    "atm": true
+  },
+  "passed": true,
+  "models": [],
+  "profiles": [
+    {
+      "speech_end": 0.0,
+      "asr_start": -906.25,
+      "endpoint": 302.15,
+      "final": 302.19,
+      "guard_clear": 902.67,
+      "worker": 902.67,
+      "rules_start": 905.75,
+      "fast_request": 911.66,
+      "control": 911.76,
+      "decision": 914.45,
+      "template": 914.46,
+      "worded": 914.47,
+      "view": 915.66,
+      "tts_start": 915.86,
+      "pcm": 915.88,
+      "sent": 915.93
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -906.61,
+      "endpoint": 302.02,
+      "final": 302.05,
+      "guard_clear": 903.76,
+      "worker": 903.77,
+      "rules_start": 903.95,
+      "fast_request": 907.35,
+      "control": 907.45,
+      "decision": 910.97,
+      "template": 911.0,
+      "worded": 911.01,
+      "view": 912.12,
+      "tts_start": 912.44,
+      "pcm": 912.48,
+      "sent": 912.54
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -908.49,
+      "endpoint": 303.24,
+      "final": 303.37,
+      "guard_clear": 903.52,
+      "worker": 903.53,
+      "rules_start": 903.77,
+      "template": 963.75,
+      "worded": 963.75,
+      "view": 966.08,
+      "tts_start": 966.34,
+      "pcm": 966.37,
+      "sent": 966.44
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -910.46,
+      "endpoint": 303.6,
+      "final": 303.77,
+      "guard_clear": 904.38,
+      "worker": 904.4,
+      "rules_start": 905.05,
+      "fast_request": 915.97,
+      "control": 916.33,
+      "decision": 922.57,
+      "template": 922.61,
+      "worded": 922.62,
+      "view": 926.52,
+      "tts_start": 927.18,
+      "pcm": 927.22,
+      "sent": 927.42
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -912.85,
+      "endpoint": 303.19,
+      "final": 303.37,
+      "guard_clear": 904.48,
+      "worker": 904.49,
+      "rules_start": 905.12,
+      "fast_request": 908.83,
+      "control": 909.1,
+      "decision": 914.28,
+      "template": 914.31,
+      "worded": 914.31,
+      "view": 916.91,
+      "tts_start": 917.29,
+      "pcm": 917.32,
+      "sent": 917.42
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -909.82,
+      "endpoint": 304.47,
+      "final": 304.69,
+      "guard_clear": 904.97,
+      "worker": 904.99,
+      "rules_start": 905.67,
+      "fast_request": 907.31,
+      "control": 907.51,
+      "decision": 912.06,
+      "template": 912.11,
+      "worded": 912.12,
+      "view": 916.83,
+      "tts_start": 917.58,
+      "pcm": 917.63,
+      "sent": 917.87
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -912.0,
+      "endpoint": 303.45,
+      "final": 303.64,
+      "guard_clear": 903.93,
+      "worker": 903.95,
+      "rules_start": 904.65,
+      "fast_request": 907.16,
+      "control": 907.44,
+      "decision": 911.97,
+      "template": 912.01,
+      "worded": 912.01,
+      "view": 915.53,
+      "tts_start": 916.23,
+      "pcm": 916.28,
+      "sent": 916.51
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -910.24,
+      "endpoint": 302.41,
+      "final": 302.47,
+      "guard_clear": 903.77,
+      "worker": 903.79,
+      "rules_start": 904.38,
+      "fast_request": 906.91,
+      "control": 907.16,
+      "decision": 911.86,
+      "template": 911.92,
+      "worded": 911.93,
+      "view": 915.44,
+      "tts_start": 916.18,
+      "pcm": 916.23,
+      "sent": 916.44
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -913.02,
+      "endpoint": 303.02,
+      "final": 303.25,
+      "guard_clear": 904.68,
+      "worker": 904.69,
+      "rules_start": 905.08,
+      "fast_request": 906.86,
+      "template": 907.08,
+      "worded": 907.09,
+      "view": 909.85,
+      "tts_start": 910.62,
+      "pcm": 910.67,
+      "sent": 910.9
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -910.07,
+      "endpoint": 302.64,
+      "final": 302.7,
+      "guard_clear": 903.41,
+      "worker": 903.42,
+      "rules_start": 903.88,
+      "fast_request": 904.83,
+      "template": 905.01,
+      "worded": 905.01,
+      "view": 908.21,
+      "tts_start": 909.31,
+      "pcm": 909.36,
+      "sent": 909.58
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -911.69,
+      "endpoint": 303.27,
+      "final": 303.46,
+      "guard_clear": 903.76,
+      "worker": 903.78,
+      "rules_start": 904.26,
+      "template": 912.55,
+      "worded": 912.89,
+      "view": 914.3,
+      "tts_start": 914.51,
+      "pcm": 914.54,
+      "sent": 914.61
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -910.15,
+      "endpoint": 303.71,
+      "final": 303.79,
+      "guard_clear": 904.82,
+      "worker": 904.84,
+      "rules_start": 905.41,
+      "template": 905.72,
+      "worded": 905.97,
+      "view": 910.27,
+      "tts_start": 911.16,
+      "pcm": 911.27,
+      "sent": 911.52
+    }
+  ],
+  "meaningful_ms": {
+    "n": 12,
+    "p50": 917,
+    "p95": 968
+  }
+}
