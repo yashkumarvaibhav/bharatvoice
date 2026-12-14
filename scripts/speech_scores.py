@@ -160,7 +160,49 @@ def score():
     (ROOT / "summary.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2) + "\n"
     )
+    comparison(result)
     return result
+
+
+def comparison(result):
+    output = [
+        "# Speech comparison · SIMULATED banking",
+        "",
+        "Cells give file count, WER %, CER % and language accuracy %, in that order. A dash means no observation. Compare engines on the same files in the matched table. All synthetic speech is optimistic.",
+        "",
+        "See [summary](summary.json) for edit counts, denominators, p50/p95 timing samples and cost per minute. See [run notes](../../docs/reports/02b-live-speech.md) for masking and scoring rules.",
+    ]
+    for key, title in (
+        ("matched", "Matched Kajal sample"),
+        ("optimistic", "All available Kajal files by engine"),
+        ("unverified", "Organiser recordings · unverified references"),
+    ):
+        output.extend(
+            [
+                "",
+                "## " + title,
+                "",
+                "| Group or language | Transcribe | CPU small | GPU large-v3 |",
+                "|---|---|---|---|",
+            ]
+        )
+        groups = result[key]
+        names = set().union(*(set(rows) for rows in groups.values()))
+        for name in sorted(
+            names, key=lambda n: (n != "all", n[0].isupper(), "/" in n, n)
+        ):
+            cells = [name]
+            for engine in ("aws", "local", "gpu"):
+                row = groups.get(engine, {}).get(name)
+                cells.append(
+                    "—"
+                    if not row
+                    else str(row["n"])
+                    + " · "
+                    + " · ".join(f"{100 * row[k]:.1f}" for k in ("wer", "cer", "lid"))
+                )
+            output.append("| " + " | ".join(cells) + " |")
+    (ROOT / "comparison.md").write_text("\n".join(output) + "\n")
 
 
 if __name__ == "__main__":

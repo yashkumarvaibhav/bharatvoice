@@ -2053,7 +2053,307 @@
       }
     }
   },
-  "unverified": {},
+  "unverified": {
+    "local": {
+      "Rec1": {
+        "words": 258,
+        "chars": 976,
+        "word_errors": 250,
+        "char_errors": 851,
+        "correct": 0,
+        "seconds": 128.4906875,
+        "n": 1,
+        "wer": 0.96899,
+        "cer": 0.87193,
+        "lid": 0.0,
+        "asr_usd_per_min": 0.0,
+        "partial_ms": {
+          "n": 1,
+          "p50": 47600.54,
+          "p95": 47600.54
+        },
+        "final_ms": {
+          "n": 1,
+          "p50": 133953.02,
+          "p95": 133953.02
+        },
+        "tts_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null
+        },
+        "stop_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null
+        }
+      },
+      "Rec1/hinglish": {
+        "words": 258,
+        "chars": 976,
+        "word_errors": 250,
+        "char_errors": 851,
+        "correct": 0,
+        "seconds": 128.4906875,
+        "n": 1,
+        "wer": 0.96899,
+        "cer": 0.87193,
+        "lid": 0.0,
+        "asr_usd_per_min": 0.0,
+        "partial_ms": {
+          "n": 1,
+          "p50": 47600.54,
+          "p95": 47600.54
+        },
+        "final_ms": {
+          "n": 1,
+          "p50": 133953.02,
+          "p95": 133953.02
+        },
+        "tts_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null
+        },
+        "stop_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null
+        }
+      },
+      "Rec2": {
+        "words": 404,
+        "chars": 1600,
+        "word_errors": 88,
+        "char_errors": 306,
+        "correct": 1,
+        "seconds": 198.4426875,
+        "n": 1,
+        "wer": 0.21782,
+        "cer": 0.19125,
+        "lid": 1.0,
+        "asr_usd_per_min": 0.0,
+        "partial_ms": {
+          "n": 1,
+          "p50": 20501.88,
+          "p95": 20501.88
+        },
+        "final_ms": {
+          "n": 1,
+          "p50": 39991.27,
+          "p95": 39991.27
+        },
+        "tts_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null
+        },
+        "stop_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null
+        }
+      },
+      "Rec2/en": {
+        "words": 404,
+        "chars": 1600,
+        "word_errors": 88,
+        "char_errors": 306,
+        "correct": 1,
+        "seconds": 198.4426875,
+        "n": 1,
+        "wer": 0.21782,
+        "cer": 0.19125,
+        "lid": 1.0,
+        "asr_usd_per_min": 0.0,
+        "partial_ms": {
+          "n": 1,
+          "p50": 20501.88,
+          "p95": 20501.88
+        },
+        "final_ms": {
+          "n": 1,
+          "p50": 39991.27,
+          "p95": 39991.27
+        },
+        "tts_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null
+        },
+        "stop_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null
+        }
+      },
+      "Rec3": {
+        "words": 439,
+        "chars": 1677,
+        "word_errors": 187,
+        "char_errors": 571,
+        "correct": 0,
+        "seconds": 191.2533125,
+        "n": 1,
+        "wer": 0.42597,
+        "cer": 0.34049,
+        "lid": 0.0,
+        "asr_usd_per_min": 0.0,
+        "partial_ms": {
+          "n": 1,
+          "p50": 21501.11,
+          "p95": 21501.11
+        },
+        "final_ms": {
+          "n": 1,
+          "p50": 35307.8,
+          "p95": 35307.8
+        },
+        "tts_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null
+        },
+        "stop_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null
+        }
+      },
+      "Rec3/hinglish": {
+        "words": 439,
+        "chars": 1677,
+        "word_errors": 187,
+        "char_errors": 571,
+        "correct": 0,
+        "seconds": 191.2533125,
+        "n": 1,
+        "wer": 0.42597,
+        "cer": 0.34049,
+        "lid": 0.0,
+        "asr_usd_per_min": 0.0,
+        "partial_ms": {
+          "n": 1,
+          "p50": 21501.11,
+          "p95": 21501.11
+        },
+        "final_ms": {
+          "n": 1,
+          "p50": 35307.8,
+          "p95": 35307.8
+        },
+        "tts_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null
+        },
+        "stop_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null
+        }
+      },
+      "all": {
+        "words": 1101,
+        "chars": 4253,
+        "word_errors": 525,
+        "char_errors": 1728,
+        "correct": 1,
+        "seconds": 518.1866875000001,
+        "n": 3,
+        "wer": 0.47684,
+        "cer": 0.4063,
+        "lid": 0.33333,
+        "asr_usd_per_min": 0.0,
+        "partial_ms": {
+          "n": 3,
+          "p50": 21501.11,
+          "p95": 47600.54
+        },
+        "final_ms": {
+          "n": 3,
+          "p50": 39991.27,
+          "p95": 133953.02
+        },
+        "tts_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null
+        },
+        "stop_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null
+        }
+      },
+      "en": {
+        "words": 404,
+        "chars": 1600,
+        "word_errors": 88,
+        "char_errors": 306,
+        "correct": 1,
+        "seconds": 198.4426875,
+        "n": 1,
+        "wer": 0.21782,
+        "cer": 0.19125,
+        "lid": 1.0,
+        "asr_usd_per_min": 0.0,
+        "partial_ms": {
+          "n": 1,
+          "p50": 20501.88,
+          "p95": 20501.88
+        },
+        "final_ms": {
+          "n": 1,
+          "p50": 39991.27,
+          "p95": 39991.27
+        },
+        "tts_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null
+        },
+        "stop_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null
+        }
+      },
+      "hinglish": {
+        "words": 697,
+        "chars": 2653,
+        "word_errors": 437,
+        "char_errors": 1422,
+        "correct": 0,
+        "seconds": 319.744,
+        "n": 2,
+        "wer": 0.62697,
+        "cer": 0.536,
+        "lid": 0.0,
+        "asr_usd_per_min": 0.0,
+        "partial_ms": {
+          "n": 2,
+          "p50": 21501.11,
+          "p95": 47600.54
+        },
+        "final_ms": {
+          "n": 2,
+          "p50": 35307.8,
+          "p95": 133953.02
+        },
+        "tts_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null
+        },
+        "stop_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null
+        }
+      }
+    }
+  },
   "owner": "deferred to 02c",
   "browser_stop_ms": {
     "en": {
