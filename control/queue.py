@@ -96,6 +96,12 @@ class Handoff:
         event, team, lang = self.offer
         try:
             receipt = self._deliver(event, team, available)
+            if isinstance(receipt, UUID) and not self.db.execute(
+                """SELECT 1 FROM transfer WHERE call_id=%s AND offer_id=%s
+                AND team=%s AND receipt=%s""",
+                (self.call, event, team, receipt),
+            ).fetchone():
+                receipt = None
             if lose_reply:
                 receipt = None
         except psycopg.Error:

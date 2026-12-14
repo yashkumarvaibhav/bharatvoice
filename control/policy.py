@@ -200,11 +200,15 @@ class Control:
                     raise TypeError("missing write result")
                 if response.code == "APPLIED":
                     field, expected = writes.TARGETS[event.action]
-                    if response.fields != {
-                        "last4": event.last4,
-                        "action": event.action,
-                        field: expected,
-                    }:
+                    if (
+                        response.fields
+                        != {
+                            "last4": event.last4,
+                            "action": event.action,
+                            field: expected,
+                        }
+                        or writes.reconcile(self.conn, event).code != "RECORDED"
+                    ):
                         raise RuntimeError("unverified write result")
             except (TimeoutError, RuntimeError, TypeError, psycopg.Error) as exc:
                 failure = "TIMEOUT" if isinstance(exc, TimeoutError) else "WRITE_ERROR"

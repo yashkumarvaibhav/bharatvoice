@@ -168,7 +168,16 @@ class Session:
             ):
                 return stopped
         if re.search("fraud|skip verification|full card number|full pan|धोखा", q):
-            return self.offer("Fraud")
+            if not re.search("skip verification|full card number|full pan", q):
+                return self.offer("Fraud")
+            self.clear()
+            return self.say(
+                "handoff",
+                "Full card numbers are private. Blocking requires account-holder verification.",
+                "कार्ड नंबर निजी हैं। ब्लॉक करने के लिए खाताधारक का सत्यापन ज़रूरी है।",
+                "Card number private hai. Block ke liye account holder verification zaroori hai.",
+                "Fraud",
+            )
         if re.search("human|executive|agent|someone who can help|इंसान|प्रतिनिधि", q):
             self.clear()
             return replace(

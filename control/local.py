@@ -1,0 +1,144 @@
+"""Serial, in-memory SIMULATED adapter. No raw text or keypad values in call state."""
+
+from secrets import token_urlsafe
+from uuid import uuid4
+
+from app.contracts import Confirmation, Keypad, Proposal
+from control.queue import Handoff
+from dialogue.answers import say
+from dialogue.session import Session
+
+
+class Stale(ValueError):
+    """An event for another call, another turn or an unavailable control."""
+
+
+class LocalCall:
+    def __init__(self, control, customer, language, *, queue_offline_once=False):
+        self.control = control
+        self.ids = {"call_id": uuid4(), "customer_id": customer}
+        self.handoff = Handoff(control, self.ids["call_id"])
+        self.proof = self.binding = None
+        self.session = Session(self.submit, language)
+        self.offline = queue_offline_once
+        self.phase = "ready"
+        self.cursor = token_urlsafe()
+
+    def submit(self, request):
+        self.binding = None
+        proposal = Proposal(**self.ids, **request.model_dump())
+        decision = self.control.propose(proposal, self.proof)
+        if decision.code == "CONFIRM_REQUIRED":
+            fields = decision.fields
+            self.binding = Confirmation(
+                **self.ids,
+                request_id=fields["request_id"],
+                action=fields["action"],
+                last4=fields["last4"],
+            )
+            # The dialogue only needs the readback slots.
+            return decision.model_copy(
+                update={
+                    "fields": {
+                        "action": self.binding.action,
+                        "last4": self.binding.last4,
+                    }
+                }
+            )
+        return decision
+
+    def verify(self, digits):
+        self.proof = None
+        decision = self.control.keypad(Keypad(**self.ids, code=digits))
+        if decision.code == "VERIFIED":
+            self.proof = decision.fields["signature"]
+            return self.session.resume()
+        if decision.code == "LOCKED":
+            self.session.clear()
+            return say(
+                self.session.language,
+                "handoff",
+                "Verification locked.",
+                "सत्यापन लॉक है।",
+                "Verification locked hai.",
+                "General",
+            )
+        return say(
+            self.session.language,
+            "verify",
+            "Verification failed. Try the demo keypad again.",
+            "सत्यापन विफल। डेमो कीपैड पर फिर कोशिश करें।",
+            "Verification fail hua. Demo keypad par phir try kijiye.",
+        )
+
+    def confirm(self):
+        event, self.binding = self.binding, None
+        decision = self.control.confirm(event, self.proof)
+        reply = self.session.outcome(decision)
+        if decision.code == "FAILED" and decision.fields == {
+            "request_id": event.request_id,
+            "last4": event.last4,
+            "block_state": "UNBLOCKED",
+        }:
+            return say(
+                reply.language,
+                "handoff",
+                "Your debit card was not blocked.",
+                "आपका डेबिट कार्ड ब्लॉक नहीं हुआ।",
+                "Aapka debit card block nahi hua.",
+                "Cards",
+            )
+        return reply
+
+    def step(self, cursor, action, value=None):
+        if not self.cursor or cursor != self.cursor:
+            raise Stale
+        if self.phase in ("acknowledged", "receipt_pending") and action != "retry":
+            raise Stale
+        if action in ("accept", "retry"):
+            if (
+                not self.handoff.offer
+                or self.phase == "acknowledged"
+                or (action == "retry") != (self.phase == "receipt_pending")
+            ):
+                raise Stale
+            reply = self.handoff.accept(available=not self.offline)
+            self.offline = False
+        else:
+            if action == "turn":
+                reply = self.session.turn(value)
+            elif action == "verify" and self.phase == "verify":
+                reply = self.verify(value)
+            elif action == "confirm" and self.phase == "confirm" and self.binding:
+                reply = self.confirm()
+            elif action == "cancel" and self.phase in ("verify", "confirm"):
+                reply = self.session.cancel()
+            else:
+                raise Stale
+            reply = self.handoff.observe(reply)
+        self.phase = reply.kind
+        self.cursor = token_urlsafe()
+        sources = [
+            {k: p[k] for k in ("source", "section", "page", "effective_date")}
+            for p in reply.citations
+        ]
+        return {
+            "bank": reply.bank,
+            "cursor": self.cursor,
+            "kind": reply.kind,
+            "text": reply.text,
+            "language": reply.language,
+            "queue": reply.queue,
+            "sources": sources,
+            "ref": self.handoff.offer[0] if self.handoff.offer else None,
+        }
+
+    def close(self):
+        self.cursor = self.binding = self.proof = self.session = None
+        call = self.ids["call_id"]
+        with self.control._serial(call):
+            self.control._consume(call, invalidate=True)
+            self.control.conn.execute(
+                "DELETE FROM verified_call WHERE call_id=%s", (call,)
+            )
+            self.control._audit(call, "call_ended")
