@@ -14,7 +14,7 @@ class VoiceSession {
   }
 
   async connect(mic) {
-    this.close()
+    if (this.call) this.close()
     const call = this.call = new AbortController()
     this.mic = mic
     this.show('connecting')

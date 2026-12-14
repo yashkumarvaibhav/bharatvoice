@@ -137,3 +137,39 @@ test('Chrome permission denial and retry use native getUserMedia with a syntheti
   await page.click('#end')
   await page.waitForSelector('[data-state=ended]')
 })
+
+test('active timer, bounded event feed and desktop controls follow the call', async t => {
+  const {page, click, state} = await setup(t)
+  await page.setViewportSize({width:1280, height:720})
+  await click('#start')
+  await state('speaking')
+  await page.waitForFunction(() => document.querySelector('#elapsed').textContent !== '00:00')
+  for (const [width,height] of [[1280,720],[1440,900]]) {
+    await page.setViewportSize({width,height})
+    const fits = await page.evaluate(() => {
+      const bounds = selector => document.querySelector(selector).getBoundingClientRect()
+      return bounds('.bar').bottom <= bounds('.device').top &&
+        bounds('.hood').left > bounds('.device').right &&
+        bounds('footer').bottom <= Math.min(innerHeight, bounds('.screen').bottom)
+    })
+    assert.ok(fits)
+  }
+  await click('[data-lang=hi]')
+  await state('speaking')
+  await click('#mute')
+  await click('#pad')
+  await state('keypad')
+  const feed = page.locator('.feed')
+  assert.equal(await feed.locator('div').count(), 7)
+  assert.match(await feed.innerText(), /Language · Hindi/)
+  assert.match(await feed.innerText(), /Microphone muted/)
+  assert.match(await feed.innerText(), /Keypad preview/)
+  assert.equal(await feed.locator('time').count(), 7)
+  assert.doesNotMatch(await feed.innerText(), /नमस्ते|Choose English/)
+  await click('#end')
+  assert.ok(await page.locator('.callbar').isHidden())
+  await click('#action')
+  await state('speaking')
+  assert.doesNotMatch(await feed.innerText(), /Keypad preview|Call ended|Microphone muted/)
+  assert.match(await feed.innerText(), /Connected · listen only/)
+})

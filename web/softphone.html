@@ -11,12 +11,23 @@
 <script defer src="phone.js"></script>
 </head>
 <body>
+<header class="bar">
+  <span class="brand"><i><b></b><b></b><b></b><b></b></i>AU Voice Assist</span>
+  <span class="current" aria-current="page">Softphone</span>
+  <span class="mode">SIMULATED</span>
+</header>
+<div class="page">
 <div class="device">
 <div class="screen">
+<div class="island" aria-hidden="true"></div>
 <header class="top">
   <span class="brand"><i><b></b><b></b><b></b><b></b></i>AU Voice Assist</span>
   <span class="sim">SIMULATED</span>
 </header>
+<div class="callbar" hidden>
+  <span class="status" role="status"></span>
+  <span>Demo · <time id="elapsed"></time></span>
+</div>
 <main>
   <h1 role="status"></h1>
   <nav aria-label="Greeting language">
@@ -37,6 +48,17 @@
   </footer>
 </main>
 </div>
+</div>
+<aside class="hood">
+  <h2>Under the hood</h2>
+  <p>Follow the call as it happens. Only session states and elapsed times appear here.</p>
+  <div class="feed" role="log" aria-label="Session events"></div>
+  <div class="chips">
+    <span class="chip">Offline demo</span>
+    <span class="chip">No audio saved</span>
+    <span class="chip">Recognition unavailable</span>
+  </div>
+</aside>
 </div>
 </body>
 </html>

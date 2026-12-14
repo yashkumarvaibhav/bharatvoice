@@ -38,12 +38,61 @@ $('#end').onclick = () => session.close()
 $('#pad').onclick = () => session.keypad()
 window.addEventListener('pagehide', () => session.close())
 
+const languages = {en: 'English', hi: 'Hindi', mix: 'Hinglish'}
+let previous = {}
+let origin = performance.now()
+let connectedAt, timer
+
+function elapsed(ms) {
+  const seconds = Math.floor(ms / 1000)
+  return [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, '0')).join(':')
+}
+
+function updateTimeline(state, language, active, mic, muted) {
+  const now = performance.now()
+  const feed = $('.feed')
+  if (state === 'connecting' && previous.state !== state) {
+    origin = now
+    feed.replaceChildren()
+  }
+  function add(label) {
+    const row = document.createElement('div')
+    const time = document.createElement('time')
+    time.textContent = elapsed(now - origin)
+    row.append(time, label)
+    feed.append(row)
+    if (feed.childElementCount > 7) feed.firstElementChild.remove()
+  }
+  if (active && !previous.active) {
+    connectedAt = now
+    const tick = () => { $('#elapsed').textContent = elapsed(performance.now() - connectedAt) }
+    tick()
+    timer = setInterval(tick, 250)
+    add(mic ? 'Connected · microphone on' : 'Connected · listen only')
+  } else if (!active && previous.active) {
+    clearInterval(timer)
+  }
+  if (previous.state !== state) add(state === 'idle' ? 'Softphone ready' : labels[state])
+  if (language !== previous.language || (active && !previous.active)) {
+    add('Language · ' + languages[language])
+  }
+  if (active && previous.active && muted !== previous.muted) {
+    add(muted ? 'Microphone muted' : 'Microphone on')
+  }
+  previous = {state, language, active, muted}
+}
+
 function render({state, language, endpoint, mic, muted}) {
   const pad = state === 'keypad'
   const playing = state === 'speaking' || state === 'preparing'
   const connecting = state === 'connecting'
   const active = !!endpoint
   document.body.dataset.state = state
+  updateTimeline(state, language, active, mic, muted)
+  $('.top').hidden = active
+  $('.callbar').hidden = !active
+  $('.status').textContent = labels[state]
+  $('h1').hidden = active
   $('h1').textContent = labels[state]
   $('nav').hidden = pad
   for (const b of document.querySelectorAll('[data-lang]')) {
