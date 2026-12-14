@@ -131,3 +131,37 @@ See [control rules and sequences](docs/CONTROL-LAYER.md), [step 03 report](docs/
 and [policy replay](docs/reports/03-policy-cases.md).
 
 See [requirements](docs/SPEC.md), [coverage](docs/TRACEABILITY.md), [cases and gaps](docs/TEST-CASES.md) and [progress](docs/reports/01-repo-bootstrap.md).
+
+## Agent console and D6 · SIMULATED
+
+Use a fresh private PostgreSQL 16 database for each replay. This offline demo seeds the organiser workbook,
+exercises a temporary debit block on a synthetic card and leaves seven journeys for inspection. It needs
+Python 3.12, uv and a local PostgreSQL role with database creation rights for these commands.
+
+```sh
+uv sync --locked
+demo_db=bv_queue_$(date +%s)
+createdb "$demo_db"
+export DATABASE_URL="postgresql:///$demo_db"
+uv run --frozen python -m scripts.queue_demo > /tmp/bv-d6.json
+psql "$DATABASE_URL" -c 'SELECT * FROM journey_report ORDER BY language,reason'
+uv run --frozen uvicorn app.console:app --host 127.0.0.1 --port 8056 --no-access-log
+```
+
+Open [the local console](http://127.0.0.1:8056/). Select a team, accept a waiting request, reload,
+then return it to the queue. A separate private browser session represents a second agent. Refresh
+for new events. The local session cookie distinguishes simulated agents only. Keep the server on loopback.
+This is separate from the internal API, Docker image and standalone softphone.
+
+For screenshots use Chrome, Node 22 or 24 and the reference fonts from the softphone section.
+With the server running on fresh demo data, run `npm ci --ignore-scripts --no-audit --no-fund`
+then `node scripts/capture_console.js`. This claims and releases the first ticket and replaces
+the step 05 screenshots. Run `make test` with DATABASE_URL set to verify the committed
+[D6 trace](docs/reports/05-d6.json) against a fresh replay, ignoring only timestamps.
+
+The trusted adapter constructs one `control.queue.Handoff(control, call_id)` per serial session.
+Pass each turn, resume and outcome reply through `observe(reply)` and use the returned offer.
+On explicit acceptance call `accept()` outside a database transaction. Use its returned wording.
+Retry the same offer after a lost reply. After reconnect, `deliver(control, call_id)` retries an
+already persisted request and returns its committed receipt. Only a receipt confirms queue delivery.
+See [step 05](docs/reports/05-escalation-audit.md) for routing, reporting definitions and limitations.

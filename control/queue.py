@@ -1,7 +1,7 @@
 """Trusted adapter for one terminal SIMULATED transfer per call."""
 
 from dataclasses import replace
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import psycopg
 
@@ -43,8 +43,11 @@ class Handoff:
         self.offer = None
 
     def observe(self, reply):
+        self.offer = None
         if reply.kind not in KINDS or reply.language not in ("en", "hi", "hinglish"):
             raise ValueError("Unknown dialogue state")
+        if reply.queue is not None and reply.queue not in ROUTES:
+            raise ValueError("Unknown team")
         team, reason = ROUTES[reply.queue or "General"]
         if reply.kind == "pending":
             reason = "Card change unconfirmed"
@@ -77,13 +80,16 @@ class Handoff:
         self.offer = (event, team, reply.language) if reply.queue else None
         if reply.queue and reply.queue != team:
             return replace(
-                reply, text=reply.text.replace(reply.queue, team), queue=team
+                reply, text=team.join(reply.text.rsplit(reply.queue, 1)), queue=team
             )
         return reply
 
     def accept(self, *, available=True, lose_reply=False):
-        """Constructor-independent fault switches are local test inputs only."""
-        if self.db.info.transaction_status != psycopg.pq.TransactionStatus.IDLE:
+        """Return acknowledgement only after commit. Fault switches are local test inputs."""
+        if (
+            not self.db.closed
+            and self.db.info.transaction_status != psycopg.pq.TransactionStatus.IDLE
+        ):
             raise ValueError("Delivery requires independent commit")
         if not self.offer:
             raise ValueError("No active offer")
@@ -94,7 +100,7 @@ class Handoff:
                 receipt = None
         except psycopg.Error:
             receipt = None
-        if not receipt:
+        if not isinstance(receipt, UUID):
             return say(
                 lang,
                 "receipt_pending",

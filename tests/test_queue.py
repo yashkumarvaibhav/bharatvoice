@@ -144,3 +144,31 @@ def test_isolation(db, verified):
                     )
                 )
             )
+
+
+def test_disconnected_store_and_invalid_receipt(simulation, caller, monkeypatch):
+    call = uuid4()
+    with psycopg.connect(simulation[0], autocommit=True) as conn:
+        q = Handoff(Control(conn, caller.control.key), call)
+        q.observe(Session(None).turn("agent"))
+    assert q.accept().kind == "receipt_pending"
+    for invalid in (None, True, "acknowledged"):
+        monkeypatch.setattr(q, "_deliver", lambda *args, value=invalid: value)
+        assert q.accept().kind == "receipt_pending"
+
+
+def test_known_outage_and_fraud(caller):
+    def offline(request):
+        raise TimeoutError
+
+    for phrase, team, reason in [
+        ("balance", "General", "Service unavailable"),
+        ("fraud", "Fraud", "Suspected fraud"),
+        ("I did not make this payment", "Card Disputes", "Disputed payment"),
+    ]:
+        q = Handoff(caller.control, uuid4())
+        assert q.observe(Session(offline).turn(phrase)).queue == team
+        assert q.accept().kind == "acknowledged"
+        assert q.db.execute(
+            "SELECT reason FROM journey WHERE call_id=%s", (q.call,)
+        ).fetchone() == (reason,)
