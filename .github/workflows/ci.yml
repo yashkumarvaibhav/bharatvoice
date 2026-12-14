@@ -31,3 +31,10 @@ jobs:
       - run: npm test
       - run: make test
       - run: uv run --frozen python -m scripts.integration
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens-${{ github.sha }}
+          path: docs/reports/*-screens/
+          retention-days: 30
+          if-no-files-found: ignore

@@ -29,6 +29,9 @@ Read first: `docs/SPEC.md` (requirement IDs), `docs/TRACEABILITY.md`, and the pr
 9. **Git:** work only on your `task/NN-name` branch; small commits pushed often; never push to `main`. No
    `Co-authored-by:` trailer and no "generated with" line in commits or PR text.
 10. **UI:** no UI code unless your prompt links mockups the owner approved.
+   **Screenshots never go in git**: write them to `docs/reports/NN-screens/` (gitignored); CI uploads them as the
+   artifact `screens-<sha>`. Commit one contact sheet per step, `docs/reports/NN-sheet.jpg` (≤ 1 MB, made with
+   `../tools/contact-sheet.py` or equivalent), and link that. The submitted source zip must stay under 50 MB.
 11. **Honest numbers:** latency, WER and accuracy figures come only from measured runs whose outputs are committed.
 12. **Report:** keep `docs/reports/NN-name.md` with a Progress section at the top, update `docs/TRACEABILITY.md`,
     and finish with one line `NN DONE <tip sha> CI <run ids>`.

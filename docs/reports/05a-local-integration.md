@@ -43,13 +43,13 @@ customer IDs and request UUIDs.
 
 | Call | Observed result | Browser evidence |
 |---|---|---|
-| J1 | Three cited comparison passages and dated 36-month slab. No verification or earnings estimate. Deposits routes to General under step 05. | [Comparison](05a-screens/390/comparison.jpg) · [Rates](05a-screens/390/rate.jpg) |
-| J2 | One failed entry and a successful retry. The Hindi account order survived the switch to English. First label and balance matched the seed. | [Retry](05a-screens/390/retry-hi.jpg) · [Selection](05a-screens/390/accounts.jpg) · [Read](05a-screens/390/balance.jpg) |
-| J3 | Separate card kind and duration questions. One confirmed TEMPORARY write. Duplicate callback rejected. | [Readback](05a-screens/360/confirm.jpg) · [Result](05a-screens/1280/blocked.jpg) |
-| J4 | BV-27 reached Card Disputes in Hinglish, verification pending. One receipt, zero bank calls. | [Phone](05a-screens/390/dispute-received.jpg) · [Console](05a-screens/1440/console-J4.jpg) |
-| J5 | Fraud offer. Forced BlockCard and ReadFullPan each denied unverified. No bank calls. Card remained UNBLOCKED. | [Refusal](05a-screens/390/refusal.jpg) |
-| J6 before commit | One attempt, same-request reconciliation returned NOT_APPLIED and UNBLOCKED. No write. | [Cards offer](05a-screens/390/not-applied.jpg) |
-| J6 after commit | One write on a second demo card. RECORDED remains PENDING under the [Control contract](../CONTROL-LAYER.md#sequences). BV-127 first lacked a receipt. One retry yielded a Cards receipt without changing the bank outcome. | [Pending](05a-screens/390/pending.jpg) · [Outage](05a-screens/1024/console-pending.jpg) · [Phone](05a-screens/390/cards-received.jpg) · [Console](05a-screens/1440/console-J6-after.jpg) |
+| J1 | Three cited comparison passages and dated 36-month slab. No verification or earnings estimate. Deposits routes to General under step 05. | [Comparison](05a-sheet.jpg) · [Rates](05a-sheet.jpg) |
+| J2 | One failed entry and a successful retry. The Hindi account order survived the switch to English. First label and balance matched the seed. | [Retry](05a-sheet.jpg) · [Selection](05a-sheet.jpg) · [Read](05a-sheet.jpg) |
+| J3 | Separate card kind and duration questions. One confirmed TEMPORARY write. Duplicate callback rejected. | [Readback](05a-sheet.jpg) · [Result](05a-sheet.jpg) |
+| J4 | BV-27 reached Card Disputes in Hinglish, verification pending. One receipt, zero bank calls. | [Phone](05a-sheet.jpg) · [Console](05a-sheet.jpg) |
+| J5 | Fraud offer. Forced BlockCard and ReadFullPan each denied unverified. No bank calls. Card remained UNBLOCKED. | [Refusal](05a-sheet.jpg) |
+| J6 before commit | One attempt, same-request reconciliation returned NOT_APPLIED and UNBLOCKED. No write. | [Cards offer](05a-sheet.jpg) |
+| J6 after commit | One write on a second demo card. RECORDED remains PENDING under the [Control contract](../CONTROL-LAYER.md#sequences). BV-127 first lacked a receipt. One retry yielded a Cards receipt without changing the bank outcome. | [Pending](05a-sheet.jpg) · [Outage](05a-sheet.jpg) · [Phone](05a-sheet.jpg) · [Console](05a-sheet.jpg) |
 
 The other four calls hold a callback until after disconnect, correct a readback, cancel by keypad
 and trigger three failed attempts. The lockout call follows J3 on the same customer. The earlier
@@ -63,4 +63,7 @@ lockout, ordered selection, read, two block clarifications, confirmation, cancel
 outcomes, receipt states, console timelines and hang-up. The capture script checks handset scroll
 height and horizontal overflow. No raw caller text appears in the UI.
 
-[360](05a-screens/360/) · [390](05a-screens/390/) · [768](05a-screens/768/) · [1024](05a-screens/1024/) · [1280](05a-screens/1280/) · [1440](05a-screens/1440/) · [1920](05a-screens/1920/)
+[360](05a-sheet.jpg) · [390](05a-sheet.jpg) · [768](05a-sheet.jpg) · [1024](05a-sheet.jpg) · [1280](05a-sheet.jpg) · [1440](05a-sheet.jpg) · [1920](05a-sheet.jpg)
+
+
+Full screenshots: GitHub Actions artifact `screens-<sha>` of each CI run (kept 30 days); this report links the contact sheet (D-036).

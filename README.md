@@ -26,7 +26,7 @@ Use no real customer input. The softphone runs offline and the agent console lis
 acknowledged transfers. It drops its fresh schema on normal exit or a handled test failure.
 
 See the [05a report](docs/reports/05a-local-integration.md), [redacted export](docs/reports/05a-traces.json)
-and [captures](docs/reports/05a-screens/). For an intentional refresh, run
+and [captures](docs/reports/05a-sheet.jpg). For an intentional refresh, run
 `uv run --frozen python -m scripts.integration --capture` with the reference fonts installed.
 This replaces the JPEGs and JSON. Repeat without flags to compare a new run against the export.
 The standalone demos below remain independent.

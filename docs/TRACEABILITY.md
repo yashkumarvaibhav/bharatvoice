@@ -13,7 +13,7 @@ Live speech recognition and end-to-end audio evaluation remain pending.
 | T3 | 01,04 | kb/search.py, dialogue/answers.py | tests/test_kb.py, [retrieval audit](reports/04-dialogue-kb.md) | Reviewed templates and dated slabs. No earnings basis |
 | T4 | 01,03 | bank/reads.py, bank/writes.py, db/schema.sql | tests/test_reads.py, tests/test_control.py | Verified, SIMULATED |
 | T5 | 01,03,06,07 | control/, app/contracts.py, app/main.py | tests/test_internal.py, tests/test_control.py, later deployment checks | Partial, policy and import boundary |
-| T6 | 03,05,07 | control/queue.py, db/schema.sql, app/console.py | tests/test_queue.py, tests/test_console.py, [captures](reports/05-screens/) | SIMULATED queue and journey counts verified, audio latency unavailable |
+| T6 | 03,05,07 | control/queue.py, db/schema.sql, app/console.py | tests/test_queue.py, tests/test_console.py, [captures](reports/05-sheet.jpg) | SIMULATED queue and journey counts verified, audio latency unavailable |
 | M1 | 02,04 | voice/session.js, voice/speak.py, web/phone.js | [greetings, switches and status panel](reports/02-voice-spike.md#screenshots) | In-memory button choice, offline TTS and text fallback. Spoken selection blocked |
 | M2 | 04 | dialogue/session.py | tests/test_dialogue.py MT A–H | Offline representative turns and corrections |
 | M3 | 03,05a | control/verifier.py, bank/seed.py, control/local.py | tests/test_control.py, tests/test_seed.py, [browser replay](../scripts/integration.js) | Track paused, retry and customer lockout verified |
@@ -24,7 +24,7 @@ Live speech recognition and end-to-end audio evaluation remain pending.
 | J1 | 01,04,05a,07 | dialogue/answers.py, control/local.py | tests/test_dialogue.py, [browser replay](../scripts/integration.js) | Cited comparison and dated rates in phone, no estimate |
 | J2 | 01,03,04,05a,07 | bank/reads.py, control/policy.py, dialogue/, control/local.py | tests/test_dialogue.py, tests/test_reads.py, [browser replay](../scripts/integration.js) | Hindi verification retry, ordered selection and English balance checked against seed |
 | J3 | 01,03,04,05a,07 | control/policy.py, bank/writes.py, dialogue/, control/local.py | tests/test_dialogue.py, tests/test_control.py, [browser replay](../scripts/integration.js) | One TEMPORARY write after independent confirmation, duplicate rejected |
-| J4 | 05,05a,07 | control/queue.py, scripts/queue_demo.py, control/local.py | tests/test_queue.py, [console](reports/05-screens/390/queue.png), [browser replay](../scripts/integration.js) | Hinglish Card Disputes receipt matched in console |
+| J4 | 05,05a,07 | control/queue.py, scripts/queue_demo.py, control/local.py | tests/test_queue.py, [console](reports/05-sheet.jpg), [browser replay](../scripts/integration.js) | Hinglish Card Disputes receipt matched in console |
 | J5 | 03,05,05a,07 | control/policy.py, audit_event, control/local.py | tests/test_control.py, [browser replay](../scripts/integration.js) | Forced denials, zero bank calls and independent UNBLOCKED check |
 | J6 | 03,05,05a,07 | bank/writes.py, control/, dialogue/, control/local.py | tests/test_console.py, tests/test_control.py, [browser replay](../scripts/integration.js) | NOT_APPLIED and RECORDED checked, lost reply stays pending under Control contract |
 | E1 | 01,07 | data/organiser/Recordings, tests/fixtures/test_cases.jsonl | tests/test_cases.py, later scored replay | Partial, inputs only |

@@ -53,9 +53,12 @@ Fix 1 replaces all 112 original captures and adds 32 desktop viewport captures, 
 
 | Desktop viewport | Start | Active call | Keypad | All states |
 |---|---|---|---|---|
-| 1280×720 | [Idle](02-screens/1280x720/idle.jpg) | [English](02-screens/1280x720/english.jpg) | [Paused](02-screens/1280x720/keypad.jpg) | [16 captures](02-screens/1280x720) |
-| 1440×900 | [Idle](02-screens/1440x900/idle.jpg) | [Hinglish](02-screens/1440x900/hinglish.jpg) | [Paused](02-screens/1440x900/keypad.jpg) | [16 captures](02-screens/1440x900) |
+| 1280×720 | [Idle](02-sheet.jpg) | [English](02-sheet.jpg) | [Paused](02-sheet.jpg) | [16 captures](02-sheet.jpg) |
+| 1440×900 | [Idle](02-sheet.jpg) | [Hinglish](02-sheet.jpg) | [Paused](02-sheet.jpg) | [16 captures](02-sheet.jpg) |
 
-[360](02-screens/360) · [390](02-screens/390) · [768](02-screens/768) · [1024](02-screens/1024) · [1280](02-screens/1280) · [1440](02-screens/1440) · [1920](02-screens/1920)
+[360](02-sheet.jpg) · [390](02-sheet.jpg) · [768](02-sheet.jpg) · [1024](02-sheet.jpg) · [1280](02-sheet.jpg) · [1440](02-sheet.jpg) · [1920](02-sheet.jpg)
 
 Each width covers idle, connecting, preparing, English, Hindi, Hinglish, muted, interrupted, keypad, ready, device loss, denial, listen-only, ended, text fallback and audio unavailable. The browser suite and screenshots use deterministic tones, synthetic tracks and controlled errors. The replay uses synthesized speech. Screenshots show the application while consent is pending. Native browser chrome is outside the page.
+
+
+Full screenshots: GitHub Actions artifact `screens-<sha>` of each CI run (kept 30 days); this report links the contact sheet (D-036).
