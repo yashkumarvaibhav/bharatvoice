@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent console | AU Voice Assist</title>
+<link rel="stylesheet" href="assets/base.css">
+<style>
+body{font-size:16px;background:#fff}header,nav,.line{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+header{background:var(--purple);color:white;padding:20px 3%}header .brand i b{background:#ff9e64}header span{margin-left:auto}header a{font-weight:600}
+button,select{font:inherit;color:inherit;cursor:pointer;border:0;background:none}nav{padding:0 3%;border-bottom:1px solid var(--border)}nav button{padding:18px 0;border-bottom:3px solid transparent;font-weight:600}nav button[aria-selected=true]{border-color:var(--orange);color:var(--orange)}
+main{display:grid;grid-template-columns:minmax(290px,25%) 1fr minmax(300px,28%);min-height:calc(100svh - 140px)}aside,article,section{padding:36px clamp(20px,2.4%,42px)}aside{background:var(--bg-soft)}section{border-left:1px solid var(--border)}article,section{padding-inline:32px}
+h1{font-size:34px;color:var(--purple);margin:18px 0 12px}h2{font-size:22px;color:var(--purple)}h3{font-size:17px;margin:26px 0 10px}small,time,p{color:var(--muted)}small,time{font-size:14px}select{width:100%;padding:10px;border:1px solid #ddd5e6;border-radius:8px;background:white;margin:20px 0 12px}
+#list button{display:grid;text-align:left;gap:5px;padding:18px 14px;width:100%;border-bottom:1px solid var(--border);transition:background .2s}#list button:hover{background:#f3edf9}#list button.active{background:white;box-shadow:inset 4px 0 var(--orange),var(--sh-sm)}.line{justify-content:space-between;gap:10px}.line strong{color:var(--purple)}
+blockquote{border-left:3px solid var(--orange);padding:8px 18px;margin:26px 0;font-size:20px;color:var(--purple)}dl{margin:0 0 30px}dl div{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--border)}dt{color:var(--muted)}dd{margin:0;font-weight:600}ol{list-style:none;margin:32px 6px;padding:0}li{position:relative;border-left:2px solid var(--lav);padding:0 0 26px 24px}li:before{content:'';position:absolute;left:-7px;top:6px;width:12px;height:12px;background:var(--purple-2);border-radius:50%}li:last-child{border-color:transparent}li:last-child:before{background:var(--orange)}li b{display:block}#analytics{max-width:900px;margin:auto;padding:40px 24px}progress{accent-color:var(--purple-2);width:100%}[hidden]{display:none!important}
+@media(max-width:1100px){main{grid-template-columns:290px 1fr}aside{grid-row:span 2}section{border:0}}
+@media(max-width:720px){main{display:block}header{gap:12px;padding:16px}header .brand{font-size:17px}header span{font-size:13px;order:3;width:100%}header>a:last-child{margin-left:auto;font-size:14px}aside,article,section{padding:20px}#list{display:flex;overflow:auto;scroll-snap-type:x mandatory}#list button{flex:0 0 245px;scroll-snap-align:start}h1{font-size:28px}nav{padding-inline:20px}select{margin-top:14px}}
+body{overflow-wrap:anywhere}
+nav button:last-child{margin-left:auto}
+#notice:not(:empty){background:var(--warn-soft);padding:12px 3%}
+#list button{transition:none}
+#list{scroll-behavior:auto}
+#list .active{border-radius:8px}
+.chip.ok{color:#116641}
+time{font-variant-numeric:tabular-nums}
+button:disabled{opacity:.65;cursor:wait}
+#analytics .line{margin-top:16px}
+@media(max-width:720px){header span{margin:0}nav{gap:16px}nav button{font-size:15px}}
+</style>
+<header><a href="/" class="brand"><i><b></b><b></b><b></b><b></b></i>AU Voice Assist</a><span>Agent console · SIMULATED calls</span></header>
+<nav><button aria-selected="true">Call queue</button><button aria-selected="false">Analytics</button><button id="refresh">Refresh</button></nav>
+<div id="notice" role="status"></div>
+<main>
+  <aside><h2>Transfers</h2><select aria-label="Queue"><option value="">All teams</option>
+    <option>Card Disputes</option><option>Cards</option><option>Fraud</option><option>Loans</option><option>General</option>
+  </select><div id="list"></div></aside>
+  <article aria-live="polite"></article>
+  <section><h2>Decision timeline</h2><ol></ol></section>
+</main>
+<div id="analytics" hidden>
+  <h1>Call analytics</h1><p id="totals"></p>
+  <h3>Unresolved by reason and language</h3><div id="bars"></div>
+  <h3>High-friction journeys</h3><div id="friction"></div>
+  <h3>Benchmark</h3><dl>
+    <div><dt>Containment</dt><dd>Not measured</dd></div>
+    <div><dt>Median audio response time · English / Hindi / Hinglish</dt><dd>Not measured</dd></div>
+  </dl>
+</div>
+<script src="/console.js"></script></html>

@@ -77,7 +77,7 @@ def test_reseed():
         for statement in [
             "UPDATE audit_event SET detail=NULL",
             "DELETE FROM audit_event",
-            "TRUNCATE audit_event",
+            "TRUNCATE audit_event CASCADE",
         ]:
             with pytest.raises(psycopg.errors.RaiseException), conn.transaction():
                 conn.execute(statement)
