@@ -24,8 +24,17 @@ test('synthetic mic interrupts actual Web Audio output, keypad and mute suspend 
   const {page, click, state, tracks} = await setup(t)
   await click('#start')
   await state('speaking')
-  await page.evaluate(() => fake.volume.gain.value = 0.5)
+  await page.evaluate(() => {
+    const stop = AudioBufferSourceNode.prototype.stop
+    window.stops = 0
+    AudioBufferSourceNode.prototype.stop = function() {
+      stops++
+      return stop.call(this)
+    }
+    fake.volume.gain.value = 0.5
+  })
   await state('interrupted')
+  assert.equal(await page.evaluate(() => stops), 1)
   await click('#mute')
   await click('#action')
   await state('speaking')
@@ -111,4 +120,20 @@ test('missing offline voice offers text without requesting microphone', async t 
   await click('#action')
   await state('fallback')
   assert.deepEqual(await tracks(), [])
+})
+
+test('Chrome permission denial and retry use native getUserMedia with a synthetic device', async t => {
+  const {chromium} = require('playwright-core')
+  const chrome = await chromium.launch({channel:'chrome', args:['--use-fake-device-for-media-stream']})
+  t.after(() => chrome.close())
+  const page = await phone(chrome, tone)
+  page.setDefaultTimeout(5000)
+  await page.context().grantPermissions([])
+  await page.click('#start')
+  await page.waitForSelector('[data-state=denied]')
+  await page.context().grantPermissions(['microphone'])
+  await page.click('#start')
+  await page.waitForFunction(() => !!session.endpoint)
+  await page.click('#end')
+  await page.waitForSelector('[data-state=ended]')
 })

@@ -7,6 +7,9 @@ import sys
 
 # Only fixed prompts, never user input.
 PROMPTS = {
+    "caller-en": ("en", "Wait, please switch to Hindi."),
+    "caller-hi": ("hi", "रुकिए, मुझे अंग्रेज़ी में बात करनी है।"),
+    "caller-mix": ("hi", "नहीं, प्लीज़ हिंग्लिश में स्विच कीजिए।"),
     "en": (
         "en-us",
         "Hello. I'm A U's automated assistant. Choose English, Hindi or Hinglish.",

@@ -1,0 +1,8 @@
+{
+  "provider": "FFmpeg ASR / PocketSphinx en-us",
+  "fixture": "caller-en",
+  "attempts": 1,
+  "nonempty": true,
+  "target_language_matched": false,
+  "exact": false
+}
