@@ -38,3 +38,13 @@ def test_live_accounting():
         assert stats([r["first_ms"] for r in sample["rows"]]) == sample["meaningful_ms"]
         n += len(sample["rows"])
     assert n <= next(r[2] for r in usage if r[1] == "asr") <= 15
+
+
+def test_refusal_receipts():
+    for name in ("dev", "blind-v3"):
+        rows = read(OUT / f"{name}.jsonl")
+        assert len({(r["case"], r["language"]) for r in rows}) == len(rows) == 33
+        for row in rows:
+            assert row["passed"] and not row["bank_calls"]
+            assert row["audit"] == [row["expected"]] and row["queue"]
+            assert not any(c.isdigit() for c in row["text"])

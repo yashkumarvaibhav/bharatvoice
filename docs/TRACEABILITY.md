@@ -28,6 +28,12 @@ and [SIMULATED one-write check](../bench/results-04c/socket-2.json).
 Loopback PCM and browser scheduling are proxies. Human playback, unsupported
 product abstention and successful Bedrock access remain open.
 
+[04d natural refusals](reports/04d-natural-refusals.md) covers T1–T3, T5–T6, M2–M5,
+M7, J5, TC2, TC8, E2, G2, G4–G5 and D5. See [coverage](../dialogue/coverage.py),
+[entitlement tests](../tests/test_refusals.py), [frozen manifest](../bench/eval-v3/SHA256SUMS)
+and [measured outputs](../bench/results-04d/). Both synthetic sets passed with zero bank calls.
+Aggregate p95, noisy speech coverage and independent human evaluation remain open.
+
 | ID | Step | Code or artefact | Tests or review | Status |
 |---|---|---|---|---|
 | T1 | 02,02b,04b,07 | voice/, web/softphone.html, app/live.py | tests/voice.test.js, [synthetic replay](reports/02-replay.json) | Live PCM and cancellation via scripts/live_check.py. [OpenAI and Transcribe checks](../tests/test_streaming.py), [contact sheet](reports/02b-sheet.jpg) |
