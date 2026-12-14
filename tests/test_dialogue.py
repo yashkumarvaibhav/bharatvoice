@@ -227,3 +227,83 @@ def test_no_inferred_success(code):
         ).kind
         == "pending"
     )
+
+
+def test_fd_profile_and_term_switch():
+    s = Session(offline)
+    assert s.turn("NRE fixed deposit rates").citations
+    assert s.turn("Hindi please").language == "hi"
+    a = s.turn("दो साल")
+    assert a.citations[0]["id"] == "rates-3-0-6" and "7.00%" in a.text
+    assert s.turn("actually three years").citations[0]["id"] == "rates-3-0-8"
+    assert s.turn("senior").queue == "Deposits"
+    for q in ("₹500 FD one year", "₹3,00,00,000 one year FD", "400 lakh 1 year FD"):
+        assert not Session(offline).turn(q).citations
+    assert Session(offline).turn("₹2 lakh FD for one year").citations
+
+
+def test_verified_variant_and_missing_match():
+    requests = []
+
+    def submit(r):
+        requests.append(r)
+        if r.intent == "balance":
+            return result("OK", last4="2222", balance="1500")
+        return result("PARTIAL", account_type="Value")
+
+    s = Session(submit)
+    s.turn("my balance")
+    s.turn("switch to Hindi")
+    a = s.turn(TURNS["TC1.05-hi"])
+    assert requests[-1].entities.last4 == "2222"
+    assert a.citations[0]["id"] == "rates-1-1-11" and "5,000 AMB" in a.text
+    a = s.turn(TURNS["TC1.08-en"])
+    assert a.queue == "Accounts" and not a.citations
+
+
+def test_choice_interrupt_and_timeout():
+    seen = []
+
+    def submit(r):
+        seen.append(r)
+        if r.intent == "cancel":
+            return result("CANCELLED")
+        if r.entities.last4:
+            raise TimeoutError
+        return result("CHOOSE_CARD", labels=["1111", "2222"])
+
+    s = Session(submit)
+    assert s.turn("temporary block debit card").kind == "clarify"
+    assert s.turn("English please").kind == "language"
+    assert s.turn("actually permanent on first").kind == "cancelled"
+    assert seen[-1].intent == "cancel"
+    s.turn("temporary block debit card")
+    assert s.turn("second").queue == "Cards"
+    assert seen[-1].entities.last4 == "2222"
+    assert s.turn("yes").kind == "cancelled"
+    assert seen[-1].intent == "cancel"
+
+
+def test_action_scope_and_late_reply():
+    s = Session(lambda r: result("CONFIRM_REQUIRED", action=r.action, last4="1111"))
+    assert s.turn("अस्थायी ब्लॉक डेबिट कार्ड").kind == "confirm"
+    assert s.pending == ("temporary_block", "1111")
+    assert (
+        s.outcome(
+            result(
+                "APPLIED",
+                last4="2222",
+                action="temporary_block",
+                block_state="TEMPORARY",
+            )
+        ).kind
+        == "pending"
+    )
+
+
+def test_unseen_misses_fail_closed():
+    from scripts.evaluate_kb import BLIND
+
+    for index, queue in [(1, "Deposits"), (6, "Cards")]:
+        reply = Session(offline).turn(BLIND[index][0])
+        assert reply.queue == queue and not reply.citations

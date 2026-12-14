@@ -2,6 +2,42 @@
 
 Private AUreka UC3 prototype. All banking and integrations are SIMULATED. Step 03 adds an internal policy API. The mock bank has no HTTP routes.
 
+## Offline dialogue · SIMULATED
+
+Run from the repository root with Python 3.12 and uv. Public text turns need no speech
+adapter, model, credentials or database. Use organiser or synthetic inputs only.
+
+```sh
+uv sync --frozen
+uv run --frozen python - <<'PY'
+from dialogue.session import Session
+def public_only(request):
+    raise RuntimeError("This example only supports public questions")
+session = Session(public_only, "en")
+for text in ("How is a fixed deposit different from a savings account?",
+             "Hindi please", "तीन साल की एफडी पर ब्याज क्या है?"):
+    reply = session.turn(text)
+    print(reply.bank, reply.language, reply.text)
+    for p in reply.citations:
+        print(p["source"], p["section"], p["page"], p["effective_date"], p["id"])
+PY
+uv run --frozen python -m scripts.evaluate_kb
+uv run --frozen pytest -q tests/test_dialogue.py tests/test_kb.py
+```
+
+Use one serial session per call. Set `language` to `en`, `hi` or `hinglish` and supply a
+caller-approved `today` for relative dates. The trusted adapter receives only a typed
+`Request`, adds its own call/customer IDs to construct `app.contracts.Proposal` and submits
+to [Control](docs/CONTROL-LAYER.md). Return only the proposal decision. Keep verifier
+responses, proof, confirmation IDs and keypad events in the adapter. Call `resume()` after
+independent verification. Forward cancellations immediately, invalidate outstanding events
+and call `outcome(decision)` only for the corresponding keypad result. Discard the session
+at hang-up. Never log raw turns. See [adapter tests](tests/test_dialogue.py) for a local
+PostgreSQL example. Set DATABASE_URL as below to include integration tests.
+
+[Step 04 results and limits](docs/reports/04-dialogue-kb.md) cover retrieval, grounded
+replies, gaps and handoff offers. Live recognition and queue delivery remain separate.
+
 ## Browser softphone · SIMULATED
 
 This standalone step needs no keys, database, web server or bank service. Use Linux with
@@ -65,7 +101,7 @@ make test
 make run
 ```
 
-Without DATABASE_URL the PostgreSQL tests skip locally. CI supplies a fresh service. Tests use isolated schemas with rollback or cleanup. Rebuild passages with `uv run python -m kb.extract`. Try `uv run python -c "from kb.search import search; print(search('one year FD rate',1))"`. English keyword hits are evidence candidates only. Verify the complete conditions and date before quoting.
+Without DATABASE_URL the PostgreSQL tests skip locally. CI supplies a fresh service. Tests use isolated schemas with rollback or cleanup. Rebuild passages with `uv run python -m kb.extract`. Try `uv run python -c "from kb.search import search; print(search('one year FD rate',1))"`. Multilingual search hits are evidence candidates only. Verify the complete conditions and date before quoting.
 
 ## SIMULATED verification and internal calls
 

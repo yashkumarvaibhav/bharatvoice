@@ -141,6 +141,13 @@ def answer(q, lang):
             "Royale Savings mein ATM withdrawal hai. FD ka term 7 din se 10 saal hai. Early withdrawal par penalty ho sakti hai, amount clear nahi hai.",
             True,
         )
+    if kind == "minimum" and "bsbda" in q:
+        return cite(
+            ["rates-1-1-7"],
+            "Basic Savings Bank Deposit Account lists nil Urban and Core minimums.",
+            "Basic Savings Bank Deposit Account का Urban और Core न्यूनतम शून्य है।",
+            "Basic Savings Bank Deposit Account ka Urban aur Core minimum zero hai.",
+        )
     if kind == "minimum":
         for p in rows.values():
             variant = next(
@@ -157,8 +164,17 @@ def answer(q, lang):
                 return cite([p["id"]], terms, terms, terms)
     if kind == "fd":
         term = months(q)
+        amount = re.search(r"(?:₹|rs[.]?|inr)\s*(\d+)(?![\d.,])", q)
+        if (
+            amount
+            and int(amount[1]) < 1000
+            and not re.search(
+                r"lakh|lac|हजार|लाख|thousand|k\b", q[amount.end() :].lstrip()[:9]
+            )
+        ):
+            return gap(lang, queue)
         if re.search(
-            r"non[- ]?callable|crore|करोड़|fcnr|pledge|tax|recurring|\bnri\b|usd|maximum|highest|7[.]([49]0?)%",
+            r"non[- ]?callable|crore|\d{3,}\s*(?:lakh|lac|लाख)|करोड़|fcnr|pledge|tax|recurring|\bnri\b|usd|maximum|highest|7[.]([49]0?)%",
             q,
         ) or ("nre" in q and "nro" in q):
             return gap(lang, queue)
@@ -177,8 +193,10 @@ def answer(q, lang):
             return gap(lang, queue)
         cells = rows[key]["text"].split(" | ")
         rates = f"{residence.upper()} · {term} months · callable < ₹3 crore · regular {cells[1]}"
+        if lang == "hi":
+            rates = f"{residence.upper()} · {term} महीने · कॉलेबल ₹3 करोड़ से कम · सामान्य {cells[1]}"
         if residence == "domestic":
-            rates += f" · senior {cells[2]}"
+            rates += f" · वरिष्ठ {cells[2]}" if lang == "hi" else f" · senior {cells[2]}"
         return cite(
             [key],
             rates

@@ -7,7 +7,7 @@ from datetime import date, timedelta
 
 from app.contracts import Action, Closed, Decision, Entities, Intent
 from dialogue.answers import Language, Reply, answer, gap, say
-from kb.search import TERM, topic
+from kb.search import TERM, months, topic
 
 
 class Request(Closed):
@@ -38,6 +38,8 @@ def redact(raw):
     ) or re.search(r"\bp[\W_]*i[\W_]*n\b|\bpin\d", q):
         return ""
     # Strip formatted currency before rejecting digit sequences.
+    if re.search(r"₹\s*\d{1,3},\d{2},\d{2},\d{3}", q):
+        q = re.sub(r"₹\s*\d{1,3},\d{2},\d{2},\d{3}", " crore amount ", q)
     q = re.sub(r"₹\s*\d{1,3}(?:,\d{2})*,\d{3}(?!\d)", " amount ", q)
     if re.search(
         r"(?:\d[\W_]*){5}|(?:\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ek|do|teen|char|paanch)\b\W*){4}",
@@ -81,6 +83,7 @@ class Session:
         self.duration = None
         self.target = None
         self.context = None
+        self.fd_months = self.residence = None
         self.awaiting = False
         self.uncertain = False
 
@@ -90,6 +93,7 @@ class Session:
     def clear(self):
         self.active = self.pending = self.asking = None
         self.card = self.duration = self.target = self.context = None
+        self.fd_months = self.residence = None
         self.labels = ()
         self.awaiting = False
 
@@ -180,7 +184,9 @@ class Session:
             return self.offer(
                 "Card Disputes" if "card" in q or "कार्ड" in q else "Payment Disputes"
             )
-        if re.search("permanent.*mat.*temporar", q):
+        if re.search("permanent.*mat.*temporar", q) and not re.search(
+            "credit|debit|क्रेडिट|डेबिट", q
+        ):
             q = "temporary block"
         if (
             re.search(
@@ -221,22 +227,65 @@ class Session:
         kind = topic(q)
         if (
             self.context == "public_fd"
-            and (TERM.search(q) or re.search("earn|return|ब्याज", q))
+            and (
+                TERM.search(q)
+                or re.search(
+                    r"earn|return|ब्याज|senior|regular|वरिष्ठ|\bnre\b|\bnro\b|domestic|payout|interest",
+                    q,
+                )
+            )
             and not kind
         ):
             q = "fd " + q
             kind = "fd"
+        if kind == "fd" and re.search(
+            "policy|insurance|tax|tds|nominee|guarantee|documents|fees|renewal terms", q
+        ):
+            return self.offer("Deposits")
+        if kind == "fd" and not BLOCK.search(q):
+            term = months(q)
+            residence = next(
+                (k for k in ("nre", "nro", "domestic") if re.search(rf"\b{k}\b", q)),
+                None,
+            )
+            if self.context == "public_fd":
+                if (
+                    not term
+                    and self.fd_months
+                    and not re.search(
+                        r"months?|years?|days?|दिन|महीने|वर्ष|साल|mahine|saal", q
+                    )
+                ):
+                    term = self.fd_months
+                    q += f" {term} months"
+                if not residence and self.residence:
+                    residence = self.residence
+                    q += " " + residence
+            self.clear()
+            reply = answer(q, self.language)
+            if reply.citations:
+                self.context = "public_fd"
+                self.fd_months, self.residence = term, residence
+            return reply
         if kind in ("minimum", "benefits") and re.search(
             r"\b(this|my|mera|mere)\b|मेरे|इस", q
         ):
-            return self.send(Request(intent=kind))
+            selected = (
+                self.active.entities
+                if self.active
+                and self.active.intent in {"balance", "benefits", "minimum"}
+                and not CORRECT.search(q)
+                and not re.search(r"\d|other|second|दूसर", q)
+                else Entities()
+            )
+            return self.send(Request(intent=kind, entities=selected))
         if kind and not BLOCK.search(q):
             if kind == "profile" and self.asking == "profile":
                 return self.offer("Customer Support")
             self.clear()
             if kind == "profile":
                 self.asking = "profile"
-            if kind in {"fd", "compare", "liquidity"}:
+            if kind in {"compare", "liquidity"}:
                 self.context = "public_fd"
             return answer(q, self.language)
         if self.labels and "salary" in q:
@@ -263,7 +312,19 @@ class Session:
                 label = suffixes[-1]
             else:
                 return self.offer("Customer Support")
+        if (
+            self.labels
+            and self.active.action
+            and (
+                CORRECT.search(q)
+                or STOP.search(q)
+                or re.search("credit|permanent|temporar|different|नहीं", q)
+            )
+        ):
+            return self.cancel()
         if self.labels and not BLOCK.search(q):
+            if re.search(r"\bnot\b|nahi|नहीं", q):
+                return self.offer("Cards" if self.active.action else "Accounts")
             positions = [i for i, p in enumerate(ORDINAL) if re.search(p, q)]
             if len(positions) == 1 and positions[0] < len(self.labels) and not label:
                 label = self.labels[positions[0]]
@@ -275,8 +336,7 @@ class Session:
                 return self.send(
                     self.active.model_copy(update={"entities": Entities(last4=label)})
                 )
-            if not BLOCK.search(q):
-                return self.offer("Cards" if self.active.action else "Accounts")
+            return self.offer("Cards" if self.active.action else "Accounts")
         if BLOCK.search(q) or self.card:
             if re.search(
                 r"\bnot\b|nahi|नही|नहीं|and transfer|and pay|payment|balance", q
@@ -290,6 +350,8 @@ class Session:
             and label
         ):
             return self.send(Request(intent="balance", entities=Entities(last4=label)))
+        if re.search(r"rewards?|shopping|cashback", q) and "card" in q:
+            return self.offer("Cards")
         if self.asking:
             return self.offer("Customer Support")
         return self.ask(
@@ -349,7 +411,7 @@ class Session:
 
     def send(self, request):
         if not request.intent.startswith("fd_"):
-            self.context = None
+            self.context = self.fd_months = self.residence = None
         self.active = request
         self.awaiting = False
         self.labels = ()
@@ -360,7 +422,8 @@ class Session:
             self.uncertain = bool(request.action)
             return self.offer("Cards" if request.action else "Customer Support")
         if not isinstance(decision, Decision):
-            return self.offer("Customer Support")
+            self.uncertain = bool(request.action)
+            return self.offer("Cards" if request.action else "Customer Support")
         code, f = decision.code, decision.fields
         if code == "DENIED_UNVERIFIED":
             self.awaiting = True
@@ -397,6 +460,7 @@ class Session:
                 or not LABEL.fullmatch(label)
                 or request.entities.last4 not in (None, label)
             ):
+                self.uncertain = code == "CONFIRM_REQUIRED"
                 return self.offer("Cards")
             self.pending = (request.action, label)
             permanent = request.action == "permanent_block"
@@ -418,6 +482,7 @@ class Session:
                 and request.entities.last4 in (None, f["last4"])
             ):
                 label = f["last4"]
+                self.active = Request(intent="balance", entities=Entities(last4=label))
                 amount = f["balance"]
                 return self.say(
                     "read",
@@ -428,10 +493,21 @@ class Session:
             if request.intent in ("minimum", "benefits") and isinstance(
                 f.get("account_type"), str
             ):
-                return answer(
-                    request.intent + " account " + f["account_type"].lower(),
-                    self.language,
-                )
+                variant = f["account_type"].lower()
+                if variant not in {
+                    "royale",
+                    "digital",
+                    "value",
+                    "vikaas",
+                    "bsbda",
+                    "platinum",
+                }:
+                    return self.offer("Accounts")
+                if request.intent == "benefits" and variant == "royale":
+                    return answer("royale debit lounge", self.language)
+                if request.intent == "benefits" and variant != "digital":
+                    return self.offer("Accounts")
+                return answer(request.intent + " account " + variant, self.language)
             if request.intent in ("fd_maturity", "due_first", "emi_due", "emi_funding"):
                 key = {"fd_maturity": "fd_maturity", "due_first": "cc_due"}.get(
                     request.intent, "emi_due"
@@ -462,7 +538,7 @@ class Session:
                 "salary_latest": "Accounts",
             }.get(
                 request.intent,
-                "Deposits" if request.intent.startswith("fd") else "Customer Support",
+                "Customer Support",
             )
         )
 
