@@ -78,6 +78,30 @@ ORDINAL = [
 ]
 
 
+def explicit_read(q):
+    """Plural savings balances or one outstanding loan, with no mixed scope."""
+    if re.search(
+        NEG
+        + r"|\b(?:or|and|other|not|except|only|credit|debit|block|card|total|available|minimum|fee|hold|highest|filter|emi|statement|payment|deposits?)\b|और|या फिर|सिर्फ|कार्ड|ब्लॉक|ब्याज|किस्त|न्यूनतम|कुल|\d{3}",
+        q,
+    ):
+        return None
+    if (
+        re.search(r"\bboth\b|दोनों", q)
+        and re.search(r"\baccounts?\b|खात|अकाउंट", q)
+        and re.search(r"\bbalances?\b|बैलेंस", q)
+        and not re.search(r"loan|लोन|salary|वेतन", q)
+    ):
+        return "balances"
+    if (
+        re.search(r"\b(?:my|mera|mere|meri) loan\b|(?:मेरे|मेरी|मेरा) (?:loan|लोन|ऋण)", q)
+        and re.search(r"\boutstanding\b|बाकी|बकाया", q)
+        and not re.search(r"both|दोनों|account|खात|foreclos|close|pay|चुका", q)
+    ):
+        return "loan_outstanding"
+    return None
+
+
 def corrected_ending(q):
     """An explicit retraction between two scoped endings resolves a single target."""
     labels = LABEL.findall(q)
@@ -170,6 +194,7 @@ class Session:
                 q,
             )
             and not self.labels
+            and not explicit_read(q)
         ):
             return None
         if (len(LABEL.findall(q)) > 1 and not corrected_ending(q)) or (
@@ -597,6 +622,10 @@ class Session:
             return self.send(
                 Request(intent="unclear_debit", entities=Entities(start=day, end=day))
             )
+        if not (self.labels or self.card or BLOCK.search(q)) and (
+            intent := explicit_read(q)
+        ):
+            return self.send(Request(intent=intent))
         if re.search("due", q) and "credit" in q:
             return self.send(Request(intent="due_first"))
         if "emi" in q:

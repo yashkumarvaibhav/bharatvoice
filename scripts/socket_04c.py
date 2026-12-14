@@ -80,34 +80,39 @@ async def replay(port, ctx):
         return db.execute("SELECT request_id,action FROM pending_action").fetchone()
 
     try:
-        try:
-            async with connection() as ws:
-                await key("greet")
-                view = await say("block", TURNS[0])
-                assert view["kind"] == "verify"
-                view = await key("verify", view)
-                old = pending()
-                assert view["kind"] == "confirm" and old and old[1] == "temporary_block"
-                await key("cancel", view)
-                assert (
-                    not pending()
-                    and not db.execute("SELECT 1 FROM card_write").fetchone()
-                )
-                view = await say("replacement", TURNS[1])
-                new = pending()
-                assert (
-                    view["kind"] == "confirm"
-                    and new
-                    and new[0] != old[0]
-                    and new[1] == "disable_ecom"
-                )
-                report["fresh"] = True
-                result = await key("confirm", view)
-                assert result["kind"] == "applied"
-        except AssertionError:
-            # No guessed keypad event on recognition failure. Continue the
-            # independent latency sample on a new, unverified socket.
-            report["journey_failed"] = True
+        if not ctx.get("repeat"):
+            try:
+                async with connection() as ws:
+                    await key("greet")
+                    view = await say("block", TURNS[0])
+                    assert view["kind"] == "verify"
+                    view = await key("verify", view)
+                    old = pending()
+                    assert (
+                        view["kind"] == "confirm"
+                        and old
+                        and old[1] == "temporary_block"
+                    )
+                    await key("cancel", view)
+                    assert (
+                        not pending()
+                        and not db.execute("SELECT 1 FROM card_write").fetchone()
+                    )
+                    view = await say("replacement", TURNS[1])
+                    new = pending()
+                    assert (
+                        view["kind"] == "confirm"
+                        and new
+                        and new[0] != old[0]
+                        and new[1] == "disable_ecom"
+                    )
+                    report["fresh"] = True
+                    result = await key("confirm", view)
+                    assert result["kind"] == "applied"
+            except AssertionError:
+                # No guessed keypad event on recognition failure. Continue the
+                # independent latency sample on a new, unverified socket.
+                report["journey_failed"] = True
         async with connection() as ws:
             await key("greet")
             for name, text in PROBES:
@@ -120,18 +125,35 @@ async def replay(port, ctx):
         await caller.close()
         report["writes"] = [r[0] for r in db.execute("SELECT action FROM card_write")]
         report["after"] = state(db, demo["customer_id"])
+    if ctx.get("repeat"):
+        assert not report["writes"] and report["after"] == report["before"]
+        return
     assert not report.get("journey_failed")
     assert report["writes"] == ["disable_ecom"]
     assert report["after"] == report["before"] | {"ecom": False}
 
 
+async def repeat(port, ctx):
+    await replay(port, ctx | {"repeat": True})
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--paid", action="store_true")
+    parser.add_argument("--repeat-probes", action="store_true")
     args = parser.parse_args()
     if args.paid:
-        budget.reserve("openai", "socket", 0, limit=2)
+        budget.reserve("openai", "socket", 0, limit=3 if args.repeat_probes else 2)
         attempt = next(r[2] for r in budget.totals() if r[1] == "socket")
-        run(OUT / f"socket-{attempt}.json", replay, paid=True)
+        run(
+            OUT / f"socket-{attempt}.json",
+            repeat if args.repeat_probes else replay,
+            paid=True,
+        )
     else:
-        run(OUT / "socket-fake.json", replay, fake=Fake())
+        fake = Fake()
+        if args.repeat_probes:
+            fake.text = iter(text for _, text in PROBES)
+            run(OUT / "repeat-fake.json", repeat, fake=fake)
+        else:
+            run(OUT / "socket-fake.json", replay, fake=fake)

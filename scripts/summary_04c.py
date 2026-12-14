@@ -145,6 +145,7 @@ def summary():
     samples = read(OUT / "openai-smoke.jsonl")
     for arm in ("llm", "cascade", "re-used-holdout"):
         samples.extend(read(OUT / arm / "timing.jsonl"))
+    samples.extend(read(OUT / "read-timing.jsonl"))
     samples.extend(s for f in socket_runs() for s in f["models"])
     counts = Counter(s["status"] for s in samples if s["status"] != "reuse")
     parts.append(

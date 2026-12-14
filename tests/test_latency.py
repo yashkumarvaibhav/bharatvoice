@@ -150,3 +150,106 @@ def test_cloud_default_is_cascade(simulation, monkeypatch):
     finally:
         call.close()
         call.control.conn.close()
+
+
+def test_ack_requires_slow_current_work(monkeypatch):
+    from time import monotonic
+
+    from app.live import app
+
+    sent = []
+
+    class Phone:
+        phase = "ready"
+        session = SimpleNamespace(language="en")
+
+        async def send_bytes(self, data):
+            sent.append(data)
+
+        async def send_json(self, event):
+            sent.append(event["type"])
+
+    async def run():
+        p = Phone()
+        stream = Stream(p, p, p, p)
+        stream.last_voice = monotonic() - 2
+        stream.busy = True
+        monkeypatch.setattr(app.state, "ack", {"en": b"ack"}, raising=False)
+        await stream.acknowledge(-1)
+        assert not sent
+        await stream.acknowledge(0)
+        assert sent == ["ack", b"ack"]
+        stream.busy = False
+        await stream.acknowledge(0)
+        assert len(sent) == 2
+
+    asyncio.run(run())
+
+
+def test_bounded_read_scope():
+    from dialogue.session import explicit_read
+
+    s = Session(lambda req: result("DENIED_UNVERIFIED"))
+    assert s.fast_request("both account balances separately").intent == "balances"
+    assert s.fast_request("outstanding amount on my loan").intent == "loan_outstanding"
+    for q in (
+        "both loan and account balances",
+        "is my loan outstanding or closed?",
+        "both credit card balances",
+        "don't check my loan outstanding",
+    ):
+        assert explicit_read(q) is None
+
+
+def test_realtime_reuses_completed_stream_only(monkeypatch):
+    import json
+
+    from dialogue import budget
+    from voice.openai_speech import Realtime
+
+    turns = []
+    opened = []
+
+    class WS:
+        close_code = None
+
+        async def send(self, raw):
+            if json.loads(raw)["type"] == "input_audio_buffer.commit":
+                self.committed.set()
+
+        async def __aiter__(self):
+            await self.committed.wait()
+            self.committed.clear()
+            yield json.dumps(
+                {"type": "input_audio_buffer.committed", "item_id": str(len(turns))}
+            )
+            yield json.dumps(
+                {
+                    "type": "conversation.item.input_audio_transcription.completed",
+                    "item_id": str(len(turns)),
+                    "transcript": "balance",
+                }
+            )
+
+    async def open_fake(self, stack):
+        ws = WS()
+        ws.committed = asyncio.Event()
+        opened.append(ws)
+        stack.callback(setattr, ws, "close_code", 1000)
+        return ws
+
+    async def frames():
+        yield bytes(3200)
+
+    async def run():
+        instance = Realtime(capped=True)
+        await instance.warm()
+        for _ in range(2):
+            assert [r.text async for r in instance.listen(frames())] == ["balance"]
+        await instance.close()
+        assert len(opened) == 1 and opened[0].close_code == 1000
+        assert len(turns) == 2 and all(x["limit"] == 20 for x in turns)
+
+    monkeypatch.setattr(Realtime, "open", open_fake)
+    monkeypatch.setattr(budget, "reserve", lambda *args, **kwargs: turns.append(kwargs))
+    asyncio.run(run())

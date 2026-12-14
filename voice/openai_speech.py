@@ -218,7 +218,21 @@ class MiniSpeech:
     async def warm(self, language):
         # Fixed public templates only, held in RAM. Never speculate about a
         # target, action, result or caller. Playback requires exact text.
-        for text in {
+        from dialogue.answers import answer
+
+        # Reusable public introductions only. Revalidate the whole reply and
+        # its sources during retrieval as usual before matching any audio.
+        openings = []
+        for topic in (
+            "compare savings and FD",
+            "zero balance savings",
+            "FD overdraft",
+            "FD premature penalty",
+        ):
+            reply = answer(topic, language)
+            if reply.citations:
+                openings.append(re.split(r"(?<=[.!?।])\s+", reply.text, maxsplit=1)[0])
+        fixed = {
             "en": (
                 "Verify on the secure keypad.",
                 "Debit or credit card?",
@@ -240,7 +254,8 @@ class MiniSpeech:
                 "Kaunsi banking service chahiye?",
                 "Main iski pushti nahi kar sakti.",
             ),
-        }[language]:
+        }[language]
+        for text in (*fixed[:1], *openings, *fixed[1:]):
             if (language, text) not in self.prompts:
                 try:
                     self.prompts[language, text] = [

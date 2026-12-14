@@ -198,7 +198,7 @@ class Stream:
         await self.ws.send_json({"type": "stop"})
 
     async def acknowledge(self, generation):
-        await asyncio.sleep(max(0, self.last_voice + 1.1 - monotonic()))
+        await asyncio.sleep(max(0, self.last_voice + 1.5 - monotonic()))
         pcm = getattr(app.state, "ack", {}).get(self.call.session.language)
         if pcm and generation == self.generation and self.busy:
             await self.ws.send_json({"type": "ack"})
