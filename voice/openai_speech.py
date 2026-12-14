@@ -1,4 +1,4 @@
-"""Private demo project only. One dedicated Realtime connection per utterance."""
+"""Private demo project only. Reuse a clean Realtime connection only within one call."""
 
 import asyncio
 import audioop
@@ -7,7 +7,7 @@ import json
 import os
 import re
 import sqlite3
-from contextlib import closing
+from contextlib import AsyncExitStack, closing
 from pathlib import Path
 
 from voice.providers import Transcript, language
@@ -72,43 +72,68 @@ class Realtime:
     def __init__(self, *, capped=False):
         self.capped = capped
 
-    async def listen(self, chunks):
+        self.idle = None
+
+    def for_call(self):
+        return Realtime(capped=self.capped)
+
+    async def close(self):
+        if self.idle:
+            stack, _ = self.idle
+            self.idle = None
+            await stack.aclose()
+
+    async def open(self, stack):
         from websockets.asyncio.client import connect
 
+        ws = await stack.enter_async_context(
+            connect(
+                "wss://api.openai.com/v1/realtime?intent=transcription",
+                additional_headers=headers(),
+                proxy=None,
+                close_timeout=2,
+            )
+        )
+        options = {
+            "format": {"type": "audio/pcm", "rate": 24000},
+            "transcription": {"model": MODEL},
+            "turn_detection": None,
+        }
+        if self.capped:
+            options["transcription"]["delay"] = "minimal"
+        await ws.send(
+            json.dumps(
+                {
+                    "type": "session.update",
+                    "session": {"type": "transcription", "audio": {"input": options}},
+                }
+            )
+        )
+        async with asyncio.timeout(15):
+            while True:
+                event = json.loads(await ws.recv())
+                check(event)
+                if event["type"] == "session.updated":
+                    return ws
+
+    async def listen(self, chunks):
         if self.capped:
             from dialogue.budget import reserve as charge
 
-            # At most 302 x 100 ms including pre-roll. Bill 31 seconds up front.
-            charge("openai", "asr", 8_783_334)
-        async with connect(
-            "wss://api.openai.com/v1/realtime?intent=transcription",
-            additional_headers=headers(),
-            proxy=None,
-            close_timeout=2,
-        ) as ws:
-            options = {
-                "format": {"type": "audio/pcm", "rate": 24000},
-                "transcription": {"model": MODEL},
-                "turn_detection": None,
-            }
-            await ws.send(
-                json.dumps(
-                    {
-                        "type": "session.update",
-                        "session": {
-                            "type": "transcription",
-                            "audio": {"input": options},
-                        },
-                    }
-                )
-            )
-            async with asyncio.timeout(15):
-                while True:
-                    event = json.loads(await ws.recv())
-                    check(event)
-                    if event["type"] == "session.updated":
-                        mark("asr_ready")
-                        break
+            charge("openai", "asr", 8_783_334, limit=20)
+        # Overlapping generations never share an in-flight stream.
+        async with AsyncExitStack() as stack:
+            if self.idle:
+                owner, ws = self.idle
+                self.idle = None
+                stack.push_async_callback(owner.aclose)
+                if ws.close_code is not None:
+                    ws = await self.open(stack)
+                else:
+                    mark("asr_reuse")
+            else:
+                ws = await self.open(stack)
+            mark("asr_ready")
 
             async def send():
                 state = None
@@ -154,13 +179,16 @@ class Realtime:
                         break
                 else:
                     raise RuntimeError("Incomplete transcript")
-            yield Transcript(text, detect(text), True)
+            if self.capped and self.idle is None:
+                self.idle = (stack.pop_all(), ws)
+        yield Transcript(text, detect(text), True)
 
 
 class MiniSpeech:
     def __init__(self, *, capped=False, caller=False):
         self.capped = capped
         self.caller = caller
+        self.prompts = {}
         self.client = None
 
     async def close(self):
@@ -168,8 +196,48 @@ class MiniSpeech:
             await self.client.aclose()
             self.client = None
 
+    async def warm(self, language):
+        # Fixed public templates only, held in RAM. Never speculate about a
+        # target, action, result or caller. Playback requires exact text.
+        for text in {
+            "en": (
+                "Verify on the secure keypad.",
+                "Debit or credit card?",
+                "Temporary or permanent block?",
+                "Which banking service do you need?",
+                "I can't verify that.",
+            ),
+            "hi": (
+                "सुरक्षित कीपैड पर सत्यापन करें।",
+                "डेबिट या क्रेडिट कार्ड?",
+                "अस्थायी या स्थायी रोक?",
+                "किस बैंकिंग सेवा की ज़रूरत है?",
+                "मैं इसकी पुष्टि नहीं कर सकती।",
+            ),
+            "hinglish": (
+                "Secure keypad par verify kijiye.",
+                "Debit card ya credit card?",
+                "Temporary ya permanent block?",
+                "Kaunsi banking service chahiye?",
+                "Main iski pushti nahi kar sakti.",
+            ),
+        }[language]:
+            if (language, text) not in self.prompts:
+                try:
+                    self.prompts[language, text] = [
+                        part async for part in self.speak(text, language)
+                    ]
+                except Exception:  # noqa: BLE001 - optional prefetch
+                    return
+
     async def speak(self, text, language):
         import httpx
+
+        if cached := self.prompts.get((language, text)):
+            mark("cached")
+            for part in cached:
+                yield part
+            return
 
         auth = headers()
         prompt = "Read the supplied reply exactly, clearly in Indian English, Hindi or Hinglish as written. Read numeric strings digit by digit."
@@ -204,7 +272,14 @@ class MiniSpeech:
             if response.status_code != 200:
                 raise RuntimeError(f"Speech status {response.status_code}")
             state = None
-            async for chunk in response.aiter_bytes(4800):
+            odd = b""
+            async for chunk in response.aiter_bytes():
                 mark("tts_byte")
-                pcm, state = audioop.ratecv(chunk, 2, 1, 24000, 16000, state)
-                yield pcm
+                data = odd + chunk
+                size = len(data) // 2 * 2
+                odd = data[size:]
+                pcm, state = audioop.ratecv(data[:size], 2, 1, 24000, 16000, state)
+                if pcm:
+                    yield pcm
+            if odd:
+                raise RuntimeError("Truncated PCM")

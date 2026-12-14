@@ -3,6 +3,7 @@
 import json
 import os
 import re
+from concurrent.futures import ThreadPoolExecutor, wait
 from time import perf_counter
 from typing import Literal, Protocol, get_args
 
@@ -105,12 +106,26 @@ class Provider(Protocol):
     def propose(self, turn: str, state: dict) -> Understanding: ...
 
 
+class Deadline(TimeoutError):
+    """A late proposal has no access to Session or Control."""
+
+
+LIVE_SECONDS = 1.6
+
+
 class Model:
     def __init__(self, name, stage="dialogue"):
         self.name = name
         self.stage = stage
         self.client = None
         self.samples = []
+        self.worker = ThreadPoolExecutor(max_workers=1) if stage == "live" else None
+
+    def close(self):
+        if self.worker:
+            self.worker.shutdown(cancel_futures=True)
+        if self.client:
+            self.client.close()
 
     def connect(self):
         if os.getenv("CI") or os.getenv("GITHUB_ACTIONS"):
@@ -131,9 +146,23 @@ class Model:
         else:
             import httpx
 
-            self.client = httpx.Client(trust_env=False, timeout=10, headers=headers())
+            self.client = httpx.Client(
+                trust_env=False,
+                timeout=10,
+                headers=headers(),
+                limits=httpx.Limits(keepalive_expiry=60),
+            )
 
     def propose(self, turn, state):
+        if not self.worker:
+            return self.request(turn, state)
+        future = self.worker.submit(self.request, turn, state)
+        if not wait([future], timeout=LIVE_SECONDS).done:
+            future.cancel()
+            raise Deadline
+        return future.result()
+
+    def request(self, turn, state):
         start = perf_counter()
         sample = {"status": "error"}
         try:

@@ -75,7 +75,9 @@ def test_reserve(tmp_path, monkeypatch):
         assert sum(bool(x) for x in pool.map(run, range(4))) == 1
     budget.settle(1, 100, 50)
     assert budget.totals()[0][3] == 300000
-    budget.reserve("bedrock", "test", budget.CAP)
+    budget.reserve("bedrock", "smoke", budget.CAPS["bedrock"])
+    with pytest.raises(RuntimeError):
+        budget.reserve("bedrock", "smoke", 0)
 
 
 def test_language_preference():
@@ -143,7 +145,7 @@ def test_provider_protocol(name, monkeypatch, tmp_path):
     for k in ("CI", "GITHUB_ACTIONS"):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setattr(budget, "PATH", tmp_path / "db")
-    m = Model(name)
+    m = Model(name, "smoke")
     expected = Understanding(
         intent="debit_action", action="disable_ecom", keep="ATM", polarity="exclude"
     )

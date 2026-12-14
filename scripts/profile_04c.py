@@ -112,6 +112,7 @@ def run(path, replay_fn=replay, *, paid=False):
             streams.append(self)
             if not paid:
                 self.call.session.provider = fake
+                self.call.session.cascade = True
 
     live.Stream = Observed
     if not paid:
@@ -149,4 +150,4 @@ def run(path, replay_fn=replay, *, paid=False):
 
 
 if __name__ == "__main__":
-    run(OUT / "delayed-before.json")
+    run(OUT / "delayed-after.json")

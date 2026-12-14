@@ -1,0 +1,118 @@
+{
+  "bank": "SIMULATED",
+  "provider": "delayed fake",
+  "rows": [
+    {
+      "ack_ms": 1103,
+      "drain_ms": 1410,
+      "kind": "verify",
+      "first_ms": 6028
+    },
+    {
+      "ack_ms": 1104,
+      "drain_ms": 1411,
+      "kind": "verify",
+      "first_ms": 5717
+    },
+    {
+      "ack_ms": 1103,
+      "drain_ms": 1410,
+      "kind": "verify",
+      "first_ms": 4866
+    },
+    {
+      "ack_ms": 1104,
+      "drain_ms": 1409,
+      "kind": "verify",
+      "first_ms": 4668
+    }
+  ],
+  "passed": true,
+  "profiles": [
+    {
+      "speech_end": 0.0,
+      "asr_start": -1910.49,
+      "asr_ready": -659.92,
+      "endpoint": 302.03,
+      "commit": 302.06,
+      "final": 3612.17,
+      "worker": 3612.18,
+      "rules_start": 3615.52,
+      "fast_request": 3621.9,
+      "control": 3622.0,
+      "decision": 3624.63,
+      "template": 3624.65,
+      "worded": 3624.66,
+      "view": 3626.09,
+      "tts_start": 3626.33,
+      "tts_byte": 6027.14,
+      "pcm": 6027.14,
+      "sent": 6027.31
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -1915.89,
+      "asr_ready": -663.93,
+      "endpoint": 301.87,
+      "commit": 301.9,
+      "final": 3311.65,
+      "worker": 3311.66,
+      "rules_start": 3311.83,
+      "fast_request": 3312.23,
+      "control": 3312.4,
+      "decision": 3313.85,
+      "template": 3313.87,
+      "worded": 3313.87,
+      "view": 3314.73,
+      "tts_start": 3314.94,
+      "tts_byte": 5716.28,
+      "pcm": 5716.28,
+      "sent": 5716.45
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -1917.38,
+      "asr_ready": -666.75,
+      "endpoint": 302.1,
+      "commit": 302.13,
+      "final": 2462.06,
+      "worker": 2462.07,
+      "rules_start": 2462.22,
+      "fast_request": 2462.48,
+      "control": 2462.55,
+      "decision": 2463.84,
+      "template": 2463.85,
+      "worded": 2463.85,
+      "view": 2464.56,
+      "tts_start": 2464.74,
+      "tts_byte": 4865.17,
+      "pcm": 4865.17,
+      "sent": 4865.33
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -1911.07,
+      "asr_ready": -660.03,
+      "endpoint": 301.82,
+      "commit": 301.85,
+      "final": 2262.26,
+      "worker": 2262.27,
+      "rules_start": 2262.44,
+      "fast_request": 2262.72,
+      "control": 2262.8,
+      "decision": 2264.19,
+      "template": 2264.21,
+      "worded": 2264.21,
+      "view": 2265.24,
+      "tts_start": 2265.46,
+      "tts_byte": 4666.12,
+      "pcm": 4666.13,
+      "sent": 4666.55
+    }
+  ],
+  "meaningful_ms": {
+    "n": 4,
+    "p50": 4866,
+    "p95": 6028
+  }
+}

@@ -3,6 +3,7 @@
 import re
 import unicodedata
 from collections.abc import Callable
+from copy import copy
 from dataclasses import replace
 from datetime import date, timedelta
 
@@ -10,11 +11,11 @@ from app.contracts import Action, Closed, Decision, Entities, Intent
 from dialogue.actions import NEG, REPEAT, UNSUPPORTED, channel_change, describe
 from dialogue.amounts import HISTORY, STRICT, WEEK, mention, scoped_digits
 from dialogue.answers import Language, Reply, answer, gap, say
-from dialogue.llm import READ, Provider, Understanding
+from dialogue.llm import READ, Deadline, Provider, Understanding
 from dialogue.rewrite import clear_route, rewrite
 from dialogue.wording import render
 from kb.search import TERM, months, topic
-from voice.timing import mark
+from voice.timing import current, mark
 
 
 class Request(Closed):
@@ -87,6 +88,7 @@ class Session:
     ):
         self.submit = submit
         self.provider = provider
+        self.cascade = False
         self.parsed = self.last_kind = self.last_result = None
         self.keep = ""
         self.language = language
@@ -142,6 +144,49 @@ class Session:
             "Pending request cancel ho gayi.",
         )
 
+    def fast_request(self, q):
+        """Dry-run rules against a detached copy with no submission capability."""
+        if (
+            re.search(
+                r"\b(?:and also|instead|except|both|either|or|other|second|available|ledger|separately)\b|दोनों|दूसर|अलग|या फिर",
+                q,
+            )
+            and not self.labels
+        ):
+            return None
+        if len(LABEL.findall(q)) > 1 or (
+            STOP.search(q) and not channel_change(q, None)
+        ):
+            return None
+        probe = copy(self)
+        probe.provider = None
+        requests = []
+
+        def intercept(req):
+            requests.append(req)
+            return Decision(code="DENIED_UNVERIFIED")
+
+        probe.submit = intercept
+        token = current.set(None)
+        try:
+            probe._turn(q)
+        finally:
+            current.reset(token)
+        if len(requests) != 1:
+            return None
+        req = requests[0]
+        if req.intent == "cancel":
+            return None
+        if req.intent == "balance" and not (
+            clear_route(q, self.context) == "balance" or req.entities.last4
+        ):
+            return None
+        if req.intent in ("emi_due", "due_first") and not re.search(
+            r"due|date|तारीख", q
+        ):
+            return None
+        return req
+
     def understand(self, q):
         if not self.provider or not q or self.uncertain or len(q) > 600:
             return None
@@ -152,6 +197,9 @@ class Session:
                 q,
             )
         ):
+            return None
+        if self.cascade and self.fast_request(q):
+            mark("fast_request")
             return None
         state = {
             k: v
@@ -184,6 +232,10 @@ class Session:
             ):
                 return None
             return proposal
+        except Deadline:
+            mark("deadline")
+            self.timed_out = True
+            return None
         except Exception:  # noqa: BLE001 - isolate provider failures
             # Provider errors may contain private payloads. Fail over without logging.
             return None
@@ -199,6 +251,7 @@ class Session:
 
     def _turn(self, raw: str) -> Reply:
         q = redact(raw)
+        self.timed_out = False
         self.keep = ""
         self.parsed = None
         self.amount = mention(q)
@@ -306,6 +359,17 @@ class Session:
         ):
             return self.offer(
                 "Card Disputes" if "card" in q or "कार्ड" in q else "Payment Disputes"
+            )
+        if (
+            self.timed_out
+            and not self.pending
+            and not (STOP.search(q) or re.search(NEG, q))
+        ):
+            return self.ask(
+                "intent",
+                "Which banking service do you need?",
+                "किस बैंकिंग सेवा की ज़रूरत है?",
+                "Kaunsi banking service chahiye?",
             )
         parsed = self.parsed
         route = clear_route(q, self.context)

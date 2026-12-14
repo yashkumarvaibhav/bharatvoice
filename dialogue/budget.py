@@ -1,12 +1,13 @@
-"""04b reservations in integer nanodollars. Never release an uncertain charge."""
+"""04c reservations in integer nanodollars. Never release an uncertain charge."""
 
 import os
 import sqlite3
 from contextlib import closing, contextmanager
 from pathlib import Path
 
-PATH = Path.home() / ".local/state/bharatvoice/04b.sqlite3"
-CAP = 10**9
+PATH = Path.home() / ".local/state/bharatvoice/04c.sqlite3"
+CAP = 500_000_000
+CAPS = {"openai": CAP, "bedrock": 100_000_000}
 RATES = {"openai": (750, 4500), "bedrock": (300, 2500)}
 
 
@@ -30,16 +31,17 @@ def reserve(provider, stage, cost, *, limit=None):
             "SELECT sum(cost),count(*),sum(stage=?) FROM charges WHERE provider=?",
             (stage, provider),
         ).fetchone()
-        # Leave headroom for final holdout and two bounded socket attempts.
-        ceiling = CAP
+        ceiling = CAPS[provider]
         if stage == "comparison":
-            ceiling -= 120_000_000 if provider == "openai" else 50_000_000
+            ceiling -= 140_000_000
+        if provider == "bedrock" and (stage != "smoke" or turns):
+            raise RuntimeError("One Bedrock smoke only")
         if (
             (total or 0) + cost > ceiling
             or turns >= 850
             or (limit and (attempts or 0) >= limit)
         ):
-            raise RuntimeError("04b cap exhausted")
+            raise RuntimeError("04c cap exhausted")
         return db.execute(
             "INSERT INTO charges VALUES(?,?,?,NULL,NULL)", (provider, stage, cost)
         ).lastrowid

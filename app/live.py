@@ -23,8 +23,9 @@ from control.local import LocalCall
 from control.policy import Control
 from dialogue.llm import Model
 from dialogue.session import redact
-from voice.cloud import StreamFailure
+from voice.cloud import StreamFailure, Transcribe
 from voice.offline import Stock
+from voice.playback import sentences
 from voice.providers import Recogniser, Synthesiser, Whisper
 from voice.speak import PROMPTS
 from voice.timing import current, mark, relative
@@ -111,7 +112,7 @@ def providers():
 
         return Tunnel(), Stock()
     if name == "aws":
-        from voice.cloud import Transcribe, session
+        from voice.cloud import session
 
         return Transcribe(session()), Stock()
     raise ValueError("Unknown speech provider")
@@ -183,6 +184,9 @@ class Stream:
         self.ack = None
         self.timings = []
         self.profiles = []
+        self.history = []
+        self.guard = None
+        self.warm = None
 
     async def stop(self):
         if self.output:
@@ -193,7 +197,7 @@ class Stream:
         await self.ws.send_json({"type": "stop"})
 
     async def acknowledge(self, generation):
-        await asyncio.sleep(0.28)
+        await asyncio.sleep(max(0, self.last_voice + 1.1 - monotonic()))
         pcm = getattr(app.state, "ack", {}).get(self.call.session.language)
         if pcm and generation == self.generation and self.busy:
             await self.ws.send_json({"type": "ack"})
@@ -201,7 +205,7 @@ class Stream:
 
     async def speak(self, text, language, ended=None):
         mark("tts_start")
-        async for chunk in self.tts.speak(text, language):
+        async for chunk in sentences(self.tts, text, language):
             mark("pcm")
             if ended is not None:
                 self.timings.append(
@@ -234,9 +238,16 @@ class Stream:
 
         async for hypothesis in self.asr.listen(read()):
             if generation != self.generation:
-                return
+                continue
             if hypothesis.final:
                 mark("final")
+                if self.guard:
+                    # Overlap finalisation with the long-pause guard. Never
+                    # submit a clipped request, even when ASR finishes early.
+                    await self.guard.wait()
+                    if generation != self.generation:
+                        return
+                    mark("guard_clear")
                 if not self.busy:
                     raise ValueError("premature final")
                 async with self.serial:
@@ -264,6 +275,12 @@ class Stream:
                     await self.reply(view, self.last_voice)
                 return
             else:
+                self.unfinished = bool(
+                    re.search(
+                        r"(?:\b(?:and|but|except|not|or|aur|lekin)|और|लेकिन|,)\s*$",
+                        hypothesis.text.casefold(),
+                    )
+                )
                 await self.ws.send_json(
                     {
                         "type": "partial",
@@ -272,14 +289,32 @@ class Stream:
                     }
                 )
 
+    def expire_guard(self, guard):
+        if self.guard is guard:
+            self.clear_guard()
+
+    def clear_guard(self):
+        if self.guard:
+            self.guard.set()
+            self.guard = None
+        self.history.clear()
+
     async def frame(self, pcm):
         if len(pcm) != 3200 or self.paused:
             return
         loud = audioop.rms(pcm, 2) > 400
         if self.frames is None:
+            if self.guard and not loud:
+                self.history.append(pcm)
+                self.quiet += 1
+                if self.quiet >= 9:
+                    self.clear_guard()
+                return
             self.pre.append(pcm)
             if not loud:
                 return
+            prefix = self.history + list(self.pre)
+            self.clear_guard()
             self.generation += 1
             self.busy = False
             await self.stop()
@@ -288,17 +323,37 @@ class Stream:
             self.input = self.tasks.create_task(
                 self.recognise(self.frames, self.generation, self.timer)
             )
-            self.count = self.quiet = 0
-            for item in self.pre:
+            self.count, self.quiet = len(prefix) - 1, 0
+            self.unfinished = False
+            self.voiced = 0
+            self.history = prefix
+            for item in prefix:
                 self.frames.put_nowait(item)
             self.pre.clear()
         else:
+            self.history.append(pcm)
             self.frames.put_nowait(pcm)
         if loud:
+            self.voiced += 1
             self.last_voice = self.timer["speech_end"] = monotonic()
         self.count += 1
         self.quiet = 0 if loud else self.quiet + 1
-        if self.quiet >= 9 or self.count >= 300:
+        # gpt-live-transcribe requires manual commit. Keep longer waits
+        # for short fragments, trailing conjunctions and segmented ASR.
+        silence = (
+            9
+            if self.unfinished or self.voiced < 4 or isinstance(self.asr, Transcribe)
+            else (3 if self.voiced >= 10 else 5)
+        )
+        if self.quiet >= silence or self.count >= 300:
+            if self.quiet < 9 and self.count < 290:
+                self.guard = asyncio.Event()
+                guard = self.guard
+                asyncio.get_running_loop().call_later(
+                    (9 - self.quiet) * 0.1, self.expire_guard, guard
+                )
+            else:
+                self.clear_guard()
             self.timer["endpoint"] = monotonic()
             self.busy = True
             self.ack = self.tasks.create_task(self.acknowledge(self.generation))
@@ -310,6 +365,7 @@ class Stream:
         if action == "stop":
             await self.stop()
         elif action == "mute":
+            self.clear_guard()
             self.pre.clear()
             self.generation += 1
             self.busy = False
@@ -323,6 +379,8 @@ class Stream:
                     raise ValueError
                 chosen = "hinglish" if lang == "mix" else lang
                 self.call.session.language = chosen
+                if hasattr(self.tts, "warm") and self.warm is None:
+                    self.warm = self.tasks.create_task(self.tts.warm(chosen))
                 await self.stop()
                 await self.ws.send_json({"type": "start"})
                 self.output = self.tasks.create_task(
@@ -358,6 +416,7 @@ def open_call(key):
         name = os.getenv("DIALOGUE", "rules")
         if name in ("openai", "bedrock"):
             call.session.provider = Model(name, "live")
+            call.session.cascade = True
         elif name != "rules":
             raise ValueError("Unknown dialogue provider")
         cleanup.pop_all()
@@ -373,7 +432,15 @@ async def call_socket(ws: WebSocket):
     call = None
     try:
         call = await asyncio.to_thread(open_call, app.state.key)
-        await Stream(ws, call, *app.state.engines).run()
+        asr, tts = app.state.engines
+        owned = hasattr(asr, "for_call")
+        if owned:
+            asr = asr.for_call()
+        try:
+            await Stream(ws, call, asr, tts).run()
+        finally:
+            if owned:
+                await asr.close()
     except (ExceptionGroup, psycopg.Error) as exc:
         while isinstance(exc, ExceptionGroup):
             exc = exc.exceptions[0]
@@ -393,8 +460,8 @@ async def call_socket(ws: WebSocket):
             try:
                 provider = getattr(call.session, "provider", None)
                 await asyncio.to_thread(call.close)
-                if isinstance(provider, Model) and provider.client:
-                    await asyncio.to_thread(provider.client.close)
+                if isinstance(provider, Model):
+                    await asyncio.to_thread(provider.close)
             finally:
                 call.control.conn.close()
 
