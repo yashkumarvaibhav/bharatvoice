@@ -1,0 +1,58 @@
+{
+  "bank": "SIMULATED",
+  "provider": "openai",
+  "events": [
+    {
+      "expected": "greet",
+      "audio_bytes": 134000,
+      "kind": "greet"
+    },
+    {
+      "expected": "verify",
+      "audio_bytes": 53600,
+      "ack_ms": 1215,
+      "first_ms": 8056,
+      "kind": "verify"
+    },
+    {
+      "expected": "confirm",
+      "audio_bytes": 244400,
+      "kind": "confirm"
+    },
+    {
+      "expected": "cancelled",
+      "audio_bytes": 51200,
+      "kind": "cancelled"
+    },
+    {
+      "expected": "confirm",
+      "audio_bytes": 82000,
+      "ack_ms": 1319,
+      "first_ms": 7892,
+      "kind": "clarify"
+    }
+  ],
+  "before": {
+    "last4": "3257",
+    "block_state": "UNBLOCKED",
+    "ecom": true,
+    "pos": true,
+    "atm": true
+  },
+  "passed": false,
+  "error": "AssertionError",
+  "llm": [
+    {
+      "status": "ValidationError",
+      "prompt": 770,
+      "completion": 52,
+      "ms": 1430
+    },
+    {
+      "status": "ok",
+      "prompt": 776,
+      "completion": 58,
+      "ms": 1553
+    }
+  ]
+}

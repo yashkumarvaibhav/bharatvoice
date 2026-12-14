@@ -55,7 +55,7 @@ async def replay(port, pcm):
     raise RuntimeError("No reply")
 
 
-async def smoke(sock, audio):
+async def smoke(sock, audio, *, timeout=60):
     server = uvicorn.Server(uvicorn.Config(app, access_log=False, log_level="error"))
     task = asyncio.create_task(server.serve(sockets=[sock]))
     try:
@@ -63,7 +63,7 @@ async def smoke(sock, audio):
             await asyncio.sleep(0.05)
         if not server.started:
             raise RuntimeError("Startup failed")
-        return await asyncio.wait_for(replay(sock.getsockname()[1], audio), 60)
+        return await asyncio.wait_for(replay(sock.getsockname()[1], audio), timeout)
     finally:
         server.should_exit = True
         await task

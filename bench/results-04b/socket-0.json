@@ -10,8 +10,8 @@
     {
       "expected": "verify",
       "audio_bytes": 3200,
-      "ack_ms": 1215,
-      "first_ms": 1295,
+      "ack_ms": 1223,
+      "first_ms": 1304,
       "kind": "verify"
     },
     {
@@ -27,8 +27,8 @@
     {
       "expected": "confirm",
       "audio_bytes": 3200,
-      "ack_ms": 1323,
-      "first_ms": 1326,
+      "ack_ms": 1215,
+      "first_ms": 1283,
       "kind": "confirm"
     },
     {
@@ -37,6 +37,7 @@
       "kind": "applied"
     }
   ],
+  "caller": "eSpeak NG",
   "before": {
     "last4": "3257",
     "block_state": "UNBLOCKED",

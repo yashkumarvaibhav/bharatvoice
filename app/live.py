@@ -128,7 +128,12 @@ async def lifespan(app):
             [c async for c in Stock().speak(words, language)]
         )
     app.state.key = secrets.token_bytes(32)
-    yield
+    try:
+        yield
+    finally:
+        tts = app.state.engines[1]
+        if hasattr(tts, "close"):
+            await tts.close()
 
 
 app = FastAPI(lifespan=lifespan, openapi_url=None)
@@ -369,7 +374,10 @@ async def call_socket(ws: WebSocket):
     finally:
         if call:
             try:
+                provider = getattr(call.session, "provider", None)
                 await asyncio.to_thread(call.close)
+                if isinstance(provider, Model) and provider.client:
+                    await asyncio.to_thread(provider.client.close)
             finally:
                 call.control.conn.close()
 

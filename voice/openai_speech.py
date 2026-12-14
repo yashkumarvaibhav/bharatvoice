@@ -155,8 +155,15 @@ class Realtime:
 
 
 class MiniSpeech:
-    def __init__(self, *, capped=False):
+    def __init__(self, *, capped=False, caller=False):
         self.capped = capped
+        self.caller = caller
+        self.client = None
+
+    async def close(self):
+        if self.client:
+            await self.client.aclose()
+            self.client = None
 
     async def speak(self, text, language):
         import httpx
@@ -179,17 +186,18 @@ class MiniSpeech:
             "response_format": "pcm",
         }
         if self.capped:
-            body.update(model="tts-1", voice="nova")
+            body.update(model="tts-1", voice="alloy" if self.caller else "nova")
             del body["instructions"]
-        async with (
-            httpx.AsyncClient(trust_env=False, timeout=30) as client,
-            client.stream(
-                "POST",
-                "https://api.openai.com/v1/audio/speech",
-                headers=auth,
-                json=body,
-            ) as response,
-        ):
+        if self.client is None:
+            self.client = httpx.AsyncClient(
+                trust_env=False, timeout=30, limits=httpx.Limits(keepalive_expiry=60)
+            )
+        async with self.client.stream(
+            "POST",
+            "https://api.openai.com/v1/audio/speech",
+            headers=auth,
+            json=body,
+        ) as response:
             if response.status_code != 200:
                 raise RuntimeError(f"Speech status {response.status_code}")
             state = None
