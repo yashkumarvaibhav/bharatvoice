@@ -1,0 +1,278 @@
+{
+  "bank": "SIMULATED",
+  "provider": "delayed fake",
+  "rows": [
+    {
+      "kind": "verify",
+      "signal_ms": 922,
+      "first_ms": 922,
+      "drain_ms": 1119,
+      "probe": "block"
+    },
+    {
+      "kind": "confirm",
+      "signal_ms": 919,
+      "first_ms": 919,
+      "drain_ms": 1116,
+      "probe": "replacement"
+    },
+    {
+      "kind": "answer",
+      "signal_ms": 990,
+      "first_ms": 990,
+      "drain_ms": 1113,
+      "probe": "product"
+    },
+    {
+      "kind": "verify",
+      "signal_ms": 924,
+      "first_ms": 924,
+      "drain_ms": 1116,
+      "probe": "balance"
+    },
+    {
+      "kind": "verify",
+      "signal_ms": 918,
+      "first_ms": 918,
+      "drain_ms": 1113,
+      "probe": "multiple"
+    },
+    {
+      "kind": "verify",
+      "signal_ms": 919,
+      "first_ms": 919,
+      "drain_ms": 1112,
+      "probe": "emi"
+    },
+    {
+      "kind": "verify",
+      "signal_ms": 919,
+      "first_ms": 919,
+      "drain_ms": 1117,
+      "probe": "history"
+    },
+    {
+      "kind": "clarify",
+      "signal_ms": 909,
+      "first_ms": 909,
+      "drain_ms": 1112,
+      "probe": "loan"
+    },
+    {
+      "kind": "clarify",
+      "signal_ms": 913,
+      "first_ms": 913,
+      "drain_ms": 1114,
+      "probe": "lost"
+    },
+    {
+      "kind": "clarify",
+      "signal_ms": 914,
+      "first_ms": 914,
+      "drain_ms": 1114,
+      "probe": "debit"
+    }
+  ],
+  "before": {
+    "last4": "3257",
+    "block_state": "UNBLOCKED",
+    "ecom": true,
+    "pos": true,
+    "atm": true
+  },
+  "fresh": true,
+  "writes": [
+    "disable_ecom"
+  ],
+  "after": {
+    "last4": "3257",
+    "block_state": "UNBLOCKED",
+    "ecom": false,
+    "pos": true,
+    "atm": true
+  },
+  "passed": true,
+  "models": [],
+  "profiles": [
+    {
+      "speech_end": 0.0,
+      "asr_start": -910.1,
+      "endpoint": 303.87,
+      "final": 304.01,
+      "guard_clear": 904.74,
+      "worker": 904.75,
+      "rules_start": 910.04,
+      "fast_request": 916.54,
+      "control": 916.64,
+      "decision": 919.25,
+      "template": 919.26,
+      "worded": 919.27,
+      "view": 920.49,
+      "tts_start": 920.7,
+      "pcm": 920.72,
+      "sent": 920.79
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -909.73,
+      "endpoint": 303.15,
+      "final": 303.25,
+      "guard_clear": 903.38,
+      "worker": 903.39,
+      "rules_start": 903.58,
+      "fast_request": 912.23,
+      "control": 912.44,
+      "decision": 916.43,
+      "template": 916.46,
+      "worded": 916.46,
+      "view": 917.35,
+      "tts_start": 917.56,
+      "pcm": 917.58,
+      "sent": 917.64
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -910.24,
+      "endpoint": 304.56,
+      "final": 304.68,
+      "guard_clear": 904.97,
+      "worker": 904.98,
+      "rules_start": 905.54,
+      "template": 986.68,
+      "worded": 986.69,
+      "view": 989.16,
+      "tts_start": 989.42,
+      "pcm": 989.45,
+      "sent": 989.51
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -909.66,
+      "endpoint": 303.43,
+      "final": 303.56,
+      "guard_clear": 904.59,
+      "worker": 904.61,
+      "rules_start": 905.19,
+      "fast_request": 912.27,
+      "control": 912.56,
+      "decision": 918.02,
+      "template": 918.06,
+      "worded": 918.06,
+      "view": 921.36,
+      "tts_start": 922.11,
+      "pcm": 922.15,
+      "sent": 922.39
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -910.86,
+      "endpoint": 302.68,
+      "final": 302.81,
+      "guard_clear": 902.94,
+      "worker": 902.95,
+      "rules_start": 903.56,
+      "llm_start": 903.94,
+      "llm_end": 903.95,
+      "control": 904.56,
+      "decision": 909.83,
+      "template": 909.88,
+      "worded": 909.88,
+      "view": 914.53,
+      "tts_start": 915.29,
+      "pcm": 915.34,
+      "sent": 915.6
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -908.8,
+      "endpoint": 303.77,
+      "final": 303.9,
+      "guard_clear": 905.54,
+      "worker": 905.56,
+      "rules_start": 906.04,
+      "fast_request": 907.44,
+      "control": 907.62,
+      "decision": 911.93,
+      "template": 911.97,
+      "worded": 911.97,
+      "view": 916.65,
+      "tts_start": 917.54,
+      "pcm": 917.59,
+      "sent": 917.83
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -912.52,
+      "endpoint": 304.77,
+      "final": 304.89,
+      "guard_clear": 905.37,
+      "worker": 905.39,
+      "rules_start": 905.93,
+      "fast_request": 908.05,
+      "control": 908.36,
+      "decision": 911.84,
+      "template": 911.88,
+      "worded": 911.89,
+      "view": 915.82,
+      "tts_start": 916.51,
+      "pcm": 916.56,
+      "sent": 916.79
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -908.76,
+      "endpoint": 303.97,
+      "final": 304.1,
+      "guard_clear": 904.41,
+      "worker": 904.43,
+      "rules_start": 904.78,
+      "llm_start": 905.4,
+      "llm_end": 905.4,
+      "template": 905.53,
+      "worded": 905.53,
+      "view": 907.05,
+      "tts_start": 907.44,
+      "pcm": 907.47,
+      "sent": 907.58
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -911.54,
+      "endpoint": 301.96,
+      "final": 302.04,
+      "guard_clear": 903.94,
+      "worker": 903.96,
+      "rules_start": 904.48,
+      "llm_start": 905.49,
+      "llm_end": 905.5,
+      "template": 905.8,
+      "worded": 905.8,
+      "view": 909.75,
+      "tts_start": 910.88,
+      "pcm": 910.93,
+      "sent": 911.13
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -910.24,
+      "endpoint": 303.34,
+      "final": 303.48,
+      "guard_clear": 904.52,
+      "worker": 904.54,
+      "rules_start": 905.07,
+      "llm_start": 905.87,
+      "llm_end": 905.93,
+      "template": 906.13,
+      "worded": 906.13,
+      "view": 910.41,
+      "tts_start": 911.22,
+      "pcm": 911.26,
+      "sent": 911.5
+    }
+  ],
+  "meaningful_ms": {
+    "n": 10,
+    "p50": 919,
+    "p95": 990
+  }
+}

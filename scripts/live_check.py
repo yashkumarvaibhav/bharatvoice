@@ -86,8 +86,8 @@ def run():
                 "SELECT count(*) FROM card_write WHERE action='disable_ecom'"
             ).fetchone() == (len(timings),)
             assert fake.turns == 2 * len(timings) and fake.cancelled >= len(timings)
-            if capture:
-                Path("docs/reports/04b-barge.json").write_text(
+            if capture or os.getenv("TIMINGS") == "1":
+                Path("docs/reports/04c-barge.json").write_text(
                     json.dumps(timings, indent=2) + "\n"
                 )
         finally:

@@ -27,3 +27,13 @@ Product questions enter a separate lookup path before private handlers. It first
 ## Closed provider format
 
 04b already requested strict JSON but permitted incompatible field combinations. [Four-field schema](../../dialogue/llm.py) uses one route for a read, action, public expansion, transfer or other response, a constrained ending, protected channel set and bounded day count. Code expands this into the existing validated proposal. Amounts, dates, language and wording remain deterministic. The shorter instruction and 80-token cap replace 04b's 192-token cap. The provider can no longer generate arbitrary framing text or propose a read and write together. Protocol tests cover both providers, all routes and conflicting fields.
+
+## Provider preflight
+
+TeamDeveloper SSO verified with STS against the project inventory. One [Bedrock smoke](../../bench/results-04c/bedrock-smoke.jsonl) on global.amazon.nova-2-lite-v1:0 via ap-south-1 returned ThrottlingException. Exact M-23 message for Searce follows.
+
+> Too many tokens per day, please wait before trying again.
+
+No inference tokens returned. No retry, quota change, resource or external message. [Private OpenAI smoke](../../bench/results-04c/openai-smoke.jsonl) proposed disable_ecom with ATM protected. All step calls use one [SQLite ledger](../../dialogue/budget.py) with integer nanodollars. [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini) costs USD 0.75/4.50 per million input/output tokens, without discounts. [ASR](https://developers.openai.com/api/docs/models/gpt-live-transcribe) reserves 31 seconds per stream at USD 0.017/minute. [TTS](https://developers.openai.com/api/docs/models/tts-1) reserves USD 15/million characters including Alloy caller, Nova replies and warmup. The ledger retains uncertain charges and caps ASR streams at 20. Totals are upper estimates, not invoices.
+
+The [free socket](../../bench/results-04c/socket-fake.json) ran the full ten-turn sequence with one SIMULATED write. The [browser regression](04c-barge.json) uses simulated audio and measures first playback scheduling. No UI states changed.

@@ -71,6 +71,10 @@ async def exchange(ws, frame, rows):
         async for msg in ws:
             if isinstance(msg, bytes):
                 if ended:
+                    if view and audioop.rms(msg, 2) > 400:
+                        row.setdefault(
+                            "signal_ms", round((time.monotonic() - ended) * 1000)
+                        )
                     row.setdefault(
                         "first_ms" if view else "ack_ms",
                         round((time.monotonic() - ended) * 1000),
@@ -103,20 +107,23 @@ async def replay(port, context):
             await exchange(ws, {"action": "cancel", "cursor": view["cursor"]}, rows)
 
 
-def run(path, replay_fn=replay, *, paid=False):
+def run(path, replay_fn=replay, *, paid=False, fake=None):
     streams = []
+    models = []
 
     class Observed(live.Stream):
         def __init__(self, *args):
             super().__init__(*args)
             streams.append(self)
-            if not paid:
+            if paid:
+                models.append(self.call.session.provider)
+            else:
                 self.call.session.provider = fake
                 self.call.session.cascade = True
 
     live.Stream = Observed
     if not paid:
-        fake = Delayed()
+        fake = fake or Delayed()
         live.providers = lambda: (fake, fake)
     os.environ.update(
         SPEECH="openai" if paid else "local", DIALOGUE="openai" if paid else "rules"
@@ -141,12 +148,16 @@ def run(path, replay_fn=replay, *, paid=False):
             report["passed"] = True
         except Exception as exc:
             report.update(passed=False, error=type(exc).__name__)
-            raise
+            if not paid:
+                raise
         finally:
+            report["models"] = [sample for model in models for sample in model.samples]
             report["profiles"] = [p for s in streams for p in s.profiles]
             report["meaningful_ms"] = stats([r.get("first_ms") for r in report["rows"]])
             path.write_text(json.dumps(report, indent=2) + "\n")
             print(report["meaningful_ms"])
+    if not report["passed"]:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

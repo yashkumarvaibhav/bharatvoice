@@ -13,7 +13,7 @@ async function check(browser,width,lang) {
   await installMic(p)
   async function shot(name) {
     if (!capture) return
-    const dir = 'docs/reports/04b-screens/'+width
+    const dir = 'docs/reports/04c-screens/'+width
     fs.mkdirSync(dir,{recursive:true})
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
       document.querySelector('.screen').scrollHeight<=document.querySelector('.screen').clientHeight+1),name)
