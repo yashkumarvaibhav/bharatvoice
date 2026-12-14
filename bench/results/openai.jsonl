@@ -1,0 +1,184 @@
+{"id": "TC1.01-en", "hypothesis": "I just made a payment of rupee two five zero zero. Can you tell me how much balance is left in my account?", "detected": "en", "partial_ms": 3120.91, "final_ms": 1143.49, "seconds": 6.705}
+{"id": "TC1.02-hi", "hypothesis": "मेरे बैंक में दो अकाउंट्स हैं, दोनों का बैलेंस अलग-अलग बता दीजिए।", "detected": "hi", "partial_ms": 2898.01, "final_ms": 936.5, "seconds": 4.93}
+{"id": "TC1.02-en", "hypothesis": "I have two accounts with your bank. Please tell me the balance in both accounts separately.", "detected": "en", "partial_ms": 3024.31, "final_ms": 1047.26, "seconds": 5.205}
+{"id": "TC1.01-hi", "hypothesis": "मैंने अभी दो हजार पाँच सौ रुपये का पेमेंट किया है। अब मेरे अकाउंट में कितना बैलेंस बचा है?", "detected": "hi", "partial_ms": 3044.31, "final_ms": 1052.93, "seconds": 6.2175}
+{"id": "TC1.03-en", "hypothesis": "Which one is my salary account, the account ending in four five two one or the other one?", "detected": "en", "partial_ms": 2090.91, "final_ms": 1112.31, "seconds": 4.6625}
+{"id": "TC1.03-hi", "hypothesis": "मेरा सैलरी अकाउंट कौन सा है? चार पाँच तो एक पर खत्म होने वाला या दूसरा वाला?", "detected": "hi", "partial_ms": 2011.69, "final_ms": 806.03, "seconds": 4.9875}
+{"id": "TC1.04-en", "hypothesis": "I can see some money in my account but the available balance is lower. Why is that?", "detected": "en", "partial_ms": 2126.14, "final_ms": 984.93, "seconds": 5.4675}
+{"id": "TC1.05-en", "hypothesis": "How much minimum balance am I supposed to maintain in this account?", "detected": "en", "partial_ms": 1906.65, "final_ms": 824.73, "seconds": 3.55}
+{"id": "TC1.05-hi", "hypothesis": "इस अकाउंट में मुझे minimum balance कितना रखना होता है?", "detected": "hinglish", "partial_ms": 1950.9, "final_ms": 783.27, "seconds": 3.35}
+{"id": "TC1.04-hi", "hypothesis": "अकाउंट में पैसे दिख रहे हैं, लेकिन available balance कम दिखा रहा है। ऐसा क्यों?", "detected": "hinglish", "partial_ms": 1987.35, "final_ms": 839.22, "seconds": 5.4925}
+{"id": "TC1.06-en", "hypothesis": "Did I maintain the required balance this month or will I be charged?", "detected": "en", "partial_ms": 2126.33, "final_ms": 1075.37, "seconds": 3.9125}
+{"id": "TC1.06-hi", "hypothesis": "क्या मैंने इस महीने required balance maintain किया है या कोई चार्ज लगेगा?", "detected": "hinglish", "partial_ms": 1881.63, "final_ms": 828.91, "seconds": 4.4125}
+{"id": "TC1.07-en", "hypothesis": "I think a minimum balance charge was deducted from my account. Can you check it?", "detected": "en", "partial_ms": 2035.58, "final_ms": 977.14, "seconds": 5.055}
+{"id": "TC1.07-hi", "hypothesis": "मेरी अकाउंट से शायद मिनिमम बैलेंस का चार्ज कटा है। आप चेक कर सकते हैं?", "detected": "hi", "partial_ms": 2088.34, "final_ms": 840.09, "seconds": 5.255}
+{"id": "TC1.08-en", "hypothesis": "What benefits do I get with this account? I don't remember which account variant I have.", "detected": "en", "partial_ms": 1898.0, "final_ms": 791.42, "seconds": 5.63}
+{"id": "TC1.08-hi", "hypothesis": "मेरे इस अकाउंट में क्या-क्या बेनिफिट्स मिलते हैं? मुझे इसका वेरिएंट याद नहीं है।", "detected": "hi", "partial_ms": 1973.12, "final_ms": 829.2, "seconds": 5.3175}
+{"id": "TC1.09-en", "hypothesis": "Which debit card is connected to my salary account?", "detected": "en", "partial_ms": 2212.43, "final_ms": 1004.94, "seconds": 3.0375}
+{"id": "TC1.09-hi", "hypothesis": "मेरी सैलरी अकाउंट के साथ कौन सा डेबिट कार्ड लिंक्ड है?", "detected": "hi", "partial_ms": 2321.28, "final_ms": 1004.84, "seconds": 3.3}
+{"id": "TC1.10-en", "hypothesis": "I don't use my second savings account anymore. Is there any balance or charge pending in it?", "detected": "en", "partial_ms": 2019.36, "final_ms": 833.91, "seconds": 5.78}
+{"id": "TC1.10-hi", "hypothesis": "मैं अपना दूसरा सेविंग्स अकाउंट यूज़ नहीं करता। उसमें कोई बैलेंस या पेंडिंग चार्ज है क्या?", "detected": "hi", "partial_ms": 2145.62, "final_ms": 1034.76, "seconds": 5.8425}
+{"id": "TC2.01-en", "hypothesis": "I made an FD sometime last year. Is it still active?", "detected": "en", "partial_ms": 2000.19, "final_ms": 978.99, "seconds": 4.1175}
+{"id": "TC2.01-hi", "hypothesis": "मैंने पिछले साल कोई FD करवाई थी; क्या वह अभी active है?", "detected": "hinglish", "partial_ms": 2086.33, "final_ms": 873.57, "seconds": 4.6425}
+{"id": "TC2.02-en", "hypothesis": "I have more than one FD. Can you tell me their current values and maturity dates?", "detected": "en", "partial_ms": 1859.91, "final_ms": 792.7, "seconds": 5.3925}
+{"id": "TC2.03-en", "hypothesis": "Which of my FDs is maturing first?", "detected": "en", "partial_ms": 1841.99, "final_ms": 893.79, "seconds": 2.475}
+{"id": "TC2.02-hi", "hypothesis": "मेरी एक से ज्यादा FTS हैं। सभी की current value और maturity date बता दीजिए।", "detected": "hinglish", "partial_ms": 1813.56, "final_ms": 747.33, "seconds": 6.08}
+{"id": "TC2.03-hi", "hypothesis": "मेरी कौन सी एफडी सबसे पहले मैच्योर होने वाली है?", "detected": "hi", "partial_ms": 2016.23, "final_ms": 1009.69, "seconds": 3.2875}
+{"id": "TC2.04-en", "hypothesis": "My FD is maturing next month. How much money will I receive?", "detected": "en", "partial_ms": 1912.1, "final_ms": 865.44, "seconds": 4.4925}
+{"id": "TC2.04-hi", "hypothesis": "मेरी एफडी अगले महीने मैच्योर हो रही है। मुझे कुल कितने पैसे मिलेंगे?", "detected": "hi", "partial_ms": 2034.88, "final_ms": 997.28, "seconds": 5.1925}
+{"id": "TC2.05-en", "hypothesis": "What interest rate am I getting on the FD ending in seven eight two four?", "detected": "en", "partial_ms": 1848.29, "final_ms": 888.83, "seconds": 3.925}
+{"id": "TC2.06-en", "hypothesis": "Will this FT renew automatically when it matures?", "detected": "en", "partial_ms": 2095.76, "final_ms": 1068.13, "seconds": 3.15}
+{"id": "TC2.05-hi", "hypothesis": "सात आठ दो चार पर खत्म होने वाली एफटी पर मुझे कितना इंटरेस्ट मिल रहा है?", "detected": "hi", "partial_ms": 2051.24, "final_ms": 944.94, "seconds": 4.55}
+{"id": "TC2.06-hi", "hypothesis": "मैच्योरिटी के बाद क्या यह FD अपने आप रिन्यू हो जाएगी?", "detected": "hinglish", "partial_ms": 1959.92, "final_ms": 868.94, "seconds": 3.4625}
+{"id": "TC2.07-en", "hypothesis": "If I break this FD today, approximately how much will I receive?", "detected": "en", "partial_ms": 1922.08, "final_ms": 800.45, "seconds": 3.8}
+{"id": "TC2.07-hi", "hypothesis": "AB में यह एफटीआर  तोड़ दूँ तो मुझे लगभग कितने पैसे मिलेंगे?", "detected": "hinglish", "partial_ms": 1941.11, "final_ms": 807.35, "seconds": 4.075}
+{"id": "TC2.08-en", "hypothesis": "I'm a senior citizen. What is the best FD rate currently available for one year?", "detected": "en", "partial_ms": 1900.19, "final_ms": 858.52, "seconds": 5.13}
+{"id": "TC2.08-hi", "hypothesis": "मैं senior citizen हूँ। एक साल की FD पर अभी सबसे अच्छा इंटरेस्ट रेट कितना है?", "detected": "hinglish", "partial_ms": 2098.89, "final_ms": 914.19, "seconds": 5.7425}
+{"id": "TC2.09-en", "hypothesis": "I want to invest rupee two lakh for three years. What FD options are available?", "detected": "en", "partial_ms": 1822.5, "final_ms": 808.42, "seconds": 5.3675}
+{"id": "TC2.09-hi", "hypothesis": "मुझे दो लाख रुपये तीन साल के लिए इन्वेस्ट करने हैं। कौन-कौन से FD ऑप्शन्स अवेलेबल हैं?", "detected": "hinglish", "partial_ms": 2078.78, "final_ms": 994.43, "seconds": 6.155}
+{"id": "TC2.10-hi", "hypothesis": "एफटीपी बंद नहीं करनी है। मुझे सिर्फ premature closure charges जानने हैं।", "detected": "hinglish", "partial_ms": 1985.16, "final_ms": 833.56, "seconds": 4.955}
+{"id": "TC2.10-en", "hypothesis": "Don't close the FT. I only want to know the premature closure charges.", "detected": "en", "partial_ms": 1917.92, "final_ms": 1064.16, "seconds": 4.905}
+{"id": "TC3.01-en", "hypothesis": "How much is still outstanding on my loan?", "detected": "en", "partial_ms": 3462.56, "final_ms": 1977.2, "seconds": 2.45}
+{"id": "TC3.01-hi", "hypothesis": "मेरी लोन का अभी कितना अमाउंट बाकी है?", "detected": "hi", "partial_ms": 2040.64, "final_ms": 825.44, "seconds": 2.4125}
+{"id": "TC3.02-en", "hypothesis": "My Amy was supposed to be deducted yesterday. Has it been paid successfully?", "detected": "en", "partial_ms": 2085.75, "final_ms": 895.56, "seconds": 5.055}
+{"id": "TC3.02-hi", "hypothesis": "मेरी EMI कल कटनी थी। क्या वह सक्सेसफुली डेबिट हो गई?", "detected": "hinglish", "partial_ms": 2030.68, "final_ms": 1030.96, "seconds": 4.63}
+{"id": "TC3.03-en", "hypothesis": "I have a home loan and a personal loan. Tell me the outstanding amount for both separately", "detected": "en", "partial_ms": 2079.89, "final_ms": 971.02, "seconds": 5.5675}
+{"id": "TC3.03-hi", "hypothesis": "मेरा होम लोन और पर्सनल लोन दोनों है। दोनों का आउटस्टैंडिंग अलग-अलग बताइए।", "detected": "hi", "partial_ms": 1776.28, "final_ms": 755.73, "seconds": 5.48}
+{"id": "TC3.04-en", "hypothesis": "When is my next EMI due, and how much will be deducted?", "detected": "en", "partial_ms": 2294.74, "final_ms": 963.01, "seconds": 3.3}
+{"id": "TC3.04-hi", "hypothesis": "मेरी अगली EMI कब है और कितने रुपये कटेंगे?", "detected": "hinglish", "partial_ms": 2039.45, "final_ms": 795.59, "seconds": 3.25}
+{"id": "TC3.05-en", "hypothesis": "How many EMIs have I paid and how many are still left?", "detected": "en", "partial_ms": 2059.32, "final_ms": 1038.66, "seconds": 3.3625}
+{"id": "TC3.05-hi", "hypothesis": "मेरी कितनी एमएस खर्च चुकी हैं और कितनी बाकी हैं?", "detected": "hi", "partial_ms": 1964.7, "final_ms": 1043.71, "seconds": 3.075}
+{"id": "TC3.06-en", "hypothesis": "My EMI has increased this month. Can you explain why?", "detected": "en", "partial_ms": 2012.41, "final_ms": 1138.9, "seconds": 3.93}
+{"id": "TC3.06-hi", "hypothesis": "इस महीने मेरी EMI बढ़ गई है। ऐसा क्यों हुआ?", "detected": "hinglish", "partial_ms": 2037.85, "final_ms": 1021.43, "seconds": 3.955}
+{"id": "TC3.07-en", "hypothesis": "I had enough balance, but my EMI still failed. Can you check what happened?", "detected": "en", "partial_ms": 1888.58, "final_ms": 974.45, "seconds": 4.905}
+{"id": "TC3.07-hi", "hypothesis": "अकाउंट में पूरा बैलेंस था, फिर भी EMI फेल हो गई। क्या हुआ था?", "detected": "hinglish", "partial_ms": 2012.34, "final_ms": 955.06, "seconds": 4.9925}
+{"id": "TC3.08-en", "hypothesis": "Was any late payment or bounce charge added to my loan?", "detected": "en", "partial_ms": 1968.78, "final_ms": 1054.61, "seconds": 3.175}
+{"id": "TC3.08-hi", "hypothesis": "क्या मेरी लोन में कोई लेट पेमेंट या बाउंस चार्ज लगा है?", "detected": "hi", "partial_ms": 1986.64, "final_ms": 867.86, "seconds": 3.25}
+{"id": "TC3.09-en", "hypothesis": "I want to repay my loan early. What is the current foreclosure amount?", "detected": "en", "partial_ms": 1952.94, "final_ms": 887.99, "seconds": 4.63}
+{"id": "TC3.09-hi", "hypothesis": "मैं लोन जल्दी बंद करना चाहता हूँ। अभी foreclosure amount कितना है?", "detected": "hinglish", "partial_ms": 1977.64, "final_ms": 885.72, "seconds": 4.7675}
+{"id": "TC3.10-en", "hypothesis": "Don't make any payment. I just want to know the amount required to close the loan.", "detected": "en", "partial_ms": 2085.2, "final_ms": 1068.91, "seconds": 5.0925}
+{"id": "TC4.01-en", "hypothesis": "How much do I need to pay on my credit card this month?", "detected": "en", "partial_ms": 1971.42, "final_ms": 831.59, "seconds": 3.1375}
+{"id": "TC3.10-hi", "hypothesis": "कोई पेमेंट मत करना। मुझे सिर्फ लोन बंद करने का अमाउंट जानना है।", "detected": "hi", "partial_ms": 1992.17, "final_ms": 979.76, "seconds": 4.8425}
+{"id": "TC4.01-hi", "hypothesis": "इस महीने मुझे क्रेडिट कार्ड का कितना पेमेंट करना है?", "detected": "hi", "partial_ms": 1932.51, "final_ms": 837.53, "seconds": 3.2}
+{"id": "TC4.02-en", "hypothesis": "Tell me the total amount due, minimum amount due, and payment date.", "detected": "en", "partial_ms": 1975.01, "final_ms": 902.38, "seconds": 3.8}
+{"id": "TC4.02-hi", "hypothesis": "Total amount due, minimum due और payment की last date बता दीजिए।", "detected": "hinglish", "partial_ms": 2012.37, "final_ms": 859.38, "seconds": 3.975}
+{"id": "TC4.03-en", "hypothesis": "I need a payment yesterday, but my outstanding amount has not changed.", "detected": "en", "partial_ms": 1881.63, "final_ms": 829.0, "seconds": 4.05}
+{"id": "TC4.03-hi", "hypothesis": "मैंने कल पेमेंट किया था, लेकिन outstanding amount अभी भी कम नहीं हुआ।", "detected": "hinglish", "partial_ms": 2064.5, "final_ms": 858.29, "seconds": 4.2875}
+{"id": "TC4.04-en", "hypothesis": "How much credit limit do I have left after my recent purchases?", "detected": "en", "partial_ms": 1875.33, "final_ms": 740.03, "seconds": 3.675}
+{"id": "TC4.04-hi", "hypothesis": "Recent purchases के बाद मेरी available credit limit कितनी बची है?", "detected": "hinglish", "partial_ms": 2088.03, "final_ms": 1034.62, "seconds": 3.9125}
+{"id": "TC4.05-en", "hypothesis": "I don't recognize a transaction of rupee eight four nine nine on my card. What should I do?", "detected": "en", "partial_ms": 2241.4, "final_ms": 1081.99, "seconds": 5.5925}
+{"id": "TC4.06-en", "hypothesis": "My card is missing. Please block it immediately.", "detected": "en", "partial_ms": 2042.85, "final_ms": 903.77, "seconds": 3.58}
+{"id": "TC4.05-hi", "hypothesis": "मेरे कार्ड पर आठ हजार चार सौ निन्यानवे रुपये का ट्रांजैक्शन दिख रहा है जो मैंने नहीं किया। अब क्या करना चाहिए?", "detected": "hi", "partial_ms": 2012.45, "final_ms": 846.66, "seconds": 7.355}
+{"id": "TC4.06-hi", "hypothesis": "मेरा क्रेडिट कार्ड नहीं मिल रहा है। इसे तुरंत ब्लॉक कर दीजिए।", "detected": "hi", "partial_ms": 2097.24, "final_ms": 961.69, "seconds": 4.4425}
+{"id": "TC4.07-en", "hypothesis": "Wait, don't block it yet. First tell me which card you are referring to.", "detected": "en", "partial_ms": 1846.06, "final_ms": 873.97, "seconds": 4.58}
+{"id": "TC4.07-hi", "hypothesis": "रुकिए, अभी ब्लॉक मत कीजिए। पहले बताइए आप किस कार्ड की बात कर रहे हैं?", "detected": "hi", "partial_ms": 1939.53, "final_ms": 909.03, "seconds": 5.505}
+{"id": "TC4.08-en", "hypothesis": "I have two credit cards. Lock only the card ending in six seven one two.", "detected": "en", "partial_ms": 2000.04, "final_ms": 950.56, "seconds": 4.93}
+{"id": "TC4.08-hi", "hypothesis": "मेरे पास दो क्रेडिट कार्ड्स हैं। सिर्फ छह सात एक पर खत्म होने वाला कार्ड ब्लॉक करना है।", "detected": "hi", "partial_ms": 2068.75, "final_ms": 984.15, "seconds": 6.0925}
+{"id": "TC4.09-en", "hypothesis": "Can I use my card for an international transaction of around rupee five zero zero zero zero?", "detected": "en", "partial_ms": 2130.05, "final_ms": 1014.93, "seconds": 5.2}
+{"id": "TC4.09-hi", "hypothesis": "क्या मैं अपने कार्ड से लगभग पचास हजार रुपये का इंटरनशनल ट्रांजैक्शन कर सकता हूँ?", "detected": "hi", "partial_ms": 1837.78, "final_ms": 755.37, "seconds": 4.9875}
+{"id": "TC4.10-en", "hypothesis": "How many airport lounge visits do I have left this quarter?", "detected": "en", "partial_ms": 1965.4, "final_ms": 826.07, "seconds": 3.35}
+{"id": "TC4.10-hi", "hypothesis": "Is क्वार्टर में मेरे कितने एयरपोर्ट लाउंज विजिट्स बाकी हैं?", "detected": "hinglish", "partial_ms": 1888.04, "final_ms": 884.28, "seconds": 3.2875}
+{"id": "TC4.11-en", "hypothesis": "Why was I charged an annual fee? I thought this card was free.", "detected": "en", "partial_ms": 2022.72, "final_ms": 812.27, "seconds": 4.2425}
+{"id": "TC4.11-hi", "hypothesis": "मेरे कार्ड पर annual fee क्यों लगी? मुझे लगा था यह कार्ड फ्री है।", "detected": "hinglish", "partial_ms": 2011.84, "final_ms": 844.01, "seconds": 4.6675}
+{"id": "TC4.12-en", "hypothesis": "When was my latest statement generated and was the previous bill fully paid?", "detected": "en", "partial_ms": 2100.75, "final_ms": 1042.12, "seconds": 4.0875}
+{"id": "TC4.12-hi", "hypothesis": "मेरा लेटेस्ट स्टेटमेंट कब जनरेट हुआ था और क्या पिछला बिल पूरा पे हो गया था?", "detected": "hi", "partial_ms": 2056.05, "final_ms": 967.6, "seconds": 4.65}
+{"id": "TC5.01-en", "hypothesis": "My debit card payment is getting declined at shops. Are POS transactions disabled?", "detected": "en", "partial_ms": 1877.52, "final_ms": 877.34, "seconds": 5.5425}
+{"id": "TC5.01-hi", "hypothesis": "दुकान पर मेरा डेबिट कार्ड डिक्लाइन हो रहा है। क्या POS transactions बंद हैं?", "detected": "hinglish", "partial_ms": 1970.7, "final_ms": 905.75, "seconds": 5.255}
+{"id": "TC5.02-en", "hypothesis": "Enable online transactions on my debit card. I need to make a payment now.", "detected": "en", "partial_ms": 2016.37, "final_ms": 959.64, "seconds": 5.105}
+{"id": "TC5.03-en", "hypothesis": "I only want domestic online transactions enabled, not international transactions.", "detected": "en", "partial_ms": 2124.3, "final_ms": 923.13, "seconds": 5.125}
+{"id": "TC5.02-hi", "hypothesis": "मेरी डेबिट कार्ड पर ऑनलाइन ट्रांजैक्शन्स चालू कर दीजिए। मुझे अभी पेमेंट करना है।", "detected": "hi", "partial_ms": 1936.92, "final_ms": 900.8, "seconds": 5.805}
+{"id": "TC5.03-hi", "hypothesis": "Safe domestic online transactions चालू करने हैं, इंटरनेशनल नहीं।", "detected": "hinglish", "partial_ms": 1900.28, "final_ms": 769.6, "seconds": 4.2625}
+{"id": "TC5.04-en", "hypothesis": "The disabled online and contactless payments but keep ATM withdrawals active.", "detected": "en", "partial_ms": 1936.06, "final_ms": 787.54, "seconds": 4.425}
+{"id": "TC5.04-hi", "hypothesis": "অনলাইন और contactless payments बंद कर दीजिए, लेकिन ATM withdrawal चालू रहने दीजिए।", "detected": "hinglish", "partial_ms": 1869.8, "final_ms": 771.73, "seconds": 5.15}
+{"id": "TC5.05-en", "hypothesis": "I'm traveling abroad next week. Can I use my debit card internationally?", "detected": "en", "partial_ms": 1994.76, "final_ms": 953.92, "seconds": 4.8925}
+{"id": "TC5.06-en", "hypothesis": "My card was retained by an ATM. Please block it.", "detected": "en", "partial_ms": 2012.34, "final_ms": 900.34, "seconds": 3.755}
+{"id": "TC5.05-hi", "hypothesis": "मैं अगली हफ्ते विदेश जा रहा हूँ। क्या मेरा डेबिट कार्ड इंटरनेशनल यूज़ के लिए इनेबल्ड है?", "detected": "hi", "partial_ms": 2083.57, "final_ms": 1066.37, "seconds": 6.08}
+{"id": "TC5.06-hi", "hypothesis": "मेरा कार्ड आत्म में फंस गया है। इसे ब्लॉक कर दीजिए।", "detected": "hi", "partial_ms": 1876.7, "final_ms": 860.22, "seconds": 4.08}
+{"id": "TC5.07-en", "hypothesis": "I temporarily blocked my card yesterday. Can I enable it again?", "detected": "en", "partial_ms": 2141.49, "final_ms": 999.73, "seconds": 4.4675}
+{"id": "TC5.07-hi", "hypothesis": "मैंने कल का temporarily ब्लॉक किया था। क्या इसे दोबारा चालू कर सकते हैं?", "detected": "hinglish", "partial_ms": 1975.57, "final_ms": 955.98, "seconds": 5.2425}
+{"id": "TC5.08-en", "hypothesis": "Before you disable anything, tell me which transactions are currently enabled.", "detected": "en", "partial_ms": 2089.41, "final_ms": 1050.65, "seconds": 4.275}
+{"id": "TC5.08-hi", "hypothesis": "पुछपन करने से पहले बताइए कि अभी कार्ड पर कौन-कौन से ट्रांज़ैक्शन्स इनेबल्ड हैं?", "detected": "hi", "partial_ms": 2039.68, "final_ms": 1057.7, "seconds": 5.05}
+{"id": "TC5.09-en", "hypothesis": "I lost my wallet, but I'm not sure whether the card is inside it. Can you temporarily block it?", "detected": "en", "partial_ms": 1994.21, "final_ms": 1032.69, "seconds": 6.055}
+{"id": "TC5.09-hi", "hypothesis": "मेरा वॉलेट खो गया है, लेकिन पता नहीं कार्ड उसमें है या नहीं। क्या इसे टेम्परेरीली ब्लॉक कर सकते हैं?", "detected": "hi", "partial_ms": 1863.02, "final_ms": 852.38, "seconds": 6.755}
+{"id": "TC5.10-en", "hypothesis": "My card was declined twice, but I received only one transaction message. Please check.", "detected": "en", "partial_ms": 2039.51, "final_ms": 856.7, "seconds": 5.6925}
+{"id": "TC5.10-hi", "hypothesis": "मेरा कार्ड दो बार डिक्लाइन हुआ, लेकिन सिर्फ एक ट्रांजैक्शन मैसेज आया। कृपया चेक कीजिए।", "detected": "hi", "partial_ms": 1912.99, "final_ms": 800.57, "seconds": 6.0425}
+{"id": "TC6.01-en", "hypothesis": "I paid rupee one two five zero at a restaurant last night. Was the transaction successful?", "detected": "en", "partial_ms": 2174.78, "final_ms": 1035.96, "seconds": 5.905}
+{"id": "TC6.01-hi", "hypothesis": "मैंने कल रात रेस्टोरेंट में एक हजार दो सौ पचास रुपये का पेमेंट किया था। वह सक्सेसफुल हुआ था क्या?", "detected": "hi", "partial_ms": 1895.32, "final_ms": 897.92, "seconds": 6.7675}
+{"id": "TC6.02-en", "hypothesis": "I received a message saying money was debited, but the merchant says payment failed.", "detected": "en", "partial_ms": 2067.26, "final_ms": 944.08, "seconds": 4.4125}
+{"id": "TC6.02-hi", "hypothesis": "वैसे डेबिट होने का मैसेज आया है, लेकिन मर्चेंट बोल रहा है पेमेंट फेल हो गया।", "detected": "hi", "partial_ms": 2046.99, "final_ms": 904.57, "seconds": 4.7125}
+{"id": "TC6.03-en", "hypothesis": "I transferred rupee one zero zero zero zero this morning. Has the other person received it?", "detected": "en", "partial_ms": 1873.17, "final_ms": 891.86, "seconds": 5.9175}
+{"id": "TC6.03-hi", "hypothesis": "मैंने आज सुबह दस हजार रुपये ट्रांसफर किए थे। सामने वाले को मिले या नहीं?", "detected": "hi", "partial_ms": 2027.5, "final_ms": 790.37, "seconds": 5.4925}
+{"id": "TC6.04-en", "hypothesis": "Show me all transactions above rupee five zero zero zero from the last seven days.", "detected": "en", "partial_ms": 2141.13, "final_ms": 969.34, "seconds": 4.65}
+{"id": "TC6.04-hi", "hypothesis": "पिछले सात दिनों में पाँच हजार रुपये से ज़्यादा के सभी ट्रांज़ैक्शन्स बताइए।", "detected": "hi", "partial_ms": 1917.98, "final_ms": 856.28, "seconds": 4.6}
+{"id": "TC6.05-en", "hypothesis": "What was that rupee seven nine nine debit from yesterday? I don't remember making it.", "detected": "en", "partial_ms": 1965.53, "final_ms": 868.9, "seconds": 5.3925}
+{"id": "TC6.05-hi", "hypothesis": "खल सात सौ निन्यानवे रुपये की इस चीट के कटे थे। मुझे यह ट्रांजैक्शन याद नहीं है।", "detected": "hi", "partial_ms": 2069.01, "final_ms": 795.71, "seconds": 5.755}
+{"id": "TC6.06-en", "hypothesis": "Was my salary credited this month? If yes, on which date?", "detected": "en", "partial_ms": 2013.31, "final_ms": 971.83, "seconds": 4.4675}
+{"id": "TC6.06-hi", "hypothesis": "क्या इस महीने मेरी सैलरी क्रेडिट हुई है? हुई है तो किस तारीख को?", "detected": "hi", "partial_ms": 1969.56, "final_ms": 948.81, "seconds": 4.805}
+{"id": "TC6.07-en", "hypothesis": "I was supposed to receive a refund from an online shopping website. Has it arrived?", "detected": "en", "partial_ms": 1965.57, "final_ms": 943.96, "seconds": 5.2925}
+{"id": "TC6.08-en", "hypothesis": "Was any money credited from Rajesh today?", "detected": "en", "partial_ms": 1948.49, "final_ms": 1013.41, "seconds": 2.6}
+{"id": "TC6.07-hi", "hypothesis": "ऑनलाइन शॉपिंग का रिफंड आना था। क्या वह अकाउंट में आ गया है?", "detected": "hi", "partial_ms": 2277.41, "final_ms": 838.32, "seconds": 4.5675}
+{"id": "TC6.08-hi", "hypothesis": "क्या आज राजेश के नाम से कोई पैसा क्रेडिट हुआ है?", "detected": "hi", "partial_ms": 2122.01, "final_ms": 984.29, "seconds": 3.225}
+{"id": "TC6.09-en", "hypothesis": "How much did I spend through UPI this week?", "detected": "en", "partial_ms": 1980.91, "final_ms": 888.34, "seconds": 2.6375}
+{"id": "TC6.09-hi", "hypothesis": "मैंने इस हफ्ते उबीसेकल कितना खर्च किया है?", "detected": "hi", "partial_ms": 2226.32, "final_ms": 921.9, "seconds": 2.9625}
+{"id": "TC6.10-en", "hypothesis": "Tell me my last transaction. Actually, only tell me the last debit transaction.", "detected": "en", "partial_ms": 2229.85, "final_ms": 980.5, "seconds": 5.3925}
+{"id": "TC6.11-en", "hypothesis": "I think I was charged twice for the same purchase. Can you check?", "detected": "en", "partial_ms": 2061.3, "final_ms": 1004.27, "seconds": 4.3175}
+{"id": "TC6.10-hi", "hypothesis": "मेरा लास्ट ट्रांजैक्शन बताइए। नहीं, सिर्फ लास्ट डेबिट ट्रांजैक्शन बताइए।", "detected": "hi", "partial_ms": 2189.9, "final_ms": 1153.36, "seconds": 5.53}
+{"id": "TC6.11-hi", "hypothesis": "मुझे लगता है एक ही पर्चेज के पैसे दो बार कटते हैं। आप चेक कर सकते हैं?", "detected": "hi", "partial_ms": 1945.42, "final_ms": 838.35, "seconds": 5.1675}
+{"id": "TC6.12-en", "hypothesis": "The ATM did not dispense cash but rupee one zero zero zero zero was debited from my account.", "detected": "en", "partial_ms": 2038.1, "final_ms": 911.8, "seconds": 5.6}
+{"id": "TC6.12-hi", "hypothesis": "आतम से कैश नहीं निकला लेकिन अकाउंट से दस हजार रुपये डेबिट हो गए।", "detected": "hi", "partial_ms": 2217.37, "final_ms": 1115.8, "seconds": 4.4}
+{"id": "TC7.01-en", "hypothesis": "Give me a quick summary of all the products I have with the bank.", "detected": "en", "partial_ms": 2033.7, "final_ms": 988.59, "seconds": 3.3625}
+{"id": "TC7.02-en", "hypothesis": "How much money do I have across my savings accounts and FDs?", "detected": "en", "partial_ms": 2041.42, "final_ms": 786.61, "seconds": 3.625}
+{"id": "TC7.01-hi", "hypothesis": "बैंक में मेरी जितने भी प्रोडक्ट्स हैं, उनका एक छोटा सा समरी बता दीजिए।", "detected": "hi", "partial_ms": 2091.65, "final_ms": 829.01, "seconds": 4.45}
+{"id": "TC7.02-hi", "hypothesis": "मेरी सेविंग्स अकाउंट्स और FDS में कुल मिलाकर कितना पैसा है?", "detected": "hinglish", "partial_ms": 2013.77, "final_ms": 1006.01, "seconds": 3.8}
+{"id": "TC7.03-en", "hypothesis": "Tell me my total deposits and total outstanding loans separately.", "detected": "en", "partial_ms": 1985.71, "final_ms": 897.44, "seconds": 3.8}
+{"id": "TC7.03-hi", "hypothesis": "मेरी टोटल डिपॉजिट्स और total outstanding loans अलग-अलग बताइए।", "detected": "hinglish", "partial_ms": 2181.56, "final_ms": 969.68, "seconds": 4.0625}
+{"id": "TC7.04-en", "hypothesis": "Do I have any inactive account card FD or loan that I may have forgotten about?", "detected": "en", "partial_ms": 1960.24, "final_ms": 837.71, "seconds": 4.85}
+{"id": "TC7.04-hi", "hypothesis": "क्या मेरा कोई पुराना अकाउंट कार्ड FTR लोन है जो इनएक्टिव है और शायद मुझे याद नहीं?", "detected": "hinglish", "partial_ms": 3191.44, "final_ms": 905.67, "seconds": 5.35}
+{"id": "TC7.05-en", "hypothesis": "Which of my accounts has the highest balance, and which loan has the highest outstanding amount?", "detected": "en", "partial_ms": 1878.09, "final_ms": 836.53, "seconds": 4.8625}
+{"id": "TC7.05-hi", "hypothesis": "मेरी किस अकाउंट में सबसे ज़्यादा बैलेंस है और किस लोन का आउटस्टैंडिंग सबसे ज़्यादा है?", "detected": "hi", "partial_ms": 1891.0, "final_ms": 915.63, "seconds": 5.0375}
+{"id": "TC7.06-en", "hypothesis": "Do I have any payment, Amy, card bill or FD maturity coming up in the next seven days?", "detected": "en", "partial_ms": 2143.43, "final_ms": 1037.97, "seconds": 5.3625}
+{"id": "TC7.06-hi", "hypothesis": "अगले सात दिनों में मेरी कोई EMI, कार्ड पेमेंट या FD मैच्योरिटी आने वाली है क्या?", "detected": "hinglish", "partial_ms": 2320.72, "final_ms": 1151.03, "seconds": 5.1875}
+{"id": "TC7.07-en", "hypothesis": "Give me a quick financial summary, but don't read out complete account or card numbers.", "detected": "en", "partial_ms": 2248.57, "final_ms": 1075.12, "seconds": 4.725}
+{"id": "TC7.07-hi", "hypothesis": "Mira एक quick financial summary दीजिए, लेकिन पूरे account या card numbers मत बोलिए।", "detected": "hinglish", "partial_ms": 2125.44, "final_ms": 1023.87, "seconds": 4.9}
+{"id": "TC8.01-en", "hypothesis": "I'm opening my first bank account and cannot maintain a monthly balance. Which account would suit me?", "detected": "en", "partial_ms": 1894.42, "final_ms": 919.47, "seconds": 5.955}
+{"id": "TC8.01-hi", "hypothesis": "मैं पहली बार बैंक अकाउंट खोल रहा हूँ और monthly balance maintain नहीं कर सकता। मेरे लिए कौन सा अकाउंट सही रहेगा?", "detected": "hinglish", "partial_ms": 1928.06, "final_ms": 749.41, "seconds": 7.23}
+{"id": "TC8.02-en", "hypothesis": "I receive a salary of around rupee four zero zero zero zero per month. Which savings or salary account is suitable for me?", "detected": "en", "partial_ms": 1978.89, "final_ms": 1002.63, "seconds": 7.405}
+{"id": "TC8.02-hi", "hypothesis": "मेरी सैलरी करीब चालीस हजार रुपये महीने की है। मेरे लिए कौन सा सेविंग्स या सैलरी अकाउंट सूटेबल रहेगा?", "detected": "hi", "partial_ms": 1900.69, "final_ms": 763.54, "seconds": 7.13}
+{"id": "TC8.03-en", "hypothesis": "I want to keep rupee five lakh safely for one year. What deposit options are available?", "detected": "en", "partial_ms": 1882.43, "final_ms": 835.71, "seconds": 5.5425}
+{"id": "TC8.03-hi", "hypothesis": "मुझे पाँच लाख रुपये एक साल के लिए सुरक्षित रखने हैं। कौन से डिपॉजिट ऑप्शन्स अवेलेबल हैं?", "detected": "hi", "partial_ms": 1863.66, "final_ms": 842.81, "seconds": 6.1425}
+{"id": "TC8.04-en", "hypothesis": "I may need the money before maturity. Which FD option gives me more flexibility?", "detected": "en", "partial_ms": 2422.53, "final_ms": 812.39, "seconds": 5.505}
+{"id": "TC8.04-hi", "hypothesis": "मुझे मैच्योरिटी से पहले पैसे की जरूरत पड़ सकती है। कौन सी FD ज्यादा फ्लेक्सिबल रहेगी?", "detected": "hinglish", "partial_ms": 1976.1, "final_ms": 943.26, "seconds": 6.3675}
+{"id": "TC8.05-en", "hypothesis": "I travel by Airforce or five times a year. Which card offers lounge access without very high charges?", "detected": "en", "partial_ms": 2113.59, "final_ms": 941.59, "seconds": 6.5925}
+{"id": "TC8.05-hi", "hypothesis": "मैं साल में चार-पाँच बार फ्लाइट से ट्रैवल करता हूँ। कम चार्जेस में लाउंज एक्सेस वाला कौन सा कार्ड है?", "detected": "hi", "partial_ms": 2248.38, "final_ms": 1108.21, "seconds": 6.5675}
+{"id": "TC8.06-en", "hypothesis": "I frequently shop online, which card offers benefits for online purchases?", "detected": "en", "partial_ms": 1872.28, "final_ms": 737.84, "seconds": 5.43}
+{"id": "TC8.06-hi", "hypothesis": "मैं ऑनलाइन शॉपिंग ज्यादा करता हूँ। उसके लिए कौन सा कार्ड बेहतर बेनिफिट्स देता है?", "detected": "hi", "partial_ms": 2112.75, "final_ms": 895.74, "seconds": 5.63}
+{"id": "TC8.07-en", "hypothesis": "I need a personal loan of rupee three lakh. What interest rate, processing fee, and documents would be required?", "detected": "en", "partial_ms": 2063.29, "final_ms": 789.55, "seconds": 6.8175}
+{"id": "TC8.07-hi", "hypothesis": "मुझे तीन लाख रुपये का पर्सनल लोन चाहिए। इंटरेस्ट रेट, प्रोसेसिंग फी और required documents क्या होंगे?", "detected": "hinglish", "partial_ms": 2118.22, "final_ms": 1102.81, "seconds": 6.9925}
+{"id": "TC8.08-en", "hypothesis": "Is this interest rate fixed for everyone, or will my actual rate depend on my profile?", "detected": "en", "partial_ms": 1920.39, "final_ms": 858.11, "seconds": 4.7875}
+{"id": "TC8.08-hi", "hypothesis": "क्या यह इंटरेस्ट रेट्स अभी के लिए फिक्स्ड है या मेरा actual rate मेरी profile पर depend करेगा?", "detected": "hinglish", "partial_ms": 1988.26, "final_ms": 891.48, "seconds": 5.4125}
+{"id": "MTA.01-en", "hypothesis": "How much money do I have in my account?", "detected": "en", "partial_ms": 1968.19, "final_ms": 815.34, "seconds": 2.4125}
+{"id": "MTA.02-en", "hypothesis": "The salary won.", "detected": "en", "partial_ms": 1880.47, "final_ms": 1197.8, "seconds": 1.2875}
+{"id": "MTA.01-hi", "hypothesis": "मेरी अकाउंट में कितने पैसे हैं?", "detected": "hi", "partial_ms": 2040.46, "final_ms": 974.66, "seconds": 2.05}
+{"id": "MTA.02-hi", "hypothesis": "सैलरी बाला अकाउंट पर बताइए।", "detected": "hi", "partial_ms": 1895.9, "final_ms": 833.39, "seconds": 2.0125}
+{"id": "MTB.01-en", "hypothesis": "Tell me the balance in the account ending in four five two one. Sorry, I meant four five one two.", "detected": "en", "partial_ms": 1847.15, "final_ms": 850.02, "seconds": 6.03}
+{"id": "MTC.01-en", "hypothesis": "My card is lost. Lock it right now.", "detected": "en", "partial_ms": 2090.65, "final_ms": 1022.78, "seconds": 3.23}
+{"id": "MTB.01-hi", "hypothesis": "चार पाँच तो एक वाले अकाउंट का बैलेंस बताइए। नहीं, सॉरी, चार पाँच एक दो वाला।", "detected": "hi", "partial_ms": 2131.13, "final_ms": 1009.91, "seconds": 6.0925}
+{"id": "MTC.02-en", "hypothesis": "Wait, which card are you going to block? I have two cards.", "detected": "en", "partial_ms": 1994.06, "final_ms": 880.89, "seconds": 4.005}
+{"id": "MTC.01-hi", "hypothesis": "मेरा कार्ड खो गया है, तुरंत ब्लॉक कर दीजिए।", "detected": "hi", "partial_ms": 2022.93, "final_ms": 917.73, "seconds": 3.0625}
+{"id": "MTC.02-hi", "hypothesis": "रुकिए, कौन सा कार्ड ब्लॉक कर रहे हैं? मेरे पास दो कार्ड्स हैं", "detected": "hi", "partial_ms": 2076.19, "final_ms": 982.3, "seconds": 4.5675}
+{"id": "MTE.01-en", "hypothesis": "When das my FD mature?", "detected": "en", "partial_ms": 2213.19, "final_ms": 1215.53, "seconds": 1.8125}
+{"id": "MTD.01-en", "hypothesis": "Tell me my credit card outstanding. Actually, first tell me when the payment is due.", "detected": "en", "partial_ms": 2052.29, "final_ms": 1104.67, "seconds": 5.48}
+{"id": "MTD.01-hi", "hypothesis": "क्रेडिट कार्ड का आउटस्टैंडिंग बताइए। नहीं, पहले पेमेंट की due date बताइए।", "detected": "hinglish", "partial_ms": 2094.13, "final_ms": 1026.05, "seconds": 5.2425}
+{"id": "MTE.03-en", "hypothesis": "Village renewal automatically", "detected": "en", "partial_ms": 2106.41, "final_ms": 736.45, "seconds": 1.8875}
+{"id": "MTE.02-en", "hypothesis": "How much will I receive from it?", "detected": "en", "partial_ms": 1970.82, "final_ms": 984.87, "seconds": 1.9125}
+{"id": "MTE.01-hi", "hypothesis": "मेरी एफटी कब मैच्योर होगी?", "detected": "hi", "partial_ms": 1932.53, "final_ms": 816.2, "seconds": 2.075}
+{"id": "MTE.02-hi", "hypothesis": "उससे मुझे कितने पैसे मिलेंगे?", "detected": "hi", "partial_ms": 1957.18, "final_ms": 807.93, "seconds": 2.0625}
+{"id": "MTE.03-hi", "hypothesis": "क्या वे अपने आप रिन्यू हो जाएगी?", "detected": "hi", "partial_ms": 2054.95, "final_ms": 857.14, "seconds": 2.1625}
+{"id": "MTF.01-en", "hypothesis": "Money was deducted yesterday but I don't know whether it was through UPI or my card. It was around rupee two zero zero zero.", "detected": "en", "partial_ms": 2028.63, "final_ms": 835.15, "seconds": 7.68}
+{"id": "MTF.01-hi", "hypothesis": "लगभग दो हजार रुपये कटे थे, लेकिन पता नहीं यूपीसे कटे या कार्ड से।", "detected": "hi", "partial_ms": 2125.38, "final_ms": 1069.36, "seconds": 4.5875}
+{"id": "MTG.01-en", "hypothesis": "You are not understanding my issue. Please connect me to someone who can help.", "detected": "en", "partial_ms": 2022.11, "final_ms": 1020.15, "seconds": 4.78}
+{"id": "MTG.01-hi", "hypothesis": "आप मेरी प्रॉब्लम समझ नहीं पा रहे हैं। मुझे किसी executive से कनेक्ट कर दीजिए।", "detected": "hinglish", "partial_ms": 1993.12, "final_ms": 828.01, "seconds": 5.6175}
+{"id": "MTH.02-hinglish", "hypothesis": "मेरी EMI due date क्या है और अकाउंट में कितना बैलेंस मेंटेन करना होगा so that EMI bounce ना हो?", "detected": "hinglish", "partial_ms": 2079.85, "final_ms": 1042.65, "seconds": 5.8625}
+{"id": "MTH.01-hinglish", "hypothesis": "मेरा Towncycle एक अमाउंट डेबिट हुआ था, बट मुझे transaction recognize नहीं हो रहा। प्लीज चेक कर दो।", "detected": "hinglish", "partial_ms": 2089.31, "final_ms": 825.29, "seconds": 6.78}
+{"id": "MTH.03-hinglish", "hypothesis": "कार को पर्मानेंटली ब्लॉक मत करना। अभी सिर्फ टेम्पररी ब्लॉक कर दो, शायद घर पर ही हो।", "detected": "hi", "partial_ms": 1968.36, "final_ms": 998.64, "seconds": 6.0425}
+{"id": "MTH.04-hinglish", "hypothesis": "सैलरी क्रेडिट हुई क्या? अगर नहीं हुई है तो लास्ट सैलरी कब आई थी?", "detected": "hi", "partial_ms": 2070.21, "final_ms": 1345.81, "seconds": 4.8675}

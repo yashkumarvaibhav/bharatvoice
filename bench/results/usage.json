@@ -18,5 +18,17 @@
     "additional_characters": 0,
     "usd_per_million_assumption": 16
   },
-  "estimated_usd_reserved": 0.484848
+  "estimated_usd_reserved": 0.484848,
+  "openai": {
+    "samples_24k": 33264214,
+    "minutes": 23.100148611111113,
+    "characters": 352,
+    "transcription_cap_minutes": 40,
+    "tts_cap_characters": 5000,
+    "tts_output_seconds": 10.45,
+    "asr_usd_per_minute": 0.017,
+    "tts_usd_per_minute_estimate": 0.015,
+    "estimated_usd": 0.395315
+  },
+  "combined_estimated_usd": 0.880163
 }

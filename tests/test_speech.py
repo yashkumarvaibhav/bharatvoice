@@ -95,10 +95,15 @@ def test_committed_replay(tmp_path, monkeypatch):
 
 
 def test_openai_cap_and_ci(tmp_path, monkeypatch):
-    from voice.openai_speech import headers, reserve
+    from voice.openai_speech import BASELINE, headers, reserve
 
     path = tmp_path / "usage"
-    assert reserve(24_000 * 60 * 40, 5000, path=path)["minutes"] == 40
+    assert (
+        reserve(24_000 * 60 * 40 - BASELINE[0], 5000 - BASELINE[1], path=path)[
+            "minutes"
+        ]
+        == 40
+    )
     with pytest.raises(RuntimeError):
         reserve(1, path=path)
     with pytest.raises(RuntimeError):
@@ -106,3 +111,98 @@ def test_openai_cap_and_ci(tmp_path, monkeypatch):
     monkeypatch.setenv("CI", "true")
     with pytest.raises(RuntimeError):
         headers()
+
+
+def test_transliteration_and_session_outputs():
+    from scripts.speech_entities import capture, critical
+    from scripts.speech_scores import compare, normalise
+
+    scores = compare(
+        {"text": "मेरा", "language": "hi"}, {"hypothesis": "mera", "detected": "hi"}
+    )
+    assert scores["word_errors"] == 1 and scores["roman_word_errors"] == 0
+    refs = [
+        {
+            "id": "X.01",
+            "intent": "balance",
+            "entities": {"last4": "4512", "replaced": "4521", "amount": "5000"},
+        }
+    ]
+    words = "my account balance ending 4521 sorry I meant 4512"
+    rows = [{"id": "X.01", "hypothesis": words, "detected": "en"}]
+    out = capture(refs, rows)["X.01"]
+    checks = critical(refs[0], out, normalise(words))
+    assert checks["intent"] and checks["negation_correction"]
+    assert not checks["amount"] and not checks["joint"]
+    refs[0]["intent"] = "unblock"
+    refs[0]["entities"]["last4"] = "4521"
+    assert capture(refs, rows)["X.01"] == out
+    checks = critical(refs[0], out, normalise(words))
+    assert not checks["intent"] and not checks["last4"]
+
+
+def test_openai_protocol(monkeypatch):
+    import asyncio
+    import base64
+    import json
+
+    from websockets.asyncio import client
+
+    from voice import openai_speech as api
+
+    accepted = []
+
+    class Connection:
+        async def __aenter__(self):
+            self.done = asyncio.Event()
+            return self
+
+        async def __aexit__(self, *args):
+            pass
+
+        async def send(self, value):
+            msg = json.loads(value)
+            if msg["type"] == "session.update":
+                settings = msg["session"]["audio"]["input"]
+                assert settings["turn_detection"] is None
+                assert settings["format"]["rate"] == 24000
+            elif msg["type"] == "input_audio_buffer.append":
+                assert len(base64.b64decode(msg["audio"])) == accepted[-1] * 2
+            else:
+                assert msg["type"] == "input_audio_buffer.commit"
+                self.done.set()
+
+        async def recv(self):
+            return json.dumps({"type": "session.updated"})
+
+        async def __aiter__(self):
+            await self.done.wait()
+            yield json.dumps({"type": "input_audio_buffer.committed", "item_id": "t"})
+            yield json.dumps(
+                {
+                    "type": "conversation.item.input_audio_transcription.delta",
+                    "delta": "my",
+                }
+            )
+            yield json.dumps(
+                {
+                    "type": "conversation.item.input_audio_transcription.completed",
+                    "item_id": "t",
+                    "transcript": "my balance",
+                }
+            )
+
+    monkeypatch.setattr(client, "connect", lambda *a, **kw: Connection())
+    monkeypatch.setattr(api, "headers", dict)
+    monkeypatch.setattr(api, "reserve", lambda samples: accepted.append(samples))
+
+    async def frames():
+        yield bytes(3200)
+        yield bytes(3200)
+
+    async def collect():
+        return [m async for m in api.Realtime().listen(frames())]
+
+    result = asyncio.run(collect())
+    assert accepted == [2399, 2400]
+    assert [(r.text, r.final) for r in result] == [("my", False), ("my balance", True)]

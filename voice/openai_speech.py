@@ -27,6 +27,10 @@ def headers():
     raise RuntimeError("Demo credential missing")
 
 
+# Charged samples and TTS inputs from this step, even on a new checkout.
+BASELINE = (33_264_214, 352)
+
+
 def reserve(samples=0, characters=0, *, path=LEDGER):
     path.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(path)) as db, db:
@@ -38,7 +42,7 @@ def reserve(samples=0, characters=0, *, path=LEDGER):
             0,
             0,
         )
-        n, c = row[0] + samples, row[1] + characters
+        n, c = max(row[0], BASELINE[0]) + samples, max(row[1], BASELINE[1]) + characters
         if min(samples, characters) < 0 or n > 40 * 60 * 24000 or c > 5000:
             raise RuntimeError("OpenAI step cap exhausted")
         db.execute("INSERT OR REPLACE INTO speech VALUES (1,?,?)", (n, c))
