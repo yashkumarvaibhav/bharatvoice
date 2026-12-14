@@ -121,6 +121,21 @@ def pdf(file):
             for t, table in enumerate(p.extract_tables()):
                 section = SECTIONS[n, t]
                 for i, row in enumerate(table):
+                    # Vertically merged loan terms verified against PDF cell bounds.
+                    if (n, t) == (3, 1) and 6 <= i <= 13:
+                        category = table[6 if i < 10 else 10][1]
+                        section = f"Housing Loan/LAP / {category} / Rate of interest | Processing charges"
+                        row = row[:4] + table[6][4:]
+                    elif (n, t, i) == (3, 1, 14):
+                        section = SECTIONS[n, t]
+                    elif (n, t, i) == (4, 0, 2):
+                        row = row[:3] + table[1][3:]
+                    elif (n, t, i) == (4, 0, 18):
+                        row = row[:3] + [table[17][3], row[4]]
+                    elif n == 7 and 8 <= i <= 11:
+                        section = "Cheque return charges / Outward | Inward"
+                    elif n == 7 and i >= 13:
+                        section = SECTIONS[n, t]
                     cells = [" ".join(x.split()) for x in row if x and x.strip()]
                     if not cells:
                         continue

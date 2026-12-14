@@ -35,3 +35,11 @@ def test_top_hit(query, key, snippet):
     first = search(query)[0]
     assert first["id"] == key
     assert snippet in first["text"]
+
+
+def test_merged_terms():
+    rows = {p["id"]: p for p in map(json.loads, OUTPUT.read_text().splitlines())}
+    assert "Up to 22% | Up to 2%" in rows["rates-3-1-13"]["text"]
+    assert "Fixed Category" in rows["rates-3-1-13"]["section"]
+    assert "Up to 28%" in rows["rates-4-0-2"]["text"]
+    assert "Upto 24% p.a. | Upto 3%" in rows["rates-4-0-18"]["text"]

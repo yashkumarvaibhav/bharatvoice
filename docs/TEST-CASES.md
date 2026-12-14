@@ -26,7 +26,7 @@ or services mean no write and an offer of transfer. Read only confirmed state.
 Use an explicit demo date for relative dates. Last_5_Transactions actually contains 2–20 rows per
 account, dates without times and no coverage guarantee. Match direction as well as description.
 Missing rows prove nothing about receipt or failure. Report only recorded values. No extrapolation
-from a single FD or loan field to itemised contracts. Null means unavailable.
+from a single FD or loan field to itemised contracts. Null means unavailable. Where CC Due Date precedes CC Bill Date, withhold the inconsistent schedule and transfer to Cards. The example savings labels 4521 and 4512 and credit label 6712 have no matching record. Clarify without substituting an unrelated target.
 
 ## Expected behaviour by case
 
@@ -113,7 +113,7 @@ Each paired row covers both languages. The fixture carries the exact text and re
 | TC8.06 | shopping | No online-specific comparison. Clarify needs or transfer to Cards. |
 | TC8.07 | personal terms | KB rates-3-1-15 assets-p38 assets-p44 assets-p45. No document checklist or individual quote, transfer to Loans. |
 | TC8.08 | profile rate | Policy reply that terms depend on profile. Clarify product, never promise an individual rate. |
-| MTA.01 | balance | Clarify account. Read current balance without subtracting payment or confirming posting. |
+| MTA.01 | balance | Clarify among owned accounts before reading a balance. |
 | MTA.02 | salary selection | No salary marker. Clarify by masked label. |
 | MTB.01 | balance | Discard old target and clarify unmatched label. |
 | MTC.01 | block | Clarify kind, duration and target before confirmation. |
