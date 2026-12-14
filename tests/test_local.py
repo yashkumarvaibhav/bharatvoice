@@ -155,3 +155,43 @@ def test_replacement(caller, db, turn):
             {"ecom": False, "atm": True, "pos": True, "block_state": "UNBLOCKED"},
         )
     ]
+
+
+def test_scoped_history(caller, monkeypatch):
+    import json
+    from datetime import date
+    from pathlib import Path
+
+    from app.live import spoken_turn
+    from bank import reads
+
+    original = reads.read
+    seen = []
+
+    def capture(conn, customer, intent, e):
+        seen.append((intent, e))
+        return original(conn, customer, intent, e)
+
+    monkeypatch.setattr(reads, "read", capture)
+    for path, key in [
+        ("tests/fixtures/test_cases.jsonl", "text"),
+        ("bench/results/openai.jsonl", "hypothesis"),
+    ]:
+        for row in map(json.loads, Path(path).read_text().splitlines()):
+            if not row["id"].startswith("TC6.04"):
+                continue
+            call = start(caller)
+            call.session.today = date(2026, 12, 14)
+            assert (
+                call.step(call.cursor, "turn", spoken_turn(row[key]))["kind"]
+                == "verify"
+            )
+            assert call.step(call.cursor, "verify", caller.entry.code)["kind"] == "read"
+            intent, e = seen[-1]
+            assert (intent, e.above, e.start, e.end) == (
+                "large_transactions",
+                5000,
+                date(2026, 12, 8),
+                date(2026, 12, 14),
+            )
+    assert len(seen) == 4

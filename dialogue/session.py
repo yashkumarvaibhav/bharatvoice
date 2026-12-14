@@ -8,6 +8,7 @@ from datetime import date, timedelta
 
 from app.contracts import Action, Closed, Decision, Entities, Intent
 from dialogue.actions import NEG, REPEAT, UNSUPPORTED, channel_change, describe
+from dialogue.amounts import HISTORY, STRICT, WEEK, mention, scoped_digits
 from dialogue.answers import Language, Reply, answer, gap, say
 from dialogue.llm import READ, Provider, Understanding
 from kb.search import TERM, months, topic
@@ -40,10 +41,10 @@ def redact(raw):
         )
     ) or re.search(r"\bp[\W_]*i[\W_]*n\b|\bpin\d", q):
         return ""
-    # Strip formatted currency before rejecting digit sequences.
+    q = scoped_digits(q)
     if re.search(r"₹\s*\d{1,3},\d{2},\d{2},\d{3}", q):
         q = re.sub(r"₹\s*\d{1,3},\d{2},\d{2},\d{3}", " crore amount ", q)
-    q = re.sub(r"₹\s*\d{1,3}(?:,\d{2})*,\d{3}(?!\d)", " amount ", q)
+    q = re.sub(r"₹\s*\d{2,3}(?:,\d{2})*,\d{3}(?!\d)", " amount ", q)
     if re.search(
         r"(?:\d[\W_]*){5}|(?:\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ek|do|teen|char|paanch)\b\W*){4}",
         q,
@@ -178,6 +179,7 @@ class Session:
         q = redact(raw)
         self.keep = ""
         self.parsed = None
+        self.amount = mention(q)
         if (
             q
             and re.fullmatch(rf"(?:{REPEAT})[?.! ।]*", q)
@@ -327,6 +329,36 @@ class Session:
                     intent="debit_action",
                     action=parsed.action,
                     entities=Entities(last4=parsed.last4 or None),
+                )
+            )
+        if HISTORY.search(q) and STRICT.search(q):
+            if (
+                not self.amount
+                or self.amount[0] != "filter"
+                or not WEEK.search(q)
+                or not self.today
+                or re.search(
+                    r"at least|or equal|not above|below|under|से कम|नहीं|\d+[.]\d", q
+                )
+                or parsed
+                and parsed.role
+                and (parsed.role, parsed.rupees) != self.amount
+            ):
+                return self.ask(
+                    "filter",
+                    "Which amount and date range should I check?",
+                    "कितनी राशि और कौन सी तारीखें देखूँ?",
+                    "Kaunsi amount aur dates check karun?",
+                    "Accounts",
+                )
+            return self.send(
+                Request(
+                    intent="large_transactions",
+                    entities=Entities(
+                        above=self.amount[1],
+                        start=self.today - timedelta(days=6),
+                        end=self.today,
+                    ),
                 )
             )
         if parsed and not (
@@ -645,6 +677,23 @@ class Session:
                 f"Apply a {mode} block to debit card ending {label}? Payments and ATM withdrawals will stop. Confirm on keypad.",
                 f"डेबिट कार्ड {label} पर {hindi} रोक लगाएँ? भुगतान और एटीएम निकासी बंद होंगे। कीपैड से पुष्टि करें।",
                 f"Debit card {label} par {mode} block lagayein? Payments aur ATM withdrawals band honge. Keypad par confirm kijiye.",
+            )
+        if (
+            request.intent == "large_transactions"
+            and code in ("PARTIAL", "DATA_GAP")
+            and "partial_history" in decision.gaps
+        ):
+            rows = f.get("transactions", [])
+            if not rows and "no_matching_records" not in decision.gaps:
+                return self.offer("Accounts")
+            n = len(rows)
+            limit = request.entities.above
+            return self.say(
+                "read",
+                f"Last seven days, above ₹{limit}. I found {n} matches in incomplete records.",
+                f"पिछले सात दिनों में ₹{limit} से ज़्यादा के {n} लेनदेन मिले। रिकॉर्ड अधूरे हैं।",
+                f"Pichhle saat din mein ₹{limit} se upar {n} transactions mile. Records incomplete hain.",
+                "Accounts",
             )
         if code in ("OK", "PARTIAL"):
             if (
