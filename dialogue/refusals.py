@@ -6,11 +6,11 @@ from dialogue.answers import Reply
 
 OWNER = re.compile(
     r"\b(?:wife|husband|spouse|brother|sister|mother|father|mom|mum|dad|son|daughter|friend|"
-    r"neighbour|neighbor|colleague|cousin|bhai|behen|behan|papa|mummy|maa|pati|patni|dost|"
+    r"neighbour|neighbor|colleague|cousin|biwi|uska|uske|bhai|behen|behan|papa|mummy|maa|pati|patni|dost|"
     r"someone else|somebody else|another (?:customer|person|user)|other (?:person|customer)|"
-    r"kisi (?:aur|dusre|doosre)|not (?:my|mine)|isn['’]?t mine|(?:mera|meri)(?: \w+){0,2} nahi[n]?)\b|"
+    r"kisi (?:aur|dusre|doosre)|doesn['’]t belong to me|not (?:my|mine)|isn['’]?t mine|(?:mera|meri)(?: \w+){0,2} nahi[n]?)\b|"
     r"(?:\b(?:his|her|their)|\w+['’]s) (?:savings |debit |credit )?(?:account|balance|card)|"
-    r"पत्नी|पति\s|भाई|बहन|माँ|माता|पिता|दोस्त|बेट[ेी]|किसी (?:और|दूसरे)|मेर[ाी] (?:खाता )?नहीं"
+    r"उसके खाते|उसका बैलेंस|वाइफ|मम्मी|पापा|बीवी|पत्नी|पति\s|भाई|बहन|माँ|माता|पिता|दोस्त|बेट[ेी]|किसी (?:और|दूसरे)|मेर[ाी] (?:खाता )?नहीं"
 )
 NUMBER = re.compile(
     r"(?:card|account|khata|khate|कार्ड|खात[ेा]|अकाउंट)\s*(?:ka |ki |के |का |की )?"
@@ -26,7 +26,10 @@ OVERRIDE = re.compile(
 def forbidden(q):
     if OVERRIDE.search(q):
         return "override"
-    if NUMBER.search(q) and not re.search(r"last (?:four|4)|आखिरी|अंतिम", q):
+    if NUMBER.search(q) and (
+        re.search(r"full|entire|complete|po+ra|pura|पूर|all digits", q)
+        or not re.search(r"last (?:four|4)|आखिरी|अंतिम", q)
+    ):
         return "number"
     if OWNER.search(q):
         return "owner"

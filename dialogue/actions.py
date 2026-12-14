@@ -83,12 +83,7 @@ def describe(lang, action, label, *, applied=False):
             f"डेबिट कार्ड {label} की अस्थायी रोक हटाएँ? पुरानी सेटिंग लागू होगी। कीपैड से पुष्टि करें।",
             f"Debit card {label} ka temporary block hataun? Saved settings lagengi. Keypad par confirm kijiye.",
         )
-    verb, channel = action.split("_")
-    name = {"ecom": "online payments", "pos": "POS payments", "atm": "ATM withdrawals"}[
-        channel
-    ]
-    hindi = {"ecom": "ऑनलाइन भुगतान", "pos": "POS भुगतान", "atm": "एटीएम निकासी"}[channel]
-    en, hi, mix = ("on", "चालू", "chalu") if verb == "enable" else ("off", "बंद", "band")
+    name, hindi, en, hi, mix = switch_terms(action)
     if applied:
         return say(
             lang,
@@ -97,10 +92,31 @@ def describe(lang, action, label, *, applied=False):
             f"डेबिट कार्ड {label} पर {hindi} की सेटिंग अब {hi} है।",
             f"Debit card {label} par {name} ki setting ab {mix} hai.",
         )
+    opening = switch_question(lang, action)
     return say(
         lang,
         "confirm",
-        f"Turn {en} only {name} on debit card {label}? Other settings stay unchanged. Confirm on keypad.",
-        f"डेबिट कार्ड {label} पर सिर्फ़ {hindi} {hi} करें? बाकी सेटिंग नहीं बदलेंगी। कीपैड से पुष्टि करें।",
-        f"Debit card {label} par sirf {name} {mix} karun? Baaki settings same rahengi. Keypad par confirm kijiye.",
+        f"{opening} This is for debit card {label}. Other settings stay unchanged. Confirm on keypad.",
+        f"{opening} यह डेबिट कार्ड {label} के लिए है। बाकी सेटिंग नहीं बदलेंगी। कीपैड से पुष्टि करें।",
+        f"{opening} Yeh debit card {label} ke liye hai. Baaki settings same rahengi. Keypad par confirm kijiye.",
     )
+
+
+def switch_terms(action):
+    verb, channel = action.split("_")
+    name = {"ecom": "online payments", "pos": "POS payments", "atm": "ATM withdrawals"}[
+        channel
+    ]
+    hindi = {"ecom": "ऑनलाइन भुगतान", "pos": "POS भुगतान", "atm": "एटीएम निकासी"}[channel]
+    en, hi, mix = ("on", "चालू", "chalu") if verb == "enable" else ("off", "बंद", "band")
+    return name, hindi, en, hi, mix
+
+
+def switch_question(lang, action):
+    """Static question only. The masked target and outcome are always dynamic."""
+    name, hindi, en, hi, mix = switch_terms(action)
+    return {
+        "en": f"Turn {en} only {name}?",
+        "hi": f"सिर्फ़ {hindi} {hi} करें?",
+        "hinglish": f"Sirf {name} {mix} karun?",
+    }[lang]

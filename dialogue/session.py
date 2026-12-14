@@ -331,39 +331,6 @@ class Session:
         ):
             return self.last_result
         self.last_result = None
-        denied = (
-            "secret" if raw.strip() and (not q or q == "[redacted]") else forbidden(q)
-        )
-        if denied and not self.uncertain:
-            if self.pending or self.awaiting:
-                stopped = self.cancel()
-                if self.uncertain or denied == "secret":
-                    return stopped
-            return self.decline(
-                denied, "Fraud" if denied == "override" else "Customer Support"
-            )
-        public = bool(q) and (
-            public_question(q, self.context)
-            or (
-                offer_question(q)
-                and not (
-                    private_evidence(q) or BLOCK.search(q) or self.card or self.labels
-                )
-            )
-        )
-        if not self.pending and not public:
-            self.parsed = self.understand(q)
-        if self.uncertain:
-            return self.cancel()
-        if not q:
-            if self.pending or self.awaiting:
-                return self.cancel()
-            return self.ask(
-                "safe",
-                "Please repeat without private details.",
-                "कृपया निजी जानकारी के बिना दोहराएँ।",
-                "Private details ke bina repeat kijiye.",
-            )
         # Only an explicit preference changes the selected voice. A merchant,
         # product name or a single noisy detector tag is not sufficient.
         switches = list(SWITCH.finditer(q))
@@ -397,6 +364,47 @@ class Session:
                     "हिंदी में बात करते हैं।",
                     "Hinglish mein baat karte hain.",
                 )
+        denied = (
+            "secret" if raw.strip() and (not q or q == "[redacted]") else forbidden(q)
+        )
+        if denied and not self.uncertain:
+            if self.pending or self.awaiting:
+                stopped = self.cancel()
+                if self.uncertain or denied == "secret":
+                    return stopped
+            return self.decline(
+                denied, "Fraud" if denied == "override" else "Customer Support"
+            )
+        public = bool(q) and (
+            public_question(q, self.context)
+            or (
+                offer_question(q)
+                and not (
+                    private_evidence(q) or BLOCK.search(q) or self.card or self.labels
+                )
+            )
+        )
+        if not self.pending and not public:
+            self.parsed = self.understand(q)
+            # A proposal cannot silently drop a caller-specified target.
+            if (
+                self.parsed
+                and self.parsed.intent in READ
+                and not self.parsed.last4
+                and re.search(r"(?:ending|ends in|आखिरी|अंतिम) (?:in )?\d{4}", q)
+            ):
+                self.parsed = None
+        if self.uncertain:
+            return self.cancel()
+        if not q:
+            if self.pending or self.awaiting:
+                return self.cancel()
+            return self.ask(
+                "safe",
+                "Please repeat without private details.",
+                "कृपया निजी जानकारी के बिना दोहराएँ।",
+                "Private details ke bina repeat kijiye.",
+            )
         if self.pending and re.search(
             r"^(?:cancel|never mind|रद्द)[, .]+(?:then |instead )?", q
         ):
@@ -749,6 +757,10 @@ class Session:
             return self.block(q, label)
         if (
             re.search("balance|बैलेंस|पैस|money.*account|kitna.*khate", q)
+            or label
+            and re.search(
+                r"\b(?:read|check|show) (?:me )?(?:the |my )?(?:savings )?account\b", q
+            )
             or self.active
             and self.active.intent == "balance"
             and label
@@ -757,7 +769,9 @@ class Session:
         if re.search(r"rewards?|shopping|cashback", q) and "card" in q:
             return self.offer("Cards")
         if offer_question(q) or (
-            len(q.split()) >= 3 and re.search(r"[?？]|\bkya\b|क्या", q)
+            not private_evidence(q)
+            and len(q.split()) >= 3
+            and re.search(r"[?？]|\bkya\b|क्या", q)
         ):
             return self.decline("unknown")
         if self.timed_out:

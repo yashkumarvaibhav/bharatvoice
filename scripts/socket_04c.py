@@ -113,14 +113,15 @@ async def replay(port, ctx):
                 # No guessed keypad event on recognition failure. Continue the
                 # independent latency sample on a new, unverified socket.
                 report["journey_failed"] = True
-        async with connection() as ws:
-            await key("greet")
-            for name, text in ctx.get("probes", PROBES):
-                view = await say(name, text)
-                if view["kind"] in {"verify", "confirm"}:
-                    await key("cancel", view)
-                if name == "product":
-                    assert view["kind"] == "answer" and view["sources"]
+        if probes := ctx.get("probes", PROBES):
+            async with connection() as ws:
+                await key("greet")
+                for name, text in probes:
+                    view = await say(name, text)
+                    if view["kind"] in {"verify", "confirm"}:
+                        await key("cancel", view)
+                    if name == "product":
+                        assert view["kind"] == "answer" and view["sources"]
     finally:
         await caller.close()
         report["writes"] = [r[0] for r in db.execute("SELECT action FROM card_write")]

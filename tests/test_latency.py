@@ -273,3 +273,20 @@ def test_missing_card_slots_skip_model_and_control():
     assert s.turn("Debit card.").kind == "clarify"
     assert s.asking == "duration"
     assert not requests and model.calls == 0
+
+
+def test_only_static_switch_question_can_be_warmed():
+    from dialogue.actions import describe, switch_question
+
+    for lang in ("en", "hi", "hinglish"):
+        for verb in ("enable", "disable"):
+            for channel in ("pos", "ecom", "atm"):
+                action = verb + "_" + channel
+                prompt = switch_question(lang, action)
+                assert not any(c.isdigit() for c in prompt)
+                for label in ("0001", "0002"):
+                    reply = describe(lang, action, label)
+                    assert reply.text.startswith(prompt + " ") and label in reply.text
+                    assert not describe(
+                        lang, action, label, applied=True
+                    ).text.startswith(prompt)

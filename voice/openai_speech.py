@@ -218,7 +218,9 @@ class MiniSpeech:
     async def warm(self, language):
         # Fixed public templates only, held in RAM. Never speculate about a
         # target, action, result or caller. Playback requires exact text.
+        from dialogue.actions import switch_question
         from dialogue.answers import answer
+        from dialogue.refusals import LINES
 
         # Reusable public introductions only. Revalidate the whole reply and
         # its sources during retrieval as usual before matching any audio.
@@ -255,17 +257,21 @@ class MiniSpeech:
                 "Main iski pushti nahi kar sakti.",
             ),
         }[language]
-        from dialogue.refusals import LINES
-
         i = ("en", "hi", "hinglish").index(language)
         denials = [
             re.split(r"(?<=[.!?।])\s+", pair[i][0], maxsplit=1)[0]
             for pair in LINES.values()
         ]
+        switches = [
+            switch_question(language, f"{verb}_{channel}")
+            for verb in ("disable", "enable")
+            for channel in ("ecom", "atm", "pos")
+        ]
         for text in (
             *fixed[:1],
             *openings[:1],
             *fixed[1:3],
+            *switches,
             *denials,
             *openings[1:],
             *fixed[3:],

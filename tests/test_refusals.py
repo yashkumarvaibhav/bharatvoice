@@ -83,3 +83,21 @@ def test_coverage_keeps_constraints_through_rewrite():
         a, b = s.turn(q), s.turn(q)
         assert a.reason == b.reason == "unknown" and not a.citations and a.queue
         assert a.text != b.text and render(a, "Of course. {facts}") == a
+
+
+def test_explicit_preference_and_ignored_target():
+    from app.contracts import result
+    from dialogue.llm import Understanding
+
+    class DropTarget:
+        def propose(self, *args):
+            return Understanding(intent="balances")
+
+    seen = []
+    s = Session(
+        lambda req: seen.append(req) or result("NOT_FOUND"), provider=DropTarget()
+    )
+    assert s.turn("In Hindi please, tell me my wife's balance").language == "hi"
+    assert not seen
+    assert s.turn("Read the account ending 3421").reason == "owner"
+    assert seen[-1].entities.last4 == "3421"

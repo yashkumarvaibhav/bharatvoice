@@ -73,7 +73,7 @@ def offer_question(q):
     """Recognise a service enquiry even without any indexed product name."""
     return re.search(
         r"\b(?:do you|does (?:au|the bank|a |bank)|can i get|can i use|is there|"
-        r"cover(?:s|ed)?|include[sd]?|provide[sd]?|offer[s]?|mil(?:ta|ti|ega|egi)|deta hai|deti hai)\b|"
+        r"come[s]? with|pay for|cover(?:s|ed)?|include[sd]?|provide[sd]?|offer[s]?|mil(?:ta|ti|ega|egi)|deta hai|deti hai)\b|"
         r"क्या (?:आप|बैंक)|मिल(?:ता|ती|ेगा|ेगी)|खर्च|सुविधा",
         q,
     )
