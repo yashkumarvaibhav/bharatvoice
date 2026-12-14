@@ -137,7 +137,8 @@ def _debit(cur, cif, intent, label):
         "debit_status": ["block_state"],
         "debit_action": [],
     }[intent]
-    return facts(last4=card["last4"], **{k: card[k] for k in keys})
+    gaps = ("decline_reason",) if intent == "pos_status" else ()
+    return facts(*gaps, last4=card["last4"], **{k: card[k] for k in keys})
 
 
 def _history(cur, cif, intent, e):

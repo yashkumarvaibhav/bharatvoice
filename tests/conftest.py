@@ -4,6 +4,7 @@ from uuid import uuid4
 import psycopg
 import pytest
 from psycopg.conninfo import make_conninfo
+from pydantic import SecretStr
 
 from app.contracts import Confirmation, Keypad, Proposal
 from bank.seed import seed
@@ -24,6 +25,8 @@ def simulation():
         try:
             with psycopg.connect(dsn) as conn:
                 demo = seed(conn)
+                for entry in demo:
+                    entry["code"] = SecretStr(entry["code"])
                 conn.execute("CREATE TABLE initial AS SELECT * FROM card_controls")
             yield dsn, demo
         finally:

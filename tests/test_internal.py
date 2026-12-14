@@ -17,7 +17,8 @@ def test_internal_boundary(db, simulation, monkeypatch, caplog, capsys):
     path = f"/internal/calls/{call}/"
     customer = {"customer_id": demo[0]["customer_id"]}
     trusted = {"X-Keypad-Key": keypad}
-    secret = demo[0]["code"]
+    secret = demo[0]["code"].get_secret_value()
+    entry = {**customer, "code": secret}
     account = db.execute("SELECT account_no FROM savings LIMIT 1").fetchone()[0]
 
     async def exercise():
@@ -37,8 +38,8 @@ def test_internal_boundary(db, simulation, monkeypatch, caplog, capsys):
                 assert payload["bank"] == "SIMULATED"
                 return payload
 
-            assert (await post("keypad", demo[0]))["code"] == "DENIED_CHANNEL"
-            auth = await post("keypad", demo[0], trusted)
+            assert (await post("keypad", entry))["code"] == "DENIED_CHANNEL"
+            auth = await post("keypad", entry, trusted)
             assert auth["code"] == "VERIFIED"
             sig = auth["fields"]["signature"]
             verified = {"X-Verification": sig}
@@ -106,3 +107,21 @@ def test_internal_boundary(db, simulation, monkeypatch, caplog, capsys):
     for value in [secret, signature, signing, keypad, account, "ignore the rules"]:
         assert value not in audit + caplog.text + out + err
     assert "REDACTED" in audit
+
+
+def test_bank_import_boundary():
+    """Guard the source boundary as new runtime components are added."""
+    import ast
+    from pathlib import Path
+
+    for folder in ("app", "control", "dialogue", "voice", "kb", "web"):
+        for source in Path(folder).rglob("*.py"):
+            if source == Path("control/policy.py"):
+                continue
+            for node in ast.walk(ast.parse(source.read_text())):
+                if isinstance(node, ast.ImportFrom):
+                    assert (node.module or "").split(".")[0] != "bank", source
+                if isinstance(node, ast.Import):
+                    assert all(
+                        name.name.split(".")[0] != "bank" for name in node.names
+                    ), source

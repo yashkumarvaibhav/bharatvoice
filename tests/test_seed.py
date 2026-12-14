@@ -95,3 +95,25 @@ def test_reseed():
         assert conn.execute(
             "SELECT bool_and(length(last4)=4) FROM savings_labels"
         ).fetchone() == (True,)
+
+
+def test_rotation_and_private_file(simulation, db, tmp_path):
+    import json
+
+    from control.verifier import save_demo
+
+    path = tmp_path / ".demo-codes.json"
+    with db.transaction(force_rollback=True):
+        before = dict(db.execute("SELECT customer_id,digest FROM keypad_credential"))
+        rotated = seed(db, rotate=True)
+        save_demo(rotated, path)
+        assert path.stat().st_mode & 0o777 == 0o600
+        assert len(json.loads(path.read_text())) == 5
+        changed = {
+            str(customer)
+            for customer, digest in db.execute(
+                "SELECT customer_id,digest FROM keypad_credential"
+            )
+            if digest != before[customer]
+        }
+        assert changed == {item["customer_id"] for item in simulation[1]}
