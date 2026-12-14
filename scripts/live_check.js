@@ -13,7 +13,7 @@ async function check(browser,width,lang) {
   await installMic(p)
   async function shot(name) {
     if (!capture) return
-    const dir = 'docs/reports/02b-screens/'+width
+    const dir = 'docs/reports/04b-screens/'+width
     fs.mkdirSync(dir,{recursive:true})
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
       document.querySelector('.screen').scrollHeight<=document.querySelector('.screen').clientHeight+1),name)
@@ -42,7 +42,7 @@ async function check(browser,width,lang) {
     window.onset = performance.now()
     fake.volume.gain.value = .4
   })
-  await p.waitForFunction(()=>document.querySelector('#detail').textContent.includes('savings'))
+  await p.waitForFunction(()=>document.querySelector('#detail').textContent.includes('Listening…'))
   await shot('partial')
   const stopMs = await p.evaluate(()=>{fake.volume.gain.value=0;return window.stopMs})
   assert.ok(stopMs>0)

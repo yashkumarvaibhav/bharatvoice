@@ -66,7 +66,7 @@ const live = {
         stop()
         if (session.state === 'speaking') session.show('interrupted')
       } else if (event.type === 'partial') {
-        if (session.state !== 'keypad' && !session.muted && event.text) $('#detail').textContent = event.text + '…'
+        if (session.state !== 'keypad' && !session.muted) $('#detail').textContent = event.text ? event.text + '…' : 'Listening…'
       } else if (event.type === 'done') {
         finished = true
         settled()

@@ -24,7 +24,7 @@ class Fake:
         self.turns += 1
         async for chunk in chunks:
             assert len(chunk) == 3200
-            yield Transcript("my savings account balance", "en", False)
+            yield Transcript("do not block my card", "en", False)
         yield Transcript("temporarily block debit card", "en", True)
 
     async def speak(self, text, language):
@@ -63,7 +63,7 @@ def run():
             timings = json.loads(child.stdout)
             assert fake.turns == len(timings) and fake.cancelled >= len(timings)
             if capture:
-                Path("docs/reports/02b-barge.json").write_text(
+                Path("docs/reports/04b-barge.json").write_text(
                     json.dumps(timings, indent=2) + "\n"
                 )
         finally:

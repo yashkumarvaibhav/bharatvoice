@@ -41,6 +41,12 @@ PAUSED = {"verify", "confirm", "receipt_pending", "acknowledged"}
 
 def caption(text):
     safe = redact(text)
+    # Partial clauses are lossy. Suppress the entire caption for actions and negatives.
+    if re.search(
+        r"block|lost|खो|ब्लॉक|permanent|temporar|\b(?:not|never|no|don.t|mat|nahi|nahin|band|chalu|off|on|stop|cancel|disable|enable|wait|except|only|sirf)\b|नही|मत|बंद|रुक|चालू|रद्द",
+        safe,
+    ):
+        return ""
     return " ".join(w for w in re.sub(r"[.,?!।]", " ", safe).split() if w in WORDS)[
         -90:
     ]
@@ -143,6 +149,9 @@ class Stream:
         self.pre = deque(maxlen=3)
         self.frames = None
         self.busy = False
+        self.serial = asyncio.Lock()
+        self.generation = 0
+        self.paused = call.phase in PAUSED
 
     async def stop(self):
         if self.output:
@@ -158,30 +167,45 @@ class Stream:
         await self.ws.send_json({"type": "done"})
 
     async def reply(self, view):
+        self.paused = self.call.phase in PAUSED
         await self.stop()
         self.pre.clear()
         await self.ws.send_json({"type": "reply", "view": view})
         self.output = self.tasks.create_task(self.speak(view["text"], view["language"]))
 
-    async def recognise(self, frames):
+    async def recognise(self, frames, generation):
         async def read():
             while (frame := await frames.get()) is not None:
                 yield frame
 
         async for hypothesis in self.asr.listen(read()):
+            if generation != self.generation:
+                return
             if hypothesis.final:
                 if not self.busy:
                     raise ValueError("premature final")
-                if hypothesis.language in {"en", "hi", "hinglish"}:
-                    self.call.session.detected = hypothesis.language
-                view = await asyncio.to_thread(
-                    self.call.step,
-                    self.call.cursor,
-                    "turn",
-                    spoken_turn(hypothesis.text),
-                )
-                await self.reply(view)
-                self.busy = False
+                async with self.serial:
+                    if generation != self.generation:
+                        return
+                    if hypothesis.language in {"en", "hi", "hinglish"}:
+                        self.call.session.detected = hypothesis.language
+                    view = await asyncio.to_thread(
+                        self.call.step,
+                        self.call.cursor,
+                        "turn",
+                        spoken_turn(hypothesis.text),
+                    )
+                    if generation != self.generation:
+                        # A worker thread cannot be cancelled safely. Invalidate any
+                        # unpublished readback before processing the new utterance.
+                        if self.call.phase in {"confirm", "verify"}:
+                            await asyncio.to_thread(
+                                self.call.step, self.call.cursor, "cancel"
+                            )
+                        return
+                    self.busy = False
+                    await self.reply(view)
+                return
             else:
                 await self.ws.send_json(
                     {
@@ -192,16 +216,20 @@ class Stream:
                 )
 
     async def frame(self, pcm):
-        if len(pcm) != 3200 or self.busy or self.call.phase in PAUSED:
+        if len(pcm) != 3200 or self.paused:
             return
         loud = audioop.rms(pcm, 2) > 400
         if self.frames is None:
             self.pre.append(pcm)
             if not loud:
                 return
+            self.generation += 1
+            self.busy = False
             await self.stop()
             self.frames = asyncio.Queue(310)
-            self.input = self.tasks.create_task(self.recognise(self.frames))
+            self.input = self.tasks.create_task(
+                self.recognise(self.frames, self.generation)
+            )
             self.count = self.quiet = 0
             for item in self.pre:
                 self.frames.put_nowait(item)
@@ -221,6 +249,8 @@ class Stream:
             await self.stop()
         elif action == "mute":
             self.pre.clear()
+            self.generation += 1
+            self.busy = False
             if self.frames:
                 self.input.cancel()
                 self.frames = None

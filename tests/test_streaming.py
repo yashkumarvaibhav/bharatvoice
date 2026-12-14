@@ -164,3 +164,63 @@ def test_transcribe_socket(monkeypatch, fail, caplog, tmp_path):
             "reply",
             "done",
         ]
+
+
+@pytest.mark.parametrize(
+    "partial",
+    [
+        "Do not block my card",
+        "कार्ड ब्लॉक मत करो",
+        "permanent nahi temporary",
+        "ATM chalu rehne do",
+        "block",
+        "enable POS",
+    ],
+)
+def test_neutral(partial):
+    assert live.caption(partial) == ""
+
+
+def test_finalising_barge():
+    from voice.providers import Transcript
+
+    class Correction(Call):
+        def __init__(self):
+            self.seen = []
+            self.turns = 0
+
+        def step(self, cursor, action, text):
+            self.seen.append(text)
+            self.phase = "verify"
+            return {"text": "SIMULATED", "language": "hi"}
+
+        async def listen(self, frames):
+            self.turns += 1
+            number = self.turns
+            async for _ in frames:
+                pass
+            if number == 1:
+                await asyncio.sleep(0.03)
+            yield Transcript("block" if number == 1 else "wait", "en", True)
+
+    async def run():
+        call = Correction()
+        ws = Socket()
+        stream = live.Stream(ws, call, call, call)
+        async with asyncio.TaskGroup() as stream.tasks:
+            for _ in range(2):
+                await stream.frame(b"\xff\x1f" * 1600)
+                for _ in range(9):
+                    await stream.frame(bytes(3200))
+                await asyncio.sleep(0.005)
+            await stream.frame(b"\xff\x1f" * 1600)
+        assert call.turns == 2
+        assert call.seen == ["wait"]
+        assert (
+            len(
+                [m for m in ws.messages if isinstance(m, dict) and m["type"] == "reply"]
+            )
+            == 1
+        )
+
+    asyncio.run(run())
