@@ -13,7 +13,25 @@ createdb bv_live
 export DATABASE_URL=postgresql:///bv_live
 uv sync --locked --extra speech
 .venv/bin/python -m bank.seed
-# One-time download of public weights. Live CPU recognition uses local files only.
+# Live call using the private demo project. This consumes the remaining 02b budget.
+SPEECH=openai .venv/bin/uvicorn app.live:app --host 127.0.0.1 --port 8010 --no-access-log
+```
+
+The OpenAI provider loads only `OPENAI_API_KEY_DEMO` from the private
+`~/.config/aureka/openai-api-key-demo.env` file at runtime. Keep that file mode 0600.
+The server sends speech for transcription and trusted reply text for synthesis.
+Use only approved synthetic content. Never paste a key into the browser or terminal.
+SQLite reservations under `~/.local/state/bharatvoice/` cover the entire step including
+benchmarks. Inspect remaining capacity without provider calls using
+`.venv/bin/python -c 'from voice.openai_speech import reserve; print(reserve())'`.
+Limits are 40 audio minutes and 5,000 TTS characters including instructions.
+Keep both ledgers intact. Each limit stops the request that would exceed it.
+
+For the slower offline fallback, use the same setup and run these commands
+instead of starting the OpenAI server.
+
+```sh
+# One-time download of public weights. CPU calls use local files only.
 .venv/bin/python -c 'from faster_whisper import WhisperModel; WhisperModel("small", device="cpu", compute_type="int8")'
 SPEECH=local .venv/bin/uvicorn app.live:app --host 127.0.0.1 --port 8010 --no-access-log
 ```
@@ -31,10 +49,10 @@ The development server is for trusted loopback use. Never expose or forward it.
 The default is the laptop fallback. The optional borrowed GPU is strictly for
 development with approved synthetic input, never demo or owner recordings.
 See [development setup and evidence](docs/reports/02b-live-speech.md).
-No LLM, remote queue, persistent microphone audio or transcript history.
+Dialogue uses fixed rules. No remote queue, persistent microphone audio or transcript history.
 
 For an authorised Mumbai cloud run, the SSO setup and entry point are below.
-**The 02b smoke attempt has already been consumed.** The ledger blocks another.
+**Both authorised 02b attempts have been consumed.** The ledger blocks another.
 The historical Polly reservation exceeds the owner's revised cap, so replies use
 local stock speech. Leave the ledger intact. Do not run cloud commands for CI or
 offline development.

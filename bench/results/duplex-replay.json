@@ -1,0 +1,1 @@
+{"provider": "fake Transcribe duplex + local stock", "id": "TC1.02-en", "partials": 1, "language": "en", "kind": "verify", "reply_audio": true, "tts_seconds": 6.0679375, "starts": 1, "input_frames": 60, "stream_closed": true}
