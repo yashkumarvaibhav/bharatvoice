@@ -90,6 +90,11 @@ class Control:
                 )
         return row
 
+    def deny_channel(self, call):
+        with self._serial(call):
+            self._audit(call, "error", "DENIED_CHANNEL")
+            return self._decision(call, result("DENIED_CHANNEL"))
+
     def reject(self, call, source):
         with self._serial(call):
             if source == "proposal":

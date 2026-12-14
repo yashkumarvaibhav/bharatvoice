@@ -1,6 +1,16 @@
 # BharatVoice (AU Voice Assist)
 
-Private AUreka UC3 prototype. All banking and integrations are SIMULATED. Step 01 exposes only a health check.
+Private AUreka UC3 prototype. All banking and integrations are SIMULATED. Step 03 adds an internal policy API. The mock bank has no HTTP routes.
+
+## Local keys
+
+Generate two independent keys before either startup path. Use a private shell with tracing off.
+Keep the same keys across restarts to retain valid signatures. Tests provide their own keys.
+
+```sh
+export HMAC_KEY="$(openssl rand -hex 32)"
+export KEYPAD_KEY="$(openssl rand -hex 32)"
+```
 
 ## Local Docker Compose
 
@@ -9,8 +19,10 @@ Run from the repository root with Docker Compose v2 or later.
 ```sh
 docker compose up --build -d
 docker compose logs app
-curl --retry 12 --retry-connrefused --retry-delay 2 http://127.0.0.1:8000/healthz
+curl --retry 20 --retry-all-errors --retry-delay 2 http://127.0.0.1:8000/healthz
 docker compose exec db psql -U postgres -c 'SELECT count(*) FROM bank_transaction'
+# Optional on first seed, to use the five entries locally
+(umask 077 && docker compose cp app:/service/.demo-codes.json .demo-codes.json)
 docker compose down
 ```
 
@@ -18,7 +30,7 @@ Expect `{"status":"ok","bank":"SIMULATED"}` and 1742 rows. PostgreSQL 16 uses a 
 
 ## Python development
 
-Install uv. It selects Python 3.12. For full tests and local serving, export DATABASE_URL pointing at an isolated PostgreSQL 16 database with table creation rights. No .env file is automatically loaded.
+Install uv. It selects Python 3.12. For full tests and local serving, export DATABASE_URL pointing at an isolated PostgreSQL 16 database with schema creation rights. No .env file is automatically loaded.
 
 ```sh
 uv sync --locked
@@ -28,6 +40,33 @@ make test
 make run
 ```
 
-Without DATABASE_URL the PostgreSQL test skips locally. CI supplies a fresh service. The test uses temporary tables and rolls back. Rebuild passages with `uv run python -m kb.extract`. Try `uv run python -c "from kb.search import search; print(search('one year FD rate',1))"`. English keyword hits are evidence candidates only. Verify the complete conditions and date before quoting.
+Without DATABASE_URL the PostgreSQL tests skip locally. CI supplies a fresh service. Tests use isolated schemas with rollback or cleanup. Rebuild passages with `uv run python -m kb.extract`. Try `uv run python -c "from kb.search import search; print(search('one year FD rate',1))"`. English keyword hits are evidence candidates only. Verify the complete conditions and date before quoting.
+
+## SIMULATED verification and internal calls
+
+On a fresh seed the verifier creates a private `.demo-codes.json` in the working directory.
+The five entries use opaque `customer_id` UUIDs in workbook order. The first supports J2 and J3.
+Keep the file private and out of logs, chat and source control. Use digits only on the trusted keypad.
+Reseeding preserves credentials. If the file is lost or the app container is replaced while its database
+survives, regenerate with `uv run --frozen python -m bank.seed --rotate-demo` or
+`docker compose exec app python -m bank.seed --rotate-demo` and repeat the copy command for Compose.
+Rotation keeps the five UUIDs and revokes their sessions. Use the file for the matching database only.
+
+Send JSON by POST to `/internal/calls/{call_id}/` plus one suffix below. Use a fresh UUID per call.
+The trusted call adapter supplies the call and customer UUIDs, stores the verification signature and
+adds it as `X-Verification`. Only the trusted keypad adapter gets `X-Keypad-Key` from `KEYPAD_KEY`.
+Never place secrets in URLs. Keep keys, signatures, keypad data and confirmation handles out of model context.
+
+| Suffix | JSON body fields | Headers | Response |
+|---|---|---|---|
+| `keypad` | `customer_id`, eight-character demo digit string in `code` | X-Keypad-Key | VERIFIED returns signature and expires_at |
+| `proposal` | `customer_id`, `intent`, optional `entities`, `action` for debit_action only | X-Verification after verification | Scoped decision or CONFIRM_REQUIRED |
+| `confirmation` | `customer_id`, `request_id`, `action`, `last4` from pending action | Both headers | Only APPLIED permits a success claim |
+
+For example, merge the adapter's customer UUID with `{"intent":"balance","entities":{"slot":1}}`
+or `{"intent":"debit_action","action":"temporary_block"}`. A proposal never writes a card change.
+Return envelopes contain `bank` set to `SIMULATED`, `code`, `fields` and `gaps`.
+See [control rules and sequences](docs/CONTROL-LAYER.md), [step 03 report](docs/reports/03-control-layer.md)
+and [policy replay](docs/reports/03-policy-cases.md).
 
 See [requirements](docs/SPEC.md), [coverage](docs/TRACEABILITY.md), [cases and gaps](docs/TEST-CASES.md) and [progress](docs/reports/01-repo-bootstrap.md).

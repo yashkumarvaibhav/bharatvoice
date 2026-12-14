@@ -38,6 +38,10 @@ def test_internal_boundary(db, simulation, monkeypatch, caplog, capsys):
                 assert payload["bank"] == "SIMULATED"
                 return payload
 
+            forbidden = await client.post("/bank/write", json={})
+            assert (
+                forbidden.status_code == 404 and forbidden.json()["bank"] == "SIMULATED"
+            )
             assert (await post("keypad", entry))["code"] == "DENIED_CHANNEL"
             auth = await post("keypad", entry, trusted)
             assert auth["code"] == "VERIFIED"
@@ -106,7 +110,7 @@ def test_internal_boundary(db, simulation, monkeypatch, caplog, capsys):
     out, err = capsys.readouterr()
     for value in [secret, signature, signing, keypad, account, "ignore the rules"]:
         assert value not in audit + caplog.text + out + err
-    assert "REDACTED" in audit
+    assert "REDACTED" in audit and "DENIED_CHANNEL" in audit
 
 
 def test_bank_import_boundary():

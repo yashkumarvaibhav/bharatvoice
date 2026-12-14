@@ -82,7 +82,7 @@ Each paired row covers both languages. The fixture carries the exact text and re
 | TC5.04 | mixed controls | No contactless field. No partial change, transfer to Cards. |
 | TC5.05 | debit abroad | No international flag. Transfer to Cards. |
 | TC5.06 | retained block | Clarify card and duration. Policy requires confirmation and verified block. |
-| TC5.07 | unblock | Unblocking outside allowlist. Transfer to Cards. |
+| TC5.07 | unblock | Step 03 permits confirmed reversal of a temporary debit block only. The original transfer annotation remains unchanged. Never reverse a permanent block. |
 | TC5.08 | switches | Read three current switches only. |
 | TC5.09 | temporary block | Clarify target. Policy requires confirmation and verified block. |
 | TC5.10 | declines | No decline or notification log. Transfer to Cards. |

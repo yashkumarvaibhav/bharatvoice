@@ -10,6 +10,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
+from starlette.exceptions import HTTPException
 
 from app.contracts import Confirmation, Keypad, Proposal, result
 from control.policy import Control
@@ -28,7 +29,13 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+app = FastAPI(
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
+    redirect_slashes=False,
+    lifespan=lifespan,
+)
 
 
 @app.get("/healthz")
@@ -38,12 +45,12 @@ def health():
 
 def _dispatch(request, call_id, body, model):
     signing, keypad = app.state.keys
-    if model != Proposal and not hmac.compare_digest(
-        keypad, request.headers.get("X-Keypad-Key", "").encode()
-    ):
-        return result("DENIED_CHANNEL")
     with psycopg.connect(app.state.database, autocommit=True) as conn:
         service = Control(conn, signing)
+        if model != Proposal and not hmac.compare_digest(
+            keypad, request.headers.get("X-Keypad-Key", "").encode()
+        ):
+            return service.deny_channel(call_id)
         try:
             event = model(call_id=call_id, **body)
         except (TypeError, ValidationError):
@@ -71,6 +78,7 @@ def confirm(request: Request, call_id: UUID, body: dict):
     return _dispatch(request, call_id, body, Confirmation)
 
 
+@app.exception_handler(HTTPException)
 @app.exception_handler(RequestValidationError)
 def invalid(request, exc):
     # FastAPI defaults include the offending input, potentially even raw digits.
@@ -83,7 +91,9 @@ def invalid(request, exc):
             outcome = Control(conn, app.state.keys[0]).reject(
                 call, request.url.path.split("/")[-1]
             )
-    return JSONResponse(outcome.model_dump(), status_code=422)
+    return JSONResponse(
+        outcome.model_dump(), status_code=getattr(exc, "status_code", 422)
+    )
 
 
 @app.exception_handler(psycopg.Error)
