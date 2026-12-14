@@ -89,3 +89,23 @@ def test_language_preference():
     s.turn("English please")
     s.detected = "hi"
     assert s.turn("हिंदी पुस्तक भंडार").language == "en"
+
+
+def test_approved_rewrite(monkeypatch):
+    from dialogue import answers
+    from dialogue.rewrite import rewrite
+    from kb.search import search
+
+    q = "nre 24 months ₹2 lakh"
+    assert rewrite(q, "fixed deposit") == q + " fixed deposit"
+    assert rewrite("not an FD", "FD overdraft") == "not an FD"
+    proposal = Understanding(intent="public", terms="fixed deposit")
+    s = session(Fake(proposal))
+    assert s.turn(q).citations[0]["id"] == "rates-3-0-6"
+
+    def altered(q, limit):
+        return [p | {"text": "unverified"} for p in search(q, limit)]
+
+    monkeypatch.setattr(answers, "search", altered)
+    assert not s.turn(q).citations
+    assert not answers.answer("Royale debit lounge", "en").citations

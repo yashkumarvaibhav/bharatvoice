@@ -1,6 +1,7 @@
 """Reviewed multilingual templates over the pinned organiser corpus."""
 
 import hashlib
+import json
 import re
 from dataclasses import dataclass
 from functools import cache
@@ -57,6 +58,14 @@ def approved():
     )
 
 
+@cache
+def approved_passages():
+    # Independent from the mutable search index. The corpus digest pins reviewed
+    # claim bundles, including eligibility, limits and required conditions.
+    path = Path(__file__).resolve().parents[1] / "data/kb/passages.jsonl"
+    return {p["id"]: p for p in map(json.loads, path.read_text().splitlines())}
+
+
 def answer(q, lang):
     kind = topic(q)
     queue = {
@@ -85,7 +94,13 @@ def answer(q, lang):
         return gap(lang, queue)
 
     def cite(ids, en, hi, mix, offer=False):
-        if not all(k in rows for k in ids):
+        if not ids or not all(
+            k in rows
+            and rows[k] == approved_passages().get(k)
+            and rows[k].get("source")
+            and rows[k].get("section")
+            for k in ids
+        ):
             return gap(lang, queue)
         sources = tuple(rows[k] for k in ids)
         if any(p["page"] and p["effective_date"] != DATE for p in sources):
@@ -191,6 +206,8 @@ def answer(q, lang):
         residence = "nre" if "nre" in q else "nro" if "nro" in q else "domestic"
         key = slab_id(term, residence)
         if key not in rows or residence != "domestic" and re.search("senior|वरिष्ठ", q):
+            return gap(lang, queue)
+        if rows[key] != approved_passages().get(key):
             return gap(lang, queue)
         cells = rows[key]["text"].split(" | ")
         rates = f"{residence.upper()} · {term} months · callable < ₹3 crore · regular {cells[1]}"

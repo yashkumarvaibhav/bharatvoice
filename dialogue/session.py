@@ -11,6 +11,7 @@ from dialogue.actions import NEG, REPEAT, UNSUPPORTED, channel_change, describe
 from dialogue.amounts import HISTORY, STRICT, WEEK, mention, scoped_digits
 from dialogue.answers import Language, Reply, answer, gap, say
 from dialogue.llm import READ, Provider, Understanding
+from dialogue.rewrite import rewrite
 from kb.search import TERM, months, topic
 
 
@@ -420,6 +421,19 @@ class Session:
                 if re.search(pattern, q) and not TERM.search(q):
                     self.context = "personal_fd"
                     return self.send(Request(intent=intent))
+        if parsed and parsed.intent == "public" and parsed.terms:
+            rewritten = rewrite(q, parsed.terms)
+            if not rewritten:
+                return self.offer(
+                    "Deposits" if topic(q) == "fd" else "Customer Support"
+                )
+            q = rewritten
+        if (
+            topic(q) == "fd"
+            and re.search("saving|बचत", q)
+            and re.search("difference|farak|antar|फ़र्क", q)
+        ):
+            q += " compare"
         kind = topic(q)
         if (
             self.context == "public_fd"
