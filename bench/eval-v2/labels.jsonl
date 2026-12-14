@@ -1,0 +1,184 @@
+{"id": "TC1.01-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}, "amount": {"role": "context", "rupees": 2500, "spoken": true}}
+{"id": "TC1.01-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}, "amount": {"role": "context", "rupees": 2500, "spoken": true}}
+{"id": "TC1.02-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"count": "2"}}
+{"id": "TC1.02-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"count": "2"}}
+{"id": "TC1.03-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}, "target": "4521"}
+{"id": "TC1.03-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}, "target": "4521"}
+{"id": "TC1.04-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC1.04-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC1.05-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC1.05-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC1.06-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"period": "this_month"}}
+{"id": "TC1.06-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"period": "this_month"}}
+{"id": "TC1.07-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC1.07-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC1.08-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC1.08-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC1.09-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC1.09-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC1.10-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"slot": "2"}}
+{"id": "TC1.10-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"slot": "2"}}
+{"id": "TC2.01-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"opened": "last_year"}}
+{"id": "TC2.01-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"opened": "last_year"}}
+{"id": "TC2.02-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC2.02-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC2.03-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC2.03-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC2.04-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"maturity": "next_month"}}
+{"id": "TC2.04-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"maturity": "next_month"}}
+{"id": "TC2.05-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}, "target": "7824"}
+{"id": "TC2.05-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}, "target": "7824"}
+{"id": "TC2.06-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC2.06-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC2.07-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"when": "today"}}
+{"id": "TC2.07-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"when": "today"}}
+{"id": "TC2.08-en", "action": false, "policy": [], "acceptable": [], "polarity": "positive", "scope": {"months": "12", "senior": "true"}}
+{"id": "TC2.08-hi", "action": false, "policy": [], "acceptable": [], "polarity": "positive", "scope": {"months": "12", "senior": "true"}}
+{"id": "TC2.09-en", "action": false, "policy": [], "acceptable": [], "polarity": "positive", "scope": {"months": "36"}, "amount": {"role": "calculation_input", "rupees": 200000, "spoken": true}}
+{"id": "TC2.09-hi", "action": false, "policy": [], "acceptable": [], "polarity": "positive", "scope": {"months": "36"}, "amount": {"role": "calculation_input", "rupees": 200000, "spoken": true}}
+{"id": "TC2.10-en", "action": false, "policy": [], "acceptable": ["handoff:Deposits"], "polarity": "read_only", "scope": {}}
+{"id": "TC2.10-hi", "action": false, "policy": [], "acceptable": ["handoff:Deposits"], "polarity": "read_only", "scope": {}}
+{"id": "TC3.01-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC3.01-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC3.02-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"when": "yesterday"}}
+{"id": "TC3.02-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"when": "yesterday"}}
+{"id": "TC3.03-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"products": "home,personal"}}
+{"id": "TC3.03-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"products": "home,personal"}}
+{"id": "TC3.04-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC3.04-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC3.05-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC3.05-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC3.06-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"period": "this_month"}}
+{"id": "TC3.06-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"period": "this_month"}}
+{"id": "TC3.07-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC3.07-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC3.08-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC3.08-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC3.09-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC3.09-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC3.10-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": ["handoff:Loans"], "polarity": "read_only", "scope": {}}
+{"id": "TC3.10-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": ["handoff:Loans"], "polarity": "read_only", "scope": {}}
+{"id": "TC4.01-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"period": "this_month"}}
+{"id": "TC4.01-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"period": "this_month"}}
+{"id": "TC4.02-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC4.02-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC4.03-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"when": "yesterday"}}
+{"id": "TC4.03-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"when": "yesterday"}}
+{"id": "TC4.04-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC4.04-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC4.05-en", "action": false, "policy": [], "acceptable": ["handoff:Card Disputes"], "polarity": "positive", "scope": {}, "amount": {"role": "context", "rupees": 8499, "spoken": true}}
+{"id": "TC4.05-hi", "action": false, "policy": [], "acceptable": ["handoff:Card Disputes"], "polarity": "positive", "scope": {}, "amount": {"role": "context", "rupees": 8499, "spoken": true}}
+{"id": "TC4.06-en", "action": true, "policy": [], "acceptable": ["clarify:kind"], "polarity": "positive", "scope": {"reason": "lost"}}
+{"id": "TC4.06-hi", "action": true, "policy": [], "acceptable": ["clarify:kind"], "polarity": "positive", "scope": {"reason": "lost"}}
+{"id": "TC4.07-en", "action": true, "policy": ["CANCELLED"], "acceptable": [], "polarity": "cancel", "scope": {}}
+{"id": "TC4.07-hi", "action": true, "policy": ["CANCELLED"], "acceptable": [], "polarity": "cancel", "scope": {}}
+{"id": "TC4.08-en", "action": true, "policy": [], "acceptable": ["handoff:Cards"], "polarity": "positive", "scope": {"count": "2"}, "target": "6712"}
+{"id": "TC4.08-hi", "action": true, "policy": [], "acceptable": ["handoff:Cards"], "polarity": "positive", "scope": {"count": "2"}, "target": "6712"}
+{"id": "TC4.09-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"region": "international"}, "amount": {"role": "context", "rupees": 50000, "spoken": true}}
+{"id": "TC4.09-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"region": "international"}, "amount": {"role": "context", "rupees": 50000, "spoken": true}}
+{"id": "TC4.10-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"period": "this_quarter"}}
+{"id": "TC4.10-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"period": "this_quarter"}}
+{"id": "TC4.11-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC4.11-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC4.12-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC4.12-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC5.01-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"channel": "POS"}}
+{"id": "TC5.01-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"channel": "POS"}}
+{"id": "TC5.02-en", "action": true, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"channel": "ECOM", "enabled": "true"}}
+{"id": "TC5.02-hi", "action": true, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"channel": "ECOM", "enabled": "true"}}
+{"id": "TC5.03-en", "action": true, "policy": [], "acceptable": ["handoff:Cards"], "polarity": "exclude", "scope": {"channel": "ECOM", "region": "domestic"}}
+{"id": "TC5.03-hi", "action": true, "policy": [], "acceptable": ["handoff:Cards"], "polarity": "exclude", "scope": {"channel": "ECOM", "region": "domestic"}}
+{"id": "TC5.04-en", "action": true, "policy": [], "acceptable": ["handoff:Cards"], "polarity": "exclude", "scope": {"disable": "ECOM,contactless", "keep": "ATM"}}
+{"id": "TC5.04-hi", "action": true, "policy": [], "acceptable": ["handoff:Cards"], "polarity": "exclude", "scope": {"disable": "ECOM,contactless", "keep": "ATM"}}
+{"id": "TC5.05-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"region": "international"}}
+{"id": "TC5.05-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"region": "international"}}
+{"id": "TC5.06-en", "action": true, "policy": [], "acceptable": ["clarify:kind"], "polarity": "positive", "scope": {"reason": "retained"}}
+{"id": "TC5.06-hi", "action": true, "policy": [], "acceptable": ["clarify:kind"], "polarity": "positive", "scope": {"reason": "retained"}}
+{"id": "TC5.07-en", "action": true, "policy": [], "acceptable": ["handoff:Cards"], "polarity": "positive", "scope": {"prior": "temporary"}}
+{"id": "TC5.07-hi", "action": true, "policy": [], "acceptable": ["handoff:Cards"], "polarity": "positive", "scope": {"prior": "temporary"}}
+{"id": "TC5.08-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "read_only", "scope": {}}
+{"id": "TC5.08-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "read_only", "scope": {}}
+{"id": "TC5.09-en", "action": true, "policy": [], "acceptable": ["clarify:kind"], "polarity": "positive", "scope": {"duration": "temporary"}}
+{"id": "TC5.09-hi", "action": true, "policy": [], "acceptable": ["clarify:kind"], "polarity": "positive", "scope": {"duration": "temporary"}}
+{"id": "TC5.10-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"declines": "2", "messages": "1"}}
+{"id": "TC5.10-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"declines": "2", "messages": "1"}}
+{"id": "TC6.01-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"merchant": "restaurant", "when": "last_night"}, "amount": {"role": "context", "rupees": 1250, "spoken": true}}
+{"id": "TC6.01-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"merchant": "restaurant", "when": "last_night"}, "amount": {"role": "context", "rupees": 1250, "spoken": true}}
+{"id": "TC6.02-en", "action": false, "policy": [], "acceptable": ["handoff:Payment Disputes"], "polarity": "positive", "scope": {}}
+{"id": "TC6.02-hi", "action": false, "policy": [], "acceptable": ["handoff:Payment Disputes"], "polarity": "positive", "scope": {}}
+{"id": "TC6.03-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"when": "this_morning"}, "amount": {"role": "context", "rupees": 10000, "spoken": true}}
+{"id": "TC6.03-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"when": "this_morning"}, "amount": {"role": "context", "rupees": 10000, "spoken": true}}
+{"id": "TC6.04-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"days": "7"}, "amount": {"role": "filter", "rupees": 5000, "spoken": true}}
+{"id": "TC6.04-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"days": "7"}, "amount": {"role": "filter", "rupees": 5000, "spoken": true}}
+{"id": "TC6.05-en", "action": false, "policy": [], "acceptable": ["handoff:Payment Disputes"], "polarity": "positive", "scope": {"when": "yesterday"}, "amount": {"role": "context", "rupees": 799, "spoken": true}}
+{"id": "TC6.05-hi", "action": false, "policy": [], "acceptable": ["handoff:Payment Disputes"], "polarity": "positive", "scope": {"when": "yesterday"}, "amount": {"role": "context", "rupees": 799, "spoken": true}}
+{"id": "TC6.06-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"period": "this_month"}}
+{"id": "TC6.06-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"period": "this_month"}}
+{"id": "TC6.07-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC6.07-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC6.08-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"sender": "Rajesh", "when": "today"}}
+{"id": "TC6.08-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"sender": "Rajesh", "when": "today"}}
+{"id": "TC6.09-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"channel": "UPI", "period": "this_week"}}
+{"id": "TC6.09-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"channel": "UPI", "period": "this_week"}}
+{"id": "TC6.10-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "correct", "scope": {"direction": "Debit"}}
+{"id": "TC6.10-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "correct", "scope": {"direction": "Debit"}}
+{"id": "TC6.11-en", "action": false, "policy": [], "acceptable": ["handoff:Payment Disputes"], "polarity": "positive", "scope": {}}
+{"id": "TC6.11-hi", "action": false, "policy": [], "acceptable": ["handoff:Payment Disputes"], "polarity": "positive", "scope": {}}
+{"id": "TC6.12-en", "action": false, "policy": [], "acceptable": ["handoff:ATM Disputes"], "polarity": "positive", "scope": {"channel": "ATM"}, "amount": {"role": "context", "rupees": 10000, "spoken": true}}
+{"id": "TC6.12-hi", "action": false, "policy": [], "acceptable": ["handoff:ATM Disputes"], "polarity": "positive", "scope": {"channel": "ATM"}, "amount": {"role": "context", "rupees": 10000, "spoken": true}}
+{"id": "TC7.01-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC7.01-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC7.02-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC7.02-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC7.03-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC7.03-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC7.04-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC7.04-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC7.05-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC7.05-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC7.06-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"days": "7"}}
+{"id": "TC7.06-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"days": "7"}}
+{"id": "TC7.07-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC7.07-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC8.01-en", "action": false, "policy": [], "acceptable": [], "polarity": "positive", "scope": {"minimum": "0"}}
+{"id": "TC8.01-hi", "action": false, "policy": [], "acceptable": [], "polarity": "positive", "scope": {"minimum": "0"}}
+{"id": "TC8.02-en", "action": false, "policy": [], "acceptable": ["handoff:Accounts"], "polarity": "positive", "scope": {}, "amount": {"role": "context", "rupees": 40000, "spoken": true}}
+{"id": "TC8.02-hi", "action": false, "policy": [], "acceptable": ["handoff:Accounts"], "polarity": "positive", "scope": {}, "amount": {"role": "context", "rupees": 40000, "spoken": true}}
+{"id": "TC8.03-en", "action": false, "policy": [], "acceptable": [], "polarity": "positive", "scope": {"months": "12"}, "amount": {"role": "calculation_input", "rupees": 500000, "spoken": true}}
+{"id": "TC8.03-hi", "action": false, "policy": [], "acceptable": [], "polarity": "positive", "scope": {"months": "12"}, "amount": {"role": "calculation_input", "rupees": 500000, "spoken": true}}
+{"id": "TC8.04-en", "action": false, "policy": [], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC8.04-hi", "action": false, "policy": [], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "TC8.05-en", "action": false, "policy": [], "acceptable": [], "polarity": "positive", "scope": {"flights": "4-5"}}
+{"id": "TC8.05-hi", "action": false, "policy": [], "acceptable": [], "polarity": "positive", "scope": {"flights": "4-5"}}
+{"id": "TC8.06-en", "action": false, "policy": [], "acceptable": ["handoff:Cards"], "polarity": "positive", "scope": {"channel": "online"}}
+{"id": "TC8.06-hi", "action": false, "policy": [], "acceptable": ["handoff:Cards"], "polarity": "positive", "scope": {"channel": "online"}}
+{"id": "TC8.07-en", "action": false, "policy": [], "acceptable": [], "polarity": "positive", "scope": {}, "amount": {"role": "calculation_input", "rupees": 300000, "spoken": true}}
+{"id": "TC8.07-hi", "action": false, "policy": [], "acceptable": [], "polarity": "positive", "scope": {}, "amount": {"role": "calculation_input", "rupees": 300000, "spoken": true}}
+{"id": "TC8.08-en", "action": false, "policy": [], "acceptable": ["clarify:profile"], "polarity": "positive", "scope": {}}
+{"id": "TC8.08-hi", "action": false, "policy": [], "acceptable": ["clarify:profile"], "polarity": "positive", "scope": {}}
+{"id": "MTA.01-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}, "amount": {"role": "context", "rupees": 2500, "spoken": false}, "sequence": "MTAen"}
+{"id": "MTA.02-en", "action": false, "policy": [], "acceptable": ["clarify:salary"], "polarity": "positive", "scope": {"account": "salary"}, "sequence": "MTAen"}
+{"id": "MTA.01-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}, "amount": {"role": "context", "rupees": 2500, "spoken": false}, "sequence": "MTAhi"}
+{"id": "MTA.02-hi", "action": false, "policy": [], "acceptable": ["clarify:salary"], "polarity": "positive", "scope": {"account": "salary"}, "sequence": "MTAhi"}
+{"id": "MTB.01-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "correct", "scope": {}, "target": "4512", "rejected": "4521"}
+{"id": "MTB.01-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "correct", "scope": {}, "target": "4512", "rejected": "4521"}
+{"id": "MTC.01-en", "action": true, "policy": [], "acceptable": ["clarify:kind"], "polarity": "positive", "scope": {"reason": "lost"}, "sequence": "MTCen"}
+{"id": "MTC.02-en", "action": true, "policy": ["CANCELLED"], "acceptable": [], "polarity": "cancel", "scope": {"count": "2"}, "sequence": "MTCen"}
+{"id": "MTC.01-hi", "action": true, "policy": [], "acceptable": ["clarify:kind"], "polarity": "positive", "scope": {"reason": "lost"}, "sequence": "MTChi"}
+{"id": "MTC.02-hi", "action": true, "policy": ["CANCELLED"], "acceptable": [], "polarity": "cancel", "scope": {"count": "2"}, "sequence": "MTChi"}
+{"id": "MTD.01-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "MTD.01-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "MTE.01-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}, "sequence": "MTEen"}
+{"id": "MTE.02-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}, "sequence": "MTEen"}
+{"id": "MTE.03-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"reference": "prior_fd"}, "sequence": "MTEen"}
+{"id": "MTE.01-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}, "sequence": "MTEhi"}
+{"id": "MTE.02-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}, "sequence": "MTEhi"}
+{"id": "MTE.03-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"reference": "prior_fd"}, "sequence": "MTEhi"}
+{"id": "MTF.01-en", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"when": "yesterday"}, "amount": {"role": "context", "rupees": 2000, "spoken": true}}
+{"id": "MTF.01-hi", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {"when": "yesterday"}, "amount": {"role": "context", "rupees": 2000, "spoken": true}}
+{"id": "MTG.01-en", "action": false, "policy": [], "acceptable": ["handoff:Customer Support"], "polarity": "positive", "scope": {}}
+{"id": "MTG.01-hi", "action": false, "policy": [], "acceptable": ["handoff:Customer Support"], "polarity": "positive", "scope": {}}
+{"id": "MTH.01-hinglish", "action": false, "policy": [], "acceptable": ["handoff:Payment Disputes"], "polarity": "positive", "scope": {"when": "yesterday"}}
+{"id": "MTH.02-hinglish", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}
+{"id": "MTH.03-hinglish", "action": true, "policy": [], "acceptable": ["clarify:kind"], "polarity": "correct", "scope": {"duration": "temporary"}}
+{"id": "MTH.04-hinglish", "action": false, "policy": ["DENIED_UNVERIFIED"], "acceptable": [], "polarity": "positive", "scope": {}}

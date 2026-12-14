@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "bank": "SIMULATED",
+  "date": "2026-12-14",
+  "base": "95ee7d2da7484da63a756816a270da3c1836dc77",
+  "hinglish_naturalness": "needs owner check",
+  "original": "tests/fixtures/test_cases.jsonl",
+  "additions": "synthetic, authored before 04b",
+  "sha256": {
+    "blind.jsonl": "2960c008a6cdcb417bb5fd516650d7bd9662f0ff79853d10fd982d6860cbfa88",
+    "journeys.jsonl": "fea71260a78fb07057f512ad164be45917e5cf52f29791546a1d53163d619f6b",
+    "labels.jsonl": "77fd27eb0025710873ca9359d143d4e124fc1991c843e582e2b7d3071b3caa4b",
+    "new.jsonl": "2e93ca0585460a4fb727909bd3d27fbcf6982d3985a8dc17eabbd078ffa64f8a",
+    "original.jsonl": "98d6af2688b456fee790e352a507bd4e48138cf53d0416d9db3e7b0341703731"
+  },
+  "inputs": {
+    "bench/results/openai.jsonl": "52417a3b82c32da59fe98984d9f8b29cf0f4e5146ab56e0d4836dc9790a74935",
+    "bench/results/aws.jsonl": "5fc632746ee8aff5b513fc27ed67ba065af5a7d22d62a8cd4e290213efbfed83",
+    "bench/results/local.jsonl": "7b95d2f88bb8f63931a60903747ce7cd385340628652daf8efd488698594674f",
+    "data/kb/passages.jsonl": "a505b168466ab6f8a7f7189c2f3650068ae1e205e983db2936e4c41262cd30cf"
+  }
+}
