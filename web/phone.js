@@ -18,10 +18,19 @@ const prompts = {
   hi: 'नमस्ते। मैं ए यू की स्वचालित सहायक हूँ। अंग्रेज़ी, हिंदी या हिंग्लिश चुनें।',
   mix: 'नमस्ते। मैं AU की automated assistant हूँ। English, Hindi या Hinglish select करें।'
 }
-const session = new VoiceSession({
+const session = new VoiceSession(window.liveMode ? live : {
   open: openBrowserAudio,
   synthesize: language => window.stockGreeting(language)
 }, render)
+
+if (window.liveMode) {
+  session.greet = function() {
+    if (!this.endpoint || localPhone.current()) return
+    this.cancel()
+    this.show('preparing')
+    this.endpoint.send('greet',this.language)
+  }
+}
 
 for (const key of '123456789*0#') {
   const button = document.createElement('button')
@@ -133,5 +142,6 @@ function render({state, language, endpoint, mic, muted}) {
   $('#mute span:last-child').textContent = muted ? 'Unmute' : 'Mute'
   $('#pad').hidden = !active || pad
   if (window.localEvent) localPhone.paint(session)
+  if (window.liveMode) live.paint(session)
 }
 render(session)

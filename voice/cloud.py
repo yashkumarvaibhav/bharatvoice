@@ -12,7 +12,7 @@ REGION = "ap-south-1"
 LEDGER = Path.home() / ".local/state/bharatvoice/02b.sqlite3"
 CAPS = (600, 60, 5000)
 # Include pre-change work even if this checkout is used with a fresh ledger.
-HISTORICAL = (255, 16803)
+HISTORICAL = (510, 16803)
 
 
 def reserve(seconds=0, characters=0, *, path=LEDGER, live=False):

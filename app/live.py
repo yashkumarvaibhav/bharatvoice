@@ -1,0 +1,308 @@
+"""Loopback-only SIMULATED phone. One trusted adapter and one audio stream per socket."""
+
+import asyncio
+import audioop
+import json
+import os
+import re
+import secrets
+from collections import deque
+from contextlib import asynccontextmanager, suppress
+from pathlib import Path
+
+import psycopg
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from control.local import LocalCall
+from control.policy import Control
+from dialogue.session import redact
+from voice.offline import Stock
+from voice.providers import Recogniser, Synthesiser, Whisper
+from voice.speak import PROMPTS
+
+# Partial captions are provisional. Only display closed banking vocabulary, never numbers.
+WORDS = {
+    "my",
+    "account",
+    "balance",
+    "savings",
+    "debit",
+    "credit",
+    "card",
+    "block",
+    "temporarily",
+    "permanent",
+    "lost",
+    "payment",
+    "please",
+    "check",
+    "show",
+    "tell",
+    "me",
+    "what",
+    "is",
+    "how",
+    "much",
+    "in",
+    "the",
+    "english",
+    "hindi",
+    "hinglish",
+    "switch",
+    "to",
+    "fixed",
+    "deposit",
+    "emi",
+    "fd",
+    "loan",
+    "interest",
+    "rate",
+    "charges",
+    "transaction",
+    "dispute",
+    "help",
+    "agent",
+    "mera",
+    "mere",
+    "hai",
+    "karo",
+    "kar",
+    "do",
+    "paisa",
+    "gaya",
+    "kitna",
+    "मेरे",
+    "खाते",
+    "में",
+    "कितना",
+    "पैसा",
+    "है",
+    "बचत",
+    "कार्ड",
+    "डेबिट",
+    "क्रेडिट",
+    "ब्लॉक",
+    "कर",
+    "दो",
+    "बैलेंस",
+    "बताओ",
+    "हिंदी",
+    "अंग्रेजी",
+}
+PAUSED = {"verify", "confirm", "receipt_pending", "acknowledged"}
+
+
+def caption(text):
+    safe = redact(text)
+    return " ".join(w for w in re.sub(r"[.,?!।]", " ", safe).split() if w in WORDS)[
+        -90:
+    ]
+
+
+def providers():
+    name = os.getenv("SPEECH", "local")
+    if name == "local":
+        return Whisper(), Stock()
+    if name == "gpu-dev":
+        from voice.gpu import Tunnel
+
+        return Tunnel(), Stock()
+    if name == "aws":
+        from voice.cloud import Transcribe, session
+
+        return Transcribe(session()), Stock()
+    raise ValueError("Unknown speech provider")
+
+
+@asynccontextmanager
+async def lifespan(app):
+    app.state.engines = providers()
+    app.state.key = secrets.token_bytes(32)
+    yield
+
+
+app = FastAPI(lifespan=lifespan, openapi_url=None)
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+
+
+@app.get("/")
+def phone():
+    html = (
+        Path("web/softphone.html")
+        .read_text()
+        .replace(
+            "connect-src 'none'", "connect-src 'self' ws://127.0.0.1:* ws://localhost:*"
+        )
+    )
+    return HTMLResponse(
+        html.replace('href="phone.css"', 'href="/web/phone.css"')
+        .replace(
+            'src="local.js"',
+            'src="/web/local.js"></script><script defer src="/web/live.js"',
+        )
+        .replace('src="phone.js"', 'src="/web/phone.js"'),
+        headers={"Cache-Control": "no-store", "X-Frame-Options": "DENY"},
+    )
+
+
+@app.get("/voice/{name}")
+def script(name: str):
+    if name in {"browser.js", "session.js"}:
+        return FileResponse("voice/" + name)
+    return HTMLResponse("", 404)
+
+
+class Stream:
+    def __init__(self, ws, call, asr: Recogniser, tts: Synthesiser):
+        self.ws, self.call, self.asr, self.tts = ws, call, asr, tts
+        self.output = self.input = None
+        self.pre = deque(maxlen=3)
+        self.frames = None
+        self.busy = False
+
+    async def stop(self):
+        if self.output:
+            self.output.cancel()
+            with suppress(asyncio.CancelledError):
+                await self.output
+            self.output = None
+        await self.ws.send_json({"type": "stop"})
+
+    async def speak(self, text, language):
+        async for chunk in self.tts.speak(text, language):
+            await self.ws.send_bytes(chunk)
+        await self.ws.send_json({"type": "done"})
+
+    async def reply(self, view):
+        await self.stop()
+        self.pre.clear()
+        await self.ws.send_json({"type": "reply", "view": view})
+        self.output = self.tasks.create_task(self.speak(view["text"], view["language"]))
+
+    async def recognise(self, frames):
+        async def read():
+            while (frame := await frames.get()) is not None:
+                yield frame
+
+        async for hypothesis in self.asr.listen(read()):
+            if hypothesis.final:
+                if not self.busy:
+                    raise ValueError("premature final")
+                if hypothesis.language in {"en", "hi", "hinglish"}:
+                    self.call.session.language = hypothesis.language
+                view = await asyncio.to_thread(
+                    self.call.step, self.call.cursor, "turn", redact(hypothesis.text)
+                )
+                await self.reply(view)
+                self.busy = False
+            else:
+                await self.ws.send_json(
+                    {
+                        "type": "partial",
+                        "text": caption(hypothesis.text),
+                        "language": hypothesis.language,
+                    }
+                )
+
+    async def frame(self, pcm):
+        if len(pcm) != 3200 or self.busy or self.call.phase in PAUSED:
+            return
+        loud = audioop.rms(pcm, 2) > 400
+        if self.frames is None:
+            self.pre.append(pcm)
+            if not loud:
+                return
+            await self.stop()
+            self.frames = asyncio.Queue(310)
+            self.input = self.tasks.create_task(self.recognise(self.frames))
+            self.count = self.quiet = 0
+            for item in self.pre:
+                self.frames.put_nowait(item)
+            self.pre.clear()
+        else:
+            self.frames.put_nowait(pcm)
+        self.count += 1
+        self.quiet = 0 if loud else self.quiet + 1
+        if self.quiet >= 6 or self.count >= 300:
+            self.busy = True
+            self.frames.put_nowait(None)
+            self.frames = None
+
+    async def event(self, data):
+        action = data["action"]
+        if action == "stop":
+            await self.stop()
+        elif action == "mute":
+            self.pre.clear()
+            if self.frames:
+                self.input.cancel()
+                self.frames = None
+        elif not self.busy and not self.frames:
+            if action == "greet" and self.call.phase == "ready":
+                lang = data["value"]
+                if lang not in ("en", "hi", "mix"):
+                    raise ValueError
+                chosen = "hinglish" if lang == "mix" else lang
+                self.call.session.language = chosen
+                await self.stop()
+                await self.ws.send_json({"type": "start"})
+                self.output = self.tasks.create_task(
+                    self.speak(PROMPTS[lang][1], chosen)
+                )
+            elif action in {"verify", "cancel", "confirm", "accept", "retry"}:
+                value = data.get("value") if action == "verify" else None
+                view = await asyncio.to_thread(
+                    self.call.step, data["cursor"], action, value
+                )
+                await self.reply(view)
+
+    async def run(self):
+        async with asyncio.TaskGroup() as self.tasks:
+            while True:
+                msg = await self.ws.receive()
+                if msg["type"] == "websocket.disconnect":
+                    raise WebSocketDisconnect
+                if msg.get("bytes") is not None:
+                    await self.frame(msg["bytes"])
+                else:
+                    await self.event(json.loads(msg["text"]))
+
+
+def open_call(key):
+    conn = psycopg.connect(os.environ["DATABASE_URL"], autocommit=True)
+    try:
+        customer = conn.execute(
+            "SELECT customer_id FROM keypad_credential ORDER BY cif LIMIT 1"
+        ).fetchone()[0]
+        return LocalCall(Control(conn, key), customer, "en")
+    except (ExceptionGroup, psycopg.Error):
+        conn.close()
+        raise
+
+
+@app.websocket("/call")
+async def call_socket(ws: WebSocket):
+    if ws.headers.get("origin") != "http://" + ws.headers["host"]:
+        await ws.close()
+        return
+    await ws.accept()
+    call = None
+    try:
+        call = await asyncio.to_thread(open_call, app.state.key)
+        await Stream(ws, call, *app.state.engines).run()
+    except (ExceptionGroup, psycopg.Error):
+        # No payloads, exception strings or transcripts in application logs.
+        with suppress(Exception):
+            await ws.close(1011)
+    finally:
+        if call:
+            try:
+                await asyncio.to_thread(call.close)
+            finally:
+                call.control.conn.close()
+
+
+app.mount("/web", StaticFiles(directory="web"))

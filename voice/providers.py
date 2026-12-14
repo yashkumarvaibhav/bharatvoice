@@ -67,7 +67,7 @@ class Whisper:
                 partial = None
             if not partial and len(pcm) >= threshold:
                 partial = asyncio.create_task(
-                    asyncio.to_thread(self.decode, bytes(pcm), False)
+                    asyncio.to_thread(self.decode, bytes(pcm[-128000:]), False)
                 )
                 threshold = len(pcm) + 32000 * 15
         if partial:

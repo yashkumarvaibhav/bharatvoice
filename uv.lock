@@ -194,6 +194,7 @@ dev = [
     { name = "pytest" },
     { name = "python-docx" },
     { name = "ruff" },
+    { name = "websockets" },
 ]
 
 [package.metadata]
@@ -216,6 +217,7 @@ dev = [
     { name = "pytest" },
     { name = "python-docx" },
     { name = "ruff" },
+    { name = "websockets", specifier = ">=17.4" },
 ]
 
 [[package]]

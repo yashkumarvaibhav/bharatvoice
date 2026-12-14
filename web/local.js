@@ -1,4 +1,4 @@
-// Only the loopback test launcher installs localEvent. No web API or microphone uplink.
+// Shared by the local test bridge and live loopback transport.
 const localPhone = (() => {
   let view, owner, digits = '', busy = false
   const labels = {
@@ -17,17 +17,25 @@ const localPhone = (() => {
     try {
       const result = await window.localEvent(action, value, expected?.cursor)
       if (call !== session.call || expected !== view) return
+      if (window.liveMode) return
       if (!result?.cursor || result.bank !== 'SIMULATED') throw Error()
-      view = result
-      session.language = result.language === 'hinglish' ? 'mix' : result.language
-      const pause = ['verify','confirm'].includes(result.kind)
-      if (pause !== (session.state === 'keypad')) session.keypad()
-      else session.show(session.state)
+      apply(result)
     } catch {
       if (call === session.call) session.close('unavailable')
     } finally {
       if (call === session.call) busy = false
     }
+  }
+
+  function apply(result) {
+      view = result
+      session.language = result.language === 'hinglish' ? 'mix' : result.language
+      const pause = ['verify','confirm'].includes(result.kind)
+      if (window.liveMode) {
+        session.endpoint.capture(!pause && session.mic && !session.muted && !['acknowledged','receipt_pending'].includes(result.kind))
+        session.show(pause ? 'keypad' : 'ready')
+      } else if (pause !== (session.state === 'keypad')) session.keypad()
+      else session.show(session.state)
   }
 
   function paint(current) {
@@ -60,7 +68,7 @@ const localPhone = (() => {
     const detail = $('#detail')
     detail.textContent = (ref && ['acknowledged','receipt_pending'].includes(kind) ? 'BV-'+ref+' · ' : '') +
       (verify ? 'Demo only · Never enter a real code.' : confirm ? 'Microphone paused.' :
-        current.muted ? 'Muted.' : current.mic ? 'Microphone on.' : 'Listen only.') + ' Live STT unavailable.'
+        current.muted ? 'Muted.' : current.mic ? 'Microphone on.' : 'Listen only.') + (window.liveMode ? '' : ' Live STT unavailable.')
     if (sources.length) {
       detail.textContent = [...new Set(sources.map(p =>
         [p.source, p.section.at(-1), p.page && 'p. '+p.page, p.effective_date].filter(Boolean).join(' · ')
@@ -117,6 +125,6 @@ const localPhone = (() => {
     else if (queue) button('Send to '+queue,'accept')
   }
 
-  if (window.localEvent) window.syntheticTurn = key => send('turn', key)
-  return {paint, current:()=>view, label:reply=>labels[reply.kind]}
+  if (window.localEvent && !window.liveMode) window.syntheticTurn = key => send('turn', key)
+  return {apply,paint, current:()=>view, label:reply=>labels[reply.kind]}
 })()

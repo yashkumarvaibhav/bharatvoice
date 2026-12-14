@@ -31,3 +31,4 @@ jobs:
       - run: npm test
       - run: make test
       - run: uv run --frozen python -m scripts.integration
+      - run: uv run --frozen python -m scripts.live_check

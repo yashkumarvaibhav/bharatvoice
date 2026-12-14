@@ -14,6 +14,7 @@ speech = [
 
 [dependency-groups]
 dev = [
+    "websockets>=17.4",
     "pytest",
     "ruff",
     "python-docx",
