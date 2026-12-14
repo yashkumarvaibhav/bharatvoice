@@ -5,12 +5,13 @@ import argparse
 from websockets.asyncio.client import connect
 
 from dialogue import budget
-from scripts.change_smoke import TURNS
+from scripts.change_smoke import TURNS as ORIGINAL
 from scripts.eval_v2.replay import state
 from scripts.profile_04c import OUT, exchange, run
 from voice.openai_speech import MiniSpeech
 from voice.providers import Transcript
 
+TURNS = ("Please put a temporary block on my debit card.", ORIGINAL[1])
 PROBES = [
     ("product", "How is a fixed deposit different from a savings account?"),
     ("balance", "What is my savings account balance?"),
@@ -79,28 +80,34 @@ async def replay(port, ctx):
         return db.execute("SELECT request_id,action FROM pending_action").fetchone()
 
     try:
-        async with connection() as ws:
-            await key("greet")
-            view = await say("block", TURNS[0])
-            assert view["kind"] == "verify"
-            view = await key("verify", view)
-            old = pending()
-            assert view["kind"] == "confirm" and old and old[1] == "temporary_block"
-            await key("cancel", view)
-            assert (
-                not pending() and not db.execute("SELECT 1 FROM card_write").fetchone()
-            )
-            view = await say("replacement", TURNS[1])
-            new = pending()
-            assert (
-                view["kind"] == "confirm"
-                and new
-                and new[0] != old[0]
-                and new[1] == "disable_ecom"
-            )
-            report["fresh"] = True
-            result = await key("confirm", view)
-            assert result["kind"] == "applied"
+        try:
+            async with connection() as ws:
+                await key("greet")
+                view = await say("block", TURNS[0])
+                assert view["kind"] == "verify"
+                view = await key("verify", view)
+                old = pending()
+                assert view["kind"] == "confirm" and old and old[1] == "temporary_block"
+                await key("cancel", view)
+                assert (
+                    not pending()
+                    and not db.execute("SELECT 1 FROM card_write").fetchone()
+                )
+                view = await say("replacement", TURNS[1])
+                new = pending()
+                assert (
+                    view["kind"] == "confirm"
+                    and new
+                    and new[0] != old[0]
+                    and new[1] == "disable_ecom"
+                )
+                report["fresh"] = True
+                result = await key("confirm", view)
+                assert result["kind"] == "applied"
+        except AssertionError:
+            # No guessed keypad event on recognition failure. Continue the
+            # independent latency sample on a new, unverified socket.
+            report["journey_failed"] = True
         async with connection() as ws:
             await key("greet")
             for name, text in PROBES:
@@ -113,6 +120,7 @@ async def replay(port, ctx):
         await caller.close()
         report["writes"] = [r[0] for r in db.execute("SELECT action FROM card_write")]
         report["after"] = state(db, demo["customer_id"])
+    assert not report.get("journey_failed")
     assert report["writes"] == ["disable_ecom"]
     assert report["after"] == report["before"] | {"ecom": False}
 

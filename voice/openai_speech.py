@@ -71,7 +71,6 @@ def check(event):
 class Realtime:
     def __init__(self, *, capped=False):
         self.capped = capped
-
         self.idle = None
 
     def for_call(self):
@@ -82,6 +81,16 @@ class Realtime:
             stack, _ = self.idle
             self.idle = None
             await stack.aclose()
+
+    async def warm(self):
+        # Capacity one, scoped to the call. Never send audio until reserved.
+        async with AsyncExitStack() as stack:
+            try:
+                ws = await self.open(stack)
+            except Exception:  # noqa: BLE001 - normal open retries before any audio
+                return
+            if self.idle is None:
+                self.idle = stack.pop_all(), ws
 
     async def open(self, stack):
         from websockets.asyncio.client import connect
@@ -100,7 +109,17 @@ class Realtime:
             "turn_detection": None,
         }
         if self.capped:
-            options["transcription"]["delay"] = "minimal"
+            options["transcription"].update(
+                delay="low",
+                keywords=[
+                    "debit card",
+                    "credit card",
+                    "ATM",
+                    "ECOM",
+                    "fixed deposit",
+                    "EMI",
+                ],
+            )
         await ws.send(
             json.dumps(
                 {

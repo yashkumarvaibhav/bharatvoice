@@ -78,6 +78,23 @@ ORDINAL = [
 ]
 
 
+def corrected_ending(q):
+    """An explicit retraction between two scoped endings resolves a single target."""
+    labels = LABEL.findall(q)
+    if len(labels) != 2 or labels[0] == labels[1]:
+        return None
+    if not re.search(
+        r"\bending (?:in )?\d{4}[, ]+(?:nahi|sorry|i meant|actually)[, ]+ending (?:in )?\d{4}\b",
+        q,
+    ):
+        return None
+    if len(CORRECT.findall(q)) != 1 or re.search(
+        r"\b(?:both|and|or|except|instead|never|not|cancel|wait)\b", q
+    ):
+        return None
+    return labels[1]
+
+
 class Session:
     def __init__(
         self,
@@ -155,7 +172,7 @@ class Session:
             and not self.labels
         ):
             return None
-        if len(LABEL.findall(q)) > 1 or (
+        if (len(LABEL.findall(q)) > 1 and not corrected_ending(q)) or (
             STOP.search(q) and not channel_change(q, None)
         ):
             return None
@@ -176,6 +193,8 @@ class Session:
         if len(requests) != 1:
             return None
         req = requests[0]
+        if len(LABEL.findall(q)) > 1 and req.entities.last4 != corrected_ending(q):
+            return None
         if req.intent == "cancel":
             return None
         if req.intent == "balance" and not (

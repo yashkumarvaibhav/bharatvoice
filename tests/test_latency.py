@@ -122,3 +122,31 @@ def test_pause_replays_entire_prefix_without_submitting_clipped_turn():
         assert actions == ["turn"] and "ack" not in outputs
 
     asyncio.run(run())
+
+
+def test_scoped_retraction_vs_ambiguous_pair():
+    from dialogue.session import corrected_ending
+
+    s = Session(lambda req: result("DENIED_UNVERIFIED"))
+    ambiguous = "temporarily block debit card ending 1234 or ending 4321"
+    assert not s.fast_request(ambiguous)
+    assert not corrected_ending(ambiguous)
+    fixed = "temporarily block debit card ending 1234, sorry, ending 4321"
+    assert s.fast_request(fixed).entities.last4 == "4321"
+    assert not s.fast_request(fixed + " and ending 9999")
+
+
+def test_cloud_default_is_cascade(simulation, monkeypatch):
+    from app.live import open_call
+
+    monkeypatch.setenv("DATABASE_URL", simulation[0])
+    monkeypatch.setenv("SPEECH", "openai")
+    monkeypatch.delenv("DIALOGUE", raising=False)
+    call = open_call(bytes(32))
+    try:
+        assert call.session.cascade and call.session.provider.name == "openai"
+        assert call.session.provider.client is None
+        call.session.provider.close()
+    finally:
+        call.close()
+        call.control.conn.close()

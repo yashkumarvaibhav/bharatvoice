@@ -187,6 +187,7 @@ class Stream:
         self.history = []
         self.guard = None
         self.warm = None
+        self.connecting = None
 
     async def stop(self):
         if self.output:
@@ -379,6 +380,8 @@ class Stream:
                     raise ValueError
                 chosen = "hinglish" if lang == "mix" else lang
                 self.call.session.language = chosen
+                if hasattr(self.asr, "warm") and self.connecting is None:
+                    self.connecting = self.tasks.create_task(self.asr.warm())
                 if hasattr(self.tts, "warm") and self.warm is None:
                     self.warm = self.tasks.create_task(self.tts.warm(chosen))
                 await self.stop()
@@ -413,9 +416,11 @@ def open_call(key):
             "SELECT customer_id FROM keypad_credential ORDER BY cif LIMIT 1"
         ).fetchone()[0]
         call = LocalCall(Control(conn, key), customer, "en")
-        name = os.getenv("DIALOGUE", "rules")
-        if name in ("openai", "bedrock"):
-            call.session.provider = Model(name, "live")
+        name = os.getenv(
+            "DIALOGUE", "cascade" if os.getenv("SPEECH") == "openai" else "rules"
+        )
+        if name in ("openai", "cascade"):
+            call.session.provider = Model("openai", "live")
             call.session.cascade = True
         elif name != "rules":
             raise ValueError("Unknown dialogue provider")
