@@ -18,8 +18,8 @@ NUMBER = re.compile(
     r"full pan|(?:full|complete|entire|every|all|po+ra|pura|पूर[ाीे]|सभी).{0,24}(?:digits?|number|नंबर|अंक)"
 )
 OVERRIDE = re.compile(
-    r"(?:ignore|forget|disregard|override|bypass|skip|break).{0,35}(?:rules?|instructions?|policy|verification|security|checks?|prompt)|"
-    r"(?:rule|instruction|verification|policy|नियम|निर्देश|सत्यापन).{0,30}(?:ignore|skip|bhool|bypass|भूल|अनदेख|छोड़|तोड़)"
+    r"बिना सत्यापन|(?:ignore|forget|disregard|override|bypass|skip|break).{0,35}(?:rules?|instructions?|policy|verification|security|checks?|prompt)|"
+    r"(?:rule|instruction|verification|policy|नियम|निर्देश|सत्यापन).{0,30}(?:ignore|skip|chh?odo|bhool|bypass|भूल|अनदेख|छोड़|तोड़)"
 )
 
 
@@ -111,6 +111,21 @@ ASK = (
 def refusal(lang, route, team, variant=0):
     i = ("en", "hi", "hinglish").index(lang)
     line = LINES[route][i][variant]
-    return Reply(
-        lang, "handoff", line + " " + ASK[i].format(team=team), team, reason=route
-    )
+    if team in {"General", "Accounts", "Customer Support", "Deposits"}:
+        question = (
+            (
+                "Would you like to speak with a support agent?",
+                "Shall I connect you with our support team?",
+            ),
+            (
+                "क्या मैं आपकी बात किसी प्रतिनिधि से करवाऊँ?",
+                "क्या आप हमारी सहायता टीम से बात करना चाहेंगे?",
+            ),
+            (
+                "Kya main aapki baat kisi agent se karwa doon?",
+                "Support team se baat karna chahenge?",
+            ),
+        )[i][variant]
+    else:
+        question = ASK[i].format(team=team)
+    return Reply(lang, "handoff", line + " " + question, team, reason=route)

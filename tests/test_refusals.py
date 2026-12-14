@@ -61,3 +61,25 @@ def test_foreign_and_missing_are_identical(caller, db, product, query, monkeypat
         assert ("dialogue", "owner") in events
         assert all(e != "bank_call" for e, _ in events)
     assert replies[0] == replies[1]
+
+
+def test_coverage_keeps_constraints_through_rewrite():
+    from dialogue.llm import Understanding
+    from dialogue.wording import render
+
+    class Expansion:
+        def propose(self, *args):
+            return Understanding(intent="public", terms="fixed deposit")
+
+    for lang, q in [
+        ("en", "Can I get a one year FD with scuba lessons?"),
+        ("hi", "क्या एफडी के साथ चाँदी मिलेगी?"),
+        ("hinglish", "FD ke saath movie tickets milenge kya?"),
+        ("en", "Can I get a free telescope?"),
+    ]:
+        s = Session(
+            lambda _: pytest.fail("unexpected read"), lang, provider=Expansion()
+        )
+        a, b = s.turn(q), s.turn(q)
+        assert a.reason == b.reason == "unknown" and not a.citations and a.queue
+        assert a.text != b.text and render(a, "Of course. {facts}") == a

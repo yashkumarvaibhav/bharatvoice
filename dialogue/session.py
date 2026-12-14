@@ -11,6 +11,7 @@ from app.contracts import Action, Closed, Decision, Entities, Intent
 from dialogue.actions import NEG, REPEAT, UNSUPPORTED, channel_change, describe
 from dialogue.amounts import HISTORY, STRICT, WEEK, mention, scoped_digits
 from dialogue.answers import Language, Reply, answer, gap, say
+from dialogue.coverage import offer_question
 from dialogue.llm import READ, Deadline, Provider, Understanding
 from dialogue.refusals import forbidden, refusal
 from dialogue.rewrite import clear_route, private_evidence, public_question, rewrite
@@ -331,7 +332,15 @@ class Session:
             return self.decline(
                 denied, "Fraud" if denied == "override" else "Customer Support"
             )
-        public = bool(q) and public_question(q, self.context)
+        public = bool(q) and (
+            public_question(q, self.context)
+            or (
+                offer_question(q)
+                and not (
+                    private_evidence(q) or BLOCK.search(q) or self.card or self.labels
+                )
+            )
+        )
         if not self.pending and not public:
             self.parsed = self.understand(q)
         if self.uncertain:
@@ -737,6 +746,10 @@ class Session:
             return self.send(Request(intent="balance", entities=Entities(last4=label)))
         if re.search(r"rewards?|shopping|cashback", q) and "card" in q:
             return self.offer("Cards")
+        if offer_question(q) or (
+            len(q.split()) >= 3 and re.search(r"[?？]|\bkya\b|क्या", q)
+        ):
+            return self.decline("unknown")
         if self.timed_out:
             return self.ask(
                 "intent",
@@ -760,6 +773,8 @@ class Session:
         reply = preview.lookup(q)
         if reply.citations or reply.kind == "clarify":
             return self.lookup(q)
+        if topic(q) and reply.kind == "handoff":
+            return self.decline("unknown", reply.queue or "Customer Support")
         if proposal is None and self.parsed is None and not self.timed_out:
             proposal = self.understand(q, retrieval=True)
         if proposal and proposal.intent == "public" and proposal.terms:
@@ -768,7 +783,7 @@ class Session:
                 expanded = copy(self).lookup(candidate)
                 if expanded.citations:
                     return self.lookup(candidate)
-        return self.lookup(q)
+        return self.decline("unknown", reply.queue or "Customer Support")
 
     def lookup(self, q):
         if (

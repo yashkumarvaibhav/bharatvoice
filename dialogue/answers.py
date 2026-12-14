@@ -8,6 +8,7 @@ from functools import cache
 from pathlib import Path
 from typing import Literal
 
+from dialogue.coverage import covered
 from kb.search import DATE, months, search, slab_id, topic
 
 Language = Literal["en", "hi", "hinglish"]
@@ -103,6 +104,8 @@ def answer(q, lang):
         ):
             return gap(lang, queue)
         sources = tuple(rows[k] for k in ids)
+        if not covered(q, kind, sources):
+            return gap(lang, queue)
         if any(p["page"] and p["effective_date"] != DATE for p in sources):
             return gap(lang, queue)
         if any(p["page"] for p in sources):

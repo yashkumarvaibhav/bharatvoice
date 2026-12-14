@@ -4,6 +4,7 @@ import re
 from dataclasses import dataclass, replace
 
 from dialogue.answers import Reply
+from dialogue.refusals import LINES, refusal
 
 # A closed grammar also excludes spelled-out numbers and implied success.
 OPENERS = {
@@ -49,6 +50,8 @@ class Facts:
 
 
 def render(reply, frame):
+    if reply.reason in LINES:
+        return reply
     facts = Facts.from_reply(reply)
     if reply.kind not in {"clarify", "answer", "handoff"} or facts.endings:
         return reply
@@ -61,7 +64,6 @@ def render(reply, frame):
 
 def render_refusal(reply, variant):
     """Closed alternatives only. Even an affirmative approved opener is unsafe here."""
-    from dialogue.refusals import refusal
 
     candidate = refusal(reply.language, reply.reason, reply.queue, variant)
     return (
