@@ -2,6 +2,36 @@
 
 Private AUreka UC3 prototype. All banking and integrations are SIMULATED. Step 03 adds an internal policy API. The mock bank has no HTTP routes.
 
+## 04b dialogue · SIMULATED banking
+
+[Results, caveats and provider status](docs/reports/04b-dialogue-llm.md) · [browser states](docs/reports/04b-sheet.jpg)
+
+Use Python 3.12 and PostgreSQL 16 with server binaries under `pg_config --bindir`.
+Run as an ordinary local user. The following checks use a disposable Unix-socket
+database. The socket check also needs the system eSpeak NG library.
+
+```sh
+uv sync --locked
+.venv/bin/python -m scripts.compare_dialogue compare rules fake
+.venv/bin/python -m scripts.change_smoke
+.venv/bin/python -c 'from scripts.eval_v2.data import load; print(len(load()[0]))'
+```
+
+The first command after setup compares deterministic fallback with forced provider
+timeouts on reference text, the saved transcripts and the 24 scripts. It refreshes
+the development rules rows. The second runs a synthetic caller through the real
+loopback WebSocket with fake providers, muted verification and a fresh confirmation.
+The last command checks the pinned manifest, including the holdout, without inference.
+Read the committed comparison for the one-shot blind results. The historical
+`python -m scripts.eval_v2` command rewrites 04a files, so use the 04a revision
+in a separate checkout for historical reproduction.
+
+For the live change-of-mind demo, say “Temporarily block my debit card”, verify on
+the keypad, press Cancel, then say “Only disable online payments, keep ATM active”.
+Check the new ending and consequence before pressing Confirm. “What did you do?”
+repeats the authenticated result. Use a fresh seed with ECOM enabled. All changes
+are SIMULATED and persist in the selected database.
+
 ## Live softphone · SIMULATED banking
 
 For laptop development use Python 3.12, uv, Chrome, PostgreSQL 16, FFmpeg and
@@ -13,19 +43,26 @@ createdb bv_live
 export DATABASE_URL=postgresql:///bv_live
 uv sync --locked --extra speech
 .venv/bin/python -m bank.seed
-# Live call using the private demo project. This consumes the remaining 02b budget.
-SPEECH=openai .venv/bin/uvicorn app.live:app --host 127.0.0.1 --port 8010 --no-access-log
+# Only for authorised paid calls using the private demo project.
+DIALOGUE=openai SPEECH=openai .venv/bin/uvicorn app.live:app --host 127.0.0.1 --port 8010 --no-access-log
 ```
 
 The OpenAI provider loads only `OPENAI_API_KEY_DEMO` from the private
 `~/.config/aureka/openai-api-key-demo.env` file at runtime. Keep that file mode 0600.
 The server sends speech for transcription and trusted reply text for synthesis.
 Use only approved synthetic content. Never paste a key into the browser or terminal.
-SQLite reservations under `~/.local/state/bharatvoice/` cover the entire step including
-benchmarks. Inspect remaining capacity without provider calls using
-`.venv/bin/python -c 'from voice.openai_speech import reserve; print(reserve())'`.
-Limits are 40 audio minutes and 5,000 TTS characters including instructions.
-Keep both ledgers intact. Each limit stops the request that would exceed it.
+Use `DIALOGUE=rules` (default), `openai`, or `bedrock`. The last two send a
+redacted turn and minimal slots, never the keypad value, proof or bank result text.
+Bedrock uses `AWS_PROFILE=aureka` SSO, TeamDeveloper and the Mumbai endpoint with
+Nova 2 Lite global routing. The recorded smoke was denied. No additional paid run
+is part of the offline setup.
+
+One 04b ledger at `~/.local/state/bharatvoice/04b.sqlite3` caps each provider at
+USD 1 across processes including failed attempts, speech and comparison. Inspect
+provider, stage, count, reserved nanodollars and reported model tokens offline with
+`.venv/bin/python -c 'from dialogue.budget import totals; print(totals())'`.
+Do not clear the ledger or distribute the run over multiple hosts. Keep the historical
+02b ledgers intact. CI uses fakes. An inference failure falls back to rules.
 
 For the slower offline fallback, use the same setup and run these commands
 instead of starting the OpenAI server.
@@ -49,7 +86,7 @@ The development server is for trusted loopback use. Never expose or forward it.
 The default is the laptop fallback. The optional borrowed GPU is strictly for
 development with approved synthetic input, never demo or owner recordings.
 See [development setup and evidence](docs/reports/02b-live-speech.md).
-Dialogue uses fixed rules. No remote queue, persistent microphone audio or transcript history.
+No remote queue, persistent microphone audio or transcript history.
 
 For an authorised Mumbai cloud run, the SSO setup and entry point are below.
 **Both authorised 02b attempts have been consumed.** The ledger blocks another.

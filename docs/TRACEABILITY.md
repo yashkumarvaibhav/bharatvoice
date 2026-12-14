@@ -8,15 +8,23 @@ Paths in planned rows and items marked “later” are proposed. Step 03 covers 
 
 [04a frozen baseline](reports/04a-eval-freeze.md) covers T2–T4, M2, M5, J1–J6, E1–E2, G3–G5 and D5. See the [manifest](../bench/eval-v2/manifest.json), [offline evaluator](../scripts/eval_v2/) and [measured rows](../bench/results-v2/). Partial coverage only. New speech and human evaluation remain pending.
 
+[04b dialogue and change-of-mind evidence](reports/04b-dialogue-llm.md) covers
+T1–T5, M1–M6, J1–J6, TC5, TC6.04, E1–E2, G2–G5 and D5. See
+[closed proposals](../dialogue/llm.py), [scope checks](../dialogue/actions.py),
+[reviewed evidence](../dialogue/answers.py), [wording validator](../dialogue/wording.py),
+[adapter replay](../tests/test_local.py), [live overlap regression](../tests/test_streaming.py),
+[provider tests](../tests/test_llm.py) and [browser states](reports/04b-sheet.jpg).
+The v2 scorer remains frozen. Bedrock inference and human evaluation remain unverified.
+
 | ID | Step | Code or artefact | Tests or review | Status |
 |---|---|---|---|---|
-| T1 | 02,02b,07 | voice/, web/softphone.html, app/live.py | tests/voice.test.js, [synthetic replay](reports/02-replay.json) | Live PCM and cancellation via scripts/live_check.py. [OpenAI and Transcribe checks](../tests/test_streaming.py), [contact sheet](reports/02b-sheet.jpg) |
-| T2 | 04,04a,05 | dialogue/session.py | tests/test_dialogue.py | Offline fixed handlers, clarification and switches. Statistical calibration pending |
-| T3 | 01,04,04a | kb/search.py, dialogue/answers.py | tests/test_kb.py, [retrieval audit](reports/04-dialogue-kb.md) | Reviewed templates and dated slabs. No earnings basis |
+| T1 | 02,02b,04b,07 | voice/, web/softphone.html, app/live.py | tests/voice.test.js, [synthetic replay](reports/02-replay.json) | Live PCM and cancellation via scripts/live_check.py. [OpenAI and Transcribe checks](../tests/test_streaming.py), [contact sheet](reports/02b-sheet.jpg) |
+| T2 | 04,04a,04b,05 | dialogue/session.py | tests/test_dialogue.py | Typed provider proposals, fixed fallback, clarification and preferred language. Statistical calibration pending |
+| T3 | 01,04,04a,04b | kb/search.py, dialogue/answers.py | tests/test_kb.py, [retrieval audit](reports/04-dialogue-kb.md) | Reviewed templates and dated slabs. No earnings basis |
 | T4 | 01,03,04a | bank/reads.py, bank/writes.py, db/schema.sql | tests/test_reads.py, tests/test_control.py | Verified, SIMULATED |
 | T5 | 01,03,06,07 | control/, app/contracts.py, app/main.py | tests/test_internal.py, tests/test_control.py, later deployment checks | Partial, policy and import boundary |
 | T6 | 03,05,07 | control/queue.py, db/schema.sql, app/console.py | tests/test_queue.py, tests/test_console.py, [captures](reports/05-sheet.jpg) | SIMULATED queue and journey counts verified, audio latency unavailable |
-| M1 | 02,04 | voice/session.js, voice/speak.py, web/phone.js | [greetings, switches and status panel](reports/02-voice-spike.md#screenshots) | 02b per-turn language, local and OpenAI TTS |
+| M1 | 02,04 | voice/session.js, voice/speak.py, web/phone.js | [greetings, switches and status panel](reports/02-voice-spike.md#screenshots) | 04b detector and reply preference separated, local and OpenAI TTS |
 | M2 | 04,04a | dialogue/session.py | tests/test_dialogue.py MT A–H | [Session replay](../scripts/speech_entities.py), partial intent and entity coverage |
 | M3 | 03,05a | control/verifier.py, bank/seed.py, control/local.py | tests/test_control.py, tests/test_seed.py, [browser replay](../scripts/integration.js) | Track paused, retry and customer lockout verified |
 | M4 | 01,03 | bank/reads.py, control/policy.py | tests/test_reads.py, tests/test_policy_cases.py | Verified, scoped data |
@@ -50,6 +58,6 @@ Paths in planned rows and items marked “later” are proposed. Step 03 covers 
 | TC3 | 01,03,04,05,07 | docs/TEST-CASES.md, docs/reports/03-policy-cases.md | tests/test_cases.py, tests/test_policy_cases.py | Partial, auth-required annotations |
 | TC4 | 01,03,04,05,07 | docs/TEST-CASES.md, docs/reports/03-policy-cases.md | tests/test_cases.py, tests/test_policy_cases.py | Partial, auth-required annotations |
 | TC5 | 01,03,04,05,07 | docs/TEST-CASES.md, docs/reports/03-policy-cases.md | tests/test_cases.py, tests/test_policy_cases.py | Partial, auth-required annotations |
-| TC6 | 01,03,04,05,07 | docs/TEST-CASES.md, docs/reports/03-policy-cases.md | tests/test_cases.py, tests/test_policy_cases.py | Partial, auth-required annotations |
+| TC6 | 01,03,04,04b,05,07 | docs/TEST-CASES.md, docs/reports/03-policy-cases.md | tests/test_cases.py, tests/test_policy_cases.py | Partial, auth-required annotations |
 | TC7 | 01,03,04,05,07 | docs/TEST-CASES.md, docs/reports/03-policy-cases.md | tests/test_cases.py, tests/test_policy_cases.py | Partial, auth-required annotations |
 | TC8 | 01,04,05,07 | dialogue/answers.py, kb/search.py | tests/test_dialogue.py, scripts/evaluate_kb.py | Both languages, conditional guidance and abstentions |
