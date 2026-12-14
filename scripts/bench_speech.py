@@ -138,7 +138,9 @@ async def run():
     from voice.gpu import Tunnel
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["score", "local", "gpu", "owner", "aws"])
+    parser.add_argument(
+        "mode", choices=["score", "local", "gpu", "owner", "aws", "openai"]
+    )
     parser.add_argument(
         "--cache", type=Path, default=Path("../logs/evidence-02b/tts-kajal-pcm")
     )
@@ -158,12 +160,24 @@ async def run():
         }:
             raise SystemExit("Sample complete. Use score to replay without charges.")
         engine = Transcribe(session(), live=False)
+    elif args.mode == "openai":
+        from voice.openai_speech import Realtime
+
+        engine = Realtime()
     else:
         engine = Tunnel() if args.mode == "gpu" else Whisper()
     args.out.mkdir(parents=True, exist_ok=True)
-    if args.mode != "aws":
-        await recordings(engine, args.out / ("rec-" + args.mode + ".jsonl"))
-    await synthetic(engine, args.cache, args.out / (args.mode + ".jsonl"), 1)
+    workers = 3 if args.mode in ("openai", "gpu") else 1
+    async with asyncio.TaskGroup() as tasks:
+        if args.mode != "aws":
+            clips = recordings(engine, args.out / ("rec-" + args.mode + ".jsonl"))
+            if args.mode == "openai":
+                tasks.create_task(clips)
+            else:
+                await clips
+        tasks.create_task(
+            synthetic(engine, args.cache, args.out / (args.mode + ".jsonl"), workers)
+        )
 
 
 if __name__ == "__main__":

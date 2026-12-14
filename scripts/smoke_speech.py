@@ -19,15 +19,26 @@ async def replay(port, pcm):
         f"ws://127.0.0.1:{port}/call", origin=f"http://127.0.0.1:{port}"
     ) as ws:
         await ws.send(json.dumps({"action": "greet", "value": "en"}))
-        while not isinstance(await ws.recv(), bytes):
-            pass
+        audio_bytes = 0
+        while True:
+            greeting = await ws.recv()
+            if isinstance(greeting, bytes):
+                audio_bytes += len(greeting)
+            elif json.loads(greeting)["type"] == "done":
+                break
+        assert audio_bytes
         for i in range(0, len(pcm) + 32000, 3200):
             await ws.send(pcm[i : i + 3200].ljust(3200, b"\0"))
             await asyncio.sleep(0.1)
         view = None
+        greeting_bytes = audio_bytes
         async for msg in ws:
             if isinstance(msg, bytes):
-                if view and len(msg):
+                if view:
+                    audio_bytes += len(msg)
+            else:
+                event = json.loads(msg)
+                if event["type"] == "done" and view and audio_bytes > greeting_bytes:
                     return {
                         "provider": os.getenv("SPEECH", "local"),
                         "id": "TC1.02-en",
@@ -35,9 +46,8 @@ async def replay(port, pcm):
                         "language": view["language"],
                         "kind": view["kind"],
                         "reply_audio": True,
+                        "tts_seconds": audio_bytes / 32000,
                     }
-            else:
-                event = json.loads(msg)
                 if event["type"] == "partial" and event["text"]:
                     count += 1
                 if event["type"] == "reply":

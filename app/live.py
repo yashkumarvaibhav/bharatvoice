@@ -81,6 +81,10 @@ def spoken_turn(text):
 
 def providers():
     name = os.getenv("SPEECH", "local")
+    if name == "openai":
+        from voice.openai_speech import MiniSpeech, Realtime
+
+        return Realtime(), MiniSpeech()
     if name == "local":
         return Whisper(), Stock()
     if name == "gpu-dev":

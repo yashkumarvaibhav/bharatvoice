@@ -92,3 +92,17 @@ def test_committed_replay(tmp_path, monkeypatch):
     ).read_bytes()
     assert result["optimistic"]["local"]["all"]["n"] == 184
     assert result["unverified"]["local"]["all"]["n"] == 3
+
+
+def test_openai_cap_and_ci(tmp_path, monkeypatch):
+    from voice.openai_speech import headers, reserve
+
+    path = tmp_path / "usage"
+    assert reserve(24_000 * 60 * 40, 5000, path=path)["minutes"] == 40
+    with pytest.raises(RuntimeError):
+        reserve(1, path=path)
+    with pytest.raises(RuntimeError):
+        reserve(characters=1, path=path)
+    monkeypatch.setenv("CI", "true")
+    with pytest.raises(RuntimeError):
+        headers()
