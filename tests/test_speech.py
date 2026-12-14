@@ -74,3 +74,21 @@ def test_spoken_suffix():
     assert spoken_turn("card ending ०४२७") == "card ending 0427"
     assert not spoken_turn("pin ending zero four two seven")
     assert not spoken_turn("card ending 1 2 3 4 5 6")
+
+
+def test_committed_replay(tmp_path, monkeypatch):
+    import json
+
+    from scripts import speech_scores
+
+    original = speech_scores.ROOT
+    for path in original.glob("*.jsonl"):
+        (tmp_path / path.name).write_bytes(path.read_bytes())
+    monkeypatch.setattr(speech_scores, "ROOT", tmp_path)
+    result = speech_scores.score()
+    assert result == json.loads((original / "summary.json").read_text())
+    assert (tmp_path / "comparison.md").read_bytes() == (
+        original / "comparison.md"
+    ).read_bytes()
+    assert result["optimistic"]["local"]["all"]["n"] == 184
+    assert result["unverified"]["local"]["all"]["n"] == 3

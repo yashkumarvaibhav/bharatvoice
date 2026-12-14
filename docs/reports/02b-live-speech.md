@@ -8,6 +8,23 @@
 - Reused the owner's durable Kajal PCM copy after the spending change. No further synthesis through Polly. All 19 group/language cells represented. Owner audio deferred to 02c.
 - Chrome and the real local socket passed with fake providers and a disposable PostgreSQL schema. The local stock voice returned audio in [CPU smoke](../../bench/results/smoke-local.json). [AWS smoke](../../bench/results/smoke-aws.json) closed during input with `received 1011 (internal error); then sent 1011 (internal error)`. No provider access or quota message surfaced. One attempt only. The underlying exception was suppressed for payload privacy. Do not rely on this live AWS path for a demo.
 
+- Laptop complete for all 184 saved turns and Rec1–3. [GPU check](../../bench/results/gpu-check.csv) shows both A100s busy. Repeated checks over the laptop run showed sustained allocation and intermittent activity even when a single reading was zero. No idle GPU was available. The isolated environment and checkpoint are ready. No model loaded on the GPU, no tunnel, no remote audio, no server left running. **0 GPU minutes**. GPU live validation and scores remain blocked.
+
+## Results and decision
+
+[Matched and full tables by language and test group](../../bench/results/comparison.md) · [raw counts and timings](../../bench/results/summary.json)
+
+| Set | Engine | Files | WER | CER | Correct language | First partial p50/p95 ms | Final p50/p95 ms |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Optimistic matched | Transcribe | 29 | 28.6% | 35.1% | 24 | 856 / 2058 | 350 / 1951 |
+| Optimistic matched | CPU small | 29 | 39.7% | 37.7% | 26 | 5501 / 11795 | 6577 / 18991 |
+| Optimistic full | CPU small | 184 | 47.5% | 40.2% | 171 | 5661 / 9094 | 7011 / 14814 |
+| Organiser unverified | CPU small | 3 | 47.7% | 40.6% | 1 | 21501 / 47601 | 39991 / 133953 |
+
+Seven full-set CPU files had no nonempty partial. All had a final. Kajal initial read was 134 / 212 ms across all 184 saved turns. Synthetic browser stop dispatch was 170 / 202 ms across seven widths. No second TTS run. The CPU smoke heard TC1.02-en and returned a spoken clarification. It does not establish that the requested balance journey completed.
+
+Transcribe was faster and had lower aggregate matched WER. CPU small did better on the matched English turns. Transcribe wrote all three matched Hinglish turns in Devanagari against Latin references. This counts as 100% WER under strict script scoring. CPU also struggled. Rec1 included severe repetition. Keep CPU as the offline fallback. The cloud socket failure and missing idle GPU prevent a verified deployment recommendation. No quality claim for a human caller.
+
 ## Usage
 
 [Usage record](../../bench/results/usage.json). Original approval covered 184 Kajal neural syntheses (12,657 reference characters, 16,803 reserved including SSML). The subsequent 5,000 total was already exceeded when received. No more Polly calls allowed. Transcribe reserved 255 seconds before interruption including probe and unfinished streams, 255 more for missing strata, and 15 for the single live attempt. In total 8.75 reserved minutes including minimums, 8.5 sample and 0.25 smoke. The 29 completed sample files contain 142.005 seconds. Billable minimums and unreturned attempts explain the difference. Conservative estimate USD 0.478848 at USD 0.024/min and USD 16/million characters. These are assumptions, not a billing statement. No AWS resources, batch jobs, uploaded objects or cloud logs created by the app.
