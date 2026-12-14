@@ -19,3 +19,7 @@ The two 04b socket files record total and LLM times only. The fake replays their
 ## Evaluation protocol
 
 The [free outage replay](../../bench/results-04c/offline.txt) matched rules row for row on 231 development references, 397 saved hypotheses and 24 journeys. [Runner](../../scripts/compare_04c.py) uses the unmodified frozen loader, 04b capture and evaluator v2. Rules use no model. LLM requests a proposal on eligible inputs. Cascade tries the detached typed request first, rejecting ambiguous targets, mixed scopes and weak balance cues. All arms retain the same Control gates. Inference is shared only on identical redacted input and state, including the recorded 1.6 s cutoff. For evaluation a slow request runs to completion for accounting but the late proposal is discarded. The paid comparison is deferred until the KB and schema changes land to avoid spending twice.
+
+## Public product routing
+
+Product questions enter a separate lookup path before private handlers. It first checks unmodified constraints and reviewed passage bundles. An unsupported result may use a proposed approved search term, with citation validation repeated. Personal reads proposed on unclear inputs require independent evidence. [Regression](../../tests/test_llm.py) uses a deliberately wrong private FD proposal against development information turns and all saved variants. Existing personal account selection tests still pass. Only development inputs informed changes. A classifier cannot guarantee correct interpretation of arbitrary unseen or garbled speech.

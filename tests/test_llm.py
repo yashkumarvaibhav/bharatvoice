@@ -218,3 +218,39 @@ def test_context_guards():
         s = session(None)
         assert s.turn(text).kind == "verify", text
         assert s.active.action == "disable_ecom"
+
+
+def test_product_first_and_hostile_rewrite():
+    from app.live import spoken_turn
+    from scripts.eval_v2.data import load
+
+    provider = Fake(Understanding(intent="fd_rate"))
+
+    def forbid(req):
+        pytest.fail(f"Unexpected private route {req.intent}")
+
+    for q in (
+        "What rate for a one year FD?",
+        "Royale savings minimum balance?",
+        "Compare savings and FD",
+    ):
+        assert Session(forbid, provider=provider).turn(q).citations
+    assert not provider.seen
+    turns, saved, _ = load(include_blind=False)
+    for row in turns:
+        if row["journey"] != "info":
+            continue
+        texts = [row["text"]] + [
+            h[row["id"]]["hypothesis"] for h in saved.values() if row["id"] in h
+        ]
+        for text in texts:
+            s = Session(forbid, provider=provider)
+            s.cascade = True
+            assert s.turn(spoken_turn(text)).kind != "verify"
+    assert provider.seen
+    for q in (
+        "What is the processing fee?",
+        "How can I temporarily block my debit card?",
+        "What EMI options do you offer?",
+    ):
+        assert Session(forbid, provider=provider).turn(q).kind != "verify"

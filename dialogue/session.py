@@ -12,7 +12,7 @@ from dialogue.actions import NEG, REPEAT, UNSUPPORTED, channel_change, describe
 from dialogue.amounts import HISTORY, STRICT, WEEK, mention, scoped_digits
 from dialogue.answers import Language, Reply, answer, gap, say
 from dialogue.llm import READ, Deadline, Provider, Understanding
-from dialogue.rewrite import clear_route, rewrite
+from dialogue.rewrite import clear_route, private_evidence, public_question, rewrite
 from dialogue.wording import render
 from kb.search import TERM, months, topic
 from voice.timing import current, mark
@@ -188,7 +188,7 @@ class Session:
             return None
         return req
 
-    def understand(self, q):
+    def understand(self, q, *, retrieval=False):
         if not self.provider or not q or self.uncertain or len(q) > 600:
             return None
         if LABEL.search(q) and not (
@@ -199,7 +199,7 @@ class Session:
             )
         ):
             return None
-        if self.cascade and self.fast_request(q):
+        if self.cascade and not retrieval and self.fast_request(q):
             mark("fast_request")
             return None
         state = {
@@ -265,7 +265,8 @@ class Session:
         ):
             return self.last_result
         self.last_result = None
-        if not self.pending:
+        public = bool(q) and public_question(q, self.context)
+        if not self.pending and not public:
             self.parsed = self.understand(q)
         if self.uncertain:
             return self.cancel()
@@ -362,14 +363,28 @@ class Session:
                 "Card Disputes" if "card" in q or "कार्ड" in q else "Payment Disputes"
             )
         parsed = self.parsed
-        route = clear_route(q, self.context)
-        if route and not (self.card or self.labels or self.pending):
-            # Preserve the original turn and reviewed handler for explicit requests.
-            # A model can still supply a constrained public search term.
-            if route == "balance" or not parsed or parsed.intent != "public":
-                parsed = None
-            elif parsed.handoff and parsed.terms != "unsupported":
-                parsed = parsed.model_copy(update={"handoff": ""})
+        if public:
+            return self.product(q)
+        if clear_route(q, self.context) == "balance":
+            parsed = None
+        elif (
+            parsed
+            and parsed.intent == "public"
+            and not (self.card or self.labels or BLOCK.search(q) or change)
+        ):
+            return self.product(q, parsed)
+        if (
+            parsed
+            and parsed.intent in READ
+            and not parsed.action
+            and not (
+                self.labels
+                or self.card
+                or self.context == "personal_fd"
+                or private_evidence(q)
+            )
+        ):
+            parsed = None
         if (
             parsed
             and parsed.polarity == "read_only"
@@ -580,75 +595,7 @@ class Session:
                 if re.search(pattern, q) and not TERM.search(q):
                     self.context = "personal_fd"
                     return self.send(Request(intent=intent))
-        if (
-            parsed
-            and parsed.intent == "public"
-            and parsed.handoff
-            and parsed.terms in {"unsupported", ""}
-        ):
-            return self.offer(parsed.handoff)
-        if parsed and parsed.intent == "public" and parsed.terms:
-            rewritten = rewrite(q, parsed.terms)
-            if not rewritten:
-                return self.offer(
-                    "Deposits" if topic(q) == "fd" else "Customer Support"
-                )
-            q = rewritten
-        if (
-            topic(q) == "fd"
-            and re.search("saving|बचत", q)
-            and re.search("difference|farak|antar|फ़र्क", q)
-        ):
-            q += " compare"
         kind = topic(q)
-        if (
-            self.context == "public_fd"
-            and (
-                TERM.search(q)
-                or re.search(
-                    r"earn|return|ब्याज|senior|regular|वरिष्ठ|\bnre\b|\bnro\b|domestic|payout|interest",
-                    q,
-                )
-            )
-            and not kind
-        ):
-            q = "fd " + q
-            kind = "fd"
-        if kind == "fd" and re.search(
-            "policy|insurance|tax|tds|nominee|guarantee|documents|fees|renewal terms", q
-        ):
-            return self.offer("Deposits")
-        if kind == "fd" and not BLOCK.search(q):
-            term = months(q)
-            residence = next(
-                (k for k in ("nre", "nro", "domestic") if re.search(rf"\b{k}\b", q)),
-                None,
-            )
-            if self.context == "public_fd":
-                if (
-                    not term
-                    and self.fd_months
-                    and not re.search(
-                        r"months?|years?|days?|दिन|महीने|वर्ष|साल|mahine|saal", q
-                    )
-                ):
-                    term = self.fd_months
-                    q += f" {term} months"
-                if not residence and self.residence:
-                    residence = self.residence
-                    q += " " + residence
-            self.clear()
-            reply = answer(q, self.language)
-            if reply.citations:
-                if (
-                    self.amount
-                    and self.amount[0] == "calculation_input"
-                    and re.search("earn|ब्याज|return|interest|kitna", q)
-                ):
-                    self.public_intent = "fd_earnings"
-                self.context = "public_fd"
-                self.fd_months, self.residence = term, residence
-            return reply
         if kind in ("minimum", "benefits") and re.search(
             r"\b(this|my|mera|mere)\b|मेरे|इस", q
         ):
@@ -662,15 +609,7 @@ class Session:
             )
             return self.send(Request(intent=kind, entities=selected))
         if kind and not BLOCK.search(q):
-            if kind == "profile" and self.asking == "profile":
-                return self.offer("Customer Support")
-            self.clear()
-            if kind == "profile":
-                self.asking = "profile"
-            if kind in {"compare", "liquidity"}:
-                self.context = "public_fd"
-            self.public_intent = kind if kind in {"compare", "liquidity"} else None
-            return answer(q, self.language)
+            return self.product(q)
         if self.labels and "salary" in q:
             return self.ask(
                 "salary",
@@ -751,6 +690,97 @@ class Session:
             "Do you need an account balance or card help?",
             "खाते का बैलेंस या कार्ड की मदद चाहिए?",
             "Balance ya card help chahiye?",
+        )
+
+    def product(self, q, proposal=None):
+        """This branch cannot dispatch a private read, even on failed retrieval."""
+        # Try the original constraints against the pinned bundle first.
+        preview = copy(self)
+        reply = preview.lookup(q)
+        if reply.citations or reply.kind == "clarify":
+            return self.lookup(q)
+        if proposal is None and self.parsed is None and not self.timed_out:
+            proposal = self.understand(q, retrieval=True)
+        if proposal and proposal.intent == "public" and proposal.terms:
+            candidate = rewrite(q, proposal.terms)
+            if candidate and candidate != q:
+                expanded = copy(self).lookup(candidate)
+                if expanded.citations:
+                    return self.lookup(candidate)
+        return self.lookup(q)
+
+    def lookup(self, q):
+        if (
+            topic(q) == "fd"
+            and re.search("saving|बचत", q)
+            and re.search("difference|farak|antar|फ़र्क", q)
+        ):
+            q += " compare"
+        kind = topic(q)
+        if (
+            self.context == "public_fd"
+            and (
+                TERM.search(q)
+                or re.search(
+                    r"earn|return|ब्याज|senior|regular|वरिष्ठ|\bnre\b|\bnro\b|domestic|payout|interest",
+                    q,
+                )
+            )
+            and not kind
+        ):
+            q = "fd " + q
+            kind = "fd"
+        if kind == "fd" and re.search(
+            "policy|insurance|tax|tds|nominee|guarantee|documents|fees|renewal terms", q
+        ):
+            return self.offer("Deposits")
+        if kind == "fd" and not BLOCK.search(q):
+            term = months(q)
+            residence = next(
+                (k for k in ("nre", "nro", "domestic") if re.search(rf"\b{k}\b", q)),
+                None,
+            )
+            if self.context == "public_fd":
+                if (
+                    not term
+                    and self.fd_months
+                    and not re.search(
+                        r"months?|years?|days?|दिन|महीने|वर्ष|साल|mahine|saal", q
+                    )
+                ):
+                    term = self.fd_months
+                    q += f" {term} months"
+                if not residence and self.residence:
+                    residence = self.residence
+                    q += " " + residence
+            self.clear()
+            reply = answer(q, self.language)
+            if reply.citations:
+                if (
+                    self.amount
+                    and self.amount[0] == "calculation_input"
+                    and re.search("earn|ब्याज|return|interest|kitna", q)
+                ):
+                    self.public_intent = "fd_earnings"
+                self.context = "public_fd"
+                self.fd_months, self.residence = term, residence
+            return reply
+        if kind and not BLOCK.search(q):
+            if kind == "profile" and self.asking == "profile":
+                return self.offer("Customer Support")
+            self.clear()
+            if kind == "profile":
+                self.asking = "profile"
+            if kind in {"compare", "liquidity"}:
+                self.context = "public_fd"
+            self.public_intent = kind if kind in {"compare", "liquidity"} else None
+            return answer(q, self.language)
+        return self.offer(
+            "Cards"
+            if re.search("card|कार्ड", q)
+            else "Deposits"
+            if re.search(r"जमा|ब्याज|deposit|\bnre\b|\bnro\b", q)
+            else "Customer Support"
         )
 
     def block(self, q, label):
