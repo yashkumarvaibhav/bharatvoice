@@ -1,6 +1,7 @@
 """Serial, in-memory SIMULATED adapter. No raw text or keypad values in call state."""
 
 from secrets import token_urlsafe
+from threading import Lock
 from uuid import uuid4
 
 from app.contracts import Confirmation, Keypad, Proposal
@@ -15,6 +16,7 @@ class Stale(ValueError):
 
 class LocalCall:
     def __init__(self, control, customer, language, *, queue_offline_once=False):
+        self.lock = Lock()
         self.control = control
         self.ids = {"call_id": uuid4(), "customer_id": customer}
         self.handoff = Handoff(control, self.ids["call_id"])
@@ -91,6 +93,10 @@ class LocalCall:
         return reply
 
     def step(self, cursor, action, value=None):
+        with self.lock:
+            return self._step(cursor, action, value)
+
+    def _step(self, cursor, action, value):
         if not self.cursor or cursor != self.cursor:
             raise Stale
         if self.phase in ("acknowledged", "receipt_pending") and action != "retry":
@@ -130,10 +136,16 @@ class LocalCall:
             "language": reply.language,
             "queue": reply.queue,
             "sources": sources,
+            "label": self.binding.last4 if reply.kind == "confirm" else None,
             "ref": self.handoff.offer[0] if self.handoff.offer else None,
         }
 
     def close(self):
+        with self.lock:
+            if self.cursor:
+                self._close()
+
+    def _close(self):
         self.cursor = self.binding = self.proof = self.session = None
         call = self.ids["call_id"]
         with self.control._serial(call):

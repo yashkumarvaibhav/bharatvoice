@@ -16,11 +16,15 @@ async function launch(headless = true) {
   return chromium.launch({channel: 'chrome', headless})
 }
 
-async function phone(browser, provider = synthesize) {
+async function phone(browser, provider = synthesize, localEvent) {
   const page = await browser.newPage({offline: true, viewport: null})
   if (provider) await page.exposeBinding('stockGreeting', ({frame}, lang) => {
     if (frame !== page.mainFrame() || frame.url() !== url) throw Error('Wrong page')
     return provider(lang)
+  })
+  if (localEvent) await page.exposeBinding('localEvent', ({frame}, ...args) => {
+    if (frame !== page.mainFrame() || frame.url() !== url) throw Error('Wrong page')
+    return localEvent(...args)
   })
   await page.goto(url)
   return page

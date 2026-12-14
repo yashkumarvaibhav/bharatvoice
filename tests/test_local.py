@@ -58,3 +58,36 @@ def test_unmatched_results(caller, db, monkeypatch):
     assert call.step(call.cursor, "accept")["kind"] == "receipt_pending"
     with pytest.raises(Stale):
         call.step(call.cursor, "turn", "balance")
+
+
+def test_simultaneous_confirmation_and_redaction(caller, db, caplog, capsys):
+    from concurrent.futures import ThreadPoolExecutor
+
+    from app.console import timeline
+
+    call = start(caller)
+    cursor = prepare(call, caller)
+    secrets = [
+        caller.entry.code.get_secret_value(),
+        call.proof,
+        cursor,
+        str(call.binding.request_id),
+        *(str(value) for value in call.ids.values()),
+    ]
+
+    def confirm(_):
+        try:
+            return call.step(cursor, "confirm")
+        except Stale:
+            return None
+
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        results = list(workers.map(confirm, range(2)))
+    assert [r["kind"] for r in results if r] == ["applied"]
+    assert db.execute("SELECT count(*) FROM card_write").fetchone() == (1,)
+    call.close()
+    trace = timeline(db, call.ids["call_id"])
+    out, err = capsys.readouterr()
+    sinks = str(results) + str(trace) + caplog.text + out + err
+    for value in secrets:
+        assert value not in sinks

@@ -72,14 +72,16 @@ function updateTimeline(state, language, active, mic, muted) {
   } else if (!active && previous.active) {
     clearInterval(timer)
   }
-  if (previous.state !== state) add(state === 'idle' ? 'Softphone ready' : labels[state])
+  const reply = window.localEvent && active ? localPhone.current() : null
+  if (reply && reply !== previous.reply) add(localPhone.label(reply))
+  else if (!reply && previous.state !== state) add(state === 'idle' ? 'Softphone ready' : labels[state])
   if (language !== previous.language || (active && !previous.active)) {
     add('Language · ' + languages[language])
   }
   if (active && previous.active && muted !== previous.muted) {
     add(muted ? 'Microphone muted' : 'Microphone on')
   }
-  previous = {state, language, active, muted}
+  previous = {state, language, active, muted, reply}
 }
 
 function render({state, language, endpoint, mic, muted}) {
@@ -130,5 +132,6 @@ function render({state, language, endpoint, mic, muted}) {
   $('#mute').setAttribute('aria-pressed', muted)
   $('#mute span:last-child').textContent = muted ? 'Unmute' : 'Mute'
   $('#pad').hidden = !active || pad
+  if (window.localEvent) localPhone.paint(session)
 }
 render(session)
