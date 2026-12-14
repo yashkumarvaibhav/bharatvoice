@@ -57,9 +57,12 @@ The three friction reasons are an unconfirmed card change, service unavailabilit
 Six receipts and one pending request appear in the queue. These are selected examples for review.
 
 [Capture script](../../scripts/capture_console.js) checks 16 states at
-[360](05-screens/360/), [390](05-screens/390/), [768](05-screens/768/),
-[1024](05-screens/1024/), [1280](05-screens/1280/), [1440](05-screens/1440/) and [1920](05-screens/1920/).
+[360](05-sheet.jpg), [390](05-sheet.jpg), [768](05-sheet.jpg),
+[1024](05-sheet.jpg), [1280](05-sheet.jpg), [1440](05-sheet.jpg) and [1920](05-sheet.jpg).
 Queue, team details, assignment, reload, competing ownership, conflict, release, reconciliation,
 pending and analytics use the replay database. The harness aborts a fetch for offline recovery and
 supplies an empty response for both empty views. It checks overflow and external requests.
 The approved console and shared CSS use local fonts. The header omits mock navigation to unrelated pages.
+
+
+Full screenshots: GitHub Actions artifact `screens-<sha>` of each CI run (kept 30 days); this report links the contact sheet (D-036).

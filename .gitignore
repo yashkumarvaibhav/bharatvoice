@@ -9,3 +9,4 @@ __pycache__/
 node_modules/
 .demo-codes*
 bench/owner/audio/
+docs/reports/*-screens/

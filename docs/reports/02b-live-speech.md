@@ -31,7 +31,7 @@ Transcribe was faster and had lower aggregate matched WER. CPU small did better 
 
 ## Browser
 
-[Stop dispatch samples](02b-barge.json) cover synthetic mic onset to the first scheduled Web Audio source stop, including capture buffering. No acoustic output measurement. [360](02b-screens/360/), [390](02b-screens/390/), [768](02b-screens/768/), [1024](02b-screens/1024/), [1280](02b-screens/1280/), [1440](02b-screens/1440/), [1920](02b-screens/1920/). Each shows idle, connecting, listening during playback, mute, interrupted partial caption, verification, masked input, confirmation, resumed and ended. Run `CAPTURE=1 uv run --frozen python -m scripts.live_check` with the integration prerequisites. CI runs one viewport without capture or provider dependencies.
+[Stop dispatch samples](02b-barge.json) cover synthetic mic onset to the first scheduled Web Audio source stop, including capture buffering. No acoustic output measurement. [Contact sheet](02b-sheet.jpg) covers seven widths. Each shows idle, connecting, listening during playback, mute, interrupted partial caption, verification, masked input, confirmation, resumed and ended. Run `CAPTURE=1 uv run --frozen python -m scripts.live_check` with the integration prerequisites. CI runs one viewport without capture or provider dependencies.
 
 ## Reproduction and interpretation
 
