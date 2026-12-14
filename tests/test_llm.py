@@ -109,3 +109,25 @@ def test_approved_rewrite(monkeypatch):
     monkeypatch.setattr(answers, "search", altered)
     assert not s.turn(q).citations
     assert not answers.answer("Royale debit lounge", "en").citations
+
+
+def test_hybrid():
+    from dialogue.answers import Reply
+    from dialogue.wording import render
+
+    greeting = Understanding(intent="greeting", frame="Hello. {facts}")
+    assert session(Fake(greeting)).turn("Hi").text == "Hello. How can I help?"
+    reply = Reply("en", "answer", "FD rate 6.35%", citations=({"id": "ref"},))
+    assert render(reply, "Of course. {facts}").text == "Of course. FD rate 6.35%"
+    for frame in (
+        "9% {facts}",
+        "Hello. {facts} approved",
+        "Credit card {facts}",
+        "Card blocked. {facts}",
+        "ending 0123 {facts}",
+        "Of course. {facts}{facts}",
+    ):
+        assert render(reply, frame) == reply
+    for kind in ("read", "confirm", "applied", "pending", "verify"):
+        private = Reply("en", kind, "Keep this intact")
+        assert render(private, "Hello. {facts}") == private

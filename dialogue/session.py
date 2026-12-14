@@ -12,6 +12,7 @@ from dialogue.amounts import HISTORY, STRICT, WEEK, mention, scoped_digits
 from dialogue.answers import Language, Reply, answer, gap, say
 from dialogue.llm import READ, Provider, Understanding
 from dialogue.rewrite import rewrite
+from dialogue.wording import render
 from kb.search import TERM, months, topic
 
 
@@ -174,7 +175,7 @@ class Session:
     def turn(self, raw: str) -> Reply:
         reply = self._turn(raw)
         self.last_kind = reply.kind
-        return reply
+        return render(reply, self.parsed.frame) if self.parsed else reply
 
     def _turn(self, raw: str) -> Reply:
         q = redact(raw)
@@ -367,6 +368,13 @@ class Session:
         ):
             if parsed.polarity == "cancel" or parsed.intent == "cancel":
                 return self.cancel()
+            if parsed.intent == "greeting":
+                return self.say(
+                    "clarify",
+                    "How can I help?",
+                    "मैं कैसे मदद करूँ?",
+                    "Main kaise help karun?",
+                )
             if parsed.handoff:
                 return self.offer(parsed.handoff)
             if (
