@@ -1,9 +1,31 @@
 window.liveMode = true
-// Loaded only on the loopback page. The file replay never opens a socket.
+// The hosted page sends the invitation once, before opening the microphone.
+const demoMode = document.body.dataset.demo
+const invitation = document.createElement('input')
+if (demoMode) {
+  invitation.type = 'password'
+  invitation.id = 'access'
+  invitation.placeholder = 'Demo access code'
+  invitation.setAttribute('aria-label', invitation.placeholder)
+  invitation.autocomplete = 'off'
+  invitation.maxLength = 256
+  document.querySelector('#prompt').after(invitation)
+  invitation.onkeydown = event => {
+    if (event.key === 'Enter') document.querySelector('#start').click()
+  }
+  invitation.focus({preventScroll:true})
+}
 const live = {
   async open(mic, lost, signal) {
+    if (demoMode && !invitation.value) {
+      session.close('access')
+      invitation.focus()
+      throw Error()
+    }
     const context = new AudioContext({sampleRate:16000})
-    const socket = new WebSocket('ws://' + location.host + '/call')
+    const url = new URL('/call', location.origin)
+    url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
+    const socket = new WebSocket(url)
     socket.binaryType = 'arraybuffer'
     const sources = new Set()
     let lastSpeech, meaningful = false
@@ -30,10 +52,20 @@ const live = {
     }
     signal.addEventListener('abort', close, {once:true})
     const ready = new Promise((resolve,reject) => {
-      socket.onopen = resolve
-      socket.onerror = reject
+      socket.onopen = () => {
+        if (!demoMode) return resolve()
+        if (signal.aborted) return close()
+        socket.send(invitation.value)
+        invitation.value = ''
+      }
+      socket.onmessage = ({data}) => {
+        if (JSON.parse(data).type === 'admitted') resolve()
+      }
+      socket.onclose = ({code}) => {
+        if (!signal.aborted) session.close(code === 4429 ? 'limit' : code === 4403 ? 'access' : 'unavailable')
+        reject(Error())
+      }
     })
-    socket.onclose = () => { if (!signal.aborted) session.close('unavailable') }
     await Promise.all([context.resume(),ready,context.audioWorklet.addModule('/web/pcm.js')])
     if (mic) {
       stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,channelCount:1}})
@@ -119,6 +151,20 @@ const live = {
     chips[0].textContent = 'Live demo'
     chips[2].textContent = !active ? 'Ready for speech' : paused || ended ? 'Listening paused' : 'Listening'
     if (!active && current.state !== 'connecting') $('#detail').textContent = 'Use synthetic examples only. Never speak private details.'
+    if (demoMode) {
+      invitation.hidden = active || current.state === 'connecting'
+      if (!invitation.hidden) {
+        const disclosure = demoMode === 'fake'
+          ? 'Offline rehearsal. Any speech simulates a permanent debit block request.'
+          : 'OpenAI processes microphone audio and replies. Use synthetic examples only. Never speak private details.'
+        $('#detail').textContent = disclosure
+        $('#prompt').textContent = ({
+          limit: 'Thanks for trying the demo. Please try again later or ask the team for access.',
+          access: 'Enter the demo access code from your invitation and try again.',
+          unavailable: 'The call was interrupted. Please reconnect or try again later.'
+        })[current.state] || 'Enter your demo access code. Choose a language and start a call.'
+      }
+    }
     if (!active) return
     if (!localPhone.current()) {
       $('#detail').textContent = !current.mic ? 'Listen only.' : current.muted ? 'Muted.' : 'Listening · Speak to interrupt.'

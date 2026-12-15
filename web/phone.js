@@ -1,6 +1,8 @@
 const $ = selector => document.querySelector(selector)
 const labels = {
   idle: 'Try AU Voice Assist',
+  access: 'Check your access code',
+  limit: 'Demo limit reached',
   connecting: 'Connecting…',
   preparing: 'Preparing greeting…',
   speaking: 'Speaking',

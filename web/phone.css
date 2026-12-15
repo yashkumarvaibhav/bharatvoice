@@ -151,3 +151,7 @@ body[data-reply="confirm"] #action{background:var(--orange);color:white;box-shad
 .cardv span{font-size:13px}
 .row2{display:flex;gap:12px;width:100%}
 .row2 .btn{flex:1;justify-content:center;padding-inline:10px}
+
+#access{width:100%;font:inherit;font-size:16px;border:1px solid var(--purple-2);color:var(--purple);padding:12px;border-radius:var(--r-sm)}
+main:has(#access:not([hidden])) .orbx{width:94px;height:94px}
+@media(max-height:790px){main:has(#access:not([hidden])) .orbx{display:none}}

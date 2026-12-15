@@ -18,7 +18,7 @@
 		Referrer-Policy no-referrer
 		Permissions-Policy "microphone=(self), camera=(), geolocation=()"
 		Cache-Control no-store
-		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' wss://{$SITE:bharatvoice.yashkumarvaibhav.in}; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; frame-src 'self'; connect-src 'self' wss://{$SITE:bharatvoice.yashkumarvaibhav.in}; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 	}
 	@public path / /healthz /softphone /call /web/* /assets/* /voice/*
 	handle @public {
