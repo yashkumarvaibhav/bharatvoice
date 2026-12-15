@@ -219,14 +219,17 @@ def relevant(question, subject, aspect, p):
     return True
 
 
-def generate(model, question, language):
+def generate(model, question, language, diagnostic=None):
+    if diagnostic is None:
+        diagnostic = {}
     if not approved() or len(question) > 600 or UNSAFE.search(question):
         raise Rejected("unsafe")
     mark("retrieval")
     product, aspect = "", ""
-    candidates = [
-        p for p in retrieve(question, limit=35) if relevant(question, "", "", p)
-    ]
+    ranked = retrieve(question, limit=35)
+    diagnostic["ranked"] = [p["id"] for p in ranked]
+    mark("packing")
+    candidates = [p for p in ranked if relevant(question, "", "", p)]
     # The same high-confidence overlap can occur after Hindi or Roman
     # normalisation. Use the rewrite for partial or ambiguous matches.
     keys = terms(question)
@@ -315,6 +318,7 @@ def generate(model, question, language):
         if p != approved_passages().get(p["id"]):
             raise Rejected("citation")
         evidence.append([p["id"], p["effective_date"], section(p), body(p)[:570]])
+    diagnostic["packed"] = [row[0] for row in evidence]
     mark("writer_start")
     output = completion(
         model,
@@ -351,7 +355,7 @@ def generate(model, question, language):
 def product_reply(model, question, language):
     diagnostic = {"stage": "grounding"}
     try:
-        reply = generate(model, question, language)
+        reply = generate(model, question, language, diagnostic)
         diagnostic["status"] = "accepted"
         return reply
     except budget.Limit:
@@ -362,5 +366,6 @@ def product_reply(model, question, language):
     except Exception:  # noqa: BLE001 - never expose diagnostic payloads
         diagnostic["status"] = "error"
     finally:
+        mark("grounding_end")
         model.samples.append(diagnostic)
     return None

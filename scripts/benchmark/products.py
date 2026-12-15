@@ -6,6 +6,7 @@ import re
 from collections import Counter
 from decimal import Decimal
 from pathlib import Path
+from time import monotonic
 from unittest.mock import patch
 
 from app.contracts import result
@@ -15,8 +16,9 @@ from dialogue.llm import Model
 from dialogue.session import Session
 from kb.phrasing import normalise
 from kb.retrieve import canonical, section
-from scripts.benchmark.grounded import configure
+from scripts.benchmark.answers import configure
 from scripts.benchmark.multilingual import development_headers
+from voice.timing import current, relative
 
 LANGUAGES = {
     "en": "en",
@@ -172,7 +174,12 @@ def evaluate(rows, provider):
         model = provider if isinstance(provider, Model) else Observed()
         session = Session(submit, lang, provider=model)
         session.cascade = True
-        reply = session.turn(row["question"])
+        timer = {"speech_end": monotonic()}
+        token = current.set(timer)
+        try:
+            reply = session.turn(row["question"])
+        finally:
+            current.reset(token)
         samples = model.samples[start:] if isinstance(model, Model) else []
         called = bool(samples) if isinstance(model, Model) else model.called
         checks = score(row, reply, bool(attempts))
@@ -189,6 +196,18 @@ def evaluate(rows, provider):
                 "id": row["id"],
                 "language": lang,
                 "kind": reply.kind,
+                "route": "private" if attempts else session.route,
+                "reason": reply.reason,
+                "queue": reply.queue,
+                "timings_ms": relative(timer),
+                "diagnostics": samples,
+                "citations": [
+                    {
+                        k: p[k]
+                        for k in ("id", "source", "section", "page", "effective_date")
+                    }
+                    for p in reply.citations
+                ],
                 "passages": [p["id"] for p in reply.citations],
                 "reply": reply.text,
                 "fallback": called,
@@ -223,7 +242,7 @@ def main():
     parser.add_argument(
         "--paid",
         action="store_true",
-        help="Use the development text project and 07b ledger",
+        help="Use the development text project and 07c ledger",
     )
     args = parser.parse_args()
     rows = list(read(args.questions))

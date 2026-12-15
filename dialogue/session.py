@@ -323,6 +323,7 @@ class Session:
         return refusal(self.language, route, team)
 
     def turn(self, raw: str) -> Reply:
+        self.route = "rules"
         mark("rules_start")
         reply = self._turn(raw)
         mark("template")
@@ -845,6 +846,7 @@ class Session:
     def product(self, q, proposal=None):
         """This branch cannot dispatch a private read, even on failed retrieval."""
         # Try the original constraints against the pinned bundle first.
+        self.route = "public"
         original = q
         q = normalise(q)
         self.amount = mention(q) or self.amount
@@ -880,6 +882,7 @@ class Session:
                 or LABEL.search(original)
                 and not re.search(r"₹|rupees|inr|रुपये", original)
             ):
+                self.route = "writer"
                 generated = product_reply(self.provider, original, self.language)
                 if generated:
                     self.clear()
