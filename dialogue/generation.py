@@ -181,6 +181,29 @@ def cache_enabled():
     return DIGEST in PUBLICATION and PUBLICATION[DIGEST] <= limit
 
 
+BOUNDARY = re.compile(
+    r"[?।;]|\b(?:and|aur|then)\s+(?=what|how|when|where|which|can|kya|kitn)|और (?=क्या|कित)"
+)
+
+
+def caller_scope(q, fragment, parts):
+    """Restore omitted qualifiers without borrowing a sibling question's values."""
+    clauses = [c.strip(" ,.") for c in BOUNDARY.split(q) if c.strip(" ,.")]
+    for clause in clauses:
+        if fragment and fragment in clause:
+            siblings = [
+                p["question"].strip().casefold()
+                for p in parts
+                if p["question"].strip().casefold() in clause
+            ]
+            if len(siblings) <= 1:
+                return clause
+            for sub in re.split(r",(?!\d)|\b(?:and|aur|then)\b|और", clause):
+                if fragment in sub and sum(span in sub for span in siblings) == 1:
+                    return sub.strip()
+    return fragment if len(parts) > 1 else q
+
+
 def plan(model, data, diagnostic):
     whole = cache_enabled()
     diagnostic.update(kb_hash=DIGEST, tier="cache" if whole else "retrieval")
@@ -223,9 +246,13 @@ def plan(model, data, diagnostic):
             continue
         if fragment and fragment in data["caller"]:
             lang = next(k for k, v in LANG.items() if v == data["reply_language"])
-            scope = data["caller"] if len(draft["parts"]) == 1 else fragment
-            prompt = clarify(scope, lang, [approved_passages()[k] for k in rate_ids()])
-            if prompt and not (senior(scope) and "senior" in prompt.text.lower()):
+            scope = caller_scope(data["caller"], fragment, draft["parts"])
+            prompt = clarify(
+                scope + (" senior" if senior(scope) else ""),
+                lang,
+                [approved_passages()[k] for k in rate_ids()],
+            )
+            if prompt:
                 p.update(type="public", status="clarify", claims=[], slot_prompt=prompt)
                 continue
         if whole:
@@ -403,20 +430,7 @@ def propose(model, q, lang, previous=""):
         partial = {}
         for index, part in enumerate(draft["parts"]):
             fragment = part["question"].strip().casefold()
-            context = q if len(draft["parts"]) == 1 else fragment
-            if len(draft["parts"]) > 1 and fragment:
-                # A writer can omit a leading qualifier from its exact span.
-                for clause in re.split(r"[?।;]|,(?!\d)|\b(?:and|aur|then)\b|और", q):
-                    if (
-                        fragment in clause
-                        and sum(
-                            other["question"].strip().casefold() in clause
-                            for other in draft["parts"]
-                        )
-                        == 1
-                    ):
-                        context = clause.strip()
-                        break
+            context = caller_scope(q, fragment, draft["parts"])
             if senior(q) and not senior(context):
                 context += " senior"
             if previous and re.search(
@@ -529,10 +543,7 @@ def repair(model, data, draft, diagnostic, result, failures, partial, lang):
 
 def cover(q, lang, result):
     """Represent omitted independent questions with trusted team routing."""
-    for clause in re.split(
-        r"[?।;]|\b(?:and|aur|then)\s+(?=what|how|when|where|which|can|kya|kitn)|और (?=क्या|कित)",
-        q,
-    ):
+    for clause in BOUNDARY.split(q):
         clause = clause.strip(" ,.")
         if not clause or any(
             p.question and (p.question in clause or clause in p.question)

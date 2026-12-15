@@ -46,8 +46,9 @@ def test_verify_once_until_expiry(caller, db):
         call.close()
 
 
-def test_public_then_multiple_personal(caller, db, monkeypatch):
-    monkeypatch.setenv("KB_CACHE_TOKENS", "1")
+@pytest.mark.parametrize("tier", ["cache", "retrieval"])
+def test_public_then_multiple_personal(caller, db, monkeypatch, tier):
+    monkeypatch.setenv("KB_CACHE_TOKENS", "1" if tier == "retrieval" else "80000")
     calls = []
 
     def propose(*args):
@@ -81,6 +82,8 @@ def test_public_then_multiple_personal(caller, db, monkeypatch):
             "reply": "Wrong ₹999.",
         }
 
+        if calls[-1] == "CACHE":
+            return draft
         public = draft["parts"][1]
         if calls[-1] == "ANSWER":
             return {"parts": [public]}
@@ -120,7 +123,14 @@ def test_public_then_multiple_personal(caller, db, monkeypatch):
             "verify",
         ]
         final = call.step(call.cursor, "verify", caller.entry.code)
-        assert calls == ["PLAN", "ANSWER"] and "999" not in first["text"]
+        assert calls == (["PLAN", "ANSWER"] if tier == "retrieval" else ["CACHE"])
+        assert "999" not in first["text"]
+        from dialogue.answers import DIGEST
+
+        assert db.execute(
+            "SELECT detail FROM audit_event WHERE call_id=%s AND event='kb_version'",
+            (call.ids["call_id"],),
+        ).fetchone() == (DIGEST,)
         assert final["text"].count("₹") == 2 and all(
             i["outcome"] == "answer" for i in final["outcomes"]
         )
