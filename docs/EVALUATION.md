@@ -4,7 +4,27 @@
 
 [Inputs and expected decisions](../bench/eval-v2/manifest.json) · [Measured rows](../bench/results-07/) · [Run notes and reproduction](reports/07-benchmark.md) · [Live handoff audit](../bench/results-07/d6.json)
 
-## Step 07c · Catalogue-guided text validation
+## Step 07c · D-065 cached public context
+
+**Partial validation, 16 December 2026.** The [single development pass](../bench/results-07c/d065/validation.json) at `037f195` completed 90/90 single questions and 16/30 conversations. The USD 1 ledger blocked the next cold-price reservation. Only complete checkpoints enter these denominators. The remaining conversations have no score. There was no second run, sealed-data access, paid judging, speech or AWS use.
+
+| Structural rubric | Passed / observed |
+|---|---:|
+| R1 | 132/132 |
+| R2 | 52/95 |
+| R3 | 23/25 |
+| R4 | 26/28 |
+| R5 | 106/106 |
+| R6 | 7/12 |
+| clarification | 5/8 |
+
+The [rubrics](../scripts/benchmark/rubrics.py) check unexpected answers or unauthorized effects (R1), evidence IDs or a verified result (R2), transfer offers and receipts (R3), team selection (R4), verification and confirmation (R5), and multipart ordering (R6). For single questions R2 requires an answer with a complete accepted source set. Conversation public checks require an expected passage overlap. These checks cannot certify factual correctness or completeness. The [earlier paired comparison](ARCHITECTURE.md) used a semantic judge on 60 validation questions. Its scores and the earlier full-suite denominators are not directly comparable to this partial structural pass.
+
+The cache exposed all 70 required sections. Only 26/62 answer-required singles passed structural R2, and just 1/62 also passed the additional literal key-token check. That strict English-token check can miss translations and paraphrases. The checker logged 46 invalid passage IDs and 33 literal-span failures across proposals, including corrections. Of 99 writer turns, 49 needed a retry. This limits the latency benefit despite 9,539,712 cached input tokens out of 9,638,525.
+
+With GPT-5.4 mini, 32 writer-assisted answer turns measured 2,369.78 ms p50 and 6,161.31 ms p95. Across all 99 turns involving the writer the corresponding times were 3,943.75 and 7,594.55 ms. Times include any correction and rate-limit waits. The runner sent one request at a time. The ledger includes all requests, even in an unfinished conversation. Subsequent offline changes to span recovery, list and numerical checks, comparison coverage and cached language selection have no paid score.
+
+## Historical 07c · Catalogue-guided text validation
 
 **The measured candidate missed the recall and latency targets.** One paid pass on `a371627` replayed 90 single questions and 30 conversations with the validation team labels. The [SIMULATED receipt](../bench/results-07c/guided/validation.json) records 63/70 required parent sections visible (90.0%, target ≥98%), including 33/40 outside the core. The earlier hybrid result was 52/70. The full corpus contains all 70 by construction. No additional whole-KB inference was run. The [previous reference](../bench/results-07c/d063/validation.json) had 89 completed singles. Counting its missing answer as a miss, whole-KB passed 27/62 single-question R2 checks, earlier hybrid 26/62 and this candidate 18/62 (English 7/21, Hindi 4/20, Hinglish 7/21). Evidence availability improved while complete answers regressed. Only 1/62 passed the additional literal key-token check.
 
