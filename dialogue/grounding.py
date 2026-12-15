@@ -102,6 +102,9 @@ CONNECTORS = frozenset(
     """
 a an the and or to with for of in from at on into by per as if only also up than between is are be
 has have can may must you your it this that its there here get need required comes includes include
+provide provides obtain needed necessary must required listed submit present need carry use using used choose show
+open opening kholna kholne lagte lagenge dono aapke aapki apne aur bhi hain hona hote dene
+चाहिए ज़रूरत ज़रूरी चाहिए दोनों रखने अपने लिए होना कराने करें इस्तेमाल ज़रूरत जरूरत करने के
 require requires brand ceiling ho honi hona kholne kehte ya usse jo bhi ya milega chalega bhar hoga plus
 होगा होनी करते करनी होता हों कमसे फिलहाल समय शर्त जरूरत चाहिए तक चाहिए
 published stated listed maximum upper lower category सबसे छोटी शुरुआती ऊपरी ए बी सी डी हाँ haan yes ye karni
@@ -116,6 +119,39 @@ shuru umar umr saalana saal bar baar wala wali के की का पर म�
 """.split()  # noqa: SIM905
 )
 TRANSLATE = {
+    "ceiling": "maximum",
+    "needed": "required",
+    "papers": "document",
+    "applicants": "customer",
+    "applicant": "customer",
+    "obtain": "get",
+    "necessary": "required",
+    "redeemed": "redemption",
+    "redeeming": "redemption",
+    "usual": "generally",
+    "usually": "generally",
+    "prevailing": "current",
+    "applicable": "current",
+    "ownership": "own",
+    "owned": "own",
+    "owner": "own",
+    "electronic": "digital",
+    "web": "online",
+    "repaying": "repayment",
+    "borrower": "customer",
+    "environmental": "environmentally",
+    "protects": "protection",
+    "picked": "pickup",
+    "delivered": "delivery",
+    "दस्तावेज": "document",
+    "कागज़ात": "document",
+    "आधार": "aadhaar",
+    "पैन": "pan",
+    "मालिक": "own",
+    "गिरवी": "pledge",
+    "खाता": "account",
+    "खोलने": "open",
+    "निवेश": "investment",
     "उम्र": "age",
     "आयु": "age",
     "अवधि": "tenure",
@@ -288,6 +324,15 @@ def check_clause(text, p, question):
         or p["section"][0] == "Debit cards"
     ):
         raise Rejected("fee")
+    if p["id"] == "rates-5-0-29":
+        # Legacy replay format must also bind the two distinct monetary roles.
+        norm = numeric_text(text)
+        for role, value in (("minimum", 10), ("maximum", 1300)):
+            match = re.search(rf"\b{role}\s*(?:of|is|:)?\s*₹?\s*(\d+(?:\.\d+)?)", norm)
+            if not match or Decimal(match[1]) != value:
+                raise Rejected("relation")
+        if ("%", Decimal(15)) not in given:
+            raise Rejected("relation")
     if p["id"] in {"rates-7-0-5", "rates-7-0-6", "rates-7-0-7"}:
         q = canonical(question)
         if "inward" in q and any(v != 0 for _, v in given):

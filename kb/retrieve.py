@@ -180,7 +180,37 @@ def matches_vehicle(question, passage):
 
 
 VARIANTS = frozenset(
-    ["royale", "platinum", "world", "digital", "value", "kisan", "swadesh", "vikaas", "ivy", "eternity", "vetta", "altura", "alturaplus", "zenith", "zenithplus", "lit", "xcite", "gold", "personal", "education", "tractor", "green", "fcnr", "nre", "nro", "rd", "neft", "rtgs", "imps"]
+    [
+        "royale",
+        "platinum",
+        "world",
+        "digital",
+        "value",
+        "kisan",
+        "swadesh",
+        "vikaas",
+        "ivy",
+        "eternity",
+        "vetta",
+        "altura",
+        "alturaplus",
+        "zenith",
+        "zenithplus",
+        "lit",
+        "xcite",
+        "gold",
+        "personal",
+        "education",
+        "tractor",
+        "green",
+        "fcnr",
+        "nre",
+        "nro",
+        "rd",
+        "neft",
+        "rtgs",
+        "imps",
+    ]
 )
 
 

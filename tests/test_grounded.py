@@ -97,7 +97,7 @@ def test_private_bypasses_writer(monkeypatch, q):
     assert session.turn(q).kind == "verify"
 
 
-def test_public_cascade_rewrite_and_fail_closed(monkeypatch):
+def test_public_cascade_single_call_and_fail_closed(monkeypatch):
     from dialogue import generation
     from dialogue.llm import Model
     from dialogue.session import Session
@@ -111,22 +111,28 @@ def test_public_cascade_rewrite_and_fail_closed(monkeypatch):
 
         def complete(_, stage, instructions, data, *args):
             calls.append(stage)
-            if stage == "rewrite":
-                return {
-                    "subject": "recurring deposit",
-                    "aspect": "minimum monthly instalment",
-                    "public": True,
-                }
-            assert "casa-p956" in {r[0] for r in data["rows_id_date_heading_text"]}
-            return {"parts": [{"id": "casa-p956", "text": text}]}
+            assert "casa-p956" in {r[0] for r in data["rows"]}
+            return {
+                "claims": [
+                    {
+                        "ids": ["casa-p956"],
+                        "subject": "RD",
+                        "attribute": "instalment",
+                        "value": "₹100",
+                        "qualifiers": "minimum monthly",
+                        "text": text,
+                    }
+                ],
+                "missing": [],
+            }
 
         monkeypatch.setattr(generation, "completion", complete)
         reply = session.turn("आरडी में कम से कम कितना देना होगा?")
-        assert calls == ["rewrite", "writer"]
+        assert calls == ["writer"]
         return reply
 
-    assert run("RD की न्यूनतम मासिक किस्त ₹100 है।").citations
-    bad = run("RD की न्यूनतम मासिक किस्त ₹200 है।")
+    assert run("आरडी की न्यूनतम मासिक किस्त ₹100 है।").citations
+    bad = run("आरडी की न्यूनतम मासिक किस्त ₹200 है।")
     assert bad.reason == "unknown" and bad.queue and "200" not in bad.text
 
 
@@ -164,23 +170,16 @@ def test_template_and_weak_query_never_reach_writer(monkeypatch):
 
     stages = []
 
-    def rewrite(_, stage, *args):
-        stages.append(stage)
-        assert stage == "rewrite"
-        return {
-            "public": True,
-            "subject": "locker",
-            "aspect": "unlisted asteroid insurance",
-        }
-
-    monkeypatch.setattr(generation, "completion", rewrite)
+    monkeypatch.setattr(
+        generation, "completion", lambda _, stage, *args: stages.append(stage)
+    )
     session = Session(
         lambda _: pytest.fail("private submission"), provider=Model("openai")
     )
     session.cascade = True
     assert session.turn("Compare savings and FD").citations and not stages
     assert session.turn("Are asteroid samples insured in a locker?").reason == "unknown"
-    assert stages == ["rewrite"]
+    assert not stages
 
 
 def test_call_exposes_only_public_citation_metadata(caller, db, monkeypatch):
@@ -189,13 +188,20 @@ def test_call_exposes_only_public_citation_metadata(caller, db, monkeypatch):
     from dialogue.llm import Model
 
     def complete(model, stage, instruction, data, *args):
-        if stage == "rewrite":
-            return {
-                "public": True,
-                "subject": "Vetta credit card",
-                "aspect": "annual fee",
-            }
-        return {"parts": [{"id": "rates-5-0-4", "text": "Vetta annual fee is ₹2,999."}]}
+        assert stage == "writer"
+        return {
+            "claims": [
+                {
+                    "ids": ["rates-5-0-4"],
+                    "subject": "Vetta card",
+                    "attribute": "fee",
+                    "value": "₹2,999",
+                    "qualifiers": "annual",
+                    "text": "The Vetta card annual fee is ₹2,999.",
+                }
+            ],
+            "missing": [],
+        }
 
     monkeypatch.setattr(generation, "completion", complete)
     monkeypatch.setattr(
