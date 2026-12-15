@@ -120,6 +120,9 @@ def qualifiers(q, passage, quote, speech):
     for group in DIMENSIONS:
         want = asked & group
         found = (quoted & group) or (full & group) or (modes(heading) & group)
+        # A subspan can omit "non-" or a preceding direction label.
+        if want and full & group and not want & full & group:
+            raise Rejected("qualifier")
         if want and ((found and not want & found) or (spoken & group) - want):
             raise Rejected("qualifier")
         if len(found) > 1 and len(want) == 1:
@@ -167,6 +170,11 @@ def render_band(passage, quote, text):
             raise Rejected("range")
         return text + " — " + band
     bands = list(RANGE.finditer(quote))
+    # A clipped savings-rate quote cannot silently discard its amount band.
+    if not bands and "%" in normalize(text) and RANGE.search(passage.get("text", "")):
+        for clause in re.split(r"[;|]|(?<=\.)\s+(?=\([a-z]\))", passage["text"]):
+            if RANGE.search(clause) and literal(quote) in literal(clause):
+                raise Rejected("range")
     if len(bands) > 1:
         # Never attach every band of a multi-rate row to a single rate.
         if not any(m[0] in text for m in bands):
@@ -215,6 +223,28 @@ def conflicts(q, rows):
         | set.union(*DIMENSIONS)
         | {"saving", "current", "fd", "rd", "neft", "rtgs", "imps", "upi"}
     )
+    # Publication headings also identify variants outside the alias vocabulary.
+    headings = [modes(" ".join(p.get("section", []))) for p, _, _ in rows]
+    distinct = set().union(*headings) - {
+        "card",
+        "account",
+        "fee",
+        "charge",
+        "rate",
+        "interest",
+        "annual",
+        "processing",
+        "loan",
+        "deposit",
+        "minimum",
+        "maximum",
+        "month",
+        "year",
+        "bank",
+        "au",
+        "balance",
+    }
+    variants.update(word for word in distinct if word.isalpha())
     for index, (p, quote, text) in enumerate(rows):
         values = quantities(normalize(text))
         if re.search(FREE, normalize(text)):
@@ -224,6 +254,14 @@ def conflicts(q, rows):
         evidence = modes(" ".join(p.get("section", [])) + " " + quote)
         labels = asked & variants
         score = len(labels & evidence)
+        for dimension in (CARDS, SAVINGS, LOANS, {"fd", "rd"}, {"saving", "current"}):
+            if (
+                labels & dimension
+                and evidence & dimension
+                and not labels & evidence & dimension
+            ):
+                score = 0
+                break
         attr = attributes(text) or attributes(q)
         if not attr:
             attr = modes(text) & {

@@ -301,3 +301,32 @@ def test_prose_band_and_quote_normalization():
     verify("", {"text": "₹25 lakh"}, "₹25 lakh", "twenty five lakh")
     with pytest.raises(Rejected):
         verify("", {"text": "₹5 lakh"}, "₹5 lakh", "twenty five lakh")
+
+
+def test_clipping_cannot_remove_a_qualifier_or_threshold():
+    body = "Non-callable deposits pay 6%."
+    with pytest.raises(Rejected, match="qualifier"):
+        verify("callable deposits", {"text": body}, "callable deposits pay 6%.", "6%")
+    body = "For balances above ₹10 lakh up to ₹25 crore the rate is 6.50%."
+    with pytest.raises(Rejected, match="range"):
+        render_band({"text": body}, "6.50%", "6.50%")
+
+
+def test_invalid_delta_preserves_source_claims():
+    from dialogue.generation import screen
+
+    row = approved_passages()["rates-2-0-10"]
+    q = "compare regular and senior fd rates"
+    claims = [
+        {"passage_id": row["id"], "quote": row["text"], "say": s}
+        for s in ("Regular 7.10%.", "Senior 7.60%. The difference is 9%.")
+    ]
+    claims[1]["difference"] = "9%"
+    part = {"question": q, "status": "answered", "type": "public", "claims": claims}
+    diagnostic = {"rejections": []}
+    results = screen([part], q, "en", [], diagnostic)
+    assert len(results) == 2 and diagnostic["difference_drops"] == 2
+    assert all("9%" not in text for _, _, text in results.values())
+    claims[1].update(say="Senior 7.60%.", difference="0.50%")
+    results = screen([part], q, "en", [], diagnostic)
+    assert "7.60% − 7.10% = 0.50 percentage points" in results[0, 1][2]

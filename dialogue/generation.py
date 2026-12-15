@@ -506,6 +506,22 @@ def screen(parts, q, lang, history, diagnostic):
             try:
                 if p.get("language", lang) != lang:
                     raise Rejected("language")
+                # Arithmetic belongs only in the structured delta. Salvage the
+                # quoted sentence if a writer appends a free-form calculation.
+                sentences = re.split(r"(?<=[.!?।])\s+", c["say"])
+                if (
+                    len(sentences) > 1
+                    and re.search(
+                        r"difference|cheaper|higher by|lower by|अंतर|सस्ता|antar|sasta|[=−]",
+                        sentences[-1],
+                        re.IGNORECASE,
+                    )
+                    and re.search(r"\d", sentences[-1])
+                ):
+                    c = c | {"say": " ".join(sentences[:-1])}
+                    diagnostic["difference_drops"] = (
+                        diagnostic.get("difference_drops", 0) + 1
+                    )
                 item = checked(p | {"claims": [c]}, q, lang, scope, diagnostic)
                 rows.append((item.reply.citations[0], c["quote"], item.reply.text))
                 locations.append((i, j))
