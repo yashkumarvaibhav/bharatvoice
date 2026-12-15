@@ -134,10 +134,12 @@ Resources:
               echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' >/run/bv-hosts
               export GIT_SSH_COMMAND="ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/run/bv-hosts"
               stage=$(mktemp -d /opt/bv.XXXXXX)
+              umask 022  # Private staging directory, readable image and init SQL.
               git clone --no-checkout --single-branch --branch task/06b-aws-deploy --filter=blob:none git@github.com:yashkumarvaibhav/bharatvoice.git "$stage"
               cd "$stage"
               # Never fetch the organiser recordings or historical sample assets.
-              git checkout ${Revision} -- .dockerignore Dockerfile Caddyfile compose.production.yaml pyproject.toml uv.lock app bank control db dialogue kb voice web data/kb/passages.jsonl data/organiser/Inbound_Voice_Agent_Dummy_Data.xlsx
+              git sparse-checkout set --no-cone /.dockerignore /Dockerfile /Caddyfile /compose.production.yaml /pyproject.toml /uv.lock /app /bank /control /db /dialogue /kb /voice /web /data/kb/passages.jsonl /data/organiser/Inbound_Voice_Agent_Dummy_Data.xlsx
+              git checkout --detach --force ${Revision}
               echo '${Revision}' >REVISION
               mv "$stage" /opt/bharatvoice
             )
