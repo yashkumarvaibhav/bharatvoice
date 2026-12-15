@@ -18,6 +18,7 @@ from dialogue.questions import (
     topic,
 )
 from dialogue.refusals import forbidden
+from dialogue.rewrite import product_terms
 from dialogue.session import Request, redact
 from dialogue.teams import canonical_team, team
 
@@ -65,7 +66,14 @@ class Conversation:
                 multi = False
             protected = (
                 not q
-                or forbidden(q)
+                or (
+                    forbidden(q)
+                    and not (
+                        forbidden(q) == "owner"
+                        and product_terms(q)
+                        and not ACTION.search(q)
+                    )
+                )
                 or URGENT.search(q)
                 or s.pending
                 or s.awaiting
@@ -337,6 +345,15 @@ class Conversation:
             last = reply
             private |= reply.kind == "read"
             sources.update({p["id"]: p for p in reply.citations})
+            if (
+                self.planned
+                and item.checked
+                and reply.kind == "clarify"
+                and reply.queue
+            ):
+                # A check failed. Offer assistance without delivering a ticket.
+                lines.append(reply.text)
+                continue
             if self.planned and item.checked and reply.kind == "clarify":
                 self.clarifications.append(reply)
                 continue
@@ -395,12 +412,18 @@ class Conversation:
                         return reply
                 else:
                     self.unresolved.append(item)
-                if len(self.items) > 1 and reply.kind == "handoff":
+                if len(self.items) > 1 and reply.kind == "handoff" and not item.checked:
                     continue
-            if not (len(self.items) > 1 and reply.kind == "handoff"):
+            if self.planned and reply.kind == "handoff" and item.checked:
+                from dialogue.generation import unconfirmed
+
+                lines.append(unconfirmed(s.language, None, item.text).text)
+            elif not (len(self.items) > 1 and reply.kind == "handoff"):
                 lines.append(reply.text)
         if self.clarifications:
             prompt = self.clarifications.pop(0)
+            lines.extend(r.text for r in self.clarifications)
+            self.clarifications.clear()
             return replace(
                 prompt,
                 text=" ".join([*lines, prompt.text]),
@@ -414,7 +437,7 @@ class Conversation:
                 and reply.kind == "handoff"
                 and not reply.reason
             ) and self.unresolved:
-                return self.transfer(self.unresolved[0].team, [], sources)
+                return self.transfer(self.unresolved[0].team, lines, sources)
             return last
         if self.unresolved:
             self.choices = list(dict.fromkeys(i.team for i in self.unresolved))

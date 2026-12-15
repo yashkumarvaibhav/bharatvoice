@@ -30,7 +30,7 @@ IDENTIFIER = re.compile(
 def public_only(q):
     from dialogue.holdings import intent
     from dialogue.questions import ACTION, URGENT
-    from dialogue.rewrite import existing_read, private_query
+    from dialogue.rewrite import existing_read, private_query, product_terms
     from dialogue.session import redact
 
     q = q.casefold()
@@ -50,8 +50,8 @@ def public_only(q):
         if s.strip()
         and not (
             intent(s)
-            or existing_read(s)
-            or private_query(s)
+            or (existing_read(s) or private_query(s))
+            and not product_terms(s)
             or ACTION.search(s)
             or URGENT.search(s)
         )
@@ -200,6 +200,7 @@ def parse(content):
             "status",
             "attribute",
             "follow_up",
+            "options",
         }:
             del p[key]
         p.setdefault("claims", [])

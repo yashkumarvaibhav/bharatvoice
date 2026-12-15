@@ -635,7 +635,10 @@ class Session:
                 return stopped
         if re.search("fraud|धोखा", q):
             return self.offer("Fraud")
-        if re.search("human|executive|agent|someone who can help|इंसान|प्रतिनिधि", q):
+        if re.search(
+            "human|executive|agent|talk to a person|someone who can help|इंसान|प्रतिनिधि",
+            q,
+        ):
             self.clear()
             return replace(
                 self.say(
@@ -1045,13 +1048,30 @@ class Session:
             self.clear()
             self.parsed = None
             good = [p.reply for p in parts if p.reply and p.reply.kind == "answer"]
-            gaps = [p.reply for p in parts if p.reply and p.reply.queue]
+            if parts and all(p.reply and p.kind == "public" for p in parts):
+                replies = [p.reply for p in parts]
+                return Reply(
+                    self.language,
+                    "clarify"
+                    if any(r.kind == "clarify" for r in replies)
+                    else "answer",
+                    " ".join(r.text for r in replies),
+                    next((r.queue for r in replies if r.queue), None),
+                    tuple(c for r in replies for c in r.citations),
+                )
+            gaps = [
+                p.reply
+                for p in parts
+                if p.reply and p.reply.queue and p.reply.kind != "answer"
+            ]
             if good and gaps:
                 return replace(
                     gaps[0],
                     text=" ".join(r.text for r in [*good, gaps[0]]),
                     citations=tuple(c for r in good for c in r.citations),
                 )
+            if not parts and self.journey(original):
+                return self.lookup(q)
             if not parts or any(not p.reply or p.reply.queue for p in parts):
                 return self.decline(
                     "unknown",

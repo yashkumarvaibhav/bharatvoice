@@ -8,9 +8,10 @@ from functools import cache
 from itertools import pairwise
 
 from dialogue import budget
-from dialogue.answers import DIGEST, Reply, approved, approved_passages, gap, say
+from dialogue.answers import DIGEST, Reply, approved, approved_passages, say
 from dialogue.cache_checks import render_band, verify
 from dialogue.claims import clarify
+from dialogue.completeness import attribute, missing_side, options, sentence, supplies
 from dialogue.conditions import DANGER
 from dialogue.evidence import LANG, check, language_ok, senior
 from dialogue.grounding import Rejected
@@ -284,6 +285,14 @@ def plan(model, data, diagnostic):
                 p.update(type="public", status="retrieve", claims=[])
         if p["type"] not in {"public", "not_in_kb"}:
             continue
+        if (
+            whole
+            and p.get("status") == "clarify"
+            and options(
+                p, next(k for k, v in LANG.items() if v == data["reply_language"])
+            )
+        ):
+            continue
         if whole and p.get("status") not in {"clarify", "retrieve"}:
             continue
         if fragment and fragment in data["caller"]:
@@ -394,7 +403,8 @@ Answer the actual question first (yes/no or value), then the conditions. Every p
 For comparisons state EACH value in its own labelled claim in the same part, which is higher or cheaper and by how much. For each adjacent pair put the absolute difference with unit in the later claim's optional difference field (use % for percentage points); code checks the two quoted operands and speaks the calculation. Never include computed numbers in say. No other arithmetic. Do not calculate earnings or EMIs; state the published terms and offer a person via not_in_kb for unsupported calculations.
 State the applicable slab/range exactly as written in the quote. Quote only the relevant contiguous clause for multi-slab prose. Confirm colloquial amounts or durations before the value in the caller's language (sawa saal means 15 months, paune do saal means 21 months, dedh crore means ₹1.5 crore), only with quote-supported quantities.
 Include GST or applicable taxes, units and frequency (% p.a., per month, per transaction, per quarter or one-time), customer category, account/card variant, residency, callability, foreign currency and its amount slab, waivers and exceptions. Mark supporting thresholds and slabs as context. Omit unrelated minima and boilerplate. Never repeat caller numbers outside the quote. Code appends the effective date from cited rate/charge metadata; never invent or repeat a date.
-Return JSON: {"parts":[{"question":"...","type":"public|personal|action|not_in_kb","follow_up":false,"attribute":"rate|fee|limit|other","conditions":"resolved conditions","status":"answered|clarify|not_in_kb","claims":[{"role":"answer|context","passage_id":"...","quote":"...","say":"...","difference":""}],"clarify":"..."}],"reply":"<full spoken reply>"}
+Use complete, self-contained grammatical sentences, never continuation fragments. Each comparison side needs its own labelled answer claim. For clarification provide two or more exact short product or category labels from the KB in options. Set follow_up true when inheriting conditions. Keep reply empty.
+Return JSON: {"parts":[{"question":"...","type":"public|personal|action|not_in_kb","follow_up":false,"attribute":"rate|fee|limit|other","conditions":"resolved conditions","status":"answered|clarify|not_in_kb","claims":[{"role":"answer|context","passage_id":"...","quote":"...","say":"...","difference":""}],"options":[],"clarify":"..."}],"reply":""}
 
 KB:
 """ + "\n".join(line(p) for p in approved_passages().values())
@@ -417,6 +427,8 @@ def checked(part, q, lang, context, diagnostic=None):
         return Part(fragment, kind, None, part["personal_field"])
     group = destination(fragment, part.get("section_ids", []), part.get("team"))
     if kind == "public" and part["status"] == "clarify":
+        if prompt := options(part, lang):
+            return Part(fragment, kind, prompt)
         if "slot_prompt" in part:
             return Part(fragment, kind, part["slot_prompt"])
         # A free-form clarification could itself contain unchecked facts.
@@ -432,7 +444,7 @@ def checked(part, q, lang, context, diagnostic=None):
         elif re.search("tenure|period|term|अवधि", detail):
             prompts = ("For how long?", "कितनी अवधि के लिए?", "Kitne samay ke liye?")
         else:
-            prompts = ("Which product variant?", "कौन सा प्रकार?", "Kaunsa variant?")
+            return Part(fragment, kind, unconfirmed(lang, group, fragment))
         return Part(fragment, kind, say(lang, "clarify", *prompts))
     if kind == "public" and part["status"] == "answered" and part["claims"]:
         lines = []
@@ -448,7 +460,7 @@ def checked(part, q, lang, context, diagnostic=None):
                 if DANGER.search(text):
                     raise Rejected("unsafe")
                 verify(context, p, claim["quote"], text)
-                text = render_band(p, claim["quote"], text)
+                text = sentence(render_band(p, claim["quote"], text, context, lang))
                 try:
                     check(context, p, claim["quote"], text)
                 except Rejected as warning:
@@ -558,15 +570,59 @@ def screen(parts, q, lang, history, diagnostic):
             {"part": i, "claim": j, "reason": reason}
         )
         diagnostic["rejections"].append(reason)
-    return enrich(
+    accepted = {
+        key: row for key, row in zip(locations, rows, strict=True) if key not in failed
+    }
+    for i, part in enumerate(parts):
+        keys = [key for key in accepted if key[0] == i]
+        if not keys:
+            continue
+        attr = attribute(part["question"], part.get("attribute"))
+        if (
+            attr == "other"
+            and len(parts) == 1
+            and history
+            and (
+                part.get("follow_up")
+                or re.match(r"and |actually |what about|aur |और ", q)
+            )
+        ):
+            for prior, _ in reversed(history):
+                attr = attribute(prior)
+                if attr != "other":
+                    break
+        primary = [key for key in keys if supplies(attr, part["claims"][key[1]])]
+        if not primary:
+            diagnostic.setdefault("missing_values", []).append(i)
+            for key in keys:
+                del accepted[key]
+    return enrich(accepted, parts, lang, diagnostic)
+
+
+def unconfirmed(lang, group, question, side=""):
+    from dialogue.claims import ATTRIBUTES
+    from kb.retrieve import terms
+
+    keys = terms(question)
+    en, hi, mix = next(
+        (v for k, v in ATTRIBUTES.items() if k in keys),
         {
-            key: row
-            for key, row in zip(locations, rows, strict=True)
-            if key not in failed
-        },
-        parts,
+            "rate": ("the rate", "दर", "rate"),
+            "limit": ("the limit", "सीमा", "limit"),
+            "fee": ("the fee", "शुल्क", "fee"),
+        }.get(attribute(question), ("that value", "इस जानकारी", "yeh value")),
+    )
+    if side == "other":
+        en, hi, mix = "the other case", "दूसरे विकल्प", "doosra option"
+    elif side:
+        en = hi = mix = side
+    return say(
         lang,
-        diagnostic,
+        "clarify",
+        f"I can't confirm {en}.",
+        f"मैं {hi} की पुष्टि नहीं कर सकती।",
+        f"Main {mix} confirm nahi kar sakti.",
+        group,
     )
 
 
@@ -586,6 +642,25 @@ def cache_result(parts, q, lang, history, diagnostic):
         if rows:
             citations = {row["id"]: row for row, _, _ in rows}
             text = " ".join(t for _, _, t in rows)
+            side = missing_side(question, text, len(rows))
+            if side:
+                offer = unconfirmed(
+                    lang, destination(question, [], None), question, side
+                )
+                result.append(
+                    Part(
+                        question,
+                        "public",
+                        Reply(
+                            lang,
+                            "answer",
+                            text + " " + offer.text,
+                            offer.queue,
+                            tuple(citations.values()),
+                        ),
+                    )
+                )
+                continue
             result.append(
                 Part(
                     question,
@@ -597,8 +672,10 @@ def cache_result(parts, q, lang, history, diagnostic):
             result.append(
                 Part(
                     question,
-                    "not_in_kb",
-                    missing(lang, destination(question, [], p.get("team")), question),
+                    "public",
+                    unconfirmed(
+                        lang, destination(question, [], p.get("team")), question
+                    ),
                 )
             )
     return result
@@ -753,7 +830,8 @@ def propose(model, q, lang, previous="", history=None):
                 if question and speech:
                     history.append((question, speech))
                     del history[:-8]
-        cover(q, lang, result)
+        if result:
+            cover(q, lang, result)
         diagnostic["status"] = "checked"
         return result
     except budget.Limit:
@@ -761,7 +839,7 @@ def propose(model, q, lang, previous="", history=None):
     except Rejected as exc:
         diagnostic["rejections"].append(str(exc))
         if str(exc) == "unavailable":
-            return [Part(q, "not_in_kb", missing(lang, destination(q, [], None), q))]
+            return [Part(q, "public", unconfirmed(lang, destination(q, [], None), q))]
         return []
     except Exception:  # noqa: BLE001 - fail closed without retaining provider payloads
         return []
@@ -784,7 +862,11 @@ def cover(q, lang, result):
             r"\b(?:what|how|when|where|which|can|kya|kitn[aei])\b|क्या|कितन|कैसे", clause
         ):
             result.append(
-                Part(clause, "not_in_kb", gap(lang, destination(clause, [], None)))
+                Part(
+                    clause,
+                    "public",
+                    unconfirmed(lang, destination(clause, [], None), clause),
+                )
             )
 
 
@@ -800,7 +882,7 @@ def missing(lang, group, question):
     return say(
         lang,
         "handoff",
-        f"I can't verify {en}.",
+        f"I can't confirm {en}.",
         f"मैं {hi} की पुष्टि नहीं कर सकती।",
         f"Main {mix} verify nahi kar sakti.",
         group,

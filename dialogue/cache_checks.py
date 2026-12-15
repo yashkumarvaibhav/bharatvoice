@@ -127,8 +127,32 @@ def qualifiers(q, passage, quote, speech):
             raise Rejected("qualifier")
         if len(found) > 1 and len(want) == 1:
             # Bind the value even when both directions appear in one list.
-            cells = re.split(r"[;|,](?!\d)", passage["text"])
-            named = [cell for cell in cells if want & modes(cell)]
+            named = []
+            # A direction governs its entire column, including comma-separated slabs.
+            columns = passage["text"].split("|")
+            headers = (
+                passage["section"][-1].split("|") if passage.get("section") else []
+            )
+            if (
+                group == {"inward", "outward"}
+                and len(headers) <= len(columns)
+                and all(modes(h) & group for h in headers)
+            ):
+                named = [
+                    v
+                    for h, v in zip(headers, columns[-len(headers) :], strict=True)
+                    if want & modes(h)
+                ]
+            if not named:
+                for column in columns:
+                    if len(modes(column) & group) > 1:
+                        named.extend(
+                            cell
+                            for cell in re.split(r"[;,](?!\d)", column)
+                            if want & modes(cell)
+                        )
+                    elif want & modes(column):
+                        named.append(column)
             if named and any(
                 quantities(normalize(cell)) or re.search(FREE, normalize(cell))
                 for cell in named
@@ -153,22 +177,33 @@ RANGE = re.compile(
 )
 
 
-def render_band(passage, quote, text):
+def render_band(passage, quote, text, scope="", lang="en"):
     if passage.get("section") and slab(passage):
         band = passage["text"].split("|")[0].strip()
         if literal(band) not in literal(quote):
             raise Rejected("range")
-        # Never speak a generated FD boundary. Preserve only the rate and labels.
-        if band in text:
-            if re.search(
-                r"\d",
-                re.sub(r"\d+(?:\.\d+)?\s*%", "", normalize(text.replace(band, "", 1))),
-            ):
-                raise Rejected("range")
-            return text
-        if re.search(r"\d", re.sub(r"\d+(?:\.\d+)?\s*%", "", normalize(text))):
+        # verify() already bound the rate to the quoted column. Replace a
+        # spoken endpoint with the full published band. Never accept a changed range.
+        rest = re.sub(re.escape(band), "", text, count=1, flags=re.IGNORECASE)
+        if RANGE.search(rest):
             raise Rejected("range")
-        return text + " — " + band
+        if rest != text:
+            return re.sub(re.escape(band), band, text, count=1, flags=re.IGNORECASE)
+        if re.search(r"\d", re.sub(r"\d+(?:\.\d+)?\s*%", "", normalize(text))):
+            rate = re.search(r"\d+(?:\.\d+)?\s*%", normalize(text))
+            if not rate:
+                raise Rejected("range")
+            is_senior = "senior" in modes(text) or (
+                senior(scope) and "regular" not in modes(text)
+            )
+            category = "Senior" if is_senior else "Regular"
+            label = "वरिष्ठ" if is_senior else "सामान्य"
+            return {
+                "en": f"The {category} FD rate for {band} is {rate[0]}.",
+                "hi": f"{band} के लिए {label} एफडी दर {rate[0]} है।",
+                "hinglish": f"{band} ke liye {category} FD rate {rate[0]} hai.",
+            }[lang]
+        return text.rstrip(".।") + " (" + band + ")."
     bands = list(RANGE.finditer(quote))
     # A clipped savings-rate quote cannot silently discard its amount band.
     if not bands and "%" in normalize(text) and RANGE.search(passage.get("text", "")):
@@ -286,16 +321,40 @@ def conflicts(q, rows):
         if re.search(r"fee|charge|शुल्क", q, re.IGNORECASE) and "rate" not in q:
             kind = "fee"
             attr = attributes(text) or attributes(q)
+        # Distinct requested product headings, tariff cells and conditions
+        # can all legitimately have different values, even in the same row.
+        spoken = modes(text)
         comparison = set()
         for dimension in (
             *DIMENSIONS,
-            CARDS | SAVINGS | LOANS,
+            CARDS,
+            SAVINGS,
+            LOANS,
+            distinct,
             {"saving", "current", "fd", "rd"},
             {"neft", "rtgs", "imps", "upi"},
+            {"first", "second", "1st", "2nd", "पहली", "दूसरी", "pehli", "dusri"},
+            {
+                "annual",
+                "joining",
+                "renewal",
+                "replacement",
+                "processing",
+                "foreclosure",
+            },
         ):
-            if len(asked & dimension) > 1:
-                comparison.update((modes(text) & dimension) or (evidence & dimension))
-        bands = tuple(RANGE.findall(quote))
+            requested = asked & dimension
+            if len(requested) > 1:
+                comparison.update((spoken & requested) or (evidence & requested))
+        # The same amount at an inclusive endpoint and just above it
+        # belongs to two different slabs. Use the source condition, not price.
+        bands = tuple(
+            normalize(m[0])
+            for m in RANGE.finditer(quote)
+            if normalize(m[0]) in normalize(text) or len(RANGE.findall(quote)) == 1
+        )
+        if p.get("section") and slab(p):
+            bands = (normalize(p["text"].split("|")[0]),)
         key = (frozenset(attr), kind, frozenset(comparison), bands)
         groups.setdefault(key, []).append((index, score, values))
     rejected = set()

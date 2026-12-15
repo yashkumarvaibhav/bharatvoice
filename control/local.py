@@ -138,10 +138,11 @@ class LocalCall:
             if (
                 not self.cursor
                 or cursor != self.cursor
-                or self.phase
-                in {"verify", "confirm", "receipt_pending", "acknowledged"}
+                or self.phase in {"verify", "confirm", "receipt_pending"}
             ):
                 raise Stale
+            if self.phase == "acknowledged":
+                return self._step(cursor, "turn", None)
             value, clarification = self.numbers.hear(
                 text, self.session.language, confidence
             )
@@ -155,6 +156,18 @@ class LocalCall:
             self.plan = Conversation(self.session)
         if not self.cursor or cursor != self.cursor:
             raise Stale
+        if self.phase == "acknowledged" and action == "turn":
+            # The durable transfer closes the call. Never replay a receipt,
+            # consume caller data or resume a private operation after delivery.
+            return self.view(
+                self.session.say(
+                    "acknowledged",
+                    "This call has ended after transfer. Please start a new call for another question.",
+                    "ट्रांसफ़र के बाद कॉल समाप्त हो गई है। अगले सवाल के लिए फिर कॉल करें।",
+                    "Transfer ke baad call khatam ho gayi hai. Agle sawaal ke liye nayi call kijiye.",
+                ),
+                include_plan=False,
+            )
         if self.phase in ("acknowledged", "receipt_pending") and action != "retry":
             if action in {"verify", "confirm", "cancel"}:
                 notice = self.session.say(

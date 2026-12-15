@@ -388,7 +388,10 @@ def public_terms(q):
 
 def product_terms(q):
     """Product attributes remain public even with a possessive determiner."""
-    if re.search(r"\b(?:did i earn|earned|credited|i am getting)\b", q):
+    if re.search(
+        r"\b(?:did i earn|earned|credited|i am getting|existing|my (?:actual |current |available )?balance|his balance|her balance|read (?:my|his|her)|show (?:my|his|her))\b|(?:मेरा|उसका) बैलेंस बत",
+        q,
+    ):
         return False
     if (
         re.search(r"\b(?:my|meri|mere|mera) (?:fd|fixed deposit)\b|मेरी एफडी", q)
@@ -406,7 +409,7 @@ def product_terms(q):
     return bool(
         prospective(q)
         or re.search(
-            r"\b(?:fees?|charges?|rates?|eligib\w*|features?|benefits?|perks?|rules?|criteria|minimum|maximum|average|if i|would i|if we|khol\w*|agar|byaaj|byaj|interest|penalty|waiver|documents?|requirements?)\b|शुल्क|फीस|दर\b|ब्याज|पात्र|योग्य|सुविधा|न्यूनतम|अधिकतम|कम से कम|खोल|अगर|यदि",
+            r"\b(?:fees?|charges?|rates?|eligib\w*|features?|benefits?|perks?|rules?|criteria|required balance|balance required|minimum|maximum|average|if i|would i|if we|khol\w*|agar|byaaj|byaj|interest|penalty|waiver|documents?|requirements?)\b|शुल्क|फीस|दर\b|ब्याज|पात्र|योग्य|सुविधा|न्यूनतम|अधिकतम|कम से कम|खोल|अगर|यदि",
             q,
         )
     )

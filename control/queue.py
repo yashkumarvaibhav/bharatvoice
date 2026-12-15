@@ -130,9 +130,9 @@ class Handoff:
         return say(
             lang,
             "acknowledged",
-            f"{team} received your request. The team will check your identity before helping.",
-            f"{team} को अनुरोध मिल गया है। टीम पहले आपकी पहचान जाँचेगी।",
-            f"{team} queue ko aapki request mil gayi hai. Team aapki pehchaan verify karegi.",
+            f"{team} received your request. The team will check your identity before helping. This call has ended.",
+            f"{team} को अनुरोध मिल गया है। टीम पहले आपकी पहचान जाँचेगी। यह कॉल समाप्त हो गई है।",
+            f"{team} queue ko aapki request mil gayi hai. Team aapki pehchaan verify karegi. Yeh call khatam ho gayi hai.",
         )
 
     def _deliver(self, event, team, available):
