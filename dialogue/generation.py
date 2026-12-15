@@ -60,11 +60,6 @@ PART = closed(
     team=enum(*TEAMS),
     clarify=S,
 )
-SCHEMA = closed(
-    parts={"type": "array", "minItems": 1, "maxItems": 12, "items": PART}, reply=S
-)
-
-
 PLAN = closed(
     parts={
         "type": "array",
@@ -413,7 +408,7 @@ def checked(part, q, lang, context):
             kind,
             Reply(lang, "answer", " ".join(lines), citations=tuple(rows.values())),
         )
-    return Part(fragment, "not_in_kb", gap(lang, group))
+    return Part(fragment, "not_in_kb", missing(lang, group, fragment))
 
 
 def propose(model, q, lang, previous=""):

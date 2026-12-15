@@ -467,6 +467,10 @@ class Session:
         ):
             from dialogue.public_cache import match
 
+            if self.product_model and not switches:
+                from dialogue.evidence import turn_language
+
+                self.language = turn_language(q, self.language)
             cached = match(q, self.language)
         if cached:
             self.clear()

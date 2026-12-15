@@ -152,6 +152,13 @@ def check(q, p, quote, text, *, composite=False):
         if d not in canonical(quote):
             raise Rejected("date")
     if not composite:
+        # A prose waiver or an unrelated bare table index is not a quoted amount.
+        amounts = {v for v, u, _ in numbers(quote) if u == "money"}
+        for cell in quote.split("|")[1:]:
+            if "fee" in terms(cell):
+                amounts.update(v for v, u, _ in numbers(cell) if not u)
+        if any(u == "money" and v not in amounts for v, u, _ in numbers(text)):
+            raise Rejected("quantity")
         bind(q, p, quote, text)
     requested = tags(q)
     source = terms(" ".join([*p["section"], quote]))

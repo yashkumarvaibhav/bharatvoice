@@ -171,3 +171,90 @@ def test_one_cache_call_and_missing_question(monkeypatch):
     )
     assert calls == ["CACHE"]
     assert parts[0].reply.citations and parts[1].reply.queue == "Cards"
+
+
+@pytest.mark.parametrize(
+    "question,body,right,wrong",
+    [
+        ("salary account fee", "Savings: ₹120, Salary: ₹350", "₹350", "₹120"),
+        ("regular rate", "Regular: 6%, Senior: 7%", "6%", "7%"),
+        ("foreclosure charge", "Processing fee 1%; Foreclosure charge 3%", "3%", "1%"),
+        ("altura fee", "₹399 for Altura, ₹699 for Vetta", "₹399", "₹699"),
+        (
+            "रॉयल सैलरी कार्ड शुल्क",
+            approved_passages()["rates-6-0-5"]["text"],
+            "कोई शुल्क नहीं है।",
+            "₹499 है।",
+        ),
+    ],
+)
+def test_generic_lists(question, body, right, wrong):
+    row = {"section": ["Tariffs"], "text": body}
+    check(question, row, body, right)
+    with pytest.raises(Rejected):
+        check(question, row, body, wrong)
+
+
+def test_cache_language_switch():
+    from dialogue.session import Session
+
+    s = Session(
+        lambda _: pytest.fail("unexpected read"), "hi", provider=Model("openai")
+    )
+    s.cascade = True
+    assert s.turn("What is the Altura annual fee?").language == "en"
+    assert s.turn("Altura annual fee kya hai?").language == "hinglish"
+    assert s.route == "cache"
+
+
+def test_prompt_key_is_versioned_and_caller_independent(monkeypatch):
+    import httpx
+
+    from dialogue import answers, writer
+
+    requests = []
+    delays = []
+
+    def post(url, json, timeout):
+        requests.append(json)
+        return httpx.Response(
+            429 if len(requests) == 1 else 200,
+            request=httpx.Request("POST", url),
+            json={
+                "usage": {"prompt_tokens": 65000, "completion_tokens": 100},
+                "choices": [{"finish_reason": "stop", "message": {"content": "{}"}}],
+            },
+        )
+
+    model = Model("openai")
+    model.validation_replay = True
+    from types import SimpleNamespace
+
+    model.client = SimpleNamespace(post=post)
+    monkeypatch.setattr(writer, "sleep", delays.append)
+    monkeypatch.setattr(writer.budget, "reserve", lambda *_: 1)
+    monkeypatch.setattr(writer.budget, "settle", lambda *a, **kw: None)
+    for caller in ("first", "second", "third"):
+        if caller == "third":
+            monkeypatch.setattr(answers, "DIGEST", "changed")
+        writer.completion(
+            model,
+            "writer",
+            generation.prefix(),
+            {"caller": caller},
+            generation.PLAN,
+            1800,
+        )
+    a, b, c, d = [x["prompt_cache_key"] for x in requests]
+    assert a == b == c and d != a and delays == [15]
+
+
+def test_comparison_needs_both_labels():
+    from dialogue.binding import missing_comparison
+
+    assert missing_comparison("compare regular and senior FD", "Regular 7.10%")
+    assert not missing_comparison(
+        "compare regular and senior FD", "Regular 7.10%, senior 7.60%"
+    )
+    assert missing_comparison("minimum and maximum tenure", "Minimum 12 months.")
+    assert missing_comparison("interest and processing charges", "Interest 10%.")
