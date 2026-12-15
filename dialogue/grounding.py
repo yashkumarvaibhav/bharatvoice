@@ -6,7 +6,7 @@ from decimal import Decimal
 
 from dialogue.answers import Reply, approved, approved_passages
 from kb.phrasing import COUNTS
-from kb.retrieve import UNSAFE, body, canonical, section, terms
+from kb.retrieve import UNSAFE, body, canonical, matches_vehicle, section, terms
 from kb.search import DATE, NUMBERS, months, slab_id
 
 
@@ -213,6 +213,8 @@ def check_clause(text, p, question):
         )
     ):
         raise Rejected("unsafe")
+    if not matches_vehicle(question, p):
+        raise Rejected("vehicle")
     evidence = section(p) + " " + body(p)
     if (
         re.search(r"[％%]|percent|प्रतिशत|फीसदी|pratishat", text, re.IGNORECASE)

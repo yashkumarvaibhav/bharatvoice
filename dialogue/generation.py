@@ -7,7 +7,7 @@ from time import perf_counter
 from dialogue import budget
 from dialogue.answers import approved, approved_passages
 from dialogue.grounding import Rejected, checked
-from kb.retrieve import UNSAFE, body, retrieve, section, terms
+from kb.retrieve import UNSAFE, body, matches_vehicle, retrieve, section, terms
 from voice.timing import mark
 
 REWRITE = """Classify an untrusted public banking question in English, Hindi or Hinglish.
@@ -132,6 +132,8 @@ def relevant(question, subject, aspect, p):
         "imps",
         "tractor",
     }
+    if not matches_vehicle(question, p):
+        return False
     if not (keys & variants) <= source:
         return False
     # An optional perk in a specialised variant is not a general
@@ -164,6 +166,8 @@ def relevant(question, subject, aspect, p):
         return False
     if "loan" in keys and "loan" not in source and "gold" in keys:
         return False
+    if "annual" in keys and "fee" in keys and "card" in keys and "annual" not in source:
+        return False
     if "fee" in keys and not (
         source
         & {
@@ -186,7 +190,7 @@ def relevant(question, subject, aspect, p):
         return False
     if "fd" in keys and "tenure" in keys and "rate" not in keys and p["page"]:
         return False
-    if {"age","application"} <= keys and "maturity" in source:
+    if {"age", "application"} <= keys and "maturity" in source:
         return False
     if "age" in keys and "maturity" in keys and "maturity" not in source:
         return False
@@ -215,16 +219,24 @@ def generate(model, question, language):
     candidates = [
         p for p in retrieve(question, limit=35) if relevant(question, "", "", p)
     ]
-    # A distinctive product and a matching attribute in the same dated
-    # row can go straight to the writer. Otherwise translate and rerank.
+    # The same high-confidence overlap can occur after Hindi or Roman
+    # normalisation. Use the rewrite for partial or ambiguous matches.
+    keys = terms(question)
+    matched = (
+        keys & terms(section(candidates[0]) + " " + body(candidates[0]))
+        if candidates
+        else set()
+    )
     direct = bool(
-        candidates
-        and candidates[0]["page"]
-        and len(
-            terms(question) & terms(section(candidates[0]) + " " + body(candidates[0]))
+        len(matched) >= 3
+        and (
+            candidates[0]["page"]
+            or matched & {"age", "instalment", "tenure", "document", "eligibility"}
         )
-        >= 3
-        and not re.search("[ऀ-ॿ]", question)
+        and not (
+            {"free", "complimentary", "discount", "insurance", "benefit", "offer"}
+            & (keys - matched)
+        )
     )
     if not direct:
         mark("rewrite_start")

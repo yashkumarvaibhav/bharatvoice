@@ -121,7 +121,7 @@ def test_public_cascade_rewrite_and_fail_closed(monkeypatch):
             return {"parts": [{"id": "casa-p956", "text": text}]}
 
         monkeypatch.setattr(generation, "completion", complete)
-        reply = session.turn("आरडी की किस्त कम से कम कितनी है?")
+        reply = session.turn("आरडी में कम से कम कितना देना होगा?")
         assert calls == ["rewrite", "writer"]
         return reply
 
@@ -218,3 +218,26 @@ def test_call_exposes_only_public_citation_metadata(caller, db, monkeypatch):
         assert not db.execute("SELECT 1 FROM card_write").fetchone()
     finally:
         call.close()
+
+
+def test_vehicle_qualification_cannot_be_invented_by_rewrite():
+    from dialogue.answers import approved_passages
+    from dialogue.generation import relevant
+    from dialogue.grounding import Rejected, checked
+
+    used = approved_passages()["rates-4-0-10"]
+    current = approved_passages()["rates-4-0-9"]
+    q = "Tractor naya ho to loan ki processing fee kitni lagti hai?"
+    assert relevant(q, "tractor loan", "processing charge", current)
+    assert not relevant(q, "used tractor loan", "processing charge", used)
+    assert not relevant(
+        "tractor loan interest?", "new tractor loan", "interest", current
+    )
+    for question in (q, "नए ट्रैक्टर पर प्रोसेसिंग फीस?", "What rate for a new tractor?"):
+        with pytest.raises(Rejected, match="vehicle"):
+            checked(
+                question,
+                "en",
+                [used],
+                {"parts": [{"id": used["id"], "text": "Processing charges up to 3%."}]},
+            )

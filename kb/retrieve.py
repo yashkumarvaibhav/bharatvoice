@@ -13,7 +13,7 @@ from kb.search import DATE, index, months, slab_id
 ALIASES = {
     "rd": r"recurring deposit|आर\.? ?डी|आवर्ती जमा|रिकरिंग डिपॉजिट",
     "locker": r"लॉकर|लाकर",
-    "annual": r"yearly|per annum|सालाना|वार्षिक",
+    "annual": r"yearly|per annum|each year|per year|सालाना|वार्षिक",
     "rent": r"किराया|rentals?",
     "loan": r"लोन|ऋण|karz",
     "gold": r"गोल्ड|सोने|सोना|sona",
@@ -37,8 +37,8 @@ ALIASES = {
     "eligibility": r"eligible|qualify|पात्रता",
     "extra large": r"xl",
     "car": r"कार",
-    "new": r"नया|नई|naya|nayi",
-    "used": r"second hand|पुरान[ीा]|purani",
+    "new": r"नया|नई|नए|नये|नयी|naya|naye|nayi|brand new",
+    "used": r"second hand|pre owned|पुरान[ीाे]|purani|purana|purane",
     "interest": r"byaaj|byaj",
     "carat": r"carats?|karats?|कैरेट",
     "purity": r"pure",
@@ -57,7 +57,7 @@ ALIASES = {
     "book": r"बुक",
     "large": r"बड़ा|बड़े",
     "joining": r"admission",
-    "tractor": r"ट्रैक्टर",
+    "tractor": r"ट्रैक्टर|ट्रेक्टर",
     "rupees": r"रुपये|रुपए",
     "issue": r"issuance|issuing|issued|जारी",
     "year": r"वर्षों",
@@ -130,6 +130,25 @@ def documents():
         rows.append((p, b, t))
         df.update(b | t)
     return rows, {w: math.log(1 + len(rows) / n) for w, n in df.items()}
+
+
+def matches_vehicle(question, passage):
+    """A rewrite must never supply a missing new/used distinction."""
+    if not passage["id"].startswith("rates-4-0-"):
+        return True
+    row = terms(body(passage))
+    condition = row & {"new", "used"}
+    if not condition:
+        return True
+    original = terms(question)
+    if condition != original & {"new", "used"}:
+        return False
+    return (row & {"wheeler", "car", "tractor"}) == (
+        original & {"wheeler", "car", "tractor"}
+    ) and (
+        "wheeler" not in row
+        or (row & {"two", "three"}) == (original & {"two", "three"})
+    )
 
 
 def retrieve(question, subject="", aspect="", limit=9):
