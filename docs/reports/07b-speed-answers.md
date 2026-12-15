@@ -2,6 +2,11 @@
 
 ## Progress
 
+- **D-054 follow-up from 9fd5f3a.** The orchestrator reported 0/30 supported with evidence, 34/36 transfers, 6/6 correct abstentions and zero wrong facts on independent questions. No access to the held-out file. New work uses a separate USD 1 ledger and local synthetic calls only. No AWS actions.
+- The scorer now accepts omitted key facts for unsupported rows. The OpenAI path defaults to Nova for amounts. Set `LOCAL_MONEY_VOICE=1` before startup for local monetary reads.
+
+### Original 07b run
+
 - Started at e46dfc7 on task/07b-speed-answers. Read the spec, traceability, evaluation, 04c, 04d, 07 and the external audit. Use new synthetic questions only. Keep the independent set with the orchestrator.
 - AWS checks per the organiser manual and demo runbook. M-01–08 require the pinned aureka TeamDeveloper SSO identity and existing Mumbai stack only. M-09–14 require budget checks, existing tags, bounded use and shutdown. M-17–21 require private credentials, SSM, synthetic traffic and no recording. M-23–25 require reporting errors, retaining evidence in git and stopping after the window. No provisioning, cap changes or teardown.
 - [Free baseline](../../bench/results-07b/fake-before.json) preceded the [paid baseline](../../bench/results-07b/live-before.json). One comparison was a handoff. Client first PCM there (1,544 ms) preceded the last server generation's PCM (4,251 ms). Treat that multi-clause turn as unreliable. Substituting the later value changes neither percentile.

@@ -111,8 +111,10 @@ def read(path):
             or not isinstance(row["question"], str)
             or type(row["supported"]) is not bool
             or not isinstance(row["passages"], list)
-            or "key_fact" not in row
-            or (row["supported"] and not row["passages"])
+            or (
+                row["supported"]
+                and (not row["passages"] or row.get("key_fact") is None)
+            )
         ):
             raise ValueError(f"Invalid question or duplicate ID on line {i}")
         seen.add(row["id"])

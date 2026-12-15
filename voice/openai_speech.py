@@ -233,12 +233,21 @@ class Realtime:
         yield Transcript(text, detect(text), True)
 
 
-class MiniSpeech:
-    local_reads = True
+def spoken_labels(text):
+    # Spell only scoped last-four identifiers. Preserve whole rupee amounts,
+    # dates, rates and tenures for the stock voice.
+    return re.sub(
+        r"(?i)(\bending(?: in)? |खाते |\baccount |अंतिम अंक,? |\bcard |कार्ड |\bending, |\bends in )([0-9]{4}(?:, [0-9]{4})*)(?!\d)",
+        lambda m: m[1] + ", ".join(" ".join(label) for label in m[2].split(", ")),
+        text,
+    )
 
+
+class MiniSpeech:
     def __init__(self, *, capped=False, caller=False):
         self.capped = capped
         self.caller = caller
+        self.local_reads = os.getenv("LOCAL_MONEY_VOICE") == "1"
         self.prompts = {}
         self.client = None
 
@@ -353,7 +362,7 @@ class MiniSpeech:
             from dialogue.budget import reserve as charge
 
             # Character-priced streaming is bounded even on cancelled synthesis.
-            text = re.sub(r"(?<!\d)\d{4}(?!\d)", lambda m: " ".join(m[0]), text)
+            text = spoken_labels(text)
             charge("openai", "tts", len(text) * 15000)
         else:
             reserve(characters=len(text) + len(prompt))

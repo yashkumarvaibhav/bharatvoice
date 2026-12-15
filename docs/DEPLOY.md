@@ -119,6 +119,7 @@ Inject secrets into the app environment at runtime through the 06b launcher. No 
 | DEMO_ACCESS_CODE | Required high-entropy invitation, e.g. 20 random bytes encoded as hex. Send privately in the submission. Rotate by replacing the app |
 | DEMO_EXPIRES_AT | Required ISO 8601 timestamp with offset or Z. The deadline also terminates open calls |
 | SPEECH | `fake` by default. Set `openai` only after approval for live speech and cascade proposals |
+| LOCAL_MONEY_VOICE | Defaults to 0. In OpenAI mode Nova reads verified amounts in the same voice as other replies. Set to 1 before startup to keep monetary reads on the server with eSpeak NG. This changes the voice and excludes those reads from remote synthesis. Recognition and other replies still use the provider. |
 | OPENAI_API_KEY_DEMO | Required only for OpenAI. Leave unset with fakes. No laptop file fallback in the hosted app |
 | DAILY_CENTS, TOTAL_CENTS | Integer USD cents. Both default to zero. Set approved caps before live use, daily ≤ cumulative. UTC day boundary |
 | DEMO_SECONDS, DEMO_TURNS, DEMO_CONCURRENCY | Positive integers, defaults 300, 24, 2. Each speech onset including interruptions, repeated greeting, keypad submission or handoff action consumes a turn. First greeting is free of the turn count |

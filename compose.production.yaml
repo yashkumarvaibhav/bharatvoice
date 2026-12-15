@@ -37,6 +37,7 @@ services:
       DAILY_CENTS: ${DAILY_CENTS:-0}
       TOTAL_CENTS: ${TOTAL_CENTS:-0}
       SPEECH: ${SPEECH:-fake}
+      LOCAL_MONEY_VOICE: ${LOCAL_MONEY_VOICE:-0}
       OPENAI_API_KEY_DEMO: ${OPENAI_API_KEY_DEMO:-}
     volumes:
       - socket:/var/run/postgresql:ro
