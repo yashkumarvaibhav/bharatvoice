@@ -331,3 +331,39 @@ def test_early_commit_preserves_pause_and_final_only():
         assert all(not row["false_cut"] and row["commits"] == 2 for row in rows)
 
     asyncio.run(run())
+
+
+def test_hesitation_delays_commit_and_resumption_backs_off():
+    from scripts.benchmark.pauses import LOUD, SILENCE
+
+    class Phone:
+        early_commit = True
+        phase = "ready"
+        session = SimpleNamespace(language="en")
+
+        async def send_json(self, event):
+            pass
+
+        async def listen(self, frames):
+            async for _ in frames:
+                pass
+            yield Transcript("test", "en", True)
+
+    async def run():
+        p = Phone()
+        stream = Stream(p, p, p, p)
+        async with asyncio.TaskGroup() as stream.tasks:
+            for frame in [LOUD] * 5 + [SILENCE] + [LOUD] * 5 + [SILENCE] * 3:
+                await stream.frame(frame)
+            assert stream.frames is not None
+            await stream.frame(SILENCE)
+            assert stream.guard
+            for frame in [LOUD] * 8 + [SILENCE] * 5:
+                await stream.frame(frame)
+            assert stream.frames is not None
+            await stream.frame(SILENCE)
+            assert stream.guard
+            await stream.event({"action": "mute"})
+            stream.ack.cancel()
+
+    asyncio.run(run())

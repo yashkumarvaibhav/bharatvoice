@@ -1,0 +1,286 @@
+{
+  "provider": "instant fake",
+  "bank": "SIMULATED",
+  "rows": [
+    {
+      "voiced_ms": 300,
+      "unfinished": false,
+      "pause_ms": 100,
+      "commits": 1,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 300,
+      "unfinished": false,
+      "pause_ms": 200,
+      "commits": 1,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 300,
+      "unfinished": false,
+      "pause_ms": 300,
+      "commits": 2,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 300,
+      "unfinished": false,
+      "pause_ms": 400,
+      "commits": 2,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 300,
+      "unfinished": false,
+      "pause_ms": 500,
+      "commits": 2,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 300,
+      "unfinished": false,
+      "pause_ms": 600,
+      "commits": 2,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 300,
+      "unfinished": false,
+      "pause_ms": 700,
+      "commits": 2,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 300,
+      "unfinished": false,
+      "pause_ms": 800,
+      "commits": 2,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 300,
+      "unfinished": false,
+      "pause_ms": 1000,
+      "commits": 2,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 300,
+      "unfinished": false,
+      "pause_ms": 1200,
+      "commits": 2,
+      "false_cut": true
+    },
+    {
+      "voiced_ms": 700,
+      "unfinished": false,
+      "pause_ms": 100,
+      "commits": 1,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 700,
+      "unfinished": false,
+      "pause_ms": 200,
+      "commits": 2,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 700,
+      "unfinished": false,
+      "pause_ms": 300,
+      "commits": 2,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 700,
+      "unfinished": false,
+      "pause_ms": 400,
+      "commits": 2,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 700,
+      "unfinished": false,
+      "pause_ms": 500,
+      "commits": 2,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 700,
+      "unfinished": false,
+      "pause_ms": 600,
+      "commits": 2,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 700,
+      "unfinished": false,
+      "pause_ms": 700,
+      "commits": 2,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 700,
+      "unfinished": false,
+      "pause_ms": 800,
+      "commits": 2,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 700,
+      "unfinished": false,
+      "pause_ms": 1000,
+      "commits": 2,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 700,
+      "unfinished": false,
+      "pause_ms": 1200,
+      "commits": 2,
+      "false_cut": true
+    },
+    {
+      "voiced_ms": 1200,
+      "unfinished": false,
+      "pause_ms": 100,
+      "commits": 1,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 1200,
+      "unfinished": false,
+      "pause_ms": 200,
+      "commits": 2,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 1200,
+      "unfinished": false,
+      "pause_ms": 300,
+      "commits": 2,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 1200,
+      "unfinished": false,
+      "pause_ms": 400,
+      "commits": 2,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 1200,
+      "unfinished": false,
+      "pause_ms": 500,
+      "commits": 2,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 1200,
+      "unfinished": false,
+      "pause_ms": 600,
+      "commits": 2,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 1200,
+      "unfinished": false,
+      "pause_ms": 700,
+      "commits": 2,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 1200,
+      "unfinished": false,
+      "pause_ms": 800,
+      "commits": 2,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 1200,
+      "unfinished": false,
+      "pause_ms": 1000,
+      "commits": 2,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 1200,
+      "unfinished": false,
+      "pause_ms": 1200,
+      "commits": 2,
+      "false_cut": true
+    },
+    {
+      "voiced_ms": 1200,
+      "unfinished": true,
+      "pause_ms": 100,
+      "commits": 1,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 1200,
+      "unfinished": true,
+      "pause_ms": 200,
+      "commits": 1,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 1200,
+      "unfinished": true,
+      "pause_ms": 300,
+      "commits": 1,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 1200,
+      "unfinished": true,
+      "pause_ms": 400,
+      "commits": 1,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 1200,
+      "unfinished": true,
+      "pause_ms": 500,
+      "commits": 1,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 1200,
+      "unfinished": true,
+      "pause_ms": 600,
+      "commits": 1,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 1200,
+      "unfinished": true,
+      "pause_ms": 700,
+      "commits": 1,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 1200,
+      "unfinished": true,
+      "pause_ms": 800,
+      "commits": 1,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 1200,
+      "unfinished": true,
+      "pause_ms": 1000,
+      "commits": 2,
+      "false_cut": false
+    },
+    {
+      "voiced_ms": 1200,
+      "unfinished": true,
+      "pause_ms": 1200,
+      "commits": 2,
+      "false_cut": false
+    }
+  ]
+}

@@ -374,6 +374,8 @@ class Stream:
             previous = None
             if getattr(self.asr, "early_commit", False):
                 previous = self.input if self.guard else self.connecting
+            self.resumed = bool(self.guard)
+            self.hesitated = False
             prefix = self.history + list(self.pre)
             self.clear_guard()
             self.generation += 1
@@ -395,6 +397,7 @@ class Stream:
             self.history.append(pcm)
             self.frames.put_nowait(pcm)
         if loud:
+            self.hesitated |= self.quiet > 0
             self.voiced += 1
             self.last_voice = self.timer["speech_end"] = monotonic()
         self.count += 1
@@ -412,7 +415,15 @@ class Stream:
             # longer conversational pause before letting a final reach Control.
             self.guard_frames = 14 if self.unfinished else 12
             if not self.unfinished and self.voiced >= 3:
-                silence = 2 if self.voiced >= 7 else 3
+                # Short gaps in long clauses are common. A speculative
+                # commit costs a full prefix decode on continuation, so
+                # debounce pauses and back off after the first replay.
+                if self.resumed:
+                    silence = 6
+                elif self.hesitated or self.voiced >= 15:
+                    silence = 4
+                else:
+                    silence = 2 if self.voiced >= 7 else 3
         if self.quiet >= silence or self.count >= 300:
             if self.quiet < self.guard_frames and self.count < 300 - self.guard_frames:
                 self.guard = asyncio.Event()
