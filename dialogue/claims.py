@@ -288,9 +288,9 @@ def clarify(q, lang, rows):
         if not keys & {"small", "medium", "file", "large"}:
             prompts.append(
                 (
-                    "Which size do you need?",
-                    "कौन सा आकार चाहिए?",
-                    "Kaunsa size chahiye?",
+                    "Which size, small, medium or large?",
+                    "छोटा, मध्यम या बड़ा?",
+                    "Small, medium ya large?",
                 )
             )
         elif not column_label(q):
@@ -310,9 +310,9 @@ def clarify(q, lang, rows):
         if not keys & (SAVINGS | {"senior"}):
             prompts.append(
                 (
-                    "Which savings account variant?",
-                    "कौन सा बचत खाता?",
-                    "Kaunsa savings account variant?",
+                    "Which savings account variant, for example Value or Kisan?",
+                    "कौन सा बचत खाता, जैसे वैल्यू या किसान?",
+                    "Kaunsa savings account variant, jaise Value ya Kisan?",
                 )
             )
         elif not keys & {"urban", "core"}:
@@ -339,9 +339,9 @@ def clarify(q, lang, rows):
     ):
         prompts.append(
             (
-                "Which card variant do you mean?",
-                "कौन सा कार्ड है?",
-                "Kaunsa card variant hai?",
+                "Which card variant, for example Altura or Vetta?",
+                "कौन सा कार्ड, जैसे Altura या Vetta?",
+                "Kaunsa card variant, jaise Altura ya Vetta?",
             )
         )
     if prompts:

@@ -1047,18 +1047,24 @@ class Session:
             self.previous_public = original
             self.clear()
             self.parsed = None
-            good = [p.reply for p in parts if p.reply and p.reply.kind == "answer"]
-            if parts and all(p.reply and p.kind == "public" for p in parts):
+            from dialogue.generation import cache_enabled
+
+            if parts and all(p.reply for p in parts) and cache_enabled():
+                # Keep every public outcome, including gaps alongside answers.
+                missing = any(p.kind == "not_in_kb" for p in parts)
                 replies = [p.reply for p in parts]
                 return Reply(
                     self.language,
-                    "clarify"
+                    "handoff"
+                    if missing
+                    else "clarify"
                     if any(r.kind == "clarify" for r in replies)
                     else "answer",
                     " ".join(r.text for r in replies),
                     next((r.queue for r in replies if r.queue), None),
                     tuple(c for r in replies for c in r.citations),
                 )
+            good = [p.reply for p in parts if p.reply and p.reply.kind == "answer"]
             gaps = [
                 p.reply
                 for p in parts

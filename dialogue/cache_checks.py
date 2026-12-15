@@ -337,6 +337,8 @@ def conflicts(q, rows):
             distinct,
             {"saving", "current", "fd", "rd"},
             {"neft", "rtgs", "imps", "upi"},
+            {"urban", "core", "rural", "metro"},
+            {"new", "used"},
             {"first", "second", "1st", "2nd", "पहली", "दूसरी", "pehli", "dusri"},
             {
                 "annual",
@@ -407,6 +409,11 @@ def verify(q, passage, quote, text):
                 raise Rejected("qualifier")
             category = selected.pop()
         mode = "noncallable" if "noncallable" in asked else "callable"
+        if {"callable", "noncallable"} <= asked:
+            selected = modes(text) & {"callable", "noncallable"}
+            if len(selected) != 1:
+                raise Rejected("qualifier")
+            mode = selected.pop()
         cells = passage["text"].split("|")
         expected = set()
         for label, cell in zip(passage["section"][-1].split("|"), cells, strict=False):

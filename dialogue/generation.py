@@ -249,8 +249,7 @@ def plan(model, data, diagnostic):
             # A rewritten follow-up is not a new caller instruction. Bind its
             # claims to the actual turn, never to generated conditions.
             if (
-                part["question"] not in data["caller"]
-                and public_only(data["caller"]) == data["caller"]
+                public_only(data["caller"]) == data["caller"]
                 and len([c for c in BOUNDARY.split(data["caller"]) if c.strip()]) == 1
             ):
                 part["question"] = data["caller"]
@@ -285,13 +284,7 @@ def plan(model, data, diagnostic):
                 p.update(type="public", status="retrieve", claims=[])
         if p["type"] not in {"public", "not_in_kb"}:
             continue
-        if (
-            whole
-            and p.get("status") == "clarify"
-            and options(
-                p, next(k for k, v in LANG.items() if v == data["reply_language"])
-            )
-        ):
+        if whole and p.get("status") == "clarify" and options(p, "en"):
             continue
         if whole and p.get("status") not in {"clarify", "retrieve"}:
             continue
@@ -435,11 +428,11 @@ def checked(part, q, lang, context, diagnostic=None):
         detail = part.get("clarify", "").lower()
         if re.search("amount|sum|राशि|रुप", detail):
             prompts = ("What amount?", "कितनी राशि?", "Kitna amount?")
-        elif re.search("age|senior|category|उम्र|श्रेणी", detail):
+        elif re.search("age|senior|उम्र|वरिष्ठ", detail):
             prompts = (
-                "Which customer category?",
-                "कौन सी ग्राहक श्रेणी?",
-                "Kaunsi customer category?",
+                "Regular or senior citizen?",
+                "सामान्य या वरिष्ठ नागरिक?",
+                "Regular ya senior citizen?",
             )
         elif re.search("tenure|period|term|अवधि", detail):
             prompts = ("For how long?", "कितनी अवधि के लिए?", "Kitne samay ke liye?")
@@ -577,7 +570,9 @@ def screen(parts, q, lang, history, diagnostic):
         keys = [key for key in accepted if key[0] == i]
         if not keys:
             continue
-        attr = attribute(part["question"], part.get("attribute"))
+        attr = attribute(
+            q if len(parts) == 1 else part["question"], part.get("attribute")
+        )
         if (
             attr == "other"
             and len(parts) == 1
@@ -642,7 +637,7 @@ def cache_result(parts, q, lang, history, diagnostic):
         if rows:
             citations = {row["id"]: row for row, _, _ in rows}
             text = " ".join(t for _, _, t in rows)
-            side = missing_side(question, text, len(rows))
+            side = missing_side(q if len(parts) == 1 else question, text, len(rows))
             if side:
                 offer = unconfirmed(
                     lang, destination(question, [], None), question, side
@@ -827,6 +822,12 @@ def propose(model, q, lang, previous="", history=None):
                 speech = " ".join(
                     p.reply.text for p in result if p.kind == "public" and p.reply
                 )
+                if (
+                    question
+                    and not speech
+                    and any(p.kind == "not_in_kb" for p in result)
+                ):
+                    speech = unconfirmed(lang, None, question).text
                 if question and speech:
                     history.append((question, speech))
                     del history[:-8]
