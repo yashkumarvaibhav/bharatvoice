@@ -1,6 +1,84 @@
 # One-host demo runbook · SIMULATED banking
 
-06a rehearses locally. 06b owns any cloud changes and live provider approval. Keep the checkout, build context, images and database private. Only synthetic scenarios are permitted.
+The source is public. Keep the runtime checkout, credentials, images and database private.
+
+## Hosted demo · 06b
+
+[Public landing](https://bharatvoice.yashkumarvaibhav.in/) · [Softphone](https://bharatvoice.yashkumarvaibhav.in/softphone) · [Deployment evidence and exceptions](reports/06b-aws-deploy.md)
+
+Use synthetic scenarios only. The instance normally stays **stopped**. Starting it spends AWS credit and reopens the invitation for two hours. Speech spends the remaining allowance of the same 50-cent lifetime ledger. Check approval before any new paid session. Stopping the host preserves the encrypted database, ledger and certificate. EBS and the retained public IPv4 still incur charges.
+
+### Operate from the laptop
+
+From the repository root use Python 3.12, curl, AWS CLI v2 with the existing Mumbai TeamDeveloper SSO profile and the [Session Manager plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/install-plugin-debian-and-ubuntu.html). Keep shell tracing and CLI history off. Run each command when needed.
+
+```sh
+export AWS_PROFILE=aureka AWS_REGION=ap-south-1
+aws sso login --profile aureka
+python3 infra/demo.py status
+python3 infra/demo.py up
+python3 infra/demo.py console
+```
+
+Status reports the EC2 state and delayed Team-Budget-100USD actual. While online it also reads the shared ledger by UTC day and stage in nanodollars. Divide the sum of the fourth column by 1,000,000,000 for USD reserved. The helper verifies account 232680382413 and the tagged stack. Start waits for SSM, the systemd service, app health and certificate-verified HTTPS at the retained IP. It warns separately if the laptop resolver disagrees. A failed check can leave the host running. Use the stop command below even after a failed start.
+
+Leave the console command running. Visit **http://127.0.0.1:8011/** on the laptop. The Session Manager tunnel targets the app's current Docker bridge address on 8011. Ctrl+C closes it. Reopen after replacing the app. Keep the console and internal API private. Enter the invitation from the owner's mode-600 file through the phone's access field. Never enter the invitation as a verification code. SIMULATED keypad verification and action confirmation are separate steps. On disconnect start a new call and verify again.
+
+```sh
+python3 infra/demo.py down
+python3 infra/demo.py status
+```
+
+### DNS and TLS
+
+Use a direct A record for `bharatvoice.yashkumarvaibhav.in` at `3.109.250.178` with no stale AAAA. Caddy retries ACME while the service runs. Use the trailing dot for DNS checks to prevent search suffix expansion. Check both the laptop resolver and the verified HTTPS endpoint before sharing the URL.
+
+```sh
+dig +short bharatvoice.yashkumarvaibhav.in. A
+dig +short bharatvoice.yashkumarvaibhav.in. AAAA
+curl -fsS https://bharatvoice.yashkumarvaibhav.in/healthz
+curl -fsS --resolve bharatvoice.yashkumarvaibhav.in:443:3.109.250.178 https://bharatvoice.yashkumarvaibhav.in/healthz
+```
+
+A successful pinned check proves the public server and certificate. Ordinary visitors still need working DNS. Never disable certificate checks.
+
+### Rotate the invitation
+
+Between windows, stop the instance first. The helper replaces only the invitation SecureString using a memory-backed file and writes a new mode-600 `~/.config/aureka/demo-access-code.env`. The next start injects it into the replacement app. The ledger and verifier are independent. Avoid printing the file or putting the value in a URL.
+
+```sh
+python3 infra/demo.py down
+python3 infra/provision.py rotate
+# At the next approved demo window
+python3 infra/demo.py up
+```
+
+### Teardown
+
+Preview only with `python3 infra/demo.py teardown`. The default path performs read-only checks. **Irreversible** final cleanup requires separate owner approval. Export evidence first. The execution command removes the stack including the encrypted root volume, waits for deletion, deletes the five named SecureStrings and releases the approved EIP. Then revoke the matching GitHub deploy key, retire the owner's DNS record and invitation, and verify billing again the next day. The commands below document that future operation.
+
+```sh
+python3 infra/demo.py down
+python3 infra/demo.py teardown --execute
+gh api --method DELETE repos/yashkumarvaibhav/bharatvoice/keys/173252017
+aws budgets describe-budget --account-id 232680382413 --budget-name Team-Budget-100USD --query Budget.CalculatedSpend
+```
+
+### Initial deployment record
+
+Only for the original, empty deployment. Do not reprovision an existing stack. The read-only deploy key was registered with gh. Its private half was uploaded through tmpfs to SecureString. The EC2 role reads the key into a short-lived SSH agent for **outbound Git only** with a [pinned GitHub host key](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints). No inbound SSH. A sparse clone fetches the reviewed runtime files at one revision. On each boot systemd starts Docker and refreshes environment values from SSM. A push alone does not update the checkout. See the report for first-boot fixes and post-create tags.
+
+```sh
+python3 infra/provision.py provision
+aws cloudformation validate-template --template-body file://infra/stack.yaml
+aws cloudformation create-stack --stack-name bharatvoice-demo \
+  --template-body file://infra/stack.yaml --capabilities CAPABILITY_IAM \
+  --parameters ParameterKey=Revision,ParameterValue=f4aca1f9cc7775c843ed27fc8c40b09fa6d5c8ea \
+    ParameterKey=Vpc,ParameterValue=vpc-0bce720562ed03fbf \
+    ParameterKey=Subnet,ParameterValue=subnet-05408a83e2e61ea6a \
+  --tags Key=Owner,Value=yashkumarvaibhav Key=Project,Value=GitBooster Key=App,Value=bharatvoice
+aws cloudformation wait stack-create-complete --stack-name bharatvoice-demo
+```
 
 ## Free rehearsal
 
@@ -29,11 +107,9 @@ curl --cacert ./local-demo.crt "https://$SITE/healthz"
 
 Use that public CA only in a disposable browser profile. Discard the profile and local certificate when finished. Never copy the CA key. The automated test avoids manual trust entirely.
 
-## Production inputs for 06b
+## Production environment reference
 
-The owner adds an **A record** for `bharatvoice.yashkumarvaibhav.in` pointing to the approved instance's public IPv4. Keep DNS direct, with no stale AAAA record. Update the A record whenever the address changes. Use the default site and ACME issuer for Let's Encrypt. The public URL is `https://bharatvoice.yashkumarvaibhav.in/`. No DNS, certificate issuance or AWS changes are part of 06a.
-
-Use a fresh shell on the single Mumbai t4g.small. Use the organiser manual before acting. M-01–04 cover SSO with the aureka profile, TeamDeveloper and the least-privilege instance role. M-05–08 cover region, restrictions and instance family. M-09–16 cover budget checks, explicit IP approval, shutdown, infrastructure as code, Owner=yashkumarvaibhav and Project=GitBooster tags and 3–7 day log retention. Use encrypted storage, SSM SecureString injection, restricted ingress, Session Manager and synthetic inputs under M-17–20. Follow M-22–25 for escalation, export and final cleanup.
+Use the laptop commands above for the Mumbai host. Review the organiser manual before any AWS action. The [06b report](reports/06b-aws-deploy.md) maps the deployment to the applicable rules.
 
 Inject secrets into the app environment at runtime through the 06b launcher. No build args, command-line values, shell history, environment dumps or printed Compose configuration. Restrict Docker access as privileged. Persistent state and certificates must remain on the same encrypted disk across replacements.
 
@@ -50,7 +126,7 @@ Inject secrets into the app environment at runtime through the 06b launcher. No 
 | SITE, ISSUER, BIND_IP | Defaults `bharatvoice.yashkumarvaibhav.in`, `acme`, `0.0.0.0`. Override together with DEMO_ORIGINS for local use |
 | DATABASE_URL | Set by Compose for the demo role and shared Unix socket. The database has no network interface for clients |
 
-## Start, verify and stop
+## Host internals for a manually configured rehearsal
 
 Run from the private checkout with the inputs above. Keep the project name stable. The build uses the host architecture. For a two-platform offline build on a compatible builder use `docker buildx build --platform linux/amd64,linux/arm64 --output type=oci,dest=/tmp/bv-images.tar .` and protect the archive.
 
@@ -68,7 +144,7 @@ Expect a healthy app, JSON with status ok and bank SIMULATED, and 1742 transacti
 - Caddy alone publishes TCP 80 and 443. HTTP redirects to HTTPS. HTTPS forwards only public routes to app port 8000, including WSS /call. Keep both app ports unpublished. Use a single app process and replica for the admission counter.
 - For private access get the current bridge IP with `docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$(docker compose ps -q app)"`. In 06b use Session Manager remote-host forwarding from the instance to **that IP on 8011**, with laptop port 8011. Open `http://127.0.0.1:8011/` for the console. The same listener handles /internal/calls. Never publish 8011 or forward the database. The agent cookie only distinguishes simulated agents.
 - The invitation goes in the softphone before microphone permission. Keypad verification is separate. Give judges the first synthetic entry from the private verifier file via an approved private channel. To retrieve for controlled use, copy with `(umask 077 && docker compose cp app:/state/.demo-codes.json .demo-codes.json)` into a private directory. Never display or log its contents. If lost, rotate with `docker compose exec -T -w /state app python -m bank.seed --rotate-demo` between sessions and replace the private copy.
-- End calls and use `docker compose stop` between windows. Resume with the same environment and `docker compose up -d --wait`. Use `docker compose down` to remove services while preserving volumes. Never use `down -v` during the demo period. Preserve dbdata, state, certs and config together. Deleting state or changing project names can reset the budget. Final teardown and billing verification belong to 06b and the owner.
+- End calls and use `docker compose stop` between windows. Resume with the same environment and `docker compose up -d --wait`. Use `docker compose down` to remove services while preserving volumes. Never use `down -v` during the demo period. Preserve dbdata, state, certs and config together. Deleting state or changing project names can reset the budget. Follow the owner-approved final cleanup procedure above.
 
 ## Data and cost boundaries
 

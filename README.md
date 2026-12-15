@@ -1,6 +1,17 @@
 # BharatVoice (AU Voice Assist)
 
-Private AUreka UC3 prototype. All banking and integrations are SIMULATED. Step 03 adds an internal policy API. The mock bank has no HTTP routes.
+AUreka UC3 prototype. Banking, verification and handoffs are SIMULATED. The mock bank has no HTTP routes. Hosted speech uses paid OpenAI services.
+
+## Run the hosted demo · SIMULATED banking
+
+[Operator runbook](docs/DEPLOY.md) · [Public rehearsal and limitations](docs/reports/06b-aws-deploy.md)
+
+The Mumbai host is stopped between approved windows. Operators with the team's aureka SSO session can
+run `python3 infra/demo.py up`, check `python3 infra/demo.py status` and open the
+[landing page](https://bharatvoice.yashkumarvaibhav.in/). Use synthetic scenarios only.
+The phone requires a private invitation. Run `python3 infra/demo.py console` for the private
+[agent console](http://127.0.0.1:8011/) through Session Manager. Close the tunnel and run
+`python3 infra/demo.py down` when finished. Stopping preserves the usage ledger, IP and disk.
 
 ## 06a · Local production rehearsal · SIMULATED banking
 
