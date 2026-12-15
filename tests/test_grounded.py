@@ -181,3 +181,40 @@ def test_template_and_weak_query_never_reach_writer(monkeypatch):
     assert session.turn("Compare savings and FD").citations and not stages
     assert session.turn("Are asteroid samples insured in a locker?").reason == "unknown"
     assert stages == ["rewrite"]
+
+
+def test_call_exposes_only_public_citation_metadata(caller, db, monkeypatch):
+    from control.local import LocalCall
+    from dialogue import generation
+    from dialogue.llm import Model
+
+    def complete(model, stage, instruction, data, *args):
+        if stage == "rewrite":
+            return {
+                "public": True,
+                "subject": "Vetta credit card",
+                "aspect": "annual fee",
+            }
+        return {"parts": [{"id": "rates-5-0-4", "text": "Vetta annual fee is ₹2,999."}]}
+
+    monkeypatch.setattr(generation, "completion", complete)
+    monkeypatch.setattr(
+        caller.control, "propose", lambda *_: pytest.fail("Unexpected private dispatch")
+    )
+    call = LocalCall(caller.control, caller.entry.customer_id, "en")
+    call.session.provider = Model("openai")
+    call.session.cascade = True
+    try:
+        view = call.step(
+            call.cursor, "turn", "What is the annual fee for the Vetta credit card?"
+        )
+        assert view["kind"] == "answer"
+        (source,) = view["sources"]
+        assert (
+            source["id"] == "rates-5-0-4" and source["effective_date"] == "2026-04-23"
+        )
+        assert set(source) == {"id", "source", "section", "page", "effective_date"}
+        assert call.proof is None and call.binding is None
+        assert not db.execute("SELECT 1 FROM card_write").fetchone()
+    finally:
+        call.close()

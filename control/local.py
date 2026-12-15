@@ -159,7 +159,7 @@ class LocalCall:
         self.phase = reply.kind
         self.cursor = token_urlsafe()
         sources = [
-            {k: p[k] for k in ("source", "section", "page", "effective_date")}
+            {k: p[k] for k in ("id", "source", "section", "page", "effective_date")}
             for p in reply.citations
         ]
         return {

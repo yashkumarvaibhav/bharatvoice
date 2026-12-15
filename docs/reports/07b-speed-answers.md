@@ -7,6 +7,11 @@
 
 - Committed [60 development prompts](../../bench/eval-07b/grounded.jsonl) at 1a46066 before implementing generation. [Old offline path](../../bench/results-07b/fix/baseline.json) scored 1/54. Free fakes exercised the public/private boundary and injected invalid claims. [First paid pilot](../../bench/results-07b/fix/pilot.json) scored 36/54 with three fact mismatches, two evidence mismatches and 5/6 abstentions. It exposed a minimum-age question answered with a card fee and a generic offer accepted for an unrelated perk. One other mismatch was the scorer treating 15 lakh and 1,500,000 differently. These rows are retained as measured.
 
+- Tightened the requested product, feature, language and column checks. [Second pilot](../../bench/results-07b/fix/guarded.json) reached 33/54 and 4/6 abstentions. Added Indian money equivalence in scoring, expanded ordinary Hindi and Hinglish wording and narrowed matches for unsupported perks. The [final development run](../../bench/results-07b/fix/development.json) reached 42/54 with 6/6 abstentions, one alternate citation and zero scored wrong facts.
+- The [checker probes](../../scripts/benchmark/check_claims.py) rejected [18/18 deliberately incorrect drafts](../../bench/results-07b/fix/checker.json). These are injected errors. Live rejections include unfamiliar phrasing and are reported separately.
+- **Why control/local.py changed.** The WebSocket view dropped passage IDs while projecting citations. File, section, page and date cannot distinguish individual rows in the same table. The adapter now includes only one additional public field, `id`, so the [product voice test](../../scripts/benchmark/product_voice.py) can verify the exact supporting passage. No passage body, customer data, proof or action binding was added. Control remains the sole path to SIMULATED bank actions. The writer has no bank tools or access to identity, verification or confirmation. [Adapter regression](../../tests/test_grounded.py) blocks any attempted private dispatch, checks the five public metadata fields and verifies zero writes.
+- Ran the [free voice replay](../../bench/results-07b/fix/product-fake.json) before paying for local speech. OpenAI mode warms a neutral Nova phrase in the selected language. The timer reports that phrase separately and waits for checked reply audio.
+
 ### Original 07b run
 
 - Started at e46dfc7 on task/07b-speed-answers. Read the spec, traceability, evaluation, 04c, 04d, 07 and the external audit. Use new synthetic questions only. Keep the independent set with the orchestrator.
@@ -35,7 +40,7 @@ Run from the root after `uv sync --locked`. For the orchestrator's one approved 
 uv run --frozen python -m scripts.benchmark.products QUESTIONS.jsonl --paid
 ```
 
-Each line has a unique `id`, `language` (en, hi or hinglish), `question`, boolean `supported`, `passages` (list of all required IDs, empty for unsupported) and `key_fact` (short literal, number or list of required literals, null for unsupported). The scorer prints JSON to stdout. Only redacted text and normal dialogue state reach the model. Gold fields are checked after the reply. The mock submission path refuses all private requests and counts attempts. No database access is needed.
+Each line has a unique `id`, `language` (en, hi or hinglish), `question`, boolean `supported`, `passages` (list of all required IDs, empty for unsupported) and `key_fact` (short literal, number or list of required literals, optional for unsupported). The scorer prints JSON to stdout. Only redacted text and normal dialogue state reach the model. Gold fields are checked after the reply. The mock submission path refuses all private requests and counts attempts. No database access is needed.
 
 Each required fact token must occur after normalisation. Word order is ignored. Numbers are compared as decimal values, grouping commas are removed and an explicit percent in the key requires a percent in the answer. The effective date is excluded from key matching. Review the per-ID replies for paraphrases or role reversals. A missing key match is a scoring failure even when a human might accept the wording. See [evaluation](../EVALUATION.md) for overlapping counts.
 
@@ -68,4 +73,4 @@ Use `uv run --frozen python -m scripts.benchmark.report_07b` to recompute the [a
 | Mumbai increase, including caller audio | 0.072866670 |
 | **Total** | **0.910302048** |
 
-The demo volume rose from USD 0.421041522 to 0.493908192. Only USD 0.006091808 remains on the existing host, below the reservation for one recognition stream. The separate 07b ledger still has USD 0.089697952 for the orchestrator's development text pass. Its future spend is outside these measurements.
+The demo volume rose from USD 0.421041522 to 0.493908192. Only USD 0.006091808 remains on the existing host, below the reservation for one recognition stream. The original run left USD 0.089697952 in its ledger before the orchestrator’s evaluation. D-054 uses its own allowance.

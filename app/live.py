@@ -132,6 +132,8 @@ async def lifespan(app):
         ("hi", "एक सेकंड, मैं देखती हूँ।"),
         ("hinglish", "एक सेकंड, मैं चेक करती हूँ।"),
     ):
+        if hasattr(app.state.engines[1], "acknowledgement"):
+            continue
         app.state.ack[language] = b"".join(
             [c async for c in Stock().speak(words, language)]
         )
@@ -235,7 +237,12 @@ class Stream:
 
     async def acknowledge(self, generation):
         await asyncio.sleep(max(0, self.last_voice + 1.5 - monotonic()))
-        pcm = getattr(app.state, "ack", {}).get(self.call.session.language)
+        language = self.call.session.language
+        pcm = (
+            self.tts.acknowledgement(language)
+            if hasattr(self.tts, "acknowledgement")
+            else getattr(app.state, "ack", {}).get(language)
+        )
         if pcm and generation == self.generation and self.busy:
             await self.ws.send_json({"type": "ack"})
             await self.ws.send_bytes(pcm)

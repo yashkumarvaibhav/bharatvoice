@@ -243,7 +243,17 @@ def spoken_labels(text):
     )
 
 
+WAIT = {
+    "en": "Let me check that.",
+    "hi": "मैं जानकारी देखती हूँ।",
+    "hinglish": "Main check karti hoon.",
+}
+
+
 class MiniSpeech:
+    def acknowledgement(self, language):
+        return b"".join(self.prompts.get((language, WAIT[language]), ()))
+
     def __init__(self, *, capped=False, caller=False):
         self.capped = capped
         self.caller = caller
@@ -325,6 +335,7 @@ class MiniSpeech:
             return True
 
         priority = [
+            WAIT[language],
             dispute_offer(language).text,
             fixed[0],
             *openings[:1],
