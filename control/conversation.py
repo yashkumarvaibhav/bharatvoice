@@ -390,7 +390,8 @@ class Conversation:
                 )
             if (
                 reply.kind == "handoff"
-                or reply.kind == "answer"
+                or not item.checked
+                and reply.kind == "answer"
                 and reply.queue
                 and any(
                     x in reply.text for x in ("can't verify", "पुष्टि नहीं", "verify nahi")

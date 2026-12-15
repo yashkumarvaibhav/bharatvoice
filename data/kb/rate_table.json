@@ -2,6 +2,22 @@
   "kb_sha256": "a505b168466ab6f8a7f7189c2f3650068ae1e205e983db2936e4c41262cd30cf",
   "rows": [
     {
+      "id": "assets-p7:1",
+      "family": "loan",
+      "product": "personal",
+      "variant": "",
+      "attribute": "limit",
+      "conditions": {},
+      "condition_sources": {},
+      "value": 1500000,
+      "unit": "INR",
+      "display_text": "Loan amount available up to Rs 15 lakh.",
+      "effective_date": null,
+      "source_passages": [
+        "assets-p7"
+      ]
+    },
+    {
       "id": "assets-p48:1",
       "family": "loan",
       "product": "personal",
@@ -126,6 +142,22 @@
       ]
     },
     {
+      "id": "assets-t4-2:1",
+      "family": "loan",
+      "product": "micro business",
+      "variant": "",
+      "attribute": "minimum loan",
+      "conditions": {},
+      "condition_sources": {},
+      "value": 200000,
+      "unit": "INR",
+      "display_text": "Rs 2 Lakh",
+      "effective_date": null,
+      "source_passages": [
+        "assets-t4-2"
+      ]
+    },
+    {
       "id": "assets-t9-1:1",
       "family": "loan",
       "product": "gold",
@@ -191,6 +223,22 @@
       "effective_date": null,
       "source_passages": [
         "assets-t9-4"
+      ]
+    },
+    {
+      "id": "assets-t10-1:1",
+      "family": "loan",
+      "product": "gold",
+      "variant": "",
+      "attribute": "minimum loan",
+      "conditions": {},
+      "condition_sources": {},
+      "value": 20000,
+      "unit": "INR",
+      "display_text": "₹20,000",
+      "effective_date": null,
+      "source_passages": [
+        "assets-t10-1"
       ]
     },
     {
@@ -1091,6 +1139,22 @@
       "effective_date": null,
       "source_passages": [
         "casa-t29-4"
+      ]
+    },
+    {
+      "id": "mf-p14:1",
+      "family": "investment",
+      "product": "mutual funds",
+      "variant": "",
+      "attribute": "minimum investment",
+      "conditions": {},
+      "condition_sources": {},
+      "value": 100,
+      "unit": "INR",
+      "display_text": "Investment can start from as low as Rs 100 in certain schemes.",
+      "effective_date": null,
+      "source_passages": [
+        "mf-p14"
       ]
     },
     {

@@ -278,6 +278,22 @@ def plan(model, data, diagnostic):
                 and len([c for c in BOUNDARY.split(data["caller"]) if c.strip()]) == 1
             ):
                 part["question"] = data["caller"]
+    # A comparison may arrive as two table parts with the same caller span.
+    # Keep both slot sets in order so arithmetic and completeness see both.
+    merged = []
+    for p in draft["parts"]:
+        if (
+            merged
+            and p["type"] == "table_lookup"
+            and merged[-1]["type"] == "table_lookup"
+            and merged[-1]["question"] == p["question"]
+            and isinstance(p.get("slots"), list)
+            and isinstance(merged[-1].get("slots"), list)
+        ):
+            merged[-1]["slots"] = merged[-1]["slots"] + p["slots"]
+        else:
+            merged.append(p)
+    draft["parts"] = merged
     selected = []
     slots = []
     queries = []

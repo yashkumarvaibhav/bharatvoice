@@ -239,3 +239,48 @@ def test_option_labels_and_fragment(monkeypatch):
 def test_public_terms_stay_public(q):
     assert public_only(q) == q
     assert public_only("my actual balance?") == ""
+
+
+def test_partial_hindi_offer_does_not_transfer(call, monkeypatch):
+    q = "Altura और Vetta की सालाना फीस कितनी है?".casefold()
+    a = {
+        "family": "credit",
+        "product": "credit card",
+        "attribute": "annual fee",
+        "variant": "Altura",
+    }
+    fake(
+        monkeypatch,
+        [
+            lookup(q, a, a | {"variant": "Vetta", "attribute": "missing"}),
+            lookup(q, a, a | {"variant": "Vetta"}),
+        ],
+    )
+    first = call.step(call.cursor, "turn", q)
+    assert first["kind"] == "answer" and "पुष्टि नहीं" in first["text"]
+    second = call.step(call.cursor, "turn", q)
+    assert second["kind"] == "answer" and "2,999" in second["text"]
+
+
+def test_table_part_ignores_all_writer_prices(call, monkeypatch):
+    q = "how much is the neft outward charge for ₹10 thousand?"
+    item = {
+        "product": "NEFT",
+        "attribute": "fee",
+        "amount": "10 thousand",
+        "direction": "outward",
+    }
+    requests = fake(
+        monkeypatch,
+        [
+            draft(
+                q,
+                claim("rates-7-0-5", "The fee is ₹999."),
+                type="table_lookup",
+                slots=[item],
+            )
+        ],
+    )
+    view = call.step(call.cursor, "turn", q)
+    assert "₹ 2/" in view["text"] and "999" not in view["text"]
+    assert "[rates-7-0-5]" not in requests[0][1]["messages"][0]["content"]

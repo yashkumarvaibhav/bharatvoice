@@ -10,7 +10,7 @@ from kb.phrasing import normalise
 from kb.rate_slots import amount, callable_mode, category, direction, duration
 from kb.retrieve import canonical
 
-PIN = "b4082028642b469de71c38108c54a7a8be41dc68d5ee906370a66f2b767d0d3d"
+PIN = "eee6d49c867c34c49abbf81f766a44ffcf3e0080632eaf85634da35ffb7c79d0"
 
 
 @cache
@@ -318,6 +318,8 @@ def select(case):
         for r in rows
         if key(r["product"]) == product and (not family or family == r["family"])
     ]
+    if product == "mutual funds" and attr == "minimum deposit":
+        attr = "minimum investment"
     if product == "gold" and attr == "foreclosure":
         attr = "foreclosure charges"
     if attr == "fee" and family in {"credit", "debit"}:

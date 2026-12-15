@@ -472,6 +472,14 @@ def docx(p, add):
         add("loan", "personal", "", path[-1].lower(), text)
     if pid in {"assets-p56", "assets-p57", "assets-p58"}:
         add("loan", "personal", "", "foreclosure", text, period=text.split(":")[0])
+    if pid == "assets-p7":
+        add("loan", "personal", "", "limit", text)
+    if pid == "assets-t4-2":
+        add("loan", "micro business", "", "minimum loan", text.split(" = ")[-1])
+    if pid == "assets-t10-1":
+        add("loan", "gold", "", "minimum loan", text.split(" = ")[-1])
+    if pid == "mf-p14":
+        add("investment", "mutual funds", "", "minimum investment", text)
     if pid == "casa-p955":
         add("deposit", "rd", "", "uplift", text, customer_category="Senior")
     if pid == "casa-p948":
