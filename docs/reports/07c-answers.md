@@ -2,6 +2,12 @@
 
 ## Progress
 
+### D-073 · SIMULATED conversation flow
+
+- Flow tip `57d09fd`. Local `DATABASE_URL=postgresql:///postgres make test` passed 441 tests, pgvector skipped. [Fake streams](../../tests/test_answer_flow.py) cover the changed age and NRE sequence, category and direction binding, partial comparisons in three languages, fragments, and stale vs current cursors.
+- The writer plans and answers with checked public history. Code retains control of protected actions and reads. A missing checked value removes its support lines and produces an offer. Distinct requested variants, conditions and bands can coexist. Short options must occur in the approved corpus. The existing one-transfer database invariant is retained. Acknowledgement explicitly closes the call and a subsequent current-cursor turn receives a closure notice.
+- Validation uses the rubric harness on the three specified validation files. The owner pause interrupted H01 before its conversation record was flushed. Resumed with H02, without replay, keeping the entire unsettled reservation. Aggregate results follow separately. No sealed inputs, AWS, deployment or independent grading.
+
 ### D-071 · SIMULATED public answers
 
 - Local `DATABASE_URL=postgresql:///postgres make test` passed Ruff and 428 tests, with the pgvector index test skipped locally. CI supplies pgvector. The final offline changes reject clipped mode and rate-band evidence, use product headings for conflict resolution and retain the base values when an appended calculation fails.
