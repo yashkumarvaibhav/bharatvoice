@@ -11,6 +11,7 @@ from control import verifier
 from control.conversation import Conversation
 from control.queue import Handoff
 from dialogue.answers import say
+from dialogue.readback import Readback
 from dialogue.rewrite import private_query, public_question
 from dialogue.session import Session, redact
 
@@ -28,6 +29,7 @@ class LocalCall:
         self.proof = self.binding = None
         self.session = Session(self.submit, language, today=date.today())
         self.plan = Conversation(self.session)
+        self.numbers = Readback()
         self.expired = False
         self.offline = queue_offline_once
         self.phase = "ready"
@@ -130,6 +132,23 @@ class LocalCall:
         with self.lock:
             return self._step(cursor, action, value)
 
+    def speech(self, cursor, text, confidence=None):
+        with self.lock:
+            if (
+                not self.cursor
+                or cursor != self.cursor
+                or self.phase
+                in {"verify", "confirm", "receipt_pending", "acknowledged"}
+            ):
+                raise Stale
+            value, clarification = self.numbers.hear(
+                text, self.session.language, confidence
+            )
+            if clarification:
+                self.plan.reset()
+                return self._step(cursor, "readback", clarification)
+            return self._step(cursor, "turn", value)
+
     def _step(self, cursor, action, value):
         if self.session is not None and self.plan.session is not self.session:
             self.plan = Conversation(self.session)
@@ -147,7 +166,15 @@ class LocalCall:
             reply = self.handoff.accept(available=not self.offline)
             self.offline = False
         else:
-            if action == "turn":
+            if action == "readback" and getattr(value, "kind", None) == "clarify":
+                from dialogue.questions import Question
+
+                self.plan.items = [
+                    Question(1, "", False, "numeric clarification", "clarify")
+                ]
+                reply = value
+            elif action == "turn":
+                self.numbers.pending = None
                 if self.session.last_result and not verifier.authenticated(
                     self.control.conn,
                     self.control.key,
@@ -246,7 +273,9 @@ class LocalCall:
                 self._close()
 
     def _close(self):
-        self.cursor = self.binding = self.proof = self.session = self.plan = None
+        self.cursor = self.binding = self.proof = self.session = self.plan = (
+            self.numbers
+        ) = None
         call = self.ids["call_id"]
         with self.control._serial(call):
             self.control._consume(call, invalidate=True)

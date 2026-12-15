@@ -12,6 +12,7 @@ class Transcript:
     text: str
     language: str
     final: bool
+    number_confidence: float | None = None
 
 
 class Recogniser(Protocol):

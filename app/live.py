@@ -392,13 +392,20 @@ class Stream:
                         self.early = Opening(self.tts)
                         current_opening.set(self.early)
                     mark("worker")
-                    view = await asyncio.to_thread(
-                        self.call.step,
-                        self.call.cursor,
-                        "turn",
-                        spoken_turn(hypothesis.text)
-                        or ("[redacted]" if hypothesis.text.strip() else ""),
+                    safe = spoken_turn(hypothesis.text) or (
+                        "[redacted]" if hypothesis.text.strip() else ""
                     )
+                    if hasattr(self.call, "speech"):
+                        view = await asyncio.to_thread(
+                            self.call.speech,
+                            self.call.cursor,
+                            safe,
+                            getattr(hypothesis, "number_confidence", None),
+                        )
+                    else:
+                        view = await asyncio.to_thread(
+                            self.call.step, self.call.cursor, "turn", safe
+                        )
                     if generation != self.generation:
                         # A worker thread cannot be cancelled safely. Invalidate any
                         # unpublished readback before processing the new utterance.
