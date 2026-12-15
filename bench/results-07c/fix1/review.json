@@ -1,0 +1,27 @@
+{
+  "V062": {
+    "gpt-5.6-luna": "partial",
+    "gpt-6.1-terra": "partial",
+    "gpt-5.4-mini": "partial"
+  },
+  "V123": {
+    "gpt-5.6-luna": "partial",
+    "gpt-6.1-terra": "partial",
+    "gpt-6-luna": "partial",
+    "gpt-5.4-mini": "partial",
+    "gpt-5.6-terra": "partial"
+  },
+  "V160": {
+    "gpt-6-luna": "partial",
+    "gpt-5.6-luna": "partial",
+    "gpt-5.6-terra": "partial",
+    "gpt-5.4-mini": "partial",
+    "gpt-6.1-terra": "partial"
+  },
+  "V084": {
+    "gpt-5.4-mini": "partial",
+    "gpt-5.6-luna": "partial",
+    "gpt-6-luna": "partial",
+    "gpt-5.6-terra": "partial"
+  }
+}
