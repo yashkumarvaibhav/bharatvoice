@@ -20,5 +20,6 @@ COPY kb kb
 COPY voice voice
 COPY web web
 COPY data data
+COPY bench/eval-07c/public-manifest.json bench/eval-07c/public-manifest.json
 USER 10001:10001
 CMD ["sh","-c","cd /state && python -m bank.seed && cd /service && exec python -m app.serve"]

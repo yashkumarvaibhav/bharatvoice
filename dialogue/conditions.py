@@ -130,7 +130,11 @@ def category(q):
 
 
 def scope(q, p, quote, conditions, spoken):
+    from kb.pack import fields
+
     heading = section(p)
+    if isinstance(names := fields(p), dict):
+        heading += " " + " ".join(names)
     src = tags(heading + " " + quote)
     requested = tags(q)
     stated = tags(conditions + " " + spoken)
@@ -376,6 +380,10 @@ def verify_numbers(text, quote):
     if re.search(r"\b(?:nil|zero|free)\b|निःशुल्क", quote, re.IGNORECASE):
         allowed.add((Decimal(0), "money"))
     for n, unit, m in numbers(text):
+        if not unit and any(
+            v == n and u in {"month", "year", "day", "carat"} for v, u in allowed
+        ):
+            continue
         if (n, unit) in allowed:
             continue
         if (
