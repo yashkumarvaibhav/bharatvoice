@@ -7,12 +7,12 @@ from unittest.mock import patch
 from websockets.asyncio.client import connect
 
 from app.live import app
-from dialogue.public_cache import entries
+from dialogue.public_cache import entries, render
 from scripts.benchmark.answers import OUT, configure, usage
 from scripts.benchmark.multilingual import development_headers
 from scripts.benchmark.packing import DEV
 from scripts.benchmark.product_voice import listen
-from scripts.benchmark.products import read
+from scripts.benchmark.products import matches, read
 from scripts.profile_04c import exchange, run
 from scripts.speech_scores import stats
 from voice.openai_speech import MiniSpeech
@@ -61,6 +61,10 @@ async def replay(port, ctx):
                             kind=view["kind"],
                             passages=ids_received,
                             expected_evidence=set(expected) <= set(ids_received),
+                            exact_evidence=set(expected) == set(ids_received),
+                            fact_check=matches(dev[key]["key_fact"], view["text"])
+                            if key in dev
+                            else view["text"] == render(key, lang).text,
                         )
                         print(row, flush=True)
                         if view["kind"] in {"verify", "confirm"}:
@@ -96,7 +100,9 @@ def summarise(data):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--paid", action="store_true", required=True)
-    parser.add_argument("--name", choices=("speech", "rerun"), default="speech")
+    parser.add_argument(
+        "--name", choices=("speech", "rerun", "candidate"), default="speech"
+    )
     args = parser.parse_args()
     path = OUT / (args.name + ".json")
     if path.exists():

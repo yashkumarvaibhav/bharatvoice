@@ -110,6 +110,10 @@ def team(question):
 
 def focus(text):
     keys = terms(text)
+    if "minimum" in keys and keys & {"rd", "fd", "loan", "fcnr"} and not keys & FOCUS:
+        keys.add("amount")
+    if "sector" in keys or "क्षेत्र" in text or "purpose" in keys:
+        keys.add("purpose")
     if "renovation" in keys or "repair" in keys:
         keys.add("purpose")
     if "owner" in keys or "own" in keys:
@@ -260,6 +264,13 @@ def responsive(q, p, claim):
         and "card" in terms(claim)
     ):
         supplied.add("card_name")
+    if (
+        "free" in keys
+        and "fee" in supplied
+        and not keys & {"fee", "charge"}
+        and "free" not in terms(claim)
+    ):
+        raise Rejected("attribute")
     if "waiver" in keys and "waiver" not in supplied:
         raise Rejected("attribute")
     if "premium" in keys and "insurance" in keys and "premium" not in supplied:
@@ -316,6 +327,10 @@ def responsive(q, p, claim):
 
 def choices(p, q, language):
     for fact in relations(p, q):
+        # A product-only match cannot justify an arbitrary charge. Require
+        # an explicit feature, or a synonym that identifies this very field.
+        if not focus(q) and not terms(q) & terms(fact.attribute):
+            continue
         try:
             responsive(q, p, " ".join(fact.slots()))
         except Rejected:

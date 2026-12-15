@@ -123,3 +123,16 @@ def test_unmentioned_variant_and_unrelated_benefit():
             {"claims": [part], "missing": []},
             {},
         )
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "Are museum tickets included with the Vetta card?",
+        "Vetta card ke saath free travel milega?",
+        "वेट्टा कार्ड के साथ क्या सिनेमा टिकट मिलते हैं?",
+    ],
+)
+def test_fee_cannot_answer_perk_request(q):
+    p = approved_passages()["rates-5-0-4"]
+    assert not list(choices(p, q, "en"))
