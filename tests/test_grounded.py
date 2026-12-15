@@ -98,6 +98,7 @@ def test_private_bypasses_writer(monkeypatch, q):
 
 
 def test_public_cascade_retrieves_once_and_fails_closed(monkeypatch):
+    monkeypatch.setenv("KB_CACHE_TOKENS", "1")
     from dialogue import generation
     from dialogue.llm import Model
     from dialogue.session import Session

@@ -265,6 +265,10 @@ class LocalCall:
                 }
                 reply = replace(reply, text=notice[reply.language] + " " + reply.text)
                 self.expired = False
+            if reply.citations:
+                from dialogue.answers import DIGEST
+
+                self.control._audit(self.ids["call_id"], "kb_version", DIGEST)
             reply = self.handoff.observe(reply)
             self.handoff.summary = self.plan.summary()
             if self.plan.direct and reply.queue:

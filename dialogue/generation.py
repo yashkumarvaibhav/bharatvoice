@@ -1,12 +1,13 @@
 """Plan from a stable core, retrieve missing sections and verify before speech."""
 
+import os
 import re
 import unicodedata
 from dataclasses import dataclass
 from functools import cache
 
 from dialogue import budget
-from dialogue.answers import Reply, approved, approved_passages, gap, say
+from dialogue.answers import DIGEST, Reply, approved, approved_passages, gap, say
 from dialogue.claims import clarify
 from dialogue.evidence import LANG, check, language_ok, senior
 from dialogue.grounding import Rejected
@@ -162,10 +163,28 @@ def validated(part, q, lang, context, allowed, index, diagnostic):
     )
 
 
+# o200k_base count of the newline-joined line(p) publication, excluding instructions.
+PUBLICATION = {
+    "a505b168466ab6f8a7f7189c2f3650068ae1e205e983db2936e4c41262cd30cf": 64176
+}
+
+
+def cache_enabled():
+    limit = int(os.getenv("KB_CACHE_TOKENS", "80000"))
+    return DIGEST in PUBLICATION and PUBLICATION[DIGEST] <= limit
+
+
 def plan(model, data, diagnostic):
-    if getattr(model, "offline_whole", False):
-        return completion(model, "writer", prefix(), data, SCHEMA, 1800), None
-    draft = completion(model, "writer", core(), data | {"mode": "PLAN"}, PLAN, 1800)
+    whole = cache_enabled()
+    diagnostic.update(kb_hash=DIGEST, tier="cache" if whole else "retrieval")
+    draft = completion(
+        model,
+        "writer",
+        prefix() if whole else core(),
+        data | {"mode": "CACHE" if whole else "PLAN"},
+        PLAN,
+        1800,
+    )
     align(draft["parts"], data["caller"])
     selected = []
     slots = []
@@ -202,6 +221,8 @@ def plan(model, data, diagnostic):
             if prompt:
                 p.update(type="public", status="clarify", claims=[], slot_prompt=prompt)
                 continue
+        if whole:
+            continue
         # A planner with only a catalogue cannot determine corpus absence.
         # Only a genuine clarification or a sheet-backed proposal skips search.
         if p["type"] == "public" and p.get("status") == "clarify":
@@ -240,6 +261,8 @@ def plan(model, data, diagnostic):
         slots.append(i)
         queries.append(query)
         requests.append({"question": question, "search": query})
+    if whole:
+        return draft, None
     visible = rate_ids()
     if not slots:
         return draft, visible
@@ -282,7 +305,13 @@ def plan(model, data, diagnostic):
 
 @cache
 def prefix():
-    return INSTRUCTIONS + "\n".join(line(p) for p in approved_passages().values())
+    return (
+        INSTRUCTIONS.removesuffix("KB:\n")
+        + """CACHE mode: the entire approved public corpus follows. Answer every part fully in one pass. Use separate parts for separate attributes. For comparisons cover BOTH products and all requested values with explicit labels. In conditions record stated constraints, in language copy the requested language code. Leave section_ids empty. Never use retrieve. Copy only text after ::. Read all exceptions before selecting a value. Never substitute a nearby charge or another variant. If given failures, correct those parts, preserving exact question spans and independent valid claims.
+KB:
+"""
+        + "\n".join(line(p) for p in approved_passages().values())
+    )
 
 
 @dataclass(frozen=True)

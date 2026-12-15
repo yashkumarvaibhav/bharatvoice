@@ -2,7 +2,8 @@
 
 import json
 import re
-from time import perf_counter
+from hashlib import sha256
+from time import perf_counter, sleep
 
 from dialogue import budget
 from dialogue.answers import approved_passages
@@ -141,8 +142,14 @@ def completion(model, stage, instruction, data, schema, cap):
         )
         # After one measured request the system message and schema are identical.
         # Reserve the entire previous prompt plus the new variable input at cold rates.
-        if structured and getattr(model, "prefix_bound", None):
-            bound = model.prefix_bound + len(content.encode()) + 1024
+        if structured:
+            from dialogue.answers import DIGEST
+
+            key = sha256(
+                (DIGEST + instruction + json.dumps(schema)).encode()
+            ).hexdigest()
+            if getattr(model, "prefix_key", None) == key:
+                bound = model.prefix_bound + len(content.encode()) + 1024
         ticket = budget.reserve("openai", stage + "-" + name, a * bound + b * cap)
         url = "https://api.openai.com/v1/chat/completions"
         request = {
@@ -159,12 +166,25 @@ def completion(model, stage, instruction, data, schema, cap):
                 "json_schema": {"name": stage, "strict": True, "schema": schema},
             },
         }
+        if structured:
+            request["prompt_cache_key"] = key
         if stage == "writer" and not structured and (opening := current_opening.get()):
             result = stream_response(model.client, url, request, data, opening)
         else:
-            response = model.client.post(
-                url, json=request, timeout=75 if stage == "extract" else 12
-            )
+            replay = structured and getattr(model, "validation_replay", False)
+            for attempt in range(6 if replay else 1):
+                response = model.client.post(
+                    url,
+                    json=request,
+                    timeout=75 if replay or stage == "extract" else 12,
+                )
+                if (
+                    getattr(response, "status_code", None) != 429
+                    or attempt == 5
+                    or not replay
+                ):
+                    break
+                sleep(15 * (attempt + 1))
             response.raise_for_status()
             result = response.json()
         tokens = result["usage"]
@@ -177,6 +197,7 @@ def completion(model, stage, instruction, data, schema, cap):
         budget.settle(ticket, n, m, rates=(a, b), cached=cached)
         if structured:
             model.prefix_bound = n
+            model.prefix_key = key
             sample.update(cached=cached)
         sample.update(prompt=n, completion=m)
         choice = result["choices"][0]

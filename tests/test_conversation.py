@@ -47,6 +47,7 @@ def test_verify_once_until_expiry(caller, db):
 
 
 def test_public_then_multiple_personal(caller, db, monkeypatch):
+    monkeypatch.setenv("KB_CACHE_TOKENS", "1")
     calls = []
 
     def propose(*args):
@@ -201,6 +202,7 @@ def test_one_team_after_personal_result(caller, db):
 def test_checked_plan_with_unresolved_and_personal(
     caller, db, monkeypatch, choice, expected
 ):
+    monkeypatch.setenv("KB_CACHE_TOKENS", "1")
     calls = []
 
     def plan(*args):

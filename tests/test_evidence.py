@@ -49,6 +49,7 @@ def test_quotes_and_units():
 
 
 def test_core_only_rate_evidence(monkeypatch):
+    monkeypatch.setenv("KB_CACHE_TOKENS", "1")
     from dialogue import generation
     from dialogue.llm import Model
 
@@ -104,6 +105,7 @@ def test_language_lock():
 
 
 def test_planner_cannot_decline_before_search(monkeypatch):
+    monkeypatch.setenv("KB_CACHE_TOKENS", "1")
     from dialogue import generation
     from dialogue.llm import Model
 
@@ -169,6 +171,7 @@ def test_planner_cannot_decline_before_search(monkeypatch):
     ],
 )
 def test_misclassified_public_fields_retrieved(monkeypatch, q):
+    monkeypatch.setenv("KB_CACHE_TOKENS", "1")
     from dialogue import generation
     from dialogue.llm import Model
 
@@ -221,6 +224,7 @@ def test_explicit_comparison_checks_each_label_and_column():
 
 
 def test_invalid_sheet_gets_search_and_logs_all_claims(monkeypatch):
+    monkeypatch.setenv("KB_CACHE_TOKENS", "1")
     from dialogue import generation
     from dialogue.llm import Model
 

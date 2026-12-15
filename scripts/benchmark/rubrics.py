@@ -10,6 +10,7 @@ from unittest.mock import patch
 from control.local import LocalCall, Stale
 from control.policy import Control
 from dialogue import budget
+from dialogue.generation import cache_enabled
 from dialogue.llm import Model
 from dialogue.questions import outcomes, status
 from dialogue.session import redact
@@ -308,10 +309,12 @@ def main():
     target.mkdir(mode=0o700, parents=True, exist_ok=True)
     model = None
     if args.paid and not args.rescore:
-        budget.configure_demo(budget.PATH.with_name("07c-guided.sqlite3"), 100, 100)
+        budget.configure_demo(budget.PATH.with_name("07c-d065.sqlite3"), 100, 100)
         model = Model("openai", "live")
         model.stage = "products"
-        model.offline_whole = args.whole_kb
+        model.validation_replay = True
+        if args.whole_kb:
+            os.environ["KB_CACHE_TOKENS"] = "80000"
     try:
         with patch("dialogue.llm.headers", development_headers):
             rows = []
@@ -342,7 +345,7 @@ def main():
             report = {
                 "bank": "SIMULATED",
                 "model": DEFAULT,
-                "mode": "whole" if args.whole_kb else "hybrid",
+                "mode": "cache" if cache_enabled() else "hybrid",
                 "counts": aggregate(rows),
                 "reviewed": bool(review),
                 "uncached_ms": stats(
