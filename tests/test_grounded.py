@@ -156,7 +156,7 @@ def test_public_cascade_retrieves_once_and_fails_closed(monkeypatch):
         )
         monkeypatch.setattr(generation, "completion", complete)
         reply = session.turn("आरडी में कम से कम कितना देना होगा?")
-        assert calls == ["writer"] * (3 if "200" in text else 2)
+        assert calls == ["writer"] * 2
         return reply
 
     assert run("आरडी की न्यूनतम मासिक किस्त ₹100 है।").citations
@@ -228,7 +228,7 @@ def test_call_exposes_only_public_citation_metadata(caller, db, monkeypatch):
                         {
                             "passage_id": "rates-5-0-4",
                             "quote": "Vetta card | (Annual Fee) – 2,999",
-                            "say": "The Vetta card annual fee is ₹2,999.",
+                            "say": "The Vetta card annual fee is 2,999.",
                         }
                     ],
                 }

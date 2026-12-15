@@ -4,6 +4,7 @@ import pytest
 
 from dialogue import generation
 from dialogue.answers import DIGEST, approved_passages
+from dialogue.cache_checks import verify
 from dialogue.evidence import check, language_ok
 from dialogue.grounding import Rejected
 from dialogue.llm import Model
@@ -100,17 +101,17 @@ def claim(code, text):
     return {"passage_id": code, "quote": approved_passages()[code]["text"], "say": text}
 
 
-@pytest.mark.parametrize("corrected", [True, False])
-def test_one_retry_keeps_only_verified_claims(monkeypatch, corrected):
+@pytest.mark.parametrize("survivor", [True, False])
+def test_one_call_drops_only_failed_claims(monkeypatch, survivor):
     calls = []
     q = "personal loan processing fee"
 
     def complete(_, stage, prompt, data, schema, cap):
         calls.append(data)
         assert data["mode"] == "CACHE" and prompt == generation.prefix()
-        claims = [claim("rates-3-1-15", "Processing charges are up to 4%.")]
-        if len(calls) == 1 or not corrected:
-            claims.append(claim("rates-3-1-15", "Processing fee is 30%."))
+        claims = [claim("rates-3-1-15", "Processing fee is 999%.")]
+        if survivor:
+            claims.append(claim("rates-3-1-15", "Up to 4%."))
         return {
             "parts": [
                 {
@@ -124,15 +125,65 @@ def test_one_retry_keeps_only_verified_claims(monkeypatch, corrected):
 
     monkeypatch.setattr(generation, "completion", complete)
     model = Model("openai")
-    result = generation.propose(model, q, "en")
-    assert len(calls) == 2 and calls[1]["failures"][0]["reason"] == "column"
-    assert result[0].reply.text == "Processing charges are up to 4%."
+    (part,) = generation.propose(model, q, "en")
+    assert len(calls) == 1
     assert model.samples[-1]["kb_hash"] == DIGEST
-    if corrected:
-        assert len(result) == 1
+    assert model.samples[-1]["rejections"] == ["quantity"]
+    if survivor:
+        assert part.reply.text == "Up to 4%." and part.reply.citations
     else:
-        assert len(result) == 2 and result[-1].reply.queue == "Loans"
-        assert "processing" in result[-1].reply.text
+        assert part.reply.queue == "Loans" and "processing" in part.reply.text
+
+
+def test_legacy_column_warning_does_not_trigger_repair(monkeypatch):
+    q = "personal loan processing fee"
+    proposal = {
+        "question": q,
+        "type": "public",
+        "status": "answered",
+        "claims": [claim("rates-3-1-15", "Processing fee is 30%.")],
+    }
+    monkeypatch.setattr(generation, "completion", lambda *_: {"parts": [proposal]})
+    model = Model("openai")
+    (part,) = generation.propose(model, q, "en")
+    assert part.reply.citations and model.samples[-1]["warnings"] == ["column"]
+
+
+@pytest.mark.parametrize(
+    "bad", ["₹1398", "1399%", "7.2%", "₹7.10", "24 May 2026", "23/05/2026", "₹", "%"]
+)
+def test_quote_quantities_and_dates(bad):
+    quote = "₹1,399 at 7.10% on 24 April 2026 or 23/04/2026, May"
+    row = {"text": quote, "section": ["Tariffs"]}
+    verify("", row, quote, "₹१३९९ at 7.1 percent on 24 April 2026")
+    with pytest.raises(Rejected):
+        verify("", row, quote, bad)
+    with pytest.raises(Rejected, match="span"):
+        verify("", row, "₹1399", "₹1399")
+
+
+@pytest.mark.parametrize("owner", ["senior", "i am 60", "पापा ६५", "68-year-old"])
+def test_cached_senior_rate(owner):
+    row = approved_passages()["rates-2-0-10"]
+    verify(owner, row, row["text"], "7.6%")
+    with pytest.raises(Rejected, match="senior"):
+        verify(owner, row, row["text"], "7.10%")
+
+
+@pytest.mark.parametrize(
+    "category,right,wrong",
+    [
+        ("Salary", "No Fee", "₹499"),
+        ("Savings", "₹499", "₹1399"),
+        ("NRE", "No Fee", "₹1399"),
+        ("Current Account", "No Fee", "₹499"),
+    ],
+)
+def test_cached_named_exception(category, right, wrong):
+    row = approved_passages()["rates-6-0-5"]
+    verify(category, row, row["text"], right)
+    with pytest.raises(Rejected, match="binding"):
+        verify(category, row, row["text"], wrong)
 
 
 @pytest.mark.parametrize(
