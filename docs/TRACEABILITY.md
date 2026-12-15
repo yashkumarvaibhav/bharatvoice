@@ -47,6 +47,11 @@ J1–J6, G1–G4, D1, D3–D5 and E2 in part. See the [stack](../infra/stack.yam
 and [hosted screens](reports/06b-sheet.jpg). Public traffic used the retained EIP with
 hostname verification. See the report for DNS, IAM and CI limitations.
 
+[07 evaluation for judges](EVALUATION.md) covers T1–T6, M2–M7, J1–J6, E1–E2, G1–G5 and D5–D6.
+See [methods and limits](reports/07-benchmark.md), [measured results](../bench/results-07/summary.json),
+[security receipts](../bench/results-07/security.json) and [live handoff](../bench/results-07/d6.json).
+The three-second p95 target, independent human ratings and confidence calibration remain open.
+
 | ID | Step | Code or artefact | Tests or review | Status |
 |---|---|---|---|---|
 | T1 | 02,02b,04b,07 | voice/, web/softphone.html, app/live.py | tests/voice.test.js, [synthetic replay](reports/02-replay.json) | Live PCM and cancellation via scripts/live_check.py. [OpenAI and Transcribe checks](../tests/test_streaming.py), [contact sheet](reports/02b-sheet.jpg) |
@@ -80,8 +85,8 @@ hostname verification. See the report for DNS, IAM and CI limitations.
 | D2 | 08 | live and recorded demo | rehearsal and playback | Planned |
 | D3 | 01,03,06a,06b,08 | README.md, Dockerfile, compose.yaml, compose.production.yaml, Makefile, uv.lock, .github/workflows/ci.yml | tests/test_health.py, Compose smoke and CI | Verified for 01, 03 and local 06a. Hosted restart verified in 06b |
 | D4 | 06a,06b,08 | [deployment boundaries](DEPLOY.md) | trust boundary walkthrough | Local and hosted topology verified, final diagram pending |
-| D5 | 02b,04a,06b,07,08 | scripts/speech_scores.py | offline score replay | Partial speech evidence |
-| D6 | 05,05a,08 | [SIMULATED trace](reports/05-d6.json), scripts/queue_demo.py, control/local.py | tests/test_console.py, [browser replay](../scripts/integration.js) | [Integrated redacted export](reports/05a-traces.json) matched in replay, packaging later |
+| D5 | 02b,04a,06b,07,08 | [Evaluation](EVALUATION.md), scripts/benchmark/ | tests/test_benchmark.py | Measured replay, limitations and rerun instructions |
+| D6 | 05,05a,07,08 | [Live J4](../bench/results-07/d6.json), [SIMULATED trace](reports/05-d6.json), scripts/queue_demo.py, control/local.py | tests/test_console.py, [browser replay](../scripts/integration.js) | [Integrated redacted export](reports/05a-traces.json) matched in replay, packaging later |
 | D7 | 08 | disclosures | G6 review | Planned |
 | D8 | 08 | HackerEarth form | owner receipt | Planned |
 | TC1 | 01,03,04,05,07 | docs/TEST-CASES.md, docs/reports/03-policy-cases.md, dialogue/ | tests/test_dialogue.py, tests/test_cases.py, tests/test_policy_cases.py | Partial, offline text and auth-required annotations |

@@ -1,0 +1,381 @@
+{
+  "bank": "SIMULATED",
+  "fx_2026_12_11": 92.33,
+  "step_nanodollars": 575413692,
+  "live-before": {
+    "attempted": 7,
+    "connected_ms": 111354,
+    "greeting": {
+      "n": 7,
+      "p50": 2170,
+      "p95": 3496
+    },
+    "first": {
+      "n": 9,
+      "p50": 3529,
+      "p95": 9749
+    },
+    "signal": {
+      "n": 9,
+      "p50": 3529,
+      "p95": 9749
+    },
+    "nanodollars": 171478176,
+    "usd_per_attempt": 0.024497,
+    "inr_per_minute": 8.531,
+    "transcription": {
+      "n": 9,
+      "p50": 1181.86,
+      "p95": 4521.44
+    },
+    "backend": {
+      "n": 9,
+      "p50": 27.43,
+      "p95": 1632.72
+    },
+    "control": {
+      "n": 5,
+      "p50": 4.4,
+      "p95": 17.28
+    },
+    "synthesis": {
+      "n": 9,
+      "p50": 1513.16,
+      "p95": 3579.22
+    }
+  },
+  "live-after": {
+    "attempted": 7,
+    "connected_ms": 103642,
+    "greeting": {
+      "n": 7,
+      "p50": 1604,
+      "p95": 2750
+    },
+    "first": {
+      "n": 9,
+      "p50": 3465,
+      "p95": 6897
+    },
+    "signal": {
+      "n": 9,
+      "p50": 3465,
+      "p95": 6897
+    },
+    "nanodollars": 161159592,
+    "usd_per_attempt": 0.023023,
+    "inr_per_minute": 8.614,
+    "transcription": {
+      "n": 9,
+      "p50": 1404.55,
+      "p95": 4304.67
+    },
+    "backend": {
+      "n": 9,
+      "p50": 8.5,
+      "p95": 1310.64
+    },
+    "control": {
+      "n": 5,
+      "p50": 5.14,
+      "p95": 7.9
+    },
+    "synthesis": {
+      "n": 9,
+      "p50": 1386.09,
+      "p95": 2575.6
+    }
+  },
+  "internet": {
+    "attempted": 5,
+    "connected_ms": 91398,
+    "greeting": {
+      "n": 5,
+      "p50": 1630,
+      "p95": 2179
+    },
+    "first": {
+      "n": 9,
+      "p50": 2390,
+      "p95": 4760
+    },
+    "signal": {
+      "n": 9,
+      "p50": 2389,
+      "p95": 4760
+    },
+    "nanodollars": 143981424,
+    "usd_per_attempt": 0.028796,
+    "inr_per_minute": 8.727
+  },
+  "barge": {
+    "n": 9,
+    "p50": 3.54,
+    "p95": 4.89
+  },
+  "all": {
+    "n": 24,
+    "completed": 24,
+    "turns": 84,
+    "repeats": 0,
+    "recovered": [
+      12,
+      12
+    ]
+  },
+  "paired": {
+    "n": 12,
+    "completed": 12,
+    "turns": 36,
+    "repeats": 0,
+    "recovered": [
+      6,
+      6
+    ]
+  },
+  "menu": {
+    "n": 12,
+    "completed": 12,
+    "turns": 54,
+    "repeats": 0,
+    "recovered": [
+      3,
+      3
+    ]
+  },
+  "offers": {
+    "tp": 12,
+    "fp": 3,
+    "fn": 0
+  },
+  "conditions": {
+    "clean-en": {
+      "intent": [
+        1,
+        4
+      ],
+      "entity": [
+        1,
+        3
+      ],
+      "accepted": 0,
+      "word": [
+        1,
+        67
+      ],
+      "char": [
+        2,
+        258
+      ]
+    },
+    "clean-hi": {
+      "intent": [
+        0,
+        4
+      ],
+      "entity": [
+        0,
+        3
+      ],
+      "accepted": 0,
+      "word": [
+        39,
+        57
+      ],
+      "char": [
+        91,
+        251
+      ]
+    },
+    "clean-hinglish": {
+      "intent": [
+        1,
+        4
+      ],
+      "entity": [
+        0,
+        2
+      ],
+      "accepted": 1,
+      "word": [
+        48,
+        71
+      ],
+      "char": [
+        124,
+        299
+      ]
+    },
+    "clean-all": {
+      "intent": [
+        2,
+        12
+      ],
+      "entity": [
+        1,
+        8
+      ],
+      "accepted": 1,
+      "word": [
+        88,
+        195
+      ],
+      "char": [
+        217,
+        808
+      ]
+    },
+    "noise-en": {
+      "intent": [
+        0,
+        4
+      ],
+      "entity": [
+        0,
+        3
+      ],
+      "accepted": 0,
+      "word": [
+        4,
+        67
+      ],
+      "char": [
+        10,
+        258
+      ]
+    },
+    "noise-hi": {
+      "intent": [
+        0,
+        4
+      ],
+      "entity": [
+        0,
+        3
+      ],
+      "accepted": 0,
+      "word": [
+        43,
+        57
+      ],
+      "char": [
+        183,
+        251
+      ]
+    },
+    "noise-hinglish": {
+      "intent": [
+        0,
+        4
+      ],
+      "entity": [
+        0,
+        2
+      ],
+      "accepted": 0,
+      "word": [
+        61,
+        71
+      ],
+      "char": [
+        171,
+        299
+      ]
+    },
+    "noise-all": {
+      "intent": [
+        0,
+        12
+      ],
+      "entity": [
+        0,
+        8
+      ],
+      "accepted": 0,
+      "word": [
+        108,
+        195
+      ],
+      "char": [
+        364,
+        808
+      ]
+    },
+    "espeak-en": {
+      "intent": [
+        1,
+        4
+      ],
+      "entity": [
+        1,
+        3
+      ],
+      "accepted": 0,
+      "word": [
+        1,
+        67
+      ],
+      "char": [
+        4,
+        258
+      ]
+    },
+    "espeak-hi": {
+      "intent": [
+        0,
+        4
+      ],
+      "entity": [
+        0,
+        3
+      ],
+      "accepted": 0,
+      "word": [
+        61,
+        57
+      ],
+      "char": [
+        277,
+        251
+      ]
+    },
+    "espeak-hinglish": {
+      "intent": [
+        3,
+        4
+      ],
+      "entity": [
+        0,
+        2
+      ],
+      "accepted": 3,
+      "word": [
+        55,
+        71
+      ],
+      "char": [
+        95,
+        299
+      ]
+    },
+    "espeak-all": {
+      "intent": [
+        4,
+        12
+      ],
+      "entity": [
+        1,
+        8
+      ],
+      "accepted": 3,
+      "word": [
+        117,
+        195
+      ],
+      "char": [
+        376,
+        808
+      ]
+    }
+  }
+}

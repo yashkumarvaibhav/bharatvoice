@@ -2,6 +2,8 @@
 
 AUreka UC3 prototype. Banking, verification and handoffs are SIMULATED. The mock bank has no HTTP routes. Hosted speech uses paid OpenAI services.
 
+[Evaluation for judges](docs/EVALUATION.md) · [Redacted live call](bench/results-07/d6.json) · [Reproduction notes](docs/reports/07-benchmark.md)
+
 ## Run the hosted demo · SIMULATED banking
 
 [Operator runbook](docs/DEPLOY.md) · [Public rehearsal and limitations](docs/reports/06b-aws-deploy.md)
