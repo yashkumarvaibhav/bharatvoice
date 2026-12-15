@@ -47,7 +47,7 @@ def attributes(value):
     }
 
 
-def assignments(original):
+def assignments(original, *, implicit=False):
     """Read both 'value for A, B' lists and 'A: value, B: value' tariffs."""
     matches = list(VALUE.finditer(original))
     if len(matches) < 2:
@@ -61,7 +61,7 @@ def assignments(original):
         else:
             start = matches[i - 1].end() if i else 0
             left = re.split(r"[;,|()]", original[start : m.start()])[-1]
-            if not re.search(r"[:=–-]\s*$", left):
+            if not implicit and not re.search(r"[:=–-]\s*$", left):
                 continue
             group = left
             shared = set()

@@ -309,3 +309,27 @@ def test_comparison_needs_both_labels():
     )
     assert missing_comparison("minimum and maximum tenure", "Minimum 12 months.")
     assert missing_comparison("interest and processing charges", "Interest 10%.")
+
+
+@pytest.mark.parametrize(
+    "question,quote,right,wrong",
+    [
+        ("age 60", "Regular 6%, Senior 7%", "7%", "6%"),
+        ("senior citizen", "6% for regular, 7% for senior", "7%", "6%"),
+        ("salary account", "Savings: ₹120, Salary: ₹350", "₹350", "₹120"),
+        ("altura fee", "₹399 for Altura, ₹699 for Vetta", "₹399", "₹699"),
+        ("rate", "5% for one year", "five percent for 1 year", "two percent"),
+        ("fee", "Annual Fee – 2,999", "2,999", "₹2,999"),
+    ],
+)
+def test_cache_binding_and_normalisation(question, quote, right, wrong):
+    row = {"section": ["Tariffs"], "text": quote}
+    verify(question, row, quote, right)
+    with pytest.raises(Rejected):
+        verify(question, row, quote, wrong)
+
+
+def test_cache_date_equivalents():
+    row = {"section": ["Dates"], "text": "Effective 2026-04-23"}
+    for date in ["23 Apr 2026", "२३ अप्रैल २०२६", "April 23, 2026", "23/04/2026"]:
+        verify("", row, row["text"], date)
