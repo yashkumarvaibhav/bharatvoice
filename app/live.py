@@ -25,6 +25,7 @@ from dialogue.budget import Limit
 from dialogue.llm import Model
 from dialogue.session import redact
 from voice.cloud import StreamFailure, Transcribe
+from voice.early import Opening, current_opening
 from voice.offline import Stock
 from voice.playback import sentences
 from voice.providers import Recogniser, Synthesiser, Whisper
@@ -212,6 +213,7 @@ class Stream:
         self.paused = call.phase in PAUSED
         self.last_voice = None
         self.ack = None
+        self.early = None
         self.cancel_notice = None
         self.last_phrase = None
         self.wait_context = "product"
@@ -249,6 +251,9 @@ class Stream:
             with suppress(asyncio.CancelledError):
                 await self.output
             self.output = None
+        if self.early:
+            await self.early.close()
+            self.early = None
         await self.ws.send_json({"type": "stop"})
 
     async def acknowledge(self, generation):
@@ -286,7 +291,13 @@ class Stream:
             mark("stock")
             engine = Stock()
         async with aclosing(
-            sentences(engine, text, language, public=deferred is not None)
+            sentences(
+                engine,
+                text,
+                language,
+                public=deferred is not None,
+                opening=self.early if deferred else None,
+            )
         ) as pcm:
             async for chunk in pcm:
                 mark("pcm")
@@ -375,6 +386,11 @@ class Stream:
                     if hypothesis.language in {"en", "hi", "hinglish"}:
                         self.call.session.detected = hypothesis.language
                     self.wait_context = context(spoken_turn(hypothesis.text))
+                    if hasattr(self.tts, "verified_audio") and getattr(
+                        self.tts, "capped", False
+                    ):
+                        self.early = Opening(self.tts)
+                        current_opening.set(self.early)
                     mark("worker")
                     view = await asyncio.to_thread(
                         self.call.step,
@@ -646,7 +662,12 @@ async def serve_call(ws):
         try:
             if demo:
                 await ws.send_json({"type": "admitted"})
-            await Stream(ws, call, asr, tts).run()
+            stream = Stream(ws, call, asr, tts)
+            try:
+                await stream.run()
+            finally:
+                if stream.early:
+                    await stream.early.close()
         finally:
             if owned:
                 await asr.close()

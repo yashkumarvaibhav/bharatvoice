@@ -7,19 +7,22 @@ from contextlib import suppress
 from voice.timing import current, mark
 
 
-async def sentences(tts, text, language, *, public=False):
+async def sentences(tts, text, language, *, public=False, opening=None):
     if (
         public
         and hasattr(tts, "verified_audio")
         and (pcm := tts.verified_audio(text, language))
     ):
+        if opening:
+            await opening.close()
         mark("public_audio")
         for chunk in pcm:
             yield chunk
         return
     parts = re.split(r"(?<=[.!?।])\s+", text, maxsplit=1)
+    first = opening or tts
     if len(parts) == 1:
-        async for chunk in tts.speak(text, language):
+        async for chunk in first.speak(text, language):
             yield chunk
         return
 
@@ -35,7 +38,7 @@ async def sentences(tts, text, language, *, public=False):
     task = asyncio.create_task(prefetch())
     started = False
     try:
-        async for chunk in tts.speak(parts[0], language):
+        async for chunk in first.speak(parts[0], language):
             started = True
             yield chunk
         if not started:

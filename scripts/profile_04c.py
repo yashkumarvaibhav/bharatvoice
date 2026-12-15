@@ -107,7 +107,7 @@ async def replay(port, context):
             await exchange(ws, {"action": "cancel", "cursor": view["cursor"]}, rows)
 
 
-def run(path, replay_fn=replay, *, paid=False, fake=None):
+def run(path, replay_fn=replay, *, paid=False, fake=None, timeout=300):
     streams = []
     models = []
 
@@ -147,7 +147,7 @@ def run(path, replay_fn=replay, *, paid=False, fake=None):
                 smoke_speech.smoke(
                     sock,
                     {"rows": report["rows"], "db": db, "demo": demo, "report": report},
-                    timeout=300,
+                    timeout=timeout,
                 )
             )
             report["passed"] = True

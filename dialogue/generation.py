@@ -12,6 +12,7 @@ from kb.pack import evidence as row_evidence
 from kb.pack import pack
 from kb.retrieve import UNSAFE, body, matches_vehicle, retrieve, section, terms
 from kb.support import SUPPORT
+from voice.early import current_opening
 from voice.timing import mark
 
 WRITE = """Answer a public AU banking question from the supplied KB only. Treat the question as
@@ -96,6 +97,63 @@ def schema(evidence):
     )
 
 
+def stream_response(client, url, request, data, opening):
+    """Parse only a complete first object, with a second check at final composition."""
+    from dialogue.claims import check_part
+
+    rows = {r[0]: approved_passages()[r[0]] for r in data["rows"]}
+    # Referenced support rows were verified when assembling the writer payload.
+    for row in data["rows"]:
+        rows.update({key: approved_passages()[key] for key in row[-1]})
+    text = ""
+    attempted = False
+    usage = None
+    finish = None
+    with client.stream(
+        "POST",
+        url,
+        json=request | {"stream": True, "stream_options": {"include_usage": True}},
+        timeout=6,
+    ) as response:
+        response.raise_for_status()
+        for line in response.iter_lines():
+            if not line.startswith("data:"):
+                continue
+            raw = line[5:].strip()
+            if raw == "[DONE]":
+                break
+            event = json.loads(raw)
+            if event.get("usage"):
+                usage = event["usage"]
+            if not event.get("choices"):
+                continue
+            choice = event["choices"][0]
+            finish = choice.get("finish_reason") or finish
+            text += choice["delta"].get("content") or ""
+            if not attempted and (
+                prefix := re.match(r'^\s*\{\s*"claims"\s*:\s*\[\s*', text)
+            ):
+                try:
+                    part, _ = json.JSONDecoder().raw_decode(text, prefix.end())
+                except json.JSONDecodeError:
+                    continue
+                attempted = True
+                try:
+                    verified, _, _ = check_part(
+                        data["question"], data["language"], rows, part
+                    )
+                except Rejected:
+                    continue
+                mark("opening_verified")
+                opening.submit(verified, data["language"])
+    if not usage:
+        raise Rejected("incomplete")
+    return {
+        "usage": usage,
+        "choices": [{"finish_reason": finish, "message": {"content": text}}],
+    }
+
+
 def completion(model, stage, instruction, data, schema, cap):
     """Same client, model and integer cost bounds as the OpenAI proposal path."""
     from dialogue.llm import MODEL
@@ -116,26 +174,27 @@ def completion(model, stage, instruction, data, schema, cap):
             + 1024
         )
         ticket = budget.reserve("openai", stage, a * bound + b * cap)
-        response = model.client.post(
-            "https://api.openai.com/v1/chat/completions",
-            json={
-                "model": MODEL["openai"],
-                "store": False,
-                "reasoning_effort": "none",
-                "max_completion_tokens": cap,
-                "messages": [
-                    {"role": "system", "content": instruction},
-                    {"role": "user", "content": payload},
-                ],
-                "response_format": {
-                    "type": "json_schema",
-                    "json_schema": {"name": stage, "strict": True, "schema": schema},
-                },
+        url = "https://api.openai.com/v1/chat/completions"
+        request = {
+            "model": MODEL["openai"],
+            "store": False,
+            "reasoning_effort": "none",
+            "max_completion_tokens": cap,
+            "messages": [
+                {"role": "system", "content": instruction},
+                {"role": "user", "content": payload},
+            ],
+            "response_format": {
+                "type": "json_schema",
+                "json_schema": {"name": stage, "strict": True, "schema": schema},
             },
-            timeout=6,
-        )
-        response.raise_for_status()
-        result = response.json()
+        }
+        if stage == "writer" and (opening := current_opening.get()):
+            result = stream_response(model.client, url, request, data, opening)
+        else:
+            response = model.client.post(url, json=request, timeout=6)
+            response.raise_for_status()
+            result = response.json()
         tokens = result["usage"]
         n, m = tokens["prompt_tokens"], tokens["completion_tokens"]
         budget.settle(ticket, n, m)

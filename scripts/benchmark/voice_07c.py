@@ -31,7 +31,7 @@ async def replay(port, ctx):
     dev = {r["id"]: r for r in read(DEV)}
     try:
         for index, (lang, ids) in enumerate(PLAN.items()):
-            await tts.warm(lang)
+            await tts.warm_public(lang)
             print("Warm", lang, len(tts.public_audio), flush=True)
             async with connect(
                 f"ws://127.0.0.1:{port}/call", origin=f"http://127.0.0.1:{port}"
@@ -55,7 +55,7 @@ async def replay(port, ctx):
                     row = {"language": lang, "id": key}
                     report["rows"].append(row)
                     try:
-                        view = await listen(ws, audio, row)
+                        view = await listen(ws, audio, row, drain=True)
                         ids_received = [p["id"] for p in view["sources"]]
                         row.update(
                             kind=view["kind"],
@@ -104,7 +104,7 @@ if __name__ == "__main__":
     configure()
     with patch("dialogue.llm.headers", development_headers):
         try:
-            run(path, replay, paid=True)
+            run(path, replay, paid=True, timeout=720)
             data = summarise(json.loads(path.read_text()))
             path.write_text(json.dumps(data, indent=2) + "\n")
         finally:

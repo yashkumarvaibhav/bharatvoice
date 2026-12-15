@@ -24,7 +24,7 @@ PLAN = {"en": [7, 10, 17], "hi": [5, 10, 15], "hinglish": [4, 7, 13]}
 QUESTIONS = {r["id"]: r for r in read(Path("bench/eval-07b/grounded.jsonl"))}
 
 
-async def listen(ws, audio, row):
+async def listen(ws, audio, row, *, drain=False):
     frames = [
         audio[i : i + 3200].ljust(3200, b"\0") for i in range(0, len(audio), 3200)
     ]
@@ -41,11 +41,13 @@ async def listen(ws, audio, row):
 
     async def receive():
         view = None
+        until = 0
         async for message in ws:
             if isinstance(message, bytes):
                 if ended:
                     ms = round((time.monotonic() - ended) * 1000)
                     if view:
+                        until = max(until, time.monotonic()) + len(message) / 32000
                         row.setdefault("first_ms", ms)
                         if audioop.rms(message, 2) > 400:
                             row.setdefault("signal_ms", ms)
@@ -61,10 +63,14 @@ async def listen(ws, audio, row):
                 else:
                     row["early_reply"] = True
             if event["type"] == "done" and view:
+                if drain:
+                    pause = max(0, until - time.monotonic())
+                    row["drain_ms"] = round(pause * 1000)
+                    await asyncio.sleep(pause)
                 return view
         raise RuntimeError("No reply")
 
-    async with asyncio.timeout(40), asyncio.TaskGroup() as tasks:
+    async with asyncio.timeout(80 if drain else 40), asyncio.TaskGroup() as tasks:
         tasks.create_task(send())
         reply = tasks.create_task(receive())
     return reply.result()
