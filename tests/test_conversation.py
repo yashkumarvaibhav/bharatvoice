@@ -186,3 +186,80 @@ def test_one_team_after_personal_result(caller, db):
         assert len(last["summary"]) == 1
     finally:
         call.close()
+
+
+@pytest.mark.parametrize(
+    "choice,expected",
+    [
+        ("चेक वाली टीम", "Payments"),
+        ("card controls", "Cards"),
+        ("kisi se bhi", "General"),
+    ],
+)
+def test_checked_plan_with_unresolved_and_personal(
+    caller, db, monkeypatch, choice, expected
+):
+    calls = []
+
+    def plan(*args):
+        calls.append(args[3]["mode"])
+        return {
+            "parts": [
+                {"question": "cheque costs", "type": "not_in_kb", "team": "General"},
+                {"question": "my emi", "type": "personal", "personal_field": "emi_due"},
+                {"question": "card controls", "type": "not_in_kb", "team": "General"},
+                {
+                    "question": "my fd balance",
+                    "type": "personal",
+                    "personal_field": "fd_summary",
+                },
+            ]
+        }
+
+    monkeypatch.setattr("dialogue.generation.completion", plan)
+    call = LocalCall(caller.control, caller.entry.customer_id, "en")
+    call.session.provider = Model("openai")
+    call.session.cascade = True
+    try:
+        first = call.step(
+            call.cursor,
+            "turn",
+            "Cheque costs, my EMI, card controls and my FD balance?",
+        )
+        assert first["kind"] == "verify" and first["text"] and "₹" not in first["text"]
+        second = call.step(call.cursor, "verify", caller.entry.code)
+        assert second["kind"] == "clarify" and second["text"].count("₹") == 2
+        assert second["text"].rfind("₹") < second["text"].index("Which team")
+        last = call.step(call.cursor, "turn", choice)
+        assert last["kind"] == "acknowledged" and last["team"] == expected
+        assert last["text"] and len(last["summary"]) == 2
+        assert calls == ["PLAN"]
+    finally:
+        call.close()
+
+
+def test_followup_reads_verified_channels(caller, db, monkeypatch):
+    call = LocalCall(caller.control, caller.entry.customer_id, "en")
+    call.session.provider = Model("openai")
+    call.session.cascade = True
+    monkeypatch.setattr(
+        "dialogue.generation.completion",
+        lambda *_: pytest.fail("Unexpected model call"),
+    )
+    try:
+        first = call.step(call.cursor, "turn", "Is online enabled on my debit card?")
+        assert first["kind"] == "verify"
+        verified = call.step(call.cursor, "verify", caller.entry.code)
+        assert verified["kind"] == "read" and verified["text"]
+        follow = call.step(call.cursor, "turn", "What about ATM and shops?")
+        assert (
+            follow["kind"] == "read"
+            and "ATM" in follow["text"]
+            and "POS" in follow["text"]
+        )
+        assert db.execute(
+            "SELECT count(*) FROM audit_event WHERE event='verification_result' AND call_id=%s",
+            (call.ids["call_id"],),
+        ).fetchone() == (1,)
+    finally:
+        call.close()

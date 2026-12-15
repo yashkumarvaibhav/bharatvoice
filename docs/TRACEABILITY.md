@@ -61,7 +61,10 @@ D-054 adds [public retrieval](../kb/retrieve.py), [grounded generation](../dialo
 See [updated evaluation](EVALUATION.md) and [fix receipts](../bench/results-07b/fix/). Independent after-fix scoring and human listening remain open.
 
 [07c public product answers](reports/07c-answers.md) covers T1–T3, T5, M2–M5, J1, TC1–TC5, TC8, G2–G5, E2 and D5.
-See [evidence packing](../kb/pack.py), [financial relations](../dialogue/relations.py), [atomic checker](../dialogue/claims.py),
+D-063 links the [index build](../kb/chunks.py), [PostgreSQL retrieval](../kb/postgres.py),
+[planner](../dialogue/generation.py), [quote and FD column checks](../dialogue/evidence.py),
+[call ordering](../tests/test_conversation.py), [version and index tests](../tests/test_pg_kb.py),
+[architecture](ARCHITECTURE.md),
 [public routing](../tests/test_boundaries.py), [menu](../bench/eval-07c/public-manifest.json),
 [interruption](../tests/test_interruption.py), [verified synthesis](../tests/test_opening.py) and
 [measured rows](../bench/results-07c/). Independent grading and human listening remain open.

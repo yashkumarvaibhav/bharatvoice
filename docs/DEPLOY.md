@@ -2,6 +2,23 @@
 
 The source is public. Keep the runtime checkout, credentials, images and database private.
 
+## D-063 public KB index
+
+Use [the ingestion and call pipeline](ARCHITECTURE.md) for the OpenAI cascade. Both Compose files and CI use `pgvector/pgvector:pg16`. The Python image includes the approved passages, index job and DDL. It excludes historical compiled facts and local vector archives. No new cloud service is required.
+
+For a fresh volume, the PostgreSQL initialization scripts enable `vector` in the target database. On an existing PostgreSQL 16 volume, back up first, check compatibility with the new image and have the database administrator run `CREATE EXTENSION IF NOT EXISTS vector;` once in the application database. The normal app role needs no superuser privileges. Use a schema owner to run the index build.
+
+Run the following from the checkout with `DATABASE_URL` set to the same database as the app and the development project key supplied in `OPENAI_API_KEY` by the environment. Keep secrets out of source, terminal history and logs. Indexing incurs embedding costs on a new version. The indexer uses the shared step ledger under the invoking user's home. The hosted speech runtime has its own existing cap.
+
+```sh
+uv run --frozen python -m scripts.index_kb
+psql "$DATABASE_URL" -c 'SELECT kb_hash, count(*), min(vector_dims(embedding)) FROM kb_chunk GROUP BY kb_hash'
+```
+
+For the socket-only Compose network, run `docker compose exec -T -e OPENAI_API_KEY app python -m scripts.index_kb` with the same Compose file and project as the running stack. Pass the environment name only. The index job is explicit so an app restart or CI run cannot initiate a paid rebuild. Keep traffic off the new release until the hash and row count match. The unchanged build should report zero indexed rows.
+
+When the organiser publishes a new corpus, review the passages and the verified menu together, update their pinned hashes and rebuild the image. Reindex before switching traffic and restart workers to refresh their in-memory sections and audio. During rollback use the matching image and rebuild its index. A mismatched hash yields no retrieved evidence. The fixed journeys, core and safe handoffs remain available.
+
 ## Hosted demo · 06b
 
 [Public landing](https://bharatvoice.yashkumarvaibhav.in/) · [Softphone](https://bharatvoice.yashkumarvaibhav.in/softphone) · [Deployment evidence and exceptions](reports/06b-aws-deploy.md)

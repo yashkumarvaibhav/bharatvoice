@@ -29,6 +29,7 @@ ROMAN = re.compile(
 
 def turn_language(q, selected):
     """Keep the selected voice for short labels. Use the grammar of a new question."""
+    q = q.casefold()
     if re.search(r"क्या|कितन|कौन|बताइ|बताएं|कैसे|मुझे|चाहिए|है", q):
         return "hi"
     if ROMAN.search(q) or re.search(

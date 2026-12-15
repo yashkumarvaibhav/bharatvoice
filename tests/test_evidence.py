@@ -46,3 +46,57 @@ def test_quotes_and_units():
         check("Altura", p, p["text"], "5%")
     with pytest.raises(Rejected):
         check("Altura Plus", p, "at 6%", "6%")
+
+
+def test_core_only_rate_evidence(monkeypatch):
+    from dialogue import generation
+    from dialogue.llm import Model
+
+    rows = approved_passages()
+    rates = generation.rate_ids()
+    core = generation.core()
+    assert core == generation.core() and len(core) < len(prefix()) // 3
+    assert all(f"[{key}] {rows[key]['text']}" in core for key in rates)
+    assert all(f"[{key}]" not in core for key in rows.keys() - rates)
+    q = "what is the loan tenure?"
+    model = Model("openai")
+
+    def fabricated(*args):
+        assert args[2] == core
+        return {
+            "parts": [
+                {
+                    "question": q,
+                    "type": "public",
+                    "team": "Loans",
+                    "status": "answered",
+                    "claims": [
+                        {
+                            "passage_id": "assets-p9",
+                            "quote": rows["assets-p9"]["text"],
+                            "say": "It runs up to 60 months.",
+                        }
+                    ],
+                }
+            ]
+        }
+
+    monkeypatch.setattr(generation, "completion", fabricated)
+    (part,) = generation.propose(model, q, "en")
+    assert part.reply.kind == "handoff" and model.samples[-1]["rejections"] == [
+        "unseen"
+    ]
+
+
+def test_language_lock():
+    from dialogue.evidence import language_ok, turn_language
+
+    for lang, q in (
+        ("en", "What is the annual fee?"),
+        ("hi", "शुल्क कितना है?"),
+        ("hinglish", "Kitna charge hai?"),
+    ):
+        assert turn_language(q, "hi") == lang
+        assert [key for key in ("en", "hi", "hinglish") if language_ok(q, key)] == [
+            lang
+        ]
