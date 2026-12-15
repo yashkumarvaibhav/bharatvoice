@@ -2,6 +2,26 @@
 
 Private AUreka UC3 prototype. All banking and integrations are SIMULATED. Step 03 adds an internal policy API. The mock bank has no HTTP routes.
 
+## 06a · Local production rehearsal · SIMULATED banking
+
+[Runbook for 06b](docs/DEPLOY.md) · [Verification report](docs/reports/06a-production-local.md) · [Contact sheet](docs/reports/06a-sheet.jpg)
+
+Use Docker Compose, Chrome, Node 22 or 24, uv, curl and OpenSSL with local ports 80 and 443 free.
+The disposable test uses synthetic audio and fake speech, with no provider credentials or spend.
+
+```sh
+uv sync --locked
+npm ci --ignore-scripts --no-audit --no-fund
+CAPTURE=1 scripts/demo_check.sh
+```
+
+The production image serves the D-020 landing at /, the softphone at /softphone and a same-origin
+WSS call at /call. Only Caddy publishes ports. Use **compose.production.yaml** for this stack.
+Each reconnect requires the invitation again, starts with a fresh SIMULATED customer and resets
+the debit switches to enabled. Private queue and Control endpoints share unpublished port 8011.
+The automatic test removes its disposable volumes. Preserve the named state and database volumes
+for any real demo window. The older loopback instructions below use different entrypoints.
+
 ## 04c latency and dialogue · SIMULATED banking
 
 [Report and stage timings](docs/reports/04c-latency-cascade.md) · [Measured rows](bench/results-04c/) · [Earlier baseline](docs/reports/04b-dialogue-llm.md)
@@ -35,7 +55,7 @@ For the live change-of-mind demo, say “Temporarily block my debit card”, ver
 the keypad, press Cancel, then say “Only disable online payments, keep ATM active”.
 Check the new ending and consequence before pressing Confirm. “What did you do?”
 repeats the authenticated result. Use a fresh seed with ECOM enabled. All changes
-are SIMULATED and persist in the selected database.
+are SIMULATED. Live controls reset on hang-up. The audit and write receipts persist.
 
 ## Live softphone · SIMULATED banking
 
@@ -52,7 +72,7 @@ uv sync --locked --extra speech
 DIALOGUE=cascade SPEECH=openai .venv/bin/uvicorn app.live:app --host 127.0.0.1 --port 8010 --no-access-log
 ```
 
-The OpenAI provider loads only `OPENAI_API_KEY_DEMO` from the private
+The loopback development provider loads only `OPENAI_API_KEY_DEMO` from the private
 `~/.config/aureka/openai-api-key-demo.env` file at runtime. Keep that file mode 0600.
 The server sends speech for transcription and trusted reply text for synthesis.
 Use only approved synthetic content. Never paste a key into the browser or terminal.
@@ -221,7 +241,7 @@ docker compose logs app
 curl --retry 20 --retry-all-errors --retry-delay 2 http://127.0.0.1:8000/healthz
 docker compose exec db psql -U postgres -c 'SELECT count(*) FROM bank_transaction'
 # Optional on first seed, to use the five entries locally
-(umask 077 && docker compose cp app:/service/.demo-codes.json .demo-codes.json)
+(umask 077 && docker compose cp app:/state/.demo-codes.json .demo-codes.json)
 docker compose down
 ```
 
@@ -248,7 +268,7 @@ The five entries use opaque `customer_id` UUIDs in workbook order. The first sup
 Keep the file private and out of logs, chat and source control. Use digits only on the trusted keypad.
 Reseeding preserves credentials. If the file is lost or the app container is replaced while its database
 survives, regenerate with `uv run --frozen python -m bank.seed --rotate-demo` or
-`docker compose exec app python -m bank.seed --rotate-demo` and repeat the copy command for Compose.
+`docker compose exec -w /state app python -m bank.seed --rotate-demo` and repeat the copy command for Compose.
 Rotation keeps the five UUIDs and revokes their sessions. Use the file for the matching database only.
 
 Send JSON by POST to `/internal/calls/{call_id}/` plus one suffix below. Use a fresh UUID per call.
@@ -289,7 +309,7 @@ uv run --frozen uvicorn app.console:app --host 127.0.0.1 --port 8056 --no-access
 Open [the local console](http://127.0.0.1:8056/). Select a team, accept a waiting request, reload,
 then return it to the queue. A separate private browser session represents a second agent. Refresh
 for new events. The local session cookie distinguishes simulated agents only. Keep the server on loopback.
-This is separate from the internal API, Docker image and standalone softphone.
+This loopback invocation is independent of the production stack and standalone softphone.
 
 For screenshots use Chrome, Node 22 or 24 and the reference fonts from the softphone section.
 With the server running on fresh demo data, run `npm ci --ignore-scripts --no-audit --no-fund`

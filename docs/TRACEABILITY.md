@@ -34,13 +34,19 @@ M7, J5, TC2, TC8, E2, G2, G4–G5 and D5. See [coverage](../dialogue/coverage.py
 and [measured outputs](../bench/results-04d/). Both synthetic sets passed with zero bank calls.
 Aggregate p95, noisy speech coverage and independent human evaluation remain open.
 
+[06a local production rehearsal](reports/06a-production-local.md) covers T1, T4–T6,
+M3–M5, M7, G1–G4, D3 and D4. See the [06b runbook](DEPLOY.md),
+[isolation, expiry and budget tests](../tests/test_demo.py), [TLS boundary checks](../scripts/demo_check.sh),
+[real browser with fake providers](../scripts/demo_check.js) and [screens](reports/06a-sheet.jpg).
+Native EC2, public ACME issuance, SSM delivery, disk encryption and paid speech remain outside this check.
+
 | ID | Step | Code or artefact | Tests or review | Status |
 |---|---|---|---|---|
 | T1 | 02,02b,04b,07 | voice/, web/softphone.html, app/live.py | tests/voice.test.js, [synthetic replay](reports/02-replay.json) | Live PCM and cancellation via scripts/live_check.py. [OpenAI and Transcribe checks](../tests/test_streaming.py), [contact sheet](reports/02b-sheet.jpg) |
 | T2 | 04,04a,04b,05 | dialogue/session.py | tests/test_dialogue.py | Typed provider proposals, fixed fallback, clarification and preferred language. Statistical calibration pending |
 | T3 | 01,04,04a,04b | kb/search.py, dialogue/answers.py | tests/test_kb.py, [retrieval audit](reports/04-dialogue-kb.md) | Reviewed templates and dated slabs. No earnings basis |
 | T4 | 01,03,04a | bank/reads.py, bank/writes.py, db/schema.sql | tests/test_reads.py, tests/test_control.py | Verified, SIMULATED |
-| T5 | 01,03,06,07 | control/, app/contracts.py, app/main.py | tests/test_internal.py, tests/test_control.py, later deployment checks | Partial, policy and import boundary |
+| T5 | 01,03,06a,06b,07 | control/, app/contracts.py, app/main.py | tests/test_internal.py, tests/test_control.py, tests/test_demo.py, scripts/demo_check.sh | Policy, private routes and local TLS verified. Hosted deployment pending |
 | T6 | 03,05,07 | control/queue.py, db/schema.sql, app/console.py | tests/test_queue.py, tests/test_console.py, [captures](reports/05-sheet.jpg) | SIMULATED queue and journey counts verified, audio latency unavailable |
 | M1 | 02,04 | voice/session.js, voice/speak.py, web/phone.js | [greetings, switches and status panel](reports/02-voice-spike.md#screenshots) | 04b detector and reply preference separated, local and OpenAI TTS |
 | M2 | 04,04a | dialogue/session.py | tests/test_dialogue.py MT A–H | [Session replay](../scripts/speech_entities.py), partial intent and entity coverage |
@@ -57,7 +63,7 @@ Aggregate p95, noisy speech coverage and independent human evaluation remain ope
 | J6 | 03,04a,05,05a,07 | bank/writes.py, control/, dialogue/, control/local.py | tests/test_console.py, tests/test_control.py, [browser replay](../scripts/integration.js) | 02b tests/test_local.py verifies rechecked block wording and Cards. Lost response stays PENDING internally |
 | E1 | 01,04a,07 | data/organiser/Recordings, tests/fixtures/test_cases.jsonl | tests/test_cases.py, tests/test_speech.py | 02b [strict, romanised and Session scores](../bench/results/comparison.md), organiser references unverified |
 | E2 | 02,04a,07 | scripts/replay.js | [timing records](reports/02-replay.json) | 02b partial/final, Kajal first read and browser stop. End-to-end human measures pending |
-| G1 | 01,03,07 | data/organiser/README.md, app/, bank/ | tests/test_internal.py, tests/test_policy_cases.py | Verified for 01 and 03 |
+| G1 | 01,03,06a,07 | data/organiser/README.md, app/, bank/ | tests/test_internal.py, tests/test_policy_cases.py | Verified for 01, 03 and local 06a |
 | G2 | 03,04,07 | control/verifier.py, app/contracts.py, dialogue/ | tests/test_dialogue.py, tests/test_internal.py, tests/test_seed.py | Partial, offline text and API and audit sinks |
 | G3 | 03,04,04a,07 | control/policy.py, bank/writes.py, dialogue/ | tests/test_dialogue.py, tests/test_control.py | Partial, offline text and outcomes before speech |
 | G4 | 03,04a,07 | control/, app/main.py | tests/test_control.py, tests/test_internal.py | Verified, service boundary |
@@ -65,8 +71,8 @@ Aggregate p95, noisy speech coverage and independent human evaluation remain ope
 | G6 | 01,08 | data/organiser/README.md, later release inventory | provenance and manifest review | Partial, data |
 | D1 | 02–05,05a | integrated prototype, control/local.py | J1–J6, [browser replay](../scripts/integration.js) | [Synthetic J1–J6](reports/05a-local-integration.md) verified, separate 02b speech smoke |
 | D2 | 08 | live and recorded demo | rehearsal and playback | Planned |
-| D3 | 01,03,08 | README.md, Dockerfile, compose.yaml, Makefile, uv.lock, .github/workflows/ci.yml | tests/test_health.py, Compose smoke and CI | Verified for 01 and 03 |
-| D4 | 08 | architecture overview | trust boundary walkthrough | Planned |
+| D3 | 01,03,06a,08 | README.md, Dockerfile, compose.yaml, compose.production.yaml, Makefile, uv.lock, .github/workflows/ci.yml | tests/test_health.py, Compose smoke and CI | Verified for 01, 03 and local 06a |
+| D4 | 06a,08 | [deployment boundaries](DEPLOY.md) | trust boundary walkthrough | Local topology verified, final diagram pending |
 | D5 | 02b,04a,07,08 | scripts/speech_scores.py | offline score replay | Partial speech evidence |
 | D6 | 05,05a,08 | [SIMULATED trace](reports/05-d6.json), scripts/queue_demo.py, control/local.py | tests/test_console.py, [browser replay](../scripts/integration.js) | [Integrated redacted export](reports/05a-traces.json) matched in replay, packaging later |
 | D7 | 08 | disclosures | G6 review | Planned |
