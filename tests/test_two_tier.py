@@ -130,7 +130,10 @@ def test_one_call_drops_only_failed_claims(monkeypatch, survivor):
     assert model.samples[-1]["kb_hash"] == DIGEST
     assert model.samples[-1]["rejections"] == ["quantity"]
     if survivor:
-        assert part.reply.text == "Up to 4%. Effective 2026-04-23." and part.reply.citations
+        assert (
+            part.reply.text == "Up to 4%. Effective 2026-04-23."
+            and part.reply.citations
+        )
     else:
         assert part.reply.queue == "Loans" and "processing" in part.reply.text
 

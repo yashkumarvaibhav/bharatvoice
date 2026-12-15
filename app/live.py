@@ -25,7 +25,7 @@ from dialogue.budget import Limit
 from dialogue.llm import Model
 from dialogue.session import redact
 from voice.cloud import StreamFailure, Transcribe
-from voice.early import Opening, current_opening
+from voice.early import Opening, current_claim, current_opening
 from voice.offline import Stock
 from voice.playback import sentences
 from voice.providers import Recogniser, Synthesiser, Whisper
@@ -350,6 +350,86 @@ class Stream:
             )
         )
 
+    def claim_stream(self, generation):
+        """Bridge checked worker claims to cancellable, ordered socket playback."""
+        loop = asyncio.get_running_loop()
+        queue = asyncio.Queue()
+        lines = []
+
+        def enqueue(text, language):
+            if generation != self.generation:
+                return
+            if not lines:
+                self.output = self.tasks.create_task(
+                    self.play_claims(queue, generation)
+                )
+            lines.append(text)
+            queue.put_nowait((text, language))
+
+        def publish(text, language, source):
+            loop.call_soon_threadsafe(enqueue, text, language)
+
+        current_claim.set(publish)
+
+        def finish(view):
+            if not lines:
+                return False
+            self.paused = self.call.phase in PAUSED
+            self.pre.clear()
+            queue.put_nowait((view, tuple(lines)))
+            return True
+
+        return finish
+
+    async def play_claims(self, queue, generation):
+        started = False
+        while generation == self.generation:
+            item, language = await queue.get()
+            if generation != self.generation:
+                return
+            if isinstance(item, dict):
+                # The trusted adapter owns the final cursor, audit, team and keypad.
+                view = item
+                tail = view["text"]
+                for line in language:
+                    tail = tail.replace(line, "", 1).strip()
+                self.busy = False
+                self.end_wait()
+                await self.ws.send_json({"type": "reply", "view": view})
+                if tail:
+                    await self.speak(
+                        tail, view["language"], private_read=view["kind"] == "read"
+                    )
+                else:
+                    await self.ws.send_json({"type": "done"})
+                return
+            async with aclosing(
+                sentences(self.tts, item, language, public=True)
+            ) as pcm:
+                async for chunk in pcm:
+                    if generation != self.generation:
+                        return
+                    if not started:
+                        started = True
+                        self.end_wait()
+                        self.public_playback = True
+                        self.play_until = 0
+                        await self.ws.send_json({"type": "stop"})
+                        await self.ws.send_json({"type": "reply", "view": None})
+                        mark("pcm")
+                        if self.last_voice:
+                            self.timings.append(
+                                round(1000 * (monotonic() - self.last_voice))
+                            )
+                    self.play_until = (
+                        max(monotonic(), self.play_until) + len(chunk) / 32000
+                    )
+                    await self.ws.send_bytes(chunk)
+                    mark("sent")
+                    if (timer := current.get()) and "reported" not in timer:
+                        self.profiles.append(relative(timer))
+                        mark("reported")
+
     async def recognise(self, frames, generation, timer, previous=None):
         current.set(timer)
         mark("asr_start")
@@ -391,6 +471,9 @@ class Stream:
                     ):
                         self.early = Opening(self.tts)
                         current_opening.set(self.early)
+                    finish_claims = (
+                        None if self.cancel_notice else self.claim_stream(generation)
+                    )
                     mark("worker")
                     safe = spoken_turn(hypothesis.text) or (
                         "[redacted]" if hypothesis.text.strip() else ""
@@ -419,6 +502,8 @@ class Stream:
                         view["text"] = self.cancel_notice + " " + view["text"]
                         self.cancel_notice = None
                     mark("view")
+                    if finish_claims and finish_claims(view):
+                        return
                     self.busy = False
                     await self.reply(view, self.last_voice)
                 return
@@ -543,6 +628,8 @@ class Stream:
                 await self.reply(view)
             else:
                 if self.output and not self.output.done():
+                    if self.busy:
+                        self.generation += 1
                     self.busy = False
                 await self.stop()
         elif action == "mute":

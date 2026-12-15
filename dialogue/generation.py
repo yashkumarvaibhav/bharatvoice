@@ -587,6 +587,16 @@ def preview(q, lang, history):
             try:
                 part, pos = json.JSONDecoder().raw_decode(content, pos)
             except json.JSONDecodeError:
+                # A claim can close before its part. Only complete JSON claims
+                # are eligible, never a partially decoded string or field.
+                candidate = content[pos:].rstrip(" ,\r\n\t")
+                if candidate.endswith("}"):
+                    try:
+                        partial = json.loads(candidate + "]}")
+                    except json.JSONDecodeError:
+                        break
+                    if isinstance(partial, dict) and partial.get("claims"):
+                        parts.append(partial)
                 break
             parts.append(part)
             pos += re.match(r"\s*,?\s*", content[pos:]).end()
@@ -726,7 +736,8 @@ def cover(q, lang, result):
     for clause in BOUNDARY.split(q):
         clause = clause.strip(" ,.")
         if not clause or any(
-            p.question and (p.question in clause or clause in p.question)
+            p.question
+            and (p.question.strip(" ,.?।;") in clause or clause in p.question)
             for p in result
         ):
             continue

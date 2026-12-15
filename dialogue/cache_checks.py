@@ -213,9 +213,7 @@ def conflicts(q, rows):
         comparison = set()
         for dimension in (
             *DIMENSIONS,
-            CARDS,
-            SAVINGS,
-            LOANS,
+            CARDS | SAVINGS | LOANS,
             {"saving", "current", "fd", "rd"},
             {"neft", "rtgs", "imps", "upi"},
         ):
