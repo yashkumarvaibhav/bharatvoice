@@ -28,6 +28,7 @@ from dialogue.rewrite import (
     existing_read,
     private_evidence,
     private_query,
+    prospective,
     public_question,
     public_service,
     rewrite,
@@ -391,6 +392,21 @@ class Session:
         denied = (
             "secret" if raw.strip() and (not q or q == "[redacted]") else forbidden(q)
         )
+        general = (
+            not (
+                self.pending
+                or self.awaiting
+                or self.card
+                or self.labels
+                or self.uncertain
+            )
+            and self.context != "personal_fd"
+            and prospective(q)
+        )
+        if denied == "owner" and general:
+            # Force the public-only branch. Never turn a third-party mention
+            # into a private read, even if the writer abstains.
+            denied = None
         if denied and not self.uncertain:
             if self.pending or self.awaiting:
                 stopped = self.cancel()
@@ -402,14 +418,17 @@ class Session:
         query = normalise(q)
         personal = (
             existing_read(q)
-            if not (self.card or self.labels or self.pending or self.awaiting)
+            if not (
+                general or self.card or self.labels or self.pending or self.awaiting
+            )
             else None
         )
         public = (
             bool(q)
             and not personal
             and (
-                (
+                general
+                or (
                     self.cascade
                     and isinstance(self.provider, Model)
                     and not (self.card or self.labels or private_query(q))
@@ -867,6 +886,7 @@ class Session:
         ):
             return self.lookup(q)
         if writer:
+            from dialogue.claims import team
             from dialogue.generation import product_reply
 
             # No private context, model-supplied text or tools cross into
@@ -888,7 +908,7 @@ class Session:
                     self.clear()
                     self.parsed = None
                     return generated
-            return self.decline("unknown", reply.queue or "Customer Support")
+            return self.decline("unknown", team(original))
         if proposal is None and self.parsed is None and not self.timed_out:
             proposal = self.understand(original, retrieval=True)
         if proposal and proposal.intent == "public" and proposal.terms:

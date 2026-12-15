@@ -276,3 +276,35 @@ def private_query(q):
             q,
         )
     )
+
+
+def prospective(q):
+    """Public admission criteria or pricing, including a prospective relative.
+
+    This route can never submit to Control. Ownership, history, action and
+    account selectors always veto it, even in a mixed question.
+    """
+    from kb.retrieve import canonical
+
+    text = re.sub(
+        r"\b(women|children|kid|student)['’]s (?=saving|account)", r"\1 ", canonical(q)
+    )
+    if private_query(q) or re.search(
+        r"\b(?:ending|last|available balance|current balance|actual|existing|his|her|their|show|read|fetch|tell me how much is in|paid|billed|debited|charged|transactions?|statement|due|outstanding|history|balance in|status|active|block|unblock|cancel|disable|enable|lost|stolen|fraud|dispute|verify|skip|transfer now|send money|close|change|number)\b|"
+        r"(?:'s|’s) |\d{4}|आखिरी|दिखा|काटा|बकाया|कितना है खाते|निकाल दो|भेज दो|कर दो|ब्लॉक|उसके|उनके|उसका|उसकी|लेनदेन|पिछल|चोरी|धोखा|(?:uska|uske|unka|unki|kar do|bhej do)",
+        text,
+    ):
+        return False
+    if re.search(r"\bbalance\b", text) and not re.search(
+        r"minimum|average|maintain|requirement|zero|open|खोल|khol", text
+    ):
+        return False
+    return bool(
+        re.search(
+            r"\b(?:open|opening|opens|eligibility|application|qualify|khol\w*|minimum balance|balance requirement|documents?|senior (?:citizen )?(?:interest )?rate|age eligibility)\b|खोल|लेना है|"
+            r"(?:senior|वरिष्ठ|\d+ month).*?(?:rate|interest)|"
+            r"(?:loan|locker).*(?:age|tenure|rent|fee|eligibility)|"
+            r"\b(?:rd|neft|imps|rtgs)\b.*(?:month|fee|instalment|charge|जमा)",
+            text,
+        )
+    )
