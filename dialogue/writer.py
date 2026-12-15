@@ -122,6 +122,10 @@ def stream_response(client, url, request, data, opening):
 
 def completion(model, stage, instruction, data, schema, cap):
     """Same client, model and integer cost bounds as the OpenAI proposal path."""
+    if data.get("mode") == "CACHE":
+        from dialogue.cache_writer import answer
+
+        return answer(model, instruction, data, cap)
     structured = stage == "writer" and "parts" in schema["properties"]
     name = DEFAULT if structured else getattr(model, "writer_model", DEFAULT)
 

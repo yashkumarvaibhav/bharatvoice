@@ -155,6 +155,7 @@ class Session:
         self.planned_read = None
         self.cascade = False
         self.previous_public = ""
+        self.public_history = []
         self.model_used = False
         self.timed_out = False
         self.parsed = self.last_kind = self.last_result = None
@@ -474,6 +475,8 @@ class Session:
             cached = match(q, self.language)
         if cached:
             self.clear()
+            self.public_history.append((q, cached.text))
+            del self.public_history[:-8]
             self.route = "cache"
             mark("verified_cache")
             return cached
@@ -1034,7 +1037,11 @@ class Session:
             self.model_used = True
             self.route = "writer"
             parts = propose(
-                self.provider, original, self.language, self.previous_public
+                self.provider,
+                original,
+                self.language,
+                self.previous_public,
+                self.public_history,
             )
             self.previous_public = original
             self.clear()

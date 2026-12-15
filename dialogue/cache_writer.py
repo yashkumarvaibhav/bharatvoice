@@ -1,0 +1,246 @@
+"""One public JSON stream with a shared wall deadline and isolated credentials."""
+
+import json
+import logging
+import os
+import re
+from contextlib import nullcontext
+from hashlib import sha256
+from queue import Empty, Queue
+from threading import Event, Thread
+from time import monotonic
+
+import httpx
+
+from dialogue import budget
+from dialogue.grounding import Rejected
+from kb.retrieve import UNSAFE
+
+LIMIT = 8.0
+PROVIDERS = (
+    ("openai", "gpt-6.2-sol", "https://api.openai.com/v1", 2000, 100, 10000),
+    ("meta", "muse-ember-1.1", "https://api.meta.ai/v1", 70, 2, 350),
+)
+IDENTIFIER = re.compile(
+    r"\b(?:ending|last four|ends in|account number|card number|my name|customer id|ifsc|aadhaar|pan number|i owe|my balance is)\b|आखिरी|अंतिम अंक|\d(?:[ -]*\d){7,}|\[redacted\]",
+    re.IGNORECASE,
+)
+
+
+def public_only(q):
+    from dialogue.holdings import intent
+    from dialogue.questions import ACTION, URGENT
+    from dialogue.rewrite import existing_read, private_query
+    from dialogue.session import redact
+
+    if not redact(q) or UNSAFE.search(q) or IDENTIFIER.search(q):
+        return ""
+    clauses = re.split(r"[?।;]|,(?!\d)|\b(?:and|aur|then)\b|और", q)
+    keep = [
+        s.strip()
+        for s in clauses
+        if s.strip()
+        and not (
+            intent(s)
+            or existing_read(s)
+            or private_query(s)
+            or ACTION.search(s)
+            or URGENT.search(s)
+        )
+    ]
+    return q if len(keep) == sum(bool(s.strip()) for s in clauses) else "? ".join(keep)
+
+
+def messages(instruction, data):
+    caller = public_only(data["caller"])
+    if not caller:
+        raise Rejected("private")
+    result = [{"role": "system", "content": instruction}]
+    for question, reply in data.get("history", ())[-8:]:
+        if question and question == public_only(question) and not UNSAFE.search(reply):
+            result.extend(
+                [
+                    {"role": "user", "content": question},
+                    {"role": "assistant", "content": reply},
+                ]
+            )
+    result.append(
+        {
+            "role": "user",
+            "content": f"Reply language: {data['reply_language']}\nCaller: {caller}",
+        }
+    )
+    return result
+
+
+def client_for(model, provider):
+    if provider == "openai":
+        if model.client is None:
+            model.connect()
+        return nullcontext(model.client)
+    if os.getenv("CI") or os.getenv("GITHUB_ACTIONS"):
+        raise Rejected("offline")
+    return httpx.Client(
+        trust_env=False,
+        headers={"Authorization": "Bearer " + os.environ["META_MODEL_API_KEY"]},
+    )
+
+
+def read_stream(model, provider, url, request, deadline, events, cancelled):
+    try:
+        with (
+            client_for(model, provider) as client,
+            client.stream(
+                "POST",
+                url + "/chat/completions",
+                json=request,
+                timeout=max(0.01, deadline - monotonic()),
+            ) as response,
+        ):
+            response.raise_for_status()
+            for line in response.iter_lines():
+                if cancelled.is_set():
+                    return
+                if line.startswith("data:"):
+                    raw = line[5:].strip()
+                    if raw == "[DONE]":
+                        break
+                    events.put(json.loads(raw))
+        events.put(None)
+    except Exception as exc:  # noqa: BLE001 - never retain provider payloads
+        events.put(exc)
+
+
+def receive(model, provider, url, request, deadline, progress):
+    # HTTP read timeouts alone do not stop a slow trickle of SSE frames.
+    events = Queue()
+    cancelled = Event()
+    Thread(
+        target=read_stream,
+        args=(model, provider, url, request, deadline, events, cancelled),
+        daemon=True,
+    ).start()
+    content = ""
+    finish = usage = None
+    try:
+        while True:
+            left = deadline - monotonic()
+            if left <= 0:
+                raise TimeoutError
+            event = events.get(timeout=left)
+            if event is None:
+                break
+            if isinstance(event, Exception):
+                raise event
+            if "error" in event:
+                raise Rejected("provider")
+            usage = event.get("usage") or usage
+            if event.get("choices"):
+                choice = event["choices"][0]
+                finish = choice.get("finish_reason") or finish
+                delta = choice["delta"].get("content") or ""
+                content += delta
+                if progress and ("]" in delta or "}" in delta):
+                    progress(content)
+            if usage and finish:
+                break
+    except Empty:
+        raise TimeoutError from None
+    finally:
+        cancelled.set()
+    if finish != "stop":
+        raise Rejected("incomplete")
+    return content, usage
+
+
+def parse(content):
+    draft = json.loads(content)
+    if not 1 <= len(draft["parts"]) <= 12:
+        raise Rejected("parts")
+    for p in draft["parts"]:
+        if not isinstance(p.get("question"), str) or p["status"] not in (
+            "answered",
+            "not_in_kb",
+            "clarify",
+        ):
+            raise Rejected("part")
+        p["type"] = "not_in_kb" if p["status"] == "not_in_kb" else "public"
+        p.setdefault("claims", [])
+        for c in p["claims"]:
+            if not all(isinstance(c[k], str) for k in ("passage_id", "quote", "say")):
+                raise Rejected("claim")
+    return draft
+
+
+def answer(model, instruction, data, cap):
+    if model.name != "openai":
+        raise Rejected("provider")
+    deadline = monotonic() + LIMIT
+    turns = messages(instruction, data)
+    from dialogue.answers import DIGEST
+
+    key = sha256((DIGEST + instruction).encode()).hexdigest()
+    for provider, name, url, a, cached_rate, b in PROVIDERS:
+        start = monotonic()
+        if (
+            start >= deadline
+            or provider == "meta"
+            and not os.getenv("META_MODEL_API_KEY")
+        ):
+            break
+        sample = {
+            "stage": "writer",
+            "model": name,
+            "provider": provider,
+            "status": "error",
+        }
+        request = {
+            "messages": turns,
+            "model": name,
+            "reasoning_effort": "low",
+            "stream": True,
+            "stream_options": {"include_usage": True},
+            "response_format": {"type": "json_object"},
+        }
+        if provider == "openai":
+            request.update(store=False, prompt_cache_key=key, max_completion_tokens=cap)
+        else:
+            request.update(max_tokens=cap)
+        # Published OpenAI token count plus instruction/framing headroom.
+        bound = (
+            (68000 if provider == "openai" else len(instruction.encode()))
+            + len(json.dumps(turns[1:], ensure_ascii=False).encode())
+            + 1024
+        )
+        ticket = budget.reserve(provider, "writer-" + name, a * bound + b * cap)
+        try:
+            content, usage = receive(
+                model, provider, url, request, deadline, data.get("progress")
+            )
+            if usage:
+                n, m = usage["prompt_tokens"], usage["completion_tokens"]
+                cached = (usage.get("prompt_tokens_details") or {}).get(
+                    "cached_tokens", 0
+                )
+                budget.settle(
+                    ticket, n, m, rates=(a, b), cached=cached, cache_rate=cached_rate
+                )
+                sample.update(prompt=n, completion=m, cached=cached)
+            draft = parse(content)
+            sample["status"] = "ok"
+            return draft
+        except budget.Limit:
+            raise
+        except Exception as exc:  # noqa: BLE001 - never retain provider payloads
+            sample["status"] = getattr(
+                getattr(exc, "response", None), "status_code", type(exc).__name__
+            )
+            if getattr(data.get("progress"), "published", False):
+                break
+        finally:
+            sample["ms"] = round(1000 * (monotonic() - start))
+            model.samples.append(sample)
+            logging.getLogger(__name__).info(
+                "public writer %s %s", provider, sample["status"]
+            )
+    raise Rejected("unavailable")

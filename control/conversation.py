@@ -114,7 +114,11 @@ class Conversation:
                 s.route = "writer"
                 s.last_result = s.last_public = None
                 parts = propose(
-                    s.provider, q, s.language, s.previous_public or self.holding
+                    s.provider,
+                    q,
+                    s.language,
+                    s.previous_public or self.holding,
+                    s.public_history,
                 )
                 # Recover independently identifiable reads omitted during
                 # splitting. Never infer an action or a target from a draft.

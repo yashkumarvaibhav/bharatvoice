@@ -7,8 +7,8 @@ from pathlib import Path
 
 PATH = Path.home() / ".local/state/bharatvoice/04c.sqlite3"
 CAP = 500_000_000
-CAPS = {"openai": CAP, "bedrock": 100_000_000}
-RATES = {"openai": (750, 4500), "bedrock": (300, 2500)}
+CAPS = {"openai": CAP, "meta": 200_000_000, "bedrock": 100_000_000}
+RATES = {"openai": (750, 4500), "meta": (70, 350), "bedrock": (300, 2500)}
 
 
 class Limit(RuntimeError):
@@ -38,7 +38,7 @@ def check_demo(db, provider, cost):
     """).fetchone()
     daily_cap, total_cap = DEMO_CAPS
     if (
-        provider != "openai"
+        provider not in {"openai", "meta"}
         or cost <= 0
         or today + cost > daily_cap
         or total + cost > total_cap
@@ -105,7 +105,7 @@ def reserve(provider, stage, cost, *, limit=None):
         ).lastrowid
 
 
-def settle(ticket, prompt, completion, *, rates=None, cached=0):
+def settle(ticket, prompt, completion, *, rates=None, cached=0, cache_rate=75):
     if any(type(n) is not int or n < 0 for n in (prompt, completion)) or not prompt:
         raise ValueError("Missing usage")
     with ledger() as db:
@@ -117,10 +117,14 @@ def settle(ticket, prompt, completion, *, rates=None, cached=0):
         if (
             type(cached) is not int
             or not 0 <= cached <= prompt
-            or (cached and (a, b) != (750, 4500))
+            or (
+                cached
+                and (a, cache_rate, b)
+                not in {(750, 75, 4500), (2000, 100, 10000), (70, 2, 350)}
+            )
         ):
             raise ValueError("Invalid cached usage")
-        actual = a * (prompt - cached) + 75 * cached + b * completion
+        actual = a * (prompt - cached) + cache_rate * cached + b * completion
         if actual > cost:
             raise RuntimeError("Usage exceeded bound")
         db.execute(

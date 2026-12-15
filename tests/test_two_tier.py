@@ -158,8 +158,9 @@ def test_quote_quantities_and_dates(bad):
     verify("", row, quote, "₹१३९९ at 7.1 percent on 24 April 2026")
     with pytest.raises(Rejected):
         verify("", row, quote, bad)
+    verify("", row, "₹1399", "₹1399")
     with pytest.raises(Rejected, match="span"):
-        verify("", row, "₹1399", "₹1399")
+        verify("", row, "₹1398", "₹1398")
 
 
 @pytest.mark.parametrize("owner", ["senior", "i am 60", "पापा ६५", "68-year-old"])

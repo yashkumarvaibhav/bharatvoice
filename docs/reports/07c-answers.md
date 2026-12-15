@@ -2,6 +2,10 @@
 
 ## Progress
 
+### D-071 · SIMULATED public answers
+
+- Started from `5f7a7ba`. Added the cache writer, shared stream deadline, provider accounting, bounded public history and per-claim checks. Focused PostgreSQL regression suite passed 127 cases. Playback, smoke and final CI pending.
+
 ### D-066 · SIMULATED public answers
 
 - Started from `d3815b5`. The [cache plan](../../dialogue/generation.py) now makes one structured call with the versioned corpus and per-part answers, clarifications or gaps. The [four checks](../ARCHITECTURE.md#checks-and-conversation) drop failed claims independently. The old condition and comparison checks record warnings on this tier. No correction call on either tier. Retrieval still has its planned second stage. Control, team selection, pending reads and audio paths are unchanged.

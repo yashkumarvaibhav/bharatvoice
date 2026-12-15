@@ -8,6 +8,7 @@ from contextvars import ContextVar
 from voice.timing import mark
 
 current_opening = ContextVar("current_opening", default=None)
+current_claim = ContextVar("current_claim", default=None)
 
 
 class Opening:

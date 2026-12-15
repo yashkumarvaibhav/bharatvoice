@@ -2,7 +2,7 @@
 
 import re
 
-from dialogue.binding import FREE, assignments
+from dialogue.binding import FREE, assignments, modes
 from dialogue.conditions import normalized, numbers
 from dialogue.evidence import senior
 from dialogue.grounding import Rejected
@@ -36,7 +36,13 @@ def normalize(value):
             return str(NUM[match[0]])
         return match[0]
 
-    return WORDS.sub(expand, value)
+    value = WORDS.sub(expand, value)
+    value = re.sub(r"\b(lakh|crore)s\b", r"\1", value)
+    return re.sub(
+        r"(\d+(?:\.\d+)?)\s*(?:[-–—]|to|से)\s*(₹?\s*\d+(?:\.\d+)?)\s*(lakh|crore|%)",
+        r"\1 \3 to \2 \3",
+        value,
+    )
 
 
 def quantities(value):
@@ -59,8 +65,153 @@ def dates(value):
     return {date_key(m) for m in DATE.finditer(value)}
 
 
+def literal(text):
+    text = text.translate(str.maketrans("“”‘’", "\"\"''"))
+    text = re.sub(r"\b(?:[Rr][Ss]\.?|INR)(?=\s*\d)", "₹", text)
+    text = re.sub(r"₹\s+", "₹", text)
+    text = re.sub(r"(?<=\d),(?=(?:\d{2},)*\d{3}(?!\d))", "", text)
+    return " ".join(text.split())
+
+
+DIMENSIONS = (
+    {"inward", "outward"},
+    {"credit", "debit"},
+    {"domestic", "nre", "nro"},
+    {"callable", "noncallable"},
+    {"regular", "senior"},
+)
+
+
+def qualifiers(q, passage, quote, speech):
+    asked = modes(q)
+    if senior(q):
+        asked.add("senior")
+    heading = " ".join(passage.get("section", []))
+    spoken = modes(speech)
+    quoted = modes(quote)
+    for group in DIMENSIONS:
+        want = asked & group
+        found = (quoted & group) or (modes(heading) & group)
+        if want and ((found and not want & found) or (spoken & group) - want):
+            raise Rejected("qualifier")
+        if len(found) > 1 and len(want) == 1:
+            # Bind the value even when both directions appear in one list.
+            cells = re.split(r"[;|,](?!\d)", quote)
+            named = [cell for cell in cells if want & modes(cell)]
+            if named and any(
+                quantities(normalize(cell)) or re.search(FREE, normalize(cell))
+                for cell in named
+            ):
+                allowed = quantities(normalize(" ".join(named)))
+                if not quantities(normalize(speech)) <= allowed:
+                    raise Rejected("qualifier")
+
+
+# Preserve inclusive/exclusive endpoints, units and day increments.
+RANGE = re.compile(
+    r"(?<!\w)(?:₹\s*|Rs\.?\s*|INR\s*)?\d[\d,]*(?:\.\d+)?(?:\s*(?:months?|days?|years?|lakh[s]?|crore[s]?|%|महीने|दिन|साल|लाख|करोड़))?(?:\s+\d+\s+days?)?\s*(?:[-–—]|\bto\b|से|\btak\b)\s*(?:(?:less than|below|up to|<)\s*)?(?:₹\s*|Rs\.?\s*|INR\s*)?\d[\d,]*(?:\.\d+)?(?:\s*(?:months?|days?|years?|lakh[s]?|crore[s]?|%|महीने|दिन|साल|लाख|करोड़))?",
+    re.IGNORECASE,
+)
+
+
+def render_band(passage, quote, text):
+    if passage.get("section") and slab(passage):
+        band = passage["text"].split("|")[0].strip()
+        if literal(band) not in literal(quote):
+            raise Rejected("range")
+        # Never speak a generated FD boundary. Preserve only the rate and labels.
+        if band in text:
+            return text
+        if re.search(r"\d", re.sub(r"\d+(?:\.\d+)?\s*%", "", normalize(text))):
+            raise Rejected("range")
+        return band + " — " + text
+    for band in RANGE.finditer(quote):
+        if band[0] in text:
+            continue
+        if normalize(band[0]) in normalize(text):
+            text = re.sub(
+                re.escape(band[0]),
+                lambda _, value=band[0]: value,
+                text,
+                flags=re.IGNORECASE,
+            )
+            if band[0] in text:
+                continue
+        if quantities(normalize(band[0])) & quantities(normalize(text)) or re.search(
+            r"above|below|less than|more than|up to|over|under|से कम|से अधिक",
+            text,
+            re.IGNORECASE,
+        ):
+            raise Rejected("range")
+        text = band[0] + " — " + text
+    return text
+
+
+def conflicts(q, rows):
+    """Resolve conflicting values only within the same requested tariff or rate."""
+    from dialogue.binding import attributes
+    from dialogue.conditions import CARDS, LOANS, SAVINGS
+
+    asked = modes(q)
+    groups = {}
+    variants = (
+        CARDS
+        | SAVINGS
+        | LOANS
+        | set.union(*DIMENSIONS)
+        | {"saving", "current", "fd", "rd", "neft", "rtgs", "imps", "upi"}
+    )
+    for index, (p, quote, text) in enumerate(rows):
+        values = quantities(normalize(text))
+        if re.search(FREE, normalize(text)):
+            values.add((0, "money"))
+        if not values:
+            continue
+        evidence = modes(" ".join(p.get("section", [])) + " " + quote)
+        labels = asked & variants
+        score = len(labels & evidence)
+        attr = attributes(text) or attributes(q)
+        kind = (
+            "fee"
+            if re.search(r"fee|charge|शुल्क", text, re.IGNORECASE)
+            else "rate"
+            if "rate" in text.lower()
+            else ""
+        )
+        if re.search(r"fee|charge|शुल्क", q, re.IGNORECASE) and not "rate" in q:
+            kind = "fee"
+        comparison = set()
+        for dimension in (
+            *DIMENSIONS,
+            CARDS,
+            SAVINGS,
+            LOANS,
+            {"saving", "current", "fd", "rd"},
+            {"neft", "rtgs", "imps", "upi"},
+        ):
+            if len(asked & dimension) > 1:
+                comparison.update((modes(text) & dimension) or (evidence & dimension))
+        bands = tuple(RANGE.findall(quote))
+        key = (frozenset(attr), kind, frozenset(comparison), bands)
+        groups.setdefault(key, []).append((index, score, values))
+    rejected = set()
+    for group in groups.values():
+        if len({frozenset(v) for _, _, v in group}) <= 1:
+            continue
+        top = max(score for _, score, _ in group)
+        winners = [i for i, score, _ in group if score == top and score]
+        rejected.update(i for i, _, _ in group if len(winners) != 1 or i not in winners)
+    return rejected
+
+
 def verify(q, passage, quote, text):
-    if not quote.strip() or quote not in passage["text"] or not text.strip():
+    if (
+        not quote.strip()
+        or not re.search(
+            r"(?<!\d)" + re.escape(literal(quote)) + r"(?!\d)", literal(passage["text"])
+        )
+        or not text.strip()
+    ):
         raise Rejected("span")
     source, speech = normalize(quote), normalize(text)
     if not dates(speech) <= dates(source):
@@ -72,6 +223,7 @@ def verify(q, passage, quote, text):
     ):
         raise Rejected("quantity")
 
+    qualifiers(q, passage, quote, text)
     requested = terms(q)
     if senior(q):
         requested.add("senior")
@@ -80,14 +232,14 @@ def verify(q, passage, quote, text):
         # A quoted subspan need not contain the tenure or even the full row.
         cells = passage["text"].split("|")
         for label, cell in zip(passage["section"][-1].split("|"), cells, strict=False):
-            if "senior" in terms(label) and cell.strip() in quote:
+            if "senior" in terms(label) and literal(cell) in literal(quote):
                 expected = {n for n, u in quantities(cell) if u == "%"}
                 if expected and {n for n, u in actual if u == "%"} != expected:
                     raise Rejected("senior")
 
     choices = [
         (labels, value)
-        for labels, value in assignments(source, implicit=True)
+        for labels, value in assignments(normalize(passage["text"]), implicit=True)
         if labels <= requested
     ]
     if len(choices) > 1:
