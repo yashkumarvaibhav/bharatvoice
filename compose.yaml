@@ -1,10 +1,11 @@
 services:
   db:
-    image: postgres:16-alpine
+    image: pgvector/pgvector:pg16
     environment:
       POSTGRES_HOST_AUTH_METHOD: trust
     command: ["postgres", "-c", "listen_addresses="]
     volumes:
+      - ./db/vector.sql:/docker-entrypoint-initdb.d/vector.sql:ro
       - dbdata:/var/lib/postgresql/data
       - socket:/var/run/postgresql
     healthcheck:

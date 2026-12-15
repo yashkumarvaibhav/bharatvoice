@@ -25,14 +25,18 @@ def corpus():
 def embed(client, texts):
     if any(UNSAFE.search(text) for text in texts):
         raise ValueError("Unsafe embedding input")
-    budget.reserve("openai", "embedding", 20 * sum(len(t.encode()) + 8 for t in texts))
+    ticket = budget.reserve(
+        "openai", "embedding", 20 * sum(len(t.encode()) + 8 for t in texts)
+    )
     response = client.post(
         "https://api.openai.com/v1/embeddings",
         json={"model": MODEL, "dimensions": 512, "input": texts},
         timeout=45 if len(texts) > 1 else 2,
     )
     response.raise_for_status()
-    data = sorted(response.json()["data"], key=lambda item: item["index"])
+    body_json = response.json()
+    budget.settle(ticket, body_json["usage"]["prompt_tokens"], 0, rates=(20, 0))
+    data = sorted(body_json["data"], key=lambda item: item["index"])
     matrix = np.asarray([item["embedding"] for item in data], dtype=np.float32)
     if matrix.shape != (len(texts), 512) or not np.isfinite(matrix).all():
         raise ValueError("Invalid embedding response")

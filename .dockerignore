@@ -10,6 +10,8 @@
 !voice/*.js
 !kb/*.py
 !db/schema.sql
+!db/kb.sql
+!scripts/index_kb.py
 !data/organiser/Inbound_Voice_Agent_Dummy_Data.xlsx
 !data/kb/passages.jsonl
 !web/*.html
@@ -19,6 +21,4 @@
 !web/assets/*.js
 !web/assets/*.txt
 !web/assets/*.svg
-!data/kb/vectors.npz
 !bench/eval-07c/public-manifest.json
-!data/kb/facts.json

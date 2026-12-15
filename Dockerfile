@@ -17,6 +17,7 @@ COPY control control
 COPY db db
 COPY dialogue dialogue
 COPY kb kb
+COPY scripts/index_kb.py scripts/
 COPY voice voice
 COPY web web
 COPY data data
