@@ -10,6 +10,7 @@ from unittest.mock import patch
 from control.local import LocalCall, Stale
 from control.policy import Control
 from dialogue.llm import Model
+from dialogue.questions import outcomes, status
 from dialogue.session import redact
 from dialogue.teams import canonical_team
 from dialogue.writer import DEFAULT, PRICES
@@ -44,7 +45,19 @@ def single(row, model):
                 "kind": item["kind"],
                 "team": canonical_team(item["queue"]) if item["queue"] else None,
                 "route": item["route"],
-                "outcomes": [{"number": 1, "outcome": item["kind"]}],
+                "outcomes": [
+                    {
+                        "number": i,
+                        "topic": label,
+                        "outcome": status(item["kind"]),
+                        "team": canonical_team(item["queue"])
+                        if item["queue"]
+                        else None,
+                    }
+                    for i, label in enumerate(
+                        outcomes(row["question"], item["kind"]), 1
+                    )
+                ],
                 "events": ["verification_requested"]
                 if item["kind"] == "verify"
                 else [],
@@ -149,7 +162,14 @@ def record(path, inputs, model, conversations=False):
         path.open("x") as f,
         database() if conversations else nullcontext((None, None)) as (db, demo),
     ):
+        if conversations:
+            db.execute(
+                "CREATE TEMP TABLE initial_controls AS SELECT * FROM card_controls"
+            )
         for row in inputs:
+            if conversations:
+                db.execute("DELETE FROM card_controls")
+                db.execute("INSERT INTO card_controls SELECT * FROM initial_controls")
             item = (
                 conversation(row, db, demo, model)
                 if conversations

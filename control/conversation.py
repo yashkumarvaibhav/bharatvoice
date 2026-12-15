@@ -5,7 +5,16 @@ from dataclasses import replace
 
 from dialogue.answers import Reply
 from dialogue.holdings import intent
-from dialogue.questions import ACTION, PRIVATE, URGENT, split, status, subject, topic
+from dialogue.questions import (
+    ACTION,
+    PRIVATE,
+    URGENT,
+    outcomes,
+    split,
+    status,
+    subject,
+    topic,
+)
 from dialogue.refusals import forbidden
 from dialogue.session import redact
 from dialogue.teams import canonical_team, team
@@ -141,6 +150,7 @@ class Conversation:
                 )
             item = self.current
             item.outcome = status(reply.kind)
+            item.parts = tuple(outcomes(item.text, reply.kind))
             if reply.queue:
                 chosen = canonical_team(reply.queue)
                 if chosen == "General" and reply.reason not in {
@@ -193,7 +203,23 @@ class Conversation:
                 )
             ):
                 item.team = item.team or team(item.text)
-                self.unresolved.append(item)
+                if reply.kind == "answer":
+                    from dialogue.questions import Question
+
+                    leftover = Question(
+                        len(self.items) + 1,
+                        "",
+                        False,
+                        item.topic + " details",
+                        "transfer",
+                        item.team,
+                    )
+                    self.items.append(leftover)
+                    self.unresolved.append(leftover)
+                    if len(self.items) == 2 and not self.remaining:
+                        return reply
+                else:
+                    self.unresolved.append(item)
                 if len(self.items) > 1 and reply.kind == "handoff":
                     continue
             if not (len(self.items) > 1 and reply.kind == "handoff"):
@@ -255,7 +281,13 @@ class Conversation:
         )
 
     def events(self):
-        return [i.event() for i in self.items]
+        events = []
+        for item in self.items:
+            parts = item.parts or (item.topic,)
+            for j, part in enumerate(parts):
+                name = item.number if len(parts) == 1 else f"{item.number}.{j + 1}"
+                events.append(item.event() | {"number": name, "topic": part})
+        return events
 
     def summary(self):
         return [f"{item.number}. {item.topic}" for item in self.unresolved]

@@ -28,6 +28,7 @@ class Question:
     topic: str
     outcome: str = ""
     team: str | None = None
+    parts: tuple[str, ...] = ()
 
     def event(self):
         return {
@@ -281,3 +282,36 @@ def status(kind):
         "verify": "verify",
         "confirm": "confirm",
     }.get(kind, kind)
+
+
+def outcomes(q, kind):
+    """Project independent parts onto closed event labels without storing a transcript."""
+    key = terms(q)
+    base = topic(q)
+    if kind not in {"read", "answer"}:
+        return [base]
+    # Coordinated slots can share a source, or a single verified read.
+    slots = []
+    for feature, cues in (
+        ("tenure", {"duration", "tenure", "longest", "समय"}),
+        ("amount", {"amount", "smallest", "रकम", "राशि"}),
+        ("interest", {"rate", "interest"}),
+        ("processing", {"processing"}),
+        ("documents", {"document", "kyc"}),
+        ("eligibility", {"age", "eligibility"}),
+        ("redemption", {"redemption", "redeem"}),
+        ("renewal", {"renewal"}),
+        ("currency", {"usd", "cad", "eur", "gbp", "pound", "dollar", "currency"}),
+        ("status", {"status", "enablement", "enabled"}),
+    ):
+        if key & cues:
+            slots.append(feature)
+    if "fd" in key and "rd" in key and "minimum" in key:
+        return ["fd minimum", "rd minimum"]
+    if "debit" in key and "card" in key and kind == "read":
+        channels = key & {"pos", "ecom", "atm"}
+        if len(channels) > 1:
+            return ["card " + c for c in sorted(channels)]
+    if len(slots) < 2:
+        return [base]
+    return [base.split()[0] + " " + slot for slot in slots]
