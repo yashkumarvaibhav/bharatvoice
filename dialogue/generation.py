@@ -7,6 +7,7 @@ from functools import cache
 
 from dialogue import budget
 from dialogue.answers import Reply, approved, approved_passages, gap, say
+from dialogue.claims import clarify
 from dialogue.evidence import LANG, check, language_ok, senior
 from dialogue.grounding import Rejected
 from dialogue.teams import TEAMS, destination
@@ -194,6 +195,13 @@ def plan(model, data, diagnostic):
                 p.update(type="public", status="retrieve", claims=[])
         if p["type"] not in {"public", "not_in_kb"}:
             continue
+        if fragment and fragment in data["caller"]:
+            lang = next(k for k, v in LANG.items() if v == data["reply_language"])
+            scope = data["caller"] if len(draft["parts"]) == 1 else fragment
+            prompt = clarify(scope, lang, [approved_passages()[k] for k in rate_ids()])
+            if prompt:
+                p.update(type="public", status="clarify", claims=[], slot_prompt=prompt)
+                continue
         # A planner with only a catalogue cannot determine corpus absence.
         # Only a genuine clarification or a sheet-backed proposal skips search.
         if p["type"] == "public" and p.get("status") == "clarify":
@@ -294,6 +302,8 @@ def checked(part, q, lang, context):
         return Part(fragment, kind, None, part["personal_field"])
     group = destination(fragment, part.get("section_ids", []), part.get("team"))
     if kind == "public" and part["status"] == "clarify":
+        if "slot_prompt" in part:
+            return Part(fragment, kind, part["slot_prompt"])
         # A free-form clarification could itself contain unchecked facts.
         detail = part.get("clarify", "").lower()
         if re.search("amount|sum|राशि|रुप", detail):

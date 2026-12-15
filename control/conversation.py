@@ -54,12 +54,16 @@ class Conversation:
         q = redact(text)
         self.planned = False
         if s.product_model:
-            from dialogue.generation import propose
+            from dialogue.generation import READ_FIELDS, Part, propose
             from dialogue.public_cache import match
 
             # Keep pending state, safety gates, single deterministic reads and
             # actions on the trusted session path. Never split an action by model.
             multi = bool(re.search(r"[?।;].*\w|\b(and|also|aur|then)\b|और|,(?!\d)", q))
+            if ACTION.search(q) and not re.search(
+                r"[?।;].*\w|\b(and|also|aur|then)\b|और", q
+            ):
+                multi = False
             protected = (
                 not q
                 or forbidden(q)
@@ -112,11 +116,39 @@ class Conversation:
                 parts = propose(
                     s.provider, q, s.language, s.previous_public or self.holding
                 )
+                # Recover independently identifiable reads omitted during
+                # splitting. Never infer an action or a target from a draft.
+                if multi and not ACTION.search(q):
+                    for clause in re.split(r"[?।;]|,(?!\d)|\b(?:and|aur|then)\b|और", q):
+                        clause = clause.strip()
+                        request = intent(clause)
+                        if not request or request.intent not in READ_FIELDS:
+                            continue
+                        if any(
+                            p.field == request.intent
+                            and (clause in p.question or p.question in clause)
+                            for p in parts
+                        ):
+                            continue
+                        parts.append(Part(clause, "personal", None, request.intent))
                 s.previous_public = " ".join(
                     p.question for p in parts if p.kind == "public"
                 )
                 parts.sort(key=lambda p: q.find(p.question))
+                families = {team(p.question) for p in parts} - {"General"}
                 for n, part in enumerate(parts, 1):
+                    if (
+                        part.reply
+                        and part.reply.queue == "General"
+                        and len(families) == 1
+                        and re.search(
+                            r"\b(?:its|that|this|same|discount|reduction|concession|uski|uska)\b|उसकी|उसका|उसे|छूट",
+                            part.question,
+                        )
+                    ):
+                        part = replace(
+                            part, reply=replace(part.reply, queue=next(iter(families)))
+                        )
                     self.items.append(
                         Question(
                             n,

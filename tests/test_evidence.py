@@ -160,12 +160,12 @@ def test_planner_cannot_decline_before_search(monkeypatch):
 @pytest.mark.parametrize(
     "q",
     [
-        "my debit card annual fee",
-        "meri fd agar kholun toh rate kya hai",
+        "my platinum debit card annual fee",
+        "meri regular fd agar 12 months ki kholun toh rate kya hai",
         "मेरी बेटी के लिए खाता खोलने का शुल्क",
         "my daughter's eligibility",
         "my credit card benefits",
-        "my savings minimum balance",
+        "my urban value savings minimum balance",
     ],
 )
 def test_misclassified_public_fields_retrieved(monkeypatch, q):
@@ -277,3 +277,34 @@ def test_hinglish_inflection_does_not_change_quote_or_amount():
         check("RD", row, row["text"], text)
     with pytest.raises(Rejected):
         check("RD", row, "minimum 100", "Minimum is ₹100.")
+
+
+@pytest.mark.parametrize(
+    "question,slot",
+    [
+        ("how much is small locker rent?", "branch category"),
+        ("what is the car loan interest rate?", "new or used"),
+        ("minimum savings balance?", "variant"),
+    ],
+)
+def test_ambiguous_tariff_uses_one_trusted_slot(monkeypatch, question, slot):
+    from dialogue import generation
+    from dialogue.llm import Model
+
+    monkeypatch.setattr(
+        generation,
+        "completion",
+        lambda *_: {
+            "parts": [
+                {
+                    "question": question,
+                    "type": "public",
+                    "status": "retrieve",
+                    "team": "General",
+                }
+            ]
+        },
+    )
+    (part,) = generation.propose(Model("openai"), question, "en")
+    assert part.reply.kind == "clarify" and slot in part.reply.text
+    assert part.reply.text.count("?") == 1

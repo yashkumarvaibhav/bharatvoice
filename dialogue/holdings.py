@@ -18,6 +18,14 @@ def intent(q, context="", slot=None):
     if (
         not q
         or product_terms(q)
+        and not (
+            context == "fd"
+            and re.search(r"\b(?:on it|its|uska|uski|us par)\b|उस पर|उसका|उसकी|उसमें", q)
+            and re.search(r"rate|interest|ब्याज|दर|byaj", q)
+            and not re.search(
+                r"would|if |open|agar|khol|अगर|खोल|यदि|नया|senior|वरिष्ठ", q
+            )
+        )
         or forbidden(q)
         or ACTION.search(q)
         or URGENT.search(q)
@@ -29,7 +37,7 @@ def intent(q, context="", slot=None):
     keys = terms(q)
     own = PRIVATE.search(q)
     follow = re.search(
-        r"\b(it|that|same|this|those|uska|uski|usi|woh|that one|last|latest|check)\b|उसमें|उस पर|उसका|इससे|वो|देख|उसकी|उस खाते",
+        r"\b(it|that|same|this|those|its|us par|uska|uski|usi|woh|that one|last|latest|check)\b|उसमें|उस पर|उसका|इससे|वो|देख|उसकी|उस खाते",
         q,
     )
     if context == "debit" and re.search(r"atm|pos|shops?|एटीएम|दुकान", q):

@@ -361,3 +361,61 @@ def test_team_requires_product_support(q, expected):
 
     assert destination(q, [], "Cards") == expected
     assert destination("how long", ["assets-p8"], "Cards") == "Loans"
+
+
+def test_holding_followup_does_not_override_hypothetical(caller, monkeypatch):
+    from dialogue.holdings import intent
+
+    call = LocalCall(caller.control, caller.entry.customer_id, "hi")
+    call.session.provider = Model("openai")
+    call.session.cascade = True
+    monkeypatch.setattr(
+        "dialogue.generation.completion",
+        lambda *_: pytest.fail("private read sent to writer"),
+    )
+    try:
+        assert (
+            call.step(call.cursor, "turn", "मेरी एफडी कब पूरी होगी?")["kind"] == "verify"
+        )
+        assert call.step(call.cursor, "verify", caller.entry.code)["kind"] == "read"
+        view = call.step(call.cursor, "turn", "उसका ब्याज कितना है?")
+        assert view["kind"] == "read" and "%" in view["text"]
+        assert intent("what rate would i get on it if i open a new fd?", "fd") is None
+    finally:
+        call.close()
+
+
+def test_missing_personal_clause_precedes_transfer(caller, monkeypatch):
+    call = LocalCall(caller.control, caller.entry.customer_id, "en")
+    call.session.provider = Model("openai")
+    call.session.cascade = True
+    monkeypatch.setattr("dialogue.generation.retrieve", lambda *_: ("", []))
+    monkeypatch.setattr(
+        "dialogue.generation.completion",
+        lambda *_: {
+            "parts": [
+                {
+                    "question": "insurance payout rules",
+                    "type": "not_in_kb",
+                    "team": "Cards",
+                }
+            ]
+        },
+    )
+    try:
+        first = call.step(
+            call.cursor, "turn", "Insurance payout rules and my credit card limit?"
+        )
+        assert first["kind"] == "verify" and "₹" not in first["text"]
+        final = call.step(call.cursor, "verify", caller.entry.code)
+        assert final["kind"] == "acknowledged"
+        assert final["text"].index("₹") < final["text"].index("Investments & Insurance")
+        for action in ("confirm", "cancel", "verify"):
+            guidance = call.step(call.cursor, action)
+            assert (
+                guidance["kind"] == "acknowledged"
+                and guidance["text"]
+                and "₹" not in guidance["text"]
+            )
+    finally:
+        call.close()

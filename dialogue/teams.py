@@ -69,7 +69,7 @@ def team(q):
 
     if re.search(r"no[- ]dues|ईएमआई", q):
         return "Loans"
-    if words & {"cards", "कार्ड", "कार्ड्स", "controls", "switches"}:
+    if words & {"card", "cards", "कार्ड", "कार्ड्स", "controls", "switches"}:
         return "Cards"
     if (
         words
@@ -89,10 +89,18 @@ def team(q):
         or "current account" in q
     ):
         return ACCOUNTS
-    if "rd" in words and "loan" not in words:
-        words.discard("instalment")
-    if "card" in words and not words & {"upi", "neft", "imps", "rtgs"}:
-        words -= {"payment", "transaction", "merchant", "भुगतान"}
+    if words & {
+        "fd",
+        "rd",
+        "locker",
+        "deposit",
+        "nre",
+        "nro",
+        "fcnr",
+        "saving",
+        "account",
+    } and not words & {"card", "debit", "demat", "integratedaccount", "trading", "sip"}:
+        return ACCOUNTS
     if (
         "policy" in words
         and words & {"card", "loan", "fd", "rd", "saving", "account", "locker"}
