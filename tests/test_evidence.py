@@ -308,3 +308,11 @@ def test_ambiguous_tariff_uses_one_trusted_slot(monkeypatch, question, slot):
     (part,) = generation.propose(Model("openai"), question, "en")
     assert part.reply.kind == "clarify" and slot in part.reply.text
     assert part.reply.text.count("?") == 1
+
+
+def test_regular_product_word_cannot_override_customer_age():
+    p = approved_passages()["rates-2-0-10"]
+    q = "i am 68 and a senior citizen opening a regular fd for 15 months"
+    with pytest.raises(Rejected):
+        check(q, p, p["text"], "regular 7.10%")
+    assert "senior" in check(q, p, p["text"], "senior 7.60%")

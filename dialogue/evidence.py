@@ -62,7 +62,16 @@ def check_fd(q, p, quote, text):
     category = "senior" if senior(q) else "regular"
     mode = bool(NON.search(canonical(q)))
     stated = terms(text)
-    if {"regular", "senior"} <= keys:
+    if (
+        {"regular", "senior"} <= keys
+        and (
+            "compare" in keys
+            or re.search(
+                r"\b(?:versus|vs|difference|both|dono|farak)\b|तुलना|दोनों|अंतर", q
+            )
+        )
+        and age(q) is None
+    ):
         # A comparison needs one explicitly labelled rate per claim. The
         # corresponding column, tenure, mode and amounts still must match.
         labels = stated & {"regular", "senior"}
