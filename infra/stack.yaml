@@ -1,0 +1,181 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: BharatVoice SIMULATED demo in the Mumbai default VPC
+Parameters:
+  Vpc:
+    Type: AWS::EC2::VPC::Id
+  Subnet:
+    Type: AWS::EC2::Subnet::Id
+  Image:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64
+  Revision:
+    Type: String
+    AllowedPattern: '[0-9a-f]{40}'
+
+Resources:
+  Web:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      VpcId: !Ref Vpc
+      GroupDescription: Caddy TCP only
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0}
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0}
+      Tags:
+        - {Key: Owner, Value: yashkumarvaibhav}
+        - {Key: Project, Value: GitBooster}
+        - {Key: App, Value: bharatvoice}
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ec2.amazonaws.com}
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+      Policies:
+        - PolicyName: ReadDemo
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ssm:GetParameter
+                Resource: arn:aws:ssm:ap-south-1:232680382413:parameter/bharatvoice/*
+              # Narrow the managed policy's wildcard parameter reads.
+              - Effect: Deny
+                Action: [ssm:GetParameter, ssm:GetParameters]
+                NotResource: arn:aws:ssm:ap-south-1:232680382413:parameter/bharatvoice/*
+              - Effect: Allow
+                Action: kms:Decrypt
+                Resource: arn:aws:kms:ap-south-1:232680382413:key/*
+                Condition:
+                  StringEquals:
+                    kms:ViaService: ssm.ap-south-1.amazonaws.com
+                  StringLike:
+                    kms:EncryptionContext:PARAMETER_ARN: arn:aws:ssm:ap-south-1:232680382413:parameter/bharatvoice/*
+      Tags:
+        - {Key: Owner, Value: yashkumarvaibhav}
+        - {Key: Project, Value: GitBooster}
+        - {Key: App, Value: bharatvoice}
+  Profile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref Role]
+  Host:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref Image
+      InstanceType: t4g.small
+      IamInstanceProfile: !Ref Profile
+      InstanceInitiatedShutdownBehavior: stop
+      MetadataOptions:
+        HttpTokens: required
+        HttpPutResponseHopLimit: 1
+      NetworkInterfaces:
+        - DeviceIndex: '0'
+          AssociatePublicIpAddress: false
+          DeleteOnTermination: true
+          SubnetId: !Ref Subnet
+          GroupSet: [!Ref Web]
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            VolumeType: gp3
+            VolumeSize: 20
+            Encrypted: true
+            DeleteOnTermination: true
+      PropagateTagsToVolumeOnCreation: true
+      Tags:
+        - {Key: Owner, Value: yashkumarvaibhav}
+        - {Key: Project, Value: GitBooster}
+        - {Key: App, Value: bharatvoice}
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euo pipefail
+          umask 077
+          systemctl enable --now amazon-ssm-agent
+          cat >/usr/local/sbin/bv-boot <<'BOOT'
+          #!/bin/bash
+          set -euo pipefail
+          umask 077
+          ulimit -c 0
+          export AWS_REGION=ap-south-1 AWS_PAGER="" AWS_MAX_ATTEMPTS=1
+          get() {
+            aws ssm get-parameter --name "/bharatvoice/$1" --with-decryption --query Parameter.Value --output text
+          }
+          # The association can lag cloud-init. Wait for outbound connectivity.
+          for i in {1..60}; do
+            if curl -sS --max-time 4 -o /dev/null https://ssm.ap-south-1.amazonaws.com; then break; fi
+            sleep 5
+          done
+          plugins=/usr/local/lib/docker/cli-plugins
+          if ! test -x "$plugins/docker-compose"; then
+            dnf install -y docker git openssh-clients
+            install -d "$plugins"
+            plugin() {
+              curl -fsSL --retry 3 "https://github.com/docker/$1" -o /run/bv-plugin
+              echo "$2  /run/bv-plugin" | sha256sum -c -
+              install -m755 /run/bv-plugin "$plugins/$3"
+              rm /run/bv-plugin
+            }
+            plugin buildx/releases/download/v0.27.0/buildx-v0.27.0.linux-arm64 e3519d085710d2502c673380f763596ae0b378d0ae8976ccbb14adaed82327ef docker-buildx
+            plugin compose/releases/download/v2.39.4/docker-compose-linux-aarch64 49082844b87f03cdcd5f5bbef1ba8c9c897b7a2dfb80cea18d61ec8ca6117e0c docker-compose
+          fi
+          systemctl start docker
+          if ! test -f /opt/bharatvoice/compose.production.yaml; then
+            (
+              eval "$(ssh-agent -s)" >/dev/null
+              trap 'ssh-agent -k >/dev/null' EXIT
+              get deploy-key | ssh-add -q -
+              echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' >/run/bv-hosts
+              export GIT_SSH_COMMAND="ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/run/bv-hosts"
+              stage=$(mktemp -d /opt/bv.XXXXXX)
+              git clone --no-checkout --single-branch --branch task/06b-aws-deploy --filter=blob:none git@github.com:yashkumarvaibhav/bharatvoice.git "$stage"
+              cd "$stage"
+              # Never fetch the organiser recordings or historical sample assets.
+              git checkout ${Revision} -- .dockerignore Dockerfile Caddyfile compose.production.yaml pyproject.toml uv.lock app bank control db dialogue kb voice web data/kb/passages.jsonl data/organiser/Inbound_Voice_Agent_Dummy_Data.xlsx
+              echo '${Revision}' >REVISION
+              mv "$stage" /opt/bharatvoice
+            )
+          fi
+          cd /opt/bharatvoice
+          export COMPOSE_PROJECT_NAME=bharatvoice COMPOSE_FILE=compose.production.yaml
+          HMAC_KEY=$(get hmac-key)
+          KEYPAD_KEY=$(get keypad-key)
+          DEMO_ACCESS_CODE=$(get demo-access-code)
+          OPENAI_API_KEY_DEMO=$(get openai-api-key-demo)
+          export HMAC_KEY KEYPAD_KEY DEMO_ACCESS_CODE OPENAI_API_KEY_DEMO
+          export DEMO_EXPIRES_AT="$(date -u -d '+2 hours' +%FT%TZ)"
+          export SPEECH=openai DAILY_CENTS=50 TOTAL_CENTS=50
+          docker compose up -d --wait --wait-timeout 240
+          BOOT
+          chmod 700 /usr/local/sbin/bv-boot
+          cat >/etc/systemd/system/bharatvoice.service <<'UNIT'
+          [Unit]
+          After=network-online.target docker.service
+          Wants=network-online.target
+          [Service]
+          Type=oneshot
+          RemainAfterExit=yes
+          TimeoutStartSec=20min
+          ExecStart=/usr/local/sbin/bv-boot
+          ExecStop=/usr/bin/docker stop bharatvoice-caddy-1 bharatvoice-app-1 bharatvoice-db-1
+          [Install]
+          WantedBy=multi-user.target
+          UNIT
+          systemctl daemon-reload
+          systemctl enable --now bharatvoice.service
+  Association:
+    Type: AWS::EC2::EIPAssociation
+    Properties:
+      AllocationId: eipalloc-0f9ee20525b8d8268
+      InstanceId: !Ref Host
+Outputs:
+  Instance:
+    Value: !Ref Host
+  InstanceProfile:
+    Value: !Ref Profile
