@@ -25,12 +25,15 @@ DATE = re.compile(
 
 
 def normalize(value):
-    value = normalized(value)
+    value = normalized(
+        re.sub(r"paune do saal|पौने दो साल", "21 months", value, flags=re.IGNORECASE)
+    )
+    value = re.sub(r"₹(\d+(?:\.\d+)?)\s*(?:[-–—]|to|से)\s*(?=\d)", r"₹\1 to ₹", value)
 
     # Only expand number words in quantities ("do" can also be an English verb).
     def expand(match):
         if re.match(
-            r"\s*(?:%|rupees?|lakh|crore|month|day|year|hundred|thousand)",
+            r"\s*(?:to |से |[-–—]|%|rupees?|lakh|crore|month|day|year|hundred|thousand)",
             value[match.end() :],
         ):
             return str(NUM[match[0]])
@@ -124,8 +127,21 @@ def render_band(passage, quote, text):
             return text
         if re.search(r"\d", re.sub(r"\d+(?:\.\d+)?\s*%", "", normalize(text))):
             raise Rejected("range")
-        return band + " — " + text
-    for band in RANGE.finditer(quote):
+        return text + " — " + band
+    bands = list(RANGE.finditer(quote))
+    if len(bands) > 1:
+        # Never attach every band of a multi-rate row to a single rate.
+        if not any(m[0] in text for m in bands):
+            raise Rejected("range")
+        for n, m in enumerate(bands):
+            if m[0] in text:
+                end = bands[n + 1].start() if n + 1 < len(bands) else len(quote)
+                if not quantities(normalize(text)) <= quantities(
+                    normalize(quote[m.start() : end])
+                ):
+                    raise Rejected("range")
+        return text
+    for band in bands:
         if band[0] in text:
             continue
         if normalize(band[0]) in normalize(text):
@@ -171,6 +187,19 @@ def conflicts(q, rows):
         labels = asked & variants
         score = len(labels & evidence)
         attr = attributes(text) or attributes(q)
+        if not attr:
+            attr = modes(text) & {
+                "minimum",
+                "maximum",
+                "monthly",
+                "annual",
+                "quarterly",
+                "tenure",
+                "interest",
+                "deposit",
+                "contribution",
+                "age",
+            }
         kind = (
             "fee"
             if re.search(r"fee|charge|शुल्क", text, re.IGNORECASE)
@@ -178,8 +207,9 @@ def conflicts(q, rows):
             if "rate" in text.lower()
             else ""
         )
-        if re.search(r"fee|charge|शुल्क", q, re.IGNORECASE) and not "rate" in q:
+        if re.search(r"fee|charge|शुल्क", q, re.IGNORECASE) and "rate" not in q:
             kind = "fee"
+            attr = attributes(text) or attributes(q)
         comparison = set()
         for dimension in (
             *DIMENSIONS,
@@ -225,17 +255,39 @@ def verify(q, passage, quote, text):
 
     qualifiers(q, passage, quote, text)
     requested = terms(q)
-    if senior(q):
+    if senior(q) and not {"regular", "senior"} <= requested:
         requested.add("senior")
         requested.discard("regular")
-    if "senior" in requested and passage.get("section") and slab(passage):
-        # A quoted subspan need not contain the tenure or even the full row.
+    if passage.get("section") and slab(passage):
+        asked = modes(q)
+        category = "senior" if "senior" in requested else "regular"
+        if {"regular", "senior"} <= requested:
+            selected = modes(text) & {"regular", "senior"}
+            if len(selected) != 1:
+                raise Rejected("qualifier")
+            category = selected.pop()
+        mode = "noncallable" if "noncallable" in asked else "callable"
         cells = passage["text"].split("|")
+        expected = set()
         for label, cell in zip(passage["section"][-1].split("|"), cells, strict=False):
-            if "senior" in terms(label) and literal(cell) in literal(quote):
-                expected = {n for n, u in quantities(cell) if u == "%"}
-                if expected and {n for n, u in actual if u == "%"} != expected:
-                    raise Rejected("senior")
+            tags = modes(label)
+            if (
+                category == "senior"
+                and "senior" not in tags
+                or category == "regular"
+                and "senior" in tags
+            ):
+                continue
+            if (
+                mode == "noncallable"
+                and "noncallable" not in tags
+                or mode == "callable"
+                and "noncallable" in tags
+            ):
+                continue
+            expected.update(n for n, u in quantities(cell) if u == "%")
+        if not expected or {n for n, u in actual if u == "%"} != expected:
+            raise Rejected("senior" if category == "senior" else "qualifier")
 
     choices = [
         (labels, value)
@@ -258,3 +310,72 @@ def verify(q, passage, quote, text):
                 raise Rejected("binding")
         elif not waived or actual:
             raise Rejected("binding")
+
+
+def difference(left, right, proposed, lang):
+    """Only two independently checked, unambiguous operands can support a delta."""
+    operands = []
+    for _, quote, text in (left, right):
+        values = {(n, u) for n, u in quantities(normalize(text)) if u in {"money", "%"}}
+        if len(values) != 1 or not values <= quantities(normalize(quote)):
+            return ""
+        operands.append(values.pop())
+    (a, unit), (b, other) = operands
+    if (
+        unit != other
+        or not isinstance(proposed, str)
+        or not re.fullmatch(r"(?:₹\s*)?\d+(?:\.\d+)?\s*%?", normalize(proposed))
+    ):
+        return ""
+    if quantities(normalize(proposed)) != {(abs(a - b), unit)}:
+        return ""
+    label = {
+        "en": "Calculated difference",
+        "hi": "गणना से अंतर",
+        "hinglish": "Hisab se antar",
+    }[lang]
+
+    def fmt(n):
+        return f"₹{n:f}" if unit == "money" else f"{n:f}%"
+
+    delta = (
+        fmt(abs(a - b))
+        if unit == "money"
+        else f"{abs(a - b):f} "
+        + {
+            "en": "percentage points",
+            "hi": "प्रतिशत अंक",
+            "hinglish": "percentage points",
+        }[lang]
+    )
+    return f"{label} — {fmt(max(a, b))} − {fmt(min(a, b))} = {delta}."
+
+
+def enrich(accepted, parts, lang, diagnostic):
+    dated = set()
+    result = {}
+    for (i, j), row in accepted.items():
+        p, quote, text = row
+        proposal = parts[i]["claims"][j].get("difference")
+        if proposal:
+            prior = accepted.get((i, j - 1))
+            line = difference(prior, row, proposal, lang) if prior else ""
+            if line:
+                text += " " + line
+            else:
+                diagnostic["difference_drops"] = (
+                    diagnostic.get("difference_drops", 0) + 1
+                )
+        date = p.get("effective_date")
+        if date and date not in dated:
+            dated.add(date)
+            text += (
+                " "
+                + {
+                    "en": f"Effective {date}.",
+                    "hi": f"{date} से लागू।",
+                    "hinglish": f"{date} se lagu.",
+                }[lang]
+            )
+        result[i, j] = (p, quote, text)
+    return result

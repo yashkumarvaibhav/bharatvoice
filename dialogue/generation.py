@@ -5,6 +5,7 @@ import re
 import unicodedata
 from dataclasses import dataclass
 from functools import cache
+from itertools import pairwise
 
 from dialogue import budget
 from dialogue.answers import DIGEST, Reply, approved, approved_passages, gap, say
@@ -372,8 +373,11 @@ This is a phone conversation: use earlier turns for context (follow-ups, correct
 Answer every part of the latest turn in the requested language (English, Hindi in Devanagari, or Hinglish in Roman script), briefly, for speech. Use EXACT contiguous caller spans for question, in order. Group all facts about one item in one part.
 Respect every condition (age/senior citizen, customer category, product variant, account type, tenure, amount, inward/outward, callable/non-callable). If a necessary condition is missing, ask one short clarifying question for that part.
 For each fact give a passage_id, a VERBATIM quote copied exactly from the passage text containing its numbers, and spoken wording. Copy whole table rows into quote. Use digits and original units. Copy ranges literally, never paraphrase boundaries. For FD rate rows omit tenure from say, code adds it.
-If a part is absent use not_in_kb for that part — never guess.
-Return JSON: {"parts":[{"question":"...","status":"answered|clarify|not_in_kb","claims":[{"passage_id":"...","quote":"...","say":"..."}],"clarify":"..."}],"reply":"<full spoken reply>"}
+Answer the actual question first (yes/no or value), then the conditions. Every part must be answered, clarified or handed off with not_in_kb. Never guess. Speak exact numbers without rounding in the caller's language.
+For comparisons state EACH value in its own labelled claim in the same part, which is higher or cheaper and by how much. For each adjacent pair put the absolute difference with unit in the later claim's optional difference field (use % for percentage points); code checks the two quoted operands and speaks the calculation. Never include computed numbers in say. No other arithmetic. Do not calculate earnings or EMIs; state the published terms and offer a person via not_in_kb for unsupported calculations.
+State the applicable slab/range exactly as written in the quote. Quote only the relevant contiguous clause for multi-slab prose. Confirm colloquial amounts or durations before the value in the caller's language (sawa saal means 15 months, paune do saal means 21 months, dedh crore means ₹1.5 crore), only with quote-supported quantities.
+Include GST or applicable taxes, units and frequency (% p.a., per month, per transaction, per quarter or one-time), customer category, account/card variant, residency, callability, foreign currency and its amount slab, waivers and exceptions. State deciding limits even when implicit: minimum/maximum deposit, loan, tenure and age eligibility. Include a separate claim for a related threshold. Code appends the effective date from cited rate/charge metadata; never invent or repeat a date.
+Return JSON: {"parts":[{"question":"...","status":"answered|clarify|not_in_kb","claims":[{"passage_id":"...","quote":"...","say":"...","difference":""}],"clarify":"..."}],"reply":"<full spoken reply>"}
 
 KB:
 """ + "\n".join(line(p) for p in approved_passages().values())
@@ -487,7 +491,7 @@ def cache_scope(q, fragment, parts, history):
 
 def screen(parts, q, lang, history, diagnostic):
     """Check first, resolve competing values across parts, then publish in order."""
-    from dialogue.cache_checks import conflicts
+    from dialogue.cache_checks import conflicts, enrich
     from dialogue.holdings import intent
 
     rows = []
@@ -515,9 +519,16 @@ def screen(parts, q, lang, history, diagnostic):
             {"part": i, "claim": j, "reason": reason}
         )
         diagnostic["rejections"].append(reason)
-    return {
-        key: row for key, row in zip(locations, rows, strict=True) if key not in failed
-    }
+    return enrich(
+        {
+            key: row
+            for key, row in zip(locations, rows, strict=True)
+            if key not in failed
+        },
+        parts,
+        lang,
+        diagnostic,
+    )
 
 
 def cache_result(parts, q, lang, history, diagnostic):
@@ -582,9 +593,14 @@ def preview(q, lang, history):
         if not parts:
             return
         closed = content[pos : pos + 1] == "]"
-        parts = parse(json.dumps({"parts": parts}))["parts"]
+        try:
+            parts = parse(json.dumps({"parts": parts}))["parts"]
+        except (ValueError, TypeError, KeyError, AttributeError):
+            return
         align(parts, q)
-        if any(p["question"] not in q for p in parts):
+        if any(p["question"] not in q for p in parts) or any(
+            q.find(a["question"]) > q.find(b["question"]) for a, b in pairwise(parts)
+        ):
             return
         rows = screen(parts, q, lang, history, {"rejections": []})
         for index, (row, _, text) in enumerate(rows.values()):
