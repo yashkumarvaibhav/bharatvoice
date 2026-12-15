@@ -16,7 +16,7 @@ from dialogue.llm import Model
 from dialogue.session import Session
 from kb.phrasing import normalise
 from kb.retrieve import canonical, section
-from scripts.benchmark.answers import configure
+from scripts.benchmark.fix1 import configure
 from scripts.benchmark.multilingual import development_headers
 from voice.timing import current, relative
 
@@ -242,7 +242,7 @@ def main():
     parser.add_argument(
         "--paid",
         action="store_true",
-        help="Use the development text project and 07c ledger",
+        help="Use the development text project and 07c fix ledger",
     )
     args = parser.parse_args()
     rows = list(read(args.questions))

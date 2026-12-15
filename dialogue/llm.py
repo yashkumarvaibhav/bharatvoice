@@ -153,6 +153,7 @@ class Model:
     def __init__(self, name, stage="dialogue"):
         self.name = name
         self.stage = stage
+        self.semantic = stage == "live"
         self.client = None
         self.samples = []
         self.worker = ThreadPoolExecutor(max_workers=1) if stage == "live" else None

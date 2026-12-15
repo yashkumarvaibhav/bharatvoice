@@ -69,7 +69,7 @@ def run(pair):
         result = completion(model, "writer", WRITE, data, ANSWER, 850)
     except budget.Limit:
         raise
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - categorical diagnostics only
         result = {"error": type(e).__name__}
     path.write_text(
         json.dumps({"output": result, "sample": model.samples[-1]}, ensure_ascii=False)

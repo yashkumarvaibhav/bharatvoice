@@ -55,6 +55,7 @@ Intent = Literal[
     "emi_change",
     "emi_failure",
     "loan_charges",
+    "loan_offer",
     "foreclosure",
     "closure_quote",
     "emi_funding",

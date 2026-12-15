@@ -31,6 +31,7 @@ from dialogue.rewrite import (
     prospective,
     public_question,
     public_service,
+    public_terms,
     rewrite,
 )
 from dialogue.wording import render, render_refusal
@@ -467,6 +468,7 @@ class Session:
             )
             and self.context != "personal_fd"
             and prospective(q)
+            and not existing_read(q)
         )
         if denied == "owner" and general:
             # Force the public-only branch. Never turn a third-party mention
@@ -497,7 +499,7 @@ class Session:
                     self.cascade
                     and isinstance(self.provider, Model)
                     and not (self.card or self.labels or private_query(q))
-                    and public_service(query)
+                    and (public_service(query) or public_terms(q))
                 )
                 or public_question(q, self.context)
                 or (
@@ -941,12 +943,20 @@ class Session:
             and isinstance(self.provider, Model)
             and self.provider.name == "openai"
         )
-        if reply.kind == "clarify" or (
-            reply.citations
-            and not (
-                writer
-                and topic(q) == "loan"
-                and not re.search("interest|processing|fee|rate|charges", q)
+        if (
+            not writer
+            or topic(q) in {"compare", "liquidity"}
+            or self.context == "public_fd"
+            and topic(q) in {None, "fd"}
+        ) and (
+            reply.kind == "clarify"
+            or (
+                reply.citations
+                and not (
+                    writer
+                    and topic(q) == "loan"
+                    and not re.search("interest|processing|fee|rate|charges", q)
+                )
             )
         ):
             return self.lookup(q)

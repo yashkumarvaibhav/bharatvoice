@@ -31,7 +31,7 @@ def forbidden(q):
         or not re.search(r"last (?:four|4)|आखिरी|अंतिम", q)
     ):
         return "number"
-    if OWNER.search(q):
+    if OWNER.search(re.sub(r"\buske baad\b", "afterwards", q)):
         return "owner"
     return None
 

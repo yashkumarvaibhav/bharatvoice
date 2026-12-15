@@ -64,6 +64,7 @@ GAPS = {
     "emi_change": "prior_schedule",
     "emi_failure": "failure_reason",
     "loan_charges": "fee_ledger",
+    "loan_offer": "loan_offer_history",
     "foreclosure": "payoff_quote",
     "closure_quote": "payoff_quote",
     "cc_posting": "payment_history",

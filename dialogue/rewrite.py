@@ -178,6 +178,20 @@ def existing_read(q):
         q,
     ):
         return None
+    if re.search(r"pre[- ]?approved|पहले से मंजूर|पहले से स्वीकृत", q) and re.search(
+        r"loan|ऋण|लोन", q
+    ):
+        return "loan_offer"
+    if re.search(r"my fd|मेरी एफडी|meri fd", q) and re.search(
+        r"payout|proceeds|आएँगे|आएंगे|मिलेंगे", q
+    ):
+        return "fd_payout"
+    if (
+        re.search("spend|spent|खर्च", q)
+        and re.search("lounge|लाउंज", q)
+        and re.search("last|previous|pich|पिछल|remaining", q)
+    ):
+        return "lounge_left"
     if re.search("remaining|left|बची", q) and re.search("lounge|लाउंज", q):
         return "lounge_left"
     if re.search("charged|deducted|debited|कटा|कटे|काटे", q) and re.search(
@@ -268,6 +282,19 @@ def public_service(q):
 
 def private_query(q):
     """No account selection, private history or action may reach the writer."""
+    if (
+        "बकाया" in q
+        and re.search("अगर|यदि", q)
+        and not re.search("मेर|हमार|उसक|उनक|आखिरी|कटा", q)
+        and re.search("ब्याज|शुल्क|interest|fee", q)
+    ):
+        q = q.replace("बकाया", "")
+    if (
+        re.search("foreign|विदेश", q)
+        and re.search("markup|मार्कअप", q)
+        and not re.search("paid|charged|deducted|debited|last|ending|yesterday|कटा", q)
+    ):
+        q = re.sub(r"\b(?:my|mera|mere|meri) (?=card\b)", "", q)
     return bool(
         re.search(
             r"\b(?:my|our|this|existing|mera|mere|meri|apne|apni) (?:existing |own |current |savings |credit |debit |personal |[a-z]+ savings )?(?:card|cards|account|accounts|loan|balance|statement|emi|transaction|transactions|fd|fixed deposit|payment|limit|dues)\b|"
@@ -302,9 +329,58 @@ def prospective(q):
     return bool(
         re.search(
             r"\b(?:open|opening|opens|eligibility|application|qualify|khol\w*|minimum balance|balance requirement|documents?|senior (?:citizen )?(?:interest )?rate|age eligibility)\b|खोल|लेना है|"
-            r"(?:senior|वरिष्ठ|\d+ month).*?(?:rate|interest)|"
+            r"(?:senior|वरिष्ठ|\d+ month).*?(?:rate|interest)|(?:fd|rd).*(?:करानी|निवेश|खुलवाना)|"
             r"(?:loan|locker).*(?:age|tenure|rent|fee|eligibility)|"
             r"\b(?:rd|neft|imps|rtgs)\b.*(?:month|fee|instalment|charge|जमा)",
             text,
         )
+    )
+
+
+def public_terms(q):
+    """Pricing, availability or policy without access to an existing holding."""
+    from kb.retrieve import terms
+
+    if re.search(
+        r"\b(?:cancel|stop|block|unblock|lost|stolen|enable|disable|charged|debited|statement history|my last|ending|outstanding|dispute|fraud|check my|current balance)\b|आखिरी|कटा|ब्लॉक|दिखाओ|कर दो",
+        q,
+    ):
+        return False
+    keys = terms(q)
+    if (
+        keys & {"markup", "brokerage"}
+        or keys & {"card", "locker", "upi", "transfer"}
+        and keys
+        & {
+            "fee",
+            "payment",
+            "annual",
+            "month",
+            "joining",
+            "charge",
+            "quota",
+            "rent",
+            "period",
+            "hour",
+            "घंटे",
+            "शुल्क",
+            "जुड़ते",
+        }
+    ):
+        return True
+    return bool(
+        keys
+        & {"interest", "rate", "duration", "fee", "charge", "period", "eligibility"}
+        and keys
+        & {
+            "loan",
+            "fd",
+            "rd",
+            "card",
+            "saving",
+            "fund",
+            "deposit",
+            "insurance",
+            "locker",
+        }
     )
