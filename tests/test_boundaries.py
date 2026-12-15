@@ -4,7 +4,7 @@ import pytest
 
 from dialogue.session import Session
 from scripts.benchmark.boundaries import measure
-from scripts.benchmark.fix1 import OUT
+from scripts.benchmark.d060 import OUT
 
 
 def test_public_routes():

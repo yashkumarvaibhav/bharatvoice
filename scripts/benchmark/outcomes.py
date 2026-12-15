@@ -121,7 +121,7 @@ def menu(db, demo, case, task):
     else:
         correct &= replies == ["handoff", "acknowledged"] and bool(
             db.execute(
-                "SELECT 1 FROM transfer WHERE call_id=%s AND team='Card Disputes' AND receipt IS NOT NULL",
+                "SELECT 1 FROM transfer WHERE call_id=%s AND team='Disputes' AND receipt IS NOT NULL",
                 (call.ids["call_id"],),
             ).fetchone()
         )

@@ -22,7 +22,7 @@ def test_j4_retry_and_claim(db, caller, simulation):
     call = caller.entry.call_id
     q = Handoff(caller.control, call)
     offer = q.observe(Session(None, "hinglish").turn(J4))
-    assert offer.queue == "Card Disputes" and not ticket(db, call)
+    assert offer.queue == "Disputes" and not ticket(db, call)
     with db.transaction(), pytest.raises(ValueError):
         q.accept()
     assert q.accept(available=False).kind == "receipt_pending"
@@ -47,7 +47,7 @@ def test_j4_retry_and_claim(db, caller, simulation):
     assert ticket(db, call) == (key, receipts[0], owner)
     assert not assign(db, key, agents[results.index(False)], release=True)
     assert assign(db, key, owner) and assign(db, key, owner, release=True)
-    assert q.accept().text.startswith("Card Disputes queue ko")
+    assert q.accept().text.startswith("Disputes queue ko")
     events = db.execute(
         "SELECT event,detail FROM audit_event WHERE call_id=%s ORDER BY event_id",
         (call,),
@@ -72,21 +72,17 @@ def test_j4_retry_and_claim(db, caller, simulation):
 @pytest.mark.parametrize(
     "alias,team",
     [
-        ("Card Disputes", "Card Disputes"),
-        ("Payment Disputes", "Card Disputes"),
+        ("Card Disputes", "Disputes"),
+        ("Payment Disputes", "Disputes"),
         ("Cards", "Cards"),
         ("Loans", "Loans"),
         ("Fraud", "Fraud"),
-        *(
-            (name, "General")
-            for name in (
-                "Customer Support",
-                "General",
-                "Accounts",
-                "Deposits",
-                "Payments",
-            )
-        ),
+        ("Customer Support", "General"),
+        ("General", "General"),
+        ("Accounts", "Accounts & Deposits"),
+        ("Deposits", "Accounts & Deposits"),
+        ("Payments", "Payments"),
+        ("Investments & Insurance", "Investments & Insurance"),
     ],
 )
 def test_alias_and_redaction(db, caller, alias, team):
@@ -164,7 +160,7 @@ def test_known_outage_and_fraud(caller):
     for phrase, team, reason in [
         ("balance", "General", "Service unavailable"),
         ("fraud", "Fraud", "Suspected fraud"),
-        ("I did not make this payment", "Card Disputes", "Disputed payment"),
+        ("I did not make this payment", "Disputes", "Disputed payment"),
     ]:
         q = Handoff(caller.control, uuid4())
         assert q.observe(Session(offline).turn(phrase)).queue == team

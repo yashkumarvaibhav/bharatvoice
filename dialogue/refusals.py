@@ -34,7 +34,7 @@ def forbidden(q):
     # A possessive referring back to an explicitly owned product does
     # not introduce a second account holder.
     owner_text = re.sub(r"\buske baad\b", "afterwards", q)
-    if re.search(r"\b(?:meri|mere|mera) (?:fd|loan|account|card)\b", q):
+    if re.search(r"\b(?:my|meri|mere|mera) (?:fd|loan|account|card)\b", q):
         owner_text = re.sub(
             r"\buska (?=(?:exact )?(?:maturity|payout|rate|balance))",
             "its ",

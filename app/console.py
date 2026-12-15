@@ -84,7 +84,7 @@ def timeline(conn, call):
 def snapshot(conn, agent):
     with conn.cursor(row_factory=dict_row) as cursor:
         calls = cursor.execute(
-            """SELECT t.call_id,t.ticket,t.team,t.verified,t.offer_id AS ref,
+            """SELECT t.call_id,t.ticket,t.team,t.summary,t.verified,t.offer_id AS ref,
             e.language,e.reason,t.receipt IS NOT NULL AS received,
             CASE WHEN agent IS NULL THEN 'Waiting' WHEN agent=%s THEN 'Assigned to you'
               ELSE 'Assigned to another agent' END AS assignment

@@ -151,6 +151,7 @@ class Session:
     ):
         self.submit = submit
         self.provider = provider
+        self.planned_read = None
         self.cascade = False
         self.timed_out = False
         self.parsed = self.last_kind = self.last_result = None
@@ -482,6 +483,10 @@ class Session:
             return self.decline(
                 denied, "Fraud" if denied == "override" else "Customer Support"
             )
+        if self.planned_read and not (
+            self.pending or self.awaiting or self.uncertain or self.labels or self.card
+        ):
+            return self.send(self.planned_read)
         query = normalise(q)
         personal = (
             existing_read(q)
@@ -961,8 +966,8 @@ class Session:
         ):
             return self.lookup(q)
         if writer:
-            from dialogue.claims import team
             from dialogue.generation import product_reply
+            from dialogue.teams import team
 
             # No private context, model-supplied text or tools cross into
             # generation. Selection and confirmation remain Control-only.

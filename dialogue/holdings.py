@@ -55,7 +55,7 @@ def intent(q, context="", slot=None):
             return Request(intent="fd_rate")
     if keys & {"credit", "card"} and ("credit" in keys or context == "credit"):
         if re.search(r"\bowe\b", q):
-            return Request(intent="cc_dues")
+            return Request(intent="cc_payment")
         if keys & {"limit"}:
             return Request(intent="cc_available")
         if re.search(r"bill|statement|बिल|स्टेटमेंट", q) and re.search(
@@ -65,7 +65,7 @@ def intent(q, context="", slot=None):
         if re.search(r"owe|outstanding|balance|बकाया|dues?|बाकी", q) and not re.search(
             "when|date|कब|तारीख", q
         ):
-            return Request(intent="cc_dues")
+            return Request(intent="cc_payment")
     if "emi" in keys or "instalment" in keys:
         if re.search("paid|debited|bounce|कटा|कटी|कब तक|failed", q):
             return None
@@ -140,14 +140,14 @@ def formatted(lang, request, decision):
             "fd_rate",
             "loan_outstanding",
             "cc_available",
-            "cc_dues",
+            "cc_payment",
         }:
             key, label, unit = {
                 "fd_summary": ("fd_balance", "FD balance", "₹"),
                 "fd_rate": ("fd_rate_pct", "FD interest rate", "%"),
                 "loan_outstanding": ("loan_balance", "Loan outstanding", "₹"),
                 "cc_available": ("cc_limit", "Credit card limit", "₹"),
-                "cc_dues": ("cc_outstanding", "Credit card outstanding", "₹"),
+                "cc_payment": ("cc_outstanding", "Credit card outstanding", "₹"),
             }[kind]
             value = number(key)
             amount = unit + value if unit == "₹" else value + unit

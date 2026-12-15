@@ -149,7 +149,7 @@ async function replay(browser, config, name, lang) {
     assert.match(last.text,/लॉक/)
   } else if (name==='J4') {
     await turn('dispute','handoff','dispute')
-    assert.equal(last.queue,'Card Disputes')
+    assert.equal(last.queue,'Disputes')
     await p.click('#action')
     await state('acknowledged','dispute-received')
     ref=last.ref

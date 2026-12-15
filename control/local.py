@@ -131,6 +131,8 @@ class LocalCall:
             return self._step(cursor, action, value)
 
     def _step(self, cursor, action, value):
+        if self.session is not None and self.plan.session is not self.session:
+            self.plan = Conversation(self.session)
         if not self.cursor or cursor != self.cursor:
             raise Stale
         if self.phase in ("acknowledged", "receipt_pending") and action != "retry":
@@ -165,7 +167,7 @@ class LocalCall:
                     stopped = self.session.cancel()
                     reply = stopped
                     if stopped.kind == "cancelled":
-                        new = self.session.turn(value)
+                        new = self.plan.start(value)
                         reply = replace(new, text=stopped.text + " " + new.text)
                 elif self.plan.choices and q and not self.session.pending:
                     reply = self.plan.choose(value)
@@ -201,6 +203,7 @@ class LocalCall:
                 reply = replace(reply, text=notice[reply.language] + " " + reply.text)
                 self.expired = False
             reply = self.handoff.observe(reply)
+            self.handoff.summary = self.plan.summary()
             if self.plan.direct and reply.queue:
                 ack = self.handoff.accept(available=not self.offline)
                 self.offline = False
@@ -231,6 +234,7 @@ class LocalCall:
             "text": reply.text,
             "language": reply.language,
             "queue": reply.queue,
+            "team": self.handoff.offer[1] if self.handoff.offer else None,
             "sources": sources,
             "label": self.binding.last4 if reply.kind == "confirm" else None,
             "ref": self.handoff.offer[0] if self.handoff.offer else None,

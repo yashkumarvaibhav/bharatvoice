@@ -76,3 +76,55 @@ def test_public_then_multiple_personal(caller, db):
         ).fetchone() == (6,)
     finally:
         call.close()
+
+
+def test_multi_team_summary_and_receipt(caller, db, monkeypatch):
+    from dialogue import generation
+
+    call = LocalCall(caller.control, caller.entry.customer_id, "en")
+    call.session.provider = Model("openai")
+    call.session.cascade = True
+    monkeypatch.setattr(
+        generation,
+        "completion",
+        lambda *a: {"claims": [], "missing": "other", "clarify": ""},
+    )
+    try:
+        first = call.step(
+            call.cursor,
+            "turn",
+            "What is the locker replacement fee? How much is the credit card courier fee?",
+        )
+        assert (
+            first["kind"] == "clarify"
+            and "Cards" in first["text"]
+            and "Accounts & Deposits" in first["text"]
+        )
+        assert not db.execute(
+            "SELECT 1 FROM transfer WHERE call_id=%s", (call.ids["call_id"],)
+        ).fetchone()
+        last = call.step(call.cursor, "turn", "Cards please")
+        assert last["kind"] == "acknowledged" and last["team"] == "Cards"
+        assert len(last["summary"]) == 2
+        assert db.execute(
+            "SELECT team,summary FROM transfer WHERE call_id=%s", (call.ids["call_id"],)
+        ).fetchone() == ("Cards", last["summary"])
+    finally:
+        call.close()
+
+
+def test_one_team_after_personal_result(caller, db):
+    call = LocalCall(caller.control, caller.entry.customer_id, "en")
+    try:
+        first = call.step(
+            call.cursor,
+            "turn",
+            "What is my FD balance and what is my FD maturity payout?",
+        )
+        assert first["kind"] == "verify"
+        last = call.step(call.cursor, "verify", caller.entry.code)
+        assert last["kind"] == "acknowledged" and last["team"] == "Accounts & Deposits"
+        assert last["text"].index("₹") < last["text"].index("received")
+        assert len(last["summary"]) == 1
+    finally:
+        call.close()

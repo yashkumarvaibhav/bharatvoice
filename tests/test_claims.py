@@ -115,4 +115,4 @@ def test_missing_fields_cannot_introduce_an_unasked_subject():
     partial = compose(
         q + " What about insurance?", "en", [p], bundle([part], "insurance"), {}
     )
-    assert "insurance" in partial.text and partial.queue == "Loans"
+    assert "insurance" in partial.text and partial.queue == "Investments & Insurance"

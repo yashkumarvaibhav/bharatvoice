@@ -113,7 +113,7 @@ def check(db, call, name, view):
             pairs.count(
                 (
                     "queue_acknowledged",
-                    "Cards" if name == "J6-after" else "Card Disputes",
+                    "Cards" if name == "J6-after" else "Disputes",
                 )
             )
             == 1

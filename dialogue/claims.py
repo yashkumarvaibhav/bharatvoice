@@ -14,6 +14,7 @@ from dialogue.conditions import (
     senior_rule,
 )
 from dialogue.grounding import Rejected
+from dialogue.teams import team
 from kb.facets import age, slab, tenures
 from kb.retrieve import UNSAFE, section, terms
 from kb.search import DATE
@@ -36,20 +37,6 @@ ATTRIBUTES = {
     "penalty": ("penalty", "जुर्माना", "penalty"),
     "other": ("the remaining details", "बाकी जानकारी", "baaki details"),
 }
-
-
-def team(question):
-    keys = terms(question)
-    for name, words in (
-        ("Cards", {"card", "vetta", "altura", "zenith", "emi", "overlimit"}),
-        ("Loans", {"loan", "tractor", "collateral"}),
-        ("Deposits", {"fd", "rd", "fcnr", "deposit"}),
-        ("Accounts", {"saving", "account", "balance"}),
-        ("Payments", {"imps", "rtgs", "neft", "cheque"}),
-    ):
-        if keys & words:
-            return name
-    return "Customer Support"
 
 
 # Attribute families describe terminology across the whole corpus. Generic

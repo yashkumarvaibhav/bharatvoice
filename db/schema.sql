@@ -88,6 +88,13 @@ CREATE TABLE IF NOT EXISTS transfer (
  CHECK(agent IS NULL OR receipt IS NOT NULL)
 );
 
+-- Migrate existing SIMULATED ticket names without changing the event log.
+ALTER TABLE transfer ADD COLUMN IF NOT EXISTS summary text[] NOT NULL DEFAULT '{}';
+ALTER TABLE transfer DROP CONSTRAINT IF EXISTS transfer_team_check;
+UPDATE transfer SET team='Disputes' WHERE team='Card Disputes';
+ALTER TABLE transfer ADD CONSTRAINT transfer_team_check CHECK(team IN
+ ('Accounts & Deposits','Cards','Disputes','Fraud','Loans','Payments','Investments & Insurance','General'));
+
 CREATE OR REPLACE VIEW journey AS
 WITH last_turn AS (
  SELECT DISTINCT ON (call_id) call_id,language,reason,detail

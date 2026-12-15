@@ -6,8 +6,10 @@ from uuid import UUID, uuid4
 import psycopg
 
 from dialogue.answers import say
+from dialogue.teams import TEAMS, canonical_team
 
 ROUTES = {
+    **{name: (name, name + " assistance") for name in TEAMS},
     "Cards": ("Cards", "Card assistance"),
     "Card Disputes": ("Card Disputes", "Unrecognised card payment"),
     "Payment Disputes": ("Card Disputes", "Disputed payment"),
@@ -41,6 +43,7 @@ class Handoff:
         self.call = call
         self.db = control.conn
         self.offer = None
+        self.summary = []
 
     def observe(self, reply):
         self.offer = None
@@ -48,7 +51,9 @@ class Handoff:
             raise ValueError("Unknown dialogue state")
         if reply.queue is not None and reply.queue not in ROUTES:
             raise ValueError("Unknown team")
-        team, reason = ROUTES[reply.queue or "General"]
+        _, reason = ROUTES[reply.queue or "General"]
+        team = canonical_team(reply.queue)
+        self.summary = []
         if reply.kind == "pending":
             reason = "Card change unconfirmed"
         elif reply.reason:
@@ -141,13 +146,13 @@ class Handoff:
             if latest != (event,):
                 raise ValueError("Stale offer")
             created = self.db.execute(
-                """INSERT INTO transfer(call_id,offer_id,ticket,team,verified)
-                SELECT %s,%s,%s,%s,EXISTS(
+                """INSERT INTO transfer(call_id,offer_id,ticket,team,summary,verified)
+                SELECT %s,%s,%s,%s,%s,EXISTS(
                   SELECT 1 FROM verified_call JOIN keypad_credential USING(customer_id)
                   WHERE call_id=%s AND expires_at>clock_timestamp()
                   AND (locked_until IS NULL OR locked_until<=clock_timestamp()))
                 ON CONFLICT(call_id) DO NOTHING RETURNING ticket""",
-                (call, event, uuid4(), team, call),
+                (call, event, uuid4(), team, self.summary, call),
             ).fetchone()
             if created:
                 self.control._consume(call, invalidate=True)

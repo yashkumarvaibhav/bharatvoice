@@ -4,11 +4,11 @@ import re
 from dataclasses import replace
 
 from dialogue.answers import Reply
-from dialogue.claims import team
 from dialogue.holdings import intent
 from dialogue.questions import ACTION, PRIVATE, URGENT, split, status, subject, topic
 from dialogue.refusals import forbidden
 from dialogue.session import redact
+from dialogue.teams import canonical_team, team
 
 
 class Conversation:
@@ -80,7 +80,11 @@ class Conversation:
                 self.slot = request.entities.slot
             else:
                 self.holding = "loan"
-            return s.send(request)
+            s.planned_read = request
+            try:
+                return s.turn(q)
+            finally:
+                s.planned_read = None
         if ACTION.search(q):
             if re.search(r"\bdebit\b|डेबिट", q):
                 self.holding = "debit"
@@ -131,14 +135,21 @@ class Conversation:
                 )
             item = self.current
             item.outcome = status(reply.kind)
-            item.team = reply.queue
-            if (
-                reply.kind == "handoff"
-                and (not reply.queue or reply.queue == "Customer Support")
-                and team(item.text) != "Customer Support"
-            ):
-                reply = replace(reply, queue=team(item.text))
-                item.team = reply.queue
+            if reply.queue:
+                chosen = canonical_team(reply.queue)
+                if chosen == "General" and reply.reason not in {
+                    "override",
+                    "owner",
+                    "secret",
+                    "number",
+                    "Human requested",
+                }:
+                    chosen = team(item.text)
+                item.team = chosen
+                if reply.kind == "handoff" and chosen != canonical_team(reply.queue):
+                    reply = replace(reply, queue=chosen)
+            else:
+                item.team = None
             last = reply
             private |= reply.kind == "read"
             sources.update({p["id"]: p for p in reply.citations})
@@ -175,7 +186,7 @@ class Conversation:
                     x in reply.text for x in ("can't verify", "पुष्टि नहीं", "verify nahi")
                 )
             ):
-                item.team = reply.queue or team(item.text)
+                item.team = item.team or team(item.text)
                 self.unresolved.append(item)
                 if len(self.items) > 1 and reply.kind == "handoff":
                     continue
@@ -214,6 +225,8 @@ class Conversation:
 
     def choose(self, text):
         q = redact(text)
+        if not q or forbidden(q) or ACTION.search(q) or URGENT.search(q):
+            return self.start(text)
         matches = [
             name for name in self.choices if name.lower() in q or team(q) == name
         ]
