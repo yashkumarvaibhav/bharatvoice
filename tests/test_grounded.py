@@ -292,3 +292,51 @@ def test_saved_generated_answers_pass_current_checker():
             question, language, [p], {"parts": [{"id": key, "text": text}]}
         )
         assert answer.text == row["reply"]
+
+
+def test_fix_evidence_and_one_ledger():
+    from scripts.benchmark.fix_summary import aggregate, load
+    from scripts.benchmark.grounded import OUT
+
+    report = aggregate()
+    assert report == load("summary")
+    assert (
+        report["nanodollars"]
+        == sum(
+            entry["nanodollars"]
+            for key in ("voice", "text")
+            for entry in report[key].values()
+        )
+        <= 1_000_000_000
+    )
+    assert all(row[0] == "openai" for row in load("usage"))
+    questions = {q["id"]: q for q in read(OUT.parents[1] / "eval-07b/grounded.jsonl")}
+    assert len(questions) == 60
+    dev = load("development")
+    assert set(questions) == {r["id"] for r in dev["rows"]}
+    for lang, counts in dev["by_language"].items():
+        rows = [r for r in dev["rows"] if r["language"] == lang]
+        assert len(rows) == 20
+        assert (
+            sum(questions[r["id"]]["supported"] for r in rows)
+            == counts["supported"]
+            == 18
+        )
+        for k in (
+            "wrong_fact",
+            "answered_with_evidence",
+            "transfer",
+            "correct_abstention",
+            "wrong_evidence",
+            "private_route",
+        ):
+            assert sum(r[k] for r in rows) == counts[k]
+    for name, metrics in report["voice"].items():
+        voice = load(name)
+        assert voice["passed"] and not voice["writes"]
+        assert metrics["answers_ms"] == voice["answer_only_ms"]
+        assert metrics["expected_evidence_ms"] == voice["expected_evidence_ms"]
+        for r in voice["rows"]:
+            assert r["expected_evidence"] == (
+                set(questions[r["id"]]["passages"]) <= set(r["passages"])
+            )

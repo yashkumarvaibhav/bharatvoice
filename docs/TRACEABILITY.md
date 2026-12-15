@@ -55,7 +55,10 @@ The three-second p95 target, independent human ratings and confidence calibratio
 [07b speech and product answers](reports/07b-speed-answers.md) covers T1–T3, M2, J1–J2, J4, TC1–TC2, TC8, E2, G3, G5 and D5.
 See the [guarded stream](../app/live.py), [ordered synthesis](../voice/playback.py), [pause probes](../scripts/benchmark/pauses.py),
 [public query forms](../kb/phrasing.py), [validated templates](../dialogue/answers.py), [scorer](../scripts/benchmark/products.py),
-[regressions](../tests/test_products.py) and [measured rows](../bench/results-07b/). Independent fresh-set scoring and human listening remain open.
+[regressions](../tests/test_products.py) and [measured rows](../bench/results-07b/). The [orchestrator’s prior result](../bench/results-07b/fix/independent-before.json) supersedes the original placeholder.
+D-054 adds [public retrieval](../kb/retrieve.py), [grounded generation](../dialogue/generation.py), [clause checks](../dialogue/grounding.py),
+[private routing and citation tests](../tests/test_grounded.py) and a [local product speech harness](../scripts/benchmark/product_voice.py).
+See [updated evaluation](EVALUATION.md) and [fix receipts](../bench/results-07b/fix/). Independent after-fix scoring and human listening remain open.
 
 | ID | Step | Code or artefact | Tests or review | Status |
 |---|---|---|---|---|

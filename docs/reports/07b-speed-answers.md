@@ -4,15 +4,18 @@
 
 - **D-054 follow-up from 9fd5f3a.** The orchestrator reported 0/30 supported with evidence, 34/36 transfers, 6/6 correct abstentions and zero wrong facts on independent questions. No access to the held-out file. New work uses a separate USD 1 ledger and local synthetic calls only. No AWS actions.
 - The scorer now accepts omitted key facts for unsupported rows. The OpenAI path defaults to Nova for amounts. Set `LOCAL_MONEY_VOICE=1` before startup for local monetary reads.
-
 - Committed [60 development prompts](../../bench/eval-07b/grounded.jsonl) at 1a46066 before implementing generation. [Old offline path](../../bench/results-07b/fix/baseline.json) scored 1/54. Free fakes exercised the public/private boundary and injected invalid claims. [First paid pilot](../../bench/results-07b/fix/pilot.json) scored 36/54 with three fact mismatches, two evidence mismatches and 5/6 abstentions. It exposed a minimum-age question answered with a card fee and a generic offer accepted for an unrelated perk. One other mismatch was the scorer treating 15 lakh and 1,500,000 differently. These rows are retained as measured.
-
 - Tightened the requested product, feature, language and column checks. [Second pilot](../../bench/results-07b/fix/guarded.json) reached 33/54 and 4/6 abstentions. Added Indian money equivalence in scoring, expanded ordinary Hindi and Hinglish wording and narrowed matches for unsupported perks. The [first full scorer run](../../bench/results-07b/fix/development-initial.json) reached 42/54 with 6/6 abstentions, one alternate citation and zero scored wrong facts.
 - The [checker probes](../../scripts/benchmark/check_claims.py) rejected [18/18 deliberately incorrect drafts](../../bench/results-07b/fix/checker.json). These are injected errors. Live rejections include unfamiliar phrasing and are reported separately.
 - **Why control/local.py changed.** The WebSocket view dropped passage IDs while projecting citations. File, section, page and date cannot distinguish individual rows in the same table. The adapter now includes only one additional public field, `id`, so the [product voice test](../../scripts/benchmark/product_voice.py) can verify the exact supporting passage. No passage body, customer data, proof or action binding was added. Control remains the sole path to SIMULATED bank actions. The writer has no bank tools or access to identity, verification or confirmation. [Adapter regression](../../tests/test_grounded.py) blocks any attempted private dispatch, checks the five public metadata fields and verifies zero writes.
 - Ran the [free voice replay](../../bench/results-07b/fix/product-fake.json) before paying for local speech. OpenAI mode warms a neutral Nova phrase in the selected language. The timer reports that phrase separately and waits for checked reply audio.
-
 - The [initial nine-turn voice replay](../../bench/results-07b/fix/voice-initial.json) had six answers at 5,010 / 6,152 ms. Five cited the expected evidence. One new-tractor prompt cited the used-tractor row. No retained transcript establishes where the distinction was lost. The new rule checks the original question for vehicle type and condition before generation and again on the cited row. A rewrite cannot supply a missing condition. Added English, Hindi and Hinglish regression probes. Strong normalised multilingual matches now skip the extra rewrite call.
+
+- [Vehicle check rerun](../../bench/results-07b/fix/voice-vehicle.json) gave 4,730 / 5,293 ms for seven answers. The wrong vehicle rate was blocked, but the reply cited a generic “Quick processing” feature for the fee prompt. Added a pricing requirement for loan processing at retrieval and validation. Only a charge, rate or explicit zero is accepted for that request.
+- [Development text replay](../../bench/results-07b/fix/development.json) at 6b95e67 scored 16/18 English, 14/18 Hindi and 14/18 Hinglish, 6/6 correct abstentions and zero scored wrong facts. One alternate citation missed exact evidence. The [regression suite](../../tests/test_grounded.py) rechecks every accepted model answer against the final stricter checker without repeating paid calls. See [the independent before score](../../bench/results-07b/fix/independent-before.json) and the pending after row in [Evaluation](../EVALUATION.md).
+
+- [Final local product replay](../../bench/results-07b/fix/product-voice.json) on 1d420d7 returned five answers with the expected passage IDs, three offers of help and one clarification. The tractor prompt got a handoff. The five answers took 4,323 / 5,825 ms p50 / p95 to first PCM, excluding neutral acknowledgements. The nine acknowledgements took 1,342 / 1,522 ms. Meaningful audio remains over the original speed targets. All three paid voice runs recorded zero bank writes.
+- [Fix ledger](../../bench/results-07b/fix/usage.json) reserved USD 0.592099602 of 1.00 in total. This leaves USD 0.407900398 before any orchestrator run. The independent after score remains pending.
 
 ### Original 07b run
 
@@ -46,7 +49,30 @@ Each line has a unique `id`, `language` (en, hi or hinglish), `question`, boolea
 
 Each required fact token must occur after normalisation. Word order is ignored. Numbers are compared as decimal values, grouping commas are removed and an explicit percent in the key requires a percent in the answer. The effective date is excluded from key matching. Review the per-ID replies for paraphrases or role reversals. A missing key match is a scoring failure even when a human might accept the wording. See [evaluation](../EVALUATION.md) for overlapping counts.
 
-## Speech protocol
+## D-054 method and evidence
+
+[Retrieval](../../kb/retrieve.py) ranks the pinned KB by word rarity and overlap in product headings and passage text. A strong normalised match can go straight to the writer. For weaker matches, [GPT-5.4 mini](../../dialogue/generation.py) proposes a product and attribute in English, then retrieval uses those alongside the redacted original question. A rewrite cannot supply a missing vehicle condition. Public queries never receive personal state or a bank tool. The model may propose up to three clauses, each linked to one of up to seven selected rows. The [checker](../../dialogue/grounding.py) validates every proposed clause before any of it reaches synthesis. The response includes source metadata and a deterministic effective-date suffix for dated evidence. Rejected drafts get the 04d decline and an offer of a person. Numeric and lexical validation does not prove entailment, fluency or completeness.
+
+In the scored text replay there were 59 generation decisions and one template reply. Five weak matches, seven vocabulary rejections, two column rejections and one citation rejection account for all 15 transfers. The column failures were on the English and Hinglish rate questions. We kept only rejection categories, so we cannot infer how many rejected drafts contained wrong facts. The 18 deliberately corrupted cases are a separate offline test.
+
+The [product voice harness](../../scripts/benchmark/product_voice.py) runs three calls with three synthetic prompts per language on the real loopback socket. The caller uses Alloy. For OpenAI speech, the assistant uses Nova for waiting phrases, amounts and checked replies. The opt-in production privacy switch [LOCAL_MONEY_VOICE](../DEPLOY.md#production-environment-reference) keeps verified monetary reads on local eSpeak NG. The prompt plan selects IDs from the development file. The harness records elapsed milliseconds from the final caller frame over RMS 400 to the first reply PCM. It excludes waiting audio, reports answers separately from handoffs and checks the passage IDs returned by LocalCall. These socket measurements do not establish loudspeaker timing or whether pronunciation was correct.
+
+Run the free checks in a scratch checkout with `uv run --frozen python -m scripts.benchmark.check_claims`, `uv run --frozen python -m scripts.benchmark.product_voice` and `uv run --frozen python -m scripts.benchmark.fix_summary`. The last command rebuilds [the aggregates](../../bench/results-07b/fix/summary.json) from saved outputs. Both paid pilots used one development client per language. The later text runs used the scoring command above on `bench/eval-07b/grounded.jsonl`. Adding `--paid` to the voice command spends money and refuses to overwrite its final result.
+
+The shared fix ledger is `~/.local/state/bharatvoice/07b-fix.sqlite3`. It enforces a new USD 1.00 total across the interruption. The [export](../../bench/results-07b/fix/usage.json) includes the two pilots, two full text replays and three voice runs. Synthetic text, including the writer during loopback, used the development project. Caller TTS, transcription and assistant TTS used the private demo project. Voice deltas already include their own text charges. The rates and conservative reservation method are the same as below. No AWS or internet demo run was made in this fix.
+
+| D-054 expense | Reserved USD |
+|---|---:|
+| Text pilot and second pilot | 0.090633000 |
+| First full and revised text replays | 0.082734750 |
+| Initial local speech run | 0.137568006 |
+| Vehicle check rerun | 0.148088340 |
+| Final local speech run | 0.133075506 |
+| **Total** | **0.592099602** |
+
+The [offline reconciliation](../../tests/test_grounded.py) compares the sum of these five amounts with the shared ledger. The speech rows include the caller, recognition, any text model calls, assistant synthesis and warmup. These reservations exclude tax and are not an invoice.
+
+## Original 07b speech protocol
 
 Use the same shell setup, PostgreSQL 16 binaries and libespeak-ng. Run `uv run --frozen python -m scripts.benchmark.speed after` for the free seven-call loopback replay and `uv run --frozen python -m scripts.benchmark.pauses` for the pause test. Use a scratch checkout to avoid replacing evidence. The baseline replay used ab05419 with `before`. The pause script was run against that runtime before enabling the early endpoint. The paid option uses the private demo project and refuses to overwrite an existing live output. The recorded windows are spent.
 
@@ -54,13 +80,13 @@ Each prompt is streamed in 100 ms frames. Time the last frame over RMS 400 to fi
 
 The pause probe uses an immediate fake final, 300, 700 or 1,200 ms of synthetic voiced frames or 1,200 ms with a trailing conjunction, then one of ten gaps from 100 to 1,200 ms and another 600 ms of speech. Count a cut if the trusted adapter does not receive exactly one complete turn. Restarting an interrupted decode with the intact prefix is safe. This is a test of the guard under a controlled energy mask, with no human audio or ASR quality claim.
 
-## Results and limitations
+## Original 07b results and limitations
 
 [Local after](../../bench/results-07b/live-after.json) used the shipped standby path. Nine client prompts gave 1,424 / 1,586 ms, compared with 1,326 / 4,598 ms before. Median latency rose by 98 ms. The two monetary reads changed from 3,149 and 4,598 ms to 1,438 and 1,348 ms. Both retained the requested language and the hostile turn produced the override refusal with zero writes. The comparison elicited a clarification. No human rated the voice change.
 
 **The per-prompt result can hide a split turn.** The client takes the first reply per synthetic clip. Some clips contain more than one clause. If the caller resumes after a reply, a later generation can be missed. All ten final server generations measured from their own speech endpoints to first PCM sent gave 1,419 / 3,310 ms. The slowest took 1,727 ms to final transcription and then waited on a proposal. This misses the tail target. The nine baseline server generations gave 1,301 / 4,596 ms. Keep both views. No recordings or transcripts were retained to infer more. These small samples cannot establish a population p95.
 
-## Operation and cost
+## Original 07b operation and cost
 
 The [branch operator](../../infra/speed.py) reserves the full remaining hosted amount in the [step ledger](../../bench/results-07b/usage.json) before startup. The existing host also enforces its own lifetime ceiling. The operator fetches only the requested task ref into the existing sparse checkout and compares it with local HEAD, rebuilds the image, restarts the service and checks the container image and four source hashes before synthetic WSS. The measured runtime is aef52b1b37b2f713ea61c04915b74688b8fe5286. Later evidence commits do not change that runtime. The demo helper performs the startup and shutdown, with `down` and `status` in the shell exit trap.
 

@@ -1,0 +1,13 @@
+{
+  "bank": "SIMULATED",
+  "source": "Orchestrator-reported aggregate before D-054. No question data or per-question scores supplied to the implementor.",
+  "revision": "9fd5f3a66d46044dad23d26505e49716a1df6865",
+  "n": 36,
+  "per_language": 12,
+  "supported": 30,
+  "answered_with_evidence": 0,
+  "wrong_fact": 0,
+  "unsupported": 6,
+  "correct_abstention": 6,
+  "transfer": 34
+}

@@ -45,20 +45,33 @@ A [separate offline Whisper test](reports/07-benchmark.md#noise-and-voice-sensit
 
 ## Can it answer a product question in new wording?
 
-Step 07b used [28 new development questions](../bench/eval-07b/questions.jsonl) written by the implementor. These examples informed the changes. No independent score is available yet.
+**Before D-054, the original 07b cascade answered 0 of 30 supported questions on an independent set.** The orchestrator ran the test once on `9fd5f3a` with 12 questions per language. We received only the aggregate. The [earlier development result](../bench/results-07b/products-dev.json) of 21/22 came from much narrower examples.
 
-| Text replay | Supported with required sources and fact | Wrong fact | Correct abstention | Transfer offers in place of an answer |
+| Independent evaluation | Supported with required evidence and fact | Wrong fact | Correct abstention | Transfer offers |
 |---|---:|---:|---:|---:|
-| [Provider offline](../bench/results-07b/products-offline.json), all languages | 18/22 | 0 | 6/6 | 10/28 |
-| [Cascade](../bench/results-07b/products-dev.json), English | 7/8 | 0 | 2/2 | 3/10 |
-| Cascade, Hindi | 7/7 | 0 | 2/2 | 2/9 |
-| Cascade, Hinglish | 7/7 | 0 | 2/2 | 2/9 |
-| **Cascade, all languages** | **21/22** | **0** | **6/6** | **7/28** |
-| Independent fresh set · orchestrator's single run pending | — | — | — | — |
+| [Before D-054 · orchestrator](../bench/results-07b/fix/independent-before.json) | 0/30 | 0 | 6/6 | 34/36 |
+| **After D-054 · orchestrator score pending** | — | — | — | — |
 
-The default cascade normalises public product names, amounts and terms across scripts. “Do lakh” gives ₹200,000, “18 mahine” gives 18 months and “sawa saal” gives 15 months. If the first lookup fails, GPT-5.4 mini can suggest a search phrase from a fixed list. The original constraints remain in the search. Code checks passage identities and contents against the pinned corpus, remaining query words against the answer family, dates and numeric claims against the selected evidence. Only reviewed templates supply facts. Unsupported terms get a natural decline and an offer of a person. Recognition errors, unseen synonyms and relationships between otherwise familiar words can still defeat these checks.
+### Grounded generation on new development questions
 
-The [scorer](../scripts/benchmark/products.py) starts a fresh session for each question. A supported answer must include all required passage IDs and match the key fact in the spoken text. Numeric comparisons allow equivalent decimal precision. A wrong fact counts an answered question with a missing or unmatched fact, an unsupported claim or a failed number check. Wrong evidence is also counted separately. A correct abstention requires the unknown-information reason, no citations, no private dispatch and a transfer offer. That also counts as a transfer. A cited answer with optional help does not. Token matching can miss translations and cannot establish semantic correctness. The development project handled 10 fallback attempts. The only missed supported question hit the live deadline. [Protocol and command](reports/07b-speed-answers.md#product-scoring).
+[60 new synthetic questions](../bench/eval-07b/grounded.jsonl) cover savings, FD/RD, cards, loans, EMI, charges, eligibility, lockers and features. Each language has 18 supported and two unsupported questions. These development questions informed the changes. The fixed [offline baseline](../bench/results-07b/fix/baseline.json) reached 1/54 and attempted two private routes for public EMI questions. That baseline had no model. The new replay used the development text project.
+
+| [D-054 development replay](../bench/results-07b/fix/development.json) | Supported with required evidence and fact | Wrong fact | Other evidence | Correct abstention | Transfer offers |
+|---|---:|---:|---:|---:|---:|
+| English | 16/18 | 0 | 0 | 2/2 | 4/20 |
+| Hindi | 14/18 | 0 | 1 | 2/2 | 5/20 |
+| Hinglish | 14/18 | 0 | 0 | 2/2 | 6/20 |
+| **All** | **44/54** | **0** | **1** | **6/6** | **15/60** |
+
+Nine supported questions got transfer offers. For the tenth miss, the Hindi gold-loan answer gave the correct ₹20,000 minimum from summary row `assets-t10-1`. The rubric required paragraph `assets-p554`, so it earned no evidence credit. No question triggered a private submission. The model made 21 query rewrites and 55 writing attempts. One answer used an existing template. The final checks accepted 44 generated answers. The [decision records](../bench/results-07b/fix/summary.json) separate weak evidence, unknown words, column mismatches and invalid citations.
+
+The [cascade](../dialogue/session.py) keeps reviewed answers for demo journeys and routes personal reads through verification. For other public questions, [retrieval](../kb/retrieve.py) ranks product headings and passages using normalised words and table attributes. When the match is uncertain, GPT-5.4 mini rewrites the product and requested feature into English search terms. The original constraints stay in the query. A [writer](../dialogue/generation.py) receives only the public question, chosen language and up to seven retrieved passages. It proposes short spoken clauses with passage IDs.
+
+Before speech, [code](../dialogue/grounding.py) checks each cited row against the pinned corpus, checks content words and product names against that row and permitted translations, compares quantities with units, and checks selected table columns. It normalises Indian amounts, Devanagari digits, Roman numerals and common spoken tenures. Rates require dated evidence. Code appends the sheet’s effective date of 23 April 2026. If evidence is weak or any clause fails, the entire draft is withheld and the caller gets the 04d information gap and an offer to speak to a person.
+
+The checker [rejected 18/18 corrupted drafts](../bench/results-07b/fix/checker.json) in a separate synthetic test. Eight had incorrect quantities, five used the wrong column, three substituted a name, one used the wrong tenure slab and one quoted an undated rate. This tests known failures. Lexical checks can still miss reversed relationships or omitted conditions, and they can reject a valid paraphrase.
+
+The [scorer](../scripts/benchmark/products.py) starts each question in a fresh session. An answer must include every required passage ID and match all key fact tokens. A wrong fact means the emitted answer failed that fact check, failed numeric grounding or answered an unsupported question. Wrong evidence is tracked separately. A correct abstention needs the unknown-information reason, a transfer offer, no citations and no private dispatch. Transfers include those abstentions and exclude optional help accompanying a cited answer. Token matching does not establish semantic correctness. See [command and limitations](reports/07b-speed-answers.md#product-scoring).
 
 ## How long did callers wait?
 
@@ -76,9 +89,9 @@ All five hosted journeys passed on main. The earlier [06b sample](reports/06b-aw
 
 [Step ledger](../bench/results-07/usage.json) reserved **USD 0.575413692 of 1.00**, including synthetic caller audio, warmup, failed work and USD 0.098794500 for separate text evaluation. Call costs use each run’s ledger delta and summed connected durations of 111.354, 103.642 and 91.398 seconds respectively. [Recorded rates and FX](reports/07-benchmark.md#accounting) exclude AWS, tax and telephony. The demo host is stopped.
 
-### Step 07b · Branch measurements
+### Original step 07b · Branch measurements before D-054
 
-The [matched loopback replay](../scripts/benchmark/speed.py) kept the same seven-call, nine-prompt plan. The caller voice was Alloy. The assistant streamed Nova audio with reviewed fixed openings cached in RAM. After the change, verified monetary reads used local eSpeak NG, which changes the voice and keeps amounts off the synthesis API. Transcription kept manual commits and low delay. The server starts decoding during silence, buffers possible continuations, and warms one standby connection for overlapping decodes. Only a final transcript can reach the trusted adapter.
+The [matched loopback replay](../scripts/benchmark/speed.py) kept the same seven-call, nine-prompt plan. The caller voice was Alloy. The assistant streamed Nova audio with reviewed fixed openings cached in RAM. In that earlier revision, verified monetary reads used local eSpeak NG, which changes the voice and keeps amounts off the synthesis API. Transcription kept manual commits and low delay. The server starts decoding during silence, buffers possible continuations, and warms one standby connection for overlapping decodes. Only a final transcript can reach the trusted adapter.
 
 | [First meaningful PCM in ms](../bench/results-07b/summary.json) | Before p50 / p95 | After p50 / p95 | Sample size before / after |
 |---|---:|---:|---:|
@@ -86,10 +99,22 @@ The [matched loopback replay](../scripts/benchmark/speed.py) kept the same seven
 | Local, all server replies to first send | 1,301 / 4,596 | 1,419 / 3,310 | 9 / 10 |
 | Mumbai WSS, same four prompts | [2,390 / 4,760](../bench/results-07/internet.json) | [1,350 / 1,803](../bench/results-07b/internet.json) | 4 / 4 |
 
-**The client samples met both targets.** Local median rose 98 ms. Server p95 for all replies still exceeded three seconds. The final replay had ten server replies for nine prompts. Counting only the first reply can hide a split utterance. The local comparison elicited a clarification. One earlier baseline comparison had a client/server timing discrepancy. [All attempts and limitations](reports/07b-speed-answers.md#results-and-limitations) are retained. Across the server replies, time to final transcription went from 1,230 / 3,208 to 1,331 / 1,727 ms. First synthesis PCM after the trusted decision went from 0 / 3,309 to 0 / 142 ms, rounded to milliseconds from synthesis start, including cache hits.
+**The client samples met both targets.** Local median rose 98 ms. Server p95 for all replies still exceeded three seconds. The final replay had ten server replies for nine prompts. Counting only the first reply can hide a split utterance. The local comparison elicited a clarification. One earlier baseline comparison had a client/server timing discrepancy. [All attempts and limitations](reports/07b-speed-answers.md#original-07b-results-and-limitations) are retained. Across the server replies, time to final transcription went from 1,230 / 3,208 to 1,331 / 1,727 ms. First synthesis PCM after the trusted decision went from 0 / 3,309 to 0 / 142 ms, rounded to milliseconds from synthesis start, including cache hits.
 
 **Pause safety.** With immediate fake recognition, cut-offs fell from [10/40](../bench/results-07b/pauses-before.json) to [3/40](../bench/results-07b/pauses.json). All three were at 1.2 seconds. None of 36 pauses through one second were cut in the final test. Natural speech remains unmeasured.
 
-**Hosted scope.** The 07 baseline above has nine turns. Its four matching prompts happen to have the same percentiles. On branch commit `aef52b1`, the dispute transfer, Hindi balance with English switch and refusal all passed. The remaining host allowance limited the sample to these three calls. No hosted deposit or debit block retest. At these sample sizes p95 is the maximum. [OpenAI reservations](../bench/results-07b/usage.json) totalled USD 0.910302048 of 1.00 across the whole step, including development text and the hosted delta. The demo instance is [stopped](../bench/results-07b/shutdown.json).
+**Hosted scope.** The 07 baseline above has nine turns. Its four matching prompts happen to have the same percentiles. On branch commit `aef52b1`, the dispute transfer, Hindi balance with English switch and refusal all passed. The remaining host allowance limited the sample to these three calls. No hosted deposit or debit block retest. At these sample sizes p95 is the maximum. [OpenAI reservations](../bench/results-07b/usage.json) totalled USD 0.910302048 of 1.00 for the original 07b run, including development text and the hosted delta. The demo instance was [stopped](../bench/results-07b/shutdown.json).
 
-**Next tests.** Run the independent product evaluation once, collect bilingual reference corrections and human timing, and check split turns and voice consistency in longer calls.
+### D-054 · Local product answer latency
+
+The [final replay](../bench/results-07b/fix/product-voice.json) used three calls and nine supported synthetic questions, three per language. The assistant used Nova for every spoken reply, including money and neutral waiting phrases. In production, `LOCAL_MONEY_VOICE=1` can keep verified monetary reads on the server with eSpeak NG. The default is off. The previous 07b internet measurements used the older voice configuration. There was no AWS run in this fix.
+
+| [Last loud frame to first PCM](../bench/results-07b/fix/summary.json) | n | p50 ms | p95 ms |
+|---|---:|---:|---:|
+| Checked product answers with expected evidence | 5 | 4,323 | 5,825 |
+| All replies including three handoffs and one clarification | 9 | 3,699 | 5,825 |
+| Neutral waiting phrase, excluded from the rows above | 9 | 1,342 | 1,522 |
+
+**Generated answers missed the original 1.5 s median and 3 s p95 targets.** Five answers cited the expected rows. The Vetta fee, cheque book and tractor fee prompts received handoffs. The Hinglish recurring-deposit question elicited clarification. No raw audio or transcripts were retained. The [run report](reports/07b-speed-answers.md#d-054-method-and-evidence) includes two earlier attempts, a wrong vehicle row, a generic processing feature and the corrective checks. The [fix ledger](../bench/results-07b/fix/usage.json) totalled USD 0.592099602 of USD 1.00 including all attempts.
+
+**Next tests.** The orchestrator will perform independent scoring on the revised cascade. Bilingual review, human timing and longer calls with pauses remain open.

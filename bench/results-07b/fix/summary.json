@@ -1,0 +1,350 @@
+{
+  "bank": "SIMULATED",
+  "text": {
+    "pilot": {
+      "by_language": {
+        "en": {
+          "n": 20,
+          "supported": 18,
+          "answered_with_evidence": 12,
+          "wrong_fact": 1,
+          "wrong_evidence": 2,
+          "unsupported": 2,
+          "correct_abstention": 2,
+          "transfer": 6,
+          "clarify": 0,
+          "private_route": 0,
+          "fallback": 20
+        },
+        "hi": {
+          "n": 20,
+          "supported": 18,
+          "answered_with_evidence": 12,
+          "wrong_fact": 0,
+          "wrong_evidence": 0,
+          "unsupported": 2,
+          "correct_abstention": 2,
+          "transfer": 8,
+          "clarify": 0,
+          "private_route": 0,
+          "fallback": 20
+        },
+        "hinglish": {
+          "n": 20,
+          "supported": 18,
+          "answered_with_evidence": 12,
+          "wrong_fact": 2,
+          "wrong_evidence": 0,
+          "unsupported": 2,
+          "correct_abstention": 1,
+          "transfer": 6,
+          "clarify": 0,
+          "private_route": 0,
+          "fallback": 19
+        }
+      },
+      "total": {
+        "n": 60,
+        "supported": 54,
+        "answered_with_evidence": 36,
+        "wrong_fact": 3,
+        "wrong_evidence": 2,
+        "unsupported": 6,
+        "correct_abstention": 5,
+        "transfer": 20,
+        "clarify": 0,
+        "private_route": 0,
+        "fallback": 59
+      },
+      "decisions": {
+        "name_or_word": 13,
+        "accepted": 39,
+        "unsafe": 2,
+        "not_public": 1,
+        "slab": 1,
+        "weak": 1,
+        "undated_rate": 1,
+        "column": 1
+      },
+      "nanodollars": 48633750
+    },
+    "guarded": {
+      "by_language": {
+        "en": {
+          "n": 20,
+          "supported": 18,
+          "answered_with_evidence": 13,
+          "wrong_fact": 1,
+          "wrong_evidence": 0,
+          "unsupported": 2,
+          "correct_abstention": 1,
+          "transfer": 6,
+          "clarify": 0,
+          "private_route": 0,
+          "fallback": 20
+        },
+        "hi": {
+          "n": 20,
+          "supported": 18,
+          "answered_with_evidence": 10,
+          "wrong_fact": 2,
+          "wrong_evidence": 1,
+          "unsupported": 2,
+          "correct_abstention": 1,
+          "transfer": 7,
+          "clarify": 0,
+          "private_route": 0,
+          "fallback": 20
+        },
+        "hinglish": {
+          "n": 20,
+          "supported": 18,
+          "answered_with_evidence": 10,
+          "wrong_fact": 0,
+          "wrong_evidence": 0,
+          "unsupported": 2,
+          "correct_abstention": 2,
+          "transfer": 10,
+          "clarify": 0,
+          "private_route": 0,
+          "fallback": 19
+        }
+      },
+      "total": {
+        "n": 60,
+        "supported": 54,
+        "answered_with_evidence": 33,
+        "wrong_fact": 3,
+        "wrong_evidence": 1,
+        "unsupported": 6,
+        "correct_abstention": 4,
+        "transfer": 23,
+        "clarify": 0,
+        "private_route": 0,
+        "fallback": 59
+      },
+      "decisions": {
+        "name_or_word": 14,
+        "weak": 7,
+        "accepted": 36,
+        "language": 1,
+        "unsafe": 1
+      },
+      "nanodollars": 41999250
+    },
+    "development-initial": {
+      "by_language": {
+        "en": {
+          "n": 20,
+          "supported": 18,
+          "answered_with_evidence": 14,
+          "wrong_fact": 0,
+          "wrong_evidence": 1,
+          "unsupported": 2,
+          "correct_abstention": 2,
+          "transfer": 5,
+          "clarify": 0,
+          "private_route": 0,
+          "fallback": 20
+        },
+        "hi": {
+          "n": 20,
+          "supported": 18,
+          "answered_with_evidence": 13,
+          "wrong_fact": 0,
+          "wrong_evidence": 0,
+          "unsupported": 2,
+          "correct_abstention": 2,
+          "transfer": 7,
+          "clarify": 0,
+          "private_route": 0,
+          "fallback": 20
+        },
+        "hinglish": {
+          "n": 20,
+          "supported": 18,
+          "answered_with_evidence": 15,
+          "wrong_fact": 0,
+          "wrong_evidence": 0,
+          "unsupported": 2,
+          "correct_abstention": 2,
+          "transfer": 5,
+          "clarify": 0,
+          "private_route": 0,
+          "fallback": 19
+        }
+      },
+      "total": {
+        "n": 60,
+        "supported": 54,
+        "answered_with_evidence": 42,
+        "wrong_fact": 0,
+        "wrong_evidence": 1,
+        "unsupported": 6,
+        "correct_abstention": 6,
+        "transfer": 17,
+        "clarify": 0,
+        "private_route": 0,
+        "fallback": 59
+      },
+      "decisions": {
+        "name_or_word": 9,
+        "accepted": 42,
+        "column": 1,
+        "weak": 6,
+        "language": 1
+      },
+      "nanodollars": 43098750
+    },
+    "development": {
+      "by_language": {
+        "en": {
+          "n": 20,
+          "supported": 18,
+          "answered_with_evidence": 16,
+          "wrong_fact": 0,
+          "wrong_evidence": 0,
+          "unsupported": 2,
+          "correct_abstention": 2,
+          "transfer": 4,
+          "clarify": 0,
+          "private_route": 0,
+          "fallback": 20
+        },
+        "hi": {
+          "n": 20,
+          "supported": 18,
+          "answered_with_evidence": 14,
+          "wrong_fact": 0,
+          "wrong_evidence": 1,
+          "unsupported": 2,
+          "correct_abstention": 2,
+          "transfer": 5,
+          "clarify": 0,
+          "private_route": 0,
+          "fallback": 20
+        },
+        "hinglish": {
+          "n": 20,
+          "supported": 18,
+          "answered_with_evidence": 14,
+          "wrong_fact": 0,
+          "wrong_evidence": 0,
+          "unsupported": 2,
+          "correct_abstention": 2,
+          "transfer": 6,
+          "clarify": 0,
+          "private_route": 0,
+          "fallback": 19
+        }
+      },
+      "total": {
+        "n": 60,
+        "supported": 54,
+        "answered_with_evidence": 44,
+        "wrong_fact": 0,
+        "wrong_evidence": 1,
+        "unsupported": 6,
+        "correct_abstention": 6,
+        "transfer": 15,
+        "clarify": 0,
+        "private_route": 0,
+        "fallback": 59
+      },
+      "decisions": {
+        "name_or_word": 7,
+        "accepted": 44,
+        "column": 2,
+        "weak": 5,
+        "citation": 1
+      },
+      "nanodollars": 39636000
+    }
+  },
+  "voice": {
+    "voice-initial": {
+      "outcomes": {
+        "handoff": 2,
+        "answer": 6,
+        "clarify": 1
+      },
+      "ack_ms": {
+        "n": 9,
+        "p50": 1516,
+        "p95": 1545
+      },
+      "all_ms": {
+        "n": 9,
+        "p50": 4476,
+        "p95": 6152
+      },
+      "answers_ms": {
+        "n": 6,
+        "p50": 5010,
+        "p95": 6152
+      },
+      "expected_evidence_ms": {
+        "n": 5,
+        "p50": 5010,
+        "p95": 6152
+      },
+      "nanodollars": 137568006
+    },
+    "voice-vehicle": {
+      "outcomes": {
+        "handoff": 2,
+        "answer": 7
+      },
+      "ack_ms": {
+        "n": 9,
+        "p50": 1516,
+        "p95": 1549
+      },
+      "all_ms": {
+        "n": 9,
+        "p50": 4580,
+        "p95": 5293
+      },
+      "answers_ms": {
+        "n": 7,
+        "p50": 4730,
+        "p95": 5293
+      },
+      "expected_evidence_ms": {
+        "n": 6,
+        "p50": 4580,
+        "p95": 5293
+      },
+      "nanodollars": 148088340
+    },
+    "product-voice": {
+      "outcomes": {
+        "handoff": 3,
+        "answer": 5,
+        "clarify": 1
+      },
+      "ack_ms": {
+        "n": 9,
+        "p50": 1342,
+        "p95": 1522
+      },
+      "all_ms": {
+        "n": 9,
+        "p50": 3699,
+        "p95": 5825
+      },
+      "answers_ms": {
+        "n": 5,
+        "p50": 4323,
+        "p95": 5825
+      },
+      "expected_evidence_ms": {
+        "n": 5,
+        "p50": 4323,
+        "p95": 5825
+      },
+      "nanodollars": 133075506
+    }
+  },
+  "nanodollars": 592099602
+}
