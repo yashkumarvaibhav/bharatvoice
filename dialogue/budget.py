@@ -105,7 +105,7 @@ def reserve(provider, stage, cost, *, limit=None):
         ).lastrowid
 
 
-def settle(ticket, prompt, completion):
+def settle(ticket, prompt, completion, *, rates=None):
     if any(type(n) is not int or n < 0 for n in (prompt, completion)) or not prompt:
         raise ValueError("Missing usage")
     with ledger() as db:
@@ -113,7 +113,7 @@ def settle(ticket, prompt, completion):
             "SELECT provider,cost FROM charges WHERE rowid=? AND prompt IS NULL",
             (ticket,),
         ).fetchone()
-        a, b = RATES[provider]
+        a, b = rates or RATES[provider]
         actual = a * prompt + b * completion
         if actual > cost:
             raise RuntimeError("Usage exceeded bound")
