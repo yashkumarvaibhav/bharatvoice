@@ -308,7 +308,7 @@ def main():
     target.mkdir(mode=0o700, parents=True, exist_ok=True)
     model = None
     if args.paid and not args.rescore:
-        budget.configure_demo(budget.PATH.with_name("07c-d062.sqlite3"), 150, 150)
+        budget.configure_demo(budget.PATH.with_name("07c-guided.sqlite3"), 100, 100)
         model = Model("openai", "live")
         model.stage = "products"
         model.offline_whole = args.whole_kb

@@ -68,3 +68,11 @@ def build(db, client):
                 )
         db.execute("ANALYZE kb_chunk")
     return len(rows)
+
+
+@cache
+def catalogue():
+    """The first pinned passage is a stable anchor within each corpus version."""
+    return {
+        rows[0]["id"]: key for key, rows in sections().items() if not rows[0]["page"]
+    }

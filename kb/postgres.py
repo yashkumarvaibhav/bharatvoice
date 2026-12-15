@@ -9,7 +9,7 @@ import httpx
 import psycopg
 
 from dialogue.answers import DIGEST, approved_passages
-from kb.chunks import parent, sections
+from kb.chunks import catalogue, content, parent, sections
 from kb.hybrid import embed
 
 # A UTF-8 byte is an upper bound on byte-pair tokens. Count serialized evidence,
@@ -45,11 +45,11 @@ def rank(db, query, vector):
     return fuse(semantic, lexical)
 
 
-def pack(rankings, limit=PACK_BUDGET):
+def pack(rankings, limit=PACK_BUDGET, selected=()):
     seen = set()
     payload = []
     shown = []
-    for round_ in zip_longest(*rankings):
+    for round_ in [*zip_longest(*selected), *zip_longest(*rankings)]:
         for key in round_:
             row = approved_passages().get(key)
             if not row or row["page"] or parent(row) in seen:
@@ -70,7 +70,29 @@ def pack(rankings, limit=PACK_BUDGET):
     return "\n".join(payload), shown
 
 
-def retrieve(client, queries):
+def fetch_selected(db, selections):
+    anchors = sorted({k for group in selections for k in group if k in catalogue()})
+    if not anchors:
+        return []
+    found = {}
+    for key, pid, body in db.execute(
+        """SELECT a.passage_id,b.passage_id,b.content FROM kb_chunk a
+        JOIN kb_chunk b USING(document,section_path,kb_hash)
+        WHERE a.kb_hash=%s AND a.passage_id=ANY(%s)
+        ORDER BY a.passage_id,b.position""",
+        (DIGEST, anchors),
+    ):
+        found.setdefault(key, []).append((pid, body))
+    # Only pack complete, byte-matching sections from the approved index.
+    valid = {
+        k
+        for k in anchors
+        if found.get(k) == [(p["id"], content(p)) for p in sections()[catalogue()[k]]]
+    }
+    return [[k for k in group if k in valid] for group in selections]
+
+
+def retrieve(client, queries, selections=()):
     try:
         vectors = embed(client, queries)
     except (ValueError, TimeoutError, httpx.HTTPError):
@@ -80,5 +102,6 @@ def retrieve(client, queries):
         connect_timeout=3,
         options="-c statement_timeout=1500",
     ) as db:
+        selected = fetch_selected(db, selections)
         rankings = [rank(db, q, v) for q, v in zip(queries, vectors, strict=True)]
-    return pack(rankings)
+    return pack(rankings, selected=selected)
