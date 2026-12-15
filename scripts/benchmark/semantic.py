@@ -5,7 +5,7 @@ import json
 from dialogue.answers import approved_passages
 from dialogue.claims import choices, compose
 from dialogue.grounding import Rejected
-from dialogue.relations import SUPPORT
+from kb.support import SUPPORT
 from scripts.benchmark.check_claims import measure as historical
 
 # Mutate one field of a passing control. All wrong values here come from the same

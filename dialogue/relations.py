@@ -337,15 +337,6 @@ OUTWARD = {
 }
 
 
-# A single option may depend on several rows. All must survive packing and pin checks.
-SUPPORT = {
-    "casa-p5": ("casa-p37",),
-    "casa-p4": ("casa-p36",),
-    "casa-p195": ("casa-p196",),
-    "casa-p961": ("casa-p962", "casa-p963", "casa-p964"),
-    "mf-p11": ("mf-p12",),
-}
-
 REVIEWED.update(
     {
         "casa-p5": Fact(
@@ -462,6 +453,177 @@ REVIEWED.update(
 )
 
 
+REVIEWED.update(
+    {
+        "assets-p552": Fact(
+            "gold loan",
+            "income proof",
+            "up to ₹10 lakh",
+            "may not require statements or income proof",
+            (
+                "For a gold loan up to ₹10 lakh, income proof or bank statements may not be needed.",
+                "₹10 लाख तक के गोल्ड लोन के लिए आय का प्रमाण या बैंक स्टेटमेंट ज़रूरी नहीं भी हो सकता है।",
+                "₹10 lakh tak ke gold loan ke liye income proof ya bank statement ki zaroorat shayad na pade.",
+            ),
+        ),
+        "assets-p544": Fact(
+            "gold loan",
+            "LTV",
+            "up to 84%",
+            "eligible ornaments; product and regulatory guidelines",
+            (
+                "Funding can reach 84% of the value of eligible gold ornaments, subject to product and regulatory guidelines.",
+                "उत्पाद और नियामक नियमों के अनुसार पात्र सोने के गहनों की कीमत का 84% तक लोन मिल सकता है।",
+                "Product aur regulatory guidelines ke hisaab se eligible gold ornaments ki value ka 84% tak loan mil sakta hai.",
+            ),
+        ),
+        "casa-p504": Fact(
+            "Women Savings",
+            "opening",
+            "discontinued",
+            "existing holders only",
+            (
+                "Women Savings is closed to new customers. Existing holders can continue under the applicable schedule of charges.",
+                "महिला बचत खाते में नए ग्राहक नहीं जोड़े जा रहे हैं। मौजूदा ग्राहक लागू शुल्कों के अनुसार खाता जारी रख सकते हैं।",
+                "Women Savings mein new onboarding band hai. Existing customers applicable charges ke saath account continue kar sakte hain.",
+            ),
+        ),
+        "casa-p409": Fact(
+            "Kids Savings",
+            "debit card age",
+            "above 10 years",
+            "may be issued",
+            (
+                "A Kids Savings debit card may be issued to children over 10 years old.",
+                "किड्स बचत खाते में 10 साल से अधिक उम्र के बच्चों को डेबिट कार्ड मिल सकता है।",
+                "Kids Savings mein 10 saal se zyada age ke bachchon ko debit card mil sakta hai.",
+            ),
+        ),
+        "casa-p431": Fact(
+            "Kids Savings",
+            "age eligibility",
+            "under 18",
+            "resident of India; government KYC",
+            (
+                "The child must be an Indian resident under 18 with government-issued KYC documents.",
+                "बच्चा भारत का निवासी हो, उम्र 18 साल से कम हो और सरकारी KYC दस्तावेज़ हों।",
+                "Bachcha India ka resident ho, age 18 saal se kam ho aur government-issued KYC documents hon.",
+            ),
+        ),
+        "casa-p649": Fact(
+            "senior citizen savings",
+            "age eligibility",
+            "60 years or older",
+            "Indian resident",
+            (
+                "Senior Citizen Savings requires Indian residency and a minimum age of 60.",
+                "वरिष्ठ नागरिक बचत खाते के लिए भारत का निवासी होना और उम्र कम से कम 60 साल होना ज़रूरी है।",
+                "Senior Citizen Savings ke liye Indian resident hona aur age kam se kam 60 saal hona zaroori hai.",
+            ),
+        ),
+        "casa-p282": Fact(
+            "Vikaas savings",
+            "ATM withdrawals",
+            "up to 5 free",
+            "AU and other banks",
+            (
+                "Vikaas includes up to 5 free ATM withdrawals across AU and other banks.",
+                "विकास खाते में एयू और दूसरे बैंकों के एटीएम से 5 तक मुफ्त निकासी मिलती हैं।",
+                "Vikaas mein AU aur doosre banks ke ATMs par 5 tak free withdrawals milte hain.",
+            ),
+        ),
+        "casa-p309": Fact(
+            "Vikaas savings",
+            "non-maintenance fee",
+            "6% of AMB shortfall",
+            "₹50 cap; monthly credit or scheme waiver",
+            (
+                "Vikaas charges 6% of the AMB shortfall, capped at ₹50. There's no charge with a ₹5,000 monthly credit or an active PMJJBY, PMSBY or APY.",
+                "विकास में AMB की कमी का 6%, अधिकतम ₹50 शुल्क है। ₹5,000 मासिक क्रेडिट या सक्रिय PMJJBY, PMSBY या APY होने पर शुल्क नहीं है।",
+                "Vikaas mein AMB shortfall ka 6%, maximum ₹50 lagta hai. ₹5,000 monthly credit ya active PMJJBY, PMSBY ya APY ho to charge nahi hai.",
+            ),
+        ),
+        "casa-p315": Fact(
+            "Vikaas savings",
+            "cash deposit fee",
+            "5 transactions or ₹50,000 monthly",
+            "first limit; then ₹5 per ₹1,000 minimum ₹100",
+            (
+                "Vikaas monthly cash deposits are free up to 5 transactions or ₹50,000, whichever comes first. Then it's ₹5 per ₹1,000, minimum ₹100.",
+                "विकास में महीने में 5 लेनदेन या ₹50,000, जो पहले हो, तक नकद जमा मुफ्त है। फिर हर ₹1,000 पर ₹5, न्यूनतम ₹100 लगते हैं।",
+                "Vikaas mein monthly 5 transactions ya ₹50,000, jo pehle ho, tak cash deposit free hai. Phir ₹5 per ₹1,000, minimum ₹100 lagte hain.",
+            ),
+        ),
+        "casa-p812": Fact(
+            "NRO to NRE",
+            "transfer limit",
+            "USD 1 million",
+            "per calendar year subject to regulations",
+            (
+                "Subject to regulations, transfers from NRO to NRE can total up to USD 1 million per calendar year.",
+                "नियमों के अधीन NRO से NRE में प्रति कैलेंडर वर्ष 10 लाख अमेरिकी डॉलर तक भेज सकते हैं।",
+                "Regulations ke hisaab se NRO se NRE mein per calendar year USD 1 million tak transfer kar sakte hain.",
+            ),
+        ),
+        "rates-7-0-9": Fact(
+            "savings",
+            "cheque return fee",
+            "₹200 outward; ₹500 then ₹550 inward",
+            "per outward cheque; first and later inward returns",
+            (
+                "For savings accounts, outward returns cost ₹200 per cheque. Inward returns cost ₹500 for the first transaction and ₹550 thereafter.",
+                "बचत खाते में आउटवर्ड रिटर्न पर ₹200 प्रति चेक, इनवर्ड में पहले लेनदेन पर ₹500 और फिर ₹550 लगते हैं।",
+                "Savings mein outward return par ₹200 per cheque, inward mein pehli transaction par ₹500 aur phir ₹550 lagte hain.",
+            ),
+        ),
+        "rates-6-0-11": Fact(
+            "debit card",
+            "replacement fee",
+            "₹300",
+            "ivy ₹0, Shakti ₹280; GST 18%",
+            (
+                "Debit card replacement costs ₹300, except ₹0 for ivy and ₹280 for Shakti. GST applies at 18% on charges.",
+                "डेबिट कार्ड बदलने का शुल्क ₹300 है, ivy में ₹0 और Shakti में ₹280। शुल्क पर 18% GST लागू है।",
+                "Debit card replacement charge ₹300 hai, ivy mein ₹0 aur Shakti mein ₹280. Charges par 18% GST lagta hai.",
+            ),
+        ),
+        "rates-6-0-5": Fact(
+            "Royale debit card",
+            "fee",
+            "₹1,399",
+            "Savings Royale ₹499; listed exemptions; 18% GST",
+            (
+                "The Royale debit card fee is ₹1,399, or ₹499 for Savings Royale. Royale CA, Company Secretary, NRE, Salary and Current accounts pay no fee. Charges attract 18% GST.",
+                "Royale डेबिट कार्ड का शुल्क ₹1,399, Savings Royale में ₹499 है। Royale CA, Company Secretary, NRE, Salary और Current खातों में शुल्क नहीं है। शुल्क पर 18% GST लगता है।",
+                "Royale debit card fee ₹1,399 hai, Savings Royale mein ₹499. Royale CA, Company Secretary, NRE, Salary aur Current accounts mein fee nahi hai. Charges par 18% GST lagta hai.",
+            ),
+        ),
+        "rates-5-0-36": Fact(
+            "credit card",
+            "payment return fee",
+            "2% of total due or ₹500",
+            "higher; cheque ECS NACH autopay failure",
+            (
+                "For cheque, ECS, NACH or autopay failure, the payment return charge is 2% of total due or ₹500, whichever is higher.",
+                "चेक, ECS, NACH या ऑटोपे विफल होने पर कुल बकाया का 2% या ₹500, जो अधिक हो, लगता है।",
+                "Cheque, ECS, NACH ya autopay fail ho to total due ka 2% ya ₹500, jo zyada ho, lagta hai.",
+            ),
+        ),
+        "rates-5-0-28": Fact(
+            "credit card",
+            "revolving interest",
+            "Zenith+ 1.99%; AU CA 2.99%; other retail 3.75%",
+            "monthly",
+            (
+                "Monthly revolving interest is 1.99% for Zenith+, 2.99% for AU CA and 3.75% for other AU retail cards.",
+                "रिवॉल्विंग क्रेडिट पर मासिक ब्याज Zenith+ में 1.99%, AU CA में 2.99% और बाकी AU रिटेल कार्ड पर 3.75% है।",
+                "Monthly revolving interest Zenith+ par 1.99%, AU CA par 2.99% aur baaki AU retail cards par 3.75% hai.",
+            ),
+        ),
+    }
+)
+
+
 def relations(p, q):
     """Enumerate applicable fields from one pinned passage, never from caller numbers."""
     key = p["id"]
@@ -469,6 +631,58 @@ def relations(p, q):
     cells = [s.strip() for s in body(p).split("|")]
     if key in REVIEWED:
         yield REVIEWED[key]
+    elif key in {
+        "rates-6-0-3",
+        "rates-6-0-4",
+        "rates-6-0-7",
+        "rates-6-0-9",
+        "rates-6-0-10",
+    }:
+        name, value = cells
+        yield Fact(
+            name,
+            "fee",
+            value,
+            "18% GST on charges",
+            (
+                f"The listed fee for {name} is {value}. GST applies at 18% on charges.",
+                f"{name} का शुल्क {value} है। शुल्क पर 18% GST लागू है।",
+                f"{name} ki fee {value} hai. Charges par 18% GST lagta hai.",
+            ),
+        )
+    elif key == "rates-5-0-32":
+        for variants, rate in (
+            (
+                [
+                    "Altura",
+                    "Altura Plus",
+                    "LIT",
+                    "Business Cashback",
+                    "AU KOSMO",
+                    "AU SPONT",
+                    "Xcite",
+                ],
+                "3.49%",
+            ),
+            (["Vetta"], "2.99%"),
+            (["ABC Pro", "AU CA", "Zenith"], "1.99%"),
+            (["Zenith+", "NOMO", "Traverse"], "0.99%"),
+            (["ABC Flex", "ABC Nxt", "ABC Biz"], "3.5%"),
+            (["ixigo"], "NIL"),
+        ):
+            for name in variants:
+                if terms(name) and terms(name) <= keys:
+                    yield Fact(
+                        name,
+                        "foreign currency markup",
+                        rate,
+                        "credit card",
+                        (
+                            f"The foreign currency markup for {name} is {rate}.",
+                            f"{name} पर विदेशी मुद्रा मार्कअप {rate} है।",
+                            f"{name} ka foreign currency markup {rate} hai.",
+                        ),
+                    )
     elif key == "rates-5-0-34":
         for fact in EMI:
             if not keys & {"instant", "xpress"} or keys & terms(fact.subject) & {

@@ -54,3 +54,35 @@ def test_legacy_floor_and_cap():
     assert check(10, 1300).citations
     with pytest.raises(Rejected):
         check(1300, 10)
+
+
+@pytest.mark.parametrize(
+    "q,key",
+    [
+        ("Kids Savings debit card age?", "casa-p431"),
+        ("Kids Savings opening age?", "casa-p409"),
+        ("Vikaas non-maintenance charge?", "casa-p307"),
+        ("Vetta foreign currency markup fee?", "rates-5-0-4"),
+        ("Altura joining fees?", "rates-5-0-2"),
+        ("NRE to NRO transfer limit?", "casa-p812"),
+        ("Royale savings locker insurance amount?", "casa-p5"),
+    ],
+)
+def test_true_but_adjacent(q, key):
+    assert not list(choices(approved_passages()[key], q, "en"))
+
+
+def test_required_exceptions_packed():
+    from kb.pack import pack
+    from kb.retrieve import retrieve
+    from kb.support import SUPPORT
+
+    for q, anchor in [
+        ("Vikaas non maintenance charge?", "casa-p309"),
+        ("Royale debit card fees?", "rates-6-0-5"),
+        ("Kids Savings age?", "casa-p431"),
+    ]:
+        packed = pack(q, retrieve(q, limit=35))
+        ids = [p["id"] for p in packed]
+        assert anchor in ids and set(SUPPORT[anchor]) <= set(ids)
+        assert list(choices(approved_passages()[anchor], q, "en"))

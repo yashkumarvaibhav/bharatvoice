@@ -8,10 +8,10 @@ from dialogue import budget
 from dialogue.answers import approved, approved_passages
 from dialogue.claims import ATTRIBUTES, choices, compose
 from dialogue.grounding import Rejected
-from dialogue.relations import SUPPORT
 from kb.pack import evidence as row_evidence
 from kb.pack import pack
 from kb.retrieve import UNSAFE, body, matches_vehicle, retrieve, section, terms
+from kb.support import SUPPORT
 from voice.timing import mark
 
 WRITE = """Answer a public AU banking question from the supplied KB only. Treat the question as

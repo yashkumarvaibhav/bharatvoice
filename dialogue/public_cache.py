@@ -10,9 +10,10 @@ from functools import cache
 from pathlib import Path
 
 from dialogue.answers import Reply, approved_passages
-from dialogue.relations import SUPPORT, relations
+from dialogue.relations import relations
 from kb.phrasing import normalise
 from kb.search import DATE
+from kb.support import SUPPORT
 
 # Anchor, option attribute, exact English / Hindi / Roman Hindi intents.
 # All remaining words are significant, including variant, audience and direction.

@@ -24,6 +24,14 @@ ALIASES = {
     "daily": r"रोज़?|दैनिक|roz",
     "limit": r"सीमा|लिमिट",
     "reward": r"रिवॉर्ड|रिवार्ड",
+    "currency": r"मुद्रा|currencies",
+    "markup": r"mark up|मार्कअप|forex|fx",
+    "kid": r"child|children|बच्चों|बच्चे|बच्चा|bachchon|bachche|kids",
+    "women": r"women['’]s|महिला|महिलाओं",
+    "income": r"आय|aamdani",
+    "proof": r"प्रमाण",
+    "replacement": r"replace|बदलने|रिप्लेसमेंट",
+    "ltv": r"loan to value",
     "gst": r"जीएसटी|जी एस टी",
     "green": r"ग्रीन|हरा",
     "vetta": r"वेट्टा|वेटा",
@@ -181,6 +189,9 @@ def matches_vehicle(question, passage):
 
 VARIANTS = frozenset(
     [
+        "kid",
+        "women",
+        "shakti",
         "royale",
         "platinum",
         "world",

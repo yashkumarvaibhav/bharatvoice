@@ -4,10 +4,11 @@ import re
 
 from dialogue.answers import Reply, approved, approved_passages, say
 from dialogue.grounding import Rejected, check_clause, quantities
-from dialogue.relations import SUPPORT, relations
+from dialogue.relations import relations
 from kb.pack import allowed, product
 from kb.retrieve import UNSAFE, VARIANTS, body, section, terms
 from kb.search import DATE
+from kb.support import SUPPORT
 
 # Only known attributes may be interpolated in an information gap.
 ATTRIBUTES = {
@@ -44,6 +45,16 @@ FOCUS = frozenset(
         "cashback",
         "lounge",
         "penalty",
+        "maintenance",
+        "revolving",
+        "joining",
+        "waiver",
+        "issuance",
+        "premium",
+        "foreclosure",
+        "prepayment",
+        "income",
+        "ltv",
         "purity",
         "carat",
         "collateral",
@@ -79,7 +90,6 @@ FOCUS = frozenset(
         "suitability",
         "purpose",
         "coverage",
-        "premium",
     ]
 )
 
@@ -113,7 +123,7 @@ def focus(text):
     ):
         keys.add("amount")
     if "debit" in keys and "card" in keys and ("नाम" in text or "name" in keys):
-        keys.add("card")
+        keys.add("card_name")
     if "rate" in keys and "fee" not in keys:
         keys.add("interest")
     if "carat" in keys:
@@ -157,7 +167,7 @@ def focus(text):
         "redemption",
     }:
         keys.discard("deposit")
-    return keys & FOCUS
+    return keys & (FOCUS | {"card_name"})
 
 
 def responsive(q, p, claim):
@@ -190,6 +200,28 @@ def responsive(q, p, claim):
         raise Rejected("variant")
     if "card" in keys and "card" not in source and not keys & {"saving", "account"}:
         raise Rejected("variant")
+    if (
+        "nro" in keys
+        and "nre" in keys
+        and p["id"] == "casa-p812"
+        and not re.search(r"nro\s+(?:to|se|से)\s+nre", q, re.IGNORECASE)
+    ):
+        raise Rejected("direction")
+    if "senior" in keys and "saving" in keys and "senior" not in source:
+        raise Rejected("variant")
+    if (
+        "women" in keys
+        and "saving" in keys
+        and not keys & {"balance", "fee", "existing"}
+        and p["id"] != "casa-p504"
+    ):
+        raise Rejected("discontinued")
+    if "kid" in keys and "age" in keys and (("card" in keys) != ("card" in source)):
+        raise Rejected("attribute")
+    if "card" in keys and "loan" not in keys and "loan" in terms(p["section"][0]):
+        raise Rejected("variant")
+    if "loan" in keys and "card" not in keys and "card" in terms(p["section"][0]):
+        raise Rejected("variant")
     if "locker" in keys and "locker" not in source:
         raise Rejected("variant")
     if (
@@ -214,9 +246,22 @@ def responsive(q, p, claim):
         and ("नाम" in q or "name" in keys)
         and "card" in terms(claim)
     ):
-        supplied |= {"withdrawal"} & asked
+        supplied.add("card_name")
     if "advance" in supplied and "exempt" in terms(claim):
         supplied.add("discount")
+    if "maintenance" in keys and not "maintenance" in supplied and "fee" in keys:
+        raise Rejected("attribute")
+    if (
+        "fee" in keys
+        and "card" in keys
+        and "annual" in keys
+        and not terms(claim) & {"annual", "lifetime"}
+    ):
+        raise Rejected("frequency")
+    if "joining" in keys and "joining" not in supplied:
+        raise Rejected("attribute")
+    if "markup" in keys and "markup" not in supplied:
+        raise Rejected("attribute")
     if asked and not asked & supplied:
         raise Rejected("attribute")
     # Do not let a generic word like 'fee' or 'amount' substitute for a specific service.

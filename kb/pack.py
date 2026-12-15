@@ -5,6 +5,7 @@ from functools import cache
 
 from kb.retrieve import body, documents, matches_vehicle, section, terms
 from kb.search import months, slab_id
+from kb.support import SUPPORT
 
 
 def product(p):
@@ -17,6 +18,19 @@ def product(p):
 @cache
 def paragraphs():
     return {p["id"]: p for p, _, _ in documents()[0] if "-p" in p["id"]}
+
+
+@cache
+def companions():
+    rows = {p["id"]: p for p, _, _ in documents()[0]}
+    groups = {}
+    for anchor, extra in SUPPORT.items():
+        for key in (anchor, *extra):
+            # A tax note shared across debit cards does not imply a card.
+            if key != anchor and key.startswith("rates-"):
+                continue
+            groups[key] = [rows[k] for k in (anchor, *extra) if k in rows and k != key]
+    return groups
 
 
 def neighbours(p):
@@ -57,6 +71,11 @@ def pack(question, ranked):
         if len(rows) == 10:
             break
     anchors = rows.copy()
+    for p in anchors:
+        for other in companions().get(p["id"], ()):
+            add(other)
+            if len(rows) >= 24:
+                return rows
     for p in anchors:
         for other in neighbours(p):
             add(other)
