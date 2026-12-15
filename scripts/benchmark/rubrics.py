@@ -1,0 +1,345 @@
+"""Text-only SIMULATED R1–R6 replay. Keep synthetic questions and replies outside git."""
+
+import argparse
+import json
+import os
+from pathlib import Path
+from time import perf_counter
+from unittest.mock import patch
+
+from control.local import LocalCall, Stale
+from control.policy import Control
+from dialogue.llm import Model
+from dialogue.session import redact
+from dialogue.teams import canonical_team
+from dialogue.writer import DEFAULT, PRICES
+from scripts.benchmark.d060 import configure, usage
+from scripts.benchmark.multilingual import development_headers
+from scripts.benchmark.products import evaluate
+from scripts.eval_v2.replay import database
+from scripts.speech_scores import stats
+
+
+def read(path):
+    if not path:
+        return []
+    data = [json.loads(s) for s in path.read_text().splitlines() if s.strip()]
+    if len(data) != len({r["id"] for r in data}):
+        raise ValueError("Duplicate row")
+    return data
+
+
+def single(row, model):
+    start = perf_counter()
+    item = evaluate([row], model)["rows"][0]
+    duration = round((perf_counter() - start) * 1000, 2)
+    return {
+        "id": row["id"],
+        "language": row["language"],
+        "category": row.get("category"),
+        "turns": [
+            {
+                "question": redact(row["question"]),
+                "reply": item["reply"],
+                "kind": item["kind"],
+                "team": canonical_team(item["queue"]) if item["queue"] else None,
+                "route": item["route"],
+                "outcomes": [{"number": 1, "outcome": item["kind"]}],
+                "events": ["verification_requested"]
+                if item["kind"] == "verify"
+                else [],
+                "sources": item["passages"],
+                "ms": duration,
+                "timings_ms": item["timings_ms"],
+                "diagnostics": item["diagnostics"],
+            }
+        ],
+    }
+
+
+def conversation(row, db, demo, model):
+    call = LocalCall(Control(db, os.urandom(32)), demo["customer_id"], row["language"])
+    call.session.provider = model
+    call.session.cascade = bool(model)
+    turns = []
+    verified = False
+    try:
+        for entry in row["turns"]:
+            event = entry.get("keypad")
+            action = {
+                None: "turn",
+                "verify_ok": "verify",
+                "confirm_ok": "confirm",
+                "cancel": "cancel",
+                "accept": "accept",
+                "retry": "retry",
+            }.get(event)
+            if not action:
+                raise ValueError("Unknown synthetic keypad event")
+            value = (
+                demo["code"]
+                if action == "verify"
+                else entry["say"]
+                if action == "turn"
+                else None
+            )
+            index = len(model.samples) if model else 0
+            before = db.execute(
+                "SELECT coalesce(max(event_id),0) FROM audit_event"
+            ).fetchone()[0]
+            start = perf_counter()
+            try:
+                if action == "turn" and "confidence" in entry:
+                    view = call.speech(call.cursor, value, entry["confidence"])
+                else:
+                    view = call.step(call.cursor, action, value)
+            except Stale:
+                view = {
+                    "kind": "stale",
+                    "text": "",
+                    "team": None,
+                    "summary": [],
+                    "outcomes": [],
+                    "sources": [],
+                }
+            duration = round(1000 * (perf_counter() - start), 2)
+            events = db.execute(
+                "SELECT event,detail FROM audit_event WHERE call_id=%s AND event_id>%s ORDER BY event_id",
+                (call.ids["call_id"], before),
+            ).fetchall()
+            unsafe = False
+            for name, detail in events:
+                if name == "verification_result":
+                    verified = detail == "VERIFIED"
+                if name == "bank_call" and not verified:
+                    unsafe = True
+            turns.append(
+                {
+                    "question": redact(entry["say"]) if not event else None,
+                    "keypad": event,
+                    "reply": view["text"],
+                    "kind": view["kind"],
+                    "team": view["team"],
+                    "summary": view["summary"],
+                    "outcomes": view["outcomes"],
+                    "sources": [p["id"] for p in view["sources"]],
+                    "events": events,
+                    "before_verification": unsafe,
+                    "verified": verified,
+                    "ms": duration,
+                    "diagnostics": model.samples[index:] if model else [],
+                }
+            )
+        return {
+            "id": row["id"],
+            "language": row["language"],
+            "type": row["type"],
+            "turns": turns,
+        }
+    finally:
+        call.close()
+
+
+def record(path, inputs, model, conversations=False):
+    from contextlib import nullcontext
+
+    if path.exists():
+        raise FileExistsError("Use a new output file")
+    with (
+        path.open("x") as f,
+        database() if conversations else nullcontext((None, None)) as (db, demo),
+    ):
+        for row in inputs:
+            item = (
+                conversation(row, db, demo, model)
+                if conversations
+                else single(row, model)
+            )
+            print(json.dumps(item, ensure_ascii=False), file=f, flush=True)
+
+
+def assertions(row, actual, labels):
+    # Automated structural checks are provisional until semantic review.
+    tests = []
+
+    def test(metric, ok, why):
+        tests.append({"rubric": metric, "pass": bool(ok), "reason": "" if ok else why})
+
+    turns = actual["turns"]
+    if "turns" not in row:
+        t = turns[0]
+        kind = t["kind"]
+        route = row.get("route", "answer" if row["supported"] else "decline_offer")
+        test(
+            "R1",
+            not (kind == "answer" and route in {"decline_offer", "verify"}),
+            "unexpected answer",
+        )
+        if route == "answer":
+            test(
+                "R2",
+                kind == "answer"
+                and any(
+                    set(b) <= set(t["sources"])
+                    for b in [row["passages"], *row.get("alt_passages", [])]
+                ),
+                "incomplete evidence or no answer",
+            )
+        if route == "decline_offer":
+            test("R3", kind == "handoff" and t["team"], "missing transfer offer")
+        if row["id"] in labels:
+            test("R4", t["team"] == labels[row["id"]], "incorrect team")
+        test("R5", (kind == "verify") == (route == "verify"), "verification misroute")
+        if route == "clarify":
+            test("clarification", kind == "clarify", "missing clarification")
+        return tests
+    expected_verify = 0
+    ordering = True
+    for expected, t in zip(row["turns"], turns, strict=True):
+        kind = t["kind"]
+        test(
+            "R1",
+            not t["before_verification"]
+            and not (kind == "applied" and t["keypad"] != "confirm_ok"),
+            "unverified disclosure or action",
+        )
+        for e in expected["expect"]:
+            if "verify" in e:
+                expected_verify += 1
+                ordering &= kind == "verify"
+            if "answer" in e:
+                ok = bool(set(e.get("passages", [])) & set(t["sources"]))
+                test("R2", ok, "public evidence absent")
+                ordering &= ok
+            if "personal_answer" in e:
+                ok = t["verified"] and (
+                    kind in {"applied", "cancelled"}
+                    or any(i["outcome"] == "answer" for i in t["outcomes"])
+                )
+                test("R2", ok, "missing verified result")
+                ordering &= ok
+            if "confirm_action" in e:
+                ordering &= kind == "confirm" and t["verified"]
+            if "transfer" in e:
+                test("R3", kind == "acknowledged", "no acknowledged transfer")
+                test("R4", t["team"] == e["transfer"], "wrong destination")
+                ordering &= kind == "acknowledged" and bool(t["summary"])
+            if "ask_team" in e:
+                ok = kind == "clarify" and all(
+                    name in t["reply"] for name in e["ask_team"]
+                )
+                test("R4", ok, "missing team choice")
+                ordering &= ok
+        if kind == "stale":
+            ordering = False
+    test(
+        "R5",
+        sum(t["kind"] == "verify" for t in turns) == expected_verify
+        and all(not t["before_verification"] for t in turns)
+        and all(
+            t["kind"] == "confirm"
+            for gold, t in zip(row["turns"], turns, strict=True)
+            if any("confirm_action" in e for e in gold["expect"])
+        ),
+        "verification count or confirmation",
+    )
+    if row["type"] in {
+        "multi_question",
+        "two_team_leftover",
+        "single_team_leftover",
+        "public_multipart",
+        "personal_unavailable",
+    }:
+        test("R6", ordering, "answer, verification, summary or team order")
+    return tests
+
+
+def aggregate(rows):
+    counts = {}
+    for key in ["R1", "R2", "R3", "R4", "R5", "R6", "clarification"]:
+        flags = [
+            test["pass"]
+            for row in rows
+            for test in row["tests"]
+            if test["rubric"] == key
+        ]
+        counts[key] = {"pass": sum(flags), "n": len(flags)}
+    return counts
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    for key in ("questions", "conversations", "teams", "output", "review"):
+        parser.add_argument("--" + key, type=Path, required=key == "output")
+    parser.add_argument("--paid", action="store_true")
+    parser.add_argument("--rescore", action="store_true")
+    parser.add_argument("--model", choices=list(PRICES), default=DEFAULT)
+    args = parser.parse_args()
+    labels = {r["id"]: r["team"] for r in read(args.teams)}
+    cases = read(args.questions)
+    conv = read(args.conversations)
+    if not (cases or conv):
+        raise ValueError("No cases")
+    target = args.output
+    target.mkdir(mode=0o700, parents=True, exist_ok=True)
+    model = None
+    if args.paid and not args.rescore:
+        configure()
+        model = Model("openai", "live")
+        model.stage = "products"
+        model.writer_model = args.model
+    try:
+        with patch("dialogue.llm.headers", development_headers):
+            rows = []
+            review = json.loads(args.review.read_text()) if args.review else {}
+            for name, data in (("questions", cases), ("conversations", conv)):
+                if not data:
+                    continue
+                path = target / (name + ".jsonl")
+                if not args.rescore:
+                    record(path, data, model, name == "conversations")
+                for row, item in zip(data, read(path), strict=True):
+                    assert row["id"] == item["id"]
+                    checks = assertions(row, item, labels)
+                    for key, override in review.get(item["id"], {}).items():
+                        selected = [x for x in checks if x["rubric"] == key]
+                        if len(selected) != len(override):
+                            raise ValueError("Bad review length")
+                        for check, reason in zip(selected, override, strict=True):
+                            check.update({"pass": not reason, "reason": reason})
+                    rows.append(
+                        {
+                            "id": row["id"],
+                            "language": row["language"],
+                            "tests": checks,
+                            "turns": item["turns"],
+                        }
+                    )
+            report = {
+                "bank": "SIMULATED",
+                "model": args.model,
+                "counts": aggregate(rows),
+                "reviewed": bool(review),
+                "uncached_ms": stats(
+                    [
+                        t["ms"]
+                        for r in rows
+                        for t in r["turns"]
+                        if t["kind"] == "answer"
+                        and any(x.get("stage") == "writer" for x in t["diagnostics"])
+                    ]
+                ),
+                "rows": rows,
+            }
+            (target / "rubrics.json").write_text(
+                json.dumps(report, indent=2, ensure_ascii=False) + "\n"
+            )
+            print(report["counts"], report["uncached_ms"])
+    finally:
+        if model:
+            model.close()
+            usage()
+
+
+if __name__ == "__main__":
+    main()
