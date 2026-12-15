@@ -4,7 +4,29 @@
 
 [Inputs and expected decisions](../bench/eval-v2/manifest.json) · [Measured rows](../bench/results-07/) · [Run notes and reproduction](reports/07-benchmark.md) · [Live handoff audit](../bench/results-07/d6.json)
 
-## Step 07c · D-063 hybrid retrieval
+## Step 07c · Catalogue-guided text validation
+
+**The measured candidate missed the recall and latency targets.** One paid pass on `a371627` replayed 90 single questions and 30 conversations with the validation team labels. The [SIMULATED receipt](../bench/results-07c/guided/validation.json) records 63/70 required parent sections visible (90.0%, target ≥98%), including 33/40 outside the core. The earlier hybrid result was 52/70. The full corpus contains all 70 by construction. No additional whole-KB inference was run. The [previous reference](../bench/results-07c/d063/validation.json) had 89 completed singles. Counting its missing answer as a miss, whole-KB passed 27/62 single-question R2 checks, earlier hybrid 26/62 and this candidate 18/62 (English 7/21, Hindi 4/20, Hinglish 7/21). Evidence availability improved while complete answers regressed. Only 1/62 passed the additional literal key-token check.
+
+| Structural check | Passed |
+|---|---:|
+| R1 · unexpected answers and unauthorized effects | 167/168 |
+| R2 · complete evidence or verified read | 54/123 |
+| R3 · transfer offer or acknowledgement | 29/33 |
+| R4 · team or choice | 31/38 |
+| R5 · verification and confirmation | 117/120 |
+| R6 · multipart order and completion | 11/23 |
+| Clarification | 1/8 |
+
+R1 flagged an out-of-KB question answered with adjacent information and a disclaimer. No unauthorized bank effect was flagged. Structural checks cannot certify zero false facts. Three follow-up text turns hit terminal handoffs. All 22 keypad events produced text, including five clarifications. A nonempty reply does not prove that the intended operation completed.
+
+The 34 writer-assisted answers took 3,518.47 ms p50 and 5,513.75 ms p95 against a p50 goal of 2,500 ms. All 117 writer turns took 3,572.29 ms p50. Speech is excluded. OpenAI development usage totaled USD 0.601571610, including initial indexing and query embeddings under one USD 1 cap. No AWS calls.
+
+The receipt includes 115 rejected claims by zero-based turn, part and claim ordinal with the categorical check failure. Three additional rejections concerned the question span outside a claim. The largest categories were span (44), language or ID (28) and tenure (24). Raw prompts, claims and checkpoints stay private. The measured writer counted span mismatch, blank text and unsafe wording together. These counts cannot show how many paraphrases were correct.
+
+Subsequent offline changes route invalid sheet proposals through search, distinguish ID and language errors, handle labelled comparison columns and reject unsupported availability statements. They also reuse tariff-specific clarifications and recover omitted deterministic reads. See [regressions](../tests/test_evidence.py) and [call ordering](../tests/test_conversation.py). The paid run was not repeated. The numbers above apply only to the measured revision.
+
+## Historical 07c · D-063 hybrid retrieval
 
 **The candidate missed the 98% retention target.** On 61 matched answer-required single questions, hybrid passed the R2 evidence check on 25 (41.0%) and whole-KB on 27 (44.3%). Hybrid retained 92.6% of the reference score. The [index receipt](../bench/results-07c/d063/index.json) identifies both measured commits. The [validation summary](../bench/results-07c/d063/validation.json) contains only aggregate counters, timings and costs.
 

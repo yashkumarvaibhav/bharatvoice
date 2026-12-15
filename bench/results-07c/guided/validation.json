@@ -1,0 +1,816 @@
+{
+  "bank": "SIMULATED",
+  "model": "gpt-5.4-mini",
+  "hash": "a505b168466ab6f8a7f7189c2f3650068ae1e205e983db2936e4c41262cd30cf",
+  "passages": 2408,
+  "parent_sections": 589,
+  "rate_rows": 198,
+  "reference_completed": 0,
+  "hybrid_completed": 90,
+  "conversations": 30,
+  "comparison": {
+    "questions": 62,
+    "hybrid_R2": 18,
+    "hybrid_R2_and_key": 1,
+    "primary_sections": 70,
+    "primary_sections_seen": 63,
+    "all_sections_or_alternative": 56,
+    "outside_core": 40,
+    "outside_core_seen": 33,
+    "whole_available_sections": 70
+  },
+  "rubrics": {
+    "R1": {
+      "pass": 167,
+      "n": 168
+    },
+    "R2": {
+      "pass": 54,
+      "n": 123
+    },
+    "R3": {
+      "pass": 29,
+      "n": 33
+    },
+    "R4": {
+      "pass": 31,
+      "n": 38
+    },
+    "R5": {
+      "pass": 117,
+      "n": 120
+    },
+    "R6": {
+      "pass": 11,
+      "n": 23
+    },
+    "clarification": {
+      "pass": 1,
+      "n": 8
+    }
+  },
+  "answer_ms": {
+    "n": 34,
+    "p50": 3518.47,
+    "p95": 5513.75
+  },
+  "writer_turn_ms": {
+    "n": 117,
+    "p50": 3572.29,
+    "p95": 5112.88
+  },
+  "writer_requests": 197,
+  "cached_tokens": {
+    "n": 197,
+    "p50": 12800,
+    "p95": 12800
+  },
+  "turns_with_sections": 80,
+  "rejections": {
+    "tenure": 24,
+    "scope": 1,
+    "column": 1,
+    "span": 44,
+    "variant": 4,
+    "polarity": 5,
+    "quantity": 6,
+    "language or id": 28,
+    "question": 3,
+    "unseen": 1,
+    "category": 1
+  },
+  "claim_log_columns": [
+    "turn_index",
+    "part_index",
+    "claim_index",
+    "reason"
+  ],
+  "claim_log": [
+    [
+      1,
+      0,
+      4,
+      "tenure"
+    ],
+    [
+      1,
+      0,
+      5,
+      "tenure"
+    ],
+    [
+      1,
+      0,
+      6,
+      "tenure"
+    ],
+    [
+      1,
+      0,
+      7,
+      "tenure"
+    ],
+    [
+      1,
+      0,
+      8,
+      "tenure"
+    ],
+    [
+      1,
+      0,
+      9,
+      "tenure"
+    ],
+    [
+      1,
+      0,
+      10,
+      "tenure"
+    ],
+    [
+      1,
+      0,
+      11,
+      "tenure"
+    ],
+    [
+      1,
+      0,
+      12,
+      "tenure"
+    ],
+    [
+      1,
+      0,
+      13,
+      "tenure"
+    ],
+    [
+      1,
+      0,
+      14,
+      "tenure"
+    ],
+    [
+      1,
+      0,
+      15,
+      "tenure"
+    ],
+    [
+      2,
+      0,
+      0,
+      "tenure"
+    ],
+    [
+      2,
+      0,
+      1,
+      "tenure"
+    ],
+    [
+      3,
+      0,
+      2,
+      "scope"
+    ],
+    [
+      4,
+      0,
+      0,
+      "column"
+    ],
+    [
+      6,
+      0,
+      0,
+      "span"
+    ],
+    [
+      6,
+      0,
+      1,
+      "span"
+    ],
+    [
+      6,
+      1,
+      0,
+      "span"
+    ],
+    [
+      14,
+      0,
+      0,
+      "span"
+    ],
+    [
+      16,
+      0,
+      0,
+      "variant"
+    ],
+    [
+      18,
+      0,
+      1,
+      "polarity"
+    ],
+    [
+      19,
+      0,
+      0,
+      "span"
+    ],
+    [
+      25,
+      0,
+      0,
+      "quantity"
+    ],
+    [
+      25,
+      0,
+      1,
+      "tenure"
+    ],
+    [
+      25,
+      0,
+      2,
+      "tenure"
+    ],
+    [
+      25,
+      0,
+      3,
+      "tenure"
+    ],
+    [
+      25,
+      0,
+      4,
+      "tenure"
+    ],
+    [
+      25,
+      0,
+      5,
+      "tenure"
+    ],
+    [
+      25,
+      0,
+      6,
+      "tenure"
+    ],
+    [
+      25,
+      0,
+      7,
+      "tenure"
+    ],
+    [
+      27,
+      0,
+      0,
+      "quantity"
+    ],
+    [
+      29,
+      0,
+      0,
+      "span"
+    ],
+    [
+      32,
+      0,
+      0,
+      "language or id"
+    ],
+    [
+      33,
+      0,
+      0,
+      "language or id"
+    ],
+    [
+      35,
+      0,
+      0,
+      "span"
+    ],
+    [
+      35,
+      0,
+      1,
+      "span"
+    ],
+    [
+      36,
+      0,
+      1,
+      "polarity"
+    ],
+    [
+      36,
+      0,
+      2,
+      "polarity"
+    ],
+    [
+      37,
+      0,
+      0,
+      "span"
+    ],
+    [
+      39,
+      0,
+      0,
+      "span"
+    ],
+    [
+      39,
+      0,
+      1,
+      "span"
+    ],
+    [
+      39,
+      0,
+      2,
+      "span"
+    ],
+    [
+      39,
+      1,
+      0,
+      "span"
+    ],
+    [
+      39,
+      1,
+      1,
+      "span"
+    ],
+    [
+      40,
+      0,
+      0,
+      "span"
+    ],
+    [
+      40,
+      1,
+      0,
+      "span"
+    ],
+    [
+      44,
+      0,
+      0,
+      "span"
+    ],
+    [
+      45,
+      0,
+      0,
+      "variant"
+    ],
+    [
+      45,
+      0,
+      1,
+      "variant"
+    ],
+    [
+      45,
+      0,
+      2,
+      "variant"
+    ],
+    [
+      47,
+      0,
+      0,
+      "span"
+    ],
+    [
+      47,
+      1,
+      0,
+      "language or id"
+    ],
+    [
+      48,
+      0,
+      0,
+      "span"
+    ],
+    [
+      48,
+      1,
+      0,
+      "span"
+    ],
+    [
+      56,
+      0,
+      0,
+      "language or id"
+    ],
+    [
+      56,
+      0,
+      1,
+      "language or id"
+    ],
+    [
+      56,
+      1,
+      0,
+      "span"
+    ],
+    [
+      56,
+      1,
+      1,
+      "span"
+    ],
+    [
+      60,
+      0,
+      0,
+      "language or id"
+    ],
+    [
+      60,
+      1,
+      0,
+      "language or id"
+    ],
+    [
+      61,
+      0,
+      0,
+      "language or id"
+    ],
+    [
+      61,
+      1,
+      0,
+      "language or id"
+    ],
+    [
+      62,
+      0,
+      0,
+      "tenure"
+    ],
+    [
+      63,
+      0,
+      1,
+      "quantity"
+    ],
+    [
+      64,
+      0,
+      0,
+      "language or id"
+    ],
+    [
+      64,
+      0,
+      1,
+      "language or id"
+    ],
+    [
+      64,
+      0,
+      2,
+      "language or id"
+    ],
+    [
+      64,
+      0,
+      3,
+      "language or id"
+    ],
+    [
+      64,
+      0,
+      4,
+      "language or id"
+    ],
+    [
+      64,
+      0,
+      5,
+      "language or id"
+    ],
+    [
+      64,
+      0,
+      6,
+      "language or id"
+    ],
+    [
+      64,
+      0,
+      7,
+      "language or id"
+    ],
+    [
+      64,
+      0,
+      8,
+      "language or id"
+    ],
+    [
+      64,
+      0,
+      9,
+      "language or id"
+    ],
+    [
+      64,
+      0,
+      10,
+      "language or id"
+    ],
+    [
+      64,
+      0,
+      11,
+      "language or id"
+    ],
+    [
+      66,
+      0,
+      0,
+      "unseen"
+    ],
+    [
+      67,
+      0,
+      0,
+      "language or id"
+    ],
+    [
+      67,
+      1,
+      0,
+      "language or id"
+    ],
+    [
+      68,
+      1,
+      0,
+      "span"
+    ],
+    [
+      69,
+      0,
+      0,
+      "span"
+    ],
+    [
+      69,
+      0,
+      1,
+      "span"
+    ],
+    [
+      71,
+      0,
+      0,
+      "span"
+    ],
+    [
+      71,
+      0,
+      1,
+      "span"
+    ],
+    [
+      71,
+      0,
+      7,
+      "polarity"
+    ],
+    [
+      75,
+      0,
+      0,
+      "span"
+    ],
+    [
+      79,
+      0,
+      0,
+      "language or id"
+    ],
+    [
+      79,
+      1,
+      0,
+      "language or id"
+    ],
+    [
+      84,
+      0,
+      0,
+      "language or id"
+    ],
+    [
+      85,
+      0,
+      0,
+      "span"
+    ],
+    [
+      85,
+      1,
+      0,
+      "span"
+    ],
+    [
+      85,
+      1,
+      7,
+      "span"
+    ],
+    [
+      86,
+      0,
+      0,
+      "span"
+    ],
+    [
+      92,
+      0,
+      0,
+      "span"
+    ],
+    [
+      92,
+      0,
+      1,
+      "span"
+    ],
+    [
+      100,
+      0,
+      0,
+      "span"
+    ],
+    [
+      103,
+      0,
+      0,
+      "quantity"
+    ],
+    [
+      103,
+      0,
+      1,
+      "span"
+    ],
+    [
+      103,
+      0,
+      2,
+      "quantity"
+    ],
+    [
+      105,
+      0,
+      0,
+      "span"
+    ],
+    [
+      121,
+      0,
+      0,
+      "quantity"
+    ],
+    [
+      121,
+      0,
+      1,
+      "category"
+    ],
+    [
+      128,
+      0,
+      0,
+      "span"
+    ],
+    [
+      130,
+      0,
+      0,
+      "span"
+    ],
+    [
+      136,
+      0,
+      0,
+      "tenure"
+    ],
+    [
+      136,
+      0,
+      1,
+      "tenure"
+    ],
+    [
+      143,
+      0,
+      0,
+      "language or id"
+    ],
+    [
+      143,
+      0,
+      1,
+      "language or id"
+    ],
+    [
+      151,
+      0,
+      0,
+      "polarity"
+    ],
+    [
+      151,
+      0,
+      2,
+      "span"
+    ],
+    [
+      156,
+      0,
+      0,
+      "span"
+    ],
+    [
+      159,
+      0,
+      0,
+      "span"
+    ],
+    [
+      159,
+      1,
+      0,
+      "span"
+    ],
+    [
+      159,
+      2,
+      0,
+      "span"
+    ]
+  ],
+  "stale": 3,
+  "empty_keypad": 0,
+  "ledger_columns": [
+    "provider",
+    "stage",
+    "reservations",
+    "nanodollars",
+    "prompt",
+    "completion"
+  ],
+  "step_ledger": [
+    [
+      "openai",
+      "embedding",
+      99,
+      1087860,
+      54393,
+      0
+    ],
+    [
+      "openai",
+      "products",
+      1,
+      558000,
+      600,
+      24
+    ],
+    [
+      "openai",
+      "writer-gpt-5.4-mini",
+      197,
+      599925750,
+      2785655,
+      45361
+    ]
+  ]
+}

@@ -69,7 +69,7 @@ def compare(gold, reference, hybrid):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--questions", type=Path, required=True)
-    parser.add_argument("--reference", type=Path, nargs="+", required=True)
+    parser.add_argument("--reference", type=Path, nargs="+", default=[])
     parser.add_argument("--hybrid", type=Path, required=True)
     args = parser.parse_args()
     report = json.loads((args.hybrid / "rubrics.json").read_text())
@@ -77,6 +77,13 @@ def main():
     reference = [r for path in args.reference for r in read(path)]
     current = read(args.hybrid / "questions.jsonl")
     comparison = compare(read(args.questions), reference, current)
+    if not reference:
+        # With only validation checkpoints the whole corpus is the theoretical
+        # visibility ceiling. Do not invent a matched whole-KB writer score.
+        for name in list(comparison):
+            if "paired" in name or name.startswith("whole"):
+                del comparison[name]
+        comparison["whole_available_sections"] = comparison["primary_sections"]
     turns = [t for row in report["rows"] for t in row["turns"]]
     writers = [d for t in turns for d in t["diagnostics"] if d.get("stage") == "writer"]
     output = {
@@ -86,7 +93,7 @@ def main():
         "passages": len(approved_passages()),
         "parent_sections": len(sections()),
         "rate_rows": len(rate_ids()),
-        "core_bytes": len(core().encode()),
+        **({"core_bytes": len(core().encode())} if reference else {}),
         "reference_completed": len(reference),
         "hybrid_completed": len(current),
         "conversations": len(report["rows"]) - len(current),
@@ -111,6 +118,13 @@ def main():
             for d in t["diagnostics"]
             for reason in d.get("rejections", [])
         ),
+        "claim_log_columns": ["turn_index", "part_index", "claim_index", "reason"],
+        "claim_log": [
+            [number, c["part"], c["claim"], c["reason"]]
+            for number, t in enumerate(turns)
+            for d in t["diagnostics"]
+            for c in d.get("rejected_claims", [])
+        ],
         "stale": sum(t["kind"] == "stale" for t in turns),
         "empty_keypad": sum(
             bool(t.get("keypad")) and not t["reply"].strip() for t in turns
