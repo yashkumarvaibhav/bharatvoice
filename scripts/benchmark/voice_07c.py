@@ -8,7 +8,7 @@ from websockets.asyncio.client import connect
 
 from app.live import app
 from dialogue.public_cache import entries, render
-from scripts.benchmark.answers import OUT, configure, usage
+from scripts.benchmark.fix1 import OUT, configure, usage
 from scripts.benchmark.multilingual import development_headers
 from scripts.benchmark.packing import DEV
 from scripts.benchmark.product_voice import listen

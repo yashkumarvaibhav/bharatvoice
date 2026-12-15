@@ -74,3 +74,7 @@ uv run --frozen python -m scripts.benchmark.report_07c
 ```
 
 The orchestrator can use `uv run --frozen python -m scripts.benchmark.products QUESTIONS.jsonl --paid` for separately authorised synthetic scoring. The scorer uses the development project and shared step ledger. Without that flag it exercises the outage path. Each line needs id, language, question, supported and passages. Supported rows also need key_fact. Unsupported rows may omit it. The JSON contains replies, queue, route, citation metadata, checker decisions and monotonic milestones measured from turn start. Gold stays outside dialogue. A key-token miss is a rubric failure, not proof of a false fact. The partial flag and reply text deserve review even on a pass.
+
+## D-058 and D-060 follow-up progress
+
+- Restarted from 1705a05. The [five-model comparison](../../bench/results-07c/fix1/comparison.json) covers 85 public questions per writer, with the five private validation requests held outside generation. GPT-5.4 mini was the only writer within 500 ms of its 1,336 ms median. It reached 41 full and 16 partial answers on 60 answerable cases after [review adjustments](../../bench/results-07c/fix1/review.json) to the same-family GPT-6 Luna grade. The initial speech benchmark was interrupted and retired at the owner's request. [D-058 ledger](../../bench/results-07c/fix1/usage.json) reserved USD 0.657611620. The next stage has a separate USD 3 cap and uses synthetic text only.
