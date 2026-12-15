@@ -128,14 +128,9 @@ def test_one_call_drops_only_failed_claims(monkeypatch, survivor):
     (part,) = generation.propose(model, q, "en")
     assert len(calls) == 1
     assert model.samples[-1]["kb_hash"] == DIGEST
-    assert model.samples[-1]["rejections"] == ["quantity"]
-    if survivor:
-        assert (
-            part.reply.text == "Up to 4%. Effective 2026-04-23."
-            and part.reply.citations
-        )
-    else:
-        assert part.reply.queue == "Loans" and "processing" in part.reply.text
+    assert model.samples[-1]["rejections"] == ["table_only"] * (1 + int(survivor))
+    assert part.reply.queue == "Loans" and "processing" in part.reply.text
+    assert not part.reply.citations and "%" not in part.reply.text
 
 
 def test_legacy_column_warning_does_not_trigger_repair(monkeypatch):
@@ -149,7 +144,9 @@ def test_legacy_column_warning_does_not_trigger_repair(monkeypatch):
     monkeypatch.setattr(generation, "completion", lambda *_: {"parts": [proposal]})
     model = Model("openai")
     (part,) = generation.propose(model, q, "en")
-    assert part.reply.citations and model.samples[-1]["warnings"] == ["column"]
+    assert not part.reply.citations and model.samples[-1]["rejections"] == [
+        "table_only"
+    ]
 
 
 @pytest.mark.parametrize(
@@ -250,7 +247,26 @@ def test_generic_lists(question, body, right, wrong):
         check(question, row, body, wrong)
 
 
-def test_cache_language_switch():
+def test_cache_language_switch(monkeypatch):
+    monkeypatch.setattr(
+        generation,
+        "completion",
+        lambda *args: {
+            "parts": [
+                {
+                    "type": "table_lookup",
+                    "question": args[3]["caller"],
+                    "slots": [
+                        {
+                            "product": "credit card",
+                            "variant": "Altura",
+                            "attribute": "annual fee",
+                        }
+                    ],
+                }
+            ]
+        },
+    )
     from dialogue.session import Session
 
     s = Session(
@@ -259,7 +275,7 @@ def test_cache_language_switch():
     s.cascade = True
     assert s.turn("What is the Altura annual fee?").language == "en"
     assert s.turn("Altura annual fee kya hai?").language == "hinglish"
-    assert s.route == "cache"
+    assert s.route == "writer" and s.last_public.citations
 
 
 def test_prompt_key_is_versioned_and_caller_independent(monkeypatch):

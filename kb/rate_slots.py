@@ -17,7 +17,25 @@ TENS = dict(
 
 
 def digits(text):
-    text = numeric(str(text).replace("₹", " ₹ "))
+    text = re.sub(
+        r"paune do saal|पौने दो साल", "21 months", str(text), flags=re.IGNORECASE
+    )
+    for n, word in enumerate(
+        [
+            "eleven",
+            "twelve",
+            "thirteen",
+            "fourteen",
+            "fifteen",
+            "sixteen",
+            "seventeen",
+            "eighteen",
+            "nineteen",
+        ],
+        11,
+    ):
+        text = re.sub(r"\b" + word + r"\b", str(n), text, flags=re.IGNORECASE)
+    text = numeric(text.replace("₹", " ₹ ").replace("सोलह", "16"))
     text = re.sub(r"\b(?:sava|sawa)\b", "1.25", text)
     text = re.sub(
         r"\b(?:a|an) (?=day|month|year|hundred|thousand|lakh|crore)", "1 ", text
@@ -83,7 +101,7 @@ def category(text):
     from dialogue.conditions import senior_rule
 
     q = canonical(str(text))
-    years = age(q)
+    years = age(str(text))
     if years is None and re.fullmatch(r"\d{1,3}", digits(q)):
         years = int(digits(q))
     if years is not None:

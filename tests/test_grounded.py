@@ -125,7 +125,7 @@ def test_public_cascade_retrieves_once_and_fails_closed(monkeypatch):
                         }
                     ]
                 }
-            assert "casa-p956" in data["sections"]
+            assert "assets-p9" in data["sections"]
             assert data["reply_language"] == "Hindi in Devanagari"
             return {
                 "parts": [
@@ -136,8 +136,8 @@ def test_public_cascade_retrieves_once_and_fails_closed(monkeypatch):
                         "team": "Accounts & Deposits",
                         "claims": [
                             {
-                                "passage_id": "casa-p956",
-                                "quote": "Minimum monthly installment: Rs 100.",
+                                "passage_id": "assets-p9",
+                                "quote": "Repayment tenure ranging from 12 months to 60 months.",
                                 "say": text,
                             }
                         ],
@@ -150,17 +150,17 @@ def test_public_cascade_retrieves_once_and_fails_closed(monkeypatch):
             generation,
             "retrieve",
             lambda *_: (
-                "[casa-p956] Minimum monthly installment: Rs 100.",
-                ["casa-p956"],
+                "[assets-p9] Repayment tenure ranging from 12 months to 60 months.",
+                ["assets-p9"],
             ),
         )
         monkeypatch.setattr(generation, "completion", complete)
-        reply = session.turn("आरडी में कम से कम कितना देना होगा?")
+        reply = session.turn("पर्सनल लोन कितने महीने के लिए मिलता है?")
         assert calls == ["writer"] * 2
         return reply
 
-    assert run("आरडी की न्यूनतम मासिक किस्त ₹100 है।").citations
-    bad = run("आरडी की न्यूनतम मासिक किस्त ₹200 है।")
+    assert run("पर्सनल लोन की अवधि 12 महीने से 60 महीने है।").citations
+    bad = run("पर्सनल लोन की अवधि 12 महीने से 200 महीने है।")
     assert bad.reason == "unknown" and bad.queue and "200" not in bad.text
 
 
@@ -222,8 +222,16 @@ def test_call_exposes_only_public_citation_metadata(caller, db, monkeypatch):
             "parts": [
                 {
                     "question": data["caller"],
-                    "type": "public",
-                    "status": "answered",
+                    "type": "table_lookup",
+                    "status": "table_lookup",
+                    "slots": [
+                        {
+                            "family": "credit",
+                            "product": "credit card",
+                            "attribute": "annual fee",
+                            "variant": "Vetta",
+                        }
+                    ],
                     "team": "Cards",
                     "claims": [
                         {

@@ -4,6 +4,7 @@ from dialogue.answers import approved_passages
 from dialogue.evidence import check
 from dialogue.generation import prefix
 from dialogue.grounding import Rejected
+from kb.rate_table import tabular
 
 
 def test_prefix_is_complete_and_stable():
@@ -12,6 +13,7 @@ def test_prefix_is_complete_and_stable():
     assert lines == [
         f"[{p['id']}] {' > '.join(p['section'])} :: {p['text'].replace(chr(10), ' ')}"
         for p in rows.values()
+        if not tabular(p)
     ]
 
 
@@ -57,7 +59,8 @@ def test_core_only_rate_evidence(monkeypatch):
     rates = generation.rate_ids()
     core = generation.core()
     assert core == generation.core() and len(core) < len(prefix()) // 3
-    assert all(f"[{key}] {rows[key]['text']}" in core for key in rates)
+    assert all(f"[{key}]" not in core for key in rates)
+    assert "table_lookup" in core and "table_lookup" in prefix()
     assert all(f"[{key}]" not in core for key in rows.keys() - rates)
     q = "what is the loan tenure?"
     model = Model("openai")
@@ -266,8 +269,8 @@ def test_invalid_sheet_gets_search_and_logs_all_claims(monkeypatch):
     (part,) = generation.propose(model, q, "en")
     assert part.reply.citations == (row,)
     assert model.samples[-1]["rejected_claims"] == [
-        {"part": 0, "claim": 0, "reason": "quantity"},
-        {"part": 0, "claim": 1, "reason": "span"},
+        {"part": 0, "claim": 0, "reason": "table_only"},
+        {"part": 0, "claim": 1, "reason": "table_only"},
     ]
 
 

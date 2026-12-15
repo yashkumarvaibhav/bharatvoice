@@ -430,7 +430,7 @@ def payments(cells, add):
             )
         else:
             for band, value in re.findall(
-                r"(Up to [\d,]+(?: Lakh)?|Above 1 Lakh|>[\d,]+(?: to [\d,]+)?): (₹ [\d.]+(?:/ transaction)?)",
+                r"(Up to [\d,]+(?: Lakh)?|Above 1 Lakh|>[\d,]+(?: to [\d,]+)?)\s*: (₹ [\d.]+(?:/ transaction)?)",
                 outward,
             ):
                 numbers = re.findall(r"[\d,]+(?: Lakh)?", band)

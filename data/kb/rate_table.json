@@ -8993,6 +8993,30 @@
       "attribute": "fee",
       "conditions": {
         "channel": "neft",
+        "amount_max": 100000,
+        "direction": "outward"
+      },
+      "condition_sources": {
+        "channel": "NEFT",
+        "amount_max": "1 Lakh",
+        "direction": "Outward"
+      },
+      "value": 2,
+      "unit": "INR",
+      "display_text": "₹ 2/ transaction",
+      "effective_date": "2026-04-23",
+      "source_passages": [
+        "rates-7-0-5"
+      ]
+    },
+    {
+      "id": "rates-7-0-5:3",
+      "family": "payment",
+      "product": "transfer",
+      "variant": "",
+      "attribute": "fee",
+      "conditions": {
+        "channel": "neft",
         "amount_min": 100001,
         "direction": "outward"
       },

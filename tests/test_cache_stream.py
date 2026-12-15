@@ -312,7 +312,7 @@ def test_clipping_cannot_remove_a_qualifier_or_threshold():
         render_band({"text": body}, "6.50%", "6.50%")
 
 
-def test_invalid_delta_preserves_source_claims():
+def test_writer_delta_cannot_publish_prices():
     from dialogue.generation import screen
 
     row = approved_passages()["rates-2-0-10"]
@@ -325,8 +325,9 @@ def test_invalid_delta_preserves_source_claims():
     part = {"question": q, "status": "answered", "type": "public", "claims": claims}
     diagnostic = {"rejections": []}
     results = screen([part], q, "en", [], diagnostic)
-    assert len(results) == 2 and diagnostic["difference_drops"] == 2
-    assert all("9%" not in text for _, _, text in results.values())
+    assert not results
+    assert diagnostic["rejections"] == ["table_only", "table_only"]
+    # Arithmetic is now performed on selected rows. No streamed writer
+    # percentage may slip through even with a correct proposed difference.
     claims[1].update(say="Senior 7.60%.", difference="0.50%")
-    results = screen([part], q, "en", [], diagnostic)
-    assert "7.60% − 7.10% = 0.50 percentage points" in results[0, 1][2]
+    assert not screen([part], q, "en", [], diagnostic)

@@ -155,7 +155,9 @@ class Session:
         self.planned_read = None
         self.cascade = False
         self.previous_public = ""
-        self.public_history = []
+        from dialogue.tariffs import PublicHistory
+
+        self.public_history = PublicHistory()
         self.model_used = False
         self.timed_out = False
         self.parsed = self.last_kind = self.last_result = None
@@ -473,6 +475,11 @@ class Session:
 
                 self.language = turn_language(q, self.language)
             cached = match(q, self.language)
+            if cached and self.product_model:
+                from kb.rate_table import tabular
+
+                if any(tabular(p) for p in cached.citations):
+                    cached = None
         if cached:
             self.clear()
             self.public_history.append((q, cached.text))

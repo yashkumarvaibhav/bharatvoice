@@ -51,38 +51,56 @@ def call(caller):
         session.close()
 
 
+def lookup(q, *slots, follow_up=False):
+    return draft(
+        q,
+        type="table_lookup",
+        status="table_lookup",
+        slots=list(slots),
+        follow_up=follow_up,
+    )
+
+
 def test_followup_and_changed_age(call, monkeypatch):
     turns = [
         (
             "regular domestic callable fd rate for 12 months?",
-            "rates-2-0-9",
-            "For 12 months the regular rate is 6.35%.",
+            {
+                "tenure": "12 months",
+                "residency": "domestic",
+                "callable": "callable",
+                "customer_category": "regular",
+            },
             "6.35%",
         ),
-        ("add one more day", "rates-2-0-10", "The regular FD rate is 7.10%.", "7.10%"),
+        ("add one more day", {}, "7.10%"),
+        ("the depositor is 67", {"customer_category": "regular"}, "7.60%"),
+        ("and for 16 months?", {"tenure": "16 months"}, "7.50%"),
+        ("instead age 45", {"age": "45"}, "7.00%"),
+        ("what about nre for that term?", {"residency": "nre"}, "7.00%"),
         (
-            "the depositor is 67",
-            "rates-2-0-10",
-            "The senior FD rate is 7.60%.",
-            "7.60%",
-        ),
-        ("and for 16 months?", "rates-2-0-11", "The senior FD rate is 7.50%.", "7.50%"),
-        ("instead age 45", "rates-2-0-11", "The regular FD rate is 7.00%.", "7.00%"),
-        (
-            "what about nre for that term?",
-            "rates-3-0-5",
-            "The NRE rate is 7.00%.",
-            "7.00%",
+            "aur domestic senior ke liye?",
+            {"residency": "domestic", "customer_category": "senior"},
+            "7.50%",
         ),
     ]
     requests = fake(
         monkeypatch,
         [
-            draft(q, claim(key, line), attribute="rate", follow_up=bool(i))
-            for i, (q, key, line, _) in enumerate(turns)
+            lookup(
+                q,
+                {
+                    "family": "deposit",
+                    "product": "fd",
+                    "attribute": "rate",
+                    "conditions": changes,
+                },
+                follow_up=bool(i),
+            )
+            for i, (q, changes, _) in enumerate(turns)
         ],
     )
-    for i, (q, _, _, value) in enumerate(turns):
+    for i, (q, _, value) in enumerate(turns):
         result = call.step(call.cursor, "turn", q)
         assert result["kind"] == "answer" and value in result["text"], (
             i,
@@ -96,8 +114,16 @@ def test_never_stream_or_transfer_context_without_value(call, monkeypatch):
     q = "the depositor is 69, what is the fd rate for 14 months?"
     context = claim("rates-2-0-2", "The slab is Less than 3 Crore.", "context")
     wrong = claim("rates-2-0-10", "The rate is 7.10%.")
-    right = claim("rates-2-0-10", "The senior rate is 7.60%.")
-    fake(monkeypatch, [draft(q, context, wrong), draft(q, wrong, right, context)])
+    right = lookup(
+        q,
+        {
+            "family": "deposit",
+            "product": "fd",
+            "attribute": "rate",
+            "conditions": {"tenure": "14 months", "residency": "domestic"},
+        },
+    )
+    fake(monkeypatch, [draft(q, context, wrong), right])
     heard = []
     token = current_claim.set(lambda text, *_: heard.append(text))
     try:
@@ -125,41 +151,39 @@ def test_terminal_current_cursor_has_explicit_reply(call, monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "lang,q,first,second",
+    "lang,q",
     [
         (
             "en",
             "compare altura and vetta annual fees",
-            "Altura costs 199 annually.",
-            "Vetta costs 2,999 annually.",
         ),
-        (
-            "hi",
-            "Altura और Vetta की सालाना फीस कितनी है?",
-            "Altura की फीस 199 है।",
-            "Vetta की फीस 2,999 है।",
-        ),
+        ("hi", "Altura और Vetta की सालाना फीस कितनी है?"),
         (
             "hinglish",
             "altura aur vetta ki fees kya hai?",
-            "Altura ki fee 199 hai.",
-            "Vetta ki fee 2,999 hai.",
         ),
     ],
 )
-def test_two_products_and_missing_side(lang, q, first, second, monkeypatch):
+def test_two_products_and_missing_side(lang, q, monkeypatch):
     q = q.casefold()
-    a = claim("rates-5-0-2", first)
-    b = claim("rates-5-0-4", second)
-    fake(
-        monkeypatch,
-        [draft(q, a, b), draft(q, a, b | {"say": second.replace("2,999", "999")})],
-    )
+    a = {
+        "family": "credit",
+        "product": "credit card",
+        "variant": "Altura",
+        "attribute": "annual fee",
+    }
+    b = a | {"variant": "Vetta"}
+    fake(monkeypatch, [lookup(q, a, b), lookup(q, a, b | {"attribute": "unsupported"})])
     (good,) = propose(Model("openai"), q, lang)
     assert len(good.reply.citations) == 2 and not good.reply.queue
+    assert (
+        "2,999" in good.reply.text
+        and "199" in good.reply.text
+        and "2800" in good.reply.text
+    )
     (partial,) = propose(Model("openai"), q, lang)
-    assert partial.reply.queue and "vetta" in partial.reply.text.casefold()
-    assert len(partial.reply.citations) == 1
+    assert partial.reply.queue and len(partial.reply.citations) == 1
+    assert "Vetta" in partial.reply.text
 
 
 def test_distinct_cases_keep_direction():

@@ -176,6 +176,23 @@ def parse(content):
     if not 1 <= len(draft["parts"]) <= 12:
         raise Rejected("parts")
     for p in draft["parts"]:
+        if p.get("type") == "table_lookup" or p.get("status") == "table_lookup":
+            if not isinstance(p.get("question"), str) or not p["question"].strip():
+                raise Rejected("question")
+            # Discard any generated prose, price, citation, action or field.
+            slots = p.get("slots", p.get("lookups", []))
+            follow = p.get("follow_up") is True
+            question = p["question"]
+            p.clear()
+            p.update(
+                question=question,
+                type="table_lookup",
+                status="table_lookup",
+                slots=slots,
+                follow_up=follow,
+                claims=[],
+            )
+            continue
         if not isinstance(p.get("question"), str) or p["status"] not in (
             "answered",
             "not_in_kb",
