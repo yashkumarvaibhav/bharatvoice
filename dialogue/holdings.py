@@ -54,6 +54,8 @@ def intent(q, context="", slot=None):
         if keys & {"interest", "rate"}:
             return Request(intent="fd_rate")
     if keys & {"credit", "card"} and ("credit" in keys or context == "credit"):
+        if re.search(r"\bowe\b", q):
+            return Request(intent="cc_dues")
         if keys & {"limit"}:
             return Request(intent="cc_available")
         if re.search(r"bill|statement|बिल|स्टेटमेंट", q) and re.search(

@@ -1,16 +1,21 @@
 """Per-call SIMULATED request plan. The bank remains reachable only via Session.submit."""
 
+import re
 from dataclasses import replace
 
 from dialogue.answers import Reply
 from dialogue.claims import team
-from dialogue.questions import ACTION, split, status
+from dialogue.holdings import intent
+from dialogue.questions import ACTION, PRIVATE, URGENT, split, status, subject, topic
+from dialogue.refusals import forbidden
 from dialogue.session import redact
 
 
 class Conversation:
     def __init__(self, session):
         self.session = session
+        self.holding = self.public_subject = ""
+        self.slot = None
         self.items = []
         self.current = None
         self.remaining = []
@@ -34,6 +39,80 @@ class Conversation:
         )
         return self.advance(original=text)
 
+    def execute(self, item, original):
+        """Use only closed context for references. Never give personal results to the writer."""
+        s = self.session
+        q = item.text
+        if (
+            forbidden(q)
+            or not q
+            or URGENT.search(q)
+            or s.pending
+            or s.awaiting
+            or s.labels
+            or s.card
+            or s.uncertain
+        ):
+            return s.turn(original if original is not None else q)
+        request = intent(q, self.holding, self.slot)
+        if request and not re.search(
+            r"\b(?:switch|hindi|english|hinglish|instead|actually|cancel|stop|wait|agent|human)\b|हिंदी|अंग्रेजी|रद्द|रुक",
+            q,
+        ):
+            s.timed_out = False
+            s.parsed = None
+            s.last_result = None
+            item.private = True
+            if request.intent.startswith("fd_"):
+                self.holding = "fd"
+            elif request.intent.startswith("cc_") or request.intent == "statement":
+                self.holding = "credit"
+            elif request.intent in {"switches", "debit_status", "pos_status"}:
+                self.holding = "debit"
+            elif request.intent in {
+                "account_type",
+                "account_opened",
+                "balance",
+                "transactions",
+                "last_debit",
+            }:
+                self.holding = "saving"
+                self.slot = request.entities.slot
+            else:
+                self.holding = "loan"
+            return s.send(request)
+        if ACTION.search(q):
+            if re.search(r"\bdebit\b|डेबिट", q):
+                self.holding = "debit"
+                # Only propose a reversible temporary block, never infer
+                # permanent intent. A trusted keypad confirmation is mandatory.
+                if re.search(r"\bblock\b|ब्लॉक|बंद कर", q) and not re.search(
+                    r"permanent|स्थायी|temporary|temporar|credit|क्रेडिट|lost|खो|नहीं|मत |नही|\b(?:not|mat|nahi|never|don't|except|unblock|stop|cancel|disable|enable|pos|atm|ecom|both|other)\b|\d",
+                    q,
+                ):
+                    return s.turn("temporarily block debit card")
+            return s.turn(original if original is not None else q)
+        if (
+            not item.private
+            and self.public_subject
+            and not subject(q)
+            and not PRIVATE.search(q)
+            and re.search(
+                r"\b(?:it|that|minimum|maximum|amount|apply|online|renewal|redeem|currency|currencies|pounds|dollars|interest|tenure|rate|nominee|fees?)\b|उसमें|उसका|ब्याज|अवधि",
+                q,
+            )
+        ):
+            q = self.public_subject + " " + q
+            item.text = q
+            item.topic = topic(q)
+        if not item.private and subject(q):
+            self.public_subject = subject(q)
+        return s.turn(
+            q
+            if q != item.text or original is None or q != redact(original)
+            else original
+        )
+
     def advance(self, resume=None, original=None):
         s = self.session
         lines = []
@@ -47,17 +126,33 @@ class Conversation:
                 resume = None
             else:
                 self.current = self.remaining.pop(0)
-                reply = s.turn(
-                    original
-                    if len(self.items) == 1 and original is not None
-                    else self.current.text
+                reply = self.execute(
+                    self.current, original if len(self.items) == 1 else None
                 )
             item = self.current
-            last = reply
             item.outcome = status(reply.kind)
             item.team = reply.queue
+            if (
+                reply.kind == "handoff"
+                and (not reply.queue or reply.queue == "Customer Support")
+                and team(item.text) != "Customer Support"
+            ):
+                reply = replace(reply, queue=team(item.text))
+                item.team = reply.queue
+            last = reply
             private |= reply.kind == "read"
             sources.update({p["id"]: p for p in reply.citations})
+            if (
+                len(self.items) > 1
+                and reply.kind == "clarify"
+                and not s.labels
+                and not s.asking
+                and not s.card
+                and not reply.text.endswith(("?", "？"))
+            ):
+                item.team = team(item.text)
+                self.unresolved.append(item)
+                continue
             if reply.kind in {"verify", "confirm", "clarify"}:
                 # Every other personal read is covered by the same verification
                 # gate. No private operation is dispatched while paused.
@@ -84,7 +179,8 @@ class Conversation:
                 self.unresolved.append(item)
                 if len(self.items) > 1 and reply.kind == "handoff":
                     continue
-            lines.append(reply.text)
+            if not (len(self.items) > 1 and reply.kind == "handoff"):
+                lines.append(reply.text)
         if len(self.items) == 1:
             return last
         if self.unresolved:

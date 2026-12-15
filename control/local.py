@@ -8,6 +8,7 @@ from uuid import uuid4
 
 from app.contracts import Confirmation, Keypad, Proposal
 from control import verifier
+from control.conversation import Conversation
 from control.queue import Handoff
 from dialogue.answers import say
 from dialogue.rewrite import private_query, public_question
@@ -26,6 +27,8 @@ class LocalCall:
         self.handoff = Handoff(control, self.ids["call_id"])
         self.proof = self.binding = None
         self.session = Session(self.submit, language, today=date.today())
+        self.plan = Conversation(self.session)
+        self.expired = False
         self.offline = queue_offline_once
         self.phase = "ready"
         self.cursor = token_urlsafe()
@@ -34,6 +37,9 @@ class LocalCall:
         self.binding = None
         proposal = Proposal(**self.ids, **request.model_dump())
         decision = self.control.propose(proposal, self.proof)
+        if decision.code == "DENIED_UNVERIFIED" and self.proof:
+            self.expired = True
+            self.proof = None
         if decision.code == "CONFIRM_REQUIRED":
             fields = decision.fields
             self.binding = Confirmation(
@@ -58,7 +64,8 @@ class LocalCall:
         decision = self.control.keypad(Keypad(**self.ids, code=digits))
         if decision.code == "VERIFIED":
             self.proof = decision.fields["signature"]
-            return self.session.resume()
+            resumed = self.session.resume()
+            return self.plan.advance(resumed) if self.plan.current else resumed
         if decision.code == "LOCKED":
             self.session.clear()
             return say(
@@ -160,18 +167,55 @@ class LocalCall:
                     if stopped.kind == "cancelled":
                         new = self.session.turn(value)
                         reply = replace(new, text=stopped.text + " " + new.text)
+                elif self.plan.choices and q and not self.session.pending:
+                    reply = self.plan.choose(value)
+                elif (
+                    self.phase == "clarify"
+                    and self.plan.remaining
+                    and self.plan.current
+                ):
+                    reply = self.plan.advance(self.session.turn(value))
                 else:
-                    reply = self.session.turn(value)
+                    reply = self.plan.start(value)
             elif action == "verify" and self.phase == "verify":
                 reply = self.verify(value)
             elif action == "confirm" and self.phase == "confirm" and self.binding:
                 reply = self.confirm()
                 self.session.last_result = reply
+                if self.plan.current:
+                    reply = self.plan.advance(reply)
             elif action == "cancel" and self.phase in ("verify", "confirm"):
                 reply = self.session.cancel()
+                for item in self.plan.items:
+                    if item.outcome in {"confirm", "verify"}:
+                        item.outcome = "cancelled"
+                self.plan.remaining.clear()
             else:
                 raise Stale
+            if reply.kind == "verify" and self.expired:
+                notice = {
+                    "en": "Your verification session expired.",
+                    "hi": "आपके सत्यापन की अवधि समाप्त हो गई है।",
+                    "hinglish": "Aapka verification session expire ho gaya hai.",
+                }
+                reply = replace(reply, text=notice[reply.language] + " " + reply.text)
+                self.expired = False
             reply = self.handoff.observe(reply)
+            if self.plan.direct and reply.queue:
+                ack = self.handoff.accept(available=not self.offline)
+                self.offline = False
+                reply = replace(
+                    ack,
+                    text=(reply.text + " " + ack.text).strip(),
+                    citations=reply.citations,
+                )
+                self.plan.direct = False
+            for item in self.plan.events():
+                self.control._audit(
+                    self.ids["call_id"],
+                    "question_outcome",
+                    f"{item['number']} {item['topic']} {item['outcome']}",
+                )
         self.phase = reply.kind
         self.cursor = token_urlsafe()
         sources = [
@@ -180,6 +224,8 @@ class LocalCall:
         ]
         return {
             "bank": reply.bank,
+            "outcomes": self.plan.events(),
+            "summary": self.plan.summary(),
             "cursor": self.cursor,
             "kind": reply.kind,
             "text": reply.text,
@@ -196,7 +242,7 @@ class LocalCall:
                 self._close()
 
     def _close(self):
-        self.cursor = self.binding = self.proof = self.session = None
+        self.cursor = self.binding = self.proof = self.session = self.plan = None
         call = self.ids["call_id"]
         with self.control._serial(call):
             self.control._consume(call, invalidate=True)
