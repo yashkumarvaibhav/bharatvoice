@@ -65,3 +65,88 @@ def test_isolated_calls(monkeypatch, simulation, db):
             fresh.step(cursor, "confirm")
         verify(fresh)
         assert db.execute("SELECT count(*) FROM verified_call").fetchone() == (0,)
+
+
+def test_shared_ledger_reopen_and_utc_rollover(monkeypatch, tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    from dialogue import budget
+
+    for name in ("CI", "GITHUB_ACTIONS"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(budget, "PATH", tmp_path / "demo.sqlite3")
+    monkeypatch.setattr(budget, "DEMO_CAPS", None)
+    budget.configure_demo(budget.PATH, 1, 2)
+
+    def attempt(stage):
+        try:
+            return budget.reserve("openai", stage, 10_000_000)
+        except budget.Limit:
+            return None
+
+    with ThreadPoolExecutor(3) as workers:
+        assert list(workers.map(attempt, ("asr", "live", "tts"))).count(1) == 1
+    budget.configure_demo(budget.PATH, 1, 2)
+    assert attempt("tts") is None
+    with budget.ledger() as db:
+        db.execute("UPDATE charges SET day=date('now','-1 day')")
+    assert attempt("live") == 2
+    budget.settle(2, 100, 50)
+    assert budget.reserve("openai", "tts", 9_700_000) == 3
+    with budget.ledger() as db:
+        db.execute("UPDATE charges SET day=date('now','-1 day')")
+    assert attempt("asr") is None
+
+
+def test_admission(monkeypatch):
+    import asyncio
+    import secrets
+    from time import time
+
+    from starlette.datastructures import Headers
+
+    from app.demo import AccessDenied, Demo, Limit
+
+    code = secrets.token_urlsafe()
+    monkeypatch.setenv("DEMO_ORIGINS", "https://demo.localhost")
+    monkeypatch.setenv("DEMO_ACCESS_CODE", code)
+    monkeypatch.setenv("DEMO_EXPIRES_AT", "2099-01-01T00:00:00Z")
+    monkeypatch.setenv("DEMO_CONCURRENCY", "1")
+    demo = Demo()
+
+    def allowed(origin, host="demo.localhost"):
+        return demo.allows(Headers({"origin": origin, "host": host}))
+
+    assert allowed("https://demo.localhost")
+    assert not allowed("http://demo.localhost")
+    assert not allowed("https://demo.localhost:443")
+    assert not allowed("https://demo.localhost.example")
+    assert not allowed("https://demo.localhost", "localhost")
+    assert not demo.allows(Headers())
+
+    class Socket:
+        value = ""
+
+        async def receive_text(self):
+            return self.value
+
+    async def run():
+        socket = Socket()
+        with pytest.raises(AccessDenied):
+            async with demo.admit(socket):
+                pytest.fail()
+        socket.value = code
+        async with demo.admit(socket):
+            with pytest.raises(Limit):
+                async with demo.admit(socket):
+                    pytest.fail()
+        demo.expires = time() + 0.02
+        with pytest.raises(TimeoutError):
+            async with demo.admit(socket):
+                await asyncio.sleep(0.1)
+        assert demo.slots == 1
+        with pytest.raises(Limit):
+            async with demo.admit(socket):
+                pytest.fail()
+
+    asyncio.run(run())

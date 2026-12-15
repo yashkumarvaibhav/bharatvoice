@@ -10,6 +10,7 @@ import sqlite3
 from contextlib import AsyncExitStack, closing
 from pathlib import Path
 
+from dialogue.budget import Limit
 from voice.providers import Transcript, language
 from voice.timing import mark
 
@@ -21,6 +22,11 @@ MODEL = "gpt-live-transcribe"
 def headers():
     if os.getenv("CI"):
         raise RuntimeError("Speech API disabled in CI")
+    if os.getenv("BV_HOSTED") == "1":
+        key = os.environ.get("OPENAI_API_KEY_DEMO", "").strip()
+        if not key:
+            raise RuntimeError("Demo credential missing")
+        return {"Authorization": "Bearer " + key}
     for line in KEY.read_text().splitlines():
         name, _, value = line.removeprefix("export ").partition("=")
         if name.strip() == "OPENAI_API_KEY_DEMO" and value.strip():
@@ -281,6 +287,8 @@ class MiniSpeech:
                     self.prompts[language, text] = [
                         part async for part in self.speak(text, language)
                     ]
+                except Limit:
+                    raise
                 except Exception:  # noqa: BLE001 - optional prefetch
                     return
 

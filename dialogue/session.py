@@ -11,6 +11,7 @@ from app.contracts import Action, Closed, Decision, Entities, Intent
 from dialogue.actions import NEG, REPEAT, UNSUPPORTED, channel_change, describe
 from dialogue.amounts import HISTORY, STRICT, WEEK, mention, scoped_digits
 from dialogue.answers import Language, Reply, answer, gap, say
+from dialogue.budget import Limit
 from dialogue.coverage import offer_question
 from dialogue.llm import READ, Deadline, Provider, Understanding
 from dialogue.refusals import forbidden, refusal
@@ -290,6 +291,8 @@ class Session:
             ):
                 return None
             return proposal
+        except Limit:
+            raise
         except Deadline:
             mark("deadline")
             self.timed_out = True

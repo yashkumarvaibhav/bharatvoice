@@ -1,4 +1,4 @@
-"""04c reservations in integer nanodollars. Never release an uncertain charge."""
+"""Demo and historical reservations in integer nanodollars. Never release an uncertain charge."""
 
 import os
 import sqlite3
@@ -11,13 +11,57 @@ CAPS = {"openai": CAP, "bedrock": 100_000_000}
 RATES = {"openai": (750, 4500), "bedrock": (300, 2500)}
 
 
+class Limit(RuntimeError):
+    """Public demo allowance exhausted."""
+
+
+# Configured only by the hosted entrypoint. Never reset historical ledgers.
+DEMO_CAPS = None
+
+
+def configure_demo(path, daily_cents, total_cents):
+    global PATH, DEMO_CAPS
+    if not (0 <= daily_cents <= total_cents <= 100_000):
+        raise ValueError("Invalid demo caps")
+    PATH = path
+    DEMO_CAPS = daily_cents * 10_000_000, total_cents * 10_000_000
+    with ledger() as db:
+        db.execute("SELECT day FROM charges LIMIT 1")
+
+
+def reserve_demo(db, provider, stage, cost):
+    # BEGIN IMMEDIATE serialises all three stages, including uncertain charges.
+    today, total = db.execute("""
+        SELECT COALESCE(sum(cost) FILTER (WHERE day=CURRENT_DATE),0),
+               COALESCE(sum(cost),0)
+        FROM charges
+    """).fetchone()
+    daily_cap, total_cap = DEMO_CAPS
+    if (
+        provider != "openai"
+        or cost <= 0
+        or today + cost > daily_cap
+        or total + cost > total_cap
+    ):
+        raise Limit
+    return db.execute(
+        "INSERT INTO charges(provider,stage,cost) VALUES(?,?,?)",
+        (provider, stage, cost),
+    ).lastrowid
+
+
 @contextmanager
 def ledger():
     PATH.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(PATH, timeout=10)) as db, db:
         db.execute("BEGIN IMMEDIATE")
-        db.execute("""CREATE TABLE IF NOT EXISTS charges(
-            provider TEXT, stage TEXT, cost INTEGER, prompt INTEGER, completion INTEGER)""")
+        if DEMO_CAPS is not None:
+            db.execute("""CREATE TABLE IF NOT EXISTS charges(
+                ticket INTEGER PRIMARY KEY, day TEXT NOT NULL DEFAULT CURRENT_DATE,
+                provider TEXT, stage TEXT, cost INTEGER, prompt INTEGER, completion INTEGER)""")
+        else:
+            db.execute("""CREATE TABLE IF NOT EXISTS charges(
+                provider TEXT, stage TEXT, cost INTEGER, prompt INTEGER, completion INTEGER)""")
         yield db
 
 
@@ -27,6 +71,8 @@ def reserve(provider, stage, cost, *, limit=None):
     if provider not in RATES or type(cost) is not int or cost < 0:
         raise ValueError("Invalid reservation")
     with ledger() as db:
+        if DEMO_CAPS is not None:
+            return reserve_demo(db, provider, stage, cost)
         total, turns, attempts = db.execute(
             "SELECT sum(cost),count(*),sum(stage=?) FROM charges WHERE provider=?",
             (stage, provider),
