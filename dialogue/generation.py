@@ -460,7 +460,7 @@ def checked(part, q, lang, context, diagnostic=None):
                 if DANGER.search(text):
                     raise Rejected("unsafe")
                 verify(context, p, claim["quote"], text)
-                text = sentence(render_band(p, claim["quote"], text, context, lang))
+                text = render_band(p, claim["quote"], sentence(text), context, lang)
                 try:
                     check(context, p, claim["quote"], text)
                 except Rejected as warning:

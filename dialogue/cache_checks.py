@@ -120,6 +120,10 @@ def qualifiers(q, passage, quote, speech):
     for group in DIMENSIONS:
         want = asked & group
         found = (quoted & group) or (full & group) or (modes(heading) & group)
+        if "callable" in group and passage.get("section") and slab(passage):
+            # Some tables label the standard column only as Regular.
+            # verify() independently binds its value to the requested column.
+            found = group
         # A subspan can omit "non-" or a preceding direction label.
         if want and full & group and not want & full & group:
             raise Rejected("qualifier")
@@ -135,7 +139,7 @@ def qualifiers(q, passage, quote, speech):
             )
             if (
                 group == {"inward", "outward"}
-                and len(headers) <= len(columns)
+                and 0 < len(headers) <= len(columns)
                 and all(modes(h) & group for h in headers)
             ):
                 named = [

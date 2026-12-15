@@ -99,7 +99,9 @@ def options(part, lang):
     labels = part.get("options")
     if not labels:
         labels = re.split(
-            r"\s+(?:or|ya|या)\s+", part.get("clarify", "").strip(" ?।"), flags=re.IGNORECASE
+            r"\s+(?:or|ya|या)\s+",
+            part.get("clarify", "").strip(" ?।"),
+            flags=re.IGNORECASE,
         )
     if not isinstance(labels, list) or not 2 <= len(labels) <= 5:
         return None
