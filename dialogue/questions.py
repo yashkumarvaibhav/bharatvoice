@@ -1,0 +1,251 @@
+"""Split independent requests without breaking comparisons or action safeguards."""
+
+import re
+from dataclasses import dataclass
+
+from dialogue.conditions import CARDS, SAVINGS
+from dialogue.refusals import forbidden
+from dialogue.rewrite import existing_read, private_query
+from dialogue.session import redact
+from kb.retrieve import terms
+
+PRIVATE = re.compile(
+    r"\b(?:my|mine|mera|meri|mere|our|apna|apni|apne|we have|did i|i have|myself|ending|last four)\b|मेर[ेीा]|अपन[ेाी]|आखिरी|अंतिम अंक"
+)
+ACTION = re.compile(
+    r"\b(?:enable|disable|block|unblock|freeze|unfreeze|turn off|turn on|switch on|switch off|lost|stolen|cancel|band kar|chalu kar)\b|ब्लॉक|रोक दो|बंद कर|चालू कर|खो गया|रद्द"
+)
+URGENT = re.compile(
+    r"fraud|unauthori[sz]ed|unrecogni[sz]ed|didn.t make|did not make|nahi kiya|नहीं किया|धोखा|ठगी"
+)
+
+
+@dataclass
+class Question:
+    number: int
+    text: str
+    private: bool
+    topic: str
+    outcome: str = ""
+    team: str | None = None
+
+    def event(self):
+        return {
+            "number": self.number,
+            "topic": self.topic,
+            "outcome": self.outcome,
+            "team": self.team,
+        }
+
+
+def topic(q):
+    """Closed summary labels only. Never persist caller text or identifiers."""
+    keys = terms(q)
+    labels = (
+        "fraud",
+        "dispute",
+        "locker",
+        "insurance",
+        "mutual",
+        "demat",
+        "upi",
+        "neft",
+        "rtgs",
+        "imps",
+        "emi",
+        "loan",
+        "fd",
+        "rd",
+        "deposit",
+        "card",
+        "balance",
+        "saving",
+        "account",
+        "transaction",
+        "payment",
+    )
+    name = next((k for k in labels if k in keys), "general")
+    features = (
+        "replacement",
+        "markup",
+        "penalty",
+        "discount",
+        "charge",
+        "fee",
+        "limit",
+        "interest",
+        "rate",
+        "maturity",
+        "balance",
+        "due",
+        "status",
+        "document",
+        "eligibility",
+        "payment",
+        "transfer",
+        "amount",
+        "tenure",
+        "reward",
+        "refund",
+    )
+    feature = next((k for k in features if k in keys and k != name), "enquiry")
+    return name + " " + feature
+
+
+def personal(q):
+    if (
+        ACTION.search(q)
+        or PRIVATE.search(q)
+        and (terms(q) & {"emi", "saving", "fd", "loan"})
+    ):
+        return True
+    if existing_read(q):
+        return True
+    return bool(
+        private_query(q)
+        or PRIVATE.search(q)
+        and re.search(
+            r"balance|outstanding|limit|dues?|matur|amount|statement|transaction|paid|left|status|loan|emi|बैलेंस|बकाया|राशि|खाते में|लोन|किस्त|कार्ड|कटे|कटा",
+            q,
+        )
+        and not re.search(r"minimum|eligibility|apply|if i|khol|खोल|न्यूनतम", q)
+    )
+
+
+def domain(q):
+    keys = terms(q)
+    if keys & {
+        "insurance",
+        "health",
+        "policy",
+        "sip",
+        "mutual",
+        "demat",
+        "fund",
+        "investment",
+    }:
+        return "investment"
+    if keys & {"dispute", "fraud"}:
+        return "dispute"
+    if keys & {"locker", "passbook", "पासबुक"}:
+        return "locker"
+    if keys & {"upi", "neft", "imps", "rtgs"}:
+        return "payment"
+    if keys & {"card", "credit", "debit", "atm", "pos", "ecom"} or keys & CARDS:
+        return "card"
+    if keys & {"loan", "emi", "instalment"}:
+        return "loan"
+    if keys & {"fd", "rd", "fcnr", "deposit"}:
+        return "deposit"
+    if keys & ({"saving", "balance", "account"} | SAVINGS):
+        return "account"
+    return ""
+
+
+def split(raw):
+    q = redact(raw)
+    if not q or forbidden(q) or URGENT.search(q):
+        return [Question(1, q, False, "restricted enquiry")]
+    if re.search(r"\b(?:not|except|instead|mat|nahi)\b|नहीं|मत ", q) and ACTION.search(
+        q
+    ):
+        return [Question(1, q, True, topic(q))]
+    pieces = re.split(
+        r"(?:[?？;।]+|(?<!\d)\.(?=\s)|,(?!\d)|\b(?:and then|and also|also|and|then|aur|phir)\b|और|फिर)",
+        q,
+    )
+    parts = []
+    for piece in pieces:
+        fragment = piece.strip(" ,।?!")
+        if not fragment:
+            continue
+        if not parts:
+            parts.append(fragment)
+            continue
+        left = parts[-1]
+        change = personal(left) != personal(fragment)
+        before, after = domain(left), domain(fragment)
+        ask = re.search(
+            r"\b(?:what|how|can|need|amount|fee|charge|price|cost|when|date|tenure|status|annual|apply|tell|last|kyc|charges|quota|policy|suspend|earns|earned|covered|eligible|renewal|interest|discount|is there|exact|limit|maximum|minimum|rate|points|kitn\w*|bata\w*|kya|check|owe|payout|nominee|renewal|kyc)\b|कितन|क्या|शुल्क|तारीख|दर |मिलता|राशि|ब्याज|पैसे|देख|सुविधा|जोड़|लगते|महीन",
+            fragment,
+        )
+        complete = re.search(
+            r"\b(?:what|how|can|need|amount|fees?|charges?|price|cost|when|date|tenure|interest|balance|limit|emi|status|charges|fees|loan|apply|allowed|redeem|manages|are|opening|account|खाता|ऋण|है|मिलता|चाहिए|सुविधा|ब्याज|redeem|kyc|kitn\w*|bata\w*|kya|check|owe|quota|loan amount)\b|कितन|क्या|शुल्क|तारीख|दर |मिलता|राशि|ब्याज|पैसे|देख|सुविधा|जोड़|लगते|महीन|लोन|खाता",
+            left,
+        )
+        new_request = bool(
+            ask and complete and (before or after) and len(fragment.split()) >= 3
+        )
+        # Do not divide a comparison, a compound qualifier or a correction.
+        if (
+            not new_request
+            and not (
+                before
+                and change
+                and (PRIVATE.search(fragment) or ACTION.search(fragment))
+            )
+        ) or (
+            not change
+            and re.search(r"compare|versus|difference| vs |तुलना|फर्क|अंतर", left)
+            and not PRIVATE.search(fragment)
+        ):
+            parts[-1] += " and " + fragment
+        else:
+            parts.append(fragment)
+    if len(parts) < 2 or sum(bool(ACTION.search(s)) for s in parts) > 1:
+        parts = [q]
+    items = []
+    inherited = ""
+    for i, part in enumerate(parts, 1):
+        family = domain(part)
+        owner = personal(part)
+        if not family and inherited:
+            if items[-1].private and re.search(
+                r"nominee|registered|payout|opening date|खोलने की|तारीख क्या थी", part
+            ):
+                owner = True
+            part = ("my " if owner else "") + inherited + " " + part
+        if family:
+            inherited = subject(part)
+        items.append(Question(i, part, owner, topic(part)))
+    return items
+
+
+def subject(q):
+    keys = terms(q)
+    for name in (
+        "personal loan",
+        "gold loan",
+        "home loan",
+        "mutual fund",
+        "health insurance",
+        "debit card",
+        "credit card",
+        "fd overdraft",
+        "fcnr",
+        "fd",
+        "rd",
+        "locker",
+        "upi",
+        "loan",
+        "saving",
+        "card",
+        "emi",
+    ):
+        if set(name.split()) <= keys:
+            return name
+    return ""
+
+
+def status(kind):
+    return {
+        "answer": "answer",
+        "read": "answer",
+        "applied": "answer",
+        "handoff": "transfer",
+        "acknowledged": "transfer",
+        "receipt_pending": "transfer",
+        "pending": "transfer",
+        "verify": "verify",
+        "confirm": "confirm",
+    }.get(kind, kind)

@@ -35,6 +35,8 @@ Intent = Literal[
     "benefits",
     "salary_account",
     "maintenance",
+    "account_type",
+    "account_opened",
     "fee_debit",
     "salary_card",
     "salary_selection",

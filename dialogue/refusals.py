@@ -31,7 +31,16 @@ def forbidden(q):
         or not re.search(r"last (?:four|4)|आखिरी|अंतिम", q)
     ):
         return "number"
-    if OWNER.search(re.sub(r"\buske baad\b", "afterwards", q)):
+    # A possessive referring back to an explicitly owned product does
+    # not introduce a second account holder.
+    owner_text = re.sub(r"\buske baad\b", "afterwards", q)
+    if re.search(r"\b(?:meri|mere|mera) (?:fd|loan|account|card)\b", q):
+        owner_text = re.sub(
+            r"\buska (?=(?:exact )?(?:maturity|payout|rate|balance))",
+            "its ",
+            owner_text,
+        )
+    if OWNER.search(owner_text):
         return "owner"
     return None
 

@@ -1226,6 +1226,10 @@ class Session:
                 "Accounts",
             )
         if code in ("OK", "PARTIAL"):
+            from dialogue.holdings import formatted
+
+            if result := formatted(self.language, request, decision):
+                return result
             if (
                 request.intent == "balance"
                 and code == "OK"

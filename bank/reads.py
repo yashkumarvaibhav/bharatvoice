@@ -13,6 +13,8 @@ SAVINGS = {
     "benefits",
     "salary_account",
     "maintenance",
+    "account_type",
+    "account_opened",
     "fee_debit",
     "salary_card",
     "salary_selection",
@@ -49,6 +51,7 @@ CREDIT = {
     "cc_target",
 }
 GAPS = {
+    "account_opened": "account_opening_date",
     "salary_account": "salary_designation",
     "salary_selection": "salary_designation",
     "maintenance": "average_balance_history",
@@ -284,6 +287,8 @@ def read(conn, customer, intent, e):
             if len(accounts) != 1 or intent == "balances":
                 return result("CHOOSE_ACCOUNT", labels=[a["last4"] for a in accounts])
             a = accounts[0]
+            if intent == "account_type":
+                return facts(account_type=a["account_type"])
             if intent in {"minimum", "benefits"}:
                 return facts("product_terms", account_type=a["account_type"])
             gaps = {
