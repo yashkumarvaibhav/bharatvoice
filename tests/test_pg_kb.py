@@ -6,7 +6,7 @@ import pytest
 
 from dialogue.answers import DIGEST, approved_passages
 from kb import chunks
-from kb.postgres import fuse, pack, rank
+from kb.postgres import fetch_selected, fuse, pack, rank
 
 
 def test_rrf_and_section_budget():
@@ -41,7 +41,12 @@ def test_pg_index(monkeypatch):
         assert chunks.build(db, None) == 0 and sum(calls) == n
         assert rank(db, "personal loan tenure", np.ones(512))
         assert rank(db, "personal loan tenure", None)
+        selected = fetch_selected(db, [["assets-p8", "unknown"]])
+        assert selected == [["assets-p8"]]
+        _, ids = pack([["assets-p0", "assets-p9"]], selected=selected)
+        assert ids[:2] == ["assets-p8", "assets-p9"] and ids.count("assets-p9") == 1
         db.execute("UPDATE kb_chunk SET kb_hash='stale'")
+        assert fetch_selected(db, selected) == [[]]
         assert not rank(db, "loan", None)
         assert chunks.build(db, None) == n
         assert db.execute(

@@ -124,7 +124,7 @@ def plan(model, data, diagnostic):
     slots = []
     queries = []
     requests = []
-    from dialogue.holdings import intent, field_requested
+    from dialogue.holdings import field_requested, intent
     from dialogue.questions import PRIVATE
     from dialogue.rewrite import product_terms
 

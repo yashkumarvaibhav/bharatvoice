@@ -155,3 +155,56 @@ def test_planner_cannot_decline_before_search(monkeypatch):
     monkeypatch.setattr(generation, "retrieve", search)
     (part,) = generation.propose(model, q, "en")
     assert calls == ["PLAN", "search", "ANSWER"] and part.reply.citations == (row,)
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "my debit card annual fee",
+        "meri fd agar kholun toh rate kya hai",
+        "मेरी बेटी के लिए खाता खोलने का शुल्क",
+        "my daughter's eligibility",
+        "my credit card benefits",
+        "my savings minimum balance",
+    ],
+)
+def test_misclassified_public_fields_retrieved(monkeypatch, q):
+    from dialogue import generation
+    from dialogue.llm import Model
+
+    calls = []
+
+    def complete(*args):
+        calls.append(args[3]["mode"])
+        if calls[-1] == "PLAN":
+            return {
+                "parts": [
+                    {
+                        "question": q,
+                        "type": "personal",
+                        "personal_field": "balance",
+                        "section_ids": ["assets-p8", "bogus"],
+                    }
+                ]
+            }
+        return {
+            "parts": [
+                {
+                    "question": q,
+                    "type": "public",
+                    "status": "clarify",
+                    "clarify": "amount",
+                    "team": "General",
+                }
+            ]
+        }
+
+    def retrieve(_, queries, selected):
+        assert selected == [["assets-p8"]]
+        return "section", ["assets-p9"]
+
+    monkeypatch.setattr(generation, "completion", complete)
+    monkeypatch.setattr(generation, "retrieve", retrieve)
+    (part,) = generation.propose(Model("openai"), q, "en")
+    assert part.reply.kind == "clarify" and part.reply.text == "What amount?"
+    assert calls == ["PLAN", "ANSWER"]

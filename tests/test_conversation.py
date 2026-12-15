@@ -289,3 +289,75 @@ def test_current_keypad_without_pending_step_does_not_verify_or_write(caller, db
         assert not db.execute("SELECT 1 FROM card_write").fetchone()
     finally:
         call.close()
+
+
+def test_ordered_queue_survives_retry_and_lost_session_slot(caller, monkeypatch):
+    from app.contracts import result
+
+    def planner(*args):
+        # Deliberately reversed proposal, including an incorrect team.
+        return {
+            "parts": [
+                {
+                    "question": "UPI cooling period",
+                    "type": "not_in_kb",
+                    "team": "Loans",
+                },
+                {"question": "my EMI", "type": "personal", "personal_field": "emi_due"},
+                {
+                    "question": "my FD balance",
+                    "type": "personal",
+                    "personal_field": "fd_summary",
+                },
+            ]
+        }
+
+    monkeypatch.setattr("dialogue.generation.completion", planner)
+    monkeypatch.setattr("dialogue.generation.retrieve", lambda *_: ("", []))
+    call = LocalCall(caller.control, caller.entry.customer_id, "en")
+    call.session.provider = Model("openai")
+    call.session.cascade = True
+    try:
+        first = call.step(
+            call.cursor, "turn", "My FD balance, my EMI and UPI cooling period?"
+        )
+        assert first["kind"] == "verify" and len(call.plan.pending_reads) == 2
+        with monkeypatch.context() as patch:
+            patch.setattr(call.control, "keypad", lambda _: result("DENIED_UNVERIFIED"))
+            failed = call.step(call.cursor, "verify", caller.entry.code)
+            assert (
+                failed["kind"] == "verify"
+                and failed["text"]
+                and "₹" not in failed["text"]
+            )
+        call.session.active = None
+        final = call.step(call.cursor, "verify", caller.entry.code)
+        assert final["kind"] == "acknowledged" and final["team"] == "Payments"
+        assert (
+            final["text"].index("FD balance")
+            < final["text"].index("EMI")
+            < final["text"].index("cooling period")
+        )
+        assert not call.plan.pending_reads
+    finally:
+        call.close()
+
+
+@pytest.mark.parametrize(
+    "q,expected",
+    [
+        ("standing instructions", "Payments"),
+        ("मेरे खाते की केवाईसी", "Accounts & Deposits"),
+        ("unrecognised credit card charge", "Disputes"),
+        ("loan fraud", "Fraud"),
+        ("no-dues certificate", "Loans"),
+        ("debit card controls", "Cards"),
+        ("mutual fund SIP", "Investments & Insurance"),
+        ("unrelated", "General"),
+    ],
+)
+def test_team_requires_product_support(q, expected):
+    from dialogue.teams import destination
+
+    assert destination(q, [], "Cards") == expected
+    assert destination("how long", ["assets-p8"], "Cards") == "Loans"
