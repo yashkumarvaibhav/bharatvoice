@@ -977,8 +977,16 @@ class Session:
                 or LABEL.search(original)
                 and not re.search(r"₹|rupees|inr|रुपये", original)
             ):
-                self.route = "writer"
-                generated = product_reply(self.provider, original, self.language)
+                from dialogue.lookup import lookup
+
+                mark("fact_lookup")
+                generated = lookup(original, self.language)
+                if generated:
+                    self.route = "facts"
+                    mark("fact_hit")
+                else:
+                    self.route = "writer"
+                    generated = product_reply(self.provider, original, self.language)
                 if generated:
                     self.clear()
                     self.parsed = None

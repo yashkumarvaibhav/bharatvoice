@@ -1,0 +1,4316 @@
+{
+ "version": 1,
+ "kb_sha256": "a505b168466ab6f8a7f7189c2f3650068ae1e205e983db2936e4c41262cd30cf",
+ "review": [
+  {
+   "id": "assets-p0",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p2",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p3",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p6",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p8",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p10",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p12",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p15",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p17",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p19",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p21",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p23",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p26",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p27",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p33",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p37",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p42",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p43",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p47",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p49",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p51",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p53",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p55",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p59",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p60",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p66",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p74",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p76",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p77",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p82",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p86",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p89",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p92",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p96",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p99",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p107",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p108",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p110",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p112",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p114",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p117",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p118",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p126",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p127",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p132",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p136",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p137",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p143",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p144",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p152",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p154",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p156",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p157",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p161",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p165",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p169",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p173",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p178",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p179",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p181",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p183",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p184",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p193",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p194",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p196",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p197",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p199",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p201",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p203",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p205",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p207",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p210",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p211",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p216",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p217",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p220",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p221",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p228",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p236",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p238",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p239",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p243",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p247",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p251",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p255",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p256",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p258",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p260",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p262",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p264",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p272",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p273",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p276",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p280",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p282",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p285",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p286",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p292",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p294",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p295",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p297",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p299",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p302",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p304",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p306",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p307",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p312",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p314",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p315",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p316",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p321",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p322",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p323",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p329",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p332",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p335",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p340",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p343",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p349",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p351",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p352",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p357",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p358",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p362",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p363",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p365",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p367",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p369",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p370",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p374",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p376",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p377",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p385",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p387",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p389",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p393",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p398",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p400",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p404",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p409",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p411",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p424",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p426",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p428",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p432",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p438",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p440",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p444",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p452",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p453",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p459",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p467",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p469",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p470",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p474",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p478",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p482",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p486",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p491",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p492",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p494",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p497",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p499",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p501",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p503",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p505",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p506",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p507",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p509",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p517",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p518",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p519",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p524",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p525",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p528",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p529",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p538",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p540",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p542",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p543",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p545",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p547",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p551",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p553",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p555",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p557",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p559",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p560",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p566",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p571",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p572",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p574",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p576",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p577",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p578",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p581",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p583",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p584",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p591",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p596",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p598",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p599",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p601",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p603",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p605",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p611",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p0",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p12",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p15",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p16",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p18",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p21",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p23",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p26",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p31",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p35",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p38",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p39",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p50",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p51",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p62",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p65",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p66",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p68",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p71",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p73",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p76",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p81",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p85",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p88",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p89",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p100",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p101",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p102",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p105",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p109",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p114",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p116",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p117",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p120",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p125",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p126",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p129",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p130",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p133",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p136",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p137",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p143",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p144",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p148",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p149",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p154",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p156",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p157",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p158",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p160",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p164",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p167",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p172",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p178",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p181",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p182",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p187",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p188",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p193",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p194",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p197",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p200",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p202",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p203",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p204",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p205",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p210",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p213",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p214",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p215",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p218",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p219",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p224",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p225",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p228",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p233",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p237",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p238",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p240",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p241",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p245",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p248",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p249",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p252",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p258",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p264",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p265",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p270",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p272",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p273",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p274",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p277",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p278",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p281",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p283",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p287",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p288",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p292",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p293",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p297",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p298",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p304",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p305",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p306",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p308",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p310",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p313",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p314",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p318",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p319",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p321",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p323",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p326",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p331",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p334",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p338",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p339",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p344",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p346",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p347",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p348",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p351",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p352",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p357",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p362",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p364",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p369",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p373",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p374",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p375",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p380",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p381",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p382",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p383",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p385",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p386",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p392",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p393",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p398",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p401",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p403",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p404",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p407",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p412",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p414",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p415",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p418",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p419",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p423",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p424",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p428",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p429",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p433",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p434",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p437",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p441",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p444",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p445",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p450",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p452",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p453",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p454",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p457",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p460",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p463",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p465",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p469",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p473",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p474",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p478",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p479",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p484",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p485",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p487",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p489",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p491",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p493",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p494",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p499",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p502",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p503",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p505",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p506",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p509",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p512",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p513",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p516",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p520",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p524",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p525",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p526",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p533",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p535",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p538",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p543",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p544",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p548",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p550",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p551",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p553",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p554",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p557",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p559",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p562",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p565",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p567",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p569",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p570",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p574",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p576",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p579",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p581",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p582",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p583",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p587",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p588",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p592",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p593",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p601",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p602",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p604",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p606",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p608",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p609",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p610",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p615",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p617",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p618",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p619",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p622",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p624",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p628",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p630",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p632",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p635",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p639",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p641",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p642",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p646",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p647",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p653",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p654",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p659",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p660",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p661",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p667",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p668",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p670",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p671",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p674",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p676",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p678",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p680",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p682",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p688",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p692",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p694",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p696",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p697",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p709",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p710",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p717",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p718",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p722",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p724",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p725",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p733",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p734",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p736",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p737",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p740",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p743",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p745",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p747",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p748",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p749",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p752",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p757",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p759",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p761",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p763",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p764",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p767",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p768",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p772",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p777",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p778",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p779",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p783",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p784",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p788",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p796",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p797",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p799",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p800",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p801",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p802",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p803",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p805",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p806",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p808",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p809",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p811",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p813",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p816",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p817",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p822",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p825",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p826",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p828",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p829",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p832",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p835",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p837",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p840",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p842",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p847",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p851",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p855",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p860",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p861",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p866",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p869",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p871",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p872",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p877",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p878",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p879",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p880",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p883",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p886",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p889",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p892",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p895",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p899",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p903",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p907",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p911",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p913",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p916",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p918",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p919",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p923",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p924",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p926",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p930",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p933",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p934",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p938",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p941",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p942",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p944",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p945",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p951",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p952",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p958",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p959",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p960",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p969",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p970",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p976",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p977",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p982",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p983",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p987",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p988",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p991",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p992",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p993",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1001",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1002",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1004",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1011",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1012",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1013",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1017",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1018",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1022",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1023",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1027",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1028",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1033",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1034",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1038",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1039",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1043",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1044",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1045",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1049",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1050",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1055",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1056",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1061",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1063",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1064",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1068",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1069",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1078",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1079",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1088",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1090",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1092",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1094",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1102",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "casa-p1104",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p0",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p1",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p3",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p4",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p7",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p10",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p13",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p15",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p20",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p21",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p30",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p31",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p33",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p39",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p40",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p45",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p46",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p48",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p50",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p51",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p52",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p82",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p86",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p90",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p100",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p101",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p102",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p103",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p104",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p105",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p107",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p108",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p112",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p115",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p118",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p120",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p122",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p124",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p127",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p128",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p133",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p136",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p137",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p138",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p139",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p140",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p141",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p145",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p147",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p149",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p150",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p151",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p157",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p160",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p161",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p163",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p168",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p169",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p174",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p179",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p180",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p185",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p189",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p190",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p194",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p197",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p198",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p202",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p206",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p207",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p216",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p217",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p221",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p222",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p224",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p225",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p227",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p232",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p237",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p239",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p244",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p248",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p250",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p255",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p260",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p262",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p267",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p271",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p272",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p273",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p277",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p278",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p282",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p283",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p286",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p289",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p290",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p295",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p296",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p299",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p300",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p304",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p306",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p308",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "mf-p309",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "rates-1-0-1",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "rates-3-1-0",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "rates-4-1-5",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "rates-6-0-18",
+   "reason": "excluded_or_heading"
+  },
+  {
+   "id": "assets-p78",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Home Loan",
+    "variant": "Home Purchase Loan",
+    "attribute": "purpose",
+    "conditions": {},
+    "value": "buying a house or flat",
+    "unit": "",
+    "date": null,
+    "id": "assets-p78",
+    "quote": "For buying a house or flat."
+   }
+  },
+  {
+   "id": "assets-p83",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Home Loan",
+    "variant": "Home Construction Loan",
+    "attribute": "purpose",
+    "conditions": {},
+    "value": "constructing a residential property",
+    "unit": "",
+    "date": null,
+    "id": "assets-p83",
+    "quote": "For constructing a residential property."
+   }
+  },
+  {
+   "id": "assets-p87",
+   "reason": "empty",
+   "proposal": {
+    "product": "AU Home Loan",
+    "variant": "Home Improvement Loan",
+    "attribute": "",
+    "conditions": {},
+    "value": "For renovation, repair, or upgrading an existing home.",
+    "unit": "",
+    "date": null,
+    "id": "assets-p87",
+    "quote": "For renovation, repair, or upgrading an existing home."
+   }
+  },
+  {
+   "id": "assets-p90",
+   "reason": "empty",
+   "proposal": {
+    "product": "AU Home Loan",
+    "variant": "Home Loan Balance Transfer",
+    "attribute": "",
+    "conditions": {},
+    "value": "Transfer an existing home loan from another lender to AU Bank.",
+    "unit": "",
+    "date": null,
+    "id": "assets-p90",
+    "quote": "Transfer an existing home loan from another lender to AU Bank."
+   }
+  },
+  {
+   "id": "assets-t1-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "assets-p190",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Vehicle Loan",
+    "variant": "",
+    "attribute": "Customer segment",
+    "conditions": {},
+    "value": "Co-operative Societies",
+    "unit": "",
+    "date": null,
+    "id": "assets-p190",
+    "quote": "Co-operative Societies"
+   }
+  },
+  {
+   "id": "assets-p191",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Vehicle Loan",
+    "variant": "",
+    "attribute": "Customer segment",
+    "conditions": {},
+    "value": "Trusts",
+    "unit": "",
+    "date": null,
+    "id": "assets-p191",
+    "quote": "Trusts"
+   }
+  },
+  {
+   "id": "assets-p192",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Vehicle Loan",
+    "variant": "",
+    "attribute": "Customer segment",
+    "conditions": {},
+    "value": "Hindu Undivided Families (HUFs)",
+    "unit": "",
+    "date": null,
+    "id": "assets-p192",
+    "quote": "Hindu Undivided Families (HUFs)"
+   }
+  },
+  {
+   "id": "assets-p223",
+   "reason": "condition_applicability",
+   "proposal": {
+    "product": "AU Vehicle Loan",
+    "variant": "",
+    "attribute": "Decide",
+    "conditions": {
+     "applicability": "before Taking a Vehicle Loan"
+    },
+    "value": "the down payment amount in advance",
+    "unit": "",
+    "date": null,
+    "id": "assets-p223",
+    "quote": "Decide the down payment amount in advance."
+   }
+  },
+  {
+   "id": "assets-t2-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "assets-p274",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Loan Against Vehicle",
+    "variant": "Individuals",
+    "attribute": "Need funds",
+    "conditions": {
+     "applicability": "without selling their vehicle"
+    },
+    "value": "immediate funds",
+    "unit": "",
+    "date": null,
+    "id": "assets-p274",
+    "quote": "Need immediate funds without selling their vehicle."
+   }
+  },
+  {
+   "id": "assets-p275",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Loan Against Vehicle",
+    "variant": "Individuals",
+    "attribute": "Looking for borrowing",
+    "conditions": {
+     "applicability": "compared to unsecured loans"
+    },
+    "value": "lower-cost borrowing",
+    "unit": "",
+    "date": null,
+    "id": "assets-p275",
+    "quote": "Looking for lower-cost borrowing compared to unsecured loans."
+   }
+  },
+  {
+   "id": "assets-t3-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "assets-p317",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Micro Business Loan",
+    "variant": "Loans Against Multiple Collateral Types",
+    "attribute": "collateral types",
+    "conditions": {},
+    "value": "Rural properties",
+    "unit": "",
+    "date": null,
+    "id": "assets-p317",
+    "quote": "Rural properties"
+   }
+  },
+  {
+   "id": "assets-p318",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Micro Business Loan",
+    "variant": "Loans Against Multiple Collateral Types",
+    "attribute": "collateral types",
+    "conditions": {},
+    "value": "Urban properties",
+    "unit": "",
+    "date": null,
+    "id": "assets-p318",
+    "quote": "Urban properties"
+   }
+  },
+  {
+   "id": "assets-p319",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Micro Business Loan",
+    "variant": "Loans Against Multiple Collateral Types",
+    "attribute": "collateral types",
+    "conditions": {},
+    "value": "Local collateral securities",
+    "unit": "",
+    "date": null,
+    "id": "assets-p319",
+    "quote": "Local collateral securities"
+   }
+  },
+  {
+   "id": "assets-p324",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Micro Business Loan",
+    "variant": "Retail & Trade",
+    "attribute": "business types",
+    "conditions": {},
+    "value": "Kirana stores",
+    "unit": "",
+    "date": null,
+    "id": "assets-p324",
+    "quote": "Kirana stores"
+   }
+  },
+  {
+   "id": "assets-p325",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Micro Business Loan",
+    "variant": "Retail & Trade",
+    "attribute": "business types",
+    "conditions": {},
+    "value": "General stores",
+    "unit": "",
+    "date": null,
+    "id": "assets-p325",
+    "quote": "General stores"
+   }
+  },
+  {
+   "id": "assets-p326",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Micro Business Loan",
+    "variant": "Retail & Trade",
+    "attribute": "business types",
+    "conditions": {},
+    "value": "Provision stores",
+    "unit": "",
+    "date": null,
+    "id": "assets-p326",
+    "quote": "Provision stores"
+   }
+  },
+  {
+   "id": "assets-p327",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Micro Business Loan",
+    "variant": "Retail & Trade",
+    "attribute": "business types",
+    "conditions": {},
+    "value": "Shopkeepers",
+    "unit": "",
+    "date": null,
+    "id": "assets-p327",
+    "quote": "Shopkeepers"
+   }
+  },
+  {
+   "id": "assets-p328",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Micro Business Loan",
+    "variant": "Retail & Trade",
+    "attribute": "business types",
+    "conditions": {},
+    "value": "Wholesalers",
+    "unit": "",
+    "date": null,
+    "id": "assets-p328",
+    "quote": "Wholesalers"
+   }
+  },
+  {
+   "id": "assets-p330",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Micro Business Loan",
+    "variant": "Professional Businesses",
+    "attribute": "businesses",
+    "conditions": {},
+    "value": "Self-employed professionals",
+    "unit": "",
+    "date": null,
+    "id": "assets-p330",
+    "quote": "Self-employed professionals"
+   }
+  },
+  {
+   "id": "assets-p336",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Micro Business Loan",
+    "variant": "Service Sector",
+    "attribute": "businesses",
+    "conditions": {},
+    "value": "Salons",
+    "unit": "",
+    "date": null,
+    "id": "assets-p336",
+    "quote": "Salons"
+   }
+  },
+  {
+   "id": "assets-p337",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Micro Business Loan",
+    "variant": "Service Sector",
+    "attribute": "businesses",
+    "conditions": {},
+    "value": "Restaurants",
+    "unit": "",
+    "date": null,
+    "id": "assets-p337",
+    "quote": "Restaurants"
+   }
+  },
+  {
+   "id": "assets-t4-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "assets-t5-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "assets-p460",
+   "reason": "variant",
+   "proposal": {
+    "product": "AU Term Loan",
+    "variant": "Term Loans",
+    "attribute": "Best Suited For",
+    "conditions": {},
+    "value": "SMEs and MSMEs.",
+    "unit": "",
+    "date": null,
+    "id": "assets-p460",
+    "quote": "SMEs and MSMEs."
+   }
+  },
+  {
+   "id": "assets-p461",
+   "reason": "variant",
+   "proposal": {
+    "product": "AU Term Loan",
+    "variant": "Term Loans",
+    "attribute": "Best Suited For",
+    "conditions": {},
+    "value": "Growing businesses requiring expansion capital.",
+    "unit": "",
+    "date": null,
+    "id": "assets-p461",
+    "quote": "Growing businesses requiring expansion capital."
+   }
+  },
+  {
+   "id": "assets-p462",
+   "reason": "variant",
+   "proposal": {
+    "product": "AU Term Loan",
+    "variant": "Term Loans",
+    "attribute": "Best Suited For",
+    "conditions": {},
+    "value": "Manufacturers investing in machinery.",
+    "unit": "",
+    "date": null,
+    "id": "assets-p462",
+    "quote": "Manufacturers investing in machinery."
+   }
+  },
+  {
+   "id": "assets-p463",
+   "reason": "variant",
+   "proposal": {
+    "product": "AU Term Loan",
+    "variant": "Term Loans",
+    "attribute": "Best Suited For",
+    "conditions": {},
+    "value": "Commercial property owners earning lease rentals.",
+    "unit": "",
+    "date": null,
+    "id": "assets-p463",
+    "quote": "Commercial property owners earning lease rentals."
+   }
+  },
+  {
+   "id": "assets-p464",
+   "reason": "variant",
+   "proposal": {
+    "product": "AU Term Loan",
+    "variant": "Term Loans",
+    "attribute": "Best Suited For",
+    "conditions": {},
+    "value": "Businesses seeking structured long-term financing solutions.",
+    "unit": "",
+    "date": null,
+    "id": "assets-p464",
+    "quote": "Businesses seeking structured long-term financing solutions."
+   }
+  },
+  {
+   "id": "assets-t6-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "assets-t7-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "assets-t8-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "assets-p589",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Gold Loan",
+    "variant": "",
+    "attribute": "guidelines and policies",
+    "conditions": {},
+    "value": "RBI guidelines and AU Bank's policies",
+    "unit": "",
+    "date": null,
+    "id": "assets-p589",
+    "quote": "RBI guidelines and AU Bank's policies"
+   }
+  },
+  {
+   "id": "casa-p25",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Royale Savings Account",
+    "variant": "",
+    "attribute": "shortfall charge",
+    "conditions": {
+     "applicability": "Thereafter"
+    },
+    "value": "6% of AMB shortfall, maximum Rs 600 per month",
+    "unit": "%",
+    "date": null,
+    "id": "casa-p25",
+    "quote": "Thereafter 6% of AMB shortfall, maximum Rs 600 per month."
+   }
+  },
+  {
+   "id": "casa-p69",
+   "reason": "value",
+   "proposal": {
+    "product": "AU Royale Savings Account",
+    "variant": "Eligibility",
+    "attribute": "or",
+    "conditions": {},
+    "value": "Fixed Deposit of Rs 20 lakh at group level with tenure of at least 6 months",
+    "unit": "Rs",
+    "date": null,
+    "id": "casa-p69",
+    "quote": "Average Monthly Balance (AMB) of Rs 1 lakh at family/group level, or"
+   }
+  },
+  {
+   "id": "casa-t1-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-t2-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-t3-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-t4-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-p275",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Vikaas Savings Account",
+    "variant": "",
+    "attribute": "interest",
+    "conditions": {
+     "applicability": "on savings balances"
+    },
+    "value": "up to 6.75% p.a.",
+    "unit": "%",
+    "date": null,
+    "id": "casa-p275",
+    "quote": "Earn up to 6.75% p.a. on savings balances."
+   }
+  },
+  {
+   "id": "casa-t5-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-t6-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-t7-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-p349",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Swadesh Savings Account",
+    "variant": "",
+    "attribute": "interest",
+    "conditions": {
+     "applicability": "on savings balances"
+    },
+    "value": "up to 6.75% p.a.",
+    "unit": "%",
+    "date": null,
+    "id": "casa-p349",
+    "quote": "Earn up to 6.75% p.a. on savings balances."
+   }
+  },
+  {
+   "id": "casa-t8-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-p405",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Kids Savings Account",
+    "variant": "AU Kids Savings Account",
+    "attribute": "interest",
+    "conditions": {
+     "applicability": "on savings balances"
+    },
+    "value": "up to 6.75% p.a.",
+    "unit": "%",
+    "date": null,
+    "id": "casa-p405",
+    "quote": "Earn up to 6.75% p.a. on savings balances."
+   }
+  },
+  {
+   "id": "casa-t9-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-t10-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-t11-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-t12-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-t13-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-p440",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-p446",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-p448",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-t14-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-t15-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-t16-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-t17-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-t18-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-t19-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-p620",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Senior Citizen Savings Account",
+    "variant": "",
+    "attribute": "interest",
+    "conditions": {
+     "applicability": "on savings balances"
+    },
+    "value": "up to 6.75% p.a.",
+    "unit": "%",
+    "date": null,
+    "id": "casa-p620",
+    "quote": "Earn up to 6.75% p.a. on savings balances."
+   }
+  },
+  {
+   "id": "casa-t20-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-t21-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-p672",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Institution Savings Account",
+    "variant": "",
+    "attribute": "interest",
+    "conditions": {
+     "applicability": "on savings balances"
+    },
+    "value": "up to 6.75% p.a.",
+    "unit": "%",
+    "date": null,
+    "id": "casa-p672",
+    "quote": "Earn up to 6.75% p.a. on savings balances."
+   }
+  },
+  {
+   "id": "casa-p683",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Institution Savings Account",
+    "variant": "",
+    "attribute": "payment method",
+    "conditions": {},
+    "value": "NEFT",
+    "unit": "",
+    "date": null,
+    "id": "casa-p683",
+    "quote": "NEFT"
+   }
+  },
+  {
+   "id": "casa-p684",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Institution Savings Account",
+    "variant": "",
+    "attribute": "payment method",
+    "conditions": {},
+    "value": "RTGS",
+    "unit": "",
+    "date": null,
+    "id": "casa-p684",
+    "quote": "RTGS"
+   }
+  },
+  {
+   "id": "casa-p685",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Institution Savings Account",
+    "variant": "",
+    "attribute": "payment method",
+    "conditions": {},
+    "value": "IMPS",
+    "unit": "",
+    "date": null,
+    "id": "casa-p685",
+    "quote": "IMPS"
+   }
+  },
+  {
+   "id": "casa-t22-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-t23-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-p773",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU NRI Savings Account",
+    "variant": "",
+    "attribute": "services",
+    "conditions": {},
+    "value": "Lockers",
+    "unit": "",
+    "date": null,
+    "id": "casa-p773",
+    "quote": "Lockers"
+   }
+  },
+  {
+   "id": "casa-p774",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU NRI Savings Account",
+    "variant": "",
+    "attribute": "services",
+    "conditions": {},
+    "value": "Insurance products",
+    "unit": "",
+    "date": null,
+    "id": "casa-p774",
+    "quote": "Insurance products"
+   }
+  },
+  {
+   "id": "casa-p775",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU NRI Savings Account",
+    "variant": "",
+    "attribute": "services",
+    "conditions": {},
+    "value": "Asset products",
+    "unit": "",
+    "date": null,
+    "id": "casa-p775",
+    "quote": "Asset products"
+   }
+  },
+  {
+   "id": "casa-p820",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU NRI Savings Account",
+    "variant": "NRE",
+    "attribute": "tax-efficient banking options",
+    "conditions": {
+     "applicability": "Individuals seeking"
+    },
+    "value": "tax-efficient NRE banking options.",
+    "unit": "",
+    "date": null,
+    "id": "casa-p820",
+    "quote": "Individuals seeking tax-efficient NRE banking options."
+   }
+  },
+  {
+   "id": "casa-t24-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-t25-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-p890",
+   "reason": "value",
+   "proposal": {
+    "product": "AU Royale Savings Account for Company Secretaries",
+    "variant": "",
+    "attribute": "family members",
+    "conditions": {
+     "applicability": "under the program"
+    },
+    "value": "Add up to 5 family members.",
+    "unit": "",
+    "date": null,
+    "id": "casa-p890",
+    "quote": "Add up to 5 family members under the program."
+   }
+  },
+  {
+   "id": "casa-t26-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-p900",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Royale Savings Account for Company Secretaries",
+    "variant": "Zomato",
+    "attribute": "Maximum discount",
+    "conditions": {},
+    "value": "Rs 100",
+    "unit": "Rs",
+    "date": null,
+    "id": "casa-p900",
+    "quote": "Maximum Rs 100 discount."
+   }
+  },
+  {
+   "id": "casa-p904",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Royale Savings Account for Company Secretaries",
+    "variant": "BigBasket",
+    "attribute": "Maximum discount",
+    "conditions": {},
+    "value": "Rs 200",
+    "unit": "Rs",
+    "date": null,
+    "id": "casa-p904",
+    "quote": "Maximum Rs 200 discount."
+   }
+  },
+  {
+   "id": "casa-p927",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Royale Savings Account for Company Secretaries",
+    "variant": "",
+    "attribute": "program",
+    "conditions": {},
+    "value": "AU Royale Chartered Accountant Program",
+    "unit": "",
+    "date": null,
+    "id": "casa-p927",
+    "quote": "AU Royale Chartered Accountant Program"
+   }
+  },
+  {
+   "id": "casa-p928",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Royale Savings Account for Company Secretaries",
+    "variant": "",
+    "attribute": "program",
+    "conditions": {},
+    "value": "AU M Circle Program",
+    "unit": "",
+    "date": null,
+    "id": "casa-p928",
+    "quote": "AU M Circle Program."
+   }
+  },
+  {
+   "id": "casa-p935",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Royale Savings Account for Company Secretaries",
+    "variant": "",
+    "attribute": "application method",
+    "conditions": {},
+    "value": "Video Banking",
+    "unit": "",
+    "date": null,
+    "id": "casa-p935",
+    "quote": "Video Banking"
+   }
+  },
+  {
+   "id": "casa-p936",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Royale Savings Account for Company Secretaries",
+    "variant": "",
+    "attribute": "application method",
+    "conditions": {},
+    "value": "AU Branch",
+    "unit": "",
+    "date": null,
+    "id": "casa-p936",
+    "quote": "AU Branch"
+   }
+  },
+  {
+   "id": "casa-t27-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-p953",
+   "reason": "empty",
+   "proposal": {
+    "product": "AU Term Deposits",
+    "variant": "Recurring Deposit (RD)",
+    "attribute": "",
+    "conditions": {},
+    "value": "Regular monthly savings option",
+    "unit": "",
+    "date": null,
+    "id": "casa-p953",
+    "quote": "Regular monthly savings option."
+   }
+  },
+  {
+   "id": "casa-p961",
+   "reason": "empty",
+   "proposal": {
+    "product": "AU Term Deposits",
+    "variant": "AU FCNR (B) Deposit",
+    "attribute": "",
+    "conditions": {},
+    "value": "USD",
+    "unit": "USD",
+    "date": null,
+    "id": "casa-p961",
+    "quote": "USD"
+   }
+  },
+  {
+   "id": "casa-p962",
+   "reason": "empty",
+   "proposal": {
+    "product": "AU Term Deposits",
+    "variant": "AU FCNR (B) Deposit",
+    "attribute": "",
+    "conditions": {},
+    "value": "EUR",
+    "unit": "EUR",
+    "date": null,
+    "id": "casa-p962",
+    "quote": "EUR"
+   }
+  },
+  {
+   "id": "casa-p963",
+   "reason": "empty",
+   "proposal": {
+    "product": "AU Term Deposits",
+    "variant": "AU FCNR (B) Deposit",
+    "attribute": "",
+    "conditions": {},
+    "value": "GBP",
+    "unit": "GBP",
+    "date": null,
+    "id": "casa-p963",
+    "quote": "GBP"
+   }
+  },
+  {
+   "id": "casa-p964",
+   "reason": "empty",
+   "proposal": {
+    "product": "AU Term Deposits",
+    "variant": "AU FCNR (B) Deposit",
+    "attribute": "",
+    "conditions": {},
+    "value": "CAD",
+    "unit": "CAD",
+    "date": null,
+    "id": "casa-p964",
+    "quote": "CAD"
+   }
+  },
+  {
+   "id": "casa-p990",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Term Deposits",
+    "variant": "Recurring Deposits",
+    "attribute": "Additional interest",
+    "conditions": {},
+    "value": "0.50%",
+    "unit": "%",
+    "date": null,
+    "id": "casa-p990",
+    "quote": "Additional 0.50% interest on Recurring Deposits."
+   }
+  },
+  {
+   "id": "casa-t28-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "casa-p1062",
+   "reason": "attribute",
+   "proposal": {
+    "product": "Current Accounts",
+    "variant": "",
+    "attribute": "Debit Card availability",
+    "conditions": {},
+    "value": "available across current account packages",
+    "unit": "",
+    "date": null,
+    "id": "casa-p1062",
+    "quote": "Free Debit Card available across current account packages."
+   }
+  },
+  {
+   "id": "casa-t29-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "mf-p17",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Mutual Funds",
+    "variant": "",
+    "attribute": "facilities",
+    "conditions": {},
+    "value": "Systematic Investment Plans (SIPs)",
+    "unit": "",
+    "date": null,
+    "id": "mf-p17",
+    "quote": "Systematic Investment Plans (SIPs)."
+   }
+  },
+  {
+   "id": "mf-p55",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "mf-p56",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "mf-p57",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "mf-p58",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "mf-p59",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "mf-p60",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "mf-p61",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "mf-p62",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "mf-p63",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "mf-p64",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "mf-p65",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "mf-p66",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "mf-p67",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "mf-p68",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "mf-p69",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "mf-p70",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "mf-p71",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "mf-p72",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "mf-p81",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "mf-p142",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU 3-in-1 Account",
+    "variant": "",
+    "attribute": "document",
+    "conditions": {},
+    "value": "PAN Card",
+    "unit": "",
+    "date": null,
+    "id": "mf-p142",
+    "quote": "PAN Card"
+   }
+  },
+  {
+   "id": "mf-p143",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU 3-in-1 Account",
+    "variant": "",
+    "attribute": "document",
+    "conditions": {},
+    "value": "Address Proof",
+    "unit": "",
+    "date": null,
+    "id": "mf-p143",
+    "quote": "Address Proof"
+   }
+  },
+  {
+   "id": "mf-p144",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU 3-in-1 Account",
+    "variant": "",
+    "attribute": "document",
+    "conditions": {},
+    "value": "Photograph",
+    "unit": "",
+    "date": null,
+    "id": "mf-p144",
+    "quote": "Photograph"
+   }
+  },
+  {
+   "id": "mf-p152",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU 3-in-1 Account",
+    "variant": "",
+    "attribute": "customer profile",
+    "conditions": {},
+    "value": "First-time equity investors",
+    "unit": "",
+    "date": null,
+    "id": "mf-p152",
+    "quote": "First-time equity investors."
+   }
+  },
+  {
+   "id": "mf-p153",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU 3-in-1 Account",
+    "variant": "",
+    "attribute": "customer profile",
+    "conditions": {},
+    "value": "Existing AU Bank customers wanting integrated investing",
+    "unit": "",
+    "date": null,
+    "id": "mf-p153",
+    "quote": "Existing AU Bank customers wanting integrated investing."
+   }
+  },
+  {
+   "id": "mf-p154",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU 3-in-1 Account",
+    "variant": "",
+    "attribute": "customer profile",
+    "conditions": {},
+    "value": "Customers looking for a single solution for banking and investments",
+    "unit": "",
+    "date": null,
+    "id": "mf-p154",
+    "quote": "Customers looking for a single solution for banking and investments."
+   }
+  },
+  {
+   "id": "mf-p155",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU 3-in-1 Account",
+    "variant": "",
+    "attribute": "customer profile",
+    "conditions": {},
+    "value": "Active traders who want instant fund access and a demat account",
+    "unit": "",
+    "date": null,
+    "id": "mf-p155",
+    "quote": "Active traders who want instant fund access and a demat account."
+   }
+  },
+  {
+   "id": "mf-p156",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU 3-in-1 Account",
+    "variant": "",
+    "attribute": "customer profile",
+    "conditions": {},
+    "value": "HNI customers seeking advisory services",
+    "unit": "",
+    "date": null,
+    "id": "mf-p156",
+    "quote": "HNI customers seeking advisory services."
+   }
+  },
+  {
+   "id": "mf-p164",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Life Insurance",
+    "variant": "Savings Plans",
+    "attribute": "plan type",
+    "conditions": {},
+    "value": "Savings Plans",
+    "unit": "",
+    "date": null,
+    "id": "mf-p164",
+    "quote": "Savings Plans"
+   }
+  },
+  {
+   "id": "mf-p165",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Life Insurance",
+    "variant": "Investment Plans",
+    "attribute": "plan type",
+    "conditions": {},
+    "value": "Investment Plans",
+    "unit": "",
+    "date": null,
+    "id": "mf-p165",
+    "quote": "Investment Plans"
+   }
+  },
+  {
+   "id": "mf-p166",
+   "reason": "attribute",
+   "proposal": {
+    "product": "AU Life Insurance",
+    "variant": "Health Plans",
+    "attribute": "plan type",
+    "conditions": {},
+    "value": "Health Plans",
+    "unit": "",
+    "date": null,
+    "id": "mf-p166",
+    "quote": "Health Plans"
+   }
+  },
+  {
+   "id": "mf-t1-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "mf-t2-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-1-1-4",
+   "reason": "attribute",
+   "proposal": {
+    "product": "Domestic savings account",
+    "variant": "",
+    "attribute": "Account",
+    "conditions": {},
+    "value": "Savings Bank A/c",
+    "unit": "",
+    "date": "2026-04-23",
+    "id": "rates-1-1-4",
+    "quote": "1 | Savings Bank A/c"
+   }
+  },
+  {
+   "id": "mf-p303",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "mf-t3-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "mf-p307",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-1-1-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-1-1-2",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-1-1-3",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-1-2-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-1-2-1",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-2-0-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-2-0-1",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-2-0-2",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-2-0-3",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-2-0-5",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-2-0-19",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-2-0-20",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-3-0-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-3-0-14",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-3-1-2",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-3-1-14",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-4-0-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-4-0-12",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-4-0-16",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-4-1-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-4-1-1",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-4-1-2",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-4-1-3",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-5-0-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-5-0-1",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-5-0-26",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-6-0-1",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-6-0-2",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-6-0-13",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-7-0-0",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-7-0-11",
+   "reason": "no_proposal"
+  },
+  {
+   "id": "rates-7-note",
+   "reason": "no_proposal"
+  }
+ ]
+}
