@@ -2,6 +2,12 @@
 
 The source is public. Keep the runtime checkout, credentials, images and database private.
 
+## D-071 public answer fallback
+
+Before deploying this revision, supply a dedicated demo Meta credential as the SSM SecureString `/bharatvoice/meta-model-api-key` in `ap-south-1` through the approved secret-management process. Keep the value out of Git, command arguments, logs and the image. The [boot script](../infra/stack.yaml) decrypts it at start and exports `META_MODEL_API_KEY` to [Compose](../compose.production.yaml). The existing role covers the parameter prefix. An existing instance needs the updated boot script and app image before a restart will deliver this key. The updated boot script requires the parameter. The historical five-parameter provisioning and teardown helpers do not manage this separately supplied SecureString. Include it in the owner's final rotation and cleanup inventory.
+
+The hosted primary still uses `OPENAI_API_KEY_DEMO`. Both writers share the hosted lifetime and daily ledger. Without a Meta key in local Compose, a primary outage goes directly to safe handoff. Keep both keys unset with fake speech. No live credential rotation or host change was performed for this step.
+
 ## D-063 public KB index
 
 Use [the ingestion and call pipeline](ARCHITECTURE.md) for the OpenAI cascade. Both Compose files and CI use `pgvector/pgvector:pg16`. The Python image includes the approved passages, index job and DDL. It excludes historical compiled facts and local vector archives. No new cloud service is required.
@@ -137,6 +143,7 @@ Inject secrets into the app environment at runtime through the 06b launcher. No 
 | DEMO_EXPIRES_AT | Required ISO 8601 timestamp with offset or Z. The deadline also terminates open calls |
 | SPEECH | `fake` by default. Set `openai` only after approval for live speech and cascade proposals |
 | LOCAL_MONEY_VOICE | Defaults to 0. In OpenAI mode Nova reads verified amounts in the same voice as other replies. Set to 1 before startup to keep monetary reads on the server with eSpeak NG. This changes the voice and excludes those reads from remote synthesis. Recognition and other replies still use the provider. |
+| META_MODEL_API_KEY | Demo SSM SecureString for public answer failover. Leave unset with fakes |
 | OPENAI_API_KEY_DEMO | Required only for OpenAI. Leave unset with fakes. No laptop file fallback in the hosted app |
 | DAILY_CENTS, TOTAL_CENTS | Integer USD cents. Both default to zero. Set approved caps before live use, daily ≤ cumulative. UTC day boundary |
 | DEMO_SECONDS, DEMO_TURNS, DEMO_CONCURRENCY | Positive integers, defaults 300, 24, 2. Each speech onset including interruptions, repeated greeting, keypad submission or handoff action consumes a turn. First greeting is free of the turn count |
@@ -166,6 +173,6 @@ Expect a healthy app, JSON with status ok and bank SIMULATED, and 1742 transacti
 
 ## Data and cost boundaries
 
-Every socket has a fresh SIMULATED identity and private PostgreSQL temporary tables. The verifier digest is copied from the first seed. All debit switches start enabled for the change-of-mind demo. Hang-up discards proofs, pending actions and control changes. Only synthetic bank rows, scoped write receipts, categorical audit and queue events, verifier material, certificates and cost metadata persist. There is no application audio or transcript archive. OpenAI receives microphone audio including unsolicited speech, redacted proposal inputs and trusted reply text in paid mode. Provider retention is outside this app's control.
+Every socket has a fresh SIMULATED identity and private PostgreSQL temporary tables. The verifier digest is copied from the first seed. All debit switches start enabled for the change-of-mind demo. Hang-up discards proofs, pending actions and control changes. Only synthetic bank rows, scoped write receipts, categorical audit and queue events, verifier material, certificates and cost metadata persist. There is no application audio or transcript archive. OpenAI receives microphone audio including unsolicited speech, redacted proposal inputs and trusted reply text in paid mode. For cache-tier fallback, Meta receives the public KB, filtered product question and recent public exchanges. Provider retention is outside this app's control.
 
 The single SQLite ledger reserves before provider requests, in integer nanodollars. It retains failed and uncertain charges. See the [04c rate assumptions](reports/04c-latency-cascade.md#provider-preflight). Model usage settles against a conservative token bound. Recognition reserves 31 seconds per stream and synthesis reserves by character, including prefetch. Caps apply to this app's reservations. Recheck rates before paid operation and keep the provider project exclusive. A quota or session limit ends the call with a friendly message. Other failures offer reconnect. Reconnecting always starts unverified.

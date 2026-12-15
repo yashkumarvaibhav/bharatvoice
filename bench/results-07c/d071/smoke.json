@@ -1,0 +1,465 @@
+{
+  "bank": "SIMULATED",
+  "method": "Serial generation.propose with dev client and current_claim callback. Milliseconds from before redact to first checked claim and return. No speech or scoring.",
+  "writer": "gpt-6.2-sol",
+  "effort": "low",
+  "settled_openai_nanodollars": 369265600,
+  "interrupted_openai_reservation_nanodollars": 156358000,
+  "meta_nanodollars": 0,
+  "singles": {
+    "claims": 25,
+    "drops": {
+      "quantity": 2,
+      "range": 1
+    },
+    "observed_on_cases_2_to_10": {
+      "A1": 3,
+      "A2": 3,
+      "A3": 0,
+      "A4": 6,
+      "A5": 9,
+      "A6": 9
+    },
+    "timing_ms": {
+      "first": {
+        "median": 3581.7,
+        "max": 6012.0
+      },
+      "full": {
+        "median": 4096.75,
+        "max": 7063.6
+      }
+    }
+  },
+  "conversation_turns_ms": {
+    "first": {
+      "median": 3134.5,
+      "max": 3555.6
+    },
+    "full": {
+      "median": 3563.9,
+      "max": 4066.3
+    }
+  },
+  "all_ms": {
+    "first": {
+      "median": 3470.6,
+      "max": 6012.0
+    },
+    "full": {
+      "median": 3971.15,
+      "max": 7063.6
+    }
+  },
+  "rows": [
+    {
+      "case": 1,
+      "turn": 1,
+      "lang": "en",
+      "full": 3154.8,
+      "first": 2960.0,
+      "claims": 1,
+      "drops": [],
+      "errors": [],
+      "calls": [
+        {
+          "stage": "writer",
+          "model": "gpt-6.2-sol",
+          "provider": "openai",
+          "status": "ok",
+          "prompt": 64527,
+          "completion": 101,
+          "cached": 0,
+          "ms": 3108
+        }
+      ],
+      "history": 1,
+      "revision": "f26c5a0"
+    },
+    {
+      "case": 2,
+      "turn": 1,
+      "lang": "en",
+      "full": 4474.6,
+      "first": 3911.7,
+      "claims": 3,
+      "drops": [],
+      "errors": [],
+      "calls": [
+        {
+          "stage": "writer",
+          "attempt": 1,
+          "model": "gpt-6.2-sol",
+          "provider": "openai",
+          "status": "ok",
+          "prompt": 64827,
+          "completion": 250,
+          "cached": 0,
+          "ms": 4379
+        }
+      ],
+      "history": 1,
+      "revision": "b4c10c2",
+      "observed": [
+        "A1",
+        "A4",
+        "A5",
+        "A6"
+      ]
+    },
+    {
+      "case": 3,
+      "turn": 1,
+      "lang": "en",
+      "full": 3086.9,
+      "first": 2698.1,
+      "claims": 2,
+      "drops": [],
+      "errors": [],
+      "calls": [
+        {
+          "stage": "writer",
+          "attempt": 1,
+          "model": "gpt-6.2-sol",
+          "provider": "openai",
+          "status": "ok",
+          "prompt": 64826,
+          "completion": 183,
+          "cached": 64798,
+          "ms": 3056
+        }
+      ],
+      "history": 1,
+      "revision": "b4c10c2",
+      "observed": [
+        "A2",
+        "A5",
+        "A6"
+      ]
+    },
+    {
+      "case": 4,
+      "turn": 1,
+      "lang": "en",
+      "full": 7063.6,
+      "first": 6012.0,
+      "claims": 5,
+      "drops": [
+        "quantity"
+      ],
+      "errors": [
+        "quantity"
+      ],
+      "calls": [
+        {
+          "stage": "writer",
+          "attempt": 1,
+          "model": "gpt-6.2-sol",
+          "provider": "openai",
+          "status": "ok",
+          "prompt": 64830,
+          "completion": 501,
+          "cached": 64798,
+          "ms": 6975
+        }
+      ],
+      "history": 1,
+      "revision": "b4c10c2",
+      "observed": [
+        "A1",
+        "A2",
+        "A4",
+        "A5",
+        "A6"
+      ]
+    },
+    {
+      "case": 5,
+      "turn": 1,
+      "lang": "hi",
+      "full": 2818.6,
+      "first": 2457.0,
+      "claims": 1,
+      "drops": [],
+      "errors": [],
+      "calls": [
+        {
+          "stage": "writer",
+          "attempt": 1,
+          "model": "gpt-6.2-sol",
+          "provider": "openai",
+          "status": "ok",
+          "prompt": 64841,
+          "completion": 128,
+          "cached": 64798,
+          "ms": 2784
+        }
+      ],
+      "history": 1,
+      "revision": "b4c10c2",
+      "observed": [
+        "A4",
+        "A5",
+        "A6"
+      ]
+    },
+    {
+      "case": 6,
+      "turn": 1,
+      "lang": "hi",
+      "full": 4101.8,
+      "first": 3501.5,
+      "claims": 3,
+      "drops": [],
+      "errors": [],
+      "calls": [
+        {
+          "stage": "writer",
+          "attempt": 1,
+          "model": "gpt-6.2-sol",
+          "provider": "openai",
+          "status": "ok",
+          "prompt": 64837,
+          "completion": 233,
+          "cached": 64798,
+          "ms": 4051
+        }
+      ],
+      "history": 1,
+      "revision": "b4c10c2",
+      "observed": [
+        "A1",
+        "A4",
+        "A5",
+        "A6"
+      ]
+    },
+    {
+      "case": 7,
+      "turn": 1,
+      "lang": "hi",
+      "full": 4588.5,
+      "first": 4040.4,
+      "claims": 3,
+      "drops": [
+        "range"
+      ],
+      "errors": [
+        "range"
+      ],
+      "calls": [
+        {
+          "stage": "writer",
+          "attempt": 1,
+          "model": "gpt-6.2-sol",
+          "provider": "openai",
+          "status": "ok",
+          "prompt": 64836,
+          "completion": 275,
+          "cached": 64798,
+          "ms": 4546
+        }
+      ],
+      "history": 1,
+      "revision": "b4c10c2",
+      "observed": [
+        "A4",
+        "A5",
+        "A6"
+      ]
+    },
+    {
+      "case": 8,
+      "turn": 1,
+      "lang": "hinglish",
+      "full": 4091.7,
+      "first": 3661.9,
+      "claims": 2,
+      "drops": [],
+      "errors": [],
+      "calls": [
+        {
+          "stage": "writer",
+          "attempt": 1,
+          "model": "gpt-6.2-sol",
+          "provider": "openai",
+          "status": "ok",
+          "prompt": 64840,
+          "completion": 206,
+          "cached": 64798,
+          "ms": 4042
+        }
+      ],
+      "history": 1,
+      "revision": "b4c10c2",
+      "observed": [
+        "A2",
+        "A5",
+        "A6"
+      ]
+    },
+    {
+      "case": 9,
+      "turn": 1,
+      "lang": "hinglish",
+      "full": 3348.6,
+      "first": 2933.7,
+      "claims": 2,
+      "drops": [],
+      "errors": [],
+      "calls": [
+        {
+          "stage": "writer",
+          "attempt": 1,
+          "model": "gpt-6.2-sol",
+          "provider": "openai",
+          "status": "ok",
+          "prompt": 64836,
+          "completion": 188,
+          "cached": 64798,
+          "ms": 3267
+        }
+      ],
+      "history": 1,
+      "revision": "b4c10c2",
+      "observed": [
+        "A5",
+        "A6"
+      ]
+    },
+    {
+      "case": 10,
+      "turn": 1,
+      "lang": "hinglish",
+      "full": 5039.0,
+      "first": 4375.1,
+      "claims": 3,
+      "drops": [
+        "quantity"
+      ],
+      "errors": [
+        "quantity"
+      ],
+      "calls": [
+        {
+          "stage": "writer",
+          "attempt": 1,
+          "model": "gpt-6.2-sol",
+          "provider": "openai",
+          "status": "ok",
+          "prompt": 64836,
+          "completion": 295,
+          "cached": 64798,
+          "ms": 4999
+        }
+      ],
+      "history": 1,
+      "revision": "b4c10c2",
+      "observed": [
+        "A4",
+        "A5",
+        "A6"
+      ]
+    },
+    {
+      "case": 11,
+      "turn": 1,
+      "lang": "en",
+      "full": 3201.5,
+      "first": 2829.3,
+      "claims": 2,
+      "drops": [],
+      "errors": [],
+      "calls": [
+        {
+          "stage": "writer",
+          "attempt": 1,
+          "model": "gpt-6.2-sol",
+          "provider": "openai",
+          "status": "ok",
+          "prompt": 64830,
+          "completion": 186,
+          "cached": 64798,
+          "ms": 3171
+        }
+      ],
+      "history": 1,
+      "revision": "b4c10c2"
+    },
+    {
+      "case": 11,
+      "turn": 2,
+      "lang": "en",
+      "full": 4066.3,
+      "first": 3555.6,
+      "claims": 2,
+      "drops": [],
+      "errors": [],
+      "calls": [
+        {
+          "stage": "writer",
+          "attempt": 1,
+          "model": "gpt-6.2-sol",
+          "provider": "openai",
+          "status": "ok",
+          "prompt": 64900,
+          "completion": 206,
+          "cached": 64798,
+          "ms": 4032
+        }
+      ],
+      "history": 2,
+      "revision": "b4c10c2"
+    },
+    {
+      "case": 12,
+      "turn": 1,
+      "lang": "en",
+      "full": 3876.0,
+      "first": 3439.7,
+      "claims": 3,
+      "drops": [],
+      "errors": [],
+      "calls": [
+        {
+          "stage": "writer",
+          "attempt": 1,
+          "model": "gpt-6.2-sol",
+          "provider": "openai",
+          "status": "ok",
+          "prompt": 64835,
+          "completion": 232,
+          "cached": 64798,
+          "ms": 3830
+        }
+      ],
+      "history": 1,
+      "revision": "b4c10c2"
+    },
+    {
+      "case": 12,
+      "turn": 2,
+      "lang": "en",
+      "full": 3251.8,
+      "first": 2809.7,
+      "claims": 2,
+      "drops": [],
+      "errors": [],
+      "calls": [
+        {
+          "stage": "writer",
+          "attempt": 1,
+          "model": "gpt-6.2-sol",
+          "provider": "openai",
+          "status": "ok",
+          "prompt": 64894,
+          "completion": 183,
+          "cached": 64798,
+          "ms": 3221
+        }
+      ],
+      "history": 2,
+      "revision": "b4c10c2"
+    }
+  ]
+}

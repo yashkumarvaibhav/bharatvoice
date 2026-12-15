@@ -22,7 +22,7 @@ PROVIDERS = (
     ("meta", "muse-ember-1.1", "https://api.meta.ai/v1", 70, 2, 350),
 )
 IDENTIFIER = re.compile(
-    r"\b(?:ending|last four|ends in|account number|card number|my name|customer id|ifsc|aadhaar|pan number|i owe|my balance is)\b|आखिरी|अंतिम अंक|\d(?:[ -]*\d){7,}|\[redacted\]",
+    r"\b(?:ending|last four|ends in|account number|card number|my name|registered address|mailing address|email|customer id|ifsc|aadhaar|pan number|i owe|my balance is)\b|आखिरी|अंतिम अंक|\d(?:[ -]*\d){7,}|\[redacted\]",
     re.IGNORECASE,
 )
 
@@ -33,7 +33,15 @@ def public_only(q):
     from dialogue.rewrite import existing_read, private_query
     from dialogue.session import redact
 
-    if not redact(q) or UNSAFE.search(q) or IDENTIFIER.search(q):
+    q = q.casefold()
+    if (
+        not redact(q)
+        or UNSAFE.search(q)
+        or IDENTIFIER.search(q)
+        or re.search(
+            r"(?<![₹\d])\b\d{4}\b(?!\s*(?:rupees?|inr|rs|रुपये))", re.sub(r"₹\s+", "₹", q)
+        )
+    ):
         return ""
     clauses = re.split(r"[?।;]|,(?!\d)|\b(?:and|aur|then)\b|और", q)
     keep = [
@@ -76,7 +84,15 @@ def messages(instruction, data):
 def client_for(model, provider):
     if provider == "openai":
         if model.client is None:
-            model.connect()
+            if os.getenv("CI") or os.getenv("GITHUB_ACTIONS"):
+                raise Rejected("offline")
+            if os.getenv("BV_HOSTED") != "1" and os.getenv("OPENAI_API_KEY"):
+                model.client = httpx.Client(
+                    trust_env=False,
+                    headers={"Authorization": "Bearer " + os.environ["OPENAI_API_KEY"]},
+                )
+            else:
+                model.connect()
         return nullcontext(model.client)
     if os.getenv("CI") or os.getenv("GITHUB_ACTIONS"):
         raise Rejected("offline")
@@ -167,6 +183,9 @@ def parse(content):
         ):
             raise Rejected("part")
         p["type"] = "not_in_kb" if p["status"] == "not_in_kb" else "public"
+        # Ignore arbitrary extra fields such as private routing or a slot prompt.
+        for key in set(p) - {"type", "question", "claims", "clarify", "status"}:
+            del p[key]
         p.setdefault("claims", [])
         if (
             not p["question"].strip()

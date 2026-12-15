@@ -39,6 +39,7 @@ services:
       SPEECH: ${SPEECH:-fake}
       LOCAL_MONEY_VOICE: ${LOCAL_MONEY_VOICE:-0}
       OPENAI_API_KEY_DEMO: ${OPENAI_API_KEY_DEMO:-}
+      META_MODEL_API_KEY: ${META_MODEL_API_KEY:-}
     volumes:
       - socket:/var/run/postgresql:ro
       - state:/state

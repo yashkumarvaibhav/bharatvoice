@@ -1,4 +1,4 @@
-# BharatVoice public answers · D-066
+# BharatVoice public answers · D-071
 
 All banking, identity verification, card changes, audit events and queues are SIMULATED. The public product corpus is independent of the customer workbook.
 
@@ -29,7 +29,27 @@ The [router](../dialogue/generation.py) reads `KB_CACHE_TOKENS` (default 80,000)
 
 ### Cache tier
 
-The [writer](../dialogue/writer.py) sends a stable system prefix with one `[id] section > section :: text` line per passage. The prompt cache key hashes the pinned version, instructions including the corpus, and schema. The caller, prior public context and requested language follow in a separate message. One structured GPT-5.4 mini completion proposes public, personal, action or unavailable parts in caller order, with language and quoted public claims. The model must respect stated conditions, ask one short question for a missing distinction that affects the answer, and return `not_in_kb` for each unsupported part. The cache schema omits retrieval fields and free-form reply text. Cache hits depend on the provider. Budget admission assumes cold input. Diagnostics record the tier and digest, and Control records a `kb_version` audit event for cited model-path replies. The separate exact-response audio cache still uses the frozen reviewed menu.
+The owner selected GPT-6.2 Sol and Meta Ember from the [orchestrator’s measurements](../bench/results-07c/d071/orchestrator.json). The probes used low reasoning, a cached whole corpus, independent judging and manual review. A dash means no measurement supplied. These results describe the probes before integration. The previous integrated revision at `5f7a7ba` had 31 fully correct answers and three wrong answers on 60 sealed singles.
+
+| Validation writer | Fully correct | Wrong facts | p50 / p95 / max (s) |
+|---|---:|---:|---|
+| gpt-6.2-sol | 59/60 | 0 | 4.3 / 6.6 / 7.2 |
+| gpt-6.1-terra | 58/60 | — | — |
+| gpt-5.4-mini | 37/60 | — | — |
+
+The hard multi-turn probe included 45 conversations with 181 turns, of which 173 were scored. It covered follow-ups, changed conditions, corrections and cross-turn comparisons. Remaining gaps included incomplete answers and two empty Ember replies.
+
+| Writer | Fully correct | Wrong facts | p50 / p95 / max (s) | Approx. USD/turn |
+|---|---:|---:|---|---:|
+| gpt-6.2-sol | 155/173 | 0 | 4.1 / 5.4 / 8.8 | 0.0093 |
+| muse-ember-1.1 | 153/173 | 0 | 4.2 / 5.8 / 8.5 | 0.0004 |
+| gpt-6.1-terra | 80% | — | — | — |
+
+The [cache writer](../dialogue/cache_writer.py) makes one streaming JSON-object chat completion in the normal case. Both endpoints receive the same system instructions and stable `[id] section > section :: text` prefix. OpenAI's cache key hashes the KB version and complete system prefix. Up to eight recent public exchanges follow as user and assistant messages, then the current product question and language. The latest caller condition wins. Only checked public text and local clarifications enter this call-local history. Personal read requests stay in Control. Keypad events, bank results, masked labels and account context have no history slot. The writer receives no tools. The full proposed reply is ignored.
+
+Each request starts with OpenAI `gpt-6.2-sol`. A transport failure, fast timeout or HTTP error including 429 switches to `muse-ember-1.1` at `https://api.meta.ai/v1`. Both use low reasoning. Empty or malformed answer JSON gets one same-provider retry before failover. The wall deadline of eight seconds covers both providers and retries. After audio has been committed, a broken stream takes the safe handoff path to avoid replaying contradictory speech. Diagnostics include provider, model, attempt, status and timing. Budget reservations assume cold input. Usage settles in integer nanodollars, with uncertain charges left reserved. The SIMULATED hosted ledger limits both providers together.
+
+The [stream checker](../dialogue/generation.py) accepts complete claim objects. A possible competing number or waiver waits until the parts array closes so the checker can resolve conflicts before playback. [Live playback](../app/live.py) queues checked lines in order, uses verified audio when available, cuts waiting audio on first PCM and suppresses stale generations on interruption. The adapter retains the final source list, cursor, verification and queue operations. It speaks only the remaining text after streamed claims. Exhaustion goes to the mapped team. The [smoke](../bench/results-07c/d071/smoke.json) measures checked text availability, excluding synthesis and playback.
 
 ### Retrieval tier
 
@@ -41,14 +61,17 @@ The [writer](../dialogue/writer.py) sends a stable system prefix with one `[id] 
 
 The cache tier retains the caller-span, language and safety boundaries. It speaks only individual claim text. The [cache evidence checks](../dialogue/cache_checks.py) apply to each claim independently.
 
-1. The quote must be a nonempty literal substring of the cited approved passage.
+1. The quote must be contiguous in the cited passage. Only whitespace, quote marks, rupee notation and thousands separators may vary. Case and other punctuation remain significant.
 2. Spoken quantities, rupee amounts, percentages and dates must occur in that quote after normalization. Formatting can differ, including digit script, grouping commas and equivalent decimal precision. A bare number cannot establish a rupee or percentage amount.
 3. For a quoted list with named categories, bind the value to the category the caller specified. For example, Savings Royale carries ₹499 and Royale Salary carries No Fee. The [list parser](../dialogue/binding.py) handles value-first exceptions, shared waivers and label-first prices.
-4. For an age of 60 or above or an explicit senior request, require the senior value when quoted. In FD rows, the passage header identifies the senior column.
+4. For an age of 60 or above or an explicit senior request, require the senior value when quoted. In FD rows, the passage header identifies the applicable column.
+5. Group competing values for the same item. Keep a unique match to the requested product or variant and discard unresolved conflicts. Check inward/outward, credit/debit, domestic/NRE/NRO, callable/non-callable and regular/senior against the quote, heading and named cells. Preserve separate alternatives in comparisons.
+6. Render FD bands from the approved row. Retain literal prose ranges and reject changed endpoints or operators. The prompt requests exact values first, then frequency, category, currency, tax, decisive limits, waivers and exceptions. Colloquial readings must remain quote-supported. Code supplies the effective date from approved citation metadata.
+7. For comparisons the writer proposes a separate difference between adjacent values. Code requires two surviving, independently quoted amounts or percentages of the same kind, checks the absolute difference with decimal arithmetic and renders both operands and the result. An invalid delta loses only that sentence. No earnings or EMI calculator runs here.
 
 A failed claim drops out. Surviving claims keep their citations. If none survive, the missing part goes to the mapped team. Clarifications use localized prompts. Neither tier issues a correction call. The retrieval tier retains its [visible evidence and condition checks](../dialogue/evidence.py) and its planned search and answer stages.
 
-On the cache tier, legacy checks such as attribute, tenure, amount band, residency, callability, polarity, GST and comparison coverage produce diagnostic reason labels only. The checks cannot prove semantic correctness. A quote can omit an exception, a label may be unfamiliar, and a genuine figure can describe the wrong attribute. The writer cannot authorize a read or change.
+Other legacy checks such as attribute, polarity and GST coverage remain diagnostic. The completeness instructions cannot guarantee that every condition will be mentioned. The checks cannot prove semantic correctness. A quote can omit an exception, a label may be unfamiliar, and a genuine figure can describe the wrong attribute. The writer cannot authorize a read or change.
 
 - The [call plan](../control/conversation.py) preserves original part numbers and speaks public answers first. [Holding rules](../dialogue/holdings.py) distinguish an existing record from prospective terms, prices or eligibility. A possessive alone cannot authorize a read. The per-call queue retains the active typed request and ordered remaining parts across verification attempts, without keypad values. On success Control checks each read separately with the same live proof. Cancellation and lockout discard pending work. The queue lives in memory until call teardown. No recovery across process restart is implied. Card changes still need a bound keypad confirmation. No personal result, signature or keypad event goes to the writer. Last-four labels remain inside the trusted read path. Subsequent channel questions can reuse the verified call and fetch current switch values.
 - A missing qualifier gets one localized question. For a transfer, code checks the proposed team against explicit topic cues and the product family of approved anchors. One unresolved team gets a SIMULATED transfer naming that team and its closed-label topics. Several teams trigger one choice. Topic or team wording selects a destination, with General as the fallback on an unresolved tie. The adapter reports receipt only after queue acknowledgement. See [team routing](../dialogue/teams.py) and [ordering tests](../tests/test_conversation.py).

@@ -232,3 +232,72 @@ def test_stream_before_final_without_duplicate(monkeypatch):
         assert events.count(CLAIM["say"].encode()) == 1 and events[-1] == "done"
 
     asyncio.run(run())
+
+
+def test_mixed_stream_never_sends_personal_parts(caller, monkeypatch):
+    from control.local import LocalCall
+
+    requests = fake(monkeypatch, [VALID])
+    call = LocalCall(caller.control, caller.entry.customer_id, "en")
+    call.session.provider = Model("openai")
+    call.session.cascade = True
+    try:
+        view = call.step(
+            call.cursor, "turn", "what is my emi? " + QUESTION + " my fd balance?"
+        )
+        assert view["kind"] == "verify" and view["text"].startswith(CLAIM["say"])
+        message = requests[0][1]["messages"][-1]["content"]
+        assert (
+            QUESTION.strip("?") in message
+            and "emi" not in message
+            and "balance" not in message
+        )
+        view = call.step(call.cursor, "verify", caller.entry.code)
+        assert view["kind"] == "read" and view["text"].count("₹") == 2
+        assert len(requests) == 1 and call.session.public_history == [
+            (QUESTION.strip("?"), CLAIM["say"])
+        ]
+    finally:
+        call.close()
+
+
+def test_stream_multiple_teams(caller, monkeypatch):
+    from control.local import LocalCall
+
+    questions = ["locker replacement fee", "credit card courier fee"]
+    draft = {"parts": [{"question": q, "status": "not_in_kb"} for q in questions]}
+    requests = fake(monkeypatch, [json.dumps(draft)])
+    call = LocalCall(caller.control, caller.entry.customer_id, "en")
+    call.session.provider = Model("openai")
+    call.session.cascade = True
+    try:
+        view = call.step(call.cursor, "turn", "? ".join(questions) + "?")
+        assert (
+            view["kind"] == "clarify"
+            and "Cards" in view["text"]
+            and "Accounts & Deposits" in view["text"]
+        )
+        last = call.step(call.cursor, "turn", "Cards please")
+        assert (
+            last["kind"] == "acknowledged"
+            and "Cards" in last["text"]
+            and "delivery" in last["text"]
+        )
+        assert len(requests) == 1
+    finally:
+        call.close()
+
+
+def test_prose_band_and_quote_normalization():
+    band = "above ₹10 lakh up to ₹25 crore"
+    quote = f"Balances {band} earn 6.50%."
+    assert band in render_band({}, quote, "6.50% p.a.")
+    with pytest.raises(Rejected, match="range"):
+        render_band({}, quote, "6.50% from ₹10 lakh to ₹25 crore")
+    p = {"text": "“Entry”   Rs. 1,23,456"}
+    verify("", p, '"Entry" ₹123456', "INR 123456")
+    with pytest.raises(Rejected, match="span"):
+        verify("", p, '"entry" ₹123456', "INR 123456")
+    verify("", {"text": "₹25 lakh"}, "₹25 lakh", "twenty five lakh")
+    with pytest.raises(Rejected):
+        verify("", {"text": "₹5 lakh"}, "₹5 lakh", "twenty five lakh")

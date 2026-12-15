@@ -1,0 +1,19 @@
+{
+  "source": "Owner supplied D-071 orchestrator aggregates. Independent judging and manual review. SIMULATED public product probes, whole cached KB, low reasoning.",
+  "latency_seconds": ["p50", "p95", "max"],
+  "singles": {
+    "validation_questions": 60,
+    "gpt-6.2-sol": {"fully_correct": 59, "wrong": 0, "seconds": [4.3, 6.6, 7.2]},
+    "gpt-6.1-terra": {"fully_correct": 58},
+    "gpt-5.4-mini": {"fully_correct": 37}
+  },
+  "multi_turn": {
+    "conversations": 45,
+    "total_turns": 181,
+    "scored_turns": 173,
+    "gpt-6.2-sol": {"fully_correct": 155, "wrong": 0, "seconds": [4.1, 5.4, 8.8], "approx_usd_per_turn": 0.0093},
+    "muse-ember-1.1": {"fully_correct": 153, "wrong": 0, "seconds": [4.2, 5.8, 8.5], "approx_usd_per_turn": 0.0004, "empty_replies": 2},
+    "gpt-6.1-terra": {"fully_correct_percent": 80}
+  },
+  "previous_sealed_summary": {"revision": "5f7a7ba", "questions": 60, "fully_correct": 31, "wrong": 3}
+}

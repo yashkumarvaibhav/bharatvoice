@@ -150,6 +150,8 @@ Resources:
           KEYPAD_KEY=$(get keypad-key)
           DEMO_ACCESS_CODE=$(get demo-access-code)
           OPENAI_API_KEY_DEMO=$(get openai-api-key-demo)
+          META_MODEL_API_KEY=$(get meta-model-api-key)
+          export META_MODEL_API_KEY
           export HMAC_KEY KEYPAD_KEY DEMO_ACCESS_CODE OPENAI_API_KEY_DEMO
           export DEMO_EXPIRES_AT="$(date -u -d '+2 hours' +%FT%TZ)"
           export SPEECH=openai DAILY_CENTS=50 TOTAL_CENTS=50

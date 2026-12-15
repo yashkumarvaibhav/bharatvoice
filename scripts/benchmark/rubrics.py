@@ -10,6 +10,7 @@ from unittest.mock import patch
 from control.local import LocalCall, Stale
 from control.policy import Control
 from dialogue import budget
+from dialogue.cache_writer import PROVIDERS
 from dialogue.generation import cache_enabled
 from dialogue.llm import Model
 from dialogue.questions import outcomes, status
@@ -344,7 +345,7 @@ def main():
                     )
             report = {
                 "bank": "SIMULATED",
-                "model": DEFAULT,
+                "model": PROVIDERS[0][1] if cache_enabled() else DEFAULT,
                 "mode": "cache" if cache_enabled() else "hybrid",
                 "counts": aggregate(rows),
                 "reviewed": bool(review),

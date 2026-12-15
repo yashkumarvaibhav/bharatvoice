@@ -1,4 +1,4 @@
-"""D-066 evidence checks for the complete, pinned public corpus."""
+"""D-071 evidence checks for the complete, pinned public corpus."""
 
 import re
 
@@ -24,7 +24,31 @@ DATE = re.compile(
 )
 
 
+TENS = {
+    word: 10 * i
+    for i, word in enumerate(
+        ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"],
+        2,
+    )
+}
+ONES = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+COMPOUND = re.compile(
+    r"\b("
+    + "|".join(TENS)
+    + r")(?:[ -]("
+    + "|".join(ONES)
+    + r"))?(?=\s*(?:%|percent|lakh|crore|months?|years?|days?|rupees?))",
+    re.IGNORECASE,
+)
+
+
 def normalize(value):
+    value = COMPOUND.sub(
+        lambda m: str(
+            TENS[m[1].lower()] + (ONES.index(m[2].lower()) + 1 if m[2] else 0)
+        ),
+        value,
+    )
     value = normalized(
         re.sub(r"paune do saal|पौने दो साल", "21 months", value, flags=re.IGNORECASE)
     )
@@ -92,27 +116,36 @@ def qualifiers(q, passage, quote, speech):
     heading = " ".join(passage.get("section", []))
     spoken = modes(speech)
     quoted = modes(quote)
+    full = modes(passage["text"])
     for group in DIMENSIONS:
         want = asked & group
-        found = (quoted & group) or (modes(heading) & group)
+        found = (quoted & group) or (full & group) or (modes(heading) & group)
         if want and ((found and not want & found) or (spoken & group) - want):
             raise Rejected("qualifier")
         if len(found) > 1 and len(want) == 1:
             # Bind the value even when both directions appear in one list.
-            cells = re.split(r"[;|,](?!\d)", quote)
+            cells = re.split(r"[;|,](?!\d)", passage["text"])
             named = [cell for cell in cells if want & modes(cell)]
             if named and any(
                 quantities(normalize(cell)) or re.search(FREE, normalize(cell))
                 for cell in named
             ):
                 allowed = quantities(normalize(" ".join(named)))
-                if not quantities(normalize(speech)) <= allowed:
+                if not quantities(normalize(speech)) <= allowed or (
+                    re.search(FREE, normalize(speech))
+                    and not re.search(FREE, normalize(" ".join(named)))
+                ):
                     raise Rejected("qualifier")
 
 
 # Preserve inclusive/exclusive endpoints, units and day increments.
+AMOUNT = r"(?:₹\s*|(?:Rs\.?|INR|USD|GBP|EUR)\s*)?\d[\d,]*(?:\.\d+)?"
+UNIT = r"(?:months?|days?|years?|lakhs?|crores?|%|महीने|दिन|साल|लाख|करोड़)"
+ENDPOINT = rf"{AMOUNT}(?:\s*{UNIT})?(?:\s+\d+\s+days?)?"
+BOUND = r"(?:above(?: and equal to)?|over|less than|more than|below|up to|upto|at least|at most|[<>]=?)"
 RANGE = re.compile(
-    r"(?<!\w)(?:₹\s*|Rs\.?\s*|INR\s*)?\d[\d,]*(?:\.\d+)?(?:\s*(?:months?|days?|years?|lakh[s]?|crore[s]?|%|महीने|दिन|साल|लाख|करोड़))?(?:\s+\d+\s+days?)?\s*(?:[-–—]|\bto\b|से|\btak\b)\s*(?:(?:less than|below|up to|<)\s*)?(?:₹\s*|Rs\.?\s*|INR\s*)?\d[\d,]*(?:\.\d+)?(?:\s*(?:months?|days?|years?|lakh[s]?|crore[s]?|%|महीने|दिन|साल|लाख|करोड़))?",
+    rf"(?<!\w)(?:(?:{BOUND}\s*)?{ENDPOINT}\s*(?:[-–—]|\bto\b|\bup ?to\b|से|\btak\b)\s*(?:{BOUND}\s*)?{ENDPOINT}"
+    rf"|{BOUND}\s*{AMOUNT}\s*(?:lakhs?|crores?|months?|days?|years?))",
     re.IGNORECASE,
 )
 
@@ -124,6 +157,11 @@ def render_band(passage, quote, text):
             raise Rejected("range")
         # Never speak a generated FD boundary. Preserve only the rate and labels.
         if band in text:
+            if re.search(
+                r"\d",
+                re.sub(r"\d+(?:\.\d+)?\s*%", "", normalize(text.replace(band, "", 1))),
+            ):
+                raise Rejected("range")
             return text
         if re.search(r"\d", re.sub(r"\d+(?:\.\d+)?\s*%", "", normalize(text))):
             raise Rejected("range")
@@ -236,7 +274,10 @@ def verify(q, passage, quote, text):
     if (
         not quote.strip()
         or not re.search(
-            r"(?<!\d)" + re.escape(literal(quote)) + r"(?!\d)", literal(passage["text"])
+            (r"(?<![\d.])" if quote.strip()[0].isdigit() else "")
+            + re.escape(literal(quote))
+            + (r"(?!\d|\.\d)" if quote.strip()[-1].isdigit() else ""),
+            literal(passage["text"]),
         )
         or not text.strip()
     ):
