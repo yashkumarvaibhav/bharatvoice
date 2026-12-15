@@ -2,6 +2,12 @@
 
 ## Progress
 
+### D-066 · SIMULATED public answers
+
+- Started from `d3815b5`. The [cache plan](../../dialogue/generation.py) now makes one structured call with the versioned corpus and per-part answers, clarifications or gaps. The [four checks](../ARCHITECTURE.md#checks-and-conversation) drop failed claims independently. The old condition and comparison checks record warnings on this tier. No correction call on either tier. Retrieval still has its planned second stage. Control, team selection, pending reads and audio paths are unchanged.
+- [Ten-question text smoke](../../bench/results-07c/d066/smoke.json) on `1601b04` completed without crashes. Selected the first four English, three Hindi and three Hinglish answerable validation rows in file order. Used a fresh SIMULATED Session per row with cascade enabled and a shared development GPT-5.4 mini client. Serial wall time around Session.turn includes routing, generation and checking, excluding client setup, audio and scoring. Nearest-rank p50 was 2,651.29 ms and p95 was 4,015.76 ms (the cold first turn). All ten used one writer call each. Each later request reported 64,128 cached tokens. Ledger `07c-d066.sqlite3` settled USD 0.104301150 against USD 1.00.
+- The [regressions](../../tests/test_two_tier.py) cover literal quotes, quantities, dates, named lists, senior rates, diagnostic-only checks and partial survival. Updated a citation fixture whose speech added a rupee symbol to a bare fee. Local PostgreSQL `make test` passed 398 tests with one skipped. This smoke gives no accuracy estimate. No full validation, sealed access, AWS or deployment.
+
 ### D-065 · SIMULATED public answers
 
 - Started from `7f9e6f5`. The [two-tier design](../ARCHITECTURE.md) uses the stable approved corpus at or below the configured budget and catalogue-guided pgvector plus full-text retrieval above it. The audit and prompt key include the approved version. The [tests](../../tests/test_two_tier.py) exercise category exceptions, attribute swaps, age, amount, tenure, mode, residency, language and bounded correction. [Both tiers](../../tests/test_conversation.py) retain pending personal reads across verification. The first CI trace failure came from adding a version event to fixed offline journeys. Restricted it to cited product-model replies and kept the browser expectations intact.

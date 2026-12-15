@@ -1,0 +1,125 @@
+{
+  "bank": "SIMULATED",
+  "revision": "1601b04",
+  "kb_sha256": "a505b168466ab6f8a7f7189c2f3650068ae1e205e983db2936e4c41262cd30cf",
+  "model": "gpt-5.4-mini",
+  "scope": "Session.turn, independent validation text questions, serial, no grading or speech",
+  "latency_ms": {
+    "n": 10,
+    "p50": 2651.29,
+    "p95": 4015.76
+  },
+  "ledger_nanodollars": 104301150,
+  "rows": [
+    {
+      "language": "en",
+      "ms": 4015.76,
+      "route": "writer",
+      "writers": 1,
+      "status": [
+        "ok",
+        "checked"
+      ],
+      "cached_tokens": 0
+    },
+    {
+      "language": "en",
+      "ms": 2024.08,
+      "route": "writer",
+      "writers": 1,
+      "status": [
+        "ok",
+        "checked"
+      ],
+      "cached_tokens": 64128
+    },
+    {
+      "language": "en",
+      "ms": 2198.09,
+      "route": "writer",
+      "writers": 1,
+      "status": [
+        "ok",
+        "checked"
+      ],
+      "cached_tokens": 64128
+    },
+    {
+      "language": "en",
+      "ms": 2877.1,
+      "route": "writer",
+      "writers": 1,
+      "status": [
+        "ok",
+        "checked"
+      ],
+      "cached_tokens": 64128
+    },
+    {
+      "language": "hi",
+      "ms": 3443.38,
+      "route": "writer",
+      "writers": 1,
+      "status": [
+        "ok",
+        "checked"
+      ],
+      "cached_tokens": 64128
+    },
+    {
+      "language": "hi",
+      "ms": 1999.03,
+      "route": "writer",
+      "writers": 1,
+      "status": [
+        "ok",
+        "checked"
+      ],
+      "cached_tokens": 64128
+    },
+    {
+      "language": "hi",
+      "ms": 2704.75,
+      "route": "writer",
+      "writers": 1,
+      "status": [
+        "ok",
+        "checked"
+      ],
+      "cached_tokens": 64128
+    },
+    {
+      "language": "hinglish",
+      "ms": 2619.96,
+      "route": "writer",
+      "writers": 1,
+      "status": [
+        "ok",
+        "checked"
+      ],
+      "cached_tokens": 64128
+    },
+    {
+      "language": "hinglish",
+      "ms": 2780.17,
+      "route": "writer",
+      "writers": 1,
+      "status": [
+        "ok",
+        "checked"
+      ],
+      "cached_tokens": 64128
+    },
+    {
+      "language": "hinglish",
+      "ms": 2651.29,
+      "route": "writer",
+      "writers": 1,
+      "status": [
+        "ok",
+        "checked"
+      ],
+      "cached_tokens": 64128
+    }
+  ]
+}

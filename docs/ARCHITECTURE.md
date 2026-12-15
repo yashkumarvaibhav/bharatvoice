@@ -1,4 +1,4 @@
-# BharatVoice public answers · D-065
+# BharatVoice public answers · D-066
 
 All banking, identity verification, card changes, audit events and queues are SIMULATED. The public product corpus is independent of the customer workbook.
 
@@ -11,7 +11,7 @@ On the same 60 validation questions, the orchestrator used GPT-5.5 to judge both
 | Retrieval at `d506bd4` | 28/60 | 24 declines, 1 wrong fact, 7 unspecified | 3.2 s |
 | Whole-KB probe | 37/60 | 22 partial, 1 transfer, 0 wrong facts | 1.7 s |
 
-This was a prototype comparison. The deployed-style structured writer also checks conditions and can retry. The [validation method](EVALUATION.md) scores different properties. A separate owner report on `7f9e6f5` identified a savings fee assigned to a salary account and a processing fee substituted for foreclosure. Both motivate deterministic checks on either tier.
+These are historical prototype results. D-066 returns the cache tier to one call after the owner observed excessive declines and slow correction attempts with D-065. The [ten-question smoke](../bench/results-07c/d066/smoke.json) measures text latency only. Independent accuracy scoring belongs to the orchestrator.
 
 ## Publication
 
@@ -29,7 +29,7 @@ The [router](../dialogue/generation.py) reads `KB_CACHE_TOKENS` (default 80,000)
 
 ### Cache tier
 
-The [writer](../dialogue/writer.py) sends a stable system prefix with one `[id] section > section :: text` line per passage. The prompt cache key hashes the pinned version, instructions including the corpus, and schema. The caller, prior public context and requested language follow in a separate message. One structured GPT-5.4 mini completion proposes public, personal, action or unavailable parts in caller order, their conditions, language and quoted public claims. Cache hits depend on the provider. Budget admission assumes cold input. Diagnostics record the tier and digest, and Control records a `kb_version` audit event for cited model-path replies. The separate exact-response audio cache still uses the frozen reviewed menu.
+The [writer](../dialogue/writer.py) sends a stable system prefix with one `[id] section > section :: text` line per passage. The prompt cache key hashes the pinned version, instructions including the corpus, and schema. The caller, prior public context and requested language follow in a separate message. One structured GPT-5.4 mini completion proposes public, personal, action or unavailable parts in caller order, with language and quoted public claims. The model must respect stated conditions, ask one short question for a missing distinction that affects the answer, and return `not_in_kb` for each unsupported part. The cache schema omits retrieval fields and free-form reply text. Cache hits depend on the provider. Budget admission assumes cold input. Diagnostics record the tier and digest, and Control records a `kb_version` audit event for cited model-path replies. The separate exact-response audio cache still uses the frozen reviewed menu.
 
 ### Retrieval tier
 
@@ -39,9 +39,16 @@ The [writer](../dialogue/writer.py) sends a stable system prefix with one `[id] 
 
 ### Checks and conversation
 
-The [checker](../dialogue/evidence.py) requires an approved visible ID, a verbatim source span, spoken quantities with compatible units and dates in that span, and agreement with the turn language. The [binding rules](../dialogue/binding.py) read the original row even if the quote omits an exception. They associate categories with values in lists, check product and customer labels, and separate attributes and columns. For example the Royale Salary exception carries No Fee, while Savings Royale carries ₹499. FD checks include age 60 and above, tenure, amount, residency and callability. Defaults are spoken. The writer cannot authorize a read or change.
+The cache tier retains the caller-span, language and safety boundaries. It speaks only individual claim text. The [cache evidence checks](../dialogue/cache_checks.py) apply to each claim independently.
 
-One correction request batches failed public parts with categorical reasons. Code checks the response against the original evidence permissions and question spans. Independent valid claims survive persistent failures. Missing parts receive localized prompts or a team handoff. Comparison coverage and omitted-question detection are heuristic. Literal checks and the recognized label patterns cannot establish full semantic entailment.
+1. The quote must be a nonempty literal substring of the cited approved passage.
+2. Spoken quantities, rupee amounts, percentages and dates must occur in that quote after normalization. Formatting can differ, including digit script, grouping commas and equivalent decimal precision. A bare number cannot establish a rupee or percentage amount.
+3. For a quoted list with named categories, bind the value to the category the caller specified. For example, Savings Royale carries ₹499 and Royale Salary carries No Fee. The [list parser](../dialogue/binding.py) handles value-first exceptions, shared waivers and label-first prices.
+4. For an age of 60 or above or an explicit senior request, require the senior value when quoted. In FD rows, the passage header identifies the senior column.
+
+A failed claim drops out. Surviving claims keep their citations. If none survive, the missing part goes to the mapped team. Clarifications use localized prompts. Neither tier issues a correction call. The retrieval tier retains its [visible evidence and condition checks](../dialogue/evidence.py) and its planned search and answer stages.
+
+On the cache tier, legacy checks such as attribute, tenure, amount band, residency, callability, polarity, GST and comparison coverage produce diagnostic reason labels only. The checks cannot prove semantic correctness. A quote can omit an exception, a label may be unfamiliar, and a genuine figure can describe the wrong attribute. The writer cannot authorize a read or change.
 
 - The [call plan](../control/conversation.py) preserves original part numbers and speaks public answers first. [Holding rules](../dialogue/holdings.py) distinguish an existing record from prospective terms, prices or eligibility. A possessive alone cannot authorize a read. The per-call queue retains the active typed request and ordered remaining parts across verification attempts, without keypad values. On success Control checks each read separately with the same live proof. Cancellation and lockout discard pending work. The queue lives in memory until call teardown. No recovery across process restart is implied. Card changes still need a bound keypad confirmation. No personal result, signature or keypad event goes to the writer. Last-four labels remain inside the trusted read path. Subsequent channel questions can reuse the verified call and fetch current switch values.
 - A missing qualifier gets one localized question. For a transfer, code checks the proposed team against explicit topic cues and the product family of approved anchors. One unresolved team gets a SIMULATED transfer naming that team and its closed-label topics. Several teams trigger one choice. Topic or team wording selects a destination, with General as the fallback on an unresolved tie. The adapter reports receipt only after queue acknowledgement. See [team routing](../dialogue/teams.py) and [ordering tests](../tests/test_conversation.py).
