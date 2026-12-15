@@ -54,15 +54,6 @@ def run():
     live.Stock = FakeAcknowledgement
     os.environ["DIALOGUE"] = "rules"
     with sandbox() as (db, demo), socket.socket() as sock:
-        original = live.open_call
-
-        def reset(key):
-            db.execute(
-                "UPDATE card_controls SET block_state='UNBLOCKED',atm=true,ecom=true,pos=true"
-            )
-            return original(key)
-
-        live.open_call = reset
         sock.bind(("127.0.0.1", 0))
         server = uvicorn.Server(
             uvicorn.Config(live.app, access_log=False, log_level="error")
@@ -91,7 +82,6 @@ def run():
                     json.dumps(timings, indent=2) + "\n"
                 )
         finally:
-            live.open_call = original
             server.should_exit = True
             thread.join()
 

@@ -264,3 +264,31 @@ class Control:
                     **status.fields,
                 ),
             )
+
+
+def demo_customer(conn):
+    """Install a SIMULATED customer copy for this socket's dedicated connection.
+
+    PostgreSQL resolves these temporary tables before the persistent relations.
+    They disappear even on process death. Never pool or reuse this connection.
+    """
+    with conn.transaction():
+        conn.execute("""
+            CREATE TEMP TABLE demo_identity (LIKE keypad_credential INCLUDING ALL);
+            INSERT INTO demo_identity (customer_id,cif,salt,digest)
+                SELECT gen_random_uuid(),cif,salt,digest FROM keypad_credential
+                ORDER BY cif LIMIT 1;
+            ALTER TABLE demo_identity RENAME TO keypad_credential;
+            CREATE TEMP TABLE verified_call (LIKE verified_call INCLUDING ALL);
+            CREATE TEMP TABLE pending_action (LIKE pending_action INCLUDING ALL);
+            ALTER TABLE pending_action ADD FOREIGN KEY (call_id)
+                REFERENCES verified_call ON DELETE CASCADE;
+            CREATE TEMP TABLE card_controls (LIKE card_controls INCLUDING ALL);
+            INSERT INTO card_controls(card_id,ecom,pos,atm)
+                SELECT card_id,true,true,true FROM debit_card
+                JOIN keypad_credential USING(cif);
+        """)
+        (customer,) = conn.execute(
+            "SELECT customer_id FROM keypad_credential"
+        ).fetchone()
+    return customer

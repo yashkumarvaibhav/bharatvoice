@@ -121,6 +121,11 @@ def run(path, replay_fn=replay, *, paid=False, fake=None):
                 self.call.session.provider = fake
                 self.call.session.cascade = True
 
+    # Frozen 04c/04d instrumentation inspects pending rows from a second
+    # connection in its disposable, single-caller database.
+    live.demo_customer = lambda conn: conn.execute(
+        "SELECT customer_id FROM keypad_credential ORDER BY cif LIMIT 1"
+    ).fetchone()[0]
     live.Stream = Observed
     if not paid:
         fake = fake or Delayed()

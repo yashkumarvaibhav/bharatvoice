@@ -20,7 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from control.local import LocalCall
-from control.policy import Control
+from control.policy import Control, demo_customer
 from dialogue.llm import Model
 from dialogue.session import redact
 from voice.cloud import StreamFailure, Transcribe
@@ -414,9 +414,7 @@ def open_call(key):
     with ExitStack() as cleanup:
         conn = psycopg.connect(os.environ["DATABASE_URL"], autocommit=True)
         cleanup.callback(conn.close)
-        customer = conn.execute(
-            "SELECT customer_id FROM keypad_credential ORDER BY cif LIMIT 1"
-        ).fetchone()[0]
+        customer = demo_customer(conn)
         call = LocalCall(Control(conn, key), customer, "en")
         name = os.getenv(
             "DIALOGUE", "cascade" if os.getenv("SPEECH") == "openai" else "rules"
