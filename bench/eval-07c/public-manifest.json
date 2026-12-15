@@ -1,0 +1,1031 @@
+{
+  "bank": "SIMULATED",
+  "sha256": "a505b168466ab6f8a7f7189c2f3650068ae1e205e983db2936e4c41262cd30cf",
+  "selection": "Organiser public journeys and coverage of recurring published attributes across accounts, deposits, borrowing, cards, transfers and investments. No traffic frequency estimate.",
+  "facts": [
+    {
+      "anchor": "rates-1-1-9",
+      "subject": "Royale Savings Account",
+      "attribute": "minimum balance",
+      "value": "₹1,00,000 AMB / ₹1,00,000 AMB",
+      "applicability": "urban / core",
+      "sources": [
+        {
+          "id": "rates-1-1-9",
+          "source": "rates-at-a-glance_23rdApr'2026 - Copy.pdf",
+          "section": [
+            "Domestic savings account",
+            "Rate and minimum balance",
+            "Urban | Core"
+          ],
+          "page": 1,
+          "effective_date": "2026-04-23"
+        }
+      ],
+      "forms": [
+        "Royale savings minimum balance",
+        "रॉयल बचत खाते का न्यूनतम बैलेंस",
+        "Royale savings ka minimum balance"
+      ],
+      "responses": {
+        "en": "For Royale Savings Account, the minimum is ₹1,00,000 AMB in Urban and ₹1,00,000 AMB in Core. Effective 2026-04-23.",
+        "hi": "Royale Savings Account का न्यूनतम बैलेंस अर्बन में ₹1,00,000 AMB और कोर में ₹1,00,000 AMB है। 2026-04-23 से लागू।",
+        "hinglish": "Royale Savings Account ka minimum balance Urban mein ₹1,00,000 AMB aur Core mein ₹1,00,000 AMB hai. 2026-04-23 se lagu."
+      }
+    },
+    {
+      "anchor": "rates-1-1-10",
+      "subject": "Platinum Savings Account",
+      "attribute": "minimum balance",
+      "value": "₹25,000 AMB / ₹25,000 AMB",
+      "applicability": "urban / core",
+      "sources": [
+        {
+          "id": "rates-1-1-10",
+          "source": "rates-at-a-glance_23rdApr'2026 - Copy.pdf",
+          "section": [
+            "Domestic savings account",
+            "Rate and minimum balance",
+            "Urban | Core"
+          ],
+          "page": 1,
+          "effective_date": "2026-04-23"
+        }
+      ],
+      "forms": [
+        "Platinum savings minimum balance",
+        "प्लैटिनम बचत खाते का न्यूनतम बैलेंस",
+        "Platinum savings ka minimum balance"
+      ],
+      "responses": {
+        "en": "For Platinum Savings Account, the minimum is ₹25,000 AMB in Urban and ₹25,000 AMB in Core. Effective 2026-04-23.",
+        "hi": "Platinum Savings Account का न्यूनतम बैलेंस अर्बन में ₹25,000 AMB और कोर में ₹25,000 AMB है। 2026-04-23 से लागू।",
+        "hinglish": "Platinum Savings Account ka minimum balance Urban mein ₹25,000 AMB aur Core mein ₹25,000 AMB hai. 2026-04-23 se lagu."
+      }
+    },
+    {
+      "anchor": "rates-1-1-12",
+      "subject": "Swadesh Savings Account",
+      "attribute": "minimum balance",
+      "value": "₹5,000 AMB / ₹5,000 AMB",
+      "applicability": "urban / core",
+      "sources": [
+        {
+          "id": "rates-1-1-12",
+          "source": "rates-at-a-glance_23rdApr'2026 - Copy.pdf",
+          "section": [
+            "Domestic savings account",
+            "Rate and minimum balance",
+            "Urban | Core"
+          ],
+          "page": 1,
+          "effective_date": "2026-04-23"
+        }
+      ],
+      "forms": [
+        "Swadesh savings minimum balance",
+        "स्वदेश बचत खाते का न्यूनतम बैलेंस",
+        "Swadesh savings ka minimum balance"
+      ],
+      "responses": {
+        "en": "For Swadesh Savings Account, the minimum is ₹5,000 AMB in Urban and ₹5,000 AMB in Core. Effective 2026-04-23.",
+        "hi": "Swadesh Savings Account का न्यूनतम बैलेंस अर्बन में ₹5,000 AMB और कोर में ₹5,000 AMB है। 2026-04-23 से लागू।",
+        "hinglish": "Swadesh Savings Account ka minimum balance Urban mein ₹5,000 AMB aur Core mein ₹5,000 AMB hai. 2026-04-23 se lagu."
+      }
+    },
+    {
+      "anchor": "casa-p190",
+      "subject": "digital savings",
+      "attribute": "age",
+      "value": "18 years",
+      "applicability": "minimum",
+      "sources": [
+        {
+          "id": "casa-p190",
+          "source": "CASA+TD KB.docx",
+          "section": [
+            "AU Digital Savings Account",
+            "Eligibility"
+          ],
+          "page": null,
+          "effective_date": null
+        }
+      ],
+      "forms": [
+        "minimum age for digital savings",
+        "डिजिटल बचत खाते की न्यूनतम उम्र",
+        "Digital savings ke liye minimum age"
+      ],
+      "responses": {
+        "en": "Digital Savings applicants must be at least 18.",
+        "hi": "डिजिटल बचत खाते के लिए न्यूनतम उम्र 18 साल है।",
+        "hinglish": "Digital Savings ke liye minimum age 18 saal hai."
+      }
+    },
+    {
+      "anchor": "casa-p195",
+      "subject": "Digital Savings",
+      "attribute": "documents",
+      "value": "Aadhaar and PAN",
+      "applicability": "opening",
+      "sources": [
+        {
+          "id": "casa-p195",
+          "source": "CASA+TD KB.docx",
+          "section": [
+            "AU Digital Savings Account",
+            "Documents Required"
+          ],
+          "page": null,
+          "effective_date": null
+        },
+        {
+          "id": "casa-p196",
+          "source": "CASA+TD KB.docx",
+          "section": [
+            "AU Digital Savings Account",
+            "Documents Required"
+          ],
+          "page": null,
+          "effective_date": null
+        }
+      ],
+      "forms": [
+        "documents for digital savings",
+        "डिजिटल बचत खाते के लिए दस्तावेज",
+        "Digital savings ke documents"
+      ],
+      "responses": {
+        "en": "Digital Savings requires Aadhaar and PAN cards.",
+        "hi": "डिजिटल बचत खाता खोलने के लिए Aadhaar और PAN कार्ड चाहिए।",
+        "hinglish": "Digital Savings kholne ke liye Aadhaar aur PAN cards chahiye."
+      }
+    },
+    {
+      "anchor": "casa-p4",
+      "subject": "Royale savings",
+      "attribute": "lounge",
+      "value": "8 domestic visits",
+      "applicability": "annual; ₹5,000 previous calendar quarter on Royale debit",
+      "sources": [
+        {
+          "id": "casa-p4",
+          "source": "CASA+TD KB.docx",
+          "section": [
+            "AU Royale Savings Account",
+            "Key Benefits"
+          ],
+          "page": null,
+          "effective_date": null
+        },
+        {
+          "id": "casa-p36",
+          "source": "CASA+TD KB.docx",
+          "section": [
+            "AU Royale Savings Account",
+            "Notable Conditions"
+          ],
+          "page": null,
+          "effective_date": null
+        }
+      ],
+      "forms": [
+        "Royale savings lounge access",
+        "रॉयल बचत खाते की लाउंज सुविधा",
+        "Royale savings ka lounge access"
+      ],
+      "responses": {
+        "en": "Royale Savings offers 8 domestic lounge visits a year with ₹5,000 spent on the Royale debit card in the previous calendar quarter.",
+        "hi": "Royale डेबिट कार्ड पर पिछली कैलेंडर तिमाही में ₹5,000 खर्च करने पर साल में 8 घरेलू लाउंज विज़िट मिलती हैं।",
+        "hinglish": "Royale debit card par pichhli calendar quarter mein ₹5,000 spend karne par saal mein 8 domestic lounge visits milti hain."
+      }
+    },
+    {
+      "anchor": "casa-p948",
+      "subject": "FD",
+      "attribute": "tenure",
+      "value": "7 days to 10 years",
+      "applicability": "standard",
+      "sources": [
+        {
+          "id": "casa-p948",
+          "source": "CASA+TD KB.docx",
+          "section": [
+            "AU Term Deposits",
+            "1. Fixed Deposit (FD)",
+            "Key Features"
+          ],
+          "page": null,
+          "effective_date": null
+        }
+      ],
+      "forms": [
+        "fixed deposit tenure",
+        "एफडी की अवधि",
+        "FD ka tenure"
+      ],
+      "responses": {
+        "en": "FD tenures range from 7 days to 10 years.",
+        "hi": "एफडी की अवधि 7 दिन से 10 साल तक है।",
+        "hinglish": "FD ka tenure 7 din se 10 saal tak hai."
+      }
+    },
+    {
+      "anchor": "casa-p949",
+      "subject": "Fixed Deposit (FD)",
+      "attribute": "deposit amount",
+      "value": "₹1,000",
+      "applicability": "minimum",
+      "sources": [
+        {
+          "id": "casa-p949",
+          "source": "CASA+TD KB.docx",
+          "section": [
+            "AU Term Deposits",
+            "1. Fixed Deposit (FD)",
+            "Key Features"
+          ],
+          "page": null,
+          "effective_date": null
+        }
+      ],
+      "forms": [
+        "minimum fixed deposit amount",
+        "एफडी की न्यूनतम राशि",
+        "FD ki minimum amount"
+      ],
+      "responses": {
+        "en": "The minimum deposit for Fixed Deposit (FD) is ₹1,000.",
+        "hi": "Fixed Deposit (FD) के लिए न्यूनतम जमा ₹1,000 है।",
+        "hinglish": "Fixed Deposit (FD) ke liye minimum deposit ₹1,000 hai."
+      }
+    },
+    {
+      "anchor": "casa-p956",
+      "subject": "RD",
+      "attribute": "instalment",
+      "value": "₹100",
+      "applicability": "minimum monthly",
+      "sources": [
+        {
+          "id": "casa-p956",
+          "source": "CASA+TD KB.docx",
+          "section": [
+            "AU Term Deposits",
+            "2. Recurring Deposit (RD)",
+            "Key Features"
+          ],
+          "page": null,
+          "effective_date": null
+        }
+      ],
+      "forms": [
+        "minimum monthly RD instalment",
+        "आरडी की न्यूनतम मासिक किस्त",
+        "RD ki minimum monthly kist"
+      ],
+      "responses": {
+        "en": "The minimum monthly RD instalment is ₹100.",
+        "hi": "आरडी की न्यूनतम मासिक किस्त ₹100 है।",
+        "hinglish": "RD ki minimum monthly kist ₹100 hai."
+      }
+    },
+    {
+      "anchor": "casa-p961",
+      "subject": "FCNR",
+      "attribute": "deposit currency",
+      "value": "USD EUR GBP CAD",
+      "applicability": "available",
+      "sources": [
+        {
+          "id": "casa-p961",
+          "source": "CASA+TD KB.docx",
+          "section": [
+            "AU Term Deposits",
+            "3. AU FCNR (B) Deposit",
+            "Key Features"
+          ],
+          "page": null,
+          "effective_date": null
+        },
+        {
+          "id": "casa-p962",
+          "source": "CASA+TD KB.docx",
+          "section": [
+            "AU Term Deposits",
+            "3. AU FCNR (B) Deposit",
+            "Key Features"
+          ],
+          "page": null,
+          "effective_date": null
+        },
+        {
+          "id": "casa-p963",
+          "source": "CASA+TD KB.docx",
+          "section": [
+            "AU Term Deposits",
+            "3. AU FCNR (B) Deposit",
+            "Key Features"
+          ],
+          "page": null,
+          "effective_date": null
+        },
+        {
+          "id": "casa-p964",
+          "source": "CASA+TD KB.docx",
+          "section": [
+            "AU Term Deposits",
+            "3. AU FCNR (B) Deposit",
+            "Key Features"
+          ],
+          "page": null,
+          "effective_date": null
+        }
+      ],
+      "forms": [
+        "FCNR deposit currencies",
+        "एफसीएनआर जमा की मुद्राएं",
+        "FCNR deposit ki currencies"
+      ],
+      "responses": {
+        "en": "FCNR deposits are available in USD, EUR, GBP and CAD.",
+        "hi": "FCNR जमा USD, EUR, GBP और CAD में उपलब्ध है।",
+        "hinglish": "FCNR deposit USD, EUR, GBP aur CAD mein available hai."
+      }
+    },
+    {
+      "anchor": "casa-p972",
+      "subject": "FD overdraft",
+      "attribute": "interest",
+      "value": "utilized amount",
+      "applicability": "only",
+      "sources": [
+        {
+          "id": "casa-p972",
+          "source": "CASA+TD KB.docx",
+          "section": [
+            "AU Term Deposits",
+            "4. Fixed Deposit Overdraft Account",
+            "Key Features"
+          ],
+          "page": null,
+          "effective_date": null
+        }
+      ],
+      "forms": [
+        "interest basis for FD overdraft",
+        "एफडी ओवरड्राफ्ट का ब्याज किस रकम पर लगता है",
+        "FD overdraft ka interest kis amount par lagta hai"
+      ],
+      "responses": {
+        "en": "FD overdraft interest applies only to the amount used.",
+        "hi": "एफडी ओवरड्राफ्ट पर ब्याज सिर्फ इस्तेमाल की गई रकम पर लगता है।",
+        "hinglish": "FD overdraft ka interest sirf use ki gayi amount par lagta hai."
+      }
+    },
+    {
+      "anchor": "assets-p7",
+      "subject": "personal loan",
+      "attribute": "amount",
+      "value": "₹15 lakh",
+      "applicability": "up to",
+      "sources": [
+        {
+          "id": "assets-p7",
+          "source": "Assets_KB.docx",
+          "section": [
+            "AU Personal Loan",
+            "Flexible Loan Amount"
+          ],
+          "page": null,
+          "effective_date": null
+        }
+      ],
+      "forms": [
+        "maximum personal loan amount",
+        "पर्सनल लोन की अधिकतम राशि",
+        "Personal loan ki maximum amount"
+      ],
+      "responses": {
+        "en": "Personal loans go up to ₹15 lakh.",
+        "hi": "पर्सनल लोन की अधिकतम राशि ₹15 लाख है।",
+        "hinglish": "Personal loan ki maximum rakam ₹15 lakh hai."
+      }
+    },
+    {
+      "anchor": "assets-p9",
+      "subject": "personal loan",
+      "attribute": "tenure",
+      "value": "12–60 months",
+      "applicability": "repayment",
+      "sources": [
+        {
+          "id": "assets-p9",
+          "source": "Assets_KB.docx",
+          "section": [
+            "AU Personal Loan",
+            "Flexible Tenure"
+          ],
+          "page": null,
+          "effective_date": null
+        }
+      ],
+      "forms": [
+        "personal loan tenure",
+        "पर्सनल लोन की अवधि",
+        "Personal loan ka tenure"
+      ],
+      "responses": {
+        "en": "Personal loan repayment runs from 12 to 60 months.",
+        "hi": "पर्सनल लोन चुकाने की अवधि 12 से 60 महीने है।",
+        "hinglish": "Personal loan ki repayment 12 se 60 mahine ki hai."
+      }
+    },
+    {
+      "anchor": "assets-p14",
+      "subject": "personal loan",
+      "attribute": "collateral",
+      "value": "none",
+      "applicability": "unsecured",
+      "sources": [
+        {
+          "id": "assets-p14",
+          "source": "Assets_KB.docx",
+          "section": [
+            "AU Personal Loan",
+            "No Collateral Required"
+          ],
+          "page": null,
+          "effective_date": null
+        }
+      ],
+      "forms": [
+        "personal loan collateral requirement",
+        "पर्सनल लोन में गिरवी की शर्त",
+        "Personal loan ke liye collateral chahiye"
+      ],
+      "responses": {
+        "en": "A personal loan requires no collateral.",
+        "hi": "पर्सनल लोन में कुछ गिरवी रखने की ज़रूरत नहीं है।",
+        "hinglish": "Personal loan ke liye collateral nahi chahiye."
+      }
+    },
+    {
+      "anchor": "rates-3-1-15",
+      "subject": "Personal Loan",
+      "attribute": "processing",
+      "value": "4%",
+      "applicability": "up to of the loan amount, minimum ₹2,000",
+      "sources": [
+        {
+          "id": "rates-3-1-15",
+          "source": "rates-at-a-glance_23rdApr'2026 - Copy.pdf",
+          "section": [
+            "Loans",
+            "Rate of interest | Processing charges"
+          ],
+          "page": 3,
+          "effective_date": "2026-04-23"
+        }
+      ],
+      "forms": [
+        "personal loan processing fee",
+        "पर्सनल लोन की प्रोसेसिंग फीस",
+        "Personal loan ki processing fee"
+      ],
+      "responses": {
+        "en": "Personal Loan processing is up to 4% of the loan amount, minimum ₹2,000. Effective 2026-04-23.",
+        "hi": "Personal Loan पर processing अधिकतम 4% ऋण राशि का, minimum ₹2,000 है। 2026-04-23 से लागू।",
+        "hinglish": "Personal Loan par processing maximum 4% of the loan amount, minimum ₹2,000 hai. 2026-04-23 se lagu."
+      }
+    },
+    {
+      "anchor": "assets-p554",
+      "subject": "gold loan",
+      "attribute": "amount",
+      "value": "₹20,000",
+      "applicability": "minimum against eligible ornaments",
+      "sources": [
+        {
+          "id": "assets-p554",
+          "source": "Assets_KB.docx",
+          "section": [
+            "AU Gold Loan",
+            "Loan for Every Need"
+          ],
+          "page": null,
+          "effective_date": null
+        }
+      ],
+      "forms": [
+        "minimum gold loan amount",
+        "गोल्ड लोन की न्यूनतम राशि",
+        "Gold loan ki minimum amount"
+      ],
+      "responses": {
+        "en": "Gold loans start at ₹20,000 against eligible ornaments.",
+        "hi": "पात्र गहनों पर गोल्ड लोन ₹20,000 से शुरू होता है।",
+        "hinglish": "Eligible jewellery par gold loan ₹20,000 se shuru hota hai."
+      }
+    },
+    {
+      "anchor": "assets-p565",
+      "subject": "gold loan",
+      "attribute": "purity",
+      "value": "18–22 carats",
+      "applicability": "pledged jewellery",
+      "sources": [
+        {
+          "id": "assets-p565",
+          "source": "Assets_KB.docx",
+          "section": [
+            "AU Gold Loan",
+            "Eligibility"
+          ],
+          "page": null,
+          "effective_date": null
+        }
+      ],
+      "forms": [
+        "gold loan purity requirement",
+        "गोल्ड लोन में सोने की शुद्धता",
+        "Gold loan ke liye purity"
+      ],
+      "responses": {
+        "en": "Pledged gold jewellery must be 18 to 22 carats.",
+        "hi": "गिरवी रखे सोने के गहने 18 से 22 कैरेट के होने चाहिए।",
+        "hinglish": "Girvi rakhi gold jewellery 18 se 22 carat ki honi chahiye."
+      }
+    },
+    {
+      "anchor": "rates-4-0-11",
+      "subject": "Educational Loans",
+      "attribute": "processing",
+      "value": "2%",
+      "applicability": "up to of the loan amount",
+      "sources": [
+        {
+          "id": "rates-4-0-11",
+          "source": "rates-at-a-glance_23rdApr'2026 - Copy.pdf",
+          "section": [
+            "Loans",
+            "Rate of interest | Processing charges"
+          ],
+          "page": 4,
+          "effective_date": "2026-04-23"
+        }
+      ],
+      "forms": [
+        "education loan processing charges",
+        "शिक्षा ऋण का प्रोसेसिंग शुल्क",
+        "Education loan ki processing fee"
+      ],
+      "responses": {
+        "en": "Educational Loans processing is up to 2% of the loan amount. Effective 2026-04-23.",
+        "hi": "Educational Loans पर processing अधिकतम 2% ऋण राशि का है। 2026-04-23 से लागू।",
+        "hinglish": "Educational Loans par processing maximum 2% of the loan amount hai. 2026-04-23 se lagu."
+      }
+    },
+    {
+      "anchor": "rates-5-0-29",
+      "subject": "credit card",
+      "attribute": "late payment",
+      "value": "15%",
+      "applicability": "total due; min ₹10 max ₹1300",
+      "sources": [
+        {
+          "id": "rates-5-0-29",
+          "source": "rates-at-a-glance_23rdApr'2026 - Copy.pdf",
+          "section": [
+            "Credit cards",
+            "Other charges"
+          ],
+          "page": 5,
+          "effective_date": "2026-04-23"
+        }
+      ],
+      "forms": [
+        "credit card late payment charges",
+        "क्रेडिट कार्ड पर देर से भुगतान का शुल्क",
+        "Credit card ki late payment fee"
+      ],
+      "responses": {
+        "en": "Late payment costs 15% of the total amount due, with a ₹10 floor and a ₹1,300 cap. Effective 2026-04-23.",
+        "hi": "देर से भुगतान पर कुल बकाया का 15% लगता है, न्यूनतम ₹10 और अधिकतम ₹1,300। 2026-04-23 से लागू।",
+        "hinglish": "Late payment par total due ka 15% lagta hai, minimum ₹10 aur maximum ₹1,300. 2026-04-23 se lagu."
+      }
+    },
+    {
+      "anchor": "rates-5-0-30",
+      "subject": "credit card",
+      "attribute": "overlimit",
+      "value": "2.5%",
+      "applicability": "excess amount; minimum ₹500",
+      "sources": [
+        {
+          "id": "rates-5-0-30",
+          "source": "rates-at-a-glance_23rdApr'2026 - Copy.pdf",
+          "section": [
+            "Credit cards",
+            "Other charges"
+          ],
+          "page": 5,
+          "effective_date": "2026-04-23"
+        }
+      ],
+      "forms": [
+        "credit card overlimit charge",
+        "क्रेडिट कार्ड पर लिमिट पार करने का शुल्क",
+        "Credit card ki overlimit fee"
+      ],
+      "responses": {
+        "en": "The overlimit fee is 2.5% of the excess amount, with a ₹500 minimum. Effective 2026-04-23.",
+        "hi": "लिमिट से ऊपर की राशि का 2.5% शुल्क लगता है, न्यूनतम ₹500। 2026-04-23 से लागू।",
+        "hinglish": "Limit se upar ki rakam ka 2.5% lagta hai, minimum ₹500. 2026-04-23 se lagu."
+      }
+    },
+    {
+      "anchor": "rates-5-0-27",
+      "subject": "credit card",
+      "attribute": "cash advance",
+      "value": "2.5% or ₹500",
+      "applicability": "higher; Zenith+ and Traverse NRI exempt",
+      "sources": [
+        {
+          "id": "rates-5-0-27",
+          "source": "rates-at-a-glance_23rdApr'2026 - Copy.pdf",
+          "section": [
+            "Credit cards",
+            "Other charges"
+          ],
+          "page": 5,
+          "effective_date": "2026-04-23"
+        }
+      ],
+      "forms": [
+        "credit card cash advance fee",
+        "क्रेडिट कार्ड पर कैश एडवांस शुल्क",
+        "Credit card ki cash advance fee"
+      ],
+      "responses": {
+        "en": "Cash advances cost 2.5% of the withdrawal or ₹500, whichever is higher. Zenith+ and Traverse NRI have no withdrawal fee. Effective 2026-04-23.",
+        "hi": "नकद निकासी पर रकम का 2.5% या ₹500, जो अधिक हो, लगता है। Zenith+ और Traverse NRI पर यह शुल्क नहीं है। 2026-04-23 से लागू।",
+        "hinglish": "Cash withdrawal par 2.5% ya ₹500, jo zyada ho, lagta hai. Zenith+ aur Traverse NRI par ye fee nahi hai. 2026-04-23 se lagu."
+      }
+    },
+    {
+      "anchor": "rates-5-0-2",
+      "subject": "Altura Card",
+      "attribute": "fee",
+      "value": "₹199",
+      "applicability": "annual",
+      "sources": [
+        {
+          "id": "rates-5-0-2",
+          "source": "rates-at-a-glance_23rdApr'2026 - Copy.pdf",
+          "section": [
+            "Credit cards",
+            "Annual fees"
+          ],
+          "page": 5,
+          "effective_date": "2026-04-23"
+        }
+      ],
+      "forms": [
+        "Altura annual fee",
+        "आल्टुरा की सालाना फीस",
+        "Altura ki annual fee"
+      ],
+      "responses": {
+        "en": "The Altura Card annual fee is ₹199. Effective 2026-04-23.",
+        "hi": "Altura Card का annual शुल्क ₹199 है। 2026-04-23 से लागू।",
+        "hinglish": "Altura Card ki annual fee ₹199 hai. 2026-04-23 se lagu."
+      }
+    },
+    {
+      "anchor": "rates-5-0-3",
+      "subject": "Altura+ Card",
+      "attribute": "fee",
+      "value": "₹499",
+      "applicability": "annual",
+      "sources": [
+        {
+          "id": "rates-5-0-3",
+          "source": "rates-at-a-glance_23rdApr'2026 - Copy.pdf",
+          "section": [
+            "Credit cards",
+            "Annual fees"
+          ],
+          "page": 5,
+          "effective_date": "2026-04-23"
+        }
+      ],
+      "forms": [
+        "Altura Plus annual fee",
+        "आल्टुरा प्लस की सालाना फीस",
+        "Altura Plus ki annual fee"
+      ],
+      "responses": {
+        "en": "The Altura+ Card annual fee is ₹499. Effective 2026-04-23.",
+        "hi": "Altura+ Card का annual शुल्क ₹499 है। 2026-04-23 से लागू।",
+        "hinglish": "Altura+ Card ki annual fee ₹499 hai. 2026-04-23 se lagu."
+      }
+    },
+    {
+      "anchor": "rates-5-0-5",
+      "subject": "Zenith card",
+      "attribute": "fee",
+      "value": "₹7,999",
+      "applicability": "annual",
+      "sources": [
+        {
+          "id": "rates-5-0-5",
+          "source": "rates-at-a-glance_23rdApr'2026 - Copy.pdf",
+          "section": [
+            "Credit cards",
+            "Annual fees"
+          ],
+          "page": 5,
+          "effective_date": "2026-04-23"
+        }
+      ],
+      "forms": [
+        "Zenith annual fee",
+        "जेनिथ की सालाना फीस",
+        "Zenith ki annual fee"
+      ],
+      "responses": {
+        "en": "The Zenith card annual fee is ₹7,999. Effective 2026-04-23.",
+        "hi": "Zenith card का annual शुल्क ₹7,999 है। 2026-04-23 से लागू।",
+        "hinglish": "Zenith card ki annual fee ₹7,999 hai. 2026-04-23 se lagu."
+      }
+    },
+    {
+      "anchor": "rates-5-0-6",
+      "subject": "Zenith+ card",
+      "attribute": "fee",
+      "value": "₹4,999",
+      "applicability": "annual",
+      "sources": [
+        {
+          "id": "rates-5-0-6",
+          "source": "rates-at-a-glance_23rdApr'2026 - Copy.pdf",
+          "section": [
+            "Credit cards",
+            "Annual fees"
+          ],
+          "page": 5,
+          "effective_date": "2026-04-23"
+        }
+      ],
+      "forms": [
+        "Zenith Plus annual fee",
+        "जेनिथ प्लस की सालाना फीस",
+        "Zenith Plus ki annual fee"
+      ],
+      "responses": {
+        "en": "The Zenith+ card annual fee is ₹4,999. Effective 2026-04-23.",
+        "hi": "Zenith+ card का annual शुल्क ₹4,999 है। 2026-04-23 से लागू।",
+        "hinglish": "Zenith+ card ki annual fee ₹4,999 hai. 2026-04-23 se lagu."
+      }
+    },
+    {
+      "anchor": "rates-5-0-35",
+      "subject": "credit card",
+      "attribute": "reward redemption",
+      "value": "₹99",
+      "applicability": "plus GST per successful redemption",
+      "sources": [
+        {
+          "id": "rates-5-0-35",
+          "source": "rates-at-a-glance_23rdApr'2026 - Copy.pdf",
+          "section": [
+            "Credit cards",
+            "Other charges"
+          ],
+          "page": 5,
+          "effective_date": "2026-04-23"
+        }
+      ],
+      "forms": [
+        "credit card reward redemption fee",
+        "क्रेडिट कार्ड रिवॉर्ड रिडेम्प्शन फीस",
+        "Credit card reward redemption ki fee"
+      ],
+      "responses": {
+        "en": "Each successful reward redemption costs ₹99 plus GST. Effective 2026-04-23.",
+        "hi": "हर सफल रिवॉर्ड रिडेम्प्शन पर ₹99 और GST लगता है। 2026-04-23 से लागू।",
+        "hinglish": "Har successful reward redemption par ₹99 plus GST lagta hai. 2026-04-23 se lagu."
+      }
+    },
+    {
+      "anchor": "rates-5-0-37",
+      "subject": "credit card",
+      "attribute": "duplicate statement",
+      "value": "₹100",
+      "applicability": "per physical copy",
+      "sources": [
+        {
+          "id": "rates-5-0-37",
+          "source": "rates-at-a-glance_23rdApr'2026 - Copy.pdf",
+          "section": [
+            "Credit cards",
+            "Other charges"
+          ],
+          "page": 5,
+          "effective_date": "2026-04-23"
+        }
+      ],
+      "forms": [
+        "duplicate credit card statement fee",
+        "क्रेडिट कार्ड के डुप्लीकेट स्टेटमेंट की फीस",
+        "Duplicate credit card statement ki fee"
+      ],
+      "responses": {
+        "en": "Each duplicate paper statement costs ₹100. Effective 2026-04-23.",
+        "hi": "स्टेटमेंट की हर डुप्लीकेट पेपर कॉपी का शुल्क ₹100 है। 2026-04-23 से लागू।",
+        "hinglish": "Har duplicate paper statement ka charge ₹100 hai. 2026-04-23 se lagu."
+      }
+    },
+    {
+      "anchor": "rates-7-0-5",
+      "subject": "NEFT",
+      "attribute": "outward",
+      "value": "₹2 up to ₹1 lakh, ₹10 above",
+      "applicability": "outgoing",
+      "sources": [
+        {
+          "id": "rates-7-0-5",
+          "source": "rates-at-a-glance_23rdApr'2026 - Copy.pdf",
+          "section": [
+            "Collection, transfers and cheque charges"
+          ],
+          "page": 7,
+          "effective_date": "2026-04-23"
+        }
+      ],
+      "forms": [
+        "outward NEFT charges",
+        "एनईएफटी भेजने का शुल्क",
+        "NEFT bhejne ki fee"
+      ],
+      "responses": {
+        "en": "Outward NEFT costs ₹2 per transaction up to ₹1 lakh and ₹10 above that. Effective 2026-04-23.",
+        "hi": "NEFT भेजने पर प्रति लेनदेन ₹1 लाख तक ₹2 और उससे ऊपर ₹10 लगते हैं। 2026-04-23 से लागू।",
+        "hinglish": "NEFT bhejne par per transaction ₹1 lakh tak ₹2 aur usse upar ₹10 lagte hain. 2026-04-23 se lagu."
+      }
+    },
+    {
+      "anchor": "rates-7-0-6",
+      "subject": "IMPS",
+      "attribute": "outward",
+      "value": "₹2.50 up to ₹10,000, ₹5 through ₹1 lakh, ₹15 above",
+      "applicability": "outgoing",
+      "sources": [
+        {
+          "id": "rates-7-0-6",
+          "source": "rates-at-a-glance_23rdApr'2026 - Copy.pdf",
+          "section": [
+            "Collection, transfers and cheque charges"
+          ],
+          "page": 7,
+          "effective_date": "2026-04-23"
+        }
+      ],
+      "forms": [
+        "outward IMPS charges",
+        "आईएमपीएस भेजने का शुल्क",
+        "IMPS bhejne ki fee"
+      ],
+      "responses": {
+        "en": "IMPS costs ₹2.50 up to ₹10,000, ₹5 above ₹10,000 through ₹1 lakh, and ₹15 above ₹1 lakh. Effective 2026-04-23.",
+        "hi": "IMPS पर ₹10,000 तक ₹2.50, उससे अधिक और ₹1 लाख तक ₹5, फिर ₹15 लगते हैं। 2026-04-23 से लागू।",
+        "hinglish": "IMPS par ₹10,000 tak ₹2.50, usse upar ₹1 lakh tak ₹5, aur uske baad ₹15 lagte hain. 2026-04-23 se lagu."
+      }
+    },
+    {
+      "anchor": "rates-7-0-7",
+      "subject": "RTGS",
+      "attribute": "inward",
+      "value": "nil",
+      "applicability": "incoming",
+      "sources": [
+        {
+          "id": "rates-7-0-7",
+          "source": "rates-at-a-glance_23rdApr'2026 - Copy.pdf",
+          "section": [
+            "Collection, transfers and cheque charges"
+          ],
+          "page": 7,
+          "effective_date": "2026-04-23"
+        }
+      ],
+      "forms": [
+        "inward RTGS charges",
+        "आरटीजीएस पाने का शुल्क",
+        "RTGS receive karne ki fee"
+      ],
+      "responses": {
+        "en": "Inward RTGS is free. Effective 2026-04-23.",
+        "hi": "RTGS से पैसा पाने का शुल्क शून्य है। 2026-04-23 से लागू।",
+        "hinglish": "Inward RTGS free hai. 2026-04-23 se lagu."
+      }
+    },
+    {
+      "anchor": "rates-7-0-13",
+      "subject": "all accounts",
+      "attribute": "cheque book issue",
+      "value": "nil",
+      "applicability": "all accounts",
+      "sources": [
+        {
+          "id": "rates-7-0-13",
+          "source": "rates-at-a-glance_23rdApr'2026 - Copy.pdf",
+          "section": [
+            "Collection, transfers and cheque charges"
+          ],
+          "page": 7,
+          "effective_date": "2026-04-23"
+        }
+      ],
+      "forms": [
+        "cheque book issue fee",
+        "चेक बुक जारी करने का शुल्क",
+        "Cheque book issue ki fee"
+      ],
+      "responses": {
+        "en": "Cheque books are issued free for all accounts. Effective 2026-04-23.",
+        "hi": "सभी खातों में चेक बुक जारी करने का शुल्क शून्य है। 2026-04-23 से लागू।",
+        "hinglish": "Sabhi accounts mein cheque book issue karna free hai. 2026-04-23 se lagu."
+      }
+    },
+    {
+      "anchor": "mf-p14",
+      "subject": "mutual fund",
+      "attribute": "investment",
+      "value": "₹100",
+      "applicability": "minimum in certain schemes only",
+      "sources": [
+        {
+          "id": "mf-p14",
+          "source": "MF HI LI 3IN1 KB.docx",
+          "section": [
+            "AU Mutual Funds",
+            "Affordability"
+          ],
+          "page": null,
+          "effective_date": null
+        }
+      ],
+      "forms": [
+        "minimum mutual fund investment",
+        "म्यूचुअल फंड में न्यूनतम निवेश",
+        "Mutual fund mein minimum investment"
+      ],
+      "responses": {
+        "en": "Some mutual fund schemes allow an investment starting at ₹100.",
+        "hi": "कुछ म्यूचुअल फंड योजनाओं में निवेश ₹100 से शुरू हो सकता है।",
+        "hinglish": "Kuch mutual fund schemes mein ₹100 se investment shuru ho sakta hai."
+      }
+    },
+    {
+      "anchor": "mf-p11",
+      "subject": "mutual funds",
+      "attribute": "redemption",
+      "value": "business days",
+      "applicability": "generally prevailing NAV",
+      "sources": [
+        {
+          "id": "mf-p11",
+          "source": "MF HI LI 3IN1 KB.docx",
+          "section": [
+            "AU Mutual Funds",
+            "Liquidity"
+          ],
+          "page": null,
+          "effective_date": null
+        },
+        {
+          "id": "mf-p12",
+          "source": "MF HI LI 3IN1 KB.docx",
+          "section": [
+            "AU Mutual Funds",
+            "Liquidity"
+          ],
+          "page": null,
+          "effective_date": null
+        }
+      ],
+      "forms": [
+        "mutual fund redemption",
+        "म्यूचुअल फंड रिडेम्प्शन",
+        "Mutual funds ka redemption"
+      ],
+      "responses": {
+        "en": "Mutual fund units can be redeemed on business days, generally at the prevailing NAV.",
+        "hi": "म्यूचुअल फंड यूनिट का रिडेम्प्शन कामकाजी दिनों में आम तौर पर उस समय के NAV पर होता है।",
+        "hinglish": "Mutual fund units business days par redeem kar sakte hain, usually prevailing NAV par."
+      }
+    }
+  ]
+}
