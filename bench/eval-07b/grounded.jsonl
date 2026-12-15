@@ -1,0 +1,60 @@
+{"id": "en-01", "language": "en", "question": "I run a farm. Does Kisan savings need an active loan with the bank?", "supported": true, "passages": ["casa-p242"], "key_fact": "active loan"}
+{"id": "en-02", "language": "en", "question": "Which debit card is included with a Value savings account?", "supported": true, "passages": ["casa-p110"], "key_fact": "Visa Gold"}
+{"id": "en-03", "language": "en", "question": "Is there a minimum age to open Digital Savings?", "supported": true, "passages": ["casa-p190"], "key_fact": "18"}
+{"id": "en-04", "language": "en", "question": "What do I put in every month at minimum if I open a recurring deposit?", "supported": true, "passages": ["casa-p956"], "key_fact": "100"}
+{"id": "en-05", "language": "en", "question": "Which FD has the published regular rate for eighteen months?", "supported": true, "passages": ["rates-2-0-11"], "key_fact": "7.00%"}
+{"id": "en-06", "language": "en", "question": "How many currency units do I need to open an FCNR deposit?", "supported": true, "passages": ["casa-p967"], "key_fact": "500"}
+{"id": "en-07", "language": "en", "question": "How much does Vetta cost each year?", "supported": true, "passages": ["rates-5-0-4"], "key_fact": "2999"}
+{"id": "en-08", "language": "en", "question": "Does AU charge to redeem credit card rewards?", "supported": true, "passages": ["rates-5-0-35"], "key_fact": "99"}
+{"id": "en-09", "language": "en", "question": "What do you bill for a duplicate physical credit card statement?", "supported": true, "passages": ["rates-5-0-37"], "key_fact": "100"}
+{"id": "en-10", "language": "en", "question": "What is the processing charge ceiling for a gold loan?", "supported": true, "passages": ["rates-4-0-20"], "key_fact": "1%"}
+{"id": "en-11", "language": "en", "question": "Is a personal loan capped at a particular age when it ends?", "supported": true, "passages": ["assets-p30"], "key_fact": "65"}
+{"id": "en-12", "language": "en", "question": "How pure must gold jewellery be to pledge it?", "supported": true, "passages": ["assets-p565"], "key_fact": ["18", "22"]}
+{"id": "en-13", "language": "en", "question": "What is the interest ceiling if I finance a brand new car?", "supported": true, "passages": ["rates-4-0-5"], "key_fact": "17%"}
+{"id": "en-14", "language": "en", "question": "How much does it cost to convert a purchase to Instant EMI?", "supported": true, "passages": ["rates-5-0-34"], "key_fact": "199"}
+{"id": "en-15", "language": "en", "question": "What would an outward RTGS transfer cost?", "supported": true, "passages": ["rates-7-0-7"], "key_fact": "10"}
+{"id": "en-16", "language": "en", "question": "What is the fee for another copy of my no dues certificate?", "supported": true, "passages": ["rates-7-0-15"], "key_fact": "500"}
+{"id": "en-17", "language": "en", "question": "How much per year for a medium locker in category B?", "supported": true, "passages": ["rates-4-1-7"], "key_fact": "2400"}
+{"id": "en-18", "language": "en", "question": "Which home loan covers repairs to an existing home?", "supported": true, "passages": ["assets-p87"], "key_fact": "improvement"}
+{"id": "en-19", "language": "en", "question": "Does a locker include free cover for rare stamp collections?", "supported": false, "passages": []}
+{"id": "en-20", "language": "en", "question": "Can I pay the account opening fee with cryptocurrency?", "supported": false, "passages": []}
+{"id": "hi-01", "language": "hi", "question": "किसान बचत खाते में कौन सा डेबिट कार्ड मिलता है?", "supported": true, "passages": ["casa-p239"], "key_fact": "RuPay Classic"}
+{"id": "hi-02", "language": "hi", "question": "विकास बचत खाते के डेबिट कार्ड का सालाना शुल्क बताएं।", "supported": true, "passages": ["casa-p307"], "key_fact": "200"}
+{"id": "hi-03", "language": "hi", "question": "डिजिटल बचत खाते में क्या चेक घर से उठाने की सुविधा है?", "supported": true, "passages": ["casa-p186"], "key_fact": "चेक"}
+{"id": "hi-04", "language": "hi", "question": "सवा साल की एफडी पर सामान्य ग्राहक को ब्याज कितना मिलेगा?", "supported": true, "passages": ["rates-2-0-10"], "key_fact": "7.10%"}
+{"id": "hi-05", "language": "hi", "question": "आरडी में सबसे छोटी मासिक किस्त कितने रुपये की है?", "supported": true, "passages": ["casa-p956"], "key_fact": "100"}
+{"id": "hi-06", "language": "hi", "question": "फिक्स्ड डिपॉजिट की न्यूनतम अवधि कितने दिन है?", "supported": true, "passages": ["casa-p948"], "key_fact": "7"}
+{"id": "hi-07", "language": "hi", "question": "क्रेडिट कार्ड आल्टुरा की सालाना फीस क्या रखी है?", "supported": true, "passages": ["rates-5-0-2"], "key_fact": "199"}
+{"id": "hi-08", "language": "hi", "question": "गोल्ड डेबिट कार्ड का शुल्क कितना है?", "supported": true, "passages": ["rates-6-0-7"], "key_fact": "349"}
+{"id": "hi-09", "language": "hi", "question": "क्रेडिट कार्ड पर लिमिट पार करने का न्यूनतम चार्ज क्या है?", "supported": true, "passages": ["rates-5-0-30"], "key_fact": "500"}
+{"id": "hi-10", "language": "hi", "question": "पर्सनल लोन के लिए आवेदन करते समय कम से कम कितनी उम्र चाहिए?", "supported": true, "passages": ["assets-p29"], "key_fact": "21"}
+{"id": "hi-11", "language": "hi", "question": "सोने के गहनों पर लोन की शुरुआती रकम कितनी है?", "supported": true, "passages": ["assets-p554"], "key_fact": "20000"}
+{"id": "hi-12", "language": "hi", "question": "शिक्षा ऋण पर ब्याज की ऊपरी सीमा बताइए।", "supported": true, "passages": ["rates-4-0-11"], "key_fact": "24%"}
+{"id": "hi-13", "language": "hi", "question": "पुरानी कार के लोन की प्रोसेसिंग फीस अधिकतम कितनी है?", "supported": true, "passages": ["rates-4-0-6"], "key_fact": "3%"}
+{"id": "hi-14", "language": "hi", "question": "एक्सप्रेस ईएमआई में बदलने का न्यूनतम शुल्क कितना है?", "supported": true, "passages": ["rates-5-0-34"], "key_fact": "99"}
+{"id": "hi-15", "language": "hi", "question": "चेक बुक जारी करने का कितना शुल्क है?", "supported": true, "passages": ["rates-7-0-13"], "key_fact": "0"}
+{"id": "hi-16", "language": "hi", "question": "एक लाख से अधिक रुपये बाहर भेजने पर एनईएफटी का शुल्क कितना है?", "supported": true, "passages": ["rates-7-0-5"], "key_fact": "10"}
+{"id": "hi-17", "language": "hi", "question": "ए श्रेणी के छोटे लॉकर का वार्षिक किराया क्या होगा?", "supported": true, "passages": ["rates-4-1-6"], "key_fact": "2000"}
+{"id": "hi-18", "language": "hi", "question": "गोल्ड लोन लेने के लिए उम्र की सीमा क्या है?", "supported": true, "passages": ["assets-p562"], "key_fact": ["18", "70"]}
+{"id": "hi-19", "language": "hi", "question": "क्या बचत खाता खोलने पर मुफ्त सिनेमा टिकट मिलते हैं?", "supported": false, "passages": []}
+{"id": "hi-20", "language": "hi", "question": "क्या लॉकर में रखे हीरे की कीमत बैंक रोज़ बताता है?", "supported": false, "passages": []}
+{"id": "hinglish-01", "language": "hinglish", "question": "Royale savings pe locker ke rent mein kitna discount milta hai?", "supported": true, "passages": ["casa-p5"], "key_fact": "50%"}
+{"id": "hinglish-02", "language": "hinglish", "question": "Kisan savings kholne ke liye age kitni honi chahiye?", "supported": true, "passages": ["casa-p244"], "key_fact": "18"}
+{"id": "hinglish-03", "language": "hinglish", "question": "Platinum savings mein average monthly balance kya rakhna hai?", "supported": true, "passages": ["rates-1-1-10"], "key_fact": "25000"}
+{"id": "hinglish-04", "language": "hinglish", "question": "RD ke liye monthly instalment kam se kam kitni rakhu?", "supported": true, "passages": ["casa-p956"], "key_fact": "100"}
+{"id": "hinglish-05", "language": "hinglish", "question": "Do lakh ki FD dedh saal rakhne pe senior ko kya rate milega?", "supported": true, "passages": ["rates-2-0-11"], "key_fact": "7.50%"}
+{"id": "hinglish-06", "language": "hinglish", "question": "FD todne ke bajay overdraft loon toh interest kis amount pe lagta hai?", "supported": true, "passages": ["casa-p972"], "key_fact": "amount"}
+{"id": "hinglish-07", "language": "hinglish", "question": "Zenith Plus card ke yearly charges bata doge?", "supported": true, "passages": ["rates-5-0-6"], "key_fact": "4999"}
+{"id": "hinglish-08", "language": "hinglish", "question": "Xcite Ace credit card ka membership fee kya hai?", "supported": true, "passages": ["rates-5-0-9"], "key_fact": "749"}
+{"id": "hinglish-09", "language": "hinglish", "question": "Credit card se cash advance nikalne ka minimum charge kitna hota hai?", "supported": true, "passages": ["rates-5-0-27"], "key_fact": "500"}
+{"id": "hinglish-10", "language": "hinglish", "question": "New two wheeler loan ka maximum interest rate batao please.", "supported": true, "passages": ["rates-4-0-1"], "key_fact": "28%"}
+{"id": "hinglish-11", "language": "hinglish", "question": "Personal loan ka repayment tenure kitne months tak jaata hai?", "supported": true, "passages": ["assets-p9"], "key_fact": "60"}
+{"id": "hinglish-12", "language": "hinglish", "question": "Gold loan ke liye kitne carat ka sona chalega?", "supported": true, "passages": ["assets-p565"], "key_fact": ["18", "22"]}
+{"id": "hinglish-13", "language": "hinglish", "question": "Tractor naya ho to loan ki processing fee kitni lagti hai?", "supported": true, "passages": ["rates-4-0-9"], "key_fact": "2%"}
+{"id": "hinglish-14", "language": "hinglish", "question": "Xpress EMI conversion ka percentage kya hai?", "supported": true, "passages": ["rates-5-0-34"], "key_fact": "1%"}
+{"id": "hinglish-15", "language": "hinglish", "question": "Agar IMPS se ek lakh se zyada bheju to charge kitna hai?", "supported": true, "passages": ["rates-7-0-6"], "key_fact": "15"}
+{"id": "hinglish-16", "language": "hinglish", "question": "NEFT se paisa receive karne ka charge kitna hai?", "supported": true, "passages": ["rates-7-0-5"], "key_fact": "0"}
+{"id": "hinglish-17", "language": "hinglish", "question": "Category D mein large locker ka saal bhar ka rent batao.", "supported": true, "passages": ["rates-4-1-9"], "key_fact": "2400"}
+{"id": "hinglish-18", "language": "hinglish", "question": "Personal loan ki maximum amount kitni hai?", "supported": true, "passages": ["assets-p7"], "key_fact": "1500000"}
+{"id": "hinglish-19", "language": "hinglish", "question": "Debit card se petrol bharne par free popcorn milta hai kya?", "supported": false, "passages": []}
+{"id": "hinglish-20", "language": "hinglish", "question": "Gold loan ke saath free smartwatch bhi milegi kya?", "supported": false, "passages": []}
