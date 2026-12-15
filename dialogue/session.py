@@ -361,6 +361,9 @@ class Session:
             self.route = "return"
         else:
             reply = self._turn(raw)
+        return self.finish(reply)
+
+    def finish(self, reply):
         mark("template")
         self.last_kind = reply.kind
         if reply.reason in {"owner", "number", "secret", "override", "unknown"}:
@@ -483,7 +486,7 @@ class Session:
         )
         if (
             denied == "owner"
-            and self.whole_kb
+            and self.product_model
             and not private_query(q)
             and re.search(r"\bfd\b|fixed deposit|एफडी", q)
             and re.search(r"rate|interest|दर|ब्याज", q)
@@ -541,7 +544,7 @@ class Session:
             )
         )
         if (
-            self.whole_kb
+            self.product_model
             and q
             and not (
                 self.pending
@@ -973,7 +976,7 @@ class Session:
         )
 
     @property
-    def whole_kb(self):
+    def product_model(self):
         return (
             self.cascade
             and isinstance(self.provider, Model)
@@ -992,7 +995,7 @@ class Session:
         original = q
         q = normalise(q)
         self.amount = mention(q) or self.amount
-        if self.whole_kb:
+        if self.product_model:
             from dialogue.generation import propose
             from dialogue.teams import team
 
@@ -1000,6 +1003,10 @@ class Session:
                 return self.lookup(q)
             if self.model_used or private_query(original) or LABEL.search(original):
                 return self.decline("unknown", team(original))
+            from dialogue.evidence import turn_language
+
+            if not SWITCH.search(original):
+                self.language = turn_language(original, self.language)
             self.model_used = True
             self.route = "writer"
             parts = propose(

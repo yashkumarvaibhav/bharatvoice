@@ -97,7 +97,7 @@ def test_private_bypasses_writer(monkeypatch, q):
     assert session.turn(q).kind == "verify"
 
 
-def test_public_cascade_single_call_and_fail_closed(monkeypatch):
+def test_public_cascade_retrieves_once_and_fails_closed(monkeypatch):
     from dialogue import generation
     from dialogue.llm import Model
     from dialogue.session import Session
@@ -111,12 +111,25 @@ def test_public_cascade_single_call_and_fail_closed(monkeypatch):
 
         def complete(_, stage, instructions, data, *args):
             calls.append(stage)
-            assert "[casa-p956]" in instructions
+            assert "[casa-p956]" not in instructions
+            if data["mode"] == "PLAN":
+                return {
+                    "parts": [
+                        {
+                            "question": data["caller"],
+                            "type": "public",
+                            "status": "retrieve",
+                            "products": ["RD"],
+                            "conditions": "minimum",
+                        }
+                    ]
+                }
+            assert "casa-p956" in data["sections"]
             assert data["reply_language"] == "Hindi in Devanagari"
             return {
                 "parts": [
                     {
-                        "question": data["caller"],
+                        "question": data["requests"][0]["question"],
                         "type": "public",
                         "status": "answered",
                         "team": "Accounts & Deposits",
@@ -132,9 +145,17 @@ def test_public_cascade_single_call_and_fail_closed(monkeypatch):
                 "reply": "unchecked ₹999",
             }
 
+        monkeypatch.setattr(
+            generation,
+            "retrieve",
+            lambda *_: (
+                "[casa-p956] Minimum monthly installment: Rs 100.",
+                ["casa-p956"],
+            ),
+        )
         monkeypatch.setattr(generation, "completion", complete)
         reply = session.turn("आरडी में कम से कम कितना देना होगा?")
-        assert calls == ["writer"]
+        assert calls == ["writer", "writer"]
         return reply
 
     assert run("आरडी की न्यूनतम मासिक किस्त ₹100 है।").citations

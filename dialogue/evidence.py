@@ -27,6 +27,19 @@ ROMAN = re.compile(
 )
 
 
+def turn_language(q, selected):
+    """Keep the selected voice for short labels. Use the grammar of a new question."""
+    if re.search(r"क्या|कितन|कौन|बताइ|बताएं|कैसे|मुझे|चाहिए|है", q):
+        return "hi"
+    if ROMAN.search(q) or re.search(
+        r"\b(?:batao|bataiye|kitn[aei]|kaise|mujhe|mera|meri|mere)\b", q
+    ):
+        return "hinglish"
+    if re.search(r"\b(?:what|how|when|where|which|could you|tell me|can i)\b", q):
+        return "en"
+    return selected
+
+
 def language_ok(text, lang):
     hindi = bool(re.search("[अ-ह]", text))
     if lang == "hi":

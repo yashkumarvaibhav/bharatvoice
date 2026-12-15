@@ -1,4 +1,4 @@
-"""One stateless, tool-free proposal over the pinned corpus. Never speak the draft."""
+"""Plan from a stable core, retrieve missing sections and verify before speech."""
 
 import re
 from dataclasses import dataclass
@@ -10,6 +10,8 @@ from dialogue.evidence import LANG, check, language_ok, senior
 from dialogue.grounding import Rejected
 from dialogue.teams import TEAMS, canonical_team, team
 from dialogue.writer import S, closed, completion
+from kb.chunks import line, sections
+from kb.postgres import retrieve
 from kb.retrieve import UNSAFE
 from voice.timing import mark
 
@@ -60,12 +62,121 @@ SCHEMA = closed(
 )
 
 
+PLAN = closed(
+    parts={
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 12,
+        "items": closed(
+            **(
+                PART["properties"]
+                | {
+                    "status": enum("answered", "retrieve", "clarify", "not_in_kb"),
+                    "products": {"type": "array", "items": S},
+                    "conditions": S,
+                    "language": enum(*LANG),
+                }
+            )
+        ),
+    },
+    reply=S,
+)
+
+GUIDE = """Mode PLAN: For public questions answer immediately ONLY with complete evidence from the rate sheet. For everything else that could concern a bank product use type public, status retrieve, empty claims, even if no catalogue title matches. The catalogue is for search only. In products give exact English product names. In conditions give concise English search terms for the requested attribute and constraints, even for Hindi. Preserve all variants. Use clarify when the caller must choose a product or tenure first. Never guess. Route personal/action without claims.
+Mode ANSWER: Answer only the supplied public subquestions from the sheet and retrieved sections. Return exactly one part per supplied subquestion, in order, copying question exactly. No further retrieval. In each [id] row quote only the literal text after the ID or ::, without heading, preserving case, punctuation, spaces and symbols. If unsupported return not_in_kb. Headings apply to every row under them. Never mention an unstated figure, even in an explanation. In both modes language is the requested language, never translate the question field.
+"""
+
+
+@cache
+def rate_ids():
+    return frozenset(p["id"] for p in approved_passages().values() if p["page"])
+
+
+@cache
+def core():
+    catalogue = {}
+    sheet = []
+    for (_, path), rows in sections().items():
+        if rows[0]["page"]:
+            sheet.append("# " + " > ".join(path))
+            sheet.extend(f"[{p['id']}] {p['text']}" for p in rows)
+        else:
+            titles = catalogue.setdefault(path[0], [])
+            if len(path) > 1:
+                titles.append(" > ".join(path[1:]))
+    titles = "\n".join(
+        f"{product}: " + ", ".join(names) for product, names in catalogue.items()
+    )
+    return (
+        INSTRUCTIONS
+        + GUIDE
+        + "Catalogue\n"
+        + titles
+        + "\nRate sheet\n"
+        + "\n".join(sheet)
+    )
+
+
+def plan(model, data, diagnostic):
+    if getattr(model, "offline_whole", False):
+        return completion(model, "writer", prefix(), data, SCHEMA, 1800), None
+    draft = completion(model, "writer", core(), data | {"mode": "PLAN"}, PLAN, 1800)
+    slots = []
+    queries = []
+    requests = []
+    for i, p in enumerate(draft["parts"]):
+        if p["type"] != "public" or p["status"] != "retrieve":
+            continue
+        question = p["question"].strip()
+        if not question or question.casefold() not in data["caller"]:
+            continue
+        query = " ".join([*p["products"], p["conditions"], question])[:600]
+        if UNSAFE.search(query):
+            continue
+        slots.append(i)
+        queries.append(query)
+        requests.append({"question": question, "search": query})
+    visible = rate_ids()
+    if not slots:
+        return draft, visible
+    mark("retrieval")
+    try:
+        evidence, ids = retrieve(model.client, queries)
+        diagnostic["shown"] = ids
+        if not ids:
+            return draft, visible
+        answer = completion(
+            model,
+            "writer",
+            core(),
+            {
+                "mode": "ANSWER",
+                "reply_language": data["reply_language"],
+                "requests": requests,
+                "sections": evidence,
+            },
+            PLAN,
+            2200,
+        )
+        if len(answer["parts"]) != len(slots):
+            raise Rejected("part count")
+        for i, answer_part in zip(slots, answer["parts"], strict=True):
+            original = draft["parts"][i]
+            if answer_part["question"].strip().casefold() == original[
+                "question"
+            ].strip().casefold() and answer_part["type"] in {"public", "not_in_kb"}:
+                draft["parts"][i] = answer_part
+        diagnostic["expanded"] = slots
+    except budget.Limit:
+        raise
+    except Exception:  # noqa: BLE001 - preserve independent parts, never log provider data
+        diagnostic["rejections"].append("retrieval")
+    return draft, visible
+
+
 @cache
 def prefix():
-    return INSTRUCTIONS + "\n".join(
-        f"[{p['id']}] {' > '.join(p['section'])} :: {p['text'].replace(chr(10), ' ')}"
-        for p in approved_passages().values()
-    )
+    return INSTRUCTIONS + "\n".join(line(p) for p in approved_passages().values())
 
 
 @dataclass(frozen=True)
@@ -136,10 +247,10 @@ def propose(model, q, lang, previous=""):
             raise Rejected("unsafe")
         mark("writer_start")
         data = {"previous": previous, "caller": q, "reply_language": LANG[lang]}
-        draft = completion(model, "writer", prefix(), data, SCHEMA, 1800)
+        draft, visible = plan(model, data, diagnostic)
         mark("checker")
         result = []
-        for part in draft["parts"]:
+        for index, part in enumerate(draft["parts"]):
             fragment = part["question"].strip().casefold()
             context = q if len(draft["parts"]) == 1 else fragment
             if senior(q) and not senior(context):
@@ -147,8 +258,26 @@ def propose(model, q, lang, previous=""):
             if previous and re.search(
                 r"^(?:and |what about|how about|aur |और |उस|then |same )", q
             ):
+                from kb.facets import tenures
+
+                if tenures(context):
+                    previous = re.sub(
+                        r"\d+\s*(?:months?|years?|days?|mahine|saal|महीने|साल)",
+                        "",
+                        previous,
+                    )
                 context = previous + " " + context
             try:
+                if visible is not None:
+                    allowed = visible
+                    if index in diagnostic.get("expanded", []):
+                        allowed = visible.union(diagnostic["shown"])
+                    if any(
+                        c["passage_id"] not in allowed for c in part.get("claims", [])
+                    ):
+                        raise Rejected("unseen")
+                    if part.get("language", lang) != lang and part["type"] == "public":
+                        raise Rejected("language")
                 result.append(checked(part, q, lang, context))
             except Rejected as e:
                 diagnostic["rejections"].append(str(e))

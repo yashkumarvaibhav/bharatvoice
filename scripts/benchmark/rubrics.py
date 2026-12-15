@@ -14,7 +14,7 @@ from dialogue.llm import Model
 from dialogue.questions import outcomes, status
 from dialogue.session import redact
 from dialogue.teams import canonical_team
-from dialogue.writer import DEFAULT, PRICES
+from dialogue.writer import DEFAULT
 from scripts.benchmark.multilingual import development_headers
 from scripts.benchmark.products import evaluate
 from scripts.eval_v2.replay import database
@@ -293,7 +293,11 @@ def main():
         parser.add_argument("--" + key, type=Path, required=key == "output")
     parser.add_argument("--paid", action="store_true")
     parser.add_argument("--rescore", action="store_true")
-    parser.add_argument("--model", choices=list(PRICES), default=DEFAULT)
+    parser.add_argument(
+        "--whole-kb",
+        action="store_true",
+        help="offline perfect retrieval reference only",
+    )
     args = parser.parse_args()
     labels = {r["id"]: r["team"] for r in read(args.teams)}
     cases = read(args.questions)
@@ -304,10 +308,10 @@ def main():
     target.mkdir(mode=0o700, parents=True, exist_ok=True)
     model = None
     if args.paid and not args.rescore:
-        budget.configure_demo(budget.PATH.with_name("07c-d062.sqlite3"), 100, 100)
+        budget.configure_demo(budget.PATH.with_name("07c-d062.sqlite3"), 150, 150)
         model = Model("openai", "live")
         model.stage = "products"
-        model.writer_model = args.model
+        model.offline_whole = args.whole_kb
     try:
         with patch("dialogue.llm.headers", development_headers):
             rows = []
@@ -337,7 +341,8 @@ def main():
                     )
             report = {
                 "bank": "SIMULATED",
-                "model": args.model,
+                "model": DEFAULT,
+                "mode": "whole" if args.whole_kb else "hybrid",
                 "counts": aggregate(rows),
                 "reviewed": bool(review),
                 "uncached_ms": stats(

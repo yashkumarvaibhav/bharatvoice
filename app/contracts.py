@@ -27,6 +27,7 @@ Action = Literal[
     "disable_atm",
 ]
 Intent = Literal[
+    "personal_gap",
     "balance",
     "balances",
     "secondary_balance",

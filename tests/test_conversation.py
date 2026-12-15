@@ -50,8 +50,8 @@ def test_public_then_multiple_personal(caller, db, monkeypatch):
     calls = []
 
     def propose(*args):
-        calls.append(args[1])
-        return {
+        calls.append(args[3]["mode"])
+        draft = {
             "parts": [
                 {
                     "question": "what is my emi",
@@ -80,6 +80,24 @@ def test_public_then_multiple_personal(caller, db, monkeypatch):
             "reply": "Wrong ₹999.",
         }
 
+        public = draft["parts"][1]
+        if calls[-1] == "ANSWER":
+            return {"parts": [public]}
+        public.update(
+            status="retrieve",
+            products=["personal loan"],
+            conditions="tenure",
+            claims=[],
+        )
+        return draft
+
+    monkeypatch.setattr(
+        "dialogue.generation.retrieve",
+        lambda *_: (
+            "[assets-p9] Repayment tenure ranging from 12 months to 60 months.",
+            ["assets-p9"],
+        ),
+    )
     monkeypatch.setattr("dialogue.generation.completion", propose)
     call = LocalCall(caller.control, caller.entry.customer_id, "en")
     call.session.provider = Model("openai")
@@ -101,7 +119,7 @@ def test_public_then_multiple_personal(caller, db, monkeypatch):
             "verify",
         ]
         final = call.step(call.cursor, "verify", caller.entry.code)
-        assert calls == ["writer"] and "999" not in first["text"]
+        assert calls == ["PLAN", "ANSWER"] and "999" not in first["text"]
         assert final["text"].count("₹") == 2 and all(
             i["outcome"] == "answer" for i in final["outcomes"]
         )

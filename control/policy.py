@@ -132,6 +132,8 @@ class Control:
                 outcome = result("DENIED_INPUT")
             elif p.intent in {"block", "retained_block"}:
                 outcome = result("CLARIFY", reason="card_kind_and_duration")
+            elif p.intent == "personal_gap":
+                outcome = facts("unavailable")
             elif p.entities.last4 and p.intent.startswith("fd_"):
                 outcome = facts("fd_identifier")
             elif p.entities.last4 and not self._owns_label(p):

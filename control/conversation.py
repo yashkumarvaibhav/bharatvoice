@@ -49,7 +49,7 @@ class Conversation:
         s = self.session
         q = redact(text)
         self.planned = False
-        if s.whole_kb:
+        if s.product_model:
             from dialogue.generation import propose
             from dialogue.public_cache import match
 
@@ -68,6 +68,7 @@ class Conversation:
                 or s.asking
                 or s.return_offered
                 or channel_change(q, None)
+                and not multi
                 or ACTION.search(q)
                 and re.search(
                     r"\b(not|except|never|mat|nahi|instead|cancel|stop)\b|नहीं|मत ", q
@@ -96,6 +97,9 @@ class Conversation:
                     )
                 )
             ):
+                from dialogue.evidence import turn_language
+
+                s.language = turn_language(q, s.language)
                 self.planned = True
                 s.route = "writer"
                 s.last_result = s.last_public = None
@@ -113,7 +117,9 @@ class Conversation:
                             part.reply is None,
                             topic(part.question),
                             checked=part.reply,
-                            field=part.field,
+                            field=(part.field or "unavailable")
+                            if part.kind == "personal"
+                            else "",
                         )
                     )
                 if not self.items:
@@ -140,9 +146,8 @@ class Conversation:
         )
         result = self.advance(original=text)
         if self.planned:
-            s.last_kind = result.kind
-            if result.kind == "answer" and result.citations:
-                s.last_public = result
+            s.parsed = None
+            return s.finish(result)
         return result
 
     def execute(self, item, original):
@@ -160,6 +165,8 @@ class Conversation:
                 if not req or req.intent != item.field:
                     req = Request(intent=item.field)
                 return self.read(req, q, item)
+            if item.field == "unavailable":
+                return self.read(Request(intent="personal_gap"), q, item)
             if ACTION.search(q) and not forbidden(q):
                 provider, s.provider = s.provider, None
                 try:
@@ -243,7 +250,7 @@ class Conversation:
         }:
             self.holding = "saving"
             self.slot = request.entities.slot
-        else:
+        elif request.intent != "personal_gap":
             self.holding = "loan"
         s.planned_read = request
         try:
@@ -345,7 +352,7 @@ class Conversation:
         if len(self.items) == 1:
             if (
                 self.planned
-                or s.whole_kb
+                or s.product_model
                 and item.private
                 and reply.kind == "handoff"
                 and not reply.reason

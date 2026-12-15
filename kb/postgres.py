@@ -5,6 +5,7 @@ import re
 from collections import Counter
 from itertools import zip_longest
 
+import httpx
 import psycopg
 
 from dialogue.answers import DIGEST, approved_passages
@@ -72,7 +73,7 @@ def pack(rankings, limit=PACK_BUDGET):
 def retrieve(client, queries):
     try:
         vectors = embed(client, queries)
-    except (ValueError, TimeoutError):
+    except (ValueError, TimeoutError, httpx.HTTPError):
         vectors = [None] * len(queries)
     with psycopg.connect(
         os.environ["DATABASE_URL"],

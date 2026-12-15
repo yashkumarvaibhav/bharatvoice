@@ -14,7 +14,13 @@ from dialogue import budget
 from dialogue.rewrite import Term
 from voice.openai_speech import headers
 
-READ = set(get_args(Intent)) - {"BlockCard", "ReadFullPan", "correction", "pause_block"}
+READ = set(get_args(Intent)) - {
+    "BlockCard",
+    "ReadFullPan",
+    "correction",
+    "pause_block",
+    "personal_gap",
+}
 INTENTS = sorted(
     READ | {"public", "clarify", "handoff", "repeat", "language", "greeting"}
 )

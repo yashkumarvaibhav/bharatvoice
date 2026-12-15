@@ -121,8 +121,8 @@ def stream_response(client, url, request, data, opening):
 
 def completion(model, stage, instruction, data, schema, cap):
     """Same client, model and integer cost bounds as the OpenAI proposal path."""
-    whole = stage == "writer" and "parts" in schema["properties"]
-    name = DEFAULT if whole else getattr(model, "writer_model", DEFAULT)
+    structured = stage == "writer" and "parts" in schema["properties"]
+    name = DEFAULT if structured else getattr(model, "writer_model", DEFAULT)
 
     if model.name != "openai":
         raise Rejected("provider")
@@ -131,7 +131,7 @@ def completion(model, stage, instruction, data, schema, cap):
     try:
         if model.client is None:
             model.connect()
-        content = json.dumps(data, ensure_ascii=False) if whole else payload(data)
+        content = json.dumps(data, ensure_ascii=False) if structured else payload(data)
         a, b = PRICES[name]
         bound = (
             len(content.encode())
@@ -141,7 +141,7 @@ def completion(model, stage, instruction, data, schema, cap):
         )
         # After one measured request the system message and schema are identical.
         # Reserve the entire previous prompt plus the new variable input at cold rates.
-        if whole and getattr(model, "prefix_bound", None):
+        if structured and getattr(model, "prefix_bound", None):
             bound = model.prefix_bound + len(content.encode()) + 1024
         ticket = budget.reserve("openai", stage + "-" + name, a * bound + b * cap)
         url = "https://api.openai.com/v1/chat/completions"
@@ -159,7 +159,7 @@ def completion(model, stage, instruction, data, schema, cap):
                 "json_schema": {"name": stage, "strict": True, "schema": schema},
             },
         }
-        if stage == "writer" and not whole and (opening := current_opening.get()):
+        if stage == "writer" and not structured and (opening := current_opening.get()):
             result = stream_response(model.client, url, request, data, opening)
         else:
             response = model.client.post(
@@ -171,11 +171,11 @@ def completion(model, stage, instruction, data, schema, cap):
         n, m = tokens["prompt_tokens"], tokens["completion_tokens"]
         cached = (
             (tokens.get("prompt_tokens_details") or {}).get("cached_tokens", 0)
-            if whole
+            if structured
             else 0
         )
         budget.settle(ticket, n, m, rates=(a, b), cached=cached)
-        if whole:
+        if structured:
             model.prefix_bound = n
             sample.update(cached=cached)
         sample.update(prompt=n, completion=m)
