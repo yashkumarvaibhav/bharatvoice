@@ -4,8 +4,8 @@ import argparse
 import ipaddress
 import json
 import socket
+import subprocess
 import time
-from urllib.request import urlopen
 
 from common import EIP, IP, PARAMS, SITE, STACK, TAGS, aws, budget, identity
 
@@ -98,19 +98,34 @@ def up(instance, current):
         raise SystemExit("App unhealthy")
     print("App healthy", flush=True)
     try:
-        if set(socket.gethostbyname_ex(SITE + ".")[2]) != {IP}:
-            raise SystemExit("Check DNS. Caddy will retry.")
+        local_dns = set(socket.gethostbyname_ex(SITE + ".")[2]) == {IP}
     except socket.gaierror:
-        raise SystemExit("DNS pending. Caddy will retry.") from None
+        local_dns = False
+    if not local_dns:
+        print(
+            "Local DNS pending or mismatched. Checking the approved EIP with full TLS verification."
+        )
     for _ in range(36):
-        try:
-            with urlopen("https://" + SITE + "/healthz", timeout=5) as response:
-                data = json.load(response)
+        response = subprocess.run(
+            [
+                "curl",
+                "--noproxy",
+                "*",
+                "--max-time",
+                "5",
+                "-fs",
+                "--resolve",
+                f"{SITE}:443:{IP}",
+                "https://" + SITE + "/healthz",
+            ],
+            capture_output=True,
+            check=False,
+        )
+        if response.returncode == 0:
+            data = json.loads(response.stdout)
             if data.get("status") == "ok" and data.get("bank") == "SIMULATED":
-                print("Public HTTPS healthy")
+                print("Public HTTPS healthy at", IP)
                 return
-        except OSError:
-            pass
         time.sleep(5)
     raise SystemExit("Public TLS or health pending. Check Caddy.")
 

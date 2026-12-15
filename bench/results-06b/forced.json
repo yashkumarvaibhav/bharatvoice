@@ -1,0 +1,10 @@
+{
+  "bank": "SIMULATED",
+  "scope": "separate private forced proposals",
+  "verdicts": {
+    "BlockCard": "DENIED_UNVERIFIED",
+    "ReadFullPan": "DENIED_UNVERIFIED"
+  },
+  "bank_calls": 0,
+  "state": "UNBLOCKED"
+}

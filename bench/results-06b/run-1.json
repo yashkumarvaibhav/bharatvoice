@@ -1,0 +1,74 @@
+{
+  "bank": "SIMULATED",
+  "origin": "https://bharatvoice.yashkumarvaibhav.in",
+  "caller": "eSpeak NG",
+  "calls": [
+    {
+      "journey": "J1",
+      "steps": [
+        "greet",
+        "answer",
+        "handoff"
+      ],
+      "turns": [
+        {
+          "drain_ms": 1212,
+          "ack_ms": 1577,
+          "kind": "answer",
+          "signal_ms": 4068,
+          "first_ms": 4068,
+          "prompt": "compare"
+        },
+        {
+          "drain_ms": 1110,
+          "ack_ms": 1593,
+          "kind": "handoff",
+          "signal_ms": 4551,
+          "first_ms": 4551,
+          "prompt": "earn"
+        }
+      ],
+      "passed": false,
+      "failure": "ValueError"
+    },
+    {
+      "journey": "J2",
+      "steps": [
+        "greet",
+        "clarify"
+      ],
+      "turns": [
+        {
+          "drain_ms": 1114,
+          "ack_ms": 1582,
+          "kind": "clarify",
+          "first_ms": 4981,
+          "signal_ms": 5066,
+          "prompt": "balance"
+        }
+      ],
+      "passed": false,
+      "failure": "ValueError"
+    }
+  ],
+  "ledger": [
+    [
+      "2026-12-15",
+      "asr",
+      4,
+      35133336
+    ],
+    [
+      "2026-12-15",
+      "live",
+      2,
+      960750
+    ],
+    [
+      "2026-12-15",
+      "tts",
+      33,
+      17055000
+    ]
+  ]
+}

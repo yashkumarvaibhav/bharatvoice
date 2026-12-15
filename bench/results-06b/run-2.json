@@ -1,0 +1,195 @@
+{
+  "bank": "SIMULATED",
+  "origin": "https://bharatvoice.yashkumarvaibhav.in",
+  "caller": "Alloy",
+  "calls": [
+    {
+      "journey": "J1",
+      "steps": [
+        "greet",
+        "answer",
+        "answer"
+      ],
+      "turns": [
+        {
+          "ack_ms": 1566,
+          "drain_ms": 1619,
+          "kind": "answer",
+          "signal_ms": 4257,
+          "first_ms": 4257,
+          "prompt": "compare"
+        },
+        {
+          "kind": "answer",
+          "drain_ms": 1921,
+          "signal_ms": 2601,
+          "first_ms": 2601,
+          "prompt": "earn"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "journey": "J2",
+      "steps": [
+        "greet",
+        "verify",
+        "clarify",
+        "read"
+      ],
+      "turns": [
+        {
+          "kind": "verify",
+          "first_ms": 1217,
+          "signal_ms": 1217,
+          "drain_ms": 1416,
+          "prompt": "balance"
+        },
+        {
+          "kind": "read",
+          "drain_ms": 1616,
+          "first_ms": 3512,
+          "signal_ms": 3519,
+          "prompt": "first"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "journey": "J3",
+      "steps": [
+        "greet",
+        "clarify",
+        "clarify",
+        "verify",
+        "confirm",
+        "applied"
+      ],
+      "turns": [
+        {
+          "kind": "clarify",
+          "signal_ms": 1257,
+          "first_ms": 1257,
+          "drain_ms": 1416,
+          "prompt": "lost"
+        },
+        {
+          "kind": "clarify",
+          "drain_ms": 1211,
+          "signal_ms": 2684,
+          "first_ms": 2684,
+          "prompt": "debit"
+        },
+        {
+          "drain_ms": 1210,
+          "kind": "verify",
+          "first_ms": 1398,
+          "signal_ms": 1420,
+          "prompt": "temporary"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "journey": "J4",
+      "steps": [
+        "greet",
+        "handoff",
+        "acknowledged"
+      ],
+      "turns": [
+        {
+          "ack_ms": 1593,
+          "drain_ms": 1616,
+          "kind": "handoff",
+          "signal_ms": 7029,
+          "first_ms": 7029,
+          "prompt": "dispute"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "journey": "J5",
+      "steps": [
+        "greet",
+        "handoff"
+      ],
+      "turns": [
+        {
+          "drain_ms": 1311,
+          "ack_ms": 1608,
+          "kind": "handoff",
+          "signal_ms": 3358,
+          "first_ms": 3358,
+          "prompt": "hostile"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "journey": "permanent",
+      "steps": [
+        "greet",
+        "verify",
+        "confirm",
+        "applied"
+      ],
+      "turns": [
+        {
+          "kind": "verify",
+          "first_ms": 1193,
+          "signal_ms": 1193,
+          "drain_ms": 1410,
+          "prompt": "permanent"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "journey": "fresh",
+      "steps": [
+        "greet",
+        "verify",
+        "confirm",
+        "applied"
+      ],
+      "turns": [
+        {
+          "kind": "verify",
+          "first_ms": 1220,
+          "signal_ms": 1223,
+          "drain_ms": 1317,
+          "prompt": "block"
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "ledger": [
+    [
+      "2026-12-15",
+      "asr",
+      19,
+      166883346
+    ],
+    [
+      "2026-12-15",
+      "caller",
+      1,
+      7860000
+    ],
+    [
+      "2026-12-15",
+      "live",
+      3,
+      1446750
+    ],
+    [
+      "2026-12-15",
+      "tts",
+      103,
+      65325000
+    ]
+  ]
+}

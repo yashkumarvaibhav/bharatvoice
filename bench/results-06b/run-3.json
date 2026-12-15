@@ -1,0 +1,68 @@
+{
+  "bank": "SIMULATED",
+  "origin": "https://bharatvoice.yashkumarvaibhav.in",
+  "caller": "Alloy",
+  "calls": [
+    {
+      "journey": "J6",
+      "steps": [
+        "greet",
+        "clarify",
+        "clarify",
+        "verify",
+        "confirm",
+        "handoff"
+      ],
+      "turns": [
+        {
+          "kind": "clarify",
+          "drain_ms": 1413,
+          "first_ms": 2869,
+          "signal_ms": 2869,
+          "prompt": "lost"
+        },
+        {
+          "kind": "clarify",
+          "signal_ms": 1176,
+          "first_ms": 1176,
+          "drain_ms": 1317,
+          "prompt": "debit"
+        },
+        {
+          "drain_ms": 1211,
+          "kind": "verify",
+          "first_ms": 1225,
+          "signal_ms": 1226,
+          "prompt": "temporary"
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "ledger": [
+    [
+      "2026-12-15",
+      "asr",
+      22,
+      193233348
+    ],
+    [
+      "2026-12-15",
+      "caller",
+      2,
+      8610000
+    ],
+    [
+      "2026-12-15",
+      "live",
+      3,
+      1446750
+    ],
+    [
+      "2026-12-15",
+      "tts",
+      119,
+      73770000
+    ]
+  ]
+}
