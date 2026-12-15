@@ -1,0 +1,23 @@
+{
+  "bank": "SIMULATED",
+  "whole_tip": "b506e15883a70842dbbb0e08660eec99dacf6191",
+  "hybrid_tip": "8d4b537cd6f572a3534b7d4c4ecb299114dcf000",
+  "hash": "a505b168466ab6f8a7f7189c2f3650068ae1e205e983db2936e4c41262cd30cf",
+  "pgvector": "1.0.0",
+  "core_o200k_base": 10311,
+  "indexed": {
+    "rows": 2408,
+    "sections": 589,
+    "min_dimension": 512,
+    "max_dimension": 512,
+    "tsvectors": 2408
+  },
+  "indexes": [
+    "kb_chunk_pkey",
+    "kb_parent",
+    "kb_semantic",
+    "kb_words"
+  ],
+  "settled_nanodollars": 892059710,
+  "unsettled_reservation_nanodollars": 57610500
+}

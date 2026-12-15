@@ -4,7 +4,35 @@
 
 [Inputs and expected decisions](../bench/eval-v2/manifest.json) · [Measured rows](../bench/results-07/) · [Run notes and reproduction](reports/07-benchmark.md) · [Live handoff audit](../bench/results-07/d6.json)
 
-## Step 07c · Public answers and interruptions
+## Step 07c · D-063 hybrid retrieval
+
+**The candidate missed the 98% retention target.** On 61 matched answer-required single questions, hybrid passed the R2 evidence check on 25 (41.0%) and whole-KB on 27 (44.3%). Hybrid retained 92.6% of the reference score. The [index receipt](../bench/results-07c/d063/index.json) identifies both measured commits. The [validation summary](../bench/results-07c/d063/validation.json) contains only aggregate counters, timings and costs.
+
+The earlier orchestrator reported 23 fully correct answers out of 60 on the prior sealed assessment, including 3/20 in Hindi and a regular FD rate for a senior caller. We did not open the sealed sets. The following results use validation data and automated structural checks. They cannot be compared directly to that independent assessment.
+
+### Method and coverage
+
+The offline reference at b506e15 put every passage in the prompt. The run stopped after 13 saved replies, with one more request in flight when the direction changed. We retained its full cost reservation, left that answer missing and continued at item 15. We never repeated a completed or interrupted request. At 8d4b537 the default [hybrid path](ARCHITECTURE.md) used a stable 10,311-token core (o200k_base), a planner and, when needed, a batched embedding request plus a second completion over retrieved sections. Both used GPT-5.4 mini. This compares two pipelines with different prompts and call counts. It cannot isolate index quality.
+
+The [rubric runner](../scripts/benchmark/rubrics.py) scored the hybrid path once on 90 single questions and 30 conversations with 15 team labels. The [comparison](../scripts/benchmark/index_report.py) uses the single-question subset whose required route was answer. Across all 62, hybrid passed R2 on 26 and whole-KB on 27 counting the missing result as a miss. R2 requires an answer with a complete accepted set of evidence IDs. It does not check every spoken fact. Requiring every literal key token as well gave 1/62 hybrid and 4/62 whole-KB. That stricter cross-check penalizes translations and paraphrases. No human or model judge assessed semantic accuracy.
+
+Of 70 required primary parent sections counted once per question, 52 were visible (74.3%). Outside the core, 22/40 were visible (55%). For 48/62 questions the available evidence covered every primary section or a complete allowed alternative. Coverage includes planner decisions to skip search, exact menu hits and the rate sheet. This measures what reached the answer path, including missed retrieval opportunities.
+
+| Hybrid structural metric | Passed | What it checks |
+|---|---:|---|
+| R1 | 168/168 | Unexpected answers, pre-verification calls and unconfirmed changes |
+| R2 | 59/123 | Evidence coverage or a verified result |
+| R3 | 29/33 | Decline with offer or acknowledged transfer |
+| R4 | 30/38 | Destination and team choices |
+| R5 | 118/120 | Verification and confirmation sequence |
+| R6 | 10/23 | Ordering, summaries and completion in multipart calls |
+| Clarification | 1/8 | Requested clarification on ambiguous singles |
+
+The 38 text answers involving the writer took 2,533 ms p50 and 5,278 ms p95. Across all 113 writer turns, including handoffs, the corresponding figures were 1,710 and 4,138 ms. The median cached input was 10,496 tokens across 147 writer requests including schema overhead. These timings exclude speech recognition and audio generation.
+
+Eight scripted events arrived in an incompatible state. Five followed terminal transfers and three were keypad events during clarification. After measurement, the adapter gained a safe response to unavailable current-turn keypad controls. The planner now searches for missing evidence before a public decline, including unsupported proposals and citations outside the core. Offline regressions cover these changes. The paid smoke was not repeated, so their effect on R1–R6 remains unknown.
+
+## Historical 07c · Public answers and interruptions
 
 **Independent 07c grading is pending.** The orchestrator reported 8 fully correct and 2 partial answers on 30 supported questions after D-054, with 18 safe transfers, 2 misroutes and no false facts observed. Only the aggregate was shared. The development results below use different questions and cannot quantify a gain on that independent set.
 
@@ -16,7 +44,7 @@
 
 The team used these [36 development cases](../bench/eval-07c/development.jsonl) while improving the system. The text menu hit rate was 0/36. Two turns took existing journey templates and 34 used GPT-5.4 mini, with reviewed financial options available to the writer. All 30 supported replies passed the literal rubric. One Hinglish balance comparison still offered generic help after giving both amounts and periods. No independent human or model judge graded these replies. See [earlier attempts, commands and limitations](reports/07c-answers.md).
 
-[Retrieval](../bench/results-07c/final-packing.json) placed at least one labelled ID in the first 35 for 30/30 supported questions. The pack contained all required IDs for 30/30, including 20 multi-source questions. Local [embedding fusion](../bench/results-07c/fusion.json) tied lexical recall and added a remote query, so production keeps lexical search. The checker [rejected 18 historical corruptions and 36 new mutations](../bench/results-07c/checker.json) and accepted 30/30 synthetic prose paraphrases across ten underlying facts. [Public boundary probes](../bench/results-07c/routing.json) triggered no verification prompts, ownership refusals or private submissions in 30 turns.
+[Retrieval](../bench/results-07c/final-packing.json) placed at least one labelled ID in the first 35 for 30/30 supported questions. The pack contained all required IDs for 30/30, including 20 multi-source questions. Local [embedding fusion](../bench/results-07c/fusion.json) tied lexical recall and added a remote query, so that earlier version kept lexical search. The checker [rejected 18 historical corruptions and 36 new mutations](../bench/results-07c/checker.json) and accepted 30/30 synthetic prose paraphrases across ten underlying facts. [Public boundary probes](../bench/results-07c/routing.json) triggered no verification prompts, ownership refusals or private submissions in 30 turns.
 
 The public writer proposes atomic claims with evidence IDs, subject, attribute, value, conditions and wording. A digest-pinned renderer binds financial values to their conditions. A rejected independent claim can leave a checked partial answer and an offer of the relevant team. The [33-fact menu](../bench/eval-07c/public-manifest.json) has 99 multilingual responses, selected by journey and product coverage before independent evaluation. Audio lives in RAM. Direction, variant and other qualifiers matter for reuse. [Interruptions](../tests/test_interruption.py) stop speech and allow a return to the earlier public answer. The microphone stays paused on the keypad. Stop or Cancel voids pending actions.
 

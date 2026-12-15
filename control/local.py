@@ -219,6 +219,32 @@ class LocalCall:
                     if item.outcome in {"confirm", "verify"}:
                         item.outcome = "cancelled"
                 self.plan.remaining.clear()
+            elif action in {"verify", "confirm", "cancel"}:
+                # This cursor is current, but the requested control is unavailable.
+                # Never read its value, create a binding, replay personal data or
+                # advance the plan. Old cursors still fail before dispatch.
+                if self.phase == "verify":
+                    reply = self.session.say(
+                        "verify",
+                        "Please verify on the keypad first.",
+                        "पहले कीपैड पर सत्यापन करें।",
+                        "Pehle keypad par verify kijiye.",
+                    )
+                elif self.phase == "confirm" and self.binding:
+                    reply = self.session.say(
+                        "confirm",
+                        "Review the pending change and confirm or cancel.",
+                        "लंबित बदलाव की जाँच करके पुष्टि करें या रद्द करें।",
+                        "Pending change check karke confirm ya cancel kijiye.",
+                    )
+                else:
+                    reply = self.session.say(
+                        "clarify",
+                        "No keypad step is pending. Please tell me what you need.",
+                        "अभी कीपैड की ज़रूरत नहीं है। क्या मदद चाहिए?",
+                        "Abhi keypad ki zaroorat nahi hai. Kya madad chahiye?",
+                    )
+                return self.view(reply, include_plan=False)
             else:
                 raise Stale
             if reply.kind == "verify" and self.expired:
@@ -246,6 +272,9 @@ class LocalCall:
                     "question_outcome",
                     f"{item['number']} {item['topic']} {item['outcome']}",
                 )
+        return self.view(reply)
+
+    def view(self, reply, *, include_plan=True):
         self.phase = reply.kind
         self.cursor = token_urlsafe()
         sources = [
@@ -254,8 +283,8 @@ class LocalCall:
         ]
         return {
             "bank": reply.bank,
-            "outcomes": self.plan.events(),
-            "summary": self.plan.summary(),
+            "outcomes": self.plan.events() if include_plan else [],
+            "summary": self.plan.summary() if include_plan else [],
             "cursor": self.cursor,
             "kind": reply.kind,
             "text": reply.text,

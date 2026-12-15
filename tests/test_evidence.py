@@ -81,6 +81,7 @@ def test_core_only_rate_evidence(monkeypatch):
             ]
         }
 
+    monkeypatch.setattr(generation, "retrieve", lambda *_: ("", []))
     monkeypatch.setattr(generation, "completion", fabricated)
     (part,) = generation.propose(model, q, "en")
     assert part.reply.kind == "handoff" and model.samples[-1]["rejections"] == [
@@ -100,3 +101,57 @@ def test_language_lock():
         assert [key for key in ("en", "hi", "hinglish") if language_ok(q, key)] == [
             lang
         ]
+
+
+def test_planner_cannot_decline_before_search(monkeypatch):
+    from dialogue import generation
+    from dialogue.llm import Model
+
+    model = Model("openai")
+    calls = []
+    q = "personal loan duration"
+    row = approved_passages()["assets-p9"]
+
+    def complete(_, stage, instruction, data, *args):
+        calls.append(data["mode"])
+        if data["mode"] == "PLAN":
+            return {
+                "parts": [
+                    {
+                        "question": q,
+                        "type": "not_in_kb",
+                        "team": "Loans",
+                        "status": "not_in_kb",
+                        "products": ["personal loan"],
+                        "conditions": "term",
+                    }
+                ]
+            }
+        assert row["text"] in data["sections"]
+        return {
+            "parts": [
+                {
+                    "question": q,
+                    "type": "public",
+                    "team": "Loans",
+                    "status": "answered",
+                    "claims": [
+                        {
+                            "passage_id": row["id"],
+                            "quote": row["text"],
+                            "say": "The tenure runs from 12 months to 60 months.",
+                        }
+                    ],
+                }
+            ]
+        }
+
+    def search(client, queries):
+        assert len(queries) == 1 and q in queries[0]
+        calls.append("search")
+        return row["text"], [row["id"]]
+
+    monkeypatch.setattr(generation, "completion", complete)
+    monkeypatch.setattr(generation, "retrieve", search)
+    (part,) = generation.propose(model, q, "en")
+    assert calls == ["PLAN", "search", "ANSWER"] and part.reply.citations == (row,)

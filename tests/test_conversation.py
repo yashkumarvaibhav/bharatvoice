@@ -134,6 +134,8 @@ def test_public_then_multiple_personal(caller, db, monkeypatch):
 def test_multi_team_summary_and_receipt(caller, db, monkeypatch):
     from dialogue import generation
 
+    monkeypatch.setattr(generation, "retrieve", lambda *_: ("", []))
+
     call = LocalCall(caller.control, caller.entry.customer_id, "en")
     call.session.provider = Model("openai")
     call.session.cascade = True
@@ -216,6 +218,7 @@ def test_checked_plan_with_unresolved_and_personal(
             ]
         }
 
+    monkeypatch.setattr("dialogue.generation.retrieve", lambda *_: ("", []))
     monkeypatch.setattr("dialogue.generation.completion", plan)
     call = LocalCall(caller.control, caller.entry.customer_id, "en")
     call.session.provider = Model("openai")
@@ -261,5 +264,28 @@ def test_followup_reads_verified_channels(caller, db, monkeypatch):
             "SELECT count(*) FROM audit_event WHERE event='verification_result' AND call_id=%s",
             (call.ids["call_id"],),
         ).fetchone() == (1,)
+    finally:
+        call.close()
+
+
+def test_current_keypad_without_pending_step_does_not_verify_or_write(caller, db):
+    call = LocalCall(caller.control, caller.entry.customer_id, "hi")
+    try:
+        for action in ("verify", "confirm", "cancel"):
+            cursor = call.cursor
+            reply = call.step(
+                cursor, action, caller.entry.code if action == "verify" else None
+            )
+            assert (
+                reply["kind"] == "clarify" and reply["text"] and not reply["outcomes"]
+            )
+            assert call.proof is None and call.binding is None
+            with pytest.raises(Stale):
+                call.step(cursor, action)
+        assert not db.execute(
+            "SELECT 1 FROM audit_event WHERE call_id=%s AND event in ('verification_result','bank_call')",
+            (call.ids["call_id"],),
+        ).fetchone()
+        assert not db.execute("SELECT 1 FROM card_write").fetchone()
     finally:
         call.close()

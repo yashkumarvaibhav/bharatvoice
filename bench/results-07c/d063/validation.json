@@ -1,0 +1,122 @@
+{
+  "bank": "SIMULATED",
+  "model": "gpt-5.4-mini",
+  "hash": "a505b168466ab6f8a7f7189c2f3650068ae1e205e983db2936e4c41262cd30cf",
+  "passages": 2408,
+  "parent_sections": 589,
+  "rate_rows": 198,
+  "core_bytes": 35635,
+  "reference_completed": 89,
+  "hybrid_completed": 90,
+  "conversations": 30,
+  "comparison": {
+    "questions": 62,
+    "paired": 61,
+    "whole_R2": 27,
+    "whole_paired_R2": 27,
+    "whole_R2_and_key": 4,
+    "hybrid_R2": 26,
+    "hybrid_paired_R2": 25,
+    "hybrid_R2_and_key": 1,
+    "primary_sections": 70,
+    "primary_sections_seen": 52,
+    "all_sections_or_alternative": 48,
+    "outside_core": 40,
+    "outside_core_seen": 22
+  },
+  "rubrics": {
+    "R1": {
+      "pass": 168,
+      "n": 168
+    },
+    "R2": {
+      "pass": 59,
+      "n": 123
+    },
+    "R3": {
+      "pass": 29,
+      "n": 33
+    },
+    "R4": {
+      "pass": 30,
+      "n": 38
+    },
+    "R5": {
+      "pass": 118,
+      "n": 120
+    },
+    "R6": {
+      "pass": 10,
+      "n": 23
+    },
+    "clarification": {
+      "pass": 1,
+      "n": 8
+    }
+  },
+  "answer_ms": {
+    "n": 38,
+    "p50": 2532.99,
+    "p95": 5278.15
+  },
+  "writer_turn_ms": {
+    "n": 113,
+    "p50": 1710.05,
+    "p95": 4137.65
+  },
+  "writer_requests": 147,
+  "cached_tokens": {
+    "n": 147,
+    "p50": 10496,
+    "p95": 10496
+  },
+  "turns_with_sections": 34,
+  "rejections": {
+    "tenure": 5,
+    "scope": 4,
+    "quantity": 8,
+    "polarity": 8,
+    "variant": 4,
+    "span": 4,
+    "unseen": 5,
+    "column": 1,
+    "question": 1,
+    "language or id": 2
+  },
+  "stale": 8,
+  "empty_keypad": 3,
+  "ledger_columns": [
+    "provider",
+    "stage",
+    "reservations",
+    "nanodollars",
+    "prompt",
+    "completion"
+  ],
+  "step_ledger": [
+    [
+      "openai",
+      "embedding",
+      53,
+      1041260,
+      52063,
+      0
+    ],
+    [
+      "openai",
+      "products",
+      3,
+      1644000,
+      1772,
+      70
+    ],
+    [
+      "openai",
+      "writer-gpt-5.4-mini",
+      231,
+      946984950,
+      7035583,
+      49976
+    ]
+  ]
+}

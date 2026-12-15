@@ -125,12 +125,25 @@ def plan(model, data, diagnostic):
     queries = []
     requests = []
     for i, p in enumerate(draft["parts"]):
-        if p["type"] != "public" or p["status"] != "retrieve":
+        if p["type"] not in {"public", "not_in_kb"}:
+            continue
+        # A planner with only a catalogue cannot determine corpus absence.
+        # Only a genuine clarification or a sheet-backed proposal skips search.
+        if p["type"] == "public" and (
+            p["status"] == "clarify"
+            or (
+                p["status"] == "answered"
+                and p["claims"]
+                and all(c["passage_id"] in rate_ids() for c in p["claims"])
+            )
+        ):
             continue
         question = p["question"].strip()
         if not question or question.casefold() not in data["caller"]:
             continue
-        query = " ".join([*p["products"], p["conditions"], question])[:600]
+        query = " ".join(
+            [*p.get("products", []), p.get("conditions", ""), question]
+        ).strip()[:600]
         if UNSAFE.search(query):
             continue
         slots.append(i)
@@ -160,13 +173,15 @@ def plan(model, data, diagnostic):
         )
         if len(answer["parts"]) != len(slots):
             raise Rejected("part count")
+        filled = []
         for i, answer_part in zip(slots, answer["parts"], strict=True):
             original = draft["parts"][i]
             if answer_part["question"].strip().casefold() == original[
                 "question"
             ].strip().casefold() and answer_part["type"] in {"public", "not_in_kb"}:
                 draft["parts"][i] = answer_part
-        diagnostic["expanded"] = slots
+                filled.append(i)
+        diagnostic["expanded"] = filled
     except budget.Limit:
         raise
     except Exception:  # noqa: BLE001 - preserve independent parts, never log provider data
