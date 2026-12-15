@@ -1,0 +1,36 @@
+{"id": "en-01", "language": "en", "question": "What age is required at application and at maturity for a personal loan?", "supported": true, "passages": ["assets-p29", "assets-p30"], "key_fact": ["21", "65"]}
+{"id": "en-02", "language": "en", "question": "What are the tenure range and loan ceiling for an AU personal loan?", "supported": true, "passages": ["assets-p7", "assets-p9"], "key_fact": ["15", "12", "60"]}
+{"id": "en-03", "language": "en", "question": "For Digital Savings, how old must applicants be and which two documents are needed?", "supported": true, "passages": ["casa-p190", "casa-p195", "casa-p196"], "key_fact": ["18", "Aadhaar", "PAN"]}
+{"id": "en-04", "language": "en", "question": "How much can a credit card late payment cost, from floor to cap?", "supported": true, "passages": ["rates-5-0-29"], "key_fact": ["15%", "10", "1300"]}
+{"id": "en-05", "language": "en", "question": "How do the annual charges for Altura and Altura Plus credit cards compare?", "supported": true, "passages": ["rates-5-0-2", "rates-5-0-3"], "key_fact": ["199", "499"]}
+{"id": "en-06", "language": "en", "question": "When can investors redeem mutual fund units and what determines the price?", "supported": true, "passages": ["mf-p11", "mf-p12"], "key_fact": ["business", "NAV"]}
+{"id": "en-07", "language": "en", "question": "What is the annual rent for file and small lockers in category C?", "supported": true, "passages": ["rates-4-1-8", "rates-4-1-6"], "key_fact": ["2800", "1400"]}
+{"id": "en-08", "language": "en", "question": "How many domestic and international lounge visits does Platinum World offer annually?", "supported": true, "passages": ["casa-p563", "casa-p564"], "key_fact": ["4", "domestic", "international"]}
+{"id": "en-09", "language": "en", "question": "Is a personal loan secured and what is its maximum amount?", "supported": true, "passages": ["assets-p14", "assets-p7"], "key_fact": ["collateral", "15"]}
+{"id": "en-10", "language": "en", "question": "How do outward and inward RTGS fees differ?", "supported": true, "passages": ["rates-7-0-7"], "key_fact": ["10"]}
+{"id": "en-11", "language": "en", "question": "Can I buy crypto with recurring deposit rewards?", "supported": false, "passages": []}
+{"id": "en-12", "language": "en", "question": "Is pet dental treatment reimbursed by health insurance?", "supported": false, "passages": []}
+{"id": "hi-01", "language": "hi", "question": "गोल्ड लोन में उम्र और गहनों की शुद्धता की शर्तें क्या हैं?", "supported": true, "passages": ["assets-p562", "assets-p565"], "key_fact": ["18", "70", "22"]}
+{"id": "hi-02", "language": "hi", "question": "डिजिटल बचत खाता खोलने के लिए कौन से दस्तावेज चाहिए?", "supported": true, "passages": ["casa-p195", "casa-p196"], "key_fact": ["Aadhaar", "PAN"]}
+{"id": "hi-03", "language": "hi", "question": "१५ महीने की घरेलू कॉलेबल एफडी में सामान्य और वरिष्ठ नागरिक की ब्याज दरें बताइए।", "supported": true, "passages": ["rates-2-0-10"], "key_fact": ["7.10%", "7.60%"]}
+{"id": "hi-04", "language": "hi", "question": "स्वदेश बचत खाते में डेबिट कार्ड से रोज नकद निकासी की सीमा और कार्ड का नाम बताएं।", "supported": true, "passages": ["casa-p358", "casa-p359"], "key_fact": ["RuPay", "200000"]}
+{"id": "hi-05", "language": "hi", "question": "क्रेडिट कार्ड पर कैश एडवांस का शुल्क और छूट किन कार्डों पर है?", "supported": true, "passages": ["rates-5-0-27"], "key_fact": ["2.5%", "500", "Zenith", "Traverse"]}
+{"id": "hi-06", "language": "hi", "question": "ग्रीन एफडी में कम से कम कितने पैसे लगाने होंगे और किन क्षेत्रों में मदद मिलती है?", "supported": true, "passages": ["casa-p979", "casa-p980"], "key_fact": ["5000"]}
+{"id": "hi-07", "language": "hi", "question": "पर्सनल लोन की अवधि और अधिकतम रकम क्या है?", "supported": true, "passages": ["assets-p7", "assets-p9"], "key_fact": ["15", "12", "60"]}
+{"id": "hi-08", "language": "hi", "question": "नए ट्रैक्टर और पुराने ट्रैक्टर के लोन की प्रोसेसिंग फीस कितनी है?", "supported": true, "passages": ["rates-4-0-9", "rates-4-0-10"], "key_fact": ["2%", "3%"]}
+{"id": "hi-09", "language": "hi", "question": "वैल्यू बचत खाते के लिए अर्बन और कोर में न्यूनतम बैलेंस क्या है?", "supported": true, "passages": ["rates-1-1-11"], "key_fact": ["10000", "5000"]}
+{"id": "hi-10", "language": "hi", "question": "क्रेडिट कार्ड के रिवॉर्ड रिडेम्प्शन की फीस और जीएसटी की शर्त क्या है?", "supported": true, "passages": ["rates-5-0-35"], "key_fact": ["99", "GST"]}
+{"id": "hi-11", "language": "hi", "question": "क्या डिजिटल बचत खाते पर मुफ्त सिनेमा टिकट मिलते हैं?", "supported": false, "passages": []}
+{"id": "hi-12", "language": "hi", "question": "लॉकर में रखी पेंटिंग पर बीमा राशि कितनी है?", "supported": false, "passages": []}
+{"id": "hinglish-01", "language": "hinglish", "question": "FD overdraft mein minimum deposit kya hai aur byaaz kis amount pe lagta hai?", "supported": true, "passages": ["casa-p972", "casa-p974"], "key_fact": ["1000"]}
+{"id": "hinglish-02", "language": "hinglish", "question": "Gold loan mein jewellery ka owner kaun hona chahiye aur purity kitne carat?", "supported": true, "passages": ["assets-p564", "assets-p565"], "key_fact": ["18", "22"]}
+{"id": "hinglish-03", "language": "hinglish", "question": "Sava saal ki NRO FD ka regular rate bataoge?", "supported": true, "passages": ["rates-2-0-27"], "key_fact": ["7.10%"]}
+{"id": "hinglish-04", "language": "hinglish", "question": "FCNR deposit mein dollar aur euro allowed hain aur minimum kitne units lagenge?", "supported": true, "passages": ["casa-p961", "casa-p962", "casa-p967"], "key_fact": ["USD", "EUR", "500"]}
+{"id": "hinglish-05", "language": "hinglish", "question": "Credit card pe Xpress aur Instant EMI conversion ki fees aur GST samjhao.", "supported": true, "passages": ["rates-5-0-34"], "key_fact": ["1%", "99", "199", "GST"]}
+{"id": "hinglish-06", "language": "hinglish", "question": "Royale savings ka locker discount kitna hai aur conditions kya hain?", "supported": true, "passages": ["casa-p5", "casa-p37"], "key_fact": ["50%"]}
+{"id": "hinglish-07", "language": "hinglish", "question": "Kisan aur Vikaas savings ka required balance aur average period kya hai?", "supported": true, "passages": ["rates-1-1-13", "rates-1-1-14"], "key_fact": ["2000", "1000"]}
+{"id": "hinglish-08", "language": "hinglish", "question": "Education loan mein interest aur processing charge ki upper limit kya hai?", "supported": true, "passages": ["rates-4-0-11"], "key_fact": ["24%", "2%"]}
+{"id": "hinglish-09", "language": "hinglish", "question": "NEFT outward mein ek lakh tak aur usse zyada bhejne ke charges kya hain?", "supported": true, "passages": ["rates-7-0-5"], "key_fact": ["2", "10"]}
+{"id": "hinglish-10", "language": "hinglish", "question": "RD ki minimum monthly kist kitni hai aur kiske liye suitable hai?", "supported": true, "passages": ["casa-p956", "casa-p957"], "key_fact": ["100"]}
+{"id": "hinglish-11", "language": "hinglish", "question": "Kya Vetta card pe free helicopter rides milti hain?", "supported": false, "passages": []}
+{"id": "hinglish-12", "language": "hinglish", "question": "Gold loan ke saath personal accident insurance premium kitna hoga?", "supported": false, "passages": []}
