@@ -169,7 +169,7 @@ def private_evidence(q):
 def existing_read(q):
     """Unambiguous requests about an existing holding outrank public lookup."""
     if not re.search(
-        r"\b(?:my|mine|mera|mere|meri|apne|apni|our|this account|this card|i was|i paid|i have|i am getting)\b|मेरे|मेरा|मेरी|मेरे|मुझसे|इस खाते|इस कार्ड|ending|आखिरी",
+        r"\b(?:my|mine|mera|mere|meri|apne|apni|our|this account|this card|i was|was i|i paid|i have|i am getting|did i|do i have|was charged)\b|मेरे|मेरा|मेरी|मेरे|मुझसे|इस खाते|इस कार्ड|ending|आखिरी",
         q,
     ):
         return None
@@ -178,6 +178,26 @@ def existing_read(q):
         q,
     ):
         return None
+    if re.search("remaining|left|बची", q) and re.search("lounge|लाउंज", q):
+        return "lounge_left"
+    if re.search("charged|deducted|debited|कटा|कटे|काटे", q) and re.search(
+        "fee|charge|शुल्क", q
+    ):
+        return "fee_debit"
+    if re.search("account|खात|बचत|saving|khata|khate", q) and not re.search(
+        r"minimum|maintain|average|both|separat|loan|card|emi|deposit|transaction|fee|बकाया|न्यूनतम|लोन|कार्ड|किस्त|दोनों|अलग",
+        q,
+    ):
+        if re.search("interest|ब्याज|byaj|byaaj", q):
+            return "maintenance"  # gap after verification, never infer an earned rate
+        if re.search(r"balance|बैलेंस|पैसा|kitna paisa", q) and not re.search(
+            r"available|ledger|difference|hold|उपलब्ध|अंतर", q
+        ):
+            return "balance"
+    if re.search(
+        r"my (?:last|latest|recent) (?:\d+ )?transactions?", q
+    ) and not re.search(r"above|below|week|over|under|yesterday", q):
+        return "transactions"
     if re.search(
         r"how much (?:money )?(?:is |do i have )?in my (?:savings )?account|(?:my|mera|mere) (?:savings )?account balance",
         q,
@@ -201,20 +221,26 @@ def existing_read(q):
         ):
             return "fd_rate"
     if re.search("card|कार्ड", q):
-        if re.search("remaining|left|बची", q) and re.search("lounge|लाउंज", q):
-            return "lounge_left"
+        if re.search("limit|लिमिट", q) and not re.search(
+            "overlimit|increase|raise|change|debit", q
+        ):
+            return "cc_available"
+        if re.search("foreign|international|abroad|विदेश", q) and re.search(
+            "enabled|active|allowed|status|चालू", q
+        ):
+            return (
+                "cc_international" if "credit" in q or "क्रेडिट" in q else "debit_abroad"
+            )
         if re.search("minimum due|outstanding|amount due|बकाया", q):
             return "cc_dues"
         if re.search("available credit|remaining credit", q):
             return "cc_available"
         if re.search(r"annual fee|yearly fee|सालाना शुल्क", q):
             return "annual_fee"
-    if re.search(r"\b(?:loan|लोन|ऋण)\b", q) and re.search("outstanding|बकाया|बाकी", q):
-        return "loan_outstanding"
-    if re.search("charged|deducted|debited|कटा|कटे|काटे", q) and re.search(
-        "fee|charge|शुल्क", q
+    if re.search(r"\b(?:loan|लोन|ऋण)\b", q) and re.search(
+        "outstanding|बकाया|बाकी|remain|left", q
     ):
-        return "fee_debit"
+        return "loan_outstanding"
     return None
 
 
@@ -246,7 +272,7 @@ def private_query(q):
         re.search(
             r"\b(?:my|our|this|existing|mera|mere|meri|apne|apni) (?:existing |own |current |savings |credit |debit |personal |[a-z]+ savings )?(?:card|cards|account|accounts|loan|balance|statement|emi|transaction|transactions|fd|fixed deposit|payment|limit|dues)\b|"
             r"(?:मेरे|मेरी|मेरा|इस) (?:बचत |क्रेडिट |डेबिट |savings |credit |debit )?(?:खात|कार्ड|ऋण|लोन|एफडी|ईएमआई|बैलेंस|account|card|loan|emi|fd)|"
-            r"\b(?:ending|ends in|last four|i paid|i was charged|i was billed|outstanding|my latest|last week|yesterday|posted|debited|deducted|disable|enable|block|unblock)\b|आखिरी|कटा|कटे|ब्लॉक|बकाया",
+            r"\b(?:ending|ends in|last four|i paid|i was charged|i was billed|was i charged|do i have left|did i|my last|outstanding|my latest|last week|yesterday|posted|debited|deducted|disable|enable|block|unblock)\b|आखिरी|कटा|कटे|ब्लॉक|बकाया",
             q,
         )
     )

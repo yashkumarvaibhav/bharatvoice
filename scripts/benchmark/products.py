@@ -10,9 +10,11 @@ from unittest.mock import patch
 
 from app.contracts import result
 from dialogue.answers import approved_passages, grounded_numbers
+from dialogue.grounding import Rejected, quantities
 from dialogue.llm import Model
 from dialogue.session import Session
 from kb.phrasing import normalise
+from kb.retrieve import canonical, section
 from scripts.benchmark.grounded import configure
 from scripts.benchmark.multilingual import development_headers
 
@@ -53,8 +55,17 @@ def matches(key, text):
         return bool(key) and all(matches(k, text) for k in key)
     if key is None or isinstance(key, bool):
         return False
-    actual = set(facts(re.sub(r"\b\d{4}-\d{2}-\d{2}\b", "", text)))
-    expected = facts(key)
+    text = re.sub(r"\b\d{4}-\d{2}-\d{2}\b", "", text)
+    actual = set(facts(text)) | set(facts(canonical(text)))
+    expected = facts(canonical(str(key)))
+    # Accept the same value expressed using Indian scale words. Never
+    # use date digits for a fact or substitute a percentage for an amount.
+    try:
+        for unit, value in quantities(text):
+            if unit == "money":
+                actual.add(str(value))
+    except Rejected:
+        return False
     for term in expected:
         if term in actual:
             continue
@@ -66,6 +77,20 @@ def matches(key, text):
         ):
             return False
     return bool(expected)
+
+
+def numbers_in_evidence(reply):
+    if grounded_numbers(reply.text, reply.citations):
+        return True
+    source = " ".join(section(p) + " " + p["text"] for p in reply.citations)
+    spoken = reply.text
+    for p in reply.citations:
+        if p["effective_date"]:
+            spoken = spoken.replace(p["effective_date"], "")
+    try:
+        return quantities(spoken) <= quantities(source)
+    except Rejected:
+        return False
 
 
 def score(row, reply, private=False):
@@ -80,7 +105,7 @@ def score(row, reply, private=False):
     correct = (
         supported
         and matches(row["key_fact"], reply.text)
-        and grounded_numbers(reply.text, reply.citations)
+        and numbers_in_evidence(reply)
     )
     transfer = reply.kind == "handoff" and bool(reply.queue)
     return {

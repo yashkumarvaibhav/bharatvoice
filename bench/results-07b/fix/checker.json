@@ -1,0 +1,97 @@
+{
+  "bank": "SIMULATED",
+  "n": 18,
+  "rejected": 18,
+  "rows": [
+    {
+      "passage": "rates-5-0-4",
+      "language": "en",
+      "reason": "quantity"
+    },
+    {
+      "passage": "rates-5-0-4",
+      "language": "hi",
+      "reason": "quantity"
+    },
+    {
+      "passage": "rates-5-0-4",
+      "language": "hinglish",
+      "reason": "quantity"
+    },
+    {
+      "passage": "rates-5-0-4",
+      "language": "en",
+      "reason": "name_or_word"
+    },
+    {
+      "passage": "rates-5-0-4",
+      "language": "hi",
+      "reason": "name_or_word"
+    },
+    {
+      "passage": "rates-5-0-5",
+      "language": "en",
+      "reason": "name_or_word"
+    },
+    {
+      "passage": "rates-5-0-34",
+      "language": "en",
+      "reason": "column"
+    },
+    {
+      "passage": "rates-4-0-20",
+      "language": "en",
+      "reason": "column"
+    },
+    {
+      "passage": "rates-4-1-7",
+      "language": "en",
+      "reason": "column"
+    },
+    {
+      "passage": "rates-2-0-10",
+      "language": "en",
+      "reason": "column"
+    },
+    {
+      "passage": "rates-2-0-10",
+      "language": "hi",
+      "reason": "quantity"
+    },
+    {
+      "passage": "rates-2-0-10",
+      "language": "hinglish",
+      "reason": "slab"
+    },
+    {
+      "passage": "assets-p7",
+      "language": "hinglish",
+      "reason": "quantity"
+    },
+    {
+      "passage": "assets-p7",
+      "language": "hi",
+      "reason": "quantity"
+    },
+    {
+      "passage": "assets-p9",
+      "language": "en",
+      "reason": "quantity"
+    },
+    {
+      "passage": "assets-p9",
+      "language": "hinglish",
+      "reason": "quantity"
+    },
+    {
+      "passage": "assets-p11",
+      "language": "en",
+      "reason": "undated_rate"
+    },
+    {
+      "passage": "rates-7-0-7",
+      "language": "en",
+      "reason": "column"
+    }
+  ]
+}

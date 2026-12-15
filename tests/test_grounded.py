@@ -74,6 +74,11 @@ def test_generation_is_atomic_and_dated():
         "मेरे लोन का बकाया कितना है?",
         "Meri EMI due date kya hai?",
         "How much is in my account?",
+        "What is my balance on my digital savings account?",
+        "Why was I charged a debit card fee?",
+        "How many lounge visits do I have left?",
+        "What is my Vetta card limit?",
+        "What interest did I earn on my savings account?",
     ],
 )
 def test_private_bypasses_writer(monkeypatch, q):
@@ -123,3 +128,56 @@ def test_public_cascade_rewrite_and_fail_closed(monkeypatch):
     assert run("RD की न्यूनतम मासिक किस्त ₹100 है।").citations
     bad = run("RD की न्यूनतम मासिक किस्त ₹200 है।")
     assert bad.reason == "unknown" and bad.queue and "200" not in bad.text
+
+
+def test_table_corruptions_are_rejected():
+    from scripts.benchmark.check_claims import measure
+    from scripts.benchmark.grounded import OUT
+
+    attempts = measure()
+    assert attempts == json.loads((OUT / "checker.json").read_text())
+    assert attempts["rejected"] == attempts["n"] == 18
+
+
+def test_relevance_uses_requested_feature():
+    from dialogue.answers import approved_passages
+    from dialogue.generation import relevant
+    from scripts.benchmark.products import matches
+
+    rows = approved_passages()
+    assert not relevant(
+        "What is the age for Digital Savings?", "", "", rows["rates-6-0-14"]
+    )
+    assert relevant("What is the age for Digital Savings?", "", "", rows["casa-p190"])
+    assert not relevant(
+        "How much is the rent for the small locker?", "", "", rows["rates-4-1-9"]
+    )
+    assert matches("1500000", "Up to Rs 15 lakh.")
+    assert not matches("15%", "Rs 15 lakh.")
+    assert not matches("23", "Effective 2026-04-23.")
+
+
+def test_template_and_weak_query_never_reach_writer(monkeypatch):
+    from dialogue import generation
+    from dialogue.llm import Model
+    from dialogue.session import Session
+
+    stages = []
+
+    def rewrite(_, stage, *args):
+        stages.append(stage)
+        assert stage == "rewrite"
+        return {
+            "public": True,
+            "subject": "locker",
+            "aspect": "unlisted asteroid insurance",
+        }
+
+    monkeypatch.setattr(generation, "completion", rewrite)
+    session = Session(
+        lambda _: pytest.fail("private submission"), provider=Model("openai")
+    )
+    session.cascade = True
+    assert session.turn("Compare savings and FD").citations and not stages
+    assert session.turn("Are asteroid samples insured in a locker?").reason == "unknown"
+    assert stages == ["rewrite"]

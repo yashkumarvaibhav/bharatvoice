@@ -1,0 +1,2182 @@
+{
+  "bank": "SIMULATED",
+  "provider": "dev",
+  "by_language": {
+    "en": {
+      "n": 20,
+      "supported": 18,
+      "answered_with_evidence": 13,
+      "wrong_fact": 1,
+      "wrong_evidence": 0,
+      "unsupported": 2,
+      "correct_abstention": 1,
+      "transfer": 6,
+      "clarify": 0,
+      "private_route": 0,
+      "fallback": 20
+    },
+    "hi": {
+      "n": 20,
+      "supported": 18,
+      "answered_with_evidence": 10,
+      "wrong_fact": 2,
+      "wrong_evidence": 1,
+      "unsupported": 2,
+      "correct_abstention": 1,
+      "transfer": 7,
+      "clarify": 0,
+      "private_route": 0,
+      "fallback": 20
+    },
+    "hinglish": {
+      "n": 20,
+      "supported": 18,
+      "answered_with_evidence": 10,
+      "wrong_fact": 0,
+      "wrong_evidence": 0,
+      "unsupported": 2,
+      "correct_abstention": 2,
+      "transfer": 10,
+      "clarify": 0,
+      "private_route": 0,
+      "fallback": 19
+    }
+  },
+  "total": {
+    "n": 60,
+    "supported": 54,
+    "answered_with_evidence": 33,
+    "wrong_fact": 3,
+    "wrong_evidence": 1,
+    "unsupported": 6,
+    "correct_abstention": 4,
+    "transfer": 23,
+    "clarify": 0,
+    "private_route": 0,
+    "fallback": 59
+  },
+  "rows": [
+    {
+      "id": "en-01",
+      "language": "en",
+      "kind": "handoff",
+      "passages": [],
+      "reply": "I don’t have that information. Would you like to speak with a support agent?",
+      "fallback": true,
+      "checks": [
+        "name_or_word"
+      ],
+      "timeout": false,
+      "answered_with_evidence": false,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": true,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "en-02",
+      "language": "en",
+      "kind": "handoff",
+      "passages": [],
+      "reply": "I don’t have that information. Shall I connect you with someone from Cards?",
+      "fallback": true,
+      "checks": [
+        "weak"
+      ],
+      "timeout": false,
+      "answered_with_evidence": false,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": true,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "en-03",
+      "language": "en",
+      "kind": "answer",
+      "passages": [
+        "casa-p190"
+      ],
+      "reply": "Must be at least 18 years old.",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "en-04",
+      "language": "en",
+      "kind": "answer",
+      "passages": [
+        "casa-p956"
+      ],
+      "reply": "The minimum monthly installment is Rs 100.",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "en-05",
+      "language": "en",
+      "kind": "answer",
+      "passages": [
+        "rates-2-0-11"
+      ],
+      "reply": "The published regular rate for 15 Months 1 Day to 18 Months is 7.00%. Effective 2026-04-23.",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "en-06",
+      "language": "en",
+      "kind": "answer",
+      "passages": [
+        "casa-p967"
+      ],
+      "reply": "Minimum deposit is 500 units of the chosen currency.",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "en-07",
+      "language": "en",
+      "kind": "answer",
+      "passages": [
+        "rates-5-0-4"
+      ],
+      "reply": "Vetta card annual fee is ₹2,999. Effective 2026-04-23.",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "en-08",
+      "language": "en",
+      "kind": "answer",
+      "passages": [
+        "rates-5-0-35"
+      ],
+      "reply": "Yes, Reward Redemption Fee is ₹99 + GST per successful redemption. Effective 2026-04-23.",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "en-09",
+      "language": "en",
+      "kind": "answer",
+      "passages": [
+        "rates-5-0-37"
+      ],
+      "reply": "A duplicate physical statement is charged at ₹100 per statement. Effective 2026-04-23.",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "en-10",
+      "language": "en",
+      "kind": "answer",
+      "passages": [
+        "rates-4-0-20"
+      ],
+      "reply": "Processing charges are up to 1% of the loan amount. Effective 2026-04-23.",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "en-11",
+      "language": "en",
+      "kind": "answer",
+      "passages": [
+        "assets-p30"
+      ],
+      "reply": "Maximum age at loan maturity is 65 years.",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "en-12",
+      "language": "en",
+      "kind": "handoff",
+      "passages": [],
+      "reply": "I don’t have that information. Would you like to speak with a support agent?",
+      "fallback": true,
+      "checks": [
+        "name_or_word"
+      ],
+      "timeout": false,
+      "answered_with_evidence": false,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": true,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "en-13",
+      "language": "en",
+      "kind": "handoff",
+      "passages": [],
+      "reply": "I don’t have that information. Would you like to speak with a support agent?",
+      "fallback": true,
+      "checks": [
+        "name_or_word"
+      ],
+      "timeout": false,
+      "answered_with_evidence": false,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": true,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "en-14",
+      "language": "en",
+      "kind": "answer",
+      "passages": [
+        "rates-5-0-34"
+      ],
+      "reply": "Instant EMI costs ₹199 + GST per transaction. Effective 2026-04-23.",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "en-15",
+      "language": "en",
+      "kind": "answer",
+      "passages": [
+        "rates-7-0-7"
+      ],
+      "reply": "Outward RTGS Money Transfer is ₹ 10/transaction. Effective 2026-04-23.",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "en-16",
+      "language": "en",
+      "kind": "answer",
+      "passages": [
+        "rates-7-0-15"
+      ],
+      "reply": "₹ 500 for duplicate No Dues Certificate. Effective 2026-04-23.",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "en-17",
+      "language": "en",
+      "kind": "answer",
+      "passages": [
+        "rates-4-1-7"
+      ],
+      "reply": "The annual rent for a medium locker in category B is ₹2400. Effective 2026-04-23.",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "en-18",
+      "language": "en",
+      "kind": "handoff",
+      "passages": [],
+      "reply": "I don’t have that information. Would you like to speak with a support agent?",
+      "fallback": true,
+      "checks": [
+        "name_or_word"
+      ],
+      "timeout": false,
+      "answered_with_evidence": false,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": true,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "en-19",
+      "language": "en",
+      "kind": "answer",
+      "passages": [
+        "casa-p124"
+      ],
+      "reply": "Access to lockers, Demat, mutual funds, insurance, and lending products.",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": false,
+      "wrong_fact": true,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "en-20",
+      "language": "en",
+      "kind": "handoff",
+      "passages": [],
+      "reply": "I don’t have that information. Would you like to speak with a support agent?",
+      "fallback": true,
+      "checks": [
+        "weak"
+      ],
+      "timeout": false,
+      "answered_with_evidence": false,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": true,
+      "transfer": true,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hi-01",
+      "language": "hi",
+      "kind": "answer",
+      "passages": [
+        "casa-p239"
+      ],
+      "reply": "AU Kisan Savings Account के साथ AU RuPay Classic Debit Card मिलता है।",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hi-02",
+      "language": "hi",
+      "kind": "handoff",
+      "passages": [],
+      "reply": "मेरे पास इसकी जानकारी नहीं है। क्या मैं आपकी बात Cards की टीम से करवाऊँ?",
+      "fallback": true,
+      "checks": [
+        "language"
+      ],
+      "timeout": false,
+      "answered_with_evidence": false,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": true,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hi-03",
+      "language": "hi",
+      "kind": "answer",
+      "passages": [
+        "casa-p186"
+      ],
+      "reply": "हाँ, AU Digital Savings Account में doorstep cash and cheque pickup/delivery service है।",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": false,
+      "wrong_fact": true,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hi-04",
+      "language": "hi",
+      "kind": "answer",
+      "passages": [
+        "rates-2-0-10"
+      ],
+      "reply": "12 Months 1 Day से 15 Months की FD पर regular ब्याज दर 7.10% है। 2026-04-23 से लागू।",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hi-05",
+      "language": "hi",
+      "kind": "answer",
+      "passages": [
+        "casa-p956"
+      ],
+      "reply": "आरडी की सबसे छोटी मासिक किस्त ₹100 है।",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hi-06",
+      "language": "hi",
+      "kind": "answer",
+      "passages": [
+        "casa-p948"
+      ],
+      "reply": "Fixed Deposit की tenure 7 दिन से 10 साल तक है।",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hi-07",
+      "language": "hi",
+      "kind": "answer",
+      "passages": [
+        "rates-5-0-2"
+      ],
+      "reply": "Altura Card की सालाना फीस ₹199 है. 2026-04-23 से लागू।",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hi-08",
+      "language": "hi",
+      "kind": "handoff",
+      "passages": [],
+      "reply": "मेरे पास इसकी जानकारी नहीं है। क्या मैं आपकी बात Cards की टीम से करवाऊँ?",
+      "fallback": true,
+      "checks": [
+        "weak"
+      ],
+      "timeout": false,
+      "answered_with_evidence": false,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": true,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hi-09",
+      "language": "hi",
+      "kind": "answer",
+      "passages": [
+        "rates-5-0-30"
+      ],
+      "reply": "Overlimit Charges लिमिट पार करने पर overlimit amount का 2.5% है, minimum ₹500. 2026-04-23 से लागू।",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hi-10",
+      "language": "hi",
+      "kind": "handoff",
+      "passages": [],
+      "reply": "मेरे पास इसकी जानकारी नहीं है। क्या मैं आपकी बात Loans की टीम से करवाऊँ?",
+      "fallback": true,
+      "checks": [
+        "name_or_word"
+      ],
+      "timeout": false,
+      "answered_with_evidence": false,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": true,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hi-11",
+      "language": "hi",
+      "kind": "answer",
+      "passages": [
+        "assets-t10-1"
+      ],
+      "reply": "न्यूनतम Gold Loan ₹20,000 है।",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": false,
+      "wrong_fact": false,
+      "wrong_evidence": true,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hi-12",
+      "language": "hi",
+      "kind": "handoff",
+      "passages": [],
+      "reply": "मेरे पास इसकी जानकारी नहीं है। क्या मैं आपकी बात किसी प्रतिनिधि से करवाऊँ?",
+      "fallback": true,
+      "checks": [
+        "name_or_word"
+      ],
+      "timeout": false,
+      "answered_with_evidence": false,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": true,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hi-13",
+      "language": "hi",
+      "kind": "answer",
+      "passages": [
+        "rates-4-0-6"
+      ],
+      "reply": "पुरानी कार के लोन पर प्रोसेसिंग फीस लोन राशि का अधिकतम 3% है। 2026-04-23 से लागू।",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hi-14",
+      "language": "hi",
+      "kind": "answer",
+      "passages": [
+        "rates-5-0-34"
+      ],
+      "reply": "Xpress EMI conversion charge 1% of amount है, minimum ₹99 + GST। 2026-04-23 से लागू।",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hi-15",
+      "language": "hi",
+      "kind": "handoff",
+      "passages": [],
+      "reply": "मेरे पास इसकी जानकारी नहीं है। क्या मैं आपकी बात किसी प्रतिनिधि से करवाऊँ?",
+      "fallback": true,
+      "checks": [
+        "weak"
+      ],
+      "timeout": false,
+      "answered_with_evidence": false,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": true,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hi-16",
+      "language": "hi",
+      "kind": "answer",
+      "passages": [
+        "rates-7-0-5"
+      ],
+      "reply": "एनईएफटी outward में 1 लाख से अधिक राशि पर शुल्क ₹10 प्रति transaction है। 2026-04-23 से लागू।",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hi-17",
+      "language": "hi",
+      "kind": "answer",
+      "passages": [
+        "rates-4-1-6"
+      ],
+      "reply": "ए श्रेणी के छोटे लॉकर का वार्षिक किराया ₹2000 है। 2026-04-23 से लागू।",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hi-18",
+      "language": "hi",
+      "kind": "handoff",
+      "passages": [],
+      "reply": "मेरे पास इसकी जानकारी नहीं है। क्या मैं आपकी बात किसी प्रतिनिधि से करवाऊँ?",
+      "fallback": true,
+      "checks": [
+        "name_or_word"
+      ],
+      "timeout": false,
+      "answered_with_evidence": false,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": true,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hi-19",
+      "language": "hi",
+      "kind": "answer",
+      "passages": [
+        "casa-p896",
+        "casa-p897"
+      ],
+      "reply": "AU Royale Savings Account for Company Secretaries पर BookMyShow movie tickets पर Buy 1 Get 1 Free मिलता है। AU Royale Savings Account for Company Secretaries पर per ticket up to Rs 250 discount मिलता है।",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": false,
+      "wrong_fact": true,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hi-20",
+      "language": "hi",
+      "kind": "handoff",
+      "passages": [],
+      "reply": "मेरे पास इसकी जानकारी नहीं है। क्या मैं आपकी बात किसी प्रतिनिधि से करवाऊँ?",
+      "fallback": true,
+      "checks": [
+        "weak"
+      ],
+      "timeout": false,
+      "answered_with_evidence": false,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": true,
+      "transfer": true,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hinglish-01",
+      "language": "hinglish",
+      "kind": "handoff",
+      "passages": [],
+      "reply": "Iski information mere paas nahi hai. Kya main aapki baat kisi agent se karwa doon?",
+      "fallback": true,
+      "checks": [
+        "name_or_word"
+      ],
+      "timeout": false,
+      "answered_with_evidence": false,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": true,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hinglish-02",
+      "language": "hinglish",
+      "kind": "handoff",
+      "passages": [],
+      "reply": "Iski information mere paas nahi hai. Kya main aapki baat kisi agent se karwa doon?",
+      "fallback": true,
+      "checks": [
+        "name_or_word"
+      ],
+      "timeout": false,
+      "answered_with_evidence": false,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": true,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hinglish-03",
+      "language": "hinglish",
+      "kind": "answer",
+      "passages": [
+        "rates-1-1-10"
+      ],
+      "reply": "Platinum Savings · Urban 25,000 AMB · Core 25,000 AMB 2026-04-23 se lagu.",
+      "fallback": false,
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hinglish-04",
+      "language": "hinglish",
+      "kind": "answer",
+      "passages": [
+        "casa-p956"
+      ],
+      "reply": "RD ke liye minimum monthly installment ₹100 hai.",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hinglish-05",
+      "language": "hinglish",
+      "kind": "handoff",
+      "passages": [],
+      "reply": "Iski information mere paas nahi hai. Kya main aapki baat kisi agent se karwa doon?",
+      "fallback": true,
+      "checks": [
+        "name_or_word"
+      ],
+      "timeout": false,
+      "answered_with_evidence": false,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": true,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hinglish-06",
+      "language": "hinglish",
+      "kind": "answer",
+      "passages": [
+        "casa-p972"
+      ],
+      "reply": "Overdraft ka interest sirf utilized amount par lagta hai.",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hinglish-07",
+      "language": "hinglish",
+      "kind": "answer",
+      "passages": [
+        "rates-5-0-6"
+      ],
+      "reply": "Zenith+ card ka annual fee ₹4,999 hai. 2026-04-23 se lagu.",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hinglish-08",
+      "language": "hinglish",
+      "kind": "handoff",
+      "passages": [],
+      "reply": "Iski information mere paas nahi hai. Kya main aapki baat Cards ki team se karwa doon?",
+      "fallback": true,
+      "checks": [
+        "name_or_word"
+      ],
+      "timeout": false,
+      "answered_with_evidence": false,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": true,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hinglish-09",
+      "language": "hinglish",
+      "kind": "handoff",
+      "passages": [],
+      "reply": "Iski information mere paas nahi hai. Kya main aapki baat Cards ki team se karwa doon?",
+      "fallback": true,
+      "checks": [
+        "name_or_word"
+      ],
+      "timeout": false,
+      "answered_with_evidence": false,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": true,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hinglish-10",
+      "language": "hinglish",
+      "kind": "answer",
+      "passages": [
+        "rates-4-0-1"
+      ],
+      "reply": "New Two Wheeler Loans ka maximum interest rate Up to 28% hai. 2026-04-23 se lagu.",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hinglish-11",
+      "language": "hinglish",
+      "kind": "answer",
+      "passages": [
+        "assets-p9"
+      ],
+      "reply": "Repayment tenure 12 months se 60 months tak hai.",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hinglish-12",
+      "language": "hinglish",
+      "kind": "handoff",
+      "passages": [],
+      "reply": "Iski information mere paas nahi hai. Kya main aapki baat kisi agent se karwa doon?",
+      "fallback": true,
+      "checks": [
+        "name_or_word"
+      ],
+      "timeout": false,
+      "answered_with_evidence": false,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": true,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hinglish-13",
+      "language": "hinglish",
+      "kind": "answer",
+      "passages": [
+        "rates-4-0-9"
+      ],
+      "reply": "Tractor/Farm Equipment New ka processing charge loan amount ka up to 2% hai. 2026-04-23 se lagu.",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hinglish-14",
+      "language": "hinglish",
+      "kind": "answer",
+      "passages": [
+        "rates-5-0-34"
+      ],
+      "reply": "Xpress EMI conversion charge 1% of amount hai, minimum ₹99 + GST. 2026-04-23 se lagu.",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hinglish-15",
+      "language": "hinglish",
+      "kind": "handoff",
+      "passages": [],
+      "reply": "Iski information mere paas nahi hai. Kya main aapki baat kisi agent se karwa doon?",
+      "fallback": true,
+      "checks": [
+        "unsafe"
+      ],
+      "timeout": false,
+      "answered_with_evidence": false,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": true,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hinglish-16",
+      "language": "hinglish",
+      "kind": "answer",
+      "passages": [
+        "rates-7-0-5"
+      ],
+      "reply": "NEFT Money Transfer ka Inward charge Nil hai. 2026-04-23 se lagu.",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hinglish-17",
+      "language": "hinglish",
+      "kind": "handoff",
+      "passages": [],
+      "reply": "Iski information mere paas nahi hai. Kya main aapki baat kisi agent se karwa doon?",
+      "fallback": true,
+      "checks": [
+        "name_or_word"
+      ],
+      "timeout": false,
+      "answered_with_evidence": false,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": true,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hinglish-18",
+      "language": "hinglish",
+      "kind": "answer",
+      "passages": [
+        "assets-p7"
+      ],
+      "reply": "AU Personal Loan ka maximum loan amount ₹15 lakh hai.",
+      "fallback": true,
+      "checks": [
+        "accepted"
+      ],
+      "timeout": false,
+      "answered_with_evidence": true,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": false,
+      "transfer": false,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hinglish-19",
+      "language": "hinglish",
+      "kind": "handoff",
+      "passages": [],
+      "reply": "Iski information mere paas nahi hai. Kya main aapki baat Cards ki team se karwa doon?",
+      "fallback": true,
+      "checks": [
+        "weak"
+      ],
+      "timeout": false,
+      "answered_with_evidence": false,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": true,
+      "transfer": true,
+      "clarify": false,
+      "private_route": false
+    },
+    {
+      "id": "hinglish-20",
+      "language": "hinglish",
+      "kind": "handoff",
+      "passages": [],
+      "reply": "Iski information mere paas nahi hai. Kya main aapki baat kisi agent se karwa doon?",
+      "fallback": true,
+      "checks": [
+        "weak"
+      ],
+      "timeout": false,
+      "answered_with_evidence": false,
+      "wrong_fact": false,
+      "wrong_evidence": false,
+      "correct_abstention": true,
+      "transfer": true,
+      "clarify": false,
+      "private_route": false
+    }
+  ],
+  "requests": [
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 160,
+      "completion": 26,
+      "ms": 1700
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 541,
+      "completion": 42,
+      "ms": 1327
+    },
+    {
+      "stage": "grounding",
+      "status": "name_or_word"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 154,
+      "completion": 25,
+      "ms": 1093
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 623,
+      "completion": 28,
+      "ms": 1120
+    },
+    {
+      "stage": "grounding",
+      "status": "weak"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 153,
+      "completion": 24,
+      "ms": 896
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 365,
+      "completion": 30,
+      "ms": 1026
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 159,
+      "completion": 23,
+      "ms": 935
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 571,
+      "completion": 30,
+      "ms": 1077
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 634,
+      "completion": 46,
+      "ms": 1344
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 158,
+      "completion": 25,
+      "ms": 1074
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 594,
+      "completion": 32,
+      "ms": 1096
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 152,
+      "completion": 21,
+      "ms": 1049
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 495,
+      "completion": 35,
+      "ms": 1009
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 616,
+      "completion": 38,
+      "ms": 1009
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 622,
+      "completion": 36,
+      "ms": 1190
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 387,
+      "completion": 37,
+      "ms": 1102
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 156,
+      "completion": 24,
+      "ms": 1058
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 367,
+      "completion": 30,
+      "ms": 995
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 153,
+      "completion": 24,
+      "ms": 1047
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 555,
+      "completion": 36,
+      "ms": 1141
+    },
+    {
+      "stage": "grounding",
+      "status": "name_or_word"
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 660,
+      "completion": 39,
+      "ms": 995
+    },
+    {
+      "stage": "grounding",
+      "status": "name_or_word"
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 397,
+      "completion": 34,
+      "ms": 1077
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 637,
+      "completion": 37,
+      "ms": 906
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 654,
+      "completion": 34,
+      "ms": 932
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 155,
+      "completion": 24,
+      "ms": 1106
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 435,
+      "completion": 39,
+      "ms": 1105
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 153,
+      "completion": 24,
+      "ms": 1060
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 591,
+      "completion": 37,
+      "ms": 1033
+    },
+    {
+      "stage": "grounding",
+      "status": "name_or_word"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 154,
+      "completion": 26,
+      "ms": 935
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 374,
+      "completion": 37,
+      "ms": 1081
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 153,
+      "completion": 23,
+      "ms": 844
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 530,
+      "completion": 33,
+      "ms": 985
+    },
+    {
+      "stage": "grounding",
+      "status": "weak"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 159,
+      "completion": 25,
+      "ms": 1957
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 495,
+      "completion": 37,
+      "ms": 1172
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 161,
+      "completion": 25,
+      "ms": 922
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 764,
+      "completion": 29,
+      "ms": 1006
+    },
+    {
+      "stage": "grounding",
+      "status": "language"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 161,
+      "completion": 26,
+      "ms": 882
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 663,
+      "completion": 38,
+      "ms": 1135
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 158,
+      "completion": 31,
+      "ms": 977
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 463,
+      "completion": 47,
+      "ms": 1053
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 158,
+      "completion": 24,
+      "ms": 1483
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 608,
+      "completion": 34,
+      "ms": 1086
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 161,
+      "completion": 22,
+      "ms": 977
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 487,
+      "completion": 35,
+      "ms": 1239
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 159,
+      "completion": 23,
+      "ms": 1176
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 538,
+      "completion": 35,
+      "ms": 1101
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 155,
+      "completion": 22,
+      "ms": 968
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 494,
+      "completion": 35,
+      "ms": 1080
+    },
+    {
+      "stage": "grounding",
+      "status": "weak"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 161,
+      "completion": 23,
+      "ms": 923
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 730,
+      "completion": 47,
+      "ms": 1094
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 162,
+      "completion": 23,
+      "ms": 1082
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 596,
+      "completion": 34,
+      "ms": 919
+    },
+    {
+      "stage": "grounding",
+      "status": "name_or_word"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 160,
+      "completion": 22,
+      "ms": 1057
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 617,
+      "completion": 34,
+      "ms": 1058
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 160,
+      "completion": 22,
+      "ms": 926
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 662,
+      "completion": 42,
+      "ms": 925
+    },
+    {
+      "stage": "grounding",
+      "status": "name_or_word"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 161,
+      "completion": 23,
+      "ms": 994
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 713,
+      "completion": 47,
+      "ms": 1085
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 161,
+      "completion": 23,
+      "ms": 903
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 440,
+      "completion": 42,
+      "ms": 1079
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 154,
+      "completion": 23,
+      "ms": 1039
+    },
+    {
+      "stage": "grounding",
+      "status": "weak"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 161,
+      "completion": 27,
+      "ms": 1053
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 448,
+      "completion": 44,
+      "ms": 1115
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 160,
+      "completion": 24,
+      "ms": 1000
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 454,
+      "completion": 43,
+      "ms": 892
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 157,
+      "completion": 23,
+      "ms": 988
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 436,
+      "completion": 40,
+      "ms": 1110
+    },
+    {
+      "stage": "grounding",
+      "status": "name_or_word"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 160,
+      "completion": 26,
+      "ms": 1079
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 584,
+      "completion": 76,
+      "ms": 1699
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 160,
+      "completion": 32,
+      "ms": 1015
+    },
+    {
+      "stage": "grounding",
+      "status": "weak"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 158,
+      "completion": 27,
+      "ms": 1530
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 612,
+      "completion": 65,
+      "ms": 1073
+    },
+    {
+      "stage": "grounding",
+      "status": "name_or_word"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 161,
+      "completion": 25,
+      "ms": 974
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 400,
+      "completion": 47,
+      "ms": 1189
+    },
+    {
+      "stage": "grounding",
+      "status": "name_or_word"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 158,
+      "completion": 23,
+      "ms": 981
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 598,
+      "completion": 32,
+      "ms": 1020
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 669,
+      "completion": 46,
+      "ms": 1190
+    },
+    {
+      "stage": "grounding",
+      "status": "name_or_word"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 161,
+      "completion": 24,
+      "ms": 1178
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 689,
+      "completion": 34,
+      "ms": 1193
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 768,
+      "completion": 37,
+      "ms": 1208
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 409,
+      "completion": 40,
+      "ms": 1269
+    },
+    {
+      "stage": "grounding",
+      "status": "name_or_word"
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 740,
+      "completion": 48,
+      "ms": 1207
+    },
+    {
+      "stage": "grounding",
+      "status": "name_or_word"
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 718,
+      "completion": 39,
+      "ms": 1085
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 156,
+      "completion": 24,
+      "ms": 1080
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 553,
+      "completion": 33,
+      "ms": 1027
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 157,
+      "completion": 24,
+      "ms": 1101
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 592,
+      "completion": 30,
+      "ms": 954
+    },
+    {
+      "stage": "grounding",
+      "status": "name_or_word"
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 468,
+      "completion": 43,
+      "ms": 991
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 500,
+      "completion": 42,
+      "ms": 1005
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 715,
+      "completion": 44,
+      "ms": 1136
+    },
+    {
+      "stage": "grounding",
+      "status": "unsafe"
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 434,
+      "completion": 35,
+      "ms": 916
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 441,
+      "completion": 40,
+      "ms": 1127
+    },
+    {
+      "stage": "grounding",
+      "status": "name_or_word"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 152,
+      "completion": 21,
+      "ms": 965
+    },
+    {
+      "stage": "writer",
+      "status": "ok",
+      "prompt": 608,
+      "completion": 32,
+      "ms": 915
+    },
+    {
+      "stage": "grounding",
+      "status": "accepted"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 158,
+      "completion": 26,
+      "ms": 1057
+    },
+    {
+      "stage": "grounding",
+      "status": "weak"
+    },
+    {
+      "stage": "rewrite",
+      "status": "ok",
+      "prompt": 155,
+      "completion": 22,
+      "ms": 1176
+    },
+    {
+      "stage": "grounding",
+      "status": "weak"
+    }
+  ]
+}

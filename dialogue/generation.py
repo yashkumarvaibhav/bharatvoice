@@ -27,7 +27,7 @@ dated sheet rows. Do not write dates or citations in speech, code adds these. Fo
 read columns in heading order. Locker columns are A, B, C, D. Never guess location mapping.
 Use the requested language. Hindi uses Devanagari, Hinglish uses Roman Hindi with banking English.
 Keep exact English product names and technical terms in Latin script, or omit the name if obvious.
-Use digits and ₹ or %, never spell out numbers. Copy content words directly, avoid synonyms.
+Use digits and ₹ or %, never spell out numbers. Use both product and attribute. No preamble. Never quote a table verbatim. Use the most specific original paragraph in preference to summary or comparison tables. Use simple speech, never paste table delimiters. No generic introduction.
 Do not add facts from other rows. Return a parts array, each {id,text}."""
 
 
@@ -100,11 +100,121 @@ def completion(model, stage, instruction, data, schema, cap):
         model.samples.append(sample)
 
 
+def relevant(question, subject, aspect, p):
+    """Reject adjacent but off-topic facts, even when the product matches."""
+    source = terms(section(p) + " " + body(p))
+    keys = terms(question + " " + subject + " " + aspect)
+    # Product variants and qualifications must survive the rewrite.
+    variants = {
+        "value",
+        "vetta",
+        "altura",
+        "alturaplus",
+        "zenith",
+        "zenithplus",
+        "xcite",
+        "ace",
+        "ultra",
+        "kisan",
+        "royale",
+        "vikaas",
+        "swadesh",
+        "platinum",
+        "digital",
+        "gold",
+        "ivy",
+        "fcnr",
+        "nre",
+        "nro",
+        "rd",
+        "neft",
+        "rtgs",
+        "imps",
+        "tractor",
+    }
+    if not (keys & variants) <= source:
+        return False
+    # An optional perk in a specialised variant is not a general
+    # entitlement. Require the condition or audience in the request.
+    if (
+        re.search(
+            r"\b(?:free|complimentary|muft|opening|open)\b|मुफ्त|खोलने", question.lower()
+        )
+        and re.search(" for |employee|professional", p["section"][0], re.IGNORECASE)
+        and not ({"company", "employee", "professional", "salary"} & keys & source)
+    ):
+        return False
+    if (
+        "locker" in keys
+        and "locker" not in terms(p["section"][0])
+        and not ("discount" in keys or keys & variants)
+    ):
+        return False
+    if "fd" in keys and "fd" not in source:
+        return False
+    if "age" in keys and not ("age" in source and "year" in source):
+        return False
+    if "tenure" in keys and not (source & {"tenure", "month", "year", "day"}):
+        return False
+    if "locker" in keys and "locker" not in source:
+        return False
+    if "processing" in keys and "processing" not in source:
+        return False
+    if "interest" in keys and "rate" in keys and not p["page"]:
+        return False
+    if "loan" in keys and "loan" not in source and "gold" in keys:
+        return False
+    if "fee" in keys and not (
+        source
+        & {
+            "fee",
+            "rent",
+            "penalty",
+            "markup",
+            "processing",
+            "inward",
+            "outward",
+            "nil",
+            "redemption",
+            "discount",
+            "charge",
+        }
+        or p["page"]
+    ):
+        return False
+    if "discount" in keys and "discount" not in source:
+        return False
+    if "fd" in keys and "tenure" in keys and "rate" not in keys and p["page"]:
+        return False
+    if {"age","application"} <= keys and "maturity" in source:
+        return False
+    if "age" in keys and "maturity" in keys and "maturity" not in source:
+        return False
+    if "emi" in keys and "conversion" in keys and "conversion" not in source:
+        return False
+    if (
+        "locker" in keys
+        and "rent" in keys
+        and "discount" not in keys
+        and p["id"].startswith("rates-4-1-")
+    ):
+        if not re.search(r"\d", body(p)):
+            return False
+        if (keys & {"small", "large", "medium", "file", "extra"}) != (
+            source & {"small", "large", "medium", "file", "extra"}
+        ):
+            return False
+    return True
+
+
 def generate(model, question, language):
     if not approved() or len(question) > 600 or UNSAFE.search(question):
         raise Rejected("unsafe")
     mark("retrieval")
-    candidates = retrieve(question)
+    product, aspect = "", ""
+    candidates = [
+        p for p in retrieve(question, limit=35) if relevant(question, "", "", p)
+    ]
     # A distinctive product and a matching attribute in the same dated
     # row can go straight to the writer. Otherwise translate and rerank.
     direct = bool(
@@ -124,13 +234,64 @@ def generate(model, question, language):
         product, aspect = query["subject"], query["aspect"]
         if not all(isinstance(s, str) and 0 < len(s) <= 160 for s in (product, aspect)):
             raise Rejected("rewrite")
-        candidates = retrieve(question, product, aspect)
+        candidates = [
+            p
+            for p in retrieve(question, product, aspect, limit=35)
+            if relevant(question, product, aspect, p)
+        ]
         if not terms(product) or not terms(aspect):
             raise Rejected("weak")
     if not candidates:
         raise Rejected("weak")
+    if "processing" in terms(question + " " + aspect) and any(
+        p["page"] for p in candidates
+    ):
+        candidates = [p for p in candidates if p["page"]]
+    if not direct:
+        # Translate search constraints, then require evidence for a concrete
+        # attribute beyond generic words such as "feature" or "offer".
+        requested = (
+            terms(aspect)
+            - terms(product)
+            - {
+                "include",
+                "issued",
+                "issuance",
+                "issuing",
+                "annual",
+                "year",
+                "standard",
+                "normal",
+                "type",
+                "name",
+                "offer",
+                "benefit",
+                "feature",
+                "free",
+                "charge",
+                "fee",
+                "price",
+                "cost",
+                "available",
+                "eligibility",
+                "service",
+                "product",
+                "policy",
+                "card",
+                "limit",
+                "maximum",
+                "minimum",
+                "requirement",
+                "applicable",
+                "condition",
+            }
+        )
+        if requested and not any(
+            terms(section(p) + " " + body(p)) & requested for p in candidates
+        ):
+            raise Rejected("weak")
     evidence = []
-    for p in candidates:
+    for p in candidates[:7]:
         if p != approved_passages().get(p["id"]):
             raise Rejected("citation")
         evidence.append([p["id"], p["effective_date"], section(p), body(p)[:570]])
@@ -138,7 +299,13 @@ def generate(model, question, language):
     output = completion(
         model,
         "writer",
-        WRITE,
+        WRITE
+        + "\n"
+        + {
+            "hi": "हिंदी में एक छोटा पूरा वाक्य बोलिए। जवाब में हिंदी व्याकरण ज़रूरी है। बैंकिंग शब्द अंग्रेजी में रख सकते हैं। अंग्रेज़ी पंक्ति कॉपी न करें।",
+            "hinglish": "Sirf Roman Hinglish mein ek chhota poora sentence bolo. Use Hindi grammar like 'ka ... hai'. Never output pure English or Devanagari.",
+            "en": "Write a complete spoken sentence in English.",
+        }[language],
         {
             "question": question,
             "language": {"en": "English", "hi": "Hindi", "hinglish": "Hinglish"}[
@@ -150,10 +317,12 @@ def generate(model, question, language):
         180,
     )
     mark("checker")
-    reply = checked(question, language, candidates, output)
+    reply = checked(question, language, candidates[:7], output)
     # The successful answer must cite evidence related to the search, not
     # merely another valid id among the retrieved alternatives.
     supported = terms(" ".join(section(p) + " " + body(p) for p in reply.citations))
+    if not direct and requested and not supported & requested:
+        raise Rejected("weak")
     if not (supported & (terms(question) if direct else terms(product))):
         raise Rejected("weak")
     return reply

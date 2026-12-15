@@ -14,7 +14,7 @@ ALIASES = {
     "rd": r"recurring deposit|आर\.? ?डी|आवर्ती जमा|रिकरिंग डिपॉजिट",
     "locker": r"लॉकर|लाकर",
     "annual": r"yearly|per annum|सालाना|वार्षिक",
-    "rent": r"किराया|rental",
+    "rent": r"किराया|rentals?",
     "loan": r"लोन|ऋण|karz",
     "gold": r"गोल्ड|सोने|सोना|sona",
     "emi": r"ईएमआई|ई एम आई",
@@ -27,7 +27,6 @@ ALIASES = {
     "education": r"educational|शिक्षा",
     "personal": r"पर्सनल",
     "instalment": r"installment|किस्त|किश्त",
-    "age": r"उम्र|आयु",
     "amount": r"रकम|राशि",
     "tenure": r"duration|अवधि",
     "maximum": r"max|अधिकतम",
@@ -41,6 +40,31 @@ ALIASES = {
     "new": r"नया|नई|naya|nayi",
     "used": r"second hand|पुरान[ीा]|purani",
     "interest": r"byaaj|byaj",
+    "carat": r"carats?|karats?|कैरेट",
+    "purity": r"pure",
+    "inward": r"receive|incoming",
+    "outward": r"send|outgoing|bheju",
+    "category": r"श्रेणी",
+    "discount": r"छूट",
+    "small": r"छोटे|छोटा",
+    "altura": r"आल्टुरा|अल्टुरा",
+    "duplicate": r"duplication",
+    "redemption": r"redeem",
+    "conversion": r"convert",
+    "overlimit": r"लिमिट पार",
+    "jewellery": r"jewelry|गहनों|गहने",
+    "xpress": r"एक्सप्रेस",
+    "book": r"बुक",
+    "large": r"बड़ा|बड़े",
+    "joining": r"admission",
+    "tractor": r"ट्रैक्टर",
+    "rupees": r"रुपये|रुपए",
+    "issue": r"issuance|issuing|issued|जारी",
+    "year": r"वर्षों",
+    "age": r"उम्र|आयु|umar|umr|old|older",
+    "include": r"included|comes with|inclusion|accompanies",
+    "application": r"applying|apply|आवेदन",
+    "repayment": r"repay",
 }
 FORMS = re.compile(
     r"(?<![\wऀ-ॣ])(?:"
@@ -68,7 +92,9 @@ def canonical(text):
 
 def terms(text):
     return {
-        w.removesuffix("s")
+        w
+        if w in {"imps", "access", "alturaplus", "zenithplus", "xpress"}
+        else w.removesuffix("s")
         for w in re.findall("[a-z]+", canonical(text))
         if w not in STOP and len(w) > 1
     }
@@ -151,8 +177,15 @@ def retrieve(question, subject="", aspect="", limit=9):
             score += 4
         if p["id"] == slab:
             score += 50
-        if "locker" in keys and "locker" in t and "rent" in t:
+        if (
+            "locker" in keys
+            and "locker" in t
+            and "rent" in t
+            and "discount" not in keys
+        ):
             score += 5
+        if "discount" in keys and "discount" in b:
+            score += 7
         if "rd" in keys and "rd" in t:
             score += 8
         if {"minimum", "maximum", "age", "tenure"} & keys and re.search(r"\d", body(p)):
@@ -163,6 +196,16 @@ def retrieve(question, subject="", aspect="", limit=9):
             score += 3
         if "savings" in query and "loan" in t and "loan" not in keys:
             score -= 3
+        if "age" in keys and "age" in b and "year" in b:
+            score += 16
+        if "tenure" in keys and "tenure" in hits and ("year" in b or "month" in b):
+            score += 10
+        if "fd" in keys and not slab and "tenure" in keys and "tenure" in b:
+            score += 10
+        if "amount" in keys and "amount" in b and "start" in b:
+            score += 4
+        if "-t" in p["id"]:
+            score -= 2  # Prefer complete product paragraphs over summary tables.
         if len(hits) >= 2 or max(weights[w] for w in hits) > 4.6:
             ranked.append((score, p))
     ranked.sort(key=lambda x: -x[0])

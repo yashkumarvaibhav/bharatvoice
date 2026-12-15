@@ -102,6 +102,9 @@ CONNECTORS = frozenset(
     """
 a an the and or to with for of in from at on into by per as if only also up than between is are be
 has have can may must you your it this that its there here get need required comes includes include
+require requires brand ceiling ho honi hona kholne kehte ya usse jo bhi ya milega chalega bhar hoga plus
+होगा होनी करते करनी होता हों कमसे फिलहाल समय शर्त जरूरत चाहिए तक चाहिए
+published stated listed maximum upper lower category सबसे छोटी शुरुआती ऊपरी ए बी सी डी हाँ haan yes ye karni
 starts start offered available applies apply costs cost charges charged fees rate annual minimum
 maximum limit age amount rupees bank au aap aapka aapko ke ki ka ko hai hain hota hoti hote tak se
 aur par pe mein me liye liya lagta lagti lagte milta milti milte chahiye sakta sakti sakte rakhna
@@ -115,7 +118,6 @@ shuru umar umr saalana saal bar baar wala wali के की का पर म�
 TRANSLATE = {
     "उम्र": "age",
     "आयु": "age",
-    "सीमा": "limit",
     "अवधि": "tenure",
     "किराया": "rent",
     "राशि": "amount",
@@ -182,6 +184,10 @@ TRANSLATE = {
     "umar": "age",
     "umr": "age",
     "रकम": "amount",
+    "pledged": "pledge",
+    "सीमा": "ceiling",
+    "शुरुआत": "start",
+    "सीमित": "limit",
 }
 
 
@@ -201,7 +207,7 @@ def check_clause(text, p, question):
         or len(text) > 280
         or UNSAFE.search(text)
         or re.search(
-            r"[<>{}\[\]@#]|https?:|\b(?:guaranteed|approved|activated|blocked|processed|successfully|transferred)\b|सफल|मंजूर",
+            r"[{}\[\]@#]|https?:|\b(?:guaranteed|approved|activated|blocked|processed|successfully|transferred)\b|सफल|मंजूर",
             text,
             re.IGNORECASE,
         )
@@ -211,6 +217,11 @@ def check_clause(text, p, question):
     if (
         re.search(r"[％%]|percent|प्रतिशत|फीसदी|pratishat", text, re.IGNORECASE)
         and not p["page"]
+        and not (
+            "discount" in canonical(text)
+            and "discount" in canonical(body(p))
+            and not re.search("rate|interest|ब्याज", text, re.IGNORECASE)
+        )
     ):
         raise Rejected("undated_rate")
     allowed = quantities(evidence)
@@ -226,6 +237,20 @@ def check_clause(text, p, question):
     given = quantities(text)
     if not given <= allowed:
         raise Rejected("quantity")
+    if terms(evidence) & {"month", "year"}:
+        evidence += " year month"
+    if "annual" in canonical(evidence):
+        evidence += " year"
+    if "खाता" in text and "saving" in canonical(evidence):
+        evidence += " account"
+    if "%" in evidence and "interest" in canonical(evidence):
+        evidence += " p.a."
+    if "transfer" in canonical(evidence):
+        evidence += " transaction"
+    if "up to" in evidence.lower() or "upto" in evidence.lower():
+        evidence += " limit ceiling"
+    if "repair" in evidence.lower():
+        evidence += " covers"
     if vocabulary(text) - vocabulary(evidence):
         raise Rejected("name_or_word")
     if not given and not vocabulary(text):
@@ -238,7 +263,44 @@ def check_clause(text, p, question):
         raise Rejected("polarity")
     if p["page"] and p["effective_date"] != DATE:
         raise Rejected("date")
+    if re.search(r"(?<!\d)-\s*(?:₹|\d)|[<>]\s*[a-zA-Z]", text):
+        raise Rejected("unsafe")
+    if "fee" in terms(text) and not (
+        terms(evidence)
+        & {
+            "fee",
+            "processing",
+            "penalty",
+            "rent",
+            "redemption",
+            "nil",
+            "markup",
+            "conversion",
+        }
+        or p["section"][0] == "Debit cards"
+    ):
+        raise Rejected("fee")
+    if p["id"] in {"rates-7-0-5", "rates-7-0-6", "rates-7-0-7"}:
+        q = canonical(question)
+        if "inward" in q and any(v != 0 for _, v in given):
+            raise Rejected("column")
+        if "outward" in q and ("count", 0) in given:
+            raise Rejected("column")
+    if p["id"] == "rates-5-0-34":
+        instant = "instant" in canonical(question)
+        xpress = "xpress" in canonical(question)
+        if instant != xpress:
+            fields = body(p).split("Instant EMI")
+            if not given <= quantities(fields[int(instant)]):
+                raise Rejected("column")
     if p["id"].startswith("rates-4-1-"):
+        question = re.sub(
+            r"([एबीसडी]+) श्रेणी",
+            lambda m: (
+                {"ए": "A", "बी": "B", "सी": "C", "डी": "D"}.get(m[1], m[1]) + " श्रेणी"
+            ),
+            question,
+        )
         column = re.search(
             r"\b(?:category|type|class|श्रेणी|वर्ग)\s*([abcd])\b|\b([abcd])\s*(?:श्रेणी|वर्ग)",
             question.lower(),
@@ -268,7 +330,13 @@ def check_clause(text, p, question):
     if p["section"][0] == "Loans" and p["page"]:
         cells = body(p).split("|")
         if len(cells) >= 3:
-            index = -1 if "processing" in canonical(text + " " + question) else -2
+            index = (
+                -1
+                if "processing" in canonical(question)
+                or "processing" in canonical(text)
+                and "interest" not in canonical(question)
+                else -2
+            )
             if not {c for c in given if c[0] == "%"} <= quantities(cells[index]):
                 raise Rejected("column")
 
@@ -296,7 +364,19 @@ def checked(question, language, candidates, output):
         check_clause(part["text"], p, question)
         lines.append(part["text"].strip())
         sources[p["id"]] = p
-    text = " ".join(lines)
+    text = " ".join(lines).replace("|", ",")
+    if language == "hi" and not re.search("[अ-ह]", text):
+        raise Rejected("language")
+    if language == "hinglish" and (
+        re.search("[अ-ह]", text)
+        or not re.search(
+            r"\b(?:hai|hain|hota|hoti|ka|ki|ke|se|mein|par|liye|tak|lagta|lagti|chahiye|milta)\b",
+            text.casefold(),
+        )
+    ):
+        raise Rejected("language")
+    if language == "en" and re.search("[अ-ह]", text):
+        raise Rejected("language")
     if len(text) > 420:
         raise Rejected("length")
     if any(p["page"] for p in sources.values()):
