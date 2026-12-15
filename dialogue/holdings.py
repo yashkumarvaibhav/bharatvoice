@@ -8,6 +8,7 @@ from app.contracts import Entities
 from dialogue.answers import say
 from dialogue.questions import ACTION, PRIVATE, URGENT
 from dialogue.refusals import forbidden
+from dialogue.rewrite import product_terms
 from dialogue.session import Request
 from kb.retrieve import terms
 
@@ -16,6 +17,7 @@ def intent(q, context="", slot=None):
     """This function proposes reads only, never a card action."""
     if (
         not q
+        or product_terms(q)
         or forbidden(q)
         or ACTION.search(q)
         or URGENT.search(q)
@@ -53,7 +55,7 @@ def intent(q, context="", slot=None):
             return Request(intent="fd_maturity")
         if keys & {"balance", "amount", "total", "रुपये", "पैसे", "paisa"}:
             return Request(intent="fd_summary")
-        if keys & {"interest", "rate"}:
+        if keys & {"interest", "rate"} or re.search("दर|ब्याज", q):
             return Request(intent="fd_rate")
     if keys & {"credit", "card"} and ("credit" in keys or context == "credit"):
         if re.search(r"\bowe\b", q):
@@ -243,3 +245,28 @@ def formatted(lang, request, decision):
     except (ValueError, TypeError, KeyError, InvalidOperation, IndexError):
         return None
     return None
+
+
+def field_requested(q, field):
+    """Require field evidence independently of a planner's read label."""
+    patterns = {
+        "fd_summary": r"principal|amount|balance|deposit|राशि|पैस|जमा|कितन|kitn",
+        "fd_maturity": r"matur|expire|date|when|तारीख|कब|पूरी|परिपक्व|kab",
+        "fd_rate": r"rate|interest|दर|ब्याज|byaj",
+        "fd_payout": r"payout|proceeds|भुगतान",
+        "emi_due": r"emi|instalment|किस्त|ईएमआई",
+        "emi_counts": r"remaining|count|left|बाकी|बची",
+        "loan_outstanding": r"owe|left|outstanding|balance|बकाया|बाकी",
+        "account_type": r"type|kind|variant|प्रकार",
+        "account_opened": r"open|खोला",
+        "balance": r"balance|money|paisa|पैस|बैलेंस|राशि|how much|कितन",
+        "balances": r"balance|पैस|बैलेंस",
+        "transactions": r"transactions?|history|लेनदेन|लेन-देन",
+        "last_debit": r"debit|कट|डेबिट",
+        "cc_available": r"limit|लिमिट|सीमा",
+        "cc_payment": r"owe|dues?|outstanding|pay|बकाया|बाकी|देना",
+        "statement": r"statement|bill|बिल|स्टेटमेंट",
+        "debit_status": r"status|active|blocked|स्थिति|चालू",
+        "switches": r"atm|pos|ecom|swipe|online|enabled|control|एटीएम|दुकान|ऑनलाइन",
+    }
+    return field in patterns and bool(re.search(patterns[field], q))

@@ -28,6 +28,7 @@ from dialogue.rewrite import (
     existing_read,
     private_evidence,
     private_query,
+    product_terms,
     prospective,
     public_question,
     public_service,
@@ -490,6 +491,21 @@ class Session:
             and not private_query(q)
             and re.search(r"\bfd\b|fixed deposit|एफडी", q)
             and re.search(r"rate|interest|दर|ब्याज", q)
+        ):
+            general = True
+        if (
+            self.product_model
+            and product_terms(q)
+            and not (
+                self.pending
+                or self.awaiting
+                or self.card
+                or self.labels
+                or self.uncertain
+                or LABEL.search(q)
+                or BLOCK.search(q)
+                or channel_change(q, None)
+            )
         ):
             general = True
         if denied == "owner" and general:
@@ -1001,7 +1017,11 @@ class Session:
 
             if self.journey(original):
                 return self.lookup(q)
-            if self.model_used or private_query(original) or LABEL.search(original):
+            if (
+                self.model_used
+                or (private_query(original) and not product_terms(original))
+                or LABEL.search(original)
+            ):
                 return self.decline("unknown", team(original))
             from dialogue.evidence import turn_language
 
@@ -1015,6 +1035,14 @@ class Session:
             self.previous_public = original
             self.clear()
             self.parsed = None
+            good = [p.reply for p in parts if p.reply and p.reply.kind == "answer"]
+            gaps = [p.reply for p in parts if p.reply and p.reply.queue]
+            if good and gaps:
+                return replace(
+                    gaps[0],
+                    text=" ".join(r.text for r in [*good, gaps[0]]),
+                    citations=tuple(c for r in good for c in r.citations),
+                )
             if not parts or any(not p.reply or p.reply.queue for p in parts):
                 return self.decline(
                     "unknown",

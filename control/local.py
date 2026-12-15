@@ -66,10 +66,10 @@ class LocalCall:
         decision = self.control.keypad(Keypad(**self.ids, code=digits))
         if decision.code == "VERIFIED":
             self.proof = decision.fields["signature"]
-            resumed = self.session.resume()
-            return self.plan.advance(resumed) if self.plan.current else resumed
+            return self.plan.resume_verified()
         if decision.code == "LOCKED":
             self.session.clear()
+            self.plan.reset()
             return say(
                 self.session.language,
                 "handoff",
@@ -219,6 +219,7 @@ class LocalCall:
                     if item.outcome in {"confirm", "verify"}:
                         item.outcome = "cancelled"
                 self.plan.remaining.clear()
+                self.plan.pending_reads.clear()
             elif action in {"verify", "confirm", "cancel"}:
                 # This cursor is current, but the requested control is unavailable.
                 # Never read its value, create a binding, replay personal data or

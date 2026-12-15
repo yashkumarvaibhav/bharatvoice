@@ -146,7 +146,7 @@ def test_planner_cannot_decline_before_search(monkeypatch):
             ]
         }
 
-    def search(client, queries):
+    def search(client, queries, selections):
         assert len(queries) == 1 and q in queries[0]
         calls.append("search")
         return row["text"], [row["id"]]

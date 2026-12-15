@@ -101,6 +101,7 @@ def topic(q):
     )
     feature = next((k for k in features if k in keys and k != name), "enquiry")
     for clue, label in (
+        (r"cooling|cool[ -]off|कूलिंग|रोक", "cooling period"),
         (r"nominee|नामांक", "nominee"),
         (r"pause|suspend|रोक", "pause period"),
         (r"cutoff|deadline|time limit", "delivery deadline"),

@@ -18,7 +18,7 @@ from dialogue.questions import (
     topic,
 )
 from dialogue.refusals import forbidden
-from dialogue.rewrite import private_query
+from dialogue.rewrite import private_query, product_terms
 from dialogue.session import Request, redact
 from dialogue.teams import canonical_team, team
 
@@ -32,6 +32,8 @@ class Conversation:
         self.items = []
         self.current = None
         self.remaining = []
+        self.pending_reads = []
+        self.clarifications = []
         self.unresolved = []
         self.choices = []
         self.direct = False
@@ -39,6 +41,8 @@ class Conversation:
     def reset(self):
         self.items = []
         self.remaining = []
+        self.pending_reads = []
+        self.clarifications = []
         self.unresolved = []
         self.current = None
         self.direct = False
@@ -90,6 +94,8 @@ class Conversation:
                 and not match(q, s.language)
                 and (
                     multi
+                    or product_terms(q)
+                    and not ACTION.search(q)
                     or not (
                         private_query(q)
                         or ACTION.search(q)
@@ -109,6 +115,7 @@ class Conversation:
                 s.previous_public = " ".join(
                     p.question for p in parts if p.kind == "public"
                 )
+                parts.sort(key=lambda p: q.find(p.question))
                 for n, part in enumerate(parts, 1):
                     self.items.append(
                         Question(
@@ -258,6 +265,16 @@ class Conversation:
         finally:
             s.planned_read = None
 
+    def resume_verified(self):
+        """The queue belongs to this call, independent of the transient session cursor."""
+        if self.pending_reads:
+            (self.current, request), *tail = self.pending_reads
+            self.pending_reads = []
+            self.remaining = [item for item, _ in tail]
+            return self.advance(self.session.send(request))
+        reply = self.session.resume()
+        return self.advance(reply) if self.current else reply
+
     def advance(self, resume=None, original=None):
         s = self.session
         lines = []
@@ -296,6 +313,9 @@ class Conversation:
             last = reply
             private |= reply.kind == "read"
             sources.update({p["id"]: p for p in reply.citations})
+            if self.planned and item.checked and reply.kind == "clarify":
+                self.clarifications.append(reply)
+                continue
             if (
                 len(self.items) > 1
                 and reply.kind == "clarify"
@@ -310,7 +330,13 @@ class Conversation:
             if reply.kind in {"verify", "confirm", "clarify"}:
                 # Every other personal read is covered by the same verification
                 # gate. No private operation is dispatched while paused.
-                for other in self.remaining:
+                if reply.kind == "verify" and s.awaiting and s.active:
+                    self.pending_reads = [
+                        (item, s.active),
+                        *((other, None) for other in self.remaining),
+                    ]
+                    self.remaining = []
+                for other in self.remaining or [i for i, _ in self.pending_reads[1:]]:
                     other.outcome = (
                         "verify"
                         if reply.kind == "verify" and other.private
@@ -349,6 +375,13 @@ class Conversation:
                     continue
             if not (len(self.items) > 1 and reply.kind == "handoff"):
                 lines.append(reply.text)
+        if self.clarifications:
+            prompt = self.clarifications.pop(0)
+            return replace(
+                prompt,
+                text=" ".join([*lines, prompt.text]),
+                citations=tuple(sources.values()),
+            )
         if len(self.items) == 1:
             if (
                 self.planned
@@ -411,6 +444,17 @@ class Conversation:
     def transfer(self, target, lines, sources):
         self.direct = True
         self.choices = []
+        topics = list(
+            dict.fromkeys(i.topic for i in self.unresolved if i.team == target)
+        )
+        reason = ", ".join(topics) or "banking enquiry"
+        lines.append(
+            {
+                "en": f"I’ll connect you to {target} for {reason}.",
+                "hi": f"{reason} के लिए आपको {target} से जोड़ती हूँ।",
+                "hinglish": f"{reason} ke liye aapko {target} se jodti hoon.",
+            }[self.session.language]
+        )
         for item in self.unresolved:
             item.outcome = "transfer"
             item.team = target

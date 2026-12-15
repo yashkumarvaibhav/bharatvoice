@@ -1,5 +1,7 @@
 """One public team vocabulary for SIMULATED routing and transfer delivery."""
 
+import re
+
 from kb.retrieve import terms
 
 ACCOUNTS = "Accounts & Deposits"
@@ -28,10 +30,13 @@ def canonical_team(queue):
 
 
 def team(q):
-    words = terms(q)
+    q = q.casefold()
+    words = terms(q) | set(q.split())
     if words & {"fraud", "scam", "phishing", "धोखा", "ठगी", "फ्रॉड"}:
         return "Fraud"
-    if words & {
+    if re.search(
+        r"did not make|didn.t make|don.t recogni|नहीं किया|nahi kiya|अनधिकृत|अज्ञात", q
+    ) or words & {
         "dispute",
         "disputed",
         "unrecognized",
@@ -42,7 +47,9 @@ def team(q):
         "विवाद",
     }:
         return "Disputes"
-    if words & {
+    if re.search(
+        r"standing instructions?|स्थायी निर्देश|यूपीआई|आईएमपीएस|एनईएफटी|आरटीजीएस", q
+    ) or words & {
         "upi",
         "imps",
         "neft",
@@ -60,6 +67,28 @@ def team(q):
     if words & {"loans", "emi", "loan", "ऋण", "लोन"}:
         return "Loans"
 
+    if re.search(r"no[- ]dues|ईएमआई", q):
+        return "Loans"
+    if words & {"cards", "कार्ड", "कार्ड्स", "controls", "switches"}:
+        return "Cards"
+    if (
+        words
+        & {
+            "kyc",
+            "केवाईसी",
+            "accounts",
+            "deposits",
+            "lockers",
+            "एफडी",
+            "आरडी",
+            "खाते",
+            "बचत",
+            "जमा",
+            "खाता",
+        }
+        or "current account" in q
+    ):
+        return ACCOUNTS
     if "rd" in words and "loan" not in words:
         words.discard("instalment")
     if "card" in words and not words & {"upi", "neft", "imps", "rtgs"}:
@@ -164,3 +193,28 @@ def team(q):
         if words & words_for_group:
             return group
     return "General"
+
+
+def destination(question, anchors=(), suggestion=None):
+    """Product cues win over a proposed queue. Only supported families break ties."""
+    from kb.chunks import catalogue
+
+    direct = team(question)
+    if direct != "General":
+        return direct
+    families = set()
+    for key in anchors:
+        if key not in catalogue():
+            continue
+        doc, path = catalogue()[key]
+        family = team(path[0].casefold())
+        if family == "General":
+            family = {
+                "Assets_KB.docx": "Loans",
+                "CASA+TD KB.docx": ACCOUNTS,
+                "MF HI LI 3IN1 KB.docx": INVESTMENTS,
+            }.get(doc, "General")
+        families.add(family)
+    if len(families) == 1:
+        return families.pop()
+    return suggestion if suggestion in families else "General"
