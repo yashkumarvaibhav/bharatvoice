@@ -1,0 +1,20 @@
+{
+  "source": "Owner-supplied orchestrator aggregates, validation only",
+  "judge": "GPT-5.5",
+  "questions_per_arm": 60,
+  "retrieval": {
+    "revision": "d506bd4",
+    "fully_correct": 28,
+    "declined": 24,
+    "wrong_fact": 1,
+    "other_unspecified": 7,
+    "reported_seconds": 3.2
+  },
+  "cached_context_probe": {
+    "fully_correct": 37,
+    "partial": 22,
+    "transfer": 1,
+    "wrong_fact": 0,
+    "reported_seconds": 1.7
+  }
+}

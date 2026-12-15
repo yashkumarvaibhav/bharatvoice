@@ -61,6 +61,7 @@ D-054 adds [public retrieval](../kb/retrieve.py), [grounded generation](../dialo
 See [updated evaluation](EVALUATION.md) and [fix receipts](../bench/results-07b/fix/). Independent after-fix scoring and human listening remain open.
 
 [07c public product answers](reports/07c-answers.md) covers T1–T3, T5, M2–M5, J1, TC1–TC5, TC8, G2–G5, E2 and D5.
+D-065 adds the [two-tier router](../dialogue/generation.py), [condition binding](../dialogue/binding.py), [mutation and retry tests](../tests/test_two_tier.py), [version audit](../control/local.py) and [validation evidence](../bench/results-07c/d065/).
 The catalogue update adds [section selection and claim checks](../tests/test_evidence.py), [field gating](../dialogue/holdings.py), [team selection](../dialogue/teams.py) and [verification retry coverage](../tests/test_conversation.py) for T2–T6 and M2–M6.
 D-063 links the [index build](../kb/chunks.py), [PostgreSQL retrieval](../kb/postgres.py),
 [planner](../dialogue/generation.py), [quote and FD column checks](../dialogue/evidence.py),

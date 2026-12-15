@@ -9,7 +9,7 @@ from dialogue.answers import DIGEST, approved_passages
 from dialogue.generation import core, rate_ids
 from kb.chunks import parent, sections
 from scripts.benchmark.products import matches
-from scripts.benchmark.rubrics import assertions, read
+from scripts.benchmark.rubrics import aggregate, assertions, read
 from scripts.speech_scores import stats
 
 
@@ -50,7 +50,7 @@ def compare(gold, reference, hybrid):
         viewed = set(turn["sources"])
         for d in turn["diagnostics"]:
             if d.get("stage") == "grounding":
-                viewed.update(rate_ids())
+                viewed.update(rows if d.get("tier") == "cache" else rate_ids())
                 viewed.update(d.get("shown", []))
         need = sections_for(entry["passages"])
         seen = sections_for(viewed)
@@ -66,16 +66,68 @@ def compare(gold, reference, hybrid):
     return scores
 
 
+def checkpoint_report(directory, questions, conversations, teams):
+    """Score completed checkpoints only, without invoking the writer or replaying a turn."""
+    labels = {r["id"]: r["team"] for r in read(teams)}
+    rows = []
+    for name, source in (("questions", questions), ("conversations", conversations)):
+        expected = read(source)
+        completed = read(directory / (name + ".jsonl"))
+        assert [r["id"] for r in completed] == [
+            r["id"] for r in expected[: len(completed)]
+        ]
+        for row, item in zip(expected[: len(completed)], completed, strict=True):
+            rows.append(
+                {"tests": assertions(row, item, labels), "turns": item["turns"]}
+            )
+    turns = [t for r in rows for t in r["turns"]]
+    writers = [d for t in turns for d in t["diagnostics"] if d.get("stage") == "writer"]
+    assert writers and all(d["model"] == writers[0]["model"] for d in writers)
+    assert all(
+        d["tier"] == "cache" and d["kb_hash"] == DIGEST
+        for t in turns
+        for d in t["diagnostics"]
+        if d.get("stage") == "grounding" and "tier" in d
+    )
+    times = [
+        t["ms"]
+        for t in turns
+        if t["kind"] == "answer"
+        and any(d.get("stage") == "writer" for d in t["diagnostics"])
+    ]
+    return {
+        "mode": "cache",
+        "reviewed": False,
+        "model": writers[0]["model"],
+        "rows": rows,
+        "uncached_ms": stats(times),
+        "counts": aggregate(rows),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--questions", type=Path, required=True)
     parser.add_argument("--reference", type=Path, nargs="+", default=[])
-    parser.add_argument("--hybrid", type=Path, required=True)
+    modes = parser.add_mutually_exclusive_group(required=True)
+    modes.add_argument("--hybrid", type=Path)
+    modes.add_argument("--cache", type=Path)
+    parser.add_argument("--conversations", type=Path)
+    parser.add_argument("--teams", type=Path)
     args = parser.parse_args()
-    report = json.loads((args.hybrid / "rubrics.json").read_text())
-    assert report["mode"] == "hybrid" and not report["reviewed"]
+    directory = args.cache or args.hybrid
+    if args.cache and args.conversations and args.teams:
+        report = checkpoint_report(
+            directory, args.questions, args.conversations, args.teams
+        )
+    else:
+        report = json.loads((directory / "rubrics.json").read_text())
+    assert (
+        report["mode"] == ("cache" if args.cache else "hybrid")
+        and not report["reviewed"]
+    )
     reference = [r for path in args.reference for r in read(path)]
-    current = read(args.hybrid / "questions.jsonl")
+    current = read(directory / "questions.jsonl")
     comparison = compare(read(args.questions), reference, current)
     if not reference:
         # With only validation checkpoints the whole corpus is the theoretical
@@ -137,8 +189,21 @@ def main():
             "prompt",
             "completion",
         ],
-        "step_ledger": json.loads((args.hybrid / "usage.json").read_text()),
+        "step_ledger": json.loads((directory / "usage.json").read_text()),
     }
+    if args.cache:
+        output["cache_completed"] = output.pop("hybrid_completed")
+        output["comparison"] = {
+            k.replace("hybrid_", "cache_"): v for k, v in comparison.items()
+        }
+        output["mode"] = "cache"
+        if args.conversations:
+            output["planned_conversations"] = len(read(args.conversations))
+        output["retry_turns"] = sum(
+            bool(d.get("retry")) for t in turns for d in t["diagnostics"]
+        )
+        output["writer_errors"] = sum(d["status"] != "ok" for d in writers)
+        output["cached_input_tokens"] = sum(d.get("cached", 0) for d in writers)
     print(json.dumps(output, indent=2))
 
 
