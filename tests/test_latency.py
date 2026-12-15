@@ -290,3 +290,44 @@ def test_only_static_switch_question_can_be_warmed():
                     assert not describe(
                         lang, action, label, applied=True
                     ).text.startswith(prompt)
+
+
+def test_tail_starts_while_first_sentence_waits():
+    async def run():
+        started = asyncio.Event()
+
+        class Voice:
+            async def speak(self, text, language):
+                if text == "First.":
+                    await asyncio.wait_for(started.wait(), 1)
+                    yield b"a"
+                else:
+                    started.set()
+                    yield b"b"
+
+        assert [p async for p in sentences(Voice(), "First. Next.", "en")] == [
+            b"a",
+            b"b",
+        ]
+
+    asyncio.run(run())
+
+
+def test_currency_and_labels_are_spoken_differently():
+    from voice.offline import spoken_numbers
+
+    assert (
+        spoken_numbers("Account ending 0123 has ₹5200.", "en")
+        == "Account ending 0 1 2 3 has 5200 rupees."
+    )
+    assert spoken_numbers("खाते 0123 में ₹5200 हैं।", "hi") == "खाते 0 1 2 3 में 5200 रुपये हैं।"
+
+
+def test_early_commit_preserves_pause_and_final_only():
+    from scripts.benchmark.pauses import probe
+
+    async def run():
+        rows = await asyncio.gather(probe(8, 5), probe(8, 10), probe(8, 12, "and"))
+        assert all(not row["false_cut"] and row["commits"] == 2 for row in rows)
+
+    asyncio.run(run())

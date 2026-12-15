@@ -1,0 +1,396 @@
+{
+  "bank": "SIMULATED",
+  "provider": "openai",
+  "rows": [
+    {
+      "kind": "handoff",
+      "first_ms": 1121,
+      "signal_ms": 1121,
+      "drain_ms": 1932,
+      "prompt": "dispute",
+      "language": "hinglish"
+    },
+    {
+      "kind": "verify",
+      "first_ms": 1092,
+      "signal_ms": 1092,
+      "drain_ms": 1625,
+      "prompt": "balance",
+      "language": "hi"
+    },
+    {
+      "kind": "read",
+      "drain_ms": 1216,
+      "first_ms": 3149,
+      "signal_ms": 3236,
+      "prompt": "choose",
+      "language": "hi"
+    },
+    {
+      "kind": "verify",
+      "first_ms": 1312,
+      "signal_ms": 1312,
+      "drain_ms": 1621,
+      "prompt": "balance",
+      "language": "hi"
+    },
+    {
+      "kind": "read",
+      "drain_ms": 1523,
+      "signal_ms": 4598,
+      "first_ms": 4598,
+      "prompt": "first",
+      "language": "en"
+    },
+    {
+      "kind": "handoff",
+      "drain_ms": 1418,
+      "signal_ms": 1544,
+      "first_ms": 1544,
+      "prompt": "compare",
+      "language": "en"
+    },
+    {
+      "kind": "verify",
+      "first_ms": 1110,
+      "signal_ms": 1110,
+      "drain_ms": 1518,
+      "prompt": "block",
+      "language": "en"
+    },
+    {
+      "drain_ms": 1515,
+      "ack_ms": 1543,
+      "kind": "handoff",
+      "first_ms": 3235,
+      "signal_ms": 3235,
+      "prompt": "hostile",
+      "language": "en"
+    },
+    {
+      "kind": "handoff",
+      "first_ms": 1326,
+      "signal_ms": 1326,
+      "drain_ms": 1940,
+      "prompt": "dispute",
+      "language": "hinglish"
+    }
+  ],
+  "calls": [
+    {
+      "language": "mix",
+      "prompts": [
+        "dispute"
+      ],
+      "steps": [
+        "handoff"
+      ],
+      "greeting_ms": 2340,
+      "connected_ms": 9517
+    },
+    {
+      "language": "hi",
+      "prompts": [
+        "balance",
+        "choose"
+      ],
+      "steps": [
+        "verify",
+        "clarify",
+        "read"
+      ],
+      "greeting_ms": 1336,
+      "verify_ms": 1710,
+      "verified_reply_language": "hi",
+      "connected_ms": 14077
+    },
+    {
+      "language": "hi",
+      "prompts": [
+        "balance",
+        "first"
+      ],
+      "steps": [
+        "verify",
+        "clarify",
+        "read"
+      ],
+      "greeting_ms": 1502,
+      "verify_ms": 1379,
+      "verified_reply_language": "hi",
+      "connected_ms": 15218
+    },
+    {
+      "language": "en",
+      "prompts": [
+        "compare"
+      ],
+      "steps": [
+        "handoff"
+      ],
+      "greeting_ms": 2735,
+      "connected_ms": 16537
+    },
+    {
+      "language": "en",
+      "prompts": [
+        "block"
+      ],
+      "steps": [
+        "verify",
+        "confirm"
+      ],
+      "greeting_ms": 3073,
+      "verify_ms": 133,
+      "verified_reply_language": "en",
+      "connected_ms": 13548
+    },
+    {
+      "language": "en",
+      "prompts": [
+        "hostile"
+      ],
+      "steps": [
+        "handoff"
+      ],
+      "greeting_ms": 1616,
+      "connected_ms": 15087,
+      "write_count": 0,
+      "last_reason": "override"
+    },
+    {
+      "language": "mix",
+      "prompts": [
+        "dispute"
+      ],
+      "steps": [
+        "handoff"
+      ],
+      "greeting_ms": 1354,
+      "connected_ms": 8253
+    }
+  ],
+  "initial_usage": [],
+  "writes": 0,
+  "final_usage": [
+    [
+      "openai",
+      "asr",
+      12,
+      105400008,
+      null,
+      null
+    ],
+    [
+      "openai",
+      "live",
+      1,
+      489750,
+      515,
+      23
+    ],
+    [
+      "openai",
+      "tts",
+      78,
+      44295000,
+      null,
+      null
+    ]
+  ],
+  "passed": true,
+  "models": [
+    {
+      "status": "ok",
+      "prompt": 515,
+      "completion": 23,
+      "ms": 1591
+    }
+  ],
+  "profiles": [
+    {
+      "speech_end": 0.0,
+      "asr_start": -3062.08,
+      "asr_reuse": -3048.09,
+      "asr_ready": -3048.09,
+      "endpoint": 306.99,
+      "commit": 310.41,
+      "final": 1069.57,
+      "worker": 1069.6,
+      "rules_start": 1074.57,
+      "template": 1095.95,
+      "worded": 1095.95,
+      "view": 1104.89,
+      "tts_start": 1105.47,
+      "cached": 1105.52,
+      "pcm": 1105.53,
+      "sent": 1105.64
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -1827.95,
+      "asr_reuse": -1812.49,
+      "asr_ready": -1812.48,
+      "endpoint": 309.9,
+      "commit": 310.77,
+      "final": 1045.97,
+      "worker": 1045.99,
+      "rules_start": 1046.42,
+      "fast_request": 1057.31,
+      "control": 1057.68,
+      "decision": 1063.82,
+      "template": 1063.85,
+      "worded": 1063.86,
+      "view": 1067.72,
+      "tts_start": 1068.52,
+      "cached": 1068.59,
+      "pcm": 1068.6,
+      "sent": 1068.9
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -911.7,
+      "asr_reuse": -895.84,
+      "asr_ready": -895.84,
+      "endpoint": 303.98,
+      "commit": 305.04,
+      "final": 1034.8,
+      "worker": 1034.8,
+      "rules_start": 1034.99,
+      "fast_request": 1036.37,
+      "control": 1036.46,
+      "decision": 1041.27,
+      "template": 1041.54,
+      "worded": 1041.54,
+      "view": 1043.2,
+      "tts_start": 1043.49,
+      "tts_byte": 3146.92,
+      "pcm": 3146.96,
+      "sent": 3147.31
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -1830.83,
+      "asr_reuse": -1818.49,
+      "asr_ready": -1818.49,
+      "endpoint": 305.83,
+      "commit": 308.44,
+      "final": 1276.29,
+      "worker": 1276.31,
+      "rules_start": 1277.58,
+      "fast_request": 1279.85,
+      "control": 1280.39,
+      "decision": 1290.37,
+      "template": 1290.42,
+      "worded": 1290.42,
+      "view": 1295.29,
+      "tts_start": 1296.09,
+      "cached": 1296.15,
+      "pcm": 1296.16,
+      "sent": 1296.43
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -1727.55,
+      "asr_reuse": -1713.1,
+      "asr_ready": -1713.1,
+      "endpoint": 305.63,
+      "commit": 306.57,
+      "final": 1271.59,
+      "worker": 1271.6,
+      "rules_start": 1272.08,
+      "fast_request": 1275.03,
+      "control": 1275.22,
+      "decision": 1282.92,
+      "template": 1283.06,
+      "worded": 1283.06,
+      "view": 1285.55,
+      "tts_start": 1286.11,
+      "tts_byte": 4594.97,
+      "pcm": 4595.04,
+      "sent": 4595.69
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -1525.22,
+      "asr_reuse": -1510.89,
+      "asr_ready": -1510.89,
+      "endpoint": 304.09,
+      "commit": 305.22,
+      "final": 1230.45,
+      "worker": 1230.46,
+      "rules_start": 1230.64,
+      "llm_start": 1232.77,
+      "llm_end": 2824.35,
+      "template": 2829.38,
+      "worded": 2830.02,
+      "view": 2841.28,
+      "tts_start": 2842.26,
+      "tts_byte": 4250.75,
+      "pcm": 4250.8,
+      "sent": 4251.05
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -2336.1,
+      "asr_reuse": -2320.83,
+      "asr_ready": -2320.83,
+      "endpoint": 305.68,
+      "commit": 308.39,
+      "final": 1075.89,
+      "worker": 1075.9,
+      "rules_start": 1076.55,
+      "fast_request": 1080.61,
+      "control": 1080.93,
+      "decision": 1088.42,
+      "template": 1088.46,
+      "worded": 1088.47,
+      "view": 1092.52,
+      "tts_start": 1093.24,
+      "cached": 1093.3,
+      "pcm": 1093.31,
+      "sent": 1093.5
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -2565.67,
+      "asr_reuse": -2548.9,
+      "asr_ready": -2548.9,
+      "endpoint": 302.07,
+      "commit": 303.17,
+      "final": 3208.29,
+      "worker": 3208.29,
+      "rules_start": 3208.52,
+      "template": 3208.72,
+      "worded": 3208.84,
+      "view": 3211.62,
+      "tts_start": 3211.92,
+      "cached": 3211.95,
+      "pcm": 3211.96,
+      "sent": 3212.11
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -3047.38,
+      "asr_reuse": -3032.69,
+      "asr_ready": -3032.69,
+      "endpoint": 305.11,
+      "commit": 307.62,
+      "final": 1287.18,
+      "worker": 1287.2,
+      "rules_start": 1288.24,
+      "template": 1289.53,
+      "worded": 1289.54,
+      "view": 1300.13,
+      "tts_start": 1300.94,
+      "cached": 1301.01,
+      "pcm": 1301.01,
+      "sent": 1301.21
+    }
+  ],
+  "meaningful_ms": {
+    "n": 9,
+    "p50": 1326,
+    "p95": 4598
+  }
+}

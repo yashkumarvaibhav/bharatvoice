@@ -240,9 +240,14 @@ class Stream:
             await self.ws.send_json({"type": "ack"})
             await self.ws.send_bytes(pcm)
 
-    async def speak(self, text, language, ended=None):
+    async def speak(self, text, language, ended=None, *, private_read=False):
         mark("tts_start")
-        async with aclosing(sentences(self.tts, text, language)) as pcm:
+        engine = self.tts
+        if private_read and getattr(engine, "local_reads", False):
+            # Verified amounts stay local. No prefetch or shared prompt cache.
+            mark("stock")
+            engine = Stock()
+        async with aclosing(sentences(engine, text, language)) as pcm:
             async for chunk in pcm:
                 mark("pcm")
                 if ended is not None:
@@ -263,7 +268,12 @@ class Stream:
         self.pre.clear()
         await self.ws.send_json({"type": "reply", "view": view})
         self.output = self.tasks.create_task(
-            self.speak(view["text"], view["language"], ended)
+            self.speak(
+                view["text"],
+                view["language"],
+                ended,
+                private_read=view.get("kind") == "read" and "₹" in view["text"],
+            )
         )
 
     async def recognise(self, frames, generation, timer):
@@ -346,7 +356,7 @@ class Stream:
             if self.guard and not loud:
                 self.history.append(pcm)
                 self.quiet += 1
-                if self.quiet >= 9:
+                if self.quiet >= self.guard_frames:
                     self.clear_guard()
                 return
             self.pre.append(pcm)
@@ -385,12 +395,19 @@ class Stream:
             if self.unfinished or self.voiced < 4 or isinstance(self.asr, Transcribe)
             else (3 if self.voiced >= 10 else 5)
         )
+        self.guard_frames = 9
+        if getattr(self.asr, "early_commit", False):
+            # Commit starts decoding only. Keep the audio and wait for a
+            # longer conversational pause before letting a final reach Control.
+            self.guard_frames = 14 if self.unfinished else 12
+            if not self.unfinished and self.voiced >= 3:
+                silence = 2 if self.voiced >= 7 else 3
         if self.quiet >= silence or self.count >= 300:
-            if self.quiet < 9 and self.count < 290:
+            if self.quiet < self.guard_frames and self.count < 300 - self.guard_frames:
                 self.guard = asyncio.Event()
                 guard = self.guard
                 asyncio.get_running_loop().call_later(
-                    (9 - self.quiet) * 0.1, self.expire_guard, guard
+                    (self.guard_frames - self.quiet) * 0.1, self.expire_guard, guard
                 )
             else:
                 self.clear_guard()

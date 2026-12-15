@@ -79,6 +79,7 @@ class Realtime:
     def __init__(self, *, capped=False):
         self.capped = capped
         self.idle = None
+        self.early_commit = capped
 
     def for_call(self):
         return Realtime(capped=self.capped)
@@ -117,7 +118,7 @@ class Realtime:
         }
         if self.capped:
             options["transcription"].update(
-                delay="low",
+                delay="minimal",
                 keywords=[
                     "debit card",
                     "credit card",
@@ -211,6 +212,8 @@ class Realtime:
 
 
 class MiniSpeech:
+    local_reads = True
+
     def __init__(self, *, capped=False, caller=False):
         self.capped = capped
         self.caller = caller
@@ -290,17 +293,22 @@ class MiniSpeech:
                     self.prompts[language, text] = chunks
             return True
 
-        async with asyncio.TaskGroup() as group:
-            group.create_task(prepare(dispute_offer(language).text))
-            group.create_task(prepare(fixed[0]))
-        for text in (
-            block_question(language, False),
-            re.split(r"(?<=[.!?।])\s+", LINES["override"][i][0], maxsplit=1)[0],
+        priority = [
+            dispute_offer(language).text,
+            fixed[0],
             *openings[:1],
+            re.split(r"(?<=[.!?।])\s+", LINES["override"][i][0], maxsplit=1)[0],
+            denials[0],
+            block_question(language, False),
+        ]
+        async with asyncio.TaskGroup() as group:
+            for text in priority:
+                group.create_task(prepare(text))
+        for text in (
             *fixed[1:3],
             *switches,
             block_question(language, True),
-            *denials,
+            *denials[1:],
             *openings[1:],
             *fixed[3:],
         ):

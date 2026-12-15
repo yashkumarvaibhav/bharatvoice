@@ -24,6 +24,13 @@ def usage():
     save("usage.json", budget.totals())
 
 
+class FastFake(Fake):
+    def for_call(self):
+        recogniser = super().for_call()
+        recogniser.early_commit = True
+        return recogniser
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("phase", choices=["before", "after"])
@@ -40,4 +47,4 @@ if __name__ == "__main__":
         finally:
             usage()
     else:
-        run(target, replay, fake=Fake())
+        run(target, replay, fake=FastFake())

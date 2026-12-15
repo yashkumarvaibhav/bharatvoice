@@ -1,6 +1,7 @@
 """Isolate eSpeak NG's process-global callback. Only trusted assistant text on stdin."""
 
 import asyncio
+import re
 import sys
 
 
@@ -27,15 +28,24 @@ class Stock:
                 await proc.wait()
 
 
+def spoken_numbers(text, language):
+    # Read labels digit by digit and keep monetary amounts whole.
+    unit = {"en": "rupees", "hi": "रुपये", "hinglish": "रुपये"}[language]
+    return re.sub(
+        r"₹(\d[\d,]*(?:\.\d+)?)|\d+",
+        lambda m: f"{m[1].replace(',', '')} {unit}" if m[1] else " ".join(m[0]),
+        text,
+    )
+
+
 if __name__ == "__main__":
     import audioop
     import base64
-    import re
 
     from voice.speak import render
 
     language = sys.argv[1]
-    text = re.sub(r"\d+", lambda m: " ".join(m[0]), sys.stdin.read())
+    text = spoken_numbers(sys.stdin.read(), language)
     audio = render("en" if language == "en" else "hi", text)
     sys.stdout.buffer.write(
         audioop.ratecv(

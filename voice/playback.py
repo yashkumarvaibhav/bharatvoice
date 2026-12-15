@@ -23,13 +23,13 @@ async def sentences(tts, text, language):
             await rest.put(chunk)
         await rest.put(None)
 
-    task = None
+    task = asyncio.create_task(prefetch())
+    started = False
     try:
         async for chunk in tts.speak(parts[0], language):
-            if task is None:
-                task = asyncio.create_task(prefetch())
+            started = True
             yield chunk
-        if task is None:
+        if not started:
             raise RuntimeError("Missing first sentence")
         while True:
             if task.done():
@@ -47,7 +47,6 @@ async def sentences(tts, text, language):
                 return
             yield chunk
     finally:
-        if task:
-            task.cancel()
-            with suppress(asyncio.CancelledError):
-                await task
+        task.cancel()
+        with suppress(asyncio.CancelledError):
+            await task
