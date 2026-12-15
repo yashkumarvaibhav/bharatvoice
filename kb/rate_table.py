@@ -3,7 +3,7 @@
 import hashlib
 import json
 import re
-from functools import cache
+from functools import cache, lru_cache
 
 from dialogue.answers import DIGEST, KB, approved
 from kb.phrasing import normalise
@@ -53,7 +53,7 @@ def menu():
     )
 
 
-@cache
+@lru_cache(maxsize=512)
 def key(s):
     text = canonical(s).casefold()
     text = re.sub(r"\bau\b|\b(?:cards?|accounts?|loans?)\b", " ", text)
@@ -169,6 +169,10 @@ def normalize(slots, previous=None):
         "conditions", {}
     )
     case = dict(previous or {})
+    if case and slots.get("family"):
+        family = canonical(str(slots["family"]))
+        if case.get("family") != FAMILIES.get(family, family):
+            case.clear()
     for name, value in supplied.items():
         if value in (None, "", "unspecified", "unknown"):
             continue
@@ -196,6 +200,10 @@ def normalize(slots, previous=None):
             name = str(value).lower().strip()
             v = normalise(name)
             case[field] = ATTRS.get(name, ATTRS.get(v, name))
+            if name in ("शुल्क", "फीस", "charges", "fees"):
+                case[field] = "fee"
+            if name in ("ब्याज", "दर", "ब्याज दर"):
+                case[field] = "rate"
         elif field == "variant":
             case[field] = key(v)
         elif field == "occurrence":
@@ -241,8 +249,14 @@ def normalize(slots, previous=None):
         }.get(family, "")
     if product in {"nre fd", "nro fd", "domestic fd"}:
         case["residency"], product = product.split()
+    if product == "fd" and case.get("variant") in {"nre", "nro", "domestic"}:
+        case["residency"] = case.pop("variant")
+    if product in {"fd", "fcnr", "rd"} and case.get("variant") == product:
+        case.pop("variant")
     if product in {"transfer", "cheque return"}:
         case["family"] = "payment"
+        if case.get("variant") in {"neft", "imps", "rtgs"}:
+            case["channel"] = case.pop("variant")
     if family == "loan" and not product and "variant" in case:
         product = case.pop("variant")
     case["product"] = product
@@ -279,6 +293,7 @@ def matches(row, case):
                 "occurrence",
                 "currency",
                 "period",
+                "location_category",
                 "size",
                 "direction",
                 "rate_type",
@@ -311,6 +326,13 @@ def select(case):
         attrs = {attr}
     candidates = [r for r in candidates if r["attribute"] in attrs and matches(r, case)]
     variant = case.get("variant", "")
+    if (
+        variant
+        and product == "savings"
+        and attr == "rate"
+        and any(key(r["variant"]) == variant and r["product"] == product for r in rows)
+    ):
+        variant = ""
     if variant:
         specific = [r for r in candidates if key(r["variant"]) == variant]
         if not specific and product in {"credit", "debit"}:
@@ -324,6 +346,14 @@ def select(case):
                     in {"other", "other variants", "all other retail", ""}
                 ]
         candidates = specific
+    if case.get("product") == "fd" and attr == "rate" and "amount" in case:
+        minima = [
+            r["value"]
+            for r in rows
+            if r["product"] == "fd" and r["attribute"] == "minimum deposit"
+        ]
+        if not minima or case["amount"] < max(minima):
+            return []
     if "tenure" in case and any("tenure" in r["condition_sources"] for r in candidates):
         candidates = [r for r in candidates if "tenure" in r["condition_sources"]]
     # Collapse only exact duplicate tariffs. Distinct values for one identity stay ambiguous.

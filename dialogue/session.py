@@ -69,6 +69,20 @@ def redact(raw):
     ) or re.search(r"\bp[\W_]*i[\W_]*n\b|\bpin\d", q):
         return ""
     q = scoped_digits(q)
+    # Explicitly grouped public prices would otherwise be discarded as
+    # identifier runs. Keep the earlier secret veto and never transform IDs.
+    if (
+        not private_query(q)
+        and not forbidden(q)
+        and re.search(r"neft|imps|rtgs|\bfd\b|fee|charge|rate|शुल्क|दर", q)
+    ):
+        from kb.rate_slots import public_amount
+
+        q = re.sub(
+            r"₹\s*(?:\d{1,2},(?:\d{2},){0,2}\d{3}|\d{3},\d{3})(?![\d,]|\.\d)",
+            public_amount,
+            q,
+        )
     if re.search(r"₹\s*\d{1,3},\d{2},\d{2},\d{3}", q):
         q = re.sub(r"₹\s*\d{1,3},\d{2},\d{2},\d{3}", " crore amount ", q)
     q = re.sub(r"₹\s*\d{2,3}(?:,\d{2})*,\d{3}(?!\d)", " amount ", q)

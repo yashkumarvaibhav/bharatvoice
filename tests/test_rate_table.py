@@ -241,3 +241,51 @@ def test_clarify_conflict_and_delta():
     }
     result = answer(fd | {"age": 59}, fd | {"age": 60})
     assert all(x in result.text for x in ("6.35%", "6.85%", "0.5 percentage points"))
+
+
+def test_public_amount_and_caller_corrections():
+    from dialogue.session import redact
+    from dialogue.tariffs import slots
+
+    q = redact("NEFT outward charge on ₹1,00,001")
+    case = slots(
+        {
+            "product": "NEFT",
+            "attribute": "fee",
+            "conditions": {"direction": "inward", "amount": "10000"},
+        },
+        q,
+    )
+    assert case["amount"] == 100001 and case["direction"] == "outward"
+    assert select(case)[0]["value"] == 10
+    with pytest.raises(ValueError):
+        slots({"product": "fd", "amount": "two lakh"}, "fd for a year")
+    assert not redact("account ending 123456789")
+    assert not redact("otp for fee ₹10,000")
+
+
+def test_fd_slot_only_and_increment():
+    from dialogue.tariffs import slots
+
+    first = slots(
+        {
+            "product": "fd",
+            "attribute": "rate",
+            "tenure": "6 months",
+            "amount": "two lakh",
+        },
+        "regular domestic callable fd two lakh for a year",
+    )
+    assert select(first)[0]["value"] == 6.35
+    changed = slots({}, "one more day", first)
+    assert select(changed)[0]["value"] == 7.1
+    senior = slots({}, "aur senior ke liye?", changed)
+    assert select(senior)[0]["value"] == 7.6
+    reply, _ = resolve(
+        {"slots": [senior | {"tenure": "1 year 1 day"}]},
+        "aur senior ke liye?",
+        "hinglish",
+        senior,
+        {},
+    )
+    assert "1 saal aur 1 din" in reply.text and "7.60%" in reply.text

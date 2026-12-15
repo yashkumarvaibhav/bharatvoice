@@ -7,7 +7,7 @@ from dialogue.answers import Reply, approved_passages, say
 from dialogue.conditions import senior_rule
 from dialogue.teams import team
 from kb.facets import age
-from kb.rate_slots import callable_mode, category, digits
+from kb.rate_slots import amount, callable_mode, category, digits, direction, duration
 from kb.rate_table import key, normalize, publication, select
 from kb.retrieve import canonical
 
@@ -21,7 +21,44 @@ class PublicHistory(list):
 def slots(raw, question, prior=None, comparison=False):
     case = normalize(raw, prior)
     q = canonical(question)
+    # Re-bind unambiguous caller numbers locally. Model-supplied numeric
+    # slots never get read back merely because a row covers that magnitude.
+    spoken = digits(question)
+    money_terms = re.findall(
+        r"(?:₹|usd |eur |cad |gbp )?\s*\d+(?:\.\d+)?\s*(?:crore|lakh|thousand|hundred)(?:\s+(?:and |plus |\+ )?\d+(?: (?:thousand|hundred))?(?![\d.]| (?:month|year|day)))*",
+        spoken,
+    )
+    marked = re.findall(
+        r"(?:₹|usd |eur |cad |gbp )\s*\d+(?![\d.]| (?:crore|lakh|thousand|hundred))",
+        spoken,
+    )
+    explicit = {amount(x) for x in money_terms + marked}
+    if not comparison and len(explicit) == 1:
+        case["amount"] = next(iter(explicit))
+    if (
+        "amount" in case
+        and case["amount"] != (prior or {}).get("amount")
+        and case["amount"] not in explicit
+        and not re.search(r"(?<!\d)" + str(case["amount"]) + r"(?!\d)", spoken)
+    ):
+        raise ValueError("amount absent")
     if not comparison:
+        if case["product"] in {"transfer", "cheque return"} and re.search(
+            r"\b(?:inward|outward|incoming|outgoing|sending|send|receive)\b|आवक|जावक|भेज",
+            q,
+        ):
+            case["direction"] = direction(q)
+        if case["product"] in {"fd", "fcnr"}:
+            spans = re.findall(
+                r"\d+(?:\.\d+)? (?:year|month|day)(?: (?:and |aur |और |\+ )?\d+ day)?",
+                spoken,
+            )
+            if (
+                len(spans) == 1
+                and "old" not in spoken
+                and not re.search(r"\b(?:more|extra|add|longer)\b", q)
+            ):
+                case["tenure"] = duration(spans[0])
         # A caller correction overrides a stale category, mode or residency.
         if case["product"] == "fd":
             if age(question) is not None:
@@ -125,12 +162,17 @@ def number(value):
 def speak(row, case, lang):
     facts = labels(row)
     if "amount" in case and "amount" in facts:
-        facts["amount"] = (
-            f"{facts.get('currency', '₹')}{case['amount']} ({facts['amount']})"
-        )
+        principal = case["amount"]
+        units = f"{principal:,}"
+        if principal and principal % 100000 == 0 and "currency" not in facts:
+            units = f"{principal // 100000} lakh"
+        facts["amount"] = f"{facts.get('currency', '₹')}{units} ({facts['amount']})"
     if "tenure" in case and "tenure" in facts:
-        days = case["tenure"]
-        facts["tenure"] = f"{days} days ({facts['tenure']})"
+        # Preserve calendar wording instead of presenting the comparison
+        # key for a month-based tenure as a contractual day count.
+        facts["tenure"] = (
+            facts["tenure"].replace("Months", "months").replace("Day", "day")
+        )
     if facts.get("variant", "").lower() in {
         "other",
         "other card variants",
@@ -143,11 +185,56 @@ def speak(row, case, lang):
     if row["family"] == "loan":
         product += " loan"
     desc = ", ".join([product, *facts.values()])
+    if lang != "en":
+        translations = {
+            "regular": ("सामान्य", "regular"),
+            "senior": ("वरिष्ठ नागरिक", "senior"),
+            "months": ("महीने", "mahine"),
+            "month": ("महीना", "mahina"),
+            "day": ("दिन", "din"),
+            "days": ("दिन", "din"),
+            "to": ("से", "se"),
+            "domestic": ("घरेलू", "domestic"),
+            "year": ("साल", "saal"),
+            "years": ("साल", "saal"),
+        }
+        for word, words in translations.items():
+            desc = re.sub(
+                r"\b" + word + r"\b",
+                words[lang == "hinglish"],
+                desc,
+                flags=re.IGNORECASE,
+            )
+    if case["product"] == "fd" and "tenure" in case and "tenure" in facts:
+        days = case["tenure"]
+        # Exact year/day readback is independent of the comparison key used for residual months.
+        if days % 365 in (0, 1):
+            years, extra = divmod(days, 365)
+            english = (
+                f"{years} year"
+                + ("s" if years != 1 else "")
+                + (" and 1 day" if extra else "")
+            )
+            hindi = f"{years} साल" + (" और 1 दिन" if extra else "")
+            mix = f"{years} saal" + (" aur 1 din" if extra else "")
+            desc += ", " + {"en": english, "hi": hindi, "hinglish": mix}[lang]
     attr = row["attribute"]
     display = row["display_text"].rstrip(".")
+    if lang == "hi":
+        attr = {
+            "rate": "ब्याज दर",
+            "fee": "शुल्क",
+            "annual fee": "वार्षिक शुल्क",
+            "rent": "सालाना किराया",
+            "minimum balance": "न्यूनतम बैलेंस",
+            "minimum deposit": "न्यूनतम जमा",
+            "processing fee": "प्रोसेसिंग शुल्क",
+        }.get(attr, attr)
+    if re.fullmatch(r"\(Annual Fee\) – [\d,]+", display, re.IGNORECASE):
+        display = "₹" + display.split("– ")[1]
     if row["unit"] == "INR" and re.fullmatch(r"[\d,]+(?: AMB| AQB)?", display):
         display = "₹" + display
-    if attr == "rate" and row["family"] == "deposit":
+    if row["attribute"] == "rate" and row["family"] == "deposit":
         display += {"en": " per annum", "hi": " सालाना", "hinglish": " saalana"}[lang]
     text = {
         "en": f"For {desc}, the {attr} is {display}.",
@@ -165,9 +252,14 @@ def delta(rows, lang):
         or a["attribute"] != b["attribute"]
     ):
         return ""
+    ceilings = [
+        bool(re.search(r"up ?to", r["display_text"], re.IGNORECASE)) for r in rows
+    ]
+    if ceilings[0] != ceilings[1]:
+        return ""
     if any(
         re.search(
-            r"whichever|minimum|maximum|subject to|per month|up to|upto|\bor\b",
+            r"whichever|minimum|maximum|subject to|per month|\bor\b",
             r["display_text"],
             re.IGNORECASE,
         )
@@ -255,10 +347,24 @@ def resolve(part, question, lang, previous, diagnostic):
             gap = unconfirmed(lang, team(question), question, side)
             lines.append(gap.text)
             queue = gap.queue
+    if len(selected) == 1 and len(requested) == 1:
+        from dialogue.completeness import missing_side
+
+        side = missing_side(question, lines[0], 1)
+        if side:
+            gap = unconfirmed(lang, team(question), question, side)
+            lines.append(gap.text)
+            queue = gap.queue
     if len(selected) == 2 and len(requested) == 2:
         difference = delta(selected, lang)
         if difference:
             lines.append(difference)
+        elif re.search(
+            r"how much (?:more|less)|difference|अंतर|farak", question, re.IGNORECASE
+        ):
+            gap = unconfirmed(lang, team(question), question, "difference")
+            lines.append(gap.text)
+            queue = gap.queue
     for date in dict.fromkeys(
         r["effective_date"] for r in selected if r["effective_date"]
     ):

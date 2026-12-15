@@ -35,6 +35,9 @@ def digits(text):
         11,
     ):
         text = re.sub(r"\b" + word + r"\b", str(n), text, flags=re.IGNORECASE)
+    text = re.sub("pachaas|pachas", "50", text, flags=re.IGNORECASE).replace(
+        "सौ", "hundred"
+    )
     text = numeric(text.replace("₹", " ₹ ").replace("सोलह", "16"))
     text = re.sub(r"\b(?:sava|sawa)\b", "1.25", text)
     text = re.sub(
@@ -49,6 +52,18 @@ def digits(text):
     return text.strip()
 
 
+def public_amount(match):
+    value = amount(match[0])
+    words = []
+    for name, scale in SCALES.items():
+        n, value = divmod(value, scale)
+        if n:
+            words.append(f"{n} {name}")
+    if value or not words:
+        words.append(str(value))
+    return "₹" + " ".join(words)
+
+
 def amount(text):
     """One amount, including additive Indian scales. Reject unexplained digits."""
     value = digits(text)
@@ -57,6 +72,7 @@ def amount(text):
         " ",
         value,
     )
+    value = re.sub(r"^\s*hundred\b", "1 hundred", value)
     value = re.sub(r"(?<=\d)\s*k\b", " thousand", value)
     value = re.sub(
         r"(\d+) hundred thousand", lambda m: f"{int(m[1]) * 100} thousand", value
