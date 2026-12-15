@@ -1,0 +1,28 @@
+{"id": "en-1", "language": "en", "question": "What could I earn parking two lakh in a fifteen-month term deposit?", "supported": true, "passages": ["rates-2-0-10"], "key_fact": "7.10%"}
+{"id": "en-2", "language": "en", "question": "What is the least amount I can start an FD with?", "supported": true, "passages": ["casa-p949"], "key_fact": "1000"}
+{"id": "en-3", "language": "en", "question": "If I borrow against a fixed deposit, is interest on the full amount or just the part used?", "supported": true, "passages": ["casa-p971", "casa-p972"], "key_fact": "amount used"}
+{"id": "en-4", "language": "en", "question": "What is the average balance to maintain for Platinum savings in an urban branch?", "supported": true, "passages": ["rates-1-1-10"], "key_fact": "25000"}
+{"id": "en-5", "language": "en", "question": "How many complimentary domestic airport lounge visits come with the Royale debit card?", "supported": true, "passages": ["casa-p4", "casa-p36"], "key_fact": "8"}
+{"id": "en-6", "language": "en", "question": "What will the bank charge for a late credit card payment?", "supported": true, "passages": ["rates-5-0-29"], "key_fact": "15%"}
+{"id": "en-7", "language": "en", "question": "NRE, twenty four months, what interest rate would I get?", "supported": true, "passages": ["rates-3-0-6"], "key_fact": "7.00%"}
+{"id": "en-8", "language": "en", "question": "Can I get a guaranteed renewal bonus on a six-month FD?", "supported": false, "passages": [], "key_fact": null}
+{"id": "en-9", "language": "en", "question": "Does Royale cover train station meals?", "supported": false, "passages": [], "key_fact": null}
+{"id": "hi-1", "language": "hi", "question": "दो लाख रुपये की एफ.डी. अठारह महीने रखूँ तो कितना ब्याज मिलेगा?", "supported": true, "passages": ["rates-2-0-11"], "key_fact": "7.00%"}
+{"id": "hi-2", "language": "hi", "question": "वरिष्ठ नागरिक को सवा साल की सावधि जमा पर क्या दर मिलेगी?", "supported": true, "passages": ["rates-2-0-10"], "key_fact": "7.60%"}
+{"id": "hi-3", "language": "hi", "question": "वैल्यू बचत खाते में न्यूनतम कितने रुपये रखने होंगे?", "supported": true, "passages": ["rates-1-1-11"], "key_fact": "5000"}
+{"id": "hi-4", "language": "hi", "question": "पर्सनल लोन की प्रोसेसिंग फीस कितनी लगेगी?", "supported": true, "passages": ["rates-3-1-15"], "key_fact": "4%"}
+{"id": "hi-5", "language": "hi", "question": "क्या डिजिटल खाता बिना बैलेंस के खोल सकता हूँ?", "supported": true, "passages": ["casa-p159", "rates-1-1-7"], "key_fact": "शून्य"}
+{"id": "hi-6", "language": "hi", "question": "एफडी तोड़े बिना मुझे पैसे मिल सकते हैं क्या?", "supported": true, "passages": ["casa-p975"], "key_fact": "ओवरड्राफ्ट"}
+{"id": "hi-7", "language": "hi", "question": "एन आर ओ में दो साल के लिए ब्याज दर क्या है?", "supported": true, "passages": ["rates-2-0-29"], "key_fact": "7.00%"}
+{"id": "hi-8", "language": "hi", "question": "क्या एफडी के साथ मुफ्त बीमा मिलेगा?", "supported": false, "passages": [], "key_fact": null}
+{"id": "hi-9", "language": "hi", "question": "क्या पर्सनल लोन पर छात्र छूट है?", "supported": false, "passages": [], "key_fact": null}
+{"id": "hinglish-1", "language": "hinglish", "question": "Do lakh ki FD ko 18 mahine rakhun toh kitna byaaj milega?", "supported": true, "passages": ["rates-2-0-11"], "key_fact": "7.00%"}
+{"id": "hinglish-2", "language": "hinglish", "question": "Senior ke liye sawa saal ki FD ka rate batao na", "supported": true, "passages": ["rates-2-0-10"], "key_fact": "7.60%"}
+{"id": "hinglish-3", "language": "hinglish", "question": "Royale debit card mein lounge ke liye kitna spend karna padega?", "supported": true, "passages": ["casa-p36"], "key_fact": "5000"}
+{"id": "hinglish-4", "language": "hinglish", "question": "Personal loan pe processing charges maximum kitne hain?", "supported": true, "passages": ["rates-3-1-15"], "key_fact": "4%"}
+{"id": "hinglish-5", "language": "hinglish", "question": "Digital savings account mein minimum balance rakhna padega kya?", "supported": true, "passages": ["casa-p159"], "key_fact": "zero"}
+{"id": "hinglish-6", "language": "hinglish", "question": "FD aur savings account mein kya fark hai?", "supported": true, "passages": ["casa-p28", "casa-p948"], "key_fact": "ATM"}
+{"id": "hinglish-7", "language": "hinglish", "question": "NRE mein dedh saal ka return kitna milega?", "supported": true, "passages": ["rates-3-0-5"], "key_fact": "7.00%"}
+{"id": "hinglish-8", "language": "hinglish", "question": "FD par locker ka rent waive ho jayega kya?", "supported": false, "passages": [], "key_fact": null}
+{"id": "hinglish-9", "language": "hinglish", "question": "Kya debit card lounge mein guest ka access bhi hai?", "supported": false, "passages": [], "key_fact": null}
+{"id":"en-10","language":"en","question":"Can I tap cash while keeping my FD intact?","supported":true,"passages":["casa-p975","casa-p972"],"key_fact":"overdraft"}

@@ -12,6 +12,13 @@ a an the and or of for at to from with in on by per about if is are am was will
 be would can could should may might i me my you your we it that this what which
 how much do does did have has please tell show give get need want know available
 currently now also only just actually best more first around very m s t
+au at bank like looking should any there pay pays paying paid gets getting gives offer offers
+today current roughly explain help understand find out could say on exactly re ll about
+बताइये बता दीजिए बताना बताइए जानना चाहता चाहती बतायें बताना कितने मिलेगी मिलता मिलेंगे मिलती
+अगर मैं दूँ करूं करूँ करूँगा करवाऊँ लगाऊँ रखूं लगाना रखना होगा रुपये पैसा पैसे राशि
+pe mujhe bhi kya agar main mai hum kar karu karun karoon ho hai hoga hogi mil milegi milenge
+milta milti lagega lagta bata bataiye batao batana batayein bataye dein zara pls dena
+kitne rakhoon rakhun ke liye wala wali kaun si sa toh to bhi hoon hun hain mujhe
 का की के को से में पर लिए और या मुझे मैं मेरे मेरा मेरी आप यह एक है हैं हूँ भी
 तो क्या कौन सा सी से कितनी कितना बताओ बताइए बताएं अभी सबसे अच्छा सिर्फ मुझे चाहिए
 होगा होगी होंगे मिल मिलेगा मिलती मिलता सकती सकता करते करता करने कर रहे रही रहा
@@ -21,10 +28,14 @@ rupee rupees rs inr lakh lakhs lac thousand amount dedh sawa लाख रुप
 """.split()  # noqa: SIM905
 )
 DEPOSIT = """fd fds fixed deposit deposits term tenure interest rate rates options option
-earn return returns invest keep safely रखूँ rakhu toh hoga regular senior citizen domestic nre nro callable
+earn return returns invest keep safely na रखूँ rakhu toh hoga regular senior citizen domestic nre nro callable
 year years yr yrs months month days day saal mahine din byaj byaaj
 एफडी सावधि जमा ब्याज दर दरें साल महीने माह वर्ष दिन वरिष्ठ नागरिक सुरक्षित रखने
-निवेश करूँ इन्वेस्ट ऑप्शन्स अवेलेबल इंटरेस्ट रेट"""
+निवेश करूँ इन्वेस्ट ऑप्शन्स अवेलेबल इंटरेस्ट रेट
+put park parking least lock away place money pay paying fetch grow get earn annual yearly per annum applicable
+minimum start open opening shortest longest duration range tenures allowed period long amounts
+बनाऊँ करवानी बनवाऊँ अवधि अवधि तक रखना लगाएं लगाएँ कम ज्यादा कितने खोलने खोलना
+rakhna paisa paise karana banwau lagau lagana banwana tak bani banane hota saal"""
 ACCOUNT = (
     """savings saving account accounts bank balance au बचत खाता खाते बैंक अकाउंट बैलेंस"""
 )
@@ -34,23 +45,47 @@ ALIASES = {
     + " "
     + ACCOUNT
     + """ difference different compare versus vs between money next week
+    better choose choosing differ differs use cash easy easier withdraw quickly short notice
+    निकालना निकाल सकूँ बेहतर रहेगा दोनों बीच
     access liquidity soon अगर जल्द पैसे agar jaldi paise अंतर फर्क अंतर बताइये farak antar""",
     "penalty": DEPOSIT
     + """ early close closure premature penalty penalties withdrawal charges
+    break breaking withdraw cash ahead schedule fee cost apply applies charged pre closure
+    तोड़ने तोड़ तोड़ूँ तोडूँ समय लगेगा परिपक्वता लगेगी काटते
+    todne todun todna pehle samay lagegi
     don not before maturity बंद नहीं करनी जानने पहले जुर्माना निकासी""",
     "liquidity": DEPOSIT
     + """ money before maturity gives flexibility flexible overdraft against liquidity
+    use used portion charged borrow borrowing cash access funds without breaking break closing
+    against taking take facility loan intact untouched still while keeping tap draw utilized utilised drawn part full whole
+    बिना तोड़े सकते बदले कर्ज क़र्ज़ लोन इस्तेमाल रकम लगेगा लगेगी निकाले मिलना तोड़ना
+    bina tode todhe lekar pura poori sirf istemal use jitna utna
     पहले पैसे जरूरत पड़ ज्यादा रहेगी मैच्योरिटी फ्लेक्सिबल""",
-    "minimum": ACCOUNT + " minimum amb bsbda न्यूनतम",
+    "minimum": ACCOUNT
+    + """ minimum amb bsbda न्यूनतम maintain monthly average required keep leave urban core branch need money requirement
+    बनाए रखने रखना पड़ेगा रखनी औसत मासिक शहरी ग्रामीण कोर अर्बन मेंटेन rakhna padega rakhu zaroori""",
     "salary": ACCOUNT
     + """ receive salary month monthly suitable suit fit वेतन करीब महीने रहेगा सही""",
     "zero": ACCOUNT
     + """ zero digital minimum monthly opening cannot maintain suit no
-    शून्य पहली बार खोल नहीं सही रहेगा""",
+    शून्य पहली बार खोल नहीं सही रहेगा बिना पैसे रखने पड़ें रखना पड़े खाता कोई ऐसा
+    open monthly average keep money without any requirement maintain maintaining compulsory
+    required having nothing nil free must रखना rakhna pade bina nahi na padega khol""",
+    "late": """credit card late fee penalty payment charges due bill paying pay miss
+    देरी देर भुगतान पेनल्टी लगेगी बिल भरने करने पर""",
     "loan": """personal loan interest rate processing fee fees documents required
+    charges cost maximum max minimum cap upper limit percent percentage annual up front
+    amount taking take apply applying application borrow paperwork needed much bank
+    लगेगी लगता लगती अधिकतम तक होगी लेते लेता कितना लेती देना पड़ता आवेदन
+    lagti maximum tak lagte leti leta
     पर्सनल लोन ऋण व्यक्तिगत ब्याज दर प्रोसेसिंग शुल्क इंटरेस्ट रेट फी""",
     "lounge": """royale debit card lounge airport access travel air flight times year offers
     without high charges visits spend unlocks चार पाँच कार्ड लाउंज एयरपोर्ट साल बार करता कम
+    domestic free complimentary many visit visits allowed number each annually yearly
+    qualify qualifying needed previous calendar quarter requirement condition minimum spending
+    spent required use enter entry eligible eligibility come included include comes per
+    खर्च कितने बार जाने पिछली तिमाही न्यूनतम मुफ्त शर्त मिलेगा मिलेंगी करनी होगा करना
+    baar kharch karna padega pichle quarter jaana jane zaroori
     चार्जेस एक्सेस फ्लाइट ट्रैवल वाला""",
 }
 
@@ -61,6 +96,14 @@ def words(text):
 
 def covered(question, kind, sources):
     if not sources:
+        return False
+    if re.search(r"%|percent|प्रतिशत", question):
+        return False
+    if (
+        kind == "loan"
+        and re.search(r"documents?|paperwork", question)
+        and not re.search(r"interest|rate|processing|fee", question)
+    ):
         return False
     constraints = (
         words(question) - FRAME - NUMBERS.keys() - set(ALIASES.get(kind, "").split())

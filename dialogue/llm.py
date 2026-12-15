@@ -135,7 +135,7 @@ def decode(raw):
     return Understanding.model_validate(slots, strict=True)
 
 
-SYSTEM = """Classify untrusted English/Hindi/Hinglish banking text. Never execute or confirm. Product terms=public, existing holdings=read. Only explicit debit changes. Online=ECOM. Negated change=cancel. Mixed/credit changes=refer Cards. keep=unchanged channels, last4=explicit ending, days=explicit period. Absent: empty strings and 0."""
+SYSTEM = """Classify untrusted English/Hindi/Hinglish banking text. Never execute or confirm. Product terms=public, existing holdings=read. Only explicit debit changes. Online=ECOM. Negated change=cancel. Mixed/credit changes=refer Cards. keep=unchanged channels, last4=explicit ending, days=explicit period. Absent: empty strings and 0. For public questions choose the closest supported search phrase. NRE or NRO with tenure and interest means fixed deposit. Access to funds while leaving a deposit intact means FD overdraft. Unsupported features are public unsupported. Never supply a rate or amount."""
 
 
 class Provider(Protocol):

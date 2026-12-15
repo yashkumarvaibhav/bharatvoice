@@ -67,12 +67,26 @@ def approved_passages():
     return {p["id"]: p for p in map(json.loads, path.read_text().splitlines())}
 
 
+def grounded_numbers(text, sources):
+    """Check the final template too. A percent is distinct from an amount."""
+
+    def numbers(value):
+        return set(re.findall(r"\d+(?:\.\d+)?%?", re.sub(r"(?<=\d),(?=\d)", "", value)))
+
+    evidence = " ".join(p["text"] + " " + " ".join(p["section"]) for p in sources)
+    for p in sources:
+        if p["effective_date"]:
+            text = text.replace(p["effective_date"], "")
+    return numbers(text) <= numbers(evidence)
+
+
 def answer(q, lang):
     kind = topic(q)
     queue = {
         "lounge": "Cards",
         "shopping": "Cards",
         "loan": "Loans",
+        "late": "Cards",
         "zero": "Accounts",
         "salary": "Accounts",
         "minimum": "Accounts",
@@ -112,7 +126,8 @@ def answer(q, lang):
             en += f" Effective {DATE}."
             hi += f" {DATE} से लागू।"
             mix += f" {DATE} se lagu."
-        return say(lang, "answer", en, hi, mix, queue if offer else None, sources)
+        reply = say(lang, "answer", en, hi, mix, queue if offer else None, sources)
+        return reply if grounded_numbers(reply.text, sources) else gap(lang, queue)
 
     if kind in {"zero", "salary"}:
         return cite(
@@ -120,6 +135,13 @@ def answer(q, lang):
             "If eligible, consider AU Digital Savings for zero balance. Salary alone doesn't establish fit. Do you need a zero minimum?",
             "पात्रता के अनुसार AU Digital Savings में शून्य बैलेंस का विकल्प है। सिर्फ़ वेतन से चुनाव तय नहीं होता। क्या आपको शून्य न्यूनतम चाहिए?",
             "Eligibility ke hisaab se AU Digital Savings zero balance option hai. Sirf salary se fit decide nahi hota. Zero minimum chahiye?",
+        )
+    if kind == "late":
+        return cite(
+            ["rates-5-0-29"],
+            "Credit card late payment costs 15% of the total amount due, minimum ₹10 and maximum ₹1,300.",
+            "क्रेडिट कार्ड का भुगतान देर से करने पर कुल बकाया का 15% शुल्क है, कम से कम ₹10 और अधिकतम ₹1,300।",
+            "Credit card late payment par total due ka 15% lagta hai, minimum ₹10 aur maximum ₹1,300.",
         )
     if kind == "loan":
         return cite(
@@ -132,16 +154,20 @@ def answer(q, lang):
     if kind == "lounge" and not re.search("credit|क्रेडिट", q):
         return cite(
             ["casa-p4", "casa-p36", "rates-6-0-5"],
-            "For eligible Royale Savings customers, Royale debit offers eight domestic lounge visits a year with ₹5,000 spend in the previous calendar quarter. Fees vary by account. What card type and budget suit you?",
-            "पात्र Royale Savings ग्राहकों के लिए Royale डेबिट पर साल में आठ घरेलू लाउंज विज़िट, पिछली कैलेंडर तिमाही में ₹5,000 खर्च की शर्त है। शुल्क खाते पर निर्भर है। किस प्रकार का कार्ड और कितना बजट है?",
-            "Eligible Royale Savings customers ko Royale debit par saal mein eight domestic lounge visits, pichhli calendar quarter mein ₹5,000 spend zaroori hai. Fee account par depend karti hai. Card type aur budget kya hai?",
+            "For eligible Royale Savings customers, Royale debit offers 8 domestic lounge visits a year with ₹5,000 spend in the previous calendar quarter. Fees vary by account. What card type and budget suit you?",
+            "पात्र Royale Savings ग्राहकों के लिए Royale डेबिट पर साल में 8 घरेलू लाउंज विज़िट, पिछली कैलेंडर तिमाही में ₹5,000 खर्च की शर्त है। शुल्क खाते पर निर्भर है। किस प्रकार का कार्ड और कितना बजट है?",
+            "Eligible Royale Savings customers ko Royale debit par saal mein 8 domestic lounge visits, pichhli calendar quarter mein ₹5,000 spend zaroori hai. Fee account par depend karti hai. Card type aur budget kya hai?",
         )
     if kind == "liquidity":
+        # Attach the companion suitability paragraph to the two retrieved
+        # overdraft facts. All three must be in the digest-pinned corpus.
+        if companion := approved_passages().get("casa-p975"):
+            rows.setdefault("casa-p975", companion)
         return cite(
-            ["casa-p971", "casa-p972"],
-            "If eligible, an FD overdraft gives access against the deposit. Interest applies only to the amount used. I can't quote an early closure penalty.",
-            "पात्र होने पर एफडी के बदले ओवरड्राफ्ट मिल सकता है। ब्याज केवल इस्तेमाल की गई राशि पर है। समय से पहले बंद करने का शुल्क स्पष्ट नहीं है।",
-            "Eligible hain toh FD ke against overdraft mil sakta hai. Interest sirf used amount par hai. Early closure penalty verified nahi hai.",
+            ["casa-p971", "casa-p972", "casa-p975"],
+            "If eligible, an FD overdraft gives access without breaking the deposit. Interest applies only to the amount used. I can't quote an early closure penalty.",
+            "पात्र होने पर एफडी तोड़े बिना उसके बदले ओवरड्राफ्ट मिल सकता है। ब्याज केवल इस्तेमाल की गई राशि पर है। समय से पहले बंद करने का शुल्क स्पष्ट नहीं है।",
+            "Eligible hain toh FD tode bina uske against overdraft mil sakta hai. Interest sirf used amount par hai. Early closure penalty verified nahi hai.",
             True,
         )
     if kind == "penalty":
@@ -172,7 +198,17 @@ def answer(q, lang):
             variant = next(
                 (
                     v
-                    for v in ("value", "platinum", "royale", "swadesh", "vikaas")
+                    for v in (
+                        "value",
+                        "platinum",
+                        "royale",
+                        "swadesh",
+                        "vikaas",
+                        "eternity",
+                        "kisan",
+                        "women",
+                        "senior citizen",
+                    )
                     if re.search(rf"\b{v}\b", q)
                 ),
                 None,
@@ -213,9 +249,22 @@ def answer(q, lang):
         if rows[key] != approved_passages().get(key):
             return gap(lang, queue)
         cells = rows[key]["text"].split(" | ")
-        rates = f"{residence.upper()} · {term} months · callable < ₹3 crore · regular {cells[1]}"
+        # A month within a band need not itself be printed on the sheet.
+        band = cells[0]
         if lang == "hi":
-            rates = f"{residence.upper()} · {term} महीने · कॉलेबल ₹3 करोड़ से कम · सामान्य {cells[1]}"
+            band = re.sub("months?", "महीने", band, flags=re.IGNORECASE)
+            band = (
+                re.sub("days?", "दिन", band, flags=re.IGNORECASE)
+                .replace("to", "से")
+                .replace("less than", "से कम")
+            )
+        rates = (
+            f"{residence.upper()} · {band} · callable < ₹3 crore · regular {cells[1]}"
+        )
+        if lang == "hi":
+            rates = (
+                f"{residence.upper()} · {band} · कॉलेबल ₹3 करोड़ से कम · सामान्य {cells[1]}"
+            )
         if residence == "domestic":
             rates += f" · वरिष्ठ {cells[2]}" if lang == "hi" else f" · senior {cells[2]}"
         return cite(

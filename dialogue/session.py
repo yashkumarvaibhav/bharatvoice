@@ -25,6 +25,7 @@ from dialogue.llm import READ, Deadline, Provider, Understanding
 from dialogue.refusals import forbidden, refusal
 from dialogue.rewrite import clear_route, private_evidence, public_question, rewrite
 from dialogue.wording import render, render_refusal
+from kb.phrasing import normalise
 from kb.search import TERM, months, topic
 from voice.timing import current, mark
 
@@ -389,8 +390,13 @@ class Session:
             return self.decline(
                 denied, "Fraud" if denied == "override" else "Customer Support"
             )
+        query = normalise(q)
         public = bool(q) and (
             public_question(q, self.context)
+            or (
+                not (self.card or self.labels or BLOCK.search(q))
+                and public_question(query, self.context)
+            )
             or (
                 offer_question(q)
                 and not (
@@ -811,14 +817,15 @@ class Session:
     def product(self, q, proposal=None):
         """This branch cannot dispatch a private read, even on failed retrieval."""
         # Try the original constraints against the pinned bundle first.
+        original = q
+        q = normalise(q)
+        self.amount = mention(q) or self.amount
         preview = copy(self)
         reply = preview.lookup(q)
         if reply.citations or reply.kind == "clarify":
             return self.lookup(q)
-        if topic(q) and reply.kind == "handoff":
-            return self.decline("unknown", reply.queue or "Customer Support")
         if proposal is None and self.parsed is None and not self.timed_out:
-            proposal = self.understand(q, retrieval=True)
+            proposal = self.understand(original, retrieval=True)
         if proposal and proposal.intent == "public" and proposal.terms:
             candidate = rewrite(q, proposal.terms)
             if candidate and candidate != q:

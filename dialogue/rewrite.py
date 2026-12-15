@@ -13,6 +13,8 @@ Term = Literal[
     "FD premature penalty",
     "zero balance savings",
     "personal loan",
+    "minimum savings balance",
+    "credit card late payment fee",
     "debit lounge",
     "unsupported",
 ]

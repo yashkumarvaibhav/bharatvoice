@@ -5,6 +5,8 @@ import re
 from functools import cache
 from pathlib import Path
 
+from kb.phrasing import normalise
+
 
 def tokens(text):
     return {
@@ -54,7 +56,8 @@ TERM = re.compile(
 
 
 def months(text):
-    matches = TERM.findall(text.lower())
+    text = normalise(text)
+    matches = TERM.findall(text)
     if len(matches) != 1 or re.search(
         r"days?|दिन|half|आधा|\d[.,]\d+\s*(?:years?|months?)", text.lower()
     ):
@@ -85,6 +88,10 @@ def topic(query):
     def has(pattern):
         return re.search(pattern, q)
 
+    if has("credit card") and has(
+        "late payment|late fee|late credit card payment|payment late|देरी|देर से"
+    ):
+        return "late"
     if has(r"personal loan|पर्सनल लोन|व्यक्तिगत ऋण"):
         return "loan"
     if has(r"lounge|लाउंज"):
@@ -94,9 +101,17 @@ def topic(query):
     ):
         return "shopping"
     if has(r"\bfd\b|deposit|एफडी|सावधि जमा"):
-        if has("saving|बचत") and has("different|compare|versus|अंतर|फर्क|vs"):
+        if has("saving|बचत") and has(
+            r"different|compare|versus|अंतर|फर्क|vs|better|choose|between|या|\bor\b|\bya\b"
+        ):
             return "compare"
-        if has("premature|penalt|early|जुर्माना|closure"):
+        if has(
+            r"overdraft|borrow|against|without breaking|बिना तोड़े|तोड़े बिना|bina tode|tode bina"
+        ):
+            return "liquidity"
+        if has(
+            "premature|penalt|early|जुर्माना|closure|break|तोड़|todna|todun|close.*before"
+        ):
             return "penalty"
         if has("flexib|overdraft|against|liquid|before maturity|पहले"):
             return "liquidity"
@@ -106,7 +121,7 @@ def topic(query):
             return "salary"
         if has(r"zero|digital|cannot maintain|नहीं कर|बिना|no minimum|शून्य"):
             return "zero"
-        if has("minimum|न्यूनतम|amb"):
+        if has("minimum|न्यूनतम|amb|maintain|average|औसत"):
             return "minimum"
         if has("benefit|फायदे"):
             return "benefits"
@@ -154,6 +169,8 @@ def search(query, limit=5):
                 and text.startswith(("minimum deposit", "flexible tenure"))
                 else 0
             )
+        if kind == "late":
+            return 100 if dated and text.startswith("late payment charges |") else 0
         if kind == "loan":
             return 100 if dated and "| personal loan |" in text else 0
         if kind == "penalty":
