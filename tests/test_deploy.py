@@ -41,3 +41,25 @@ def test_budget_freeze_precedes_start(ops, monkeypatch):
     )
     with pytest.raises(SystemExit, match="freeze"):
         ops.up("i-demo", "stopped")
+
+
+def test_speed_deployment_pins_branch_rebuilds_and_verifies_image(ops):
+    import json
+    import subprocess
+
+    speed = importlib.import_module("speed")
+    previous = json.loads(Path("bench/results-07/internet.json").read_text())
+    assert previous["revision"] == speed.BASE
+    assert sum(r[3] for r in previous["after"]) == speed.PREVIOUS
+    assert speed.PREVIOUS + speed.HOLD == 500_000_000
+    command = speed.deployment("a" * 40)
+    subprocess.run(["bash", "-n"], input=command, text=True, check=True)
+    assert "refs/heads/task/07b-speed-answers" in command
+    assert "refs/heads/main" not in command
+    assert (
+        command.index("docker build")
+        < command.index("systemctl restart")
+        < command.index("sha256sum")
+    )
+    with pytest.raises(ValueError):
+        speed.deployment("HEAD")

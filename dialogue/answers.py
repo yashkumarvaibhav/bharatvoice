@@ -71,6 +71,9 @@ def grounded_numbers(text, sources):
     """Check the final template too. A percent is distinct from an amount."""
 
     def numbers(value):
+        value = re.sub(
+            r"(?<=\d)\s*(?:%|percent\b|प्रतिशत)", "%", value, flags=re.IGNORECASE
+        )
         return set(re.findall(r"\d+(?:\.\d+)?%?", re.sub(r"(?<=\d),(?=\d)", "", value)))
 
     evidence = " ".join(p["text"] + " " + " ".join(p["section"]) for p in sources)

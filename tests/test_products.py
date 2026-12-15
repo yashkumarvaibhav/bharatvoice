@@ -58,7 +58,13 @@ def test_number_rate_and_passage_scoring():
     row = {"supported": True, "key_fact": "6.35%", "passages": ["rates-2-0-9"]}
     assert score(row, reply)["answered_with_evidence"]
     assert score(row | {"passages": ["unrelated"]}, reply)["wrong_evidence"]
-    for claim in (" Earn 12%.", " Earn 6.36%.", " Extra ₹123."):
+    for claim in (
+        " Earn 12%.",
+        " Earn 12 %.",
+        " Earn 12 percent.",
+        " Earn 6.36%.",
+        " Extra ₹123.",
+    ):
         changed = replace(reply, text=reply.text + claim)
         assert score(row, changed)["wrong_fact"]
         assert render(reply, claim + " {facts}") == reply

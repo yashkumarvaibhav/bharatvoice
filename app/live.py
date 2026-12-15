@@ -276,9 +276,17 @@ class Stream:
             )
         )
 
-    async def recognise(self, frames, generation, timer):
+    async def recognise(self, frames, generation, timer, previous=None):
         current.set(timer)
         mark("asr_start")
+        # During a brief pause the preceding decode is usually just about
+        # to return a clean socket. Queue PCM while waiting a bounded time
+        # instead of immediately paying for another cold handshake.
+        if previous and not previous.done():
+            mark("asr_wait")
+            await asyncio.wait([previous], timeout=0.7)
+            if generation != self.generation:
+                return
 
         async def read():
             while (frame := await frames.get()) is not None:
@@ -363,6 +371,9 @@ class Stream:
             if not loud:
                 return
             self.turn()
+            previous = None
+            if getattr(self.asr, "early_commit", False):
+                previous = self.input if self.guard else self.connecting
             prefix = self.history + list(self.pre)
             self.clear_guard()
             self.generation += 1
@@ -371,7 +382,7 @@ class Stream:
             self.frames = asyncio.Queue(310)
             self.timer = {}
             self.input = self.tasks.create_task(
-                self.recognise(self.frames, self.generation, self.timer)
+                self.recognise(self.frames, self.generation, self.timer, previous)
             )
             self.count, self.quiet = len(prefix) - 1, 0
             self.unfinished = False

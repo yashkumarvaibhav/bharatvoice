@@ -14,7 +14,7 @@ from dialogue.llm import Model
 from dialogue.session import Session
 from kb.phrasing import normalise
 from scripts.benchmark.multilingual import development_headers
-from scripts.benchmark.speed import configure, usage
+from scripts.benchmark.speed import configure
 
 LANGUAGES = {
     "en": "en",
@@ -53,7 +53,7 @@ def matches(key, text):
         return bool(key) and all(matches(k, text) for k in key)
     if key is None or isinstance(key, bool):
         return False
-    actual = set(facts(text))
+    actual = set(facts(re.sub(r"\b\d{4}-\d{2}-\d{2}\b", "", text)))
     expected = facts(key)
     for term in expected:
         if term in actual:
@@ -195,7 +195,6 @@ def main():
                 report = evaluate(rows, model)
             finally:
                 model.close()
-                usage()
             report["requests"] = model.samples
     else:
         report = evaluate(rows, None)

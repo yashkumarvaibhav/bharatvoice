@@ -118,7 +118,7 @@ class Realtime:
         }
         if self.capped:
             options["transcription"].update(
-                delay="minimal",
+                delay="low",
                 keywords=[
                     "debit card",
                     "credit card",
@@ -299,6 +299,8 @@ class MiniSpeech:
             *openings[:1],
             re.split(r"(?<=[.!?।])\s+", LINES["override"][i][0], maxsplit=1)[0],
             denials[0],
+            fixed[-1],
+            fixed[-2],
             block_question(language, False),
         ]
         async with asyncio.TaskGroup() as group:
@@ -310,7 +312,6 @@ class MiniSpeech:
             block_question(language, True),
             *denials[1:],
             *openings[1:],
-            *fixed[3:],
         ):
             if not await prepare(text):
                 return
