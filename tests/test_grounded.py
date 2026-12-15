@@ -156,7 +156,7 @@ def test_public_cascade_retrieves_once_and_fails_closed(monkeypatch):
         )
         monkeypatch.setattr(generation, "completion", complete)
         reply = session.turn("आरडी में कम से कम कितना देना होगा?")
-        assert calls == ["writer", "writer"]
+        assert calls == ["writer"] * (3 if "200" in text else 2)
         return reply
 
     assert run("आरडी की न्यूनतम मासिक किस्त ₹100 है।").citations

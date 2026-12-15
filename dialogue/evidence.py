@@ -2,6 +2,7 @@
 
 import re
 
+from dialogue.binding import bind
 from dialogue.conditions import (
     CARDS,
     DANGER,
@@ -44,7 +45,9 @@ def turn_language(q, selected):
 def language_ok(text, lang):
     hindi = bool(re.search("[अ-ह]", text))
     if lang == "hi":
-        return hindi
+        return hindi and not re.search(
+            r"\b(?:is|are|you|your|the|will|can|has|have)\b", text, re.IGNORECASE
+        )
     return not hindi and bool(ROMAN.search(text)) == (lang == "hinglish")
 
 
@@ -114,7 +117,7 @@ def check_fd(q, p, quote, text):
     )
 
 
-def check(q, p, quote, text):
+def check(q, p, quote, text, *, composite=False):
     if (
         not quote.strip()
         or quote not in p["text"]
@@ -129,6 +132,14 @@ def check(q, p, quote, text):
     ) and not re.search(r"unavailable|not available", quote, re.IGNORECASE):
         raise Rejected("missing evidence")
     relation(text, quote)
+    for date in re.findall(
+        r"\b(?:\d{1,2}\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[ ,]+\d{2,4}\b",
+        text.casefold(),
+    ):
+        if date not in quote.casefold():
+            raise Rejected("date")
+    if re.search(r"₹(?!\s*\d)|(?<!\d)%(?!\d)", re.sub(r"\s+%", "%", text)):
+        raise Rejected("unit")
     if re.search(r"(?:₹|%)(?!\s*\d)", text) and not re.search(r"\d", text):
         raise Rejected("unit")
     if re.search(
@@ -140,6 +151,8 @@ def check(q, p, quote, text):
     for d in re.findall(r"\d{1,4}[-/]\d{1,2}[-/]\d{1,4}", canonical(text)):
         if d not in canonical(quote):
             raise Rejected("date")
+    if not composite:
+        bind(q, p, quote, text)
     requested = tags(q)
     source = terms(" ".join([*p["section"], quote]))
     for dimension in (CARDS, SAVINGS, LOANS, {"nre", "nro"}, {"debit", "credit"}):

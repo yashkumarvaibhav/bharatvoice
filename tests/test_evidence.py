@@ -86,7 +86,8 @@ def test_core_only_rate_evidence(monkeypatch):
     monkeypatch.setattr(generation, "completion", fabricated)
     (part,) = generation.propose(model, q, "en")
     assert part.reply.kind == "handoff" and model.samples[-1]["rejections"] == [
-        "unseen"
+        "unseen",
+        "unseen",
     ]
 
 

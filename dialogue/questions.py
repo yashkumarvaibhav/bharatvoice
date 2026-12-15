@@ -77,6 +77,8 @@ def topic(q):
         keys.add("mutual")
     name = next((k for k in labels if k in keys), "general")
     features = (
+        "foreclosure",
+        "processing",
         "replacement",
         "markup",
         "penalty",

@@ -265,7 +265,7 @@ class LocalCall:
                 }
                 reply = replace(reply, text=notice[reply.language] + " " + reply.text)
                 self.expired = False
-            if reply.citations:
+            if self.session.product_model and reply.citations:
                 from dialogue.answers import DIGEST
 
                 self.control._audit(self.ids["call_id"], "kb_version", DIGEST)

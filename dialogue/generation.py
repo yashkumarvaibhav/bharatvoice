@@ -127,8 +127,8 @@ def align(parts, caller):
             part["question"] = span
 
 
-def validated(part, q, lang, context, allowed, index, diagnostic):
-    """One bad claim invalidates its part. Evaluate all for categorical diagnostics."""
+def validated(part, q, lang, context, allowed, index, diagnostic, partial=None):
+    """Check every claim and retain independent verified pieces for partial speech."""
     if part.get("status") != "answered" or not part.get("claims"):
         return checked(part, q, lang, context)
     errors = []
@@ -145,7 +145,14 @@ def validated(part, q, lang, context, allowed, index, diagnostic):
             diagnostic.setdefault("rejected_claims", []).append(
                 {"part": index, "claim": number, "reason": str(error)}
             )
+    if not errors and pieces and pieces[0].reply and pieces[0].reply.kind == "answer":
+        from dialogue.binding import missing_comparison
+
+        if missing_comparison(context, " ".join(piece.reply.text for piece in pieces)):
+            errors.append("incomplete comparison")
     if errors:
+        if partial is not None:
+            partial.extend(pieces)
         diagnostic["rejections"].extend(errors[1:])
         raise Rejected(errors[0])
     if len(pieces) == 1 or pieces[0].kind != "public":
@@ -218,7 +225,7 @@ def plan(model, data, diagnostic):
             lang = next(k for k, v in LANG.items() if v == data["reply_language"])
             scope = data["caller"] if len(draft["parts"]) == 1 else fragment
             prompt = clarify(scope, lang, [approved_passages()[k] for k in rate_ids()])
-            if prompt:
+            if prompt and not (senior(scope) and "senior" in prompt.text.lower()):
                 p.update(type="public", status="clarify", claims=[], slot_prompt=prompt)
                 continue
         if whole:
@@ -269,6 +276,7 @@ def plan(model, data, diagnostic):
     mark("retrieval")
     try:
         evidence, ids = retrieve(model.client, queries, selected)
+        draft["evidence"] = evidence
         diagnostic["shown"] = ids
         if not ids:
             return draft, visible
@@ -281,6 +289,7 @@ def plan(model, data, diagnostic):
                 "reply_language": data["reply_language"],
                 "requests": requests,
                 "sections": evidence,
+                "failures": diagnostic.get("rejected_claims", []),
             },
             PLAN,
             2200,
@@ -390,9 +399,24 @@ def propose(model, q, lang, previous=""):
         draft, visible = plan(model, data, diagnostic)
         mark("checker")
         result = []
+        failures = {}
+        partial = {}
         for index, part in enumerate(draft["parts"]):
             fragment = part["question"].strip().casefold()
             context = q if len(draft["parts"]) == 1 else fragment
+            if len(draft["parts"]) > 1 and fragment:
+                # A writer can omit a leading qualifier from its exact span.
+                for clause in re.split(r"[?।;]|,(?!\d)|\b(?:and|aur|then)\b|और", q):
+                    if (
+                        fragment in clause
+                        and sum(
+                            other["question"].strip().casefold() in clause
+                            for other in draft["parts"]
+                        )
+                        == 1
+                    ):
+                        context = clause.strip()
+                        break
             if senior(q) and not senior(context):
                 context += " senior"
             if previous and re.search(
@@ -412,24 +436,36 @@ def propose(model, q, lang, previous=""):
                 if visible is not None and index in diagnostic.get("expanded", []):
                     allowed = visible.union(diagnostic["shown"])
                 result.append(
-                    validated(part, q, lang, context, allowed, index, diagnostic)
+                    validated(
+                        part,
+                        q,
+                        lang,
+                        context,
+                        allowed,
+                        index,
+                        diagnostic,
+                        partial.setdefault(index, []),
+                    )
                 )
             except Rejected as e:
                 diagnostic["rejections"].append(str(e))
-                result.append(
-                    Part(
-                        fragment if fragment in q else q,
-                        "not_in_kb",
-                        gap(
-                            lang,
-                            destination(
-                                fragment or q,
-                                part.get("section_ids", []),
-                                part.get("team"),
-                            ),
-                        ),
-                    )
+                question = fragment if fragment and fragment in q else q
+                group = destination(
+                    question, part.get("section_ids", []), part.get("team")
                 )
+                result.append(
+                    Part(question, "not_in_kb", missing(lang, group, question))
+                )
+                if part["type"] == "public" and part.get("claims"):
+                    failures[index] = (question, context, allowed, str(e))
+        if failures:
+            repair(model, data, draft, diagnostic, result, failures, partial, lang)
+        result = [
+            piece
+            for i, item in enumerate(result)
+            for piece in [*partial.get(i, []), item]
+        ]
+        cover(q, lang, result)
         diagnostic["status"] = "checked"
         return result
     except budget.Limit:
@@ -439,3 +475,92 @@ def propose(model, q, lang, previous=""):
     finally:
         mark("grounding_end")
         model.samples.append(diagnostic)
+
+
+def repair(model, data, draft, diagnostic, result, failures, partial, lang):
+    """One correction batch. It cannot change routing or expand evidence access."""
+    whole = diagnostic["tier"] == "cache"
+    payload = data | {
+        "mode": "CACHE" if whole else "ANSWER",
+        "requests": [
+            {"question": q, "failure": reason} for q, _, _, reason in failures.values()
+        ],
+        "failures": diagnostic.get("rejected_claims", []),
+        "instruction": "Replace failed answers in full. Copy each requested question exactly.",
+    }
+    if not whole:
+        payload["sections"] = draft.get("evidence", "")
+    diagnostic["retry"] = True
+    try:
+        retry = completion(
+            model, "writer", prefix() if whole else core(), payload, PLAN, 2200
+        )
+        align(retry["parts"], data["caller"])
+        answers = {a["question"]: a for a in retry["parts"] if a["type"] == "public"}
+        for i, (question, context, allowed, _) in failures.items():
+            answer = answers.get(question)
+            if not answer or answer.get("status") not in {"answered", "clarify"}:
+                continue
+            surviving = []
+            try:
+                candidate = validated(
+                    answer,
+                    data["caller"],
+                    lang,
+                    context,
+                    allowed,
+                    i,
+                    diagnostic,
+                    surviving,
+                )
+                if candidate.kind == "public":
+                    result[i] = candidate
+                    if candidate.reply.kind == "answer":
+                        partial.pop(i, None)
+            except Rejected as error:
+                diagnostic["rejections"].append(str(error))
+                if len(surviving) > len(partial[i]):
+                    partial[i] = surviving
+    except budget.Limit:
+        raise
+    except Exception:  # noqa: BLE001 - preserve checked pieces on provider failure
+        diagnostic["rejections"].append("retry unavailable")
+
+
+def cover(q, lang, result):
+    """Represent omitted independent questions with trusted team routing."""
+    for clause in re.split(
+        r"[?।;]|\b(?:and|aur|then)\s+(?=what|how|when|where|which|can|kya|kitn)|और (?=क्या|कित)",
+        q,
+    ):
+        clause = clause.strip(" ,.")
+        if not clause or any(
+            p.question and (p.question in clause or clause in p.question)
+            for p in result
+        ):
+            continue
+        if re.search(
+            r"\b(?:what|how|when|where|which|can|kya|kitn[aei])\b|क्या|कितन|कैसे", clause
+        ):
+            result.append(
+                Part(clause, "not_in_kb", gap(lang, destination(clause, [], None)))
+            )
+
+
+def missing(lang, group, question):
+    from dialogue.claims import ATTRIBUTES
+    from kb.retrieve import terms
+
+    labels = {
+        "foreclosure": ("foreclosure fees", "फोरक्लोज़र शुल्क", "foreclosure fees")
+    } | ATTRIBUTES
+    keys = terms(question)
+    en, hi, mix = next((v for k, v in labels.items() if k in keys), labels["other"])
+    return say(
+        lang,
+        "handoff",
+        f"I can't verify {en}.",
+        f"मैं {hi} की पुष्टि नहीं कर सकती।",
+        f"Main {mix} verify nahi kar sakti.",
+        group,
+    )
