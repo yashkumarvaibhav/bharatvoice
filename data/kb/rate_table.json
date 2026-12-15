@@ -359,14 +359,38 @@
       "product": "savings",
       "variant": "Kisan",
       "attribute": "cash deposit limit",
-      "conditions": {},
-      "condition_sources": {},
+      "conditions": {
+        "channel": "cash transaction"
+      },
+      "condition_sources": {
+        "channel": "Cash Transaction"
+      },
       "value": 200000,
       "unit": "INR",
-      "display_text": "Cash Deposit Limit: Rs 2 Lakh.",
+      "display_text": "Rs 2 Lakh.",
       "effective_date": null,
       "source_passages": [
         "casa-p250"
+      ]
+    },
+    {
+      "id": "casa-p251:1",
+      "family": "account",
+      "product": "savings",
+      "variant": "Kisan",
+      "attribute": "cash withdrawal limit",
+      "conditions": {
+        "channel": "cash transaction"
+      },
+      "condition_sources": {
+        "channel": "Cash Transaction"
+      },
+      "value": "Unlimited.",
+      "unit": "text",
+      "display_text": "Unlimited.",
+      "effective_date": null,
+      "source_passages": [
+        "casa-p251"
       ]
     },
     {
@@ -399,6 +423,38 @@
       "effective_date": null,
       "source_passages": [
         "casa-t7-2"
+      ]
+    },
+    {
+      "id": "casa-p332:1",
+      "family": "account",
+      "product": "savings",
+      "variant": "Vikaas",
+      "attribute": "monthly credit limit",
+      "conditions": {},
+      "condition_sources": {},
+      "value": 100000,
+      "unit": "INR",
+      "display_text": "Maximum monthly credit allowed: Rs 1 lakh (product feature section).",
+      "effective_date": null,
+      "source_passages": [
+        "casa-p332"
+      ]
+    },
+    {
+      "id": "casa-p333:1",
+      "family": "account",
+      "product": "savings",
+      "variant": "Vikaas",
+      "attribute": "monthly credit limit",
+      "conditions": {},
+      "condition_sources": {},
+      "value": 500000,
+      "unit": "INR",
+      "display_text": "FAQ section mentions maximum credit limit of Rs 5 lakh per month. The website contains both figures, so this may require confirmation from AU Bank.",
+      "effective_date": null,
+      "source_passages": [
+        "casa-p333"
       ]
     },
     {
@@ -482,6 +538,28 @@
       ]
     },
     {
+      "id": "casa-p359:1",
+      "family": "account",
+      "product": "savings",
+      "variant": "Swadesh",
+      "attribute": "cash withdrawal limit",
+      "conditions": {
+        "channel": "debit card",
+        "period": "daily"
+      },
+      "condition_sources": {
+        "channel": "Debit Card",
+        "period": "Daily"
+      },
+      "value": 200000,
+      "unit": "INR",
+      "display_text": "Rs 2,00,000",
+      "effective_date": null,
+      "source_passages": [
+        "casa-p359"
+      ]
+    },
+    {
       "id": "casa-t9-1:1",
       "family": "account",
       "product": "savings",
@@ -551,8 +629,12 @@
       "product": "savings",
       "variant": "Swadesh",
       "attribute": "cash deposit limit",
-      "conditions": {},
-      "condition_sources": {},
+      "conditions": {
+        "channel": "cash transaction"
+      },
+      "condition_sources": {
+        "channel": "Cash Transaction"
+      },
       "value": 350000,
       "unit": "INR",
       "display_text": "Rs 3.5 Lakh",
@@ -567,8 +649,12 @@
       "product": "savings",
       "variant": "Swadesh",
       "attribute": "cash withdrawal limit",
-      "conditions": {},
-      "condition_sources": {},
+      "conditions": {
+        "channel": "cash transaction"
+      },
+      "condition_sources": {
+        "channel": "Cash Transaction"
+      },
       "value": "Unlimited",
       "unit": "text",
       "display_text": "Unlimited",
@@ -687,6 +773,28 @@
       "effective_date": null,
       "source_passages": [
         "casa-t15-2"
+      ]
+    },
+    {
+      "id": "casa-p519:1",
+      "family": "account",
+      "product": "savings",
+      "variant": "Women",
+      "attribute": "transaction limit",
+      "conditions": {
+        "channel": "debit card",
+        "period": "daily"
+      },
+      "condition_sources": {
+        "channel": "Debit Card",
+        "period": "Daily"
+      },
+      "value": 75000,
+      "unit": "INR",
+      "display_text": "Rs 75,000",
+      "effective_date": null,
+      "source_passages": [
+        "casa-p519"
       ]
     },
     {
@@ -9373,6 +9481,10 @@
       "assets-t9-1:1",
       "assets-t10-6:1",
       "rates-4-0-20:2"
+    ],
+    [
+      "casa-p332:1",
+      "casa-p333:1"
     ],
     [
       "rates-4-0-7:1",

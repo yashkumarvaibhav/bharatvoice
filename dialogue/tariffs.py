@@ -42,7 +42,25 @@ def slots(raw, question, prior=None, comparison=False):
         and not re.search(r"(?<!\d)" + str(case["amount"]) + r"(?!\d)", spoken)
     ):
         raise ValueError("amount absent")
+    if case.get("attribute") in {
+        "cash withdrawal limit",
+        "transaction limit",
+        "cash deposit limit",
+    }:
+        if re.search(r"\b(?:daily|per day|each day|roz|har din)\b|रोज|प्रतिदिन|दैनिक", q):
+            case["period"] = "daily"
+        if "debit card" in q or "atm" in q:
+            case["channel"] = "debit card"
     if not comparison:
+        if case.get("family") == "loan":
+            vehicle = set(q.split()) & {"new", "used"}
+            if len(vehicle) == 1 and case["product"] in {
+                "car",
+                "two wheeler",
+                "three wheeler",
+                "tractor/ farm equipment",
+            }:
+                case["vehicle"] = vehicle.pop()
         if case["product"] in {"transfer", "cheque return"} and re.search(
             r"\b(?:inward|outward|incoming|outgoing|sending|send|receive)\b|आवक|जावक|भेज",
             q,
@@ -161,6 +179,8 @@ def number(value):
 
 def speak(row, case, lang):
     facts = labels(row)
+    if row["product"] == "fcnr" and case.get("currency"):
+        facts["currency"] = case["currency"].upper()
     if "amount" in case and "amount" in facts:
         principal = case["amount"]
         units = f"{principal:,}"
@@ -236,6 +256,15 @@ def speak(row, case, lang):
         display = "₹" + display
     if row["attribute"] == "rate" and row["family"] == "deposit":
         display += {"en": " per annum", "hi": " सालाना", "hinglish": " saalana"}[lang]
+    if lang == "en":
+        if re.match(
+            "^(?:Loan amount|Senior citizens|Investment can|Flexible tenure|For (?:incremental )?balances)",
+            display,
+        ):
+            return f"For {desc}, {display[0].lower() + display[1:]}."
+        display = re.sub(r"^Annual Card Membership Fee - ", "", display)
+        if display.startswith("Up to "):
+            display = "up to " + display[6:]
     text = {
         "en": f"For {desc}, the {attr} is {display}.",
         "hi": f"{desc} के लिए {attr} {display} है।",
@@ -267,7 +296,11 @@ def delta(rows, lang):
     ):
         return ""
     diff = number(abs(Decimal(str(a["value"])) - Decimal(str(b["value"]))))
-    price = ("₹" + diff) if a["unit"] == "INR" else diff + " percentage points"
+    price = (
+        ("₹" + diff)
+        if a["unit"] == "INR"
+        else diff + (" percentage point" if diff == "1" else " percentage points")
+    )
     return {
         "en": f"The difference is {price}.",
         "hi": f"अंतर {price} है।",
@@ -308,7 +341,9 @@ def resolve(part, question, lang, previous, diagnostic):
         if len(options) == 1:
             row = options[0]
             selected.append(row)
-            lines.append(speak(row, case, lang))
+            statement = speak(row, case, lang)
+            if statement not in lines:
+                lines.append(statement)
             ids = row["source_passages"]
             sources.update({k: approved_passages()[k] for k in ids})
             if "age" in (raw.get("conditions") or {}) or age(question) is not None:

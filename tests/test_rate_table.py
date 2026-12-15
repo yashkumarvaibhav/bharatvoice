@@ -289,3 +289,79 @@ def test_fd_slot_only_and_increment():
         {},
     )
     assert "1 saal aur 1 din" in reply.text and "7.60%" in reply.text
+
+
+@pytest.mark.parametrize(
+    "words",
+    [
+        {"product": "car", "conditions": {"vehicle": "new car"}},
+        {"product": "new car loan"},
+        {"product": "car", "variant": "new"},
+    ],
+)
+def test_variant_and_condition_agree(words):
+    case = normalize({"family": "loan", "attribute": "rate", **words})
+    assert [r["value"] for r in select(case)] == [17]
+
+
+def test_currency_minimum_and_repeated_charge():
+    assert find("fcnr", "minimum deposit", currency="CAD")[0]["value"] == 500
+    assert not find("fcnr", "minimum deposit", currency="JPY")
+    assert (
+        find(
+            "cheque return",
+            "fee",
+            variant="current",
+            direction="inward",
+            occurrence="next",
+        )[0]["value"]
+        == 500
+    )
+    assert (
+        find(
+            "cheque return",
+            "fee",
+            variant="savings",
+            direction="inward",
+            occurrence="next",
+        )[0]["value"]
+        == 550
+    )
+
+
+def test_fragments_have_independent_predicates():
+    from dialogue.completeness import sentence
+
+    assert (
+        sentence("Foreign currency accounts.")
+        == "The guide lists Foreign currency accounts."
+    )
+    assert sentence("No collateral required.") == "No collateral is required."
+    assert sentence("You can apply online.") == "You can apply online."
+
+
+def test_transaction_channel_and_limit_conflict():
+    query = {
+        "family": "account",
+        "product": "savings",
+        "variant": "Swadesh",
+        "attribute": "cash withdrawal limit",
+    }
+    ask, _ = resolve({"slots": [query]}, "cash withdrawal limit", "en", None, {})
+    assert (
+        ask.kind == "clarify"
+        and "DEBIT CARD" in ask.text
+        and "CASH TRANSACTION" in ask.text
+    )
+    card, _ = resolve({"slots": [query]}, "daily cash withdrawal limit", "en", None, {})
+    assert "2,00,000" in card.text and "Unlimited" not in card.text
+    general = select(normalize(query | {"channel": "cash transaction"}))
+    assert [r["value"] for r in general] == ["Unlimited"]
+    gap, _ = resolve(
+        {"slots": [query | {"variant": "Vikaas", "attribute": "monthly credit limit"}]},
+        "monthly credit limit",
+        "en",
+        None,
+        {},
+    )
+    assert "can't confirm" in gap.text and not gap.citations

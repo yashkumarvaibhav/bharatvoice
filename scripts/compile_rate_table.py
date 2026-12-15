@@ -484,15 +484,38 @@ def docx(p, add):
         add("deposit", "rd", "", "uplift", text, customer_category="Senior")
     if pid == "casa-p948":
         add("deposit", "fd", "", "tenure", text)
-    if pid == "casa-p250":
-        add("account", "savings", "Kisan", "cash deposit limit", text)
+    variant = path[0].removeprefix("AU ").removesuffix(" Savings Account")
+    # A debit card limit is not an account's general cash transaction limit.
+    if path[-1] == "Debit Card Benefits" and (
+        daily := re.fullmatch(r"Daily (.+?) limit of (Rs [0-9,]+)\.", text)
+    ):
+        add(
+            "account",
+            "savings",
+            variant,
+            daily[1] + " limit",
+            daily[2],
+            channel="Debit Card",
+            period="Daily",
+        )
+    if path[-1] == "Credit Limits" and re.search(r"Rs [0-9,]+", text):
+        add("account", "savings", variant, "monthly credit limit", text)
+    if path[-1] == "Cash Transaction Limits" and ":" in text:
+        attr, value = text.split(": ", 1)
+        add(
+            "account",
+            "savings",
+            variant,
+            attr.lower().removesuffix(" limit") + " limit",
+            value,
+            channel="Cash Transaction",
+        )
     if " | " not in text or " = " not in text:
         return
     cells = [cell.split(" = ", 1) for cell in split(text)]
     if any(len(c) != 2 for c in cells):
         return
     key, label = cells[0]
-    variant = path[0].removeprefix("AU ").removesuffix(" Savings Account")
     value = cells[1][1]
     if path[-1] == "Fees & Charges" or label == "Processing Fee":
         if "Gold Loan" in path[0]:
@@ -508,7 +531,14 @@ def docx(p, add):
             attr = "minimum balance" if "Balance" in label else label.lower()
             add("account", "savings", variant, attr, value)
     elif key == "Transaction" and cells[1][0] == "Limit":
-        add("account", "savings", variant, label.lower() + " limit", value)
+        add(
+            "account",
+            "savings",
+            variant,
+            label.lower() + " limit",
+            value,
+            channel="Cash Transaction",
+        )
     elif key == "Product" and cells[1][0] == "Minimum Amount":
         name = {
             "Fixed Deposit": "fd",

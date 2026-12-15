@@ -10,7 +10,7 @@ from kb.phrasing import normalise
 from kb.rate_slots import amount, callable_mode, category, direction, duration
 from kb.retrieve import canonical
 
-PIN = "eee6d49c867c34c49abbf81f766a44ffcf3e0080632eaf85634da35ffb7c79d0"
+PIN = "4537ab4a090109780daa59ad6e0c2282bdd31fd51df6d2dc8b10607f6637c00a"
 
 
 @cache
@@ -158,6 +158,16 @@ ALIASES = {
     "tenure_days": "tenure",
     "tenure_months": "tenure",
     "customer_age": "age",
+    "age_years": "age",
+    "account_variant": "variant",
+    "branch_category": "location_category",
+    "customer_type": "customer_category",
+    "callable_status": "callable",
+    "transfer_direction": "direction",
+    "transfer_amount": "amount",
+    "vehicle_condition": "vehicle",
+    "car_type": "vehicle",
+    "transaction_number": "occurrence",
     "account_type": "variant",
 }
 
@@ -207,10 +217,11 @@ def normalize(slots, previous=None):
         elif field == "variant":
             case[field] = key(v)
         elif field == "occurrence":
-            if re.search(r"first|1st|pehl|पहल|^1$", v):
+            if re.search(r"first|1 ?st|pehl|पहल|^1$", v):
                 case[field] = "first"
             elif re.search(
-                r"second|later|subsequent|after|दूसर|dus|doos|onwards|2nd|^2$", v
+                r"second|later|subsequent|next|renew|after|दूसर|dus|doos|onwards|2 ?nd|^2$",
+                v,
             ):
                 case[field] = "later"
             else:
@@ -224,7 +235,10 @@ def normalize(slots, previous=None):
                 "euros": "eur",
             }.get(v, v)
         elif field == "vehicle":
-            case[field] = "used" if re.search("used|second hand|पुरानी|purani", v) else v
+            tags = set(v.split()) & {"new", "used"}
+            if len(tags) != 1:
+                raise ValueError("vehicle condition")
+            case[field] = tags.pop()
         elif field in {
             "residency",
             "channel",
@@ -259,6 +273,31 @@ def normalize(slots, previous=None):
             case["channel"] = case.pop("variant")
     if family == "loan" and not product and "variant" in case:
         product = case.pop("variant")
+    if family == "loan":
+        vehicle = re.fullmatch(r"(new|used) (.+)|(.+) (new|used)", product)
+        if vehicle:
+            product = vehicle[2] or vehicle[3]
+            case["vehicle"] = vehicle[1] or vehicle[4]
+        if case.get("variant") in {"new", "used"}:
+            case["vehicle"] = case.pop("variant")
+    if product == "locker" and case.get("variant") in {
+        "small",
+        "medium",
+        "file",
+        "large",
+        "extra large",
+    }:
+        case["size"] = case.pop("variant")
+    if product == "cheque return" and case.get("variant") in {
+        "current",
+        "overdraft",
+        "cash credit",
+    }:
+        case["variant"] = key("Current, Overdraft Cash")
+    if case.get("variant") == product:
+        case.pop("variant")
+    if product == "fcnr" and case.get("variant") in {"cad", "usd", "gbp", "eur"}:
+        case["currency"] = case.pop("variant")
     case["product"] = product
 
     return case
@@ -268,6 +307,18 @@ def matches(row, case):
     c = row["conditions"]
     for name, slot in case.items():
         if name in ("family", "product", "attribute", "variant"):
+            continue
+        if (
+            name == "currency"
+            and row["product"] == "fcnr"
+            and row["attribute"] == "minimum deposit"
+        ):
+            if slot not in {
+                r["conditions"].get("currency")
+                for r in publication()["rows"]
+                if r["product"] == "fcnr"
+            }:
+                return False
             continue
         if name in ("tenure", "amount"):
             suffix = "_days" if name == "tenure" else ""
@@ -285,6 +336,18 @@ def matches(row, case):
         elif name in c:
             if c[name] != slot:
                 return False
+        elif (
+            name == "occurrence"
+            and row["attribute"] in {"annual fee", "fee"}
+            and not any(
+                r["product"] == row["product"]
+                and r["variant"] == row["variant"]
+                and r["attribute"] == row["attribute"]
+                and "occurrence" in r["conditions"]
+                for r in publication()["rows"]
+            )
+        ):
+            continue
         elif (
             name
             in {

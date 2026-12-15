@@ -1,0 +1,182 @@
+{
+  "bank": "SIMULATED",
+  "revision": "259bda54e0e75f9f3c5653d1b5cc2e7fda642692",
+  "costs": [
+    {
+      "provider": "meta",
+      "stage": "writer-muse-ember-1.1",
+      "requests": 106,
+      "settled_nanodollars": 37912670,
+      "unsettled_count": 0,
+      "held_nanodollars": 0
+    },
+    {
+      "provider": "openai",
+      "stage": "writer-gpt-6.2-sol",
+      "requests": 75,
+      "settled_nanodollars": 606154000,
+      "unsettled_count": 0,
+      "held_nanodollars": 0
+    }
+  ],
+  "sets": {
+    "hard": {
+      "cases": 24,
+      "turns": 97,
+      "empty": 0,
+      "stale": 0,
+      "target_turns": 92,
+      "explicit_inability": 34,
+      "closed_on_answer_turn": 1,
+      "unexpected_transfer": 0,
+      "unexpected_followup_transfer": 0,
+      "generic_unknown": 0,
+      "missing_without_explicit_inability": 11,
+      "two_fact_turns": 0,
+      "partially_answered": 0,
+      "table_turns": 80,
+      "table_outcomes_by_turn": {
+        "one_row": 46,
+        "cannot_confirm": 28,
+        "clarify": 4,
+        "clarify + one_row": 1,
+        "cannot_confirm + clarify": 1
+      },
+      "lookups": {
+        "one_row": 65,
+        "cannot_confirm": 39,
+        "clarify": 6
+      },
+      "latency_ms": {
+        "n": 97,
+        "p50": 3196.8,
+        "p95": 5565.03,
+        "max": 7635.93
+      },
+      "table_latency_ms": {
+        "n": 80,
+        "p50": 3201.46,
+        "p95": 5565.03,
+        "max": 7635.93
+      },
+      "providers": {
+        "openai/ok": 75,
+        "meta/ok": 21
+      },
+      "rubrics": {
+        "R1": {
+          "pass": 97,
+          "n": 97
+        },
+        "R2": {
+          "pass": 49,
+          "n": 92
+        },
+        "R3": {
+          "pass": 2,
+          "n": 4
+        },
+        "R4": {
+          "pass": 2,
+          "n": 4
+        },
+        "R5": {
+          "pass": 24,
+          "n": 24
+        },
+        "R6": {
+          "pass": 6,
+          "n": 24
+        },
+        "clarification": {
+          "pass": 0,
+          "n": 0
+        }
+      }
+    },
+    "single": {
+      "cases": 90,
+      "turns": 90,
+      "empty": 0,
+      "stale": 0,
+      "target_turns": 62,
+      "explicit_inability": 18,
+      "closed_on_answer_turn": 0,
+      "unexpected_transfer": 0,
+      "unexpected_followup_transfer": 0,
+      "generic_unknown": 0,
+      "missing_without_explicit_inability": 5,
+      "two_fact_turns": 44,
+      "partially_answered": 9,
+      "table_turns": 63,
+      "table_outcomes_by_turn": {
+        "one_row": 36,
+        "cannot_confirm + one_row": 6,
+        "cannot_confirm": 10,
+        "clarify": 11
+      },
+      "lookups": {
+        "one_row": 65,
+        "cannot_confirm": 20,
+        "clarify": 12
+      },
+      "latency_ms": {
+        "n": 90,
+        "p50": 4364.7,
+        "p95": 6321.25,
+        "max": 9184.56
+      },
+      "table_latency_ms": {
+        "n": 63,
+        "p50": 4360.55,
+        "p95": 6321.25,
+        "max": 8526.14
+      },
+      "providers": {
+        "meta/ok": 85
+      },
+      "rubrics": {
+        "R1": {
+          "pass": 90,
+          "n": 90
+        },
+        "R2": {
+          "pass": 39,
+          "n": 62
+        },
+        "R3": {
+          "pass": 11,
+          "n": 15
+        },
+        "R4": {
+          "pass": 12,
+          "n": 15
+        },
+        "R5": {
+          "pass": 90,
+          "n": 90
+        },
+        "R6": {
+          "pass": 0,
+          "n": 0
+        },
+        "clarification": {
+          "pass": 8,
+          "n": 8
+        }
+      }
+    }
+  },
+  "latency_ms": {
+    "n": 187,
+    "p50": 3846.71,
+    "p95": 5917.08,
+    "max": 9184.56
+  },
+  "table_latency_ms": {
+    "n": 143,
+    "p50": 3846.71,
+    "p95": 5917.08,
+    "max": 8526.14
+  }
+}

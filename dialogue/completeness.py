@@ -29,7 +29,7 @@ AXES = (
 )
 
 
-def sentence(text):
+def sentence(text, lang="en"):
     # Never join an orphan continuation to a different passage.
     if re.search(
         r"(?:^|[.!?।]\s+)(?:or|and|but|including|such as|which|ya|aur)\s|(?:^|[।.]\s+)(?:या|और|जिसमें)\s|^[,;:]|[,;:]$|\b(?:and|or|of|for|the|with)\s*[.]?$",
@@ -37,6 +37,23 @@ def sentence(text):
         re.IGNORECASE,
     ):
         raise Rejected("fragment")
+    if lang == "en" and not re.search(
+        r"\b(?:is|are|were|was|will|would|shall|should|can|may|must|do|does|has|have|need|needs|requires?|offers?|earns?|includes?|covers?|provides|holds?|runs|ranges?|pays?|allows?|applies|qualifies|supports?|manages?|helps?|keeps?|lets?|works?|takes?|gets?|use|uses|receive|receives|go|goes)\b",
+        text,
+        re.IGNORECASE,
+    ):
+        # A quoted noun phrase must not be spliced into the preceding sentence.
+        # Frame it as a listed item, without inferring eligibility or approval.
+        if re.match(r"^(?:provide|allow|support|enable|help) ", text, re.IGNORECASE):
+            text = "The listed purpose is to " + text[0].lower() + text[1:]
+        elif re.match(r"^for ", text, re.IGNORECASE):
+            text = "The guide lists " + text[4:]
+        elif re.match(r"^no .+ required[.]?$", text, re.IGNORECASE):
+            text = re.sub(r" required([.]?)$", r" is required\1", text)
+        elif len(text.split()) <= 10:
+            text = "The guide lists " + text
+        else:
+            raise Rejected("fragment")
     return text if text.endswith((".", "!", "?", "।")) else text + "."
 
 
