@@ -951,6 +951,7 @@ class Session:
         if (
             not writer
             or topic(q) in {"compare", "liquidity"}
+            and not re.search(r"minimum|न्यूनतम|कम से कम", q)
             or self.context == "public_fd"
             and topic(q) in {None, "fd"}
         ) and (

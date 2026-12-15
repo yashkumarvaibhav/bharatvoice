@@ -239,7 +239,12 @@ def lookup(q, lang):
         re.IGNORECASE,
     ):
         return None
-    if result := rates(q, lang) or exact_bundle(q, lang) or loan_fields(keys, lang):
+    if (
+        result := rates(q, lang)
+        or exact_bundle(q, lang)
+        or loan_fields(keys, lang)
+        or tariff_fields(q, lang)
+    ):
         return result
     # Only closed combinations can take the deterministic path. Remaining
     # attributes and exceptions go to the quote writer as a complete bundle.
@@ -374,12 +379,9 @@ def exact_bundle(q, lang):
         "close",
         "grace",
         "pause",
-        "missed payment",
         "default",
         "consecutive",
         "failure",
-        "missed instalment",
-        "missed installment",
         "nomination",
         "nominee",
         "tax",
@@ -528,8 +530,6 @@ def exact_bundle(q, lang):
             "account",
             "salary",
             "purpose",
-            "repayment",
-            "required",
             "document",
             "foreclose",
             "age",
@@ -539,7 +539,7 @@ def exact_bundle(q, lang):
             "collateralized",
             "ब्याज",
             "आवेदन",
-        } - {"repayment"}:
+        }:
             return None
         requests = []
         if keys & {"maximum", "most", "upper", "ceiling"} and (
@@ -581,7 +581,13 @@ def exact_bundle(q, lang):
             options.append(row)
         if not options:
             return None
-        row = min(options, key=lambda r: len(r["quote"]))
+        row = min(
+            options,
+            key=lambda r: (
+                "year" in terms(r["value"]) if attr == "tenure" else False,
+                len(r["quote"]),
+            ),
+        )
         p = approved_passages()[row["id"]]
         value = row["value"]
         if attr == "interest":
@@ -944,3 +950,88 @@ def named_fields(q, lang):
     if len(lines) == len(selected):
         return reply(lang, lines, sources)
     return None
+
+
+def tariff_fields(q, lang):
+    """Resolve named exceptions and default/exception comparisons from one complete row."""
+    keys = terms(q)
+    if (
+        "debit" not in keys
+        or "card" not in keys
+        or not keys & {"replacement", "markup"}
+    ):
+        return None
+    if keys & {
+        "credit",
+        "loan",
+        "annual",
+        "renewal",
+        "reward",
+        "waiver",
+        "atm",
+        "fee-free",
+        "discount",
+        "student",
+        "monthly",
+        "business",
+        "lost",
+        "delivery",
+        "courier",
+        "time",
+    }:
+        return None
+    selected = keys & SAVINGS
+    if not selected:
+        return None
+    focus = "replacement" if "replacement" in keys else "markup"
+    matches = [
+        (p, r)
+        for p, r in indexes()[1]
+        if "debit" in terms(r["product"])
+        and focus in terms(r["value"])
+        and selected <= terms(r["value"])
+    ]
+    if len(matches) != 1:
+        return None
+    p, r = matches[0]
+    value = r["value"]
+    fields = {}
+    if focus == "replacement":
+        for amount, variant in re.findall(
+            r"(₹\s*[\d,]+) for (\w+) account", value, re.IGNORECASE
+        ):
+            fields[variant.lower()] = amount
+    else:
+        for variant, rate in re.findall(r"\b([\w]+) - (\d+(?:\.\d+)?%)", value):
+            fields[variant.lower()] = rate
+        for rate, names in re.findall(r"\(([\d.]+%) for ([^)]+)\)", value):
+            for name in names.split(","):
+                if terms(name) <= keys:
+                    fields[name.strip().lower()] = rate
+                    selected.add(name.strip().lower())
+        if keys & {"chartered", "secretary"} and not any(
+            " " in name for name in selected
+        ):
+            return None
+    if not selected <= fields.keys():
+        return None
+    lines = []
+    for name in sorted(selected):
+        label = name.title()
+        amount = fields[name]
+        lines.append(
+            {
+                "en": f"{label} {focus}: {amount}.",
+                "hi": f"{label} का {focus} {amount} है।",
+                "hinglish": f"{label} ka {focus} {amount} hai.",
+            }[lang]
+        )
+    if m := re.search(r"GST applicable at (\d+%)", value):
+        lines.append(
+            {
+                "en": f"GST of {m[1]} applies to charges.",
+                "hi": f"शुल्क पर {m[1]} GST लागू है।",
+                "hinglish": f"Charges par {m[1]} GST alag hai.",
+            }[lang]
+        )
+    return reply(lang, lines, [p])

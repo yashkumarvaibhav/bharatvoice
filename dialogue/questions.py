@@ -99,6 +99,7 @@ def topic(q):
     for clue, label in (
         (r"nominee|नामांक", "nominee"),
         (r"pause|suspend|रोक", "pause period"),
+        (r"cutoff|deadline|time limit", "delivery deadline"),
         (r"delivery|courier|कूरियर", "delivery charges"),
         (r"reschedule|shift|moving|change|बदल", "change request"),
         (r"payout|proceeds", "maturity proceeds"),

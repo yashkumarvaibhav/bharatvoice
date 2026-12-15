@@ -98,6 +98,8 @@ def test_private_bypasses_writer(monkeypatch, q):
 
 
 def test_public_cascade_single_call_and_fail_closed(monkeypatch):
+    # Exercise the writer fallback independently of the new compiled table.
+    monkeypatch.setattr("dialogue.lookup.lookup", lambda *_: None)
     from dialogue import generation
     from dialogue.llm import Model
     from dialogue.session import Session

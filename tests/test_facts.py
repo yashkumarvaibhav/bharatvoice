@@ -27,3 +27,12 @@ def test_exact_interest_slots():
         "Regular FD rate for 17 months with tax benefits",
     ):
         assert lookup(q, "en") is None
+
+
+def test_conditional_charges_and_uncovered_qualifier():
+    assert lookup(
+        "Debit card replacement charges for Ivy and Shakti?", "en"
+    ).text.startswith("Ivy replacement: ₹ 0. Shakti replacement: ₹ 280.")
+    assert lookup("How many monthly RD instalments can be missed?", "en") is None
+    assert lookup("Can I have free airport visits on Altura?", "en") is None
+    assert lookup("How much are the fees to change my EMI date?", "en") is None

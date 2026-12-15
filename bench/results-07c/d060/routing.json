@@ -180,9 +180,9 @@
     },
     {
       "row": 26,
-      "route": "writer",
-      "kind": "handoff",
-      "reason": "unknown",
+      "route": "facts",
+      "kind": "answer",
+      "reason": null,
       "dispatch": []
     },
     {
