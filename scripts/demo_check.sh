@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Disposable local HTTPS rehearsal. No real secrets, cloud providers or external CA.
+set -euo pipefail
+export COMPOSE_FILE=compose.production.yaml COMPOSE_PROJECT_NAME=bv06a-$(openssl rand -hex 6)
+export SITE=bharatvoice.localhost ISSUER=internal BIND_IP=127.0.0.1
+export DEMO_ORIGINS=https://$SITE DEMO_TURNS=3 DEMO_SECONDS=90 DEMO_CONCURRENCY=2
+export SPEECH=fake DAILY_CENTS=0 TOTAL_CENTS=0 OPENAI_API_KEY_DEMO=
+export DEMO_EXPIRES_AT=$(date -u -d '+1 hour' +%FT%TZ)
+export DEMO_ACCESS_CODE=$(openssl rand -hex 20) HMAC_KEY=$(openssl rand -hex 32) KEYPAD_KEY=$(openssl rand -hex 32)
+tmp=$(mktemp -d)
+cleanup() {
+  docker compose down --volumes --rmi local
+  rm -rf "$tmp"
+}
+trap cleanup EXIT
+docker compose up --build -d --wait --wait-timeout 120
+test "$(docker compose exec -T app id -u)" = 10001
+for service in app db; do
+  test "$(docker inspect -f '{{len .HostConfig.PortBindings}}' "$(docker compose ps -q "$service")")" = 0
+done
+docker compose exec -T app python - <<'PY'
+from urllib.request import urlopen
+from dialogue.answers import answer
+assert answer("compare savings and FD", "en").citations
+assert b"Agent console" in urlopen("http://localhost:8011/").read()
+assert b"SIMULATED" in urlopen("http://localhost:8011/queue").read()
+PY
+test "$(curl -sS --retry 10 --retry-connrefused -o /dev/null -w '%{redirect_url}' "http://$SITE/")" = "$DEMO_ORIGINS/"
+docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt "$tmp/ca.crt"
+curl --cacert "$tmp/ca.crt" -fsS "$DEMO_ORIGINS/healthz" | grep -q SIMULATED
+for path in console console.html console.js web/console.html web/console.js queue internal/calls/demo/keypad docs openapi.json; do
+  test "$(curl --cacert "$tmp/ca.crt" -sS -o /dev/null -w '%{http_code}' "$DEMO_ORIGINS/$path")" = 404
+done
+uv run --frozen python - "$tmp/ca.crt" <<'PY'
+import asyncio,os,ssl,sys
+from websockets.asyncio.client import connect
+from websockets.exceptions import InvalidStatus
+
+async def check():
+    ctx = ssl.create_default_context(cafile=sys.argv[1])
+    for origin in (None, "http://"+os.environ["SITE"], os.environ["DEMO_ORIGINS"]+".example"):
+        try:
+            async with connect("wss://"+os.environ["SITE"]+"/call",origin=origin,
+                               ssl=ctx,host="127.0.0.1",proxy=None):
+                raise AssertionError("Unexpected admission")
+        except InvalidStatus as exc:
+            assert exc.response.status_code == 403
+asyncio.run(check())
+PY
+DEMO_PIN=$(openssl s_client -connect 127.0.0.1:443 -servername "$SITE" </dev/null 2>/dev/null |
+  openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl base64)
+export DEMO_PIN
+docker compose exec -T app cat /state/.demo-codes.json | node scripts/demo_check.js
+docker compose logs > "$tmp/logs"
+docker compose exec -T app cat /state/.demo-codes.json | python3 -c '
+import json,os,sys
+logs = open(sys.argv[1]).read()
+assert all(os.environ[name] not in logs for name in ["DEMO_ACCESS_CODE","HMAC_KEY","KEYPAD_KEY"])
+assert all(row["code"] not in logs for row in json.load(sys.stdin))
+assert "Permanently block my debit card" not in logs
+' "$tmp/logs"

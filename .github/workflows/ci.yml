@@ -5,7 +5,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 7
     services:
       postgres:
         image: postgres:16-alpine
@@ -32,6 +32,7 @@ jobs:
       - run: make test
       - run: uv run --frozen python -m scripts.integration
       - run: CAPTURE=1 uv run --frozen python -m scripts.live_check
+      - run: CAPTURE=1 scripts/demo_check.sh
       - if: always()
         uses: actions/upload-artifact@v4
         with:
