@@ -107,6 +107,11 @@ def tags(text):
         words.discard("personal")
     if "credit" in words and "card" not in words:
         words.discard("credit")
+    if "loan" not in words:
+        words.discard("home")
+    if "emi" in words and "replacement" in words:
+        words.discard("replacement")
+        words.add("conversion")
     return words
 
 
@@ -229,7 +234,7 @@ def scope(q, p, quote, conditions, spoken):
     if (
         "age" in requested
         and "age" in src
-        and "kid" in requested
+        and "account" in src
         and ("card" in requested) != ("card" in src)
     ):
         raise Rejected("attribute")
@@ -314,7 +319,6 @@ def scope(q, p, quote, conditions, spoken):
             "fee",
             "joining",
             "membership",
-            "free",
             "month",
             "renewal",
             "charge",
@@ -432,6 +436,18 @@ def relation(text, quote):
         )
     ):
         raise Rejected("gst")
+    if ("successful" in src and re.search(r"failed|unsuccessful|विफल|असफल", line)) or (
+        re.search(r"per (?:successful |completed )?\w+", src)
+        and "month" in line
+        and "month" not in src
+    ):
+        raise Rejected("condition")
+    if (
+        re.search(r"up ?to|maximum", src)
+        and re.search("at minimum|at least|not less|कम से कम", line)
+        and "minimum" not in src
+    ):
+        raise Rejected("bound")
     if "gst" in line and "gst" not in src:
         raise Rejected("gst")
     for m in re.finditer(r"\b(minimum|maximum)\b\s*(?:of|is|:)?\s*₹?\s*([\d.]+)", src):
@@ -462,6 +478,30 @@ def bind_columns(q, p, quote, conditions, text):
     cols = [c.strip() for c in quote.split("|")]
     heading = p["section"][-1]
     rates = {v for v, u, _ in numbers(text) if u == "%"}
+    # Bind each spoken quantity to the selected named column, even when
+    # another column in the same row contains the proposed number.
+    from kb.pack import fields
+
+    named = fields(p)
+    if isinstance(named, dict):
+        for axis in ({"urban", "core"}, {"inward", "outward"}):
+            columns = {
+                key: cell
+                for label, cell in named.items()
+                for key in terms(label) & axis
+            }
+            if len(columns) != 2:
+                continue
+            for number, _, m in numbers(text):
+                prefix = normalized(text)[: m.start()]
+                roles = re.findall(r"\b(?:" + "|".join(sorted(axis)) + r")\b", prefix)
+                choice = {roles[-1]} if roles else (stated & axis or keys & axis)
+                if keys & axis and not choice <= keys:
+                    raise Rejected("column")
+                if not choice or any(
+                    number not in {v for v, _, _ in numbers(columns[r])} for r in choice
+                ):
+                    raise Rejected("column")
     if slab(p):
         residence = next((k for k in ("nre", "nro") if k in keys), "domestic")
         if residence not in terms(section(p)) or not any(

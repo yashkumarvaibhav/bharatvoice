@@ -3,8 +3,8 @@ import json
 import pytest
 
 from dialogue.session import Session
-from scripts.benchmark.answers import OUT
 from scripts.benchmark.boundaries import measure
+from scripts.benchmark.fix1 import OUT
 
 
 def test_public_routes():

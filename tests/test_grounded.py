@@ -115,15 +115,15 @@ def test_public_cascade_single_call_and_fail_closed(monkeypatch):
             return {
                 "claims": [
                     {
-                        "ids": ["casa-p956"],
-                        "subject": "RD",
-                        "attribute": "instalment",
-                        "value": "₹100",
-                        "qualifiers": "minimum monthly",
+                        "id": "casa-p956",
+                        "quote": "Minimum monthly installment: Rs 100.",
+                        "aspect": "instalment",
+                        "conditions": "RD",
                         "text": text,
                     }
                 ],
-                "missing": [],
+                "missing": "",
+                "clarify": "",
             }
 
         monkeypatch.setattr(generation, "completion", complete)
@@ -147,7 +147,7 @@ def test_table_corruptions_are_rejected():
 
 def test_relevance_uses_requested_feature():
     from dialogue.answers import approved_passages
-    from dialogue.generation import relevant
+    from dialogue.claims import relevant
     from scripts.benchmark.products import matches
 
     rows = approved_passages()
@@ -163,7 +163,7 @@ def test_relevance_uses_requested_feature():
     assert not matches("23", "Effective 2026-04-23.")
 
 
-def test_template_and_weak_query_never_reach_writer(monkeypatch):
+def test_template_bypasses_writer_and_weak_query_cannot_publish(monkeypatch):
     from dialogue import generation
     from dialogue.llm import Model
     from dialogue.session import Session
@@ -179,7 +179,7 @@ def test_template_and_weak_query_never_reach_writer(monkeypatch):
     session.cascade = True
     assert session.turn("Compare savings and FD").citations and not stages
     assert session.turn("Are asteroid samples insured in a locker?").reason == "unknown"
-    assert not stages
+    assert stages == ["writer"]
 
 
 def test_call_exposes_only_public_citation_metadata(caller, db, monkeypatch):
@@ -192,15 +192,15 @@ def test_call_exposes_only_public_citation_metadata(caller, db, monkeypatch):
         return {
             "claims": [
                 {
-                    "ids": ["rates-5-0-4"],
-                    "subject": "Vetta card",
-                    "attribute": "fee",
-                    "value": "₹2,999",
-                    "qualifiers": "annual",
+                    "id": "rates-5-0-4",
+                    "quote": "Vetta card | (Annual Fee) – 2,999",
+                    "aspect": "annual fee",
+                    "conditions": "Vetta",
                     "text": "The Vetta card annual fee is ₹2,999.",
                 }
             ],
-            "missing": [],
+            "missing": "",
+            "clarify": "",
         }
 
     monkeypatch.setattr(generation, "completion", complete)
@@ -228,7 +228,7 @@ def test_call_exposes_only_public_citation_metadata(caller, db, monkeypatch):
 
 def test_vehicle_qualification_cannot_be_invented_by_rewrite():
     from dialogue.answers import approved_passages
-    from dialogue.generation import relevant
+    from dialogue.claims import relevant
     from dialogue.grounding import Rejected, checked
 
     used = approved_passages()["rates-4-0-10"]
@@ -251,7 +251,7 @@ def test_vehicle_qualification_cannot_be_invented_by_rewrite():
 
 def test_processing_description_is_not_a_charge():
     from dialogue.answers import approved_passages
-    from dialogue.generation import relevant
+    from dialogue.claims import relevant
     from dialogue.grounding import Rejected, checked
 
     feature = approved_passages()["assets-p171"]
@@ -269,7 +269,7 @@ def test_processing_description_is_not_a_charge():
 def test_saved_generated_answers_pass_current_checker():
     """Recheck the recorded drafts after tightening processing charge evidence."""
     from dialogue.answers import approved_passages
-    from dialogue.generation import relevant
+    from dialogue.claims import relevant
     from dialogue.grounding import checked
     from scripts.benchmark.grounded import OUT
 

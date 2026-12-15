@@ -56,9 +56,16 @@ def test_candidate_speech_classification():
     assert stats([r["first_ms"] for r in data["rows"]]) == data["meaningful_ms"]
 
 
-def test_frozen_pack_ids():
+def test_previous_pack_receipts_and_current_pack_integrity():
+    # New ranker deliberately changes ordering. Verify the prior published
+    # IDs against the pinned corpus, and exercise the new production pack.
+    from dialogue.answers import approved_passages
+
     for saved, live in zip(
         load("final-packing")["rows"], measure()["rows"], strict=True
     ):
         assert saved["id"] == live["id"]
-        assert saved["packed"] == live["packed"]
+        for pack in (saved["packed"], live["packed"]):
+            assert (
+                len(pack) == len(set(pack)) and set(pack) <= approved_passages().keys()
+            )

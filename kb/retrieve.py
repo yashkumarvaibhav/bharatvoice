@@ -168,7 +168,8 @@ def canonical(text):
 def terms(text):
     return {
         w
-        if w in {"vikaas", "imps", "access", "alturaplus", "zenithplus", "xpress"}
+        if w
+        in {"vikaas", "imps", "rtgs", "access", "alturaplus", "zenithplus", "xpress"}
         else w.removesuffix("s")
         for w in re.findall(r"[a-z]+|[ऀ-ॣ॰-ॿ]+|[0-9]+", canonical(text))
         if w not in STOP and len(w) > 1

@@ -1,0 +1,697 @@
+{
+  "bank": "SIMULATED",
+  "historical": {
+    "bank": "SIMULATED",
+    "n": 18,
+    "rejected": 18,
+    "rows": [
+      {
+        "passage": "rates-5-0-4",
+        "language": "en",
+        "reason": "quantity"
+      },
+      {
+        "passage": "rates-5-0-4",
+        "language": "hi",
+        "reason": "quantity"
+      },
+      {
+        "passage": "rates-5-0-4",
+        "language": "hinglish",
+        "reason": "quantity"
+      },
+      {
+        "passage": "rates-5-0-4",
+        "language": "en",
+        "reason": "name_or_word"
+      },
+      {
+        "passage": "rates-5-0-4",
+        "language": "hi",
+        "reason": "name_or_word"
+      },
+      {
+        "passage": "rates-5-0-5",
+        "language": "en",
+        "reason": "name_or_word"
+      },
+      {
+        "passage": "rates-5-0-34",
+        "language": "en",
+        "reason": "column"
+      },
+      {
+        "passage": "rates-4-0-20",
+        "language": "en",
+        "reason": "column"
+      },
+      {
+        "passage": "rates-4-1-7",
+        "language": "en",
+        "reason": "column"
+      },
+      {
+        "passage": "rates-2-0-10",
+        "language": "en",
+        "reason": "column"
+      },
+      {
+        "passage": "rates-2-0-10",
+        "language": "hi",
+        "reason": "quantity"
+      },
+      {
+        "passage": "rates-2-0-10",
+        "language": "hinglish",
+        "reason": "slab"
+      },
+      {
+        "passage": "assets-p7",
+        "language": "hinglish",
+        "reason": "quantity"
+      },
+      {
+        "passage": "assets-p7",
+        "language": "hi",
+        "reason": "quantity"
+      },
+      {
+        "passage": "assets-p9",
+        "language": "en",
+        "reason": "quantity"
+      },
+      {
+        "passage": "assets-p9",
+        "language": "hinglish",
+        "reason": "quantity"
+      },
+      {
+        "passage": "assets-p11",
+        "language": "en",
+        "reason": "undated_rate"
+      },
+      {
+        "passage": "rates-7-0-7",
+        "language": "en",
+        "reason": "column"
+      }
+    ]
+  },
+  "rejected": 63,
+  "accepted": 30,
+  "mutations": [
+    {
+      "source": "rates-2-0-10",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "Regular rate is 7.10%.",
+      "reason": "category"
+    },
+    {
+      "source": "rates-2-0-10",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "Senior rate is 7.10%.",
+      "reason": "column"
+    },
+    {
+      "source": "rates-2-0-10",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "Senior rate is 7.20%.",
+      "reason": "column"
+    },
+    {
+      "source": "rates-2-0-10",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "I am 45. Domestic callable FD for 15 months?",
+      "reason": "category"
+    },
+    {
+      "source": "rates-2-0-10",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "Senior NRO FD for 15 months?",
+      "reason": "variant"
+    },
+    {
+      "source": "rates-2-0-10",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "Senior domestic FD for 16 months?",
+      "reason": "slab"
+    },
+    {
+      "source": "rates-2-0-10",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "Senior domestic FD for 15 months at ₹4 crore?",
+      "reason": "amount"
+    },
+    {
+      "source": "rates-2-0-10",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "Senior domestic FD for 13 months?",
+      "reason": "category"
+    },
+    {
+      "source": "rates-2-0-10",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "Regular NRE FD rate for 13 months?",
+      "reason": "variant"
+    },
+    {
+      "source": "rates-2-0-10",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "Regular domestic FD for 12 months?",
+      "reason": "slab"
+    },
+    {
+      "source": "rates-2-0-10",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "Regular rate is 7.60%.",
+      "reason": "column"
+    },
+    {
+      "source": "rates-2-0-10",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "Non-callable regular rate is 7.20%.",
+      "reason": "callability"
+    },
+    {
+      "source": "rates-2-0-10",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "I am 70 years old. FD rate for 13 months?",
+      "reason": "category"
+    },
+    {
+      "source": "rates-2-0-27",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "Regular NRO non-callable FD rate for ₹40 lakh over 15 months?",
+      "reason": "amount"
+    },
+    {
+      "source": "rates-2-0-27",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "Non-callable rate is 7.10%.",
+      "reason": "column"
+    },
+    {
+      "source": "rates-2-0-27",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "NRO callable FD for 15 months at ₹2 crore?",
+      "reason": "callability"
+    },
+    {
+      "source": "rates-5-0-29",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "The fee is 15% of total due, minimum ₹1,300 and maximum ₹10.",
+      "reason": "bound"
+    },
+    {
+      "source": "rates-5-0-29",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "The fee is 15% of total due, floor ₹1,300 and cap ₹10.",
+      "reason": "bound"
+    },
+    {
+      "source": "rates-5-0-29",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "The fee is 15% of total due, max ₹10.",
+      "reason": "bound"
+    },
+    {
+      "source": "rates-5-0-29",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "The fee is 15% of total due, minimum ₹15.",
+      "reason": "quantity"
+    },
+    {
+      "source": "rates-5-0-29",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "The fee is 15% of total due including GST.",
+      "reason": "gst"
+    },
+    {
+      "source": "rates-5-0-35",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "Each redemption costs ₹99 including GST.",
+      "reason": "gst"
+    },
+    {
+      "source": "rates-5-0-35",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "Each redemption costs ₹99.",
+      "reason": "gst"
+    },
+    {
+      "source": "rates-5-0-35",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "Each failed redemption costs ₹99 plus GST.",
+      "reason": "condition"
+    },
+    {
+      "source": "rates-5-0-35",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "The monthly fee is ₹99 plus GST.",
+      "reason": "condition"
+    },
+    {
+      "source": "rates-5-0-35",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "Each redemption costs 99% plus GST.",
+      "reason": "quantity"
+    },
+    {
+      "source": "rates-5-0-4",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "Zenith annual fee?",
+      "reason": "variant"
+    },
+    {
+      "source": "rates-5-0-4",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "Vetta debit card annual fee?",
+      "reason": "variant"
+    },
+    {
+      "source": "rates-5-0-4",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "Vetta monthly fee is ₹2,999.",
+      "reason": "frequency"
+    },
+    {
+      "source": "rates-5-0-4",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "Vetta annual fee is not ₹2,999.",
+      "reason": "polarity"
+    },
+    {
+      "source": "rates-5-0-4",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "Zenith annual fee is ₹2,999.",
+      "reason": "condition"
+    },
+    {
+      "source": "rates-5-0-4",
+      "control": "accepted",
+      "field": "conditions",
+      "mutation": "Zenith card",
+      "reason": "condition"
+    },
+    {
+      "source": "rates-5-0-4",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "Vetta annual fee is ₹2,999 from 2025-06-01.",
+      "reason": "quantity"
+    },
+    {
+      "source": "rates-4-0-5",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "Used car loan processing charges?",
+      "reason": "variant"
+    },
+    {
+      "source": "rates-4-0-5",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "New tractor loan processing charges?",
+      "reason": "variant"
+    },
+    {
+      "source": "rates-4-0-5",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "Processing fee is up to 17%.",
+      "reason": "column"
+    },
+    {
+      "source": "rates-4-0-5",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "Used car loan processing fee is up to 2%.",
+      "reason": "condition"
+    },
+    {
+      "source": "rates-4-0-5",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "New car loan interest rate?",
+      "reason": "attribute"
+    },
+    {
+      "source": "rates-4-0-20",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "Personal loan processing charges?",
+      "reason": "variant"
+    },
+    {
+      "source": "rates-4-0-20",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "Housing loan processing charges?",
+      "reason": "variant"
+    },
+    {
+      "source": "rates-4-0-20",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "Processing fee is up to 24%.",
+      "reason": "column"
+    },
+    {
+      "source": "rates-4-0-20",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "Processing fee is at least 1%.",
+      "reason": "bound"
+    },
+    {
+      "source": "rates-3-1-15",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "Xpress Loan processing fee?",
+      "reason": "variant"
+    },
+    {
+      "source": "rates-3-1-15",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "SmartLoan processing fee?",
+      "reason": "variant"
+    },
+    {
+      "source": "rates-3-1-15",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "Gold loan processing fee?",
+      "reason": "variant"
+    },
+    {
+      "source": "rates-3-1-15",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "Processing is up to 30%, minimum ₹2,000.",
+      "reason": "column"
+    },
+    {
+      "source": "rates-4-1-7",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "Small locker category B rent?",
+      "reason": "variant"
+    },
+    {
+      "source": "rates-4-1-7",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "Medium locker category A rent?",
+      "reason": "column"
+    },
+    {
+      "source": "rates-4-1-7",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "Category B rent is ₹2,800.",
+      "reason": "column"
+    },
+    {
+      "source": "rates-4-1-7",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "Category A rent is ₹2,400.",
+      "reason": "column"
+    },
+    {
+      "source": "rates-1-1-11",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "Value current account minimum balance for Urban branches?",
+      "reason": "variant"
+    },
+    {
+      "source": "rates-1-1-11",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "Royale Savings minimum balance for urban branches?",
+      "reason": "variant"
+    },
+    {
+      "source": "rates-1-1-11",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "Urban balance is ₹5,000 AMB.",
+      "reason": "column"
+    },
+    {
+      "source": "rates-1-1-11",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "Core balance is ₹10,000 AMB.",
+      "reason": "column"
+    },
+    {
+      "source": "rates-6-0-7",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "Platinum debit card fee?",
+      "reason": "product"
+    },
+    {
+      "source": "rates-6-0-7",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "Gold credit card fee?",
+      "reason": "variant"
+    },
+    {
+      "source": "rates-6-0-7",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "Royale debit card fee?",
+      "reason": "product"
+    },
+    {
+      "source": "assets-p14",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "Collateral is required.",
+      "reason": "polarity"
+    },
+    {
+      "source": "assets-p14",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "Gold loan collateral requirement?",
+      "reason": "variant"
+    },
+    {
+      "source": "assets-p14",
+      "control": "accepted",
+      "field": "quote",
+      "mutation": "Security is required.",
+      "reason": "quote"
+    },
+    {
+      "source": "rates-7-0-7",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "Inward RTGS fee?",
+      "reason": "column"
+    },
+    {
+      "source": "rates-7-0-7",
+      "control": "accepted",
+      "field": "text",
+      "mutation": "Inward RTGS costs ₹10.",
+      "reason": "column"
+    },
+    {
+      "source": "rates-7-0-7",
+      "control": "accepted",
+      "field": "question",
+      "mutation": "Outward NEFT fee?",
+      "reason": "variant"
+    }
+  ],
+  "paraphrases": [
+    {
+      "id": "assets-p87",
+      "language": "en",
+      "result": "answer"
+    },
+    {
+      "id": "assets-p87",
+      "language": "hi",
+      "result": "answer"
+    },
+    {
+      "id": "assets-p87",
+      "language": "hinglish",
+      "result": "answer"
+    },
+    {
+      "id": "assets-p561",
+      "language": "en",
+      "result": "answer"
+    },
+    {
+      "id": "assets-p561",
+      "language": "hi",
+      "result": "answer"
+    },
+    {
+      "id": "assets-p561",
+      "language": "hinglish",
+      "result": "answer"
+    },
+    {
+      "id": "assets-p563",
+      "language": "en",
+      "result": "answer"
+    },
+    {
+      "id": "assets-p563",
+      "language": "hi",
+      "result": "answer"
+    },
+    {
+      "id": "assets-p563",
+      "language": "hinglish",
+      "result": "answer"
+    },
+    {
+      "id": "casa-p161",
+      "language": "en",
+      "result": "answer"
+    },
+    {
+      "id": "casa-p161",
+      "language": "hi",
+      "result": "answer"
+    },
+    {
+      "id": "casa-p161",
+      "language": "hinglish",
+      "result": "answer"
+    },
+    {
+      "id": "casa-p239",
+      "language": "en",
+      "result": "answer"
+    },
+    {
+      "id": "casa-p239",
+      "language": "hi",
+      "result": "answer"
+    },
+    {
+      "id": "casa-p239",
+      "language": "hinglish",
+      "result": "answer"
+    },
+    {
+      "id": "mf-p5",
+      "language": "en",
+      "result": "answer"
+    },
+    {
+      "id": "mf-p5",
+      "language": "hi",
+      "result": "answer"
+    },
+    {
+      "id": "mf-p5",
+      "language": "hinglish",
+      "result": "answer"
+    },
+    {
+      "id": "casa-p186",
+      "language": "en",
+      "result": "answer"
+    },
+    {
+      "id": "casa-p186",
+      "language": "hi",
+      "result": "answer"
+    },
+    {
+      "id": "casa-p186",
+      "language": "hinglish",
+      "result": "answer"
+    },
+    {
+      "id": "assets-p550",
+      "language": "en",
+      "result": "answer"
+    },
+    {
+      "id": "assets-p550",
+      "language": "hi",
+      "result": "answer"
+    },
+    {
+      "id": "assets-p550",
+      "language": "hinglish",
+      "result": "answer"
+    },
+    {
+      "id": "casa-p966",
+      "language": "en",
+      "result": "answer"
+    },
+    {
+      "id": "casa-p966",
+      "language": "hi",
+      "result": "answer"
+    },
+    {
+      "id": "casa-p966",
+      "language": "hinglish",
+      "result": "answer"
+    },
+    {
+      "id": "assets-p568",
+      "language": "en",
+      "result": "answer"
+    },
+    {
+      "id": "assets-p568",
+      "language": "hi",
+      "result": "answer"
+    },
+    {
+      "id": "assets-p568",
+      "language": "hinglish",
+      "result": "answer"
+    }
+  ]
+}

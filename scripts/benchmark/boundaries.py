@@ -25,7 +25,7 @@ def measure():
             patch.object(model, "propose", return_value=None),
             patch(
                 "dialogue.generation.completion",
-                return_value={"claims": [], "missing": []},
+                return_value={"claims": [], "missing": "", "clarify": ""},
             ),
         ):
             reply = session.turn(q)

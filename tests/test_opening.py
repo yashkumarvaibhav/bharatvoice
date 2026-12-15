@@ -6,8 +6,7 @@ import httpx
 import pytest
 
 from dialogue.answers import approved_passages
-from dialogue.claims import choices
-from dialogue.generation import stream_response
+from dialogue.writer import stream_response
 from scripts.benchmark.semantic import proposal
 from voice.early import Opening
 from voice.playback import sentences
@@ -17,10 +16,13 @@ from voice.playback import sentences
 def test_stream_check_before_prefetch(valid):
     p = approved_passages()["rates-5-0-29"]
     q = "Credit card late payment charges?"
-    fields = next(choices(p, q, "en"))
-    part = proposal([p["id"]], fields)
+    part = proposal(
+        p["id"], "Late payment costs 15% of total due, minimum ₹10, maximum ₹1300."
+    )
     if not valid:
-        part["qualifiers"] = "total due; min ₹1300 max ₹10"
+        part["text"] = (
+            "Late payment costs 15% of total due, minimum ₹1300, maximum ₹10."
+        )
     prefix = '{"claims":[' + json.dumps(part)
     opening = Mock()
 

@@ -104,8 +104,30 @@ def relevant(question, subject, aspect, p):
 def attribute(q, p, quote):
     keys = terms(q)
     source = terms(section(p) + " " + quote)
+    if (
+        "insurance" in keys
+        and "insurance" not in source
+        and not keys & {"tenure", "age", "document", "interest"}
+    ):
+        raise Rejected("attribute")
+    if "joining" in keys and "joining" not in source:
+        raise Rejected("attribute")
+    if "maintenance" in keys and "maintenance" not in source:
+        raise Rejected("attribute")
+    if "markup" in keys and "markup" not in source:
+        raise Rejected("attribute")
+    if "card" in keys and "annual" in keys and "fee" in keys and "annual" not in source:
+        raise Rejected("attribute")
     asked = keys & FOCUS
-    if asked and not any(asked & group and source & group for group in FEATURES):
+    if p["page"] and re.search(r"₹|Rs\.|INR", quote):
+        source.add("fee")
+    if "wedding" in keys and "wedding" in source:
+        asked.add("wedding")
+    if (
+        asked
+        and not (asked & source)
+        and not any(asked & group and source & group for group in FEATURES)
+    ):
         raise Rejected("attribute")
     if (
         "fee" in keys
@@ -135,7 +157,7 @@ def attribute(q, p, quote):
     if (
         "age" in keys
         and not keys
-        & {"document", "amount", "eligibility", "purity", "rate", "interest"}
+        & {"document", "tenure", "amount", "eligibility", "purity", "rate", "interest"}
         and not source & {"age", "year"}
     ):
         raise Rejected("attribute")
@@ -343,6 +365,9 @@ def compose(q, lang, candidates, output, diagnostic):
                 "hinglish": f"{DATE} se lagu.",
             }[lang]
         )
+    named = terms(missing) & ATTRIBUTES.keys()
+    if named and not named & terms(q):
+        missing = ""
     if failures or missing:
         diagnostic["partial"] = True
         gap = next(
