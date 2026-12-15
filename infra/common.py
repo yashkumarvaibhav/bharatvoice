@@ -42,13 +42,14 @@ def aws(*args, interactive=False):
     result = subprocess.run(
         ["aws", *args, "--output", "json"],
         env=env,
+        check=False,
         capture_output=not interactive,
         text=True,
     )
     if result.returncode:
         # Argument parsing errors can contain file contents. Only surface service errors.
         error = (result.stderr or "").strip()
-        if error.startswith("An error occurred (") and " when calling the " in error:
+        if "An error occurred (" in error and " when calling the " in error:
             raise SystemExit(error)
         raise SystemExit(f"{args[0]} {args[1]} failed locally or session expired")
     if not interactive and result.stdout.strip():

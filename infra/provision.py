@@ -77,7 +77,7 @@ def provision(tmp):
     pub = key.with_suffix(".pub").read_text()
     response = subprocess.run(
         ["gh", "api", f"repos/{REPO}/keys", "--input", "-"],
-        input=json.dumps(dict(title=KEY_TITLE, key=pub, read_only=True)),
+        input=json.dumps({"title": KEY_TITLE, "key": pub, "read_only": True}),
         capture_output=True,
         text=True,
         check=True,
