@@ -243,16 +243,9 @@ def spoken_labels(text):
     )
 
 
-WAIT = {
-    "en": "Let me check that.",
-    "hi": "मैं जानकारी देखती हूँ।",
-    "hinglish": "Main check karti hoon.",
-}
-
-
 class MiniSpeech:
-    def acknowledgement(self, language):
-        return b"".join(self.prompts.get((language, WAIT[language]), ()))
+    def acknowledgement(self, language, text):
+        return b"".join(self.prompts.get((language, text), ()))
 
     def __init__(self, *, capped=False, caller=False):
         self.capped = capped
@@ -272,6 +265,7 @@ class MiniSpeech:
         from dialogue.actions import switch_question
         from dialogue.answers import answer, block_question, dispute_offer
         from dialogue.refusals import LINES
+        from voice.waiting import library
 
         # Reusable public introductions only. Revalidate the whole reply and
         # its sources during retrieval as usual before matching any audio.
@@ -335,7 +329,7 @@ class MiniSpeech:
             return True
 
         priority = [
-            WAIT[language],
+            *library(language),
             dispute_offer(language).text,
             fixed[0],
             *openings[:1],

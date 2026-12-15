@@ -174,7 +174,14 @@ def test_ack_requires_slow_current_work(monkeypatch):
         stream = Stream(p, p, p, p)
         stream.last_voice = monotonic() - 2
         stream.busy = True
-        monkeypatch.setattr(app.state, "ack", {"en": b"ack"}, raising=False)
+        from voice.waiting import select
+
+        monkeypatch.setattr(
+            app.state,
+            "ack",
+            {("en", select("en", "product", None)): b"ack"},
+            raising=False,
+        )
         await stream.acknowledge(-1)
         assert not sent
         await stream.acknowledge(0)
@@ -364,7 +371,7 @@ def test_hesitation_delays_commit_and_resumption_backs_off():
             await stream.frame(SILENCE)
             assert stream.guard
             await stream.event({"action": "mute"})
-            stream.ack.cancel()
+            assert stream.ack is None
 
     asyncio.run(run())
 

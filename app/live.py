@@ -30,6 +30,7 @@ from voice.playback import sentences
 from voice.providers import Recogniser, Synthesiser, Whisper
 from voice.speak import PROMPTS
 from voice.timing import current, mark, relative
+from voice.waiting import context, library, select
 
 # Partial captions are provisional. Only display closed banking vocabulary, never numbers.
 CAPTION_VOCABULARY = (
@@ -127,16 +128,15 @@ def providers():
 async def lifespan(app):
     app.state.engines = providers()
     app.state.ack = {}
-    for language, words in (
-        ("en", "One moment, I'll check."),
-        ("hi", "एक सेकंड, मैं देखती हूँ।"),
-        ("hinglish", "एक सेकंड, मैं चेक करती हूँ।"),
-    ):
-        if hasattr(app.state.engines[1], "acknowledgement"):
-            continue
-        app.state.ack[language] = b"".join(
-            [c async for c in Stock().speak(words, language)]
-        )
+    if not hasattr(app.state.engines[1], "acknowledgement"):
+
+        async def prepare(lang, words):
+            app.state.ack[lang, words] = b"".join(
+                [c async for c in Stock().speak(words, lang)]
+            )
+
+        for language in ("en", "hi", "hinglish"):
+            await asyncio.gather(*(prepare(language, t) for t in library(language)))
     app.state.key = secrets.token_bytes(32)
     try:
         yield
@@ -212,6 +212,10 @@ class Stream:
         self.paused = call.phase in PAUSED
         self.last_voice = None
         self.ack = None
+        self.last_phrase = None
+        self.wait_context = "product"
+        self.play_until = 0
+        self.public_playback = False
         self.timings = []
         self.profiles = []
         self.history = []
@@ -227,7 +231,13 @@ class Stream:
                 raise Limit
             self.remaining -= 1
 
+    def end_wait(self):
+        if self.ack:
+            self.ack.cancel()
+            self.ack = None
+
     async def stop(self):
+        self.end_wait()
         if self.output:
             self.output.cancel()
             with suppress(asyncio.CancelledError):
@@ -236,24 +246,33 @@ class Stream:
         await self.ws.send_json({"type": "stop"})
 
     async def acknowledge(self, generation):
-        # Give checked public lookups a short Nova acknowledgement as
-        # soon as the guard has released a final and retrieval has begun.
-        # Keep the usual timer for fast paths and unresolved recognition.
         end = self.last_voice
-        await asyncio.sleep(max(0, end + 1.3 - monotonic()))
-        if "retrieval" not in getattr(self, "timer", {}):
-            await asyncio.sleep(max(0, end + 1.5 - monotonic()))
-        language = self.call.session.language
-        pcm = (
-            self.tts.acknowledgement(language)
-            if hasattr(self.tts, "acknowledgement")
-            else getattr(app.state, "ack", {}).get(language)
-        )
-        if pcm and generation == self.generation and self.busy:
-            await self.ws.send_json({"type": "ack"})
-            await self.ws.send_bytes(pcm)
+        for delay in (1.3, 3.1):
+            await asyncio.sleep(max(0, end + delay - monotonic()))
+            if (
+                generation != self.generation
+                or not self.busy
+                or self.paused
+                or self.call.phase in PAUSED
+                or getattr(self.call.session, "pending", None)
+            ):
+                return
+            language = self.call.session.language
+            kind = "long" if delay > 3 else self.wait_context
+            phrase = select(language, kind, self.last_phrase)
+            pcm = (
+                self.tts.acknowledgement(language, phrase)
+                if hasattr(self.tts, "acknowledgement")
+                else getattr(app.state, "ack", {}).get((language, phrase))
+            )
+            if pcm:
+                self.last_phrase = phrase
+                await self.ws.send_json({"type": "ack"})
+                await self.ws.send_bytes(pcm)
 
-    async def speak(self, text, language, ended=None, *, private_read=False):
+    async def speak(
+        self, text, language, ended=None, *, private_read=False, deferred=None
+    ):
         mark("tts_start")
         engine = self.tts
         if private_read and getattr(engine, "local_reads", False):
@@ -263,6 +282,16 @@ class Stream:
         async with aclosing(sentences(engine, text, language)) as pcm:
             async for chunk in pcm:
                 mark("pcm")
+                if deferred is not None:
+                    # Cut any waiting audio as soon as the checked first buffer
+                    # arrives. Never queue the answer behind a filler.
+                    self.end_wait()
+                    self.busy = False
+                    await self.ws.send_json({"type": "stop"})
+                    await self.ws.send_json({"type": "reply", "view": deferred})
+                    self.public_playback = True
+                    deferred = None
+                self.play_until = max(monotonic(), self.play_until) + len(chunk) / 32000
                 if ended is not None:
                     self.timings.append(
                         round(1000 * (asyncio.get_running_loop().time() - ended))
@@ -277,14 +306,27 @@ class Stream:
 
     async def reply(self, view, ended=None):
         self.paused = self.call.phase in PAUSED
-        await self.stop()
+        deferred = (
+            view
+            if ended
+            and view.get("kind") == "answer"
+            and view.get("sources")
+            and self.ack
+            else None
+        )
+        self.busy = bool(deferred)
+        if not deferred:
+            await self.stop()
+            await self.ws.send_json({"type": "reply", "view": view})
         self.pre.clear()
-        await self.ws.send_json({"type": "reply", "view": view})
+        self.play_until = 0
+        self.public_playback = False
         self.output = self.tasks.create_task(
             self.speak(
                 view["text"],
                 view["language"],
                 ended,
+                deferred=deferred,
                 private_read=view.get("kind") == "read" and "₹" in view["text"],
             )
         )
@@ -324,6 +366,7 @@ class Stream:
                         return
                     if hypothesis.language in {"en", "hi", "hinglish"}:
                         self.call.session.detected = hypothesis.language
+                    self.wait_context = context(spoken_turn(hypothesis.text))
                     mark("worker")
                     view = await asyncio.to_thread(
                         self.call.step,
@@ -395,6 +438,7 @@ class Stream:
             self.busy = False
             await self.stop()
             self.frames = asyncio.Queue(310)
+            self.wait_context = "product"
             self.timer = {}
             self.input = self.tasks.create_task(
                 self.recognise(self.frames, self.generation, self.timer, previous)
@@ -457,6 +501,7 @@ class Stream:
         if action == "stop":
             await self.stop()
         elif action == "mute":
+            self.end_wait()
             self.clear_guard()
             self.pre.clear()
             self.generation += 1
