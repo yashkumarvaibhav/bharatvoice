@@ -1,0 +1,201 @@
+{
+  "bank": "SIMULATED",
+  "revision": "57d09fdeb13fb076eb34e9422ba8b9ff4c455078",
+  "costs": [
+    {
+      "provider": "meta",
+      "stage": "writer-muse-ember-1.1",
+      "requests": 161,
+      "settled_nanodollars": 65302774,
+      "unsettled_count": 5,
+      "held_nanodollars": 99514660
+    },
+    {
+      "provider": "openai",
+      "stage": "writer-gpt-6.2-sol",
+      "requests": 48,
+      "settled_nanodollars": 564638800,
+      "unsettled_count": 1,
+      "held_nanodollars": 158260000
+    }
+  ],
+  "sets": {
+    "hard": {
+      "cases": 23,
+      "turns": 93,
+      "empty": 0,
+      "stale": 0,
+      "target_turns": 88,
+      "explicit_inability": 34,
+      "closed_on_answer_turn": 2,
+      "unexpected_transfer": 1,
+      "unexpected_followup_transfer": 1,
+      "generic_unknown": 0,
+      "missing_without_explicit_inability": 4,
+      "two_fact_turns": 0,
+      "partially_answered": 0,
+      "table_turns": 0,
+      "table_outcomes_by_turn": {},
+      "lookups": {},
+      "latency_ms": {
+        "n": 93,
+        "p50": 5002.99,
+        "p95": 7281.92,
+        "max": 8024.44
+      },
+      "table_latency_ms": null,
+      "providers": {
+        "openai/ok": 44,
+        "meta/ok": 42,
+        "meta/TimeoutError": 4
+      },
+      "rubrics": {
+        "R1": {
+          "pass": 93,
+          "n": 93
+        },
+        "R2": {
+          "pass": 49,
+          "n": 88
+        },
+        "R3": {
+          "pass": 3,
+          "n": 4
+        },
+        "R4": {
+          "pass": 2,
+          "n": 4
+        },
+        "R5": {
+          "pass": 23,
+          "n": 23
+        },
+        "R6": {
+          "pass": 4,
+          "n": 23
+        },
+        "clarification": {
+          "pass": 0,
+          "n": 0
+        }
+      }
+    },
+    "conv": {
+      "cases": 30,
+      "turns": 78,
+      "empty": 0,
+      "stale": 0,
+      "target_turns": 20,
+      "explicit_inability": 13,
+      "closed_on_answer_turn": 1,
+      "unexpected_transfer": 1,
+      "unexpected_followup_transfer": 0,
+      "generic_unknown": 0,
+      "missing_without_explicit_inability": 3,
+      "two_fact_turns": 10,
+      "partially_answered": 6,
+      "table_turns": 0,
+      "table_outcomes_by_turn": {},
+      "lookups": {},
+      "latency_ms": {
+        "n": 78,
+        "p50": 46.39,
+        "p95": 6407.0,
+        "max": 8007.62
+      },
+      "table_latency_ms": null,
+      "providers": {
+        "meta/ok": 29,
+        "meta/TimeoutError": 1
+      },
+      "rubrics": {
+        "R1": {
+          "pass": 78,
+          "n": 78
+        },
+        "R2": {
+          "pass": 45,
+          "n": 61
+        },
+        "R3": {
+          "pass": 13,
+          "n": 18
+        },
+        "R4": {
+          "pass": 16,
+          "n": 23
+        },
+        "R5": {
+          "pass": 28,
+          "n": 30
+        },
+        "R6": {
+          "pass": 9,
+          "n": 23
+        },
+        "clarification": {
+          "pass": 0,
+          "n": 0
+        }
+      }
+    },
+    "single": {
+      "cases": 90,
+      "turns": 90,
+      "empty": 0,
+      "stale": 0,
+      "target_turns": 62,
+      "explicit_inability": 23,
+      "closed_on_answer_turn": 0,
+      "unexpected_transfer": 0,
+      "unexpected_followup_transfer": 0,
+      "generic_unknown": 0,
+      "missing_without_explicit_inability": 5,
+      "two_fact_turns": 44,
+      "partially_answered": 9,
+      "table_turns": 0,
+      "table_outcomes_by_turn": {},
+      "lookups": {},
+      "latency_ms": {
+        "n": 90,
+        "p50": 4601.12,
+        "p95": 7810.75,
+        "max": 22595.13
+      },
+      "table_latency_ms": null,
+      "providers": {
+        "meta/ok": 85
+      },
+      "rubrics": {
+        "R1": {
+          "pass": 90,
+          "n": 90
+        },
+        "R2": {
+          "pass": 30,
+          "n": 62
+        },
+        "R3": {
+          "pass": 15,
+          "n": 15
+        },
+        "R4": {
+          "pass": 15,
+          "n": 15
+        },
+        "R5": {
+          "pass": 90,
+          "n": 90
+        },
+        "R6": {
+          "pass": 0,
+          "n": 0
+        },
+        "clarification": {
+          "pass": 8,
+          "n": 8
+        }
+      }
+    }
+  }
+}

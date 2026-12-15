@@ -1,8 +1,18 @@
-# BharatVoice public answers · D-071
+# BharatVoice public answers · D-074
 
 All banking, identity verification, card changes, audit events and queues are SIMULATED. The public product corpus is independent of the customer workbook.
 
-## Why two tiers
+## Public prices and conditions
+
+D-074 supersedes the historical sheet and claim descriptions below. In the integrated product planner the model receives a value-free catalogue for tariff lookups, plus non-tariff passages for ordinary product questions. It identifies a product, variant, attribute and caller conditions. It cannot authorize a read or a change. [Streaming parsing](../dialogue/cache_writer.py) removes generated answers from table parts. The same final and preview checks refuse tariff passages and money or percentage claims on the free-text path. Frozen tariff menu responses cannot bypass the product planner. Personal balances and card controls remain in Control.
+
+[Compilation](../scripts/compile_rate_table.py) pins the approved KB digest, derives conditions from source cells and headers, and emits the [JSON](../data/kb/rate_table.json), [review CSV](../data/kb/rate_table.csv) and [coverage and conflicts](../bench/results-07d/coverage.md). To republish, run `uv run --frozen python scripts/compile_rate_table.py`, inspect the CSV and conflicts, update the reviewed table digest in [selection](../kb/rate_table.py), and run the publication and lookup tests. A digest mismatch prevents selection. A source match proves provenance, not human sign-off on every interpretation.
+
+[Normalization](../kb/rate_slots.py) uses the same units as the compiler. The comparison key assigns 365 days to each full year and 30 to residual months, retaining explicit extra days. It is a deterministic demonstration convention, with no calendar start date. Earlier public conditions remain call-local. A current age takes precedence over stale category labels. A single matched row supplies the display value, applicability and citations. Multiple matches prompt for a differentiating condition. Conflicts and misses get a localized offer. [Rendering](../dialogue/tariffs.py) uses code to compute differences for compatible simple amounts or percentages. No interest accrual, repayment calculation or unstated waiver is inferred.
+
+## Historical D-071 design and evidence
+
+### Why two tiers
 
 On the same 60 validation questions, the orchestrator used GPT-5.5 to judge both paths. Its [reported aggregates](../bench/results-07c/d065/comparison.json) led to the cache-first decision.
 

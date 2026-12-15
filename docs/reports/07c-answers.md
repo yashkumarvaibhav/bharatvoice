@@ -6,7 +6,23 @@
 
 - Flow tip `57d09fd`. Local `DATABASE_URL=postgresql:///postgres make test` passed 441 tests, pgvector skipped. [Fake streams](../../tests/test_answer_flow.py) cover the changed age and NRE sequence, category and direction binding, partial comparisons in three languages, fragments, and stale vs current cursors.
 - The writer plans and answers with checked public history. Code retains control of protected actions and reads. A missing checked value removes its support lines and produces an offer. Distinct requested variants, conditions and bands can coexist. Short options must occur in the approved corpus. The existing one-transfer database invariant is retained. Acknowledgement explicitly closes the call and a subsequent current-cursor turn receives a closure notice.
-- Validation uses the rubric harness on the three specified validation files. The owner pause interrupted H01 before its conversation record was flushed. Resumed with H02, without replay, keeping the entire unsettled reservation. Aggregate results follow separately. No sealed inputs, AWS, deployment or independent grading.
+- Validation uses the rubric harness on the three specified validation files. The owner pause interrupted H01 before its conversation record was flushed. Resumed with H02, without replay, keeping the entire unsettled reservation. [Aggregate results](../../bench/results-07c/d073/validation.json) are provisional flow checks only. No sealed inputs, AWS, deployment or independent grading.
+
+#### D-073 validation at 57d09fd
+
+The text harness used `scripts.benchmark.rubrics.record`, `assertions` and `aggregate` with private outputs. It read the 24 hard conversations, 30 regular conversations and 90 singles from the owner-specified validation halves. Four H01 requests started before interruption, including one without a receipt. No H01 turn was repeated in this pass. A conservative reservation stop before the last regular conversation left every prior case on disk. The last conversation and singles used the same code exported from this task commit and the same ledger. The first 44 retained writer attempts used OpenAI. The remainder used Meta to stay within provider limits. After five Meta timeouts the replay deadline was extended from eight to 25 seconds for the remaining cases. App deadlines stayed unchanged. Provider mix and replay deadlines preclude a same-writer comparison.
+
+| Set | Saved turns | Empty / stale | Public answer targets | Explicit inability | Unexpected transfers | Missing value without relevant gap | Partial among two-fact turns |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Hard | 93/97 | 0 / 0 | 88 | 34 | 1 | 4 | No separately labelled pairs |
+| Other conversations | 78/78 | 0 / 0 | 20 | 13 | 1 | 3 | 6/10 |
+| Singles | 90/90 | 0 / 0 | 62 | 23 | 0 | 5 | 9/44 |
+
+Zero generic unknown-information refusals among the 62 answerable singles. The two unexpected deliveries include one public follow-up. Three later answer targets received explicit closure notices. These count as missing answers. The zero-omission and zero-misroute targets were missed. A later adapter change at `259bda5` keeps a partial Hindi offer from delivering a ticket. That change has fake regression coverage only on the regular conversation set.
+
+A public answer target is a turn with an answer expectation, counted once even in mixed turns. An unexpected delivery requires a transfer_requested event on a public answer target without a transfer expectation. The follow-up subset excludes first turns. Generic unknown counts the existing localized unknown-information templates. Explicit inability counts localized can't-confirm or can't-verify wording. The manual omission count includes absent requested values, comparisons missing an operand, a formula without the requested result, and irrelevant gaps. A relevant explicit gap is acceptable for that part. For the two-part proxy, count turns with exactly two separate reference facts or answer entries and only one answered, including cases acknowledging the gap. A hard reference often combines several facts in one string, so this proxy excludes those. These checks measure coverage only. The orchestrator owns semantic accuracy. Raw dialogue and per-case review notes stay outside git.
+
+OpenAI settled USD 0.564638800 plus 0.158260000 held. Meta settled USD 0.065302774 plus 0.099514660 held. Combined ceilings across steps are enforced by subtracting settled and reserved charges from each provider allowance before the table replay.
 
 ### D-071 · SIMULATED public answers
 
