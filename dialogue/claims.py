@@ -100,6 +100,8 @@ def team(question):
 
 def focus(text):
     keys = terms(text)
+    if "renovation" in keys or "repair" in keys:
+        keys.add("purpose")
     if "owner" in keys or "own" in keys:
         keys.add("ownership")
     if "suitable" in keys or "suit" in keys:
@@ -188,6 +190,20 @@ def responsive(q, p, claim):
         raise Rejected("variant")
     if "card" in keys and "card" not in source and not keys & {"saving", "account"}:
         raise Rejected("variant")
+    if "locker" in keys and "locker" not in source:
+        raise Rejected("variant")
+    if (
+        "locker" in keys
+        and "insurance" in keys
+        and not re.search(
+            r"locker.{0,25}(?:insurance|insured)|insurance.{0,25}locker",
+            body(p),
+            re.IGNORECASE,
+        )
+    ):
+        raise Rejected("attribute")
+    if "insurance" in keys and "amount" in keys and not any(c.isdigit() for c in claim):
+        raise Rejected("attribute")
     if not keys & source:
         raise Rejected("weak")
     asked = focus(q)
@@ -310,7 +326,7 @@ def check_part(q, lang, rows, part):
     ):
         raise Rejected("language")
     if lang == "hinglish" and not re.search(
-        r"\b(hai|hain|ka|ki|ke|par|mein|liye|chahiye|sakte)\b", text, re.IGNORECASE
+        r"\b(hai|hain|ka|ki|ke|par|mein|liye|chahiye|sakte|hoga)\b", text, re.IGNORECASE
     ):
         raise Rejected("language")
     # Keep lexical and safety checks, but use the union of pinned evidence.

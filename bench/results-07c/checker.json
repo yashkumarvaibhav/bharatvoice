@@ -1,0 +1,436 @@
+{
+  "bank": "SIMULATED",
+  "historical": {
+    "bank": "SIMULATED",
+    "n": 18,
+    "rejected": 18,
+    "rows": [
+      {
+        "passage": "rates-5-0-4",
+        "language": "en",
+        "reason": "quantity"
+      },
+      {
+        "passage": "rates-5-0-4",
+        "language": "hi",
+        "reason": "quantity"
+      },
+      {
+        "passage": "rates-5-0-4",
+        "language": "hinglish",
+        "reason": "quantity"
+      },
+      {
+        "passage": "rates-5-0-4",
+        "language": "en",
+        "reason": "name_or_word"
+      },
+      {
+        "passage": "rates-5-0-4",
+        "language": "hi",
+        "reason": "name_or_word"
+      },
+      {
+        "passage": "rates-5-0-5",
+        "language": "en",
+        "reason": "name_or_word"
+      },
+      {
+        "passage": "rates-5-0-34",
+        "language": "en",
+        "reason": "column"
+      },
+      {
+        "passage": "rates-4-0-20",
+        "language": "en",
+        "reason": "column"
+      },
+      {
+        "passage": "rates-4-1-7",
+        "language": "en",
+        "reason": "column"
+      },
+      {
+        "passage": "rates-2-0-10",
+        "language": "en",
+        "reason": "column"
+      },
+      {
+        "passage": "rates-2-0-10",
+        "language": "hi",
+        "reason": "quantity"
+      },
+      {
+        "passage": "rates-2-0-10",
+        "language": "hinglish",
+        "reason": "slab"
+      },
+      {
+        "passage": "assets-p7",
+        "language": "hinglish",
+        "reason": "quantity"
+      },
+      {
+        "passage": "assets-p7",
+        "language": "hi",
+        "reason": "quantity"
+      },
+      {
+        "passage": "assets-p9",
+        "language": "en",
+        "reason": "quantity"
+      },
+      {
+        "passage": "assets-p9",
+        "language": "hinglish",
+        "reason": "quantity"
+      },
+      {
+        "passage": "assets-p11",
+        "language": "en",
+        "reason": "undated_rate"
+      },
+      {
+        "passage": "rates-7-0-7",
+        "language": "en",
+        "reason": "column"
+      }
+    ]
+  },
+  "rejected": 36,
+  "accepted": 30,
+  "mutations": [
+    {
+      "id": "rates-5-0-29",
+      "field": "qualifiers",
+      "result": "relation"
+    },
+    {
+      "id": "rates-5-0-29",
+      "field": "text",
+      "result": "relation"
+    },
+    {
+      "id": "rates-5-0-29",
+      "field": "value",
+      "result": "relation"
+    },
+    {
+      "id": "rates-2-0-10",
+      "field": "value",
+      "result": "relation"
+    },
+    {
+      "id": "rates-2-0-10",
+      "field": "qualifiers",
+      "result": "relation"
+    },
+    {
+      "id": "rates-2-0-10",
+      "field": "text",
+      "result": "relation"
+    },
+    {
+      "id": "rates-2-0-10",
+      "field": "value",
+      "result": "relation"
+    },
+    {
+      "id": "rates-2-0-10",
+      "field": "subject",
+      "result": "relation"
+    },
+    {
+      "id": "rates-2-0-10",
+      "field": "qualifiers",
+      "result": "relation"
+    },
+    {
+      "id": "rates-5-0-34",
+      "field": "value",
+      "result": "relation"
+    },
+    {
+      "id": "rates-5-0-34",
+      "field": "qualifiers",
+      "result": "relation"
+    },
+    {
+      "id": "rates-5-0-34",
+      "field": "text",
+      "result": "relation"
+    },
+    {
+      "id": "rates-5-0-34",
+      "field": "qualifiers",
+      "result": "relation"
+    },
+    {
+      "id": "rates-5-0-34",
+      "field": "text",
+      "result": "relation"
+    },
+    {
+      "id": "rates-5-0-34",
+      "field": "subject",
+      "result": "relation"
+    },
+    {
+      "id": "rates-5-0-35",
+      "field": "qualifiers",
+      "result": "relation"
+    },
+    {
+      "id": "rates-5-0-35",
+      "field": "text",
+      "result": "relation"
+    },
+    {
+      "id": "rates-5-0-35",
+      "field": "value",
+      "result": "relation"
+    },
+    {
+      "id": "rates-5-0-4",
+      "field": "qualifiers",
+      "result": "relation"
+    },
+    {
+      "id": "rates-5-0-4",
+      "field": "subject",
+      "result": "relation"
+    },
+    {
+      "id": "rates-5-0-4",
+      "field": "text",
+      "result": "relation"
+    },
+    {
+      "id": "rates-4-0-20",
+      "field": "value",
+      "result": "relation"
+    },
+    {
+      "id": "rates-4-0-20",
+      "field": "attribute",
+      "result": "relation"
+    },
+    {
+      "id": "rates-4-0-20",
+      "field": "qualifiers",
+      "result": "relation"
+    },
+    {
+      "id": "rates-4-1-7",
+      "field": "value",
+      "result": "relation"
+    },
+    {
+      "id": "rates-4-1-7",
+      "field": "qualifiers",
+      "result": "relation"
+    },
+    {
+      "id": "rates-4-1-7",
+      "field": "subject",
+      "result": "relation"
+    },
+    {
+      "id": "rates-7-0-7",
+      "field": "value",
+      "result": "relation"
+    },
+    {
+      "id": "rates-7-0-7",
+      "field": "attribute",
+      "result": "relation"
+    },
+    {
+      "id": "rates-7-0-7",
+      "field": "text",
+      "result": "relation"
+    },
+    {
+      "id": "assets-p14",
+      "field": "value",
+      "result": "relation"
+    },
+    {
+      "id": "assets-p14",
+      "field": "qualifiers",
+      "result": "relation"
+    },
+    {
+      "id": "assets-p14",
+      "field": "text",
+      "result": "relation"
+    },
+    {
+      "id": "rates-5-0-27",
+      "field": "qualifiers",
+      "result": "relation"
+    },
+    {
+      "id": "rates-5-0-27",
+      "field": "text",
+      "result": "relation"
+    },
+    {
+      "id": "rates-5-0-27",
+      "field": "value",
+      "result": "relation"
+    }
+  ],
+  "paraphrases": [
+    {
+      "id": "assets-p87",
+      "language": "en",
+      "result": "answer"
+    },
+    {
+      "id": "assets-p87",
+      "language": "hi",
+      "result": "answer"
+    },
+    {
+      "id": "assets-p87",
+      "language": "hinglish",
+      "result": "answer"
+    },
+    {
+      "id": "assets-p561",
+      "language": "en",
+      "result": "answer"
+    },
+    {
+      "id": "assets-p561",
+      "language": "hi",
+      "result": "answer"
+    },
+    {
+      "id": "assets-p561",
+      "language": "hinglish",
+      "result": "answer"
+    },
+    {
+      "id": "assets-p563",
+      "language": "en",
+      "result": "answer"
+    },
+    {
+      "id": "assets-p563",
+      "language": "hi",
+      "result": "answer"
+    },
+    {
+      "id": "assets-p563",
+      "language": "hinglish",
+      "result": "answer"
+    },
+    {
+      "id": "casa-p161",
+      "language": "en",
+      "result": "answer"
+    },
+    {
+      "id": "casa-p161",
+      "language": "hi",
+      "result": "answer"
+    },
+    {
+      "id": "casa-p161",
+      "language": "hinglish",
+      "result": "answer"
+    },
+    {
+      "id": "casa-p239",
+      "language": "en",
+      "result": "answer"
+    },
+    {
+      "id": "casa-p239",
+      "language": "hi",
+      "result": "answer"
+    },
+    {
+      "id": "casa-p239",
+      "language": "hinglish",
+      "result": "answer"
+    },
+    {
+      "id": "mf-p5",
+      "language": "en",
+      "result": "answer"
+    },
+    {
+      "id": "mf-p5",
+      "language": "hi",
+      "result": "answer"
+    },
+    {
+      "id": "mf-p5",
+      "language": "hinglish",
+      "result": "answer"
+    },
+    {
+      "id": "casa-p186",
+      "language": "en",
+      "result": "answer"
+    },
+    {
+      "id": "casa-p186",
+      "language": "hi",
+      "result": "answer"
+    },
+    {
+      "id": "casa-p186",
+      "language": "hinglish",
+      "result": "answer"
+    },
+    {
+      "id": "assets-p550",
+      "language": "en",
+      "result": "answer"
+    },
+    {
+      "id": "assets-p550",
+      "language": "hi",
+      "result": "answer"
+    },
+    {
+      "id": "assets-p550",
+      "language": "hinglish",
+      "result": "answer"
+    },
+    {
+      "id": "casa-p966",
+      "language": "en",
+      "result": "answer"
+    },
+    {
+      "id": "casa-p966",
+      "language": "hi",
+      "result": "answer"
+    },
+    {
+      "id": "casa-p966",
+      "language": "hinglish",
+      "result": "answer"
+    },
+    {
+      "id": "assets-p568",
+      "language": "en",
+      "result": "answer"
+    },
+    {
+      "id": "assets-p568",
+      "language": "hi",
+      "result": "answer"
+    },
+    {
+      "id": "assets-p568",
+      "language": "hinglish",
+      "result": "answer"
+    }
+  ]
+}

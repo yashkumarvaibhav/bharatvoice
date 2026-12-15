@@ -102,7 +102,7 @@ CONNECTORS = frozenset(
     """
 a an the and or to with for of in from at on into by per as if only also up than between is are be
 has have can may must you your it this that its there here get need required comes includes include
-provide provides obtain needed necessary must required listed submit present need carry use using used choose show
+offers offer opened खोल khol saath karte provide provides obtain needed necessary must required listed submit present need carry use using used choose show
 open opening kholna kholne lagte lagenge dono aapke aapki apne aur bhi hain hona hote dene
 चाहिए ज़रूरत ज़रूरी चाहिए दोनों रखने अपने लिए होना कराने करें इस्तेमाल ज़रूरत जरूरत करने के
 require requires brand ceiling ho honi hona kholne kehte ya usse jo bhi ya milega chalega bhar hoga plus
@@ -119,6 +119,19 @@ shuru umar umr saalana saal bar baar wala wali के की का पर म�
 """.split()  # noqa: SIM905
 )
 TRANSLATE = {
+    "आय": "income",
+    "स्रोत": "source",
+    "स्थिर": "steady",
+    "ऑनलाइन": "online",
+    "संभालते": "managed",
+    "अनुभवी": "experienced",
+    "पिकअप": "pickup",
+    "काउंटर": "counter",
+    "नवीनीकरण": "renewal",
+    "प्रमाण": "proof",
+    "पते": "address",
+    "facility": "service",
+    "manage": "managed",
     "ceiling": "maximum",
     "needed": "required",
     "papers": "document",
@@ -293,6 +306,8 @@ def check_clause(text, p, question):
         evidence += " transaction"
     if "up to" in evidence.lower() or "upto" in evidence.lower():
         evidence += " limit ceiling"
+    if "eligibility" in evidence.lower():
+        evidence += " customer"
     if "repair" in evidence.lower():
         evidence += " covers"
     if vocabulary(text) - vocabulary(evidence):

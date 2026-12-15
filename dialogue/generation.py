@@ -42,21 +42,58 @@ def closed(**fields):
 
 
 STRING = {"type": "string"}
-ANSWER = closed(
-    claims={
-        "type": "array",
-        "maxItems": 6,
-        "items": closed(
-            ids={"type": "array", "items": STRING, "maxItems": 5},
-            subject=STRING,
-            attribute=STRING,
-            value=STRING,
-            qualifiers=STRING,
-            text=STRING,
-        ),
-    },
-    missing={"type": "array", "items": {"type": "string", "enum": list(ATTRIBUTES)}},
-)
+
+
+def schema(evidence):
+    """Constrain financial proposals during decoding and recheck them in code."""
+    variants = []
+    prose = []
+    for key, _, _, _, options, extra in evidence:
+        if not options:
+            prose.append(key)
+        for fields in options:
+            ids = [key, *extra]
+            variants.append(
+                closed(
+                    ids={
+                        "type": "array",
+                        "items": {"type": "string", "enum": ids},
+                        "minItems": len(ids),
+                        "maxItems": len(ids),
+                    },
+                    **{
+                        name: {"type": "string", "enum": [value]}
+                        for name, value in zip(
+                            ("subject", "attribute", "value", "qualifiers", "text"),
+                            fields,
+                            strict=True,
+                        )
+                    },
+                )
+            )
+    if prose:
+        variants.append(
+            closed(
+                ids={
+                    "type": "array",
+                    "items": {"type": "string", "enum": prose},
+                    "minItems": 1,
+                    "maxItems": 5,
+                },
+                subject=STRING,
+                attribute=STRING,
+                value=STRING,
+                qualifiers=STRING,
+                text=STRING,
+            )
+        )
+    return closed(
+        claims={"type": "array", "maxItems": 6, "items": {"anyOf": variants}},
+        missing={
+            "type": "array",
+            "items": {"type": "string", "enum": list(ATTRIBUTES)},
+        },
+    )
 
 
 def completion(model, stage, instruction, data, schema, cap):
@@ -257,6 +294,8 @@ def generate(model, question, language, diagnostic=None):
             p["page"] or "-t" in p["id"] or re.search(r"\d|%|₹", body(p))
         ):
             continue
+        if not options and (extra or body(p).endswith(":")):
+            continue
         evidence.append(row_evidence(p) + [options, extra])
     diagnostic["shown"] = [row[0] for row in evidence]
     if "locker" in terms(question) and not any(
@@ -277,7 +316,7 @@ def generate(model, question, language, diagnostic=None):
         "writer",
         WRITE,
         {"question": question, "language": language, "rows": evidence},
-        ANSWER,
+        schema(evidence),
         850,
     )
     mark("checker")
