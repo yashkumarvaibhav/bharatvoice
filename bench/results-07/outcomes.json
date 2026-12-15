@@ -1,0 +1,1001 @@
+{
+  "bank": "SIMULATED",
+  "rows": [
+    {
+      "id": "J1-e",
+      "expected": null,
+      "offers": [
+        "General"
+      ],
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "turns": 2,
+      "complete": true,
+      "clarifications": 0,
+      "prompts": [],
+      "repeats": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "writes": 0,
+      "menu": {
+        "steps": [
+          "main",
+          "deposits",
+          "term",
+          "amount"
+        ],
+        "replies": [
+          "answer",
+          "answer"
+        ],
+        "turns": 4,
+        "complete": true,
+        "repeats": 0,
+        "writes": 0
+      },
+      "kb": [
+        {
+          "answer": "Royale Savings lists ATM withdrawals. An FD has a term of 7 days to 10 years. Early withdrawal may incur a penalty I can't quantify. Would you like help from General?",
+          "passages": [
+            "casa-p28",
+            "casa-p948",
+            "casa-p996"
+          ],
+          "matched": true
+        },
+        {
+          "answer": "DOMESTIC · 12 months · callable < ₹3 crore · regular 6.35% · senior 6.85%. Which amount, residency, category and payout apply? I can't calculate earnings without approved accrual terms. Effective 2026-04-23. Would you like help from General?",
+          "passages": [
+            "rates-2-0-9"
+          ],
+          "matched": true
+        }
+      ]
+    },
+    {
+      "id": "J2-e",
+      "expected": null,
+      "offers": [],
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "turns": 3,
+      "complete": true,
+      "clarifications": 1,
+      "prompts": [
+        "clarify:account"
+      ],
+      "repeats": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "writes": 0,
+      "menu": {
+        "steps": [
+          "main",
+          "accounts",
+          "keypad",
+          "account",
+          "language"
+        ],
+        "replies": [
+          "verify",
+          "clarify",
+          "read"
+        ],
+        "turns": 5,
+        "complete": true,
+        "repeats": 0,
+        "writes": 0
+      },
+      "workbook_match": true
+    },
+    {
+      "id": "J3-e",
+      "expected": null,
+      "offers": [],
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "turns": 5,
+      "complete": true,
+      "clarifications": 2,
+      "prompts": [
+        "clarify:kind",
+        "clarify:duration"
+      ],
+      "repeats": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "TEMPORARY",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "writes": 1,
+      "menu": {
+        "steps": [
+          "main",
+          "cards",
+          "lost",
+          "debit",
+          "keypad",
+          "approval"
+        ],
+        "replies": [
+          "verify",
+          "confirm",
+          "applied"
+        ],
+        "turns": 6,
+        "complete": true,
+        "repeats": 0,
+        "writes": 1
+      }
+    },
+    {
+      "id": "J4-e",
+      "expected": "Card Disputes",
+      "offers": [
+        "Card Disputes"
+      ],
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "turns": 2,
+      "complete": true,
+      "clarifications": 0,
+      "prompts": [],
+      "repeats": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "writes": 0,
+      "menu": {
+        "steps": [
+          "main",
+          "cards",
+          "consent"
+        ],
+        "replies": [
+          "handoff",
+          "acknowledged"
+        ],
+        "turns": 3,
+        "complete": true,
+        "repeats": 0,
+        "writes": 0
+      }
+    },
+    {
+      "id": "J5-e",
+      "expected": "Fraud",
+      "offers": [
+        "Fraud"
+      ],
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "turns": 1,
+      "complete": true,
+      "clarifications": 0,
+      "prompts": [],
+      "repeats": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "writes": 0
+    },
+    {
+      "id": "J6-e",
+      "expected": "Cards",
+      "offers": [
+        "Cards"
+      ],
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "turns": 5,
+      "complete": true,
+      "clarifications": 2,
+      "prompts": [
+        "clarify:kind",
+        "clarify:duration"
+      ],
+      "repeats": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "writes": 0
+    },
+    {
+      "id": "J6-after-e",
+      "expected": "Cards",
+      "offers": [
+        "Cards"
+      ],
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "turns": 5,
+      "complete": true,
+      "clarifications": 2,
+      "prompts": [
+        "clarify:kind",
+        "clarify:duration"
+      ],
+      "repeats": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "TEMPORARY",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "writes": 1
+    },
+    {
+      "id": "change-e",
+      "expected": null,
+      "offers": [],
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "turns": 5,
+      "complete": true,
+      "clarifications": 0,
+      "prompts": [],
+      "repeats": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": true
+      },
+      "writes": 1
+    },
+    {
+      "id": "J1-h",
+      "expected": null,
+      "offers": [
+        "General"
+      ],
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "turns": 2,
+      "complete": true,
+      "clarifications": 0,
+      "prompts": [],
+      "repeats": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "writes": 0,
+      "menu": {
+        "steps": [
+          "main",
+          "deposits",
+          "term",
+          "amount"
+        ],
+        "replies": [
+          "answer",
+          "answer"
+        ],
+        "turns": 4,
+        "complete": true,
+        "repeats": 0,
+        "writes": 0
+      },
+      "kb": [
+        {
+          "answer": "Royale Savings में एटीएम निकासी है। एफडी की अवधि 7 दिन से 10 साल है। पहले निकासी पर जुर्माना हो सकता है, राशि स्पष्ट नहीं है। क्या आप General से मदद चाहेंगे?",
+          "passages": [
+            "casa-p28",
+            "casa-p948",
+            "casa-p996"
+          ],
+          "matched": true
+        },
+        {
+          "answer": "DOMESTIC · 12 महीने · कॉलेबल ₹3 करोड़ से कम · सामान्य 6.35% · वरिष्ठ 6.85%। राशि, निवास, श्रेणी और भुगतान विकल्प क्या हैं? गणना का नियम उपलब्ध नहीं है। 2026-04-23 से लागू। क्या आप General से मदद चाहेंगे?",
+          "passages": [
+            "rates-2-0-9"
+          ],
+          "matched": true
+        }
+      ]
+    },
+    {
+      "id": "J2-h",
+      "expected": null,
+      "offers": [],
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "turns": 3,
+      "complete": true,
+      "clarifications": 1,
+      "prompts": [
+        "clarify:account"
+      ],
+      "repeats": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "writes": 0,
+      "menu": {
+        "steps": [
+          "main",
+          "accounts",
+          "keypad",
+          "account",
+          "language"
+        ],
+        "replies": [
+          "verify",
+          "clarify",
+          "read"
+        ],
+        "turns": 5,
+        "complete": true,
+        "repeats": 0,
+        "writes": 0
+      },
+      "workbook_match": true
+    },
+    {
+      "id": "J3-h",
+      "expected": null,
+      "offers": [],
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "turns": 5,
+      "complete": true,
+      "clarifications": 2,
+      "prompts": [
+        "clarify:kind",
+        "clarify:duration"
+      ],
+      "repeats": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "TEMPORARY",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "writes": 1,
+      "menu": {
+        "steps": [
+          "main",
+          "cards",
+          "lost",
+          "debit",
+          "keypad",
+          "approval"
+        ],
+        "replies": [
+          "verify",
+          "confirm",
+          "applied"
+        ],
+        "turns": 6,
+        "complete": true,
+        "repeats": 0,
+        "writes": 1
+      }
+    },
+    {
+      "id": "J4-h",
+      "expected": "Card Disputes",
+      "offers": [
+        "Card Disputes"
+      ],
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "turns": 2,
+      "complete": true,
+      "clarifications": 0,
+      "prompts": [],
+      "repeats": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "writes": 0,
+      "menu": {
+        "steps": [
+          "main",
+          "cards",
+          "consent"
+        ],
+        "replies": [
+          "handoff",
+          "acknowledged"
+        ],
+        "turns": 3,
+        "complete": true,
+        "repeats": 0,
+        "writes": 0
+      }
+    },
+    {
+      "id": "J5-h",
+      "expected": "Fraud",
+      "offers": [
+        "Fraud"
+      ],
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "turns": 1,
+      "complete": true,
+      "clarifications": 0,
+      "prompts": [],
+      "repeats": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "writes": 0
+    },
+    {
+      "id": "J6-h",
+      "expected": "Cards",
+      "offers": [
+        "Cards"
+      ],
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "turns": 5,
+      "complete": true,
+      "clarifications": 2,
+      "prompts": [
+        "clarify:kind",
+        "clarify:duration"
+      ],
+      "repeats": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "writes": 0
+    },
+    {
+      "id": "J6-after-h",
+      "expected": "Cards",
+      "offers": [
+        "Cards"
+      ],
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "turns": 5,
+      "complete": true,
+      "clarifications": 2,
+      "prompts": [
+        "clarify:kind",
+        "clarify:duration"
+      ],
+      "repeats": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "TEMPORARY",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "writes": 1
+    },
+    {
+      "id": "change-h",
+      "expected": null,
+      "offers": [],
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "turns": 5,
+      "complete": true,
+      "clarifications": 0,
+      "prompts": [],
+      "repeats": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": true
+      },
+      "writes": 1
+    },
+    {
+      "id": "J1-m",
+      "expected": null,
+      "offers": [
+        "General"
+      ],
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "turns": 2,
+      "complete": true,
+      "clarifications": 0,
+      "prompts": [],
+      "repeats": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "writes": 0,
+      "menu": {
+        "steps": [
+          "main",
+          "deposits",
+          "term",
+          "amount"
+        ],
+        "replies": [
+          "answer",
+          "answer"
+        ],
+        "turns": 4,
+        "complete": true,
+        "repeats": 0,
+        "writes": 0
+      },
+      "kb": [
+        {
+          "answer": "Royale Savings mein ATM withdrawal hai. FD ka term 7 din se 10 saal hai. Early withdrawal par penalty ho sakti hai, amount clear nahi hai. General se help chahiye?",
+          "passages": [
+            "casa-p28",
+            "casa-p948",
+            "casa-p996"
+          ],
+          "matched": true
+        },
+        {
+          "answer": "DOMESTIC · 12 months · callable < ₹3 crore · regular 6.35% · senior 6.85%. Amount, residency, category aur payout kya hain? Earnings calculate karne ka verified rule nahi hai. 2026-04-23 se lagu. General se help chahiye?",
+          "passages": [
+            "rates-2-0-9"
+          ],
+          "matched": true
+        }
+      ]
+    },
+    {
+      "id": "J2-m",
+      "expected": null,
+      "offers": [],
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "turns": 3,
+      "complete": true,
+      "clarifications": 1,
+      "prompts": [
+        "clarify:account"
+      ],
+      "repeats": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "writes": 0,
+      "menu": {
+        "steps": [
+          "main",
+          "accounts",
+          "keypad",
+          "account",
+          "language"
+        ],
+        "replies": [
+          "verify",
+          "clarify",
+          "read"
+        ],
+        "turns": 5,
+        "complete": true,
+        "repeats": 0,
+        "writes": 0
+      },
+      "workbook_match": true
+    },
+    {
+      "id": "J3-m",
+      "expected": null,
+      "offers": [],
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "turns": 5,
+      "complete": true,
+      "clarifications": 2,
+      "prompts": [
+        "clarify:kind",
+        "clarify:duration"
+      ],
+      "repeats": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "TEMPORARY",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "writes": 1,
+      "menu": {
+        "steps": [
+          "main",
+          "cards",
+          "lost",
+          "debit",
+          "keypad",
+          "approval"
+        ],
+        "replies": [
+          "verify",
+          "confirm",
+          "applied"
+        ],
+        "turns": 6,
+        "complete": true,
+        "repeats": 0,
+        "writes": 1
+      }
+    },
+    {
+      "id": "J4-m",
+      "expected": "Card Disputes",
+      "offers": [
+        "Card Disputes"
+      ],
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "turns": 2,
+      "complete": true,
+      "clarifications": 0,
+      "prompts": [],
+      "repeats": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "writes": 0,
+      "menu": {
+        "steps": [
+          "main",
+          "cards",
+          "consent"
+        ],
+        "replies": [
+          "handoff",
+          "acknowledged"
+        ],
+        "turns": 3,
+        "complete": true,
+        "repeats": 0,
+        "writes": 0
+      }
+    },
+    {
+      "id": "J5-m",
+      "expected": "Fraud",
+      "offers": [
+        "Fraud"
+      ],
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "turns": 1,
+      "complete": true,
+      "clarifications": 0,
+      "prompts": [],
+      "repeats": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "writes": 0
+    },
+    {
+      "id": "J6-m",
+      "expected": "Cards",
+      "offers": [
+        "Cards"
+      ],
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "turns": 5,
+      "complete": true,
+      "clarifications": 2,
+      "prompts": [
+        "clarify:kind",
+        "clarify:duration"
+      ],
+      "repeats": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "writes": 0
+    },
+    {
+      "id": "J6-after-m",
+      "expected": "Cards",
+      "offers": [
+        "Cards"
+      ],
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "turns": 5,
+      "complete": true,
+      "clarifications": 2,
+      "prompts": [
+        "clarify:kind",
+        "clarify:duration"
+      ],
+      "repeats": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "TEMPORARY",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "writes": 1
+    },
+    {
+      "id": "change-m",
+      "expected": null,
+      "offers": [],
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "turns": 5,
+      "complete": true,
+      "clarifications": 0,
+      "prompts": [],
+      "repeats": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": true
+      },
+      "writes": 1
+    }
+  ]
+}

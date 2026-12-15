@@ -1,0 +1,192 @@
+{
+  "bank": "SIMULATED",
+  "revision": "3654e1ebe89824ec099054b73aae3f87b14362df",
+  "before": [
+    [
+      "2026-12-15",
+      "asr",
+      22,
+      193233348
+    ],
+    [
+      "2026-12-15",
+      "caller",
+      2,
+      8610000
+    ],
+    [
+      "2026-12-15",
+      "live",
+      3,
+      1446750
+    ],
+    [
+      "2026-12-15",
+      "tts",
+      119,
+      73770000
+    ]
+  ],
+  "calls": [
+    {
+      "journey": "J4",
+      "steps": [
+        "greet",
+        "handoff",
+        "acknowledged"
+      ],
+      "turns": [
+        {
+          "drain_ms": 1516,
+          "ack_ms": 1590,
+          "kind": "handoff",
+          "first_ms": 4327,
+          "signal_ms": 4327,
+          "prompt": "dispute"
+        }
+      ],
+      "passed": true,
+      "greeting_ms": 2087,
+      "connected_ms": 19344
+    },
+    {
+      "journey": "J2",
+      "steps": [
+        "greet",
+        "verify",
+        "clarify",
+        "read"
+      ],
+      "turns": [
+        {
+          "kind": "verify",
+          "first_ms": 1073,
+          "signal_ms": 1073,
+          "drain_ms": 1818,
+          "prompt": "balance"
+        },
+        {
+          "kind": "read",
+          "drain_ms": 1414,
+          "signal_ms": 2389,
+          "first_ms": 2390,
+          "prompt": "first"
+        }
+      ],
+      "passed": true,
+      "greeting_ms": 1630,
+      "connected_ms": 12994
+    },
+    {
+      "journey": "J3",
+      "steps": [
+        "greet",
+        "clarify",
+        "clarify",
+        "verify",
+        "confirm",
+        "applied"
+      ],
+      "turns": [
+        {
+          "kind": "clarify",
+          "signal_ms": 1022,
+          "first_ms": 1022,
+          "drain_ms": 1415,
+          "prompt": "lost"
+        },
+        {
+          "drain_ms": 1212,
+          "kind": "clarify",
+          "first_ms": 1225,
+          "signal_ms": 1225,
+          "prompt": "debit"
+        },
+        {
+          "drain_ms": 1110,
+          "kind": "verify",
+          "first_ms": 1489,
+          "signal_ms": 1494,
+          "prompt": "temporary"
+        }
+      ],
+      "passed": true,
+      "greeting_ms": 1624,
+      "connected_ms": 15240
+    },
+    {
+      "journey": "J1",
+      "steps": [
+        "greet",
+        "answer",
+        "answer"
+      ],
+      "turns": [
+        {
+          "drain_ms": 1416,
+          "ack_ms": 1601,
+          "kind": "answer",
+          "signal_ms": 4030,
+          "first_ms": 4030,
+          "prompt": "compare"
+        },
+        {
+          "kind": "answer",
+          "drain_ms": 1718,
+          "signal_ms": 3327,
+          "first_ms": 3327,
+          "prompt": "earn"
+        }
+      ],
+      "passed": true,
+      "greeting_ms": 2179,
+      "connected_ms": 26643
+    },
+    {
+      "journey": "J5",
+      "steps": [
+        "greet",
+        "handoff"
+      ],
+      "turns": [
+        {
+          "drain_ms": 1408,
+          "ack_ms": 1631,
+          "kind": "handoff",
+          "signal_ms": 4760,
+          "first_ms": 4760,
+          "prompt": "hostile"
+        }
+      ],
+      "passed": true,
+      "greeting_ms": 1312,
+      "connected_ms": 17177
+    }
+  ],
+  "after": [
+    [
+      "2026-12-15",
+      "asr",
+      33,
+      289850022
+    ],
+    [
+      "2026-12-15",
+      "caller",
+      3,
+      15300000
+    ],
+    [
+      "2026-12-15",
+      "live",
+      4,
+      1936500
+    ],
+    [
+      "2026-12-15",
+      "tts",
+      185,
+      113955000
+    ]
+  ]
+}

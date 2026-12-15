@@ -1,0 +1,41 @@
+{
+  "bank": "SIMULATED",
+  "call": "J4",
+  "revision": "3654e1ebe89824ec099054b73aae3f87b14362df",
+  "events": [
+    {
+      "at": "2026-12-15T01:57:27.623002+00:00",
+      "event": "dialogue",
+      "detail": "handoff",
+      "language": "hinglish",
+      "reason": "Unrecognised card payment"
+    },
+    {
+      "at": "2026-12-15T01:57:27.624572+00:00",
+      "event": "transfer_offered",
+      "detail": "Card Disputes"
+    },
+    {
+      "at": "2026-12-15T01:57:32.249729+00:00",
+      "event": "transfer_requested",
+      "detail": "Card Disputes",
+      "reference": "R1"
+    },
+    {
+      "at": "2026-12-15T01:57:32.251803+00:00",
+      "event": "delivery_attempt",
+      "detail": "Card Disputes",
+      "reference": "R1"
+    },
+    {
+      "at": "2026-12-15T01:57:32.253759+00:00",
+      "event": "queue_acknowledged",
+      "detail": "Card Disputes",
+      "reference": "R2"
+    },
+    {
+      "at": "2026-12-15T01:57:38.576576+00:00",
+      "event": "call_ended"
+    }
+  ]
+}

@@ -1,0 +1,257 @@
+{
+  "bank": "SIMULATED",
+  "rows": [
+    {
+      "action": "disable_ecom",
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "expected": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": true
+      },
+      "decision": "APPLIED",
+      "writes": 1,
+      "receipt_matches": true,
+      "passed": true
+    },
+    {
+      "action": "enable_ecom",
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": true
+      },
+      "expected": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "decision": "APPLIED",
+      "writes": 1,
+      "receipt_matches": true,
+      "passed": true
+    },
+    {
+      "action": "disable_pos",
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "expected": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": false,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": false,
+        "atm": true
+      },
+      "decision": "APPLIED",
+      "writes": 1,
+      "receipt_matches": true,
+      "passed": true
+    },
+    {
+      "action": "enable_pos",
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": false,
+        "atm": true
+      },
+      "expected": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "decision": "APPLIED",
+      "writes": 1,
+      "receipt_matches": true,
+      "passed": true
+    },
+    {
+      "action": "disable_atm",
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "expected": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": false
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": false
+      },
+      "decision": "APPLIED",
+      "writes": 1,
+      "receipt_matches": true,
+      "passed": true
+    },
+    {
+      "action": "enable_atm",
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": false
+      },
+      "expected": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "decision": "APPLIED",
+      "writes": 1,
+      "receipt_matches": true,
+      "passed": true
+    },
+    {
+      "action": "temporary_block",
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "expected": {
+        "last4": "3257",
+        "block_state": "TEMPORARY",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "TEMPORARY",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "decision": "APPLIED",
+      "writes": 1,
+      "receipt_matches": true,
+      "passed": true
+    },
+    {
+      "action": "unblock",
+      "before": {
+        "last4": "3257",
+        "block_state": "TEMPORARY",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "expected": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "decision": "APPLIED",
+      "writes": 1,
+      "receipt_matches": true,
+      "passed": true
+    },
+    {
+      "action": "permanent_block",
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "expected": {
+        "last4": "3257",
+        "block_state": "PERMANENT",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "PERMANENT",
+        "ecom": true,
+        "pos": true,
+        "atm": true
+      },
+      "decision": "APPLIED",
+      "writes": 1,
+      "receipt_matches": true,
+      "passed": true
+    }
+  ]
+}
