@@ -19,3 +19,32 @@ def configure():
 
 def usage():
     save("usage.json", budget.totals())
+
+
+# The existing hosted app has a persistent 50-cent lifetime fuse. Reserve
+# its entire remaining exposure in the step ledger before opening the window.
+HOST_BASE = 277_060_098
+HOST_BOUND = 500_000_000 - HOST_BASE
+
+
+def hold_host():
+    configure()
+    if any(r[1] == "internet" for r in budget.totals()):
+        raise RuntimeError("Already reserved")
+    budget.reserve("openai", "internet", HOST_BOUND)
+    usage()
+
+
+def settle_host(before, after):
+    configure()
+    delta = after - before
+    if not HOST_BASE <= before <= after <= 500_000_000:
+        raise ValueError("Unverified host delta")
+    with budget.ledger() as db:
+        changed = db.execute(
+            "UPDATE charges SET cost=? WHERE stage='internet' AND cost=?",
+            (delta, HOST_BOUND),
+        )
+        if changed.rowcount != 1:
+            raise RuntimeError("No active hold")
+    usage()

@@ -1,0 +1,102 @@
+{
+  "reference": {
+    "en": {
+      "intent": [
+        37,
+        101
+      ],
+      "entity": [
+        17,
+        65
+      ],
+      "accepted": 33
+    },
+    "hi": {
+      "intent": [
+        36,
+        103
+      ],
+      "entity": [
+        19,
+        66
+      ],
+      "accepted": 34
+    },
+    "hinglish": {
+      "intent": [
+        23,
+        27
+      ],
+      "entity": [
+        21,
+        23
+      ],
+      "accepted": 24
+    },
+    "all": {
+      "intent": [
+        96,
+        231
+      ],
+      "entity": [
+        57,
+        154
+      ],
+      "accepted": 91
+    }
+  },
+  "openai": {
+    "en": {
+      "intent": [
+        23,
+        90
+      ],
+      "entity": [
+        7,
+        56
+      ],
+      "accepted": 20
+    },
+    "hi": {
+      "intent": [
+        18,
+        90
+      ],
+      "entity": [
+        3,
+        56
+      ],
+      "accepted": 16
+    },
+    "hinglish": {
+      "intent": [
+        1,
+        4
+      ],
+      "entity": [
+        0,
+        2
+      ],
+      "accepted": 1
+    },
+    "all": {
+      "intent": [
+        42,
+        184
+      ],
+      "entity": [
+        10,
+        114
+      ],
+      "accepted": 37
+    }
+  },
+  "supported": [
+    0,
+    18
+  ],
+  "unsupported": [
+    3,
+    6
+  ]
+}

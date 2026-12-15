@@ -1,0 +1,99 @@
+{
+  "reference": {
+    "en": {
+      "intent": [
+        57,
+        101
+      ],
+      "entity": [
+        16,
+        65
+      ],
+      "accepted": 44
+    },
+    "hi": {
+      "intent": [
+        51,
+        103
+      ],
+      "entity": [
+        19,
+        66
+      ],
+      "accepted": 40
+    },
+    "hinglish": {
+      "intent": [
+        23,
+        27
+      ],
+      "entity": [
+        21,
+        23
+      ],
+      "accepted": 24
+    },
+    "all": {
+      "intent": [
+        131,
+        231
+      ],
+      "entity": [
+        56,
+        154
+      ],
+      "accepted": 108
+    }
+  },
+  "openai": {
+    "en": {
+      "intent": [
+        45,
+        90
+      ],
+      "entity": [
+        7,
+        56
+      ],
+      "accepted": 33
+    },
+    "hi": {
+      "intent": [
+        33,
+        90
+      ],
+      "entity": [
+        4,
+        56
+      ],
+      "accepted": 24
+    },
+    "hinglish": {
+      "intent": [
+        1,
+        4
+      ],
+      "entity": [
+        0,
+        2
+      ],
+      "accepted": 1
+    },
+    "all": {
+      "intent": [
+        79,
+        184
+      ],
+      "entity": [
+        11,
+        114
+      ],
+      "accepted": 58
+    }
+  },
+  "statuses": {
+    "ok": 202,
+    "ValidationError": 2,
+    "reuse": 26
+  }
+}

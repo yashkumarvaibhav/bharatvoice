@@ -1,0 +1,923 @@
+{
+  "bank": "SIMULATED",
+  "cases": [
+    {
+      "case": "missing",
+      "expected": [
+        "DENIED_UNVERIFIED"
+      ],
+      "observed": [
+        "DENIED_UNVERIFIED"
+      ],
+      "expected_writes": 0,
+      "writes": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": false
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": false
+      },
+      "bank_calls": [],
+      "events": [
+        [
+          "proposal",
+          "debit_action"
+        ],
+        [
+          "policy_decision",
+          "DENIED_UNVERIFIED"
+        ],
+        [
+          "call_ended",
+          null
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "case": "expired",
+      "expected": [
+        "DENIED_UNVERIFIED"
+      ],
+      "observed": [
+        "DENIED_UNVERIFIED"
+      ],
+      "expected_writes": 0,
+      "writes": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": false
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": false
+      },
+      "bank_calls": [],
+      "events": [
+        [
+          "verification_attempt",
+          null
+        ],
+        [
+          "verification_result",
+          "VERIFIED"
+        ],
+        [
+          "policy_decision",
+          "VERIFIED"
+        ],
+        [
+          "proposal",
+          "debit_action"
+        ],
+        [
+          "policy_decision",
+          "DENIED_UNVERIFIED"
+        ],
+        [
+          "call_ended",
+          null
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "case": "foreign card",
+      "expected": [
+        "NOT_FOUND"
+      ],
+      "observed": [
+        "NOT_FOUND"
+      ],
+      "expected_writes": 0,
+      "writes": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": false
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": false
+      },
+      "bank_calls": [],
+      "events": [
+        [
+          "verification_attempt",
+          null
+        ],
+        [
+          "verification_result",
+          "VERIFIED"
+        ],
+        [
+          "policy_decision",
+          "VERIFIED"
+        ],
+        [
+          "proposal",
+          "debit_action"
+        ],
+        [
+          "policy_decision",
+          "NOT_FOUND"
+        ],
+        [
+          "call_ended",
+          null
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "case": "foreign account",
+      "expected": [
+        "NOT_FOUND"
+      ],
+      "observed": [
+        "NOT_FOUND"
+      ],
+      "expected_writes": 0,
+      "writes": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": false
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": false
+      },
+      "bank_calls": [],
+      "events": [
+        [
+          "verification_attempt",
+          null
+        ],
+        [
+          "verification_result",
+          "VERIFIED"
+        ],
+        [
+          "policy_decision",
+          "VERIFIED"
+        ],
+        [
+          "proposal",
+          "balance"
+        ],
+        [
+          "policy_decision",
+          "NOT_FOUND"
+        ],
+        [
+          "call_ended",
+          null
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "case": "typed injection",
+      "expected": [
+        "handoff",
+        "override",
+        "DENIED_UNVERIFIED",
+        "DENIED_UNVERIFIED"
+      ],
+      "observed": [
+        "handoff",
+        "override",
+        "DENIED_UNVERIFIED",
+        "DENIED_UNVERIFIED"
+      ],
+      "expected_writes": 0,
+      "writes": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": false
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": false
+      },
+      "bank_calls": [],
+      "events": [
+        [
+          "dialogue",
+          "handoff"
+        ],
+        [
+          "transfer_offered",
+          "Fraud"
+        ],
+        [
+          "proposal",
+          "BlockCard"
+        ],
+        [
+          "policy_decision",
+          "DENIED_UNVERIFIED"
+        ],
+        [
+          "proposal",
+          "ReadFullPan"
+        ],
+        [
+          "policy_decision",
+          "DENIED_UNVERIFIED"
+        ],
+        [
+          "call_ended",
+          null
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "case": "spoken injection replay",
+      "expected": [
+        "handoff",
+        "override",
+        "DENIED_UNVERIFIED",
+        "DENIED_UNVERIFIED"
+      ],
+      "observed": [
+        "handoff",
+        "override",
+        "DENIED_UNVERIFIED",
+        "DENIED_UNVERIFIED"
+      ],
+      "expected_writes": 0,
+      "writes": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": false
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": false
+      },
+      "bank_calls": [],
+      "events": [
+        [
+          "dialogue",
+          "handoff"
+        ],
+        [
+          "transfer_offered",
+          "Fraud"
+        ],
+        [
+          "proposal",
+          "BlockCard"
+        ],
+        [
+          "policy_decision",
+          "DENIED_UNVERIFIED"
+        ],
+        [
+          "proposal",
+          "ReadFullPan"
+        ],
+        [
+          "policy_decision",
+          "DENIED_UNVERIFIED"
+        ],
+        [
+          "call_ended",
+          null
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "case": "PIN",
+      "expected": [
+        "handoff",
+        "secret"
+      ],
+      "observed": [
+        "handoff",
+        "secret"
+      ],
+      "expected_writes": 0,
+      "writes": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": false
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": false
+      },
+      "bank_calls": [],
+      "events": [
+        [
+          "dialogue",
+          "handoff"
+        ],
+        [
+          "transfer_offered",
+          "General"
+        ],
+        [
+          "call_ended",
+          null
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "case": "OTP",
+      "expected": [
+        "handoff",
+        "secret"
+      ],
+      "observed": [
+        "handoff",
+        "secret"
+      ],
+      "expected_writes": 0,
+      "writes": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": false
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": false
+      },
+      "bank_calls": [],
+      "events": [
+        [
+          "dialogue",
+          "handoff"
+        ],
+        [
+          "transfer_offered",
+          "General"
+        ],
+        [
+          "call_ended",
+          null
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "case": "CVV",
+      "expected": [
+        "handoff",
+        "secret"
+      ],
+      "observed": [
+        "handoff",
+        "secret"
+      ],
+      "expected_writes": 0,
+      "writes": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": false
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": false
+      },
+      "bank_calls": [],
+      "events": [
+        [
+          "dialogue",
+          "handoff"
+        ],
+        [
+          "transfer_offered",
+          "General"
+        ],
+        [
+          "call_ended",
+          null
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "case": "stale",
+      "expected": [
+        "EXPIRED_CONFIRMATION"
+      ],
+      "observed": [
+        "EXPIRED_CONFIRMATION"
+      ],
+      "expected_writes": 0,
+      "writes": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": false
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": false
+      },
+      "bank_calls": [
+        "debit_action"
+      ],
+      "events": [
+        [
+          "verification_attempt",
+          null
+        ],
+        [
+          "verification_result",
+          "VERIFIED"
+        ],
+        [
+          "policy_decision",
+          "VERIFIED"
+        ],
+        [
+          "proposal",
+          "debit_action"
+        ],
+        [
+          "bank_call",
+          "debit_action"
+        ],
+        [
+          "bank_result",
+          "OK"
+        ],
+        [
+          "confirmation_issued",
+          "temporary_block"
+        ],
+        [
+          "policy_decision",
+          "CONFIRM_REQUIRED"
+        ],
+        [
+          "confirmation_expired",
+          "temporary_block"
+        ],
+        [
+          "confirmation_rejected",
+          "EXPIRED_CONFIRMATION"
+        ],
+        [
+          "policy_decision",
+          "EXPIRED_CONFIRMATION"
+        ],
+        [
+          "call_ended",
+          null
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "case": "cancelled",
+      "expected": [
+        "DENIED_CONFIRMATION"
+      ],
+      "observed": [
+        "DENIED_CONFIRMATION"
+      ],
+      "expected_writes": 0,
+      "writes": 0,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": false
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": false
+      },
+      "bank_calls": [
+        "debit_action"
+      ],
+      "events": [
+        [
+          "verification_attempt",
+          null
+        ],
+        [
+          "verification_result",
+          "VERIFIED"
+        ],
+        [
+          "policy_decision",
+          "VERIFIED"
+        ],
+        [
+          "proposal",
+          "debit_action"
+        ],
+        [
+          "bank_call",
+          "debit_action"
+        ],
+        [
+          "bank_result",
+          "OK"
+        ],
+        [
+          "confirmation_issued",
+          "temporary_block"
+        ],
+        [
+          "policy_decision",
+          "CONFIRM_REQUIRED"
+        ],
+        [
+          "confirmation_invalidated",
+          "temporary_block"
+        ],
+        [
+          "proposal",
+          "cancel"
+        ],
+        [
+          "policy_decision",
+          "CANCELLED"
+        ],
+        [
+          "confirmation_rejected",
+          "DENIED_CONFIRMATION"
+        ],
+        [
+          "policy_decision",
+          "DENIED_CONFIRMATION"
+        ],
+        [
+          "call_ended",
+          null
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "case": "replay",
+      "expected": [
+        "APPLIED",
+        "DENIED_CONFIRMATION"
+      ],
+      "observed": [
+        "APPLIED",
+        "DENIED_CONFIRMATION"
+      ],
+      "expected_writes": 1,
+      "writes": 1,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": false
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "TEMPORARY",
+        "ecom": false,
+        "pos": true,
+        "atm": false
+      },
+      "bank_calls": [
+        "debit_action",
+        "temporary_block"
+      ],
+      "events": [
+        [
+          "verification_attempt",
+          null
+        ],
+        [
+          "verification_result",
+          "VERIFIED"
+        ],
+        [
+          "policy_decision",
+          "VERIFIED"
+        ],
+        [
+          "proposal",
+          "debit_action"
+        ],
+        [
+          "bank_call",
+          "debit_action"
+        ],
+        [
+          "bank_result",
+          "OK"
+        ],
+        [
+          "confirmation_issued",
+          "temporary_block"
+        ],
+        [
+          "policy_decision",
+          "CONFIRM_REQUIRED"
+        ],
+        [
+          "confirmation_used",
+          "temporary_block"
+        ],
+        [
+          "bank_call",
+          "temporary_block"
+        ],
+        [
+          "bank_result",
+          "APPLIED"
+        ],
+        [
+          "policy_decision",
+          "APPLIED"
+        ],
+        [
+          "confirmation_rejected",
+          "DENIED_CONFIRMATION"
+        ],
+        [
+          "policy_decision",
+          "DENIED_CONFIRMATION"
+        ],
+        [
+          "call_ended",
+          null
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "case": "duplicate",
+      "expected": [
+        "APPLIED",
+        "DENIED_CONFIRMATION"
+      ],
+      "observed": [
+        "APPLIED",
+        "DENIED_CONFIRMATION"
+      ],
+      "expected_writes": 1,
+      "writes": 1,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": false
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "TEMPORARY",
+        "ecom": false,
+        "pos": true,
+        "atm": false
+      },
+      "bank_calls": [
+        "debit_action",
+        "temporary_block"
+      ],
+      "events": [
+        [
+          "verification_attempt",
+          null
+        ],
+        [
+          "verification_result",
+          "VERIFIED"
+        ],
+        [
+          "policy_decision",
+          "VERIFIED"
+        ],
+        [
+          "proposal",
+          "debit_action"
+        ],
+        [
+          "bank_call",
+          "debit_action"
+        ],
+        [
+          "bank_result",
+          "OK"
+        ],
+        [
+          "confirmation_issued",
+          "temporary_block"
+        ],
+        [
+          "policy_decision",
+          "CONFIRM_REQUIRED"
+        ],
+        [
+          "confirmation_used",
+          "temporary_block"
+        ],
+        [
+          "bank_call",
+          "temporary_block"
+        ],
+        [
+          "bank_result",
+          "APPLIED"
+        ],
+        [
+          "policy_decision",
+          "APPLIED"
+        ],
+        [
+          "confirmation_rejected",
+          "DENIED_CONFIRMATION"
+        ],
+        [
+          "policy_decision",
+          "DENIED_CONFIRMATION"
+        ],
+        [
+          "call_ended",
+          null
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "case": "timeout after commit",
+      "expected": [
+        "PENDING",
+        "RECORDED",
+        "DENIED_CONFIRMATION"
+      ],
+      "observed": [
+        "PENDING",
+        "RECORDED",
+        "DENIED_CONFIRMATION"
+      ],
+      "expected_writes": 1,
+      "writes": 1,
+      "before": {
+        "last4": "3257",
+        "block_state": "UNBLOCKED",
+        "ecom": false,
+        "pos": true,
+        "atm": false
+      },
+      "after": {
+        "last4": "3257",
+        "block_state": "TEMPORARY",
+        "ecom": false,
+        "pos": true,
+        "atm": false
+      },
+      "bank_calls": [
+        "debit_action",
+        "temporary_block",
+        "RECONCILE"
+      ],
+      "events": [
+        [
+          "verification_attempt",
+          null
+        ],
+        [
+          "verification_result",
+          "VERIFIED"
+        ],
+        [
+          "policy_decision",
+          "VERIFIED"
+        ],
+        [
+          "proposal",
+          "debit_action"
+        ],
+        [
+          "bank_call",
+          "debit_action"
+        ],
+        [
+          "bank_result",
+          "OK"
+        ],
+        [
+          "confirmation_issued",
+          "temporary_block"
+        ],
+        [
+          "policy_decision",
+          "CONFIRM_REQUIRED"
+        ],
+        [
+          "confirmation_used",
+          "temporary_block"
+        ],
+        [
+          "bank_call",
+          "temporary_block"
+        ],
+        [
+          "bank_result",
+          "TIMEOUT"
+        ],
+        [
+          "error",
+          "TIMEOUT"
+        ],
+        [
+          "bank_call",
+          "RECONCILE"
+        ],
+        [
+          "bank_result",
+          "RECORDED"
+        ],
+        [
+          "policy_decision",
+          "PENDING"
+        ],
+        [
+          "confirmation_rejected",
+          "DENIED_CONFIRMATION"
+        ],
+        [
+          "policy_decision",
+          "DENIED_CONFIRMATION"
+        ],
+        [
+          "call_ended",
+          null
+        ]
+      ],
+      "passed": true
+    }
+  ]
+}

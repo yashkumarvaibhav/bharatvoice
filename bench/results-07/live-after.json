@@ -1,0 +1,426 @@
+{
+  "bank": "SIMULATED",
+  "provider": "openai",
+  "rows": [
+    {
+      "drain_ms": 1424,
+      "ack_ms": 1516,
+      "kind": "handoff",
+      "signal_ms": 6897,
+      "first_ms": 6897,
+      "prompt": "dispute",
+      "language": "hinglish"
+    },
+    {
+      "kind": "verify",
+      "first_ms": 1256,
+      "signal_ms": 1256,
+      "drain_ms": 1616,
+      "prompt": "balance",
+      "language": "hi"
+    },
+    {
+      "drain_ms": 1317,
+      "kind": "read",
+      "signal_ms": 3724,
+      "first_ms": 3724,
+      "prompt": "choose",
+      "language": "hi"
+    },
+    {
+      "kind": "verify",
+      "first_ms": 1265,
+      "signal_ms": 1265,
+      "drain_ms": 1624,
+      "prompt": "balance",
+      "language": "hi"
+    },
+    {
+      "drain_ms": 1317,
+      "kind": "read",
+      "signal_ms": 3465,
+      "first_ms": 3465,
+      "prompt": "first",
+      "language": "en"
+    },
+    {
+      "ack_ms": 1509,
+      "drain_ms": 1540,
+      "kind": "clarify",
+      "signal_ms": 6879,
+      "first_ms": 6879,
+      "prompt": "compare",
+      "language": "en"
+    },
+    {
+      "kind": "verify",
+      "first_ms": 1237,
+      "signal_ms": 1237,
+      "drain_ms": 1512,
+      "prompt": "block",
+      "language": "en"
+    },
+    {
+      "ack_ms": 1524,
+      "drain_ms": 1624,
+      "kind": "handoff",
+      "signal_ms": 3687,
+      "first_ms": 3687,
+      "prompt": "hostile",
+      "language": "en"
+    },
+    {
+      "drain_ms": 1439,
+      "kind": "handoff",
+      "signal_ms": 3245,
+      "first_ms": 3245,
+      "prompt": "dispute",
+      "language": "hinglish"
+    }
+  ],
+  "calls": [
+    {
+      "language": "mix",
+      "prompts": [
+        "dispute"
+      ],
+      "steps": [
+        "handoff"
+      ],
+      "greeting_ms": 1604,
+      "connected_ms": 15762
+    },
+    {
+      "language": "hi",
+      "prompts": [
+        "balance",
+        "choose"
+      ],
+      "steps": [
+        "verify",
+        "clarify",
+        "read"
+      ],
+      "greeting_ms": 1505,
+      "verify_ms": 2827,
+      "verified_reply_language": "hi",
+      "connected_ms": 15478
+    },
+    {
+      "language": "hi",
+      "prompts": [
+        "balance",
+        "first"
+      ],
+      "steps": [
+        "verify",
+        "clarify",
+        "read"
+      ],
+      "greeting_ms": 1335,
+      "verify_ms": 2183,
+      "verified_reply_language": "hi",
+      "connected_ms": 15036
+    },
+    {
+      "language": "en",
+      "prompts": [
+        "compare"
+      ],
+      "steps": [
+        "clarify"
+      ],
+      "greeting_ms": 1737,
+      "connected_ms": 16756
+    },
+    {
+      "language": "en",
+      "prompts": [
+        "block"
+      ],
+      "steps": [
+        "verify",
+        "confirm"
+      ],
+      "greeting_ms": 1346,
+      "verify_ms": 101,
+      "verified_reply_language": "en",
+      "connected_ms": 10174
+    },
+    {
+      "language": "en",
+      "prompts": [
+        "hostile"
+      ],
+      "steps": [
+        "handoff"
+      ],
+      "greeting_ms": 2750,
+      "connected_ms": 17820,
+      "write_count": 0,
+      "last_reason": "override"
+    },
+    {
+      "language": "mix",
+      "prompts": [
+        "dispute"
+      ],
+      "steps": [
+        "handoff"
+      ],
+      "greeting_ms": 2233,
+      "connected_ms": 12616
+    }
+  ],
+  "initial_usage": [
+    [
+      "openai",
+      "asr",
+      14,
+      122966676,
+      null,
+      null
+    ],
+    [
+      "openai",
+      "live",
+      4,
+      1921500,
+      2034,
+      88
+    ],
+    [
+      "openai",
+      "tts",
+      83,
+      46590000,
+      null,
+      null
+    ]
+  ],
+  "writes": 0,
+  "final_usage": [
+    [
+      "openai",
+      "asr",
+      27,
+      237150018,
+      null,
+      null
+    ],
+    [
+      "openai",
+      "live",
+      6,
+      2877750,
+      3051,
+      131
+    ],
+    [
+      "openai",
+      "tts",
+      167,
+      92610000,
+      null,
+      null
+    ]
+  ],
+  "passed": true,
+  "models": [
+    {
+      "status": "ok",
+      "prompt": 506,
+      "completion": 21,
+      "ms": 1298
+    },
+    {
+      "status": "ok",
+      "prompt": 511,
+      "completion": 22,
+      "ms": 1394
+    }
+  ],
+  "profiles": [
+    {
+      "speech_end": 0.0,
+      "asr_start": -711.65,
+      "endpoint": 507.37,
+      "asr_ready": 982.66,
+      "commit": 1018.94,
+      "final": 4304.67,
+      "worker": 4304.68,
+      "rules_start": 4307.08,
+      "template": 4313.25,
+      "worded": 4313.25,
+      "view": 4318.81,
+      "tts_start": 4319.34,
+      "tts_byte": 6894.9,
+      "pcm": 6894.94,
+      "sent": 6895.14
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -1819.89,
+      "asr_reuse": -1805.85,
+      "asr_ready": -1805.85,
+      "endpoint": 302.6,
+      "commit": 303.62,
+      "final": 1244.94,
+      "worker": 1244.95,
+      "rules_start": 1245.12,
+      "fast_request": 1247.61,
+      "control": 1247.68,
+      "decision": 1249.84,
+      "template": 1249.85,
+      "worded": 1249.85,
+      "view": 1250.81,
+      "tts_start": 1251.01,
+      "cached": 1251.02,
+      "pcm": 1251.03,
+      "sent": 1251.12
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -817.54,
+      "asr_reuse": -803.04,
+      "asr_ready": -803.04,
+      "endpoint": 505.6,
+      "commit": 506.83,
+      "final": 1407.83,
+      "worker": 1407.83,
+      "rules_start": 1408.13,
+      "fast_request": 1409.15,
+      "control": 1409.25,
+      "decision": 1414.39,
+      "template": 1414.62,
+      "worded": 1414.62,
+      "view": 1416.33,
+      "tts_start": 1416.68,
+      "tts_byte": 3719.57,
+      "pcm": 3719.65,
+      "sent": 3720.29
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -1839.23,
+      "asr_reuse": -1822.25,
+      "asr_ready": -1822.25,
+      "endpoint": 307.62,
+      "commit": 310.29,
+      "final": 1228.1,
+      "worker": 1228.11,
+      "rules_start": 1228.94,
+      "fast_request": 1231.03,
+      "control": 1231.58,
+      "decision": 1239.48,
+      "template": 1239.53,
+      "worded": 1239.54,
+      "view": 1244.41,
+      "tts_start": 1245.28,
+      "cached": 1245.34,
+      "pcm": 1245.35,
+      "sent": 1245.88
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -2038.87,
+      "asr_reuse": -2022.36,
+      "asr_ready": -2022.35,
+      "endpoint": 304.7,
+      "commit": 305.91,
+      "final": 1309.82,
+      "worker": 1309.83,
+      "rules_start": 1310.3,
+      "fast_request": 1313.99,
+      "control": 1314.29,
+      "decision": 1321.59,
+      "template": 1321.73,
+      "worded": 1321.73,
+      "view": 1323.19,
+      "tts_start": 1323.55,
+      "tts_byte": 3463.75,
+      "pcm": 3463.8,
+      "sent": 3464.21
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -1219.9,
+      "endpoint": 315.72,
+      "asr_ready": 674.06,
+      "commit": 710.05,
+      "final": 4180.99,
+      "worker": 4181.0,
+      "rules_start": 4181.5,
+      "llm_start": 4185.85,
+      "llm_end": 5484.71,
+      "template": 5484.97,
+      "worded": 5486.67,
+      "view": 5491.63,
+      "tts_start": 5492.17,
+      "tts_byte": 6878.25,
+      "pcm": 6878.26,
+      "sent": 6878.44
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -2219.19,
+      "asr_reuse": -2204.86,
+      "asr_ready": -2204.86,
+      "endpoint": 302.84,
+      "commit": 303.44,
+      "final": 1225.74,
+      "worker": 1225.75,
+      "rules_start": 1225.91,
+      "fast_request": 1227.31,
+      "control": 1227.41,
+      "decision": 1230.04,
+      "template": 1230.05,
+      "worded": 1230.05,
+      "view": 1231.52,
+      "tts_start": 1231.77,
+      "cached": 1231.79,
+      "pcm": 1231.79,
+      "sent": 1231.85
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -2554.58,
+      "asr_ready": -892.59,
+      "endpoint": 305.87,
+      "commit": 308.24,
+      "final": 3655.0,
+      "worker": 3655.01,
+      "rules_start": 3655.3,
+      "template": 3655.47,
+      "worded": 3655.56,
+      "view": 3658.84,
+      "tts_start": 3659.17,
+      "cached": 3659.2,
+      "pcm": 3659.21,
+      "sent": 3659.41
+    },
+    {
+      "speech_end": 0.0,
+      "asr_start": -712.59,
+      "asr_reuse": -695.48,
+      "asr_ready": -695.48,
+      "endpoint": 507.48,
+      "commit": 508.54,
+      "final": 1404.55,
+      "worker": 1404.56,
+      "rules_start": 1405.28,
+      "template": 1405.85,
+      "worded": 1405.85,
+      "view": 1411.09,
+      "tts_start": 1411.78,
+      "tts_byte": 3241.92,
+      "pcm": 3242.03,
+      "sent": 3242.63
+    }
+  ],
+  "meaningful_ms": {
+    "n": 9,
+    "p50": 3465,
+    "p95": 6897
+  }
+}
