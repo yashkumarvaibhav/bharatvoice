@@ -241,3 +241,54 @@ def test_vehicle_qualification_cannot_be_invented_by_rewrite():
                 [used],
                 {"parts": [{"id": used["id"], "text": "Processing charges up to 3%."}]},
             )
+
+
+def test_processing_description_is_not_a_charge():
+    from dialogue.answers import approved_passages
+    from dialogue.generation import relevant
+    from dialogue.grounding import Rejected, checked
+
+    feature = approved_passages()["assets-p171"]
+    question = "What are tractor loan processing fees?"
+    assert not relevant(question, "tractor loan", "processing fees", feature)
+    with pytest.raises(Rejected, match="fee"):
+        checked(
+            question,
+            "en",
+            [feature],
+            {"parts": [{"id": feature["id"], "text": "Quick processing."}]},
+        )
+
+
+def test_saved_generated_answers_pass_current_checker():
+    """Recheck the recorded drafts after tightening processing charge evidence."""
+    from dialogue.answers import approved_passages
+    from dialogue.generation import relevant
+    from dialogue.grounding import checked
+    from scripts.benchmark.grounded import OUT
+
+    questions = {
+        r["id"]: r["question"] for r in read(OUT.parents[1] / "eval-07b/grounded.jsonl")
+    }
+    rows = json.loads((OUT / "development.json").read_text())["rows"]
+    accepted = [r for r in rows if r.get("checks") == ["accepted"]]
+    assert len(accepted) == 44
+    for row in accepted:
+        (key,) = row["passages"]
+        p = approved_passages()[key]
+        question = questions[row["id"]]
+        text = row["reply"]
+        language = row["language"]
+        if p["page"]:
+            text = text.removesuffix(
+                {
+                    "en": " Effective 2026-04-23.",
+                    "hi": " 2026-04-23 से लागू।",
+                    "hinglish": " 2026-04-23 se lagu.",
+                }[language]
+            )
+        assert relevant(question, "", "", p)
+        answer = checked(
+            question, language, [p], {"parts": [{"id": key, "text": text}]}
+        )
+        assert answer.text == row["reply"]

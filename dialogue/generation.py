@@ -160,8 +160,16 @@ def relevant(question, subject, aspect, p):
         return False
     if "locker" in keys and "locker" not in source:
         return False
-    if "processing" in keys and "processing" not in source:
-        return False
+    if "processing" in keys:
+        if "processing" not in source:
+            return False
+        # "Quick processing" does not establish a processing charge.
+        # Avoid substituting an undated feature when the table needs
+        # a missing qualification such as a new or used vehicle.
+        if "loan" in source and not re.search(
+            r"\d|\b(?:nil|free|waived|no fee)\b", body(p), re.IGNORECASE
+        ):
+            return False
     if "interest" in keys and "rate" in keys and not p["page"]:
         return False
     if "loan" in keys and "loan" not in source and "gold" in keys:

@@ -237,6 +237,12 @@ def check_clause(text, p, question):
     }:
         allowed |= {("money", v) for unit, v in allowed if unit == "count"}
     given = quantities(text)
+    if (
+        "processing" in terms(question)
+        and "loan" in terms(evidence)
+        and not any(unit in {"money", "%"} or value == 0 for unit, value in given)
+    ):
+        raise Rejected("fee")
     if not given <= allowed:
         raise Rejected("quantity")
     if terms(evidence) & {"month", "year"}:

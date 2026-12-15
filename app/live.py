@@ -236,7 +236,13 @@ class Stream:
         await self.ws.send_json({"type": "stop"})
 
     async def acknowledge(self, generation):
-        await asyncio.sleep(max(0, self.last_voice + 1.5 - monotonic()))
+        # Give checked public lookups a short Nova acknowledgement as
+        # soon as the guard has released a final and retrieval has begun.
+        # Keep the usual timer for fast paths and unresolved recognition.
+        end = self.last_voice
+        await asyncio.sleep(max(0, end + 1.3 - monotonic()))
+        if "retrieval" not in getattr(self, "timer", {}):
+            await asyncio.sleep(max(0, end + 1.5 - monotonic()))
         language = self.call.session.language
         pcm = (
             self.tts.acknowledgement(language)
