@@ -1,0 +1,72 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+    command: ["postgres", "-c", "listen_addresses=", "-c", "log_min_error_statement=panic", "-c", "log_parameter_max_length_on_error=0"]
+    network_mode: none
+    volumes:
+      - ./db/demo-role.sql:/docker-entrypoint-initdb.d/demo.sql:ro
+      - dbdata:/var/lib/postgresql/data
+      - socket:/var/run/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -d demo && test \"$$(head -1 /var/lib/postgresql/data/postmaster.pid)\" = 1"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  app:
+    build: .
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://demo@/demo?host=/var/run/postgresql
+      HMAC_KEY: ${HMAC_KEY:?set HMAC_KEY}
+      KEYPAD_KEY: ${KEYPAD_KEY:?set KEYPAD_KEY}
+      DEMO_ORIGINS: ${DEMO_ORIGINS:-https://bharatvoice.yashkumarvaibhav.in}
+      DEMO_ACCESS_CODE: ${DEMO_ACCESS_CODE:?set DEMO_ACCESS_CODE}
+      DEMO_EXPIRES_AT: ${DEMO_EXPIRES_AT:?set DEMO_EXPIRES_AT}
+      DEMO_CONCURRENCY: ${DEMO_CONCURRENCY:-2}
+      DEMO_SECONDS: ${DEMO_SECONDS:-300}
+      DEMO_TURNS: ${DEMO_TURNS:-24}
+      DAILY_CENTS: ${DAILY_CENTS:-0}
+      TOTAL_CENTS: ${TOTAL_CENTS:-0}
+      SPEECH: ${SPEECH:-fake}
+      OPENAI_API_KEY_DEMO: ${OPENAI_API_KEY_DEMO:-}
+    volumes:
+      - socket:/var/run/postgresql:ro
+      - state:/state
+    healthcheck:
+      test: ["CMD", "python", "-c", "import http.client,os; h=http.client.HTTPConnection('127.0.0.1',8000); h.request('GET','/healthz',headers={'Host':os.environ['DEMO_ORIGINS'].split(',')[0][8:]}); assert h.getresponse().status==200"]
+      interval: 10s
+      start_interval: 2s
+      start_period: 45s
+      timeout: 5s
+      retries: 5
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      SITE: ${SITE:-bharatvoice.yashkumarvaibhav.in}
+      ISSUER: ${ISSUER:-acme}
+    ports:
+      - "${BIND_IP:-0.0.0.0}:80:80"
+      - "${BIND_IP:-0.0.0.0}:443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certs:/data
+      - config:/config
+volumes:
+  dbdata:
+  socket:
+  state:
+  certs:
+  config:

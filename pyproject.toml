@@ -5,6 +5,7 @@ requires-python = ">=3.12,<3.13"
 dependencies = ["fastapi", "uvicorn", "psycopg[binary]", "openpyxl"]
 
 [project.optional-dependencies]
+demo = ["httpx>=0.29.0", "websockets>=17.4"]
 speech = [
     "httpx>=0.29.0",
     "aws-sdk-transcribe-streaming[awscrt]>=0.14.0",

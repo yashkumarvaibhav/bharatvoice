@@ -180,6 +180,10 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+demo = [
+    { name = "httpx" },
+    { name = "websockets" },
+]
 speech = [
     { name = "aws-sdk-transcribe-streaming", extra = ["awscrt"] },
     { name = "boto3" },
@@ -205,13 +209,15 @@ requires-dist = [
     { name = "boto3", marker = "extra == 'speech'", specifier = ">=1.44.23" },
     { name = "fastapi" },
     { name = "faster-whisper", marker = "extra == 'speech'", specifier = ">=1.2.1" },
+    { name = "httpx", marker = "extra == 'demo'", specifier = ">=0.29.0" },
     { name = "httpx", marker = "extra == 'speech'", specifier = ">=0.29.0" },
     { name = "openpyxl" },
     { name = "psycopg", extras = ["binary"] },
     { name = "uvicorn" },
+    { name = "websockets", marker = "extra == 'demo'", specifier = ">=17.4" },
     { name = "websockets", marker = "extra == 'speech'", specifier = ">=17.4" },
 ]
-provides-extras = ["speech"]
+provides-extras = ["demo", "speech"]
 
 [package.metadata.requires-dev]
 dev = [

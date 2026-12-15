@@ -1,4 +1,4 @@
-"""Loopback-only SIMULATED phone. One trusted adapter and one audio stream per socket."""
+"""Live SIMULATED phone. One trusted adapter and one audio stream per socket."""
 
 import asyncio
 import audioop
@@ -9,18 +9,19 @@ import re
 import secrets
 import unicodedata
 from collections import deque
-from contextlib import ExitStack, aclosing, asynccontextmanager, suppress
+from contextlib import ExitStack, aclosing, asynccontextmanager, nullcontext, suppress
 from pathlib import Path
 from time import monotonic
 
 import psycopg
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, HTMLResponse
-from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from app.demo import AccessDenied, Demo
 from control.local import LocalCall
 from control.policy import Control, demo_customer
+from dialogue.budget import Limit
 from dialogue.llm import Model
 from dialogue.session import redact
 from voice.cloud import StreamFailure, Transcribe
@@ -101,6 +102,10 @@ def spoken_turn(text):
 
 def providers():
     name = os.getenv("SPEECH", "local")
+    if name == "fake":
+        from voice.fake import Rehearsal
+
+        return Rehearsal(), Rehearsal()
     if name == "openai":
         from voice.openai_speech import MiniSpeech, Realtime
 
@@ -139,19 +144,42 @@ async def lifespan(app):
             await tts.close()
 
 
-app = FastAPI(lifespan=lifespan, openapi_url=None)
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+demo = Demo() if os.getenv("BV_HOSTED") == "1" else None
+app = FastAPI(lifespan=lifespan, openapi_url=None, redirect_slashes=False)
+app.add_middleware(
+    TrustedHostMiddleware,
+    allowed_hosts=demo.hosts if demo else ["localhost", "127.0.0.1"],
+)
 
 
 @app.get("/")
+def home():
+    return FileResponse("web/landing.html") if demo else phone()
+
+
+@app.get("/healthz")
+def health():
+    with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=3) as conn:
+        if conn.execute("SELECT count(*) FROM bank_transaction").fetchone() != (1742,):
+            return HTMLResponse("SIMULATED seed unavailable", 503)
+    return {"status": "ok", "bank": "SIMULATED"}
+
+
+@app.get("/softphone")
 def phone():
+    connect = (
+        " ".join(o.replace("https:", "wss:") for o in sorted(demo.origins))
+        if demo
+        else "ws://127.0.0.1:* ws://localhost:*"
+    )
     html = (
         Path("web/softphone.html")
         .read_text()
-        .replace(
-            "connect-src 'none'", "connect-src 'self' ws://127.0.0.1:* ws://localhost:*"
-        )
+        .replace("connect-src 'none'", "connect-src 'self' " + connect)
     )
+    if demo:
+        mode = "fake" if os.getenv("SPEECH") == "fake" else "openai"
+        html = html.replace("<body>", f'<body data-demo="{mode}">')
     return HTMLResponse(
         html.replace('href="phone.css"', 'href="/web/phone.css"')
         .replace(
@@ -188,6 +216,14 @@ class Stream:
         self.guard = None
         self.warm = None
         self.connecting = None
+        self.remaining = demo.turns if demo else None
+        self.greeted = False
+
+    def turn(self):
+        if self.remaining is not None:
+            if not self.remaining:
+                raise Limit
+            self.remaining -= 1
 
     async def stop(self):
         if self.output:
@@ -316,6 +352,7 @@ class Stream:
             self.pre.append(pcm)
             if not loud:
                 return
+            self.turn()
             prefix = self.history + list(self.pre)
             self.clear_guard()
             self.generation += 1
@@ -377,6 +414,9 @@ class Stream:
                 self.frames = None
         elif not self.busy and not self.frames:
             if action == "greet" and self.call.phase == "ready":
+                if self.greeted:
+                    self.turn()
+                self.greeted = True
                 lang = data["value"]
                 if lang not in ("en", "hi", "mix"):
                     raise ValueError
@@ -392,6 +432,7 @@ class Stream:
                     self.speak(PROMPTS[lang][1], chosen)
                 )
             elif action in {"verify", "cancel", "confirm", "accept", "retry"}:
+                self.turn()
                 value = data.get("value") if action == "verify" else None
                 view = await asyncio.to_thread(
                     self.call.step, data["cursor"], action, value
@@ -430,10 +471,37 @@ def open_call(key):
 
 @app.websocket("/call")
 async def call_socket(ws: WebSocket):
-    if ws.headers.get("origin") != "http://" + ws.headers["host"]:
+    allowed = (
+        demo.allows(ws.headers)
+        if demo
+        else ws.headers.get("origin") == "http://" + ws.headers["host"]
+    )
+    if not allowed:
         await ws.close()
         return
     await ws.accept()
+    try:
+        async with demo.admit(ws) if demo else nullcontext():
+            await serve_call(ws)
+    except Exception as exc:  # noqa: BLE001 - never expose provider diagnostics
+        while isinstance(exc, ExceptionGroup):
+            exc = exc.exceptions[0]
+        if isinstance(exc, WebSocketDisconnect):
+            return
+        if isinstance(exc, (Limit, TimeoutError)) and demo:
+            code = 4429
+        elif isinstance(exc, AccessDenied):
+            code = 4403
+        else:
+            code = 1013 if isinstance(exc, StreamFailure) else 1011
+            logging.getLogger(__name__).error(
+                "SIMULATED speech socket closed: %s", type(exc).__name__
+            )
+        with suppress(Exception):
+            await ws.close(code)
+
+
+async def serve_call(ws):
     call = None
     try:
         call = await asyncio.to_thread(open_call, app.state.key)
@@ -442,24 +510,12 @@ async def call_socket(ws: WebSocket):
         if owned:
             asr = asr.for_call()
         try:
+            if demo:
+                await ws.send_json({"type": "admitted"})
             await Stream(ws, call, asr, tts).run()
         finally:
             if owned:
                 await asr.close()
-    except (ExceptionGroup, psycopg.Error) as exc:
-        while isinstance(exc, ExceptionGroup):
-            exc = exc.exceptions[0]
-        if isinstance(exc, WebSocketDisconnect):
-            return
-        logging.getLogger(__name__).error(
-            "SIMULATED speech socket closed: %s", type(exc).__name__
-        )
-        # No payloads, exception strings or transcripts in application logs.
-        with suppress(Exception):
-            await ws.close(
-                1013 if isinstance(exc, StreamFailure) else 1011,
-                reason=type(exc).__name__[:60],
-            )
     finally:
         if call:
             try:
@@ -471,4 +527,23 @@ async def call_socket(ws: WebSocket):
                 call.control.conn.close()
 
 
-app.mount("/web", StaticFiles(directory="web"))
+@app.get("/web/{name}")
+def asset(name: str):
+    if name in {
+        "phone.js",
+        "local.js",
+        "live.js",
+        "pcm.js",
+        "phone.css",
+        "landing.css",
+        "landing.js",
+    }:
+        return FileResponse("web/" + name)
+    return HTMLResponse("", 404)
+
+
+@app.get("/assets/{name}")
+def landing_asset(name: str):
+    if name in {"voice.js", "grain.svg", "preview.css"}:
+        return FileResponse("web/assets/" + name)
+    return HTMLResponse("", 404)

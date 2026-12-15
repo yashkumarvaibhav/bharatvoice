@@ -1,12 +1,24 @@
-FROM python:3.12-slim
+FROM python:3.12-slim AS deps
 COPY --from=ghcr.io/astral-sh/uv:0.12.15 /uv /usr/local/bin/uv
 WORKDIR /service
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev
-ENV PATH="/service/.venv/bin:$PATH"
+RUN uv sync --locked --no-dev --extra demo --no-cache --no-build
+
+FROM python:3.12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends libespeak-ng1 ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && install -d -m 700 -o 10001 -g 10001 /state
+ENV PATH="/service/.venv/bin:$PATH" PYTHONPATH=/service PYTHONDONTWRITEBYTECODE=1 HOME=/state
+WORKDIR /service
+COPY --from=deps /service/.venv .venv
 COPY app app
 COPY bank bank
 COPY control control
 COPY db db
-COPY data/organiser/*.xlsx data/organiser/
-CMD ["sh","-c","python -m bank.seed && exec uvicorn app.main:app --host 0.0.0.0 --no-access-log"]
+COPY dialogue dialogue
+COPY kb kb
+COPY voice voice
+COPY web web
+COPY data data
+USER 10001:10001
+CMD ["sh","-c","cd /state && python -m bank.seed && cd /service && exec python -m app.serve"]
