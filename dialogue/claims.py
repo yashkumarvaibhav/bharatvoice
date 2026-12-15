@@ -121,8 +121,22 @@ def attribute(q, p, quote):
     asked = keys & FOCUS
     if p["page"] and re.search(r"₹|Rs\.|INR", quote):
         source.add("fee")
-    if "wedding" in keys and "wedding" in source:
-        asked.add("wedding")
+    if (
+        keys
+        & source
+        & {
+            "wedding",
+            "construction",
+            "renovation",
+            "consolidation",
+            "demat",
+            "trading",
+            "sector",
+            "sustainability",
+            "integratedaccount",
+        }
+    ):
+        asked.update(keys & source)
     if (
         asked
         and not (asked & source)
@@ -131,6 +145,7 @@ def attribute(q, p, quote):
         raise Rejected("attribute")
     if (
         "fee" in keys
+        and not (keys & source & {"integratedaccount", "demat", "trading"})
         and not source
         & {
             "fee",
@@ -203,7 +218,7 @@ def check_part(q, lang, rows, part):
     relation(text, quote)
     bind_columns(q, p, quote, part["conditions"], text)
     sources = [p]
-    if slab(p) and age(q) is not None:
+    if (slab(p) or "senior" in terms(section(p))) and age(q) is not None:
         sources.append(senior_rule()[1])
     return text, sources, terms(part["aspect"] + " " + text)
 

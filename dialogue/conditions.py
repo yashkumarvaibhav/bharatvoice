@@ -142,6 +142,21 @@ def scope(q, p, quote, conditions, spoken):
         heading += " " + " ".join(names)
     src = tags(heading + " " + quote)
     requested = tags(q)
+    # A general account type or instrument cannot stand in for another.
+    for axis in (
+        {"current", "saving"},
+        {"debit", "credit"},
+        {"inward", "outward"},
+        {"new", "used"},
+        {"regular", "senior"},
+    ):
+        if (
+            requested & axis
+            and tags(spoken) & axis
+            and not requested & tags(spoken) & axis
+            and not ("extra" in src or slab(p))
+        ):
+            raise Rejected("condition")
     stated = tags(conditions + " " + spoken)
     for group in DIMENSIONS:
         wanted = requested & group
@@ -209,7 +224,12 @@ def scope(q, p, quote, conditions, spoken):
         and not requested & src & (CARDS | SAVINGS)
     ):
         raise Rejected("product")
-    if "locker" in requested and "locker" not in src:
+    channels = {"locker", "insurance", "mutual", "demat", "integratedaccount"}
+    if (
+        requested & channels
+        and not requested & channels & src
+        and not requested & {"account", "loan", "saving", "card"}
+    ):
         raise Rejected("product")
     if (
         "rd" in requested
@@ -347,6 +367,8 @@ def scope(q, p, quote, conditions, spoken):
 
         if order(q)[:2] != order(quote)[:2]:
             raise Rejected("direction")
+    if requested & {"nre", "nro"} and slab(p) and not requested & src & {"nre", "nro"}:
+        raise Rejected("residency")
     if not (requested & src):
         raise Rejected("weak")
 
@@ -472,7 +494,42 @@ def relation(text, quote):
         raise Rejected("frequency")
 
 
+def labelled_amounts(q, quote, text):
+    """Associate amounts with nearby labels inside a multi-variant cell.
+
+    A row containing two values is not authority to exchange them. For
+    variants followed by a colon or equals sign, bind across the whole
+    comma-separated group. Do not cross an intervening value.
+    """
+    source = normalized(quote)
+    spoken = normalized(text)
+    for axis in (CARDS, SAVINGS, {"instant", "xpress"}):
+        if len(axis & tags(quote)) < 2:
+            continue
+        expected = {}
+        last = 0
+        for number, unit, m in numbers(quote):
+            names = terms(source[last : m.start()]) & axis
+            for name in names:
+                expected.setdefault(name, set()).add((number, unit))
+            last = m.end()
+        if len(expected) < 2:
+            continue
+        last = 0
+        for n, unit, m in numbers(text):
+            keys = terms(spoken[last : m.start()]) & axis
+            if not keys and len(tags(q) & axis) == 1:
+                keys = tags(q) & axis
+            for key in keys & expected.keys():
+                if (n, unit) not in expected[key] and not any(
+                    n == v and {unit, u} == {"money", ""} for v, u in expected[key]
+                ):
+                    raise Rejected("binding")
+            last = m.end()
+
+
 def bind_columns(q, p, quote, conditions, text):
+    labelled_amounts(q, quote, text)
     keys = terms(q)
     stated = terms(text + " " + conditions)
     cols = [c.strip() for c in quote.split("|")]

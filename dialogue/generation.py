@@ -3,11 +3,13 @@
 from dialogue import budget
 from dialogue.answers import approved
 from dialogue.claims import clarify, compose
+from dialogue.conditions import category, senior_rule
 from dialogue.grounding import Rejected
 from dialogue.writer import ANSWER, WRITE, completion
+from kb.facets import age, tenures
 from kb.hybrid import embed
 from kb.pack import evidence, pack
-from kb.retrieve import UNSAFE, retrieve
+from kb.retrieve import UNSAFE, retrieve, terms
 from voice.timing import mark
 
 
@@ -32,6 +34,15 @@ def generate(model, question, language, diagnostic=None):
     diagnostic["ranked"] = [p["id"] for p in ranked]
     mark("packing")
     candidates = pack(question, ranked)
+    context = []
+    if terms(question) & {"fd", "rd", "deposit"}:
+        if age(question) is not None:
+            _, definition = senior_rule()
+            if definition not in candidates:
+                candidates.append(definition)
+        context.extend(sorted(category(question)))
+        if tenures(question):
+            context.append("tenure lookup in months: " + str(tenures(question)))
     diagnostic["packed"] = [p["id"] for p in candidates]
     if prompt := clarify(question, language, candidates):
         return prompt
@@ -44,7 +55,12 @@ def generate(model, question, language, diagnostic=None):
         model,
         "writer",
         WRITE,
-        {"question": question, "language": language, "rows": rows},
+        {
+            "question": question,
+            "language": language,
+            "rows": rows,
+            "context": ", ".join(context),
+        },
         ANSWER,
         850,
     )
