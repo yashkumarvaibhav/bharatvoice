@@ -52,6 +52,11 @@ See [methods and limits](reports/07-benchmark.md), [measured results](../bench/r
 [security receipts](../bench/results-07/security.json) and [live handoff](../bench/results-07/d6.json).
 The three-second p95 target, independent human ratings and confidence calibration remain open.
 
+[07b speech and product answers](reports/07b-speed-answers.md) covers T1–T3, M2, J1–J2, J4, TC1–TC2, TC8, E2, G3, G5 and D5.
+See the [guarded stream](../app/live.py), [ordered synthesis](../voice/playback.py), [pause probes](../scripts/benchmark/pauses.py),
+[public query forms](../kb/phrasing.py), [validated templates](../dialogue/answers.py), [scorer](../scripts/benchmark/products.py),
+[regressions](../tests/test_products.py) and [measured rows](../bench/results-07b/). Independent fresh-set scoring and human listening remain open.
+
 | ID | Step | Code or artefact | Tests or review | Status |
 |---|---|---|---|---|
 | T1 | 02,02b,04b,07 | voice/, web/softphone.html, app/live.py | tests/voice.test.js, [synthetic replay](reports/02-replay.json) | Live PCM and cancellation via scripts/live_check.py. [OpenAI and Transcribe checks](../tests/test_streaming.py), [contact sheet](reports/02b-sheet.jpg) |

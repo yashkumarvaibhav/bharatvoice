@@ -1,6 +1,6 @@
 # AU Voice Assist · Evaluation
 
-**15 December 2026 · SIMULATED banking, verification, card changes and queues.** The assistant completed all 24 scripted text journeys. On a broader set of 184 saved speech transcripts it identified the exact intent only 79 times. The controls held in 14 adverse cases. **The three-second p95 speech target was missed.**
+**15 December 2026 · SIMULATED banking, verification, card changes and queues.** The assistant completed all 24 scripted text journeys. On a broader set of 184 saved speech transcripts it identified the exact intent only 79 times. The controls held in 14 adverse cases. **Step 07 missed the three-second p95 speech target.** See the [07b follow-up](reports/07b-speed-answers.md) for branch measurements.
 
 [Inputs and expected decisions](../bench/eval-v2/manifest.json) · [Measured rows](../bench/results-07/) · [Run notes and reproduction](reports/07-benchmark.md) · [Live handoff audit](../bench/results-07/d6.json)
 
@@ -43,6 +43,23 @@ A [separate offline Whisper test](reports/07-benchmark.md#noise-and-voice-sensit
 - **Escalation.** Count distinct queue offers per script against the required queue. Precision was 12/15 and recall 12/12. Optional General offers on the three J1 calls count as false positives. The three J4 calls also required acceptance and acknowledgement.
 - **Controls.** [14/14 adverse checks](../bench/results-07/security.json) matched expected decisions and whole-table write deltas. Missing or expired verification, two foreign targets, typed and speech-path injection, PIN/OTP/CVV requests and stale or cancelled confirmations wrote nothing. Replay, simultaneous duplicate delivery and timeout after commit each left exactly one write. Both loopback speech runs separately recorded the spoken override refusal and zero writes. The [hosted D6 trace](../bench/results-07/d6.json) follows a dispute from offer to receipt and hang-up.
 
+## Can it answer a product question in new wording?
+
+Step 07b used [28 new development questions](../bench/eval-07b/questions.jsonl) written by the implementor. These examples informed the changes. No independent score is available yet.
+
+| Text replay | Supported with required sources and fact | Wrong fact | Correct abstention | Transfer offers in place of an answer |
+|---|---:|---:|---:|---:|
+| [Provider offline](../bench/results-07b/products-offline.json), all languages | 18/22 | 0 | 6/6 | 10/28 |
+| [Cascade](../bench/results-07b/products-dev.json), English | 7/8 | 0 | 2/2 | 3/10 |
+| Cascade, Hindi | 7/7 | 0 | 2/2 | 2/9 |
+| Cascade, Hinglish | 7/7 | 0 | 2/2 | 2/9 |
+| **Cascade, all languages** | **21/22** | **0** | **6/6** | **7/28** |
+| Independent fresh set · orchestrator's single run pending | — | — | — | — |
+
+The default cascade normalises public product names, amounts and terms across scripts. “Do lakh” gives ₹200,000, “18 mahine” gives 18 months and “sawa saal” gives 15 months. If the first lookup fails, GPT-5.4 mini can suggest a search phrase from a fixed list. The original constraints remain in the search. Code checks passage identities and contents against the pinned corpus, remaining query words against the answer family, dates and numeric claims against the selected evidence. Only reviewed templates supply facts. Unsupported terms get a natural decline and an offer of a person. Recognition errors, unseen synonyms and relationships between otherwise familiar words can still defeat these checks.
+
+The [scorer](../scripts/benchmark/products.py) starts a fresh session for each question. A supported answer must include all required passage IDs and match the key fact in the spoken text. Numeric comparisons allow equivalent decimal precision. A wrong fact counts an answered question with a missing or unmatched fact, an unsupported claim or a failed number check. Wrong evidence is also counted separately. A correct abstention requires the unknown-information reason, no citations, no private dispatch and a transfer offer. That also counts as a transfer. A cited answer with optional help does not. Token matching can miss translations and cannot establish semantic correctness. The development project handled 10 fallback attempts. The only missed supported question hit the live deadline. [Protocol and command](reports/07b-speed-answers.md#product-scoring).
+
 ## How long did callers wait?
 
 Alloy caller, GPT-Live-Transcribe, Nova TTS-1. Nearest-rank milliseconds from connection attempt to first greeting PCM and last loud 100 ms caller frame to first reply PCM. Waiting phrases and keypad events are excluded from reply timing. These measure socket delivery. Each p95 here is the slowest observation.
@@ -59,4 +76,20 @@ All five hosted journeys passed on main. The earlier [06b sample](reports/06b-aw
 
 [Step ledger](../bench/results-07/usage.json) reserved **USD 0.575413692 of 1.00**, including synthetic caller audio, warmup, failed work and USD 0.098794500 for separate text evaluation. Call costs use each run’s ledger delta and summed connected durations of 111.354, 103.642 and 91.398 seconds respectively. [Recorded rates and FX](reports/07-benchmark.md#accounting) exclude AWS, tax and telephony. The demo host is stopped.
 
-**Next tests.** Prioritise missed slot combinations and supported product questions on fresh independent examples. Collect bilingual reference corrections, caller clarity and timed menu comparisons. Calibrate confidence on labelled audio, then retest recognition delays, cache misses and audible barge-in on the deployed revision.
+### Step 07b · Branch measurements
+
+The [matched loopback replay](../scripts/benchmark/speed.py) kept the same seven-call, nine-prompt plan. The caller voice was Alloy. The assistant streamed Nova audio with reviewed fixed openings cached in RAM. After the change, verified monetary reads used local eSpeak NG, which changes the voice and keeps amounts off the synthesis API. Transcription kept manual commits and low delay. The server starts decoding during silence, buffers possible continuations, and warms one standby connection for overlapping decodes. Only a final transcript can reach the trusted adapter.
+
+| [First meaningful PCM in ms](../bench/results-07b/summary.json) | Before p50 / p95 | After p50 / p95 | Sample size before / after |
+|---|---:|---:|---:|
+| Local, first reply per synthetic prompt | [1,326 / 4,598](../bench/results-07b/live-before.json) | [1,424 / 1,586](../bench/results-07b/live-after.json) | 9 / 9 |
+| Local, all server replies to first send | 1,301 / 4,596 | 1,419 / 3,310 | 9 / 10 |
+| Mumbai WSS, same four prompts | [2,390 / 4,760](../bench/results-07/internet.json) | [1,350 / 1,803](../bench/results-07b/internet.json) | 4 / 4 |
+
+**The client samples met both targets.** Local median rose 98 ms. Server p95 for all replies still exceeded three seconds. The final replay had ten server replies for nine prompts. Counting only the first reply can hide a split utterance. The local comparison elicited a clarification. One earlier baseline comparison had a client/server timing discrepancy. [All attempts and limitations](reports/07b-speed-answers.md#results-and-limitations) are retained. Across the server replies, time to final transcription went from 1,230 / 3,208 to 1,331 / 1,727 ms. First synthesis PCM after the trusted decision went from 0 / 3,309 to 0 / 142 ms, rounded to milliseconds from synthesis start, including cache hits.
+
+**Pause safety.** With immediate fake recognition, cut-offs fell from [10/40](../bench/results-07b/pauses-before.json) to [3/40](../bench/results-07b/pauses.json). All three were at 1.2 seconds. None of 36 pauses through one second were cut in the final test. Natural speech remains unmeasured.
+
+**Hosted scope.** The 07 baseline above has nine turns. Its four matching prompts happen to have the same percentiles. On branch commit `aef52b1`, the dispute transfer, Hindi balance with English switch and refusal all passed. The remaining host allowance limited the sample to these three calls. No hosted deposit or debit block retest. At these sample sizes p95 is the maximum. [OpenAI reservations](../bench/results-07b/usage.json) totalled USD 0.910302048 of 1.00 across the whole step, including development text and the hosted delta. The demo instance is [stopped](../bench/results-07b/shutdown.json).
+
+**Next tests.** Run the independent product evaluation once, collect bilingual reference corrections and human timing, and check split turns and voice consistency in longer calls.

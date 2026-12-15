@@ -17,6 +17,9 @@
 - Final endpoint settings keep the 200–300 ms path for uninterrupted short requests, wait 400 ms after a hesitation or at least 15 voiced frames and 600 ms after resuming a speculative commit. Fragments and detected conjunctions still use 900 ms. Guard length stays unchanged.
 - The [adaptive run](../../bench/results-07b/live-adaptive.json) used 12 streams and answered both choices and the comparison. The slowest reply took 5,286 ms, with 5,240 ms to final ASR and a new connection ready only after 1,584 ms. Added a single standby socket during greeting. It stays inside the same call and receives no audio until a separately reserved decode. A ready standby skips the wait for the previous stream.
 
+- [Internet run](../../bench/results-07b/internet.json) on branch aef52b1 passed J4, J2 and J5. First reply p50 / p95 was 1,350 / 1,803 ms over four turns versus 2,390 / 4,760 on the four matching 07 prompts. J1 and J3 were outside the available lifetime allowance. The exit trap stopped EC2. [Status](../../bench/results-07b/shutdown.json) independently confirmed stopped and the delayed AWS account actual remained USD 0.244.
+- Local checks passed with PostgreSQL 16, Node 24, browser integration, live socket checks, ruff and offline evidence reconciliation. [Deployment CI](https://github.com/yashkumarvaibhav/bharatvoice/actions/runs/49449229949) passed. The final commit adds reporting and receipts only. See [traceability](../TRACEABILITY.md).
+
 ## Product scoring
 
 Run from the root after `uv sync --locked`. For the orchestrator's one approved synthetic text pass, substitute the file path. Omit `--paid` for a free outage replay on development inputs.
@@ -36,3 +39,26 @@ Use the same shell setup, PostgreSQL 16 binaries and libespeak-ng. Run `uv run -
 Each prompt is streamed in 100 ms frames. Time the last frame over RMS 400 to first reply PCM, excluding acknowledgements, greeting and keypad actions. Use nearest rank. This measures delivery to a socket. It excludes browser scheduling, speaker drain and human listening. The same plan generates fresh Alloy audio per phase. Silence distribution, intermediate decodes and upstream queues vary. A handoff still counts as a reply. Check outcomes separately.
 
 The pause probe uses an immediate fake final, 300, 700 or 1,200 ms of synthetic voiced frames or 1,200 ms with a trailing conjunction, then one of ten gaps from 100 to 1,200 ms and another 600 ms of speech. Count a cut if the trusted adapter does not receive exactly one complete turn. Restarting an interrupted decode with the intact prefix is safe. This is a test of the guard under a controlled energy mask, with no human audio or ASR quality claim.
+
+## Results and limitations
+
+[Local after](../../bench/results-07b/live-after.json) used the shipped standby path. Nine client prompts gave 1,424 / 1,586 ms, compared with 1,326 / 4,598 ms before. Median latency rose by 98 ms. The two monetary reads changed from 3,149 and 4,598 ms to 1,438 and 1,348 ms. Both retained the requested language and the hostile turn produced the override refusal with zero writes. The comparison elicited a clarification. No human rated the voice change.
+
+**The per-prompt result can hide a split turn.** The client takes the first reply per synthetic clip. Some clips contain more than one clause. If the caller resumes after a reply, a later generation can be missed. All ten final server generations measured from their own speech endpoints to first PCM sent gave 1,419 / 3,310 ms. The slowest took 1,727 ms to final transcription and then waited on a proposal. This misses the tail target. The nine baseline server generations gave 1,301 / 4,596 ms. Keep both views. No recordings or transcripts were retained to infer more. These small samples cannot establish a population p95.
+
+## Operation and cost
+
+The [branch operator](../../infra/speed.py) reserves the full remaining hosted amount in the [step ledger](../../bench/results-07b/usage.json) before startup. The existing host also enforces its own lifetime ceiling. The operator fetches only the requested task ref into the existing sparse checkout and compares it with local HEAD, rebuilds the image, restarts the service and checks the container image and four source hashes before synthetic WSS. The measured runtime is aef52b1b37b2f713ea61c04915b74688b8fe5286. Later evidence commits do not change that runtime. The demo helper performs the startup and shutdown, with `down` and `status` in the shell exit trap.
+
+Use `uv run --frozen python -m scripts.benchmark.report_07b` to recompute the [aggregates](../../bench/results-07b/summary.json) without network access. The [ledger](../../dialogue/budget.py) enforces USD 1.00 in integer nanodollars at `~/.local/state/bharatvoice/07b.sqlite3`. Every local replay measures a delta, including synthetic callers, prefetch and superseded recognitions. The hosted delta replaces the temporary reservation. The development project handled synthetic text evaluation. The private demo project handled speech and its live dialogue. Reservations use [GPT-Live-Transcribe](https://developers.openai.com/api/docs/models/gpt-live-transcribe) at USD 0.017 per minute with 31 seconds per stream, [TTS-1](https://developers.openai.com/api/docs/models/tts-1) at USD 15 per million characters and [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini) at USD 0.75 and 4.50 per million input and output tokens. These are conservative estimates, excluding AWS and tax. No reset of any ledger.
+
+| OpenAI charge group | Reserved USD |
+|---|---:|
+| Local recognition, 67 streams | 0.588483378 |
+| Local synthesis including caller, 420 requests | 0.241605000 |
+| Local live dialogue, 4 requests | 0.002082750 |
+| Development product fallback, 10 requests | 0.005264250 |
+| Mumbai increase, including caller audio | 0.072866670 |
+| **Total** | **0.910302048** |
+
+The demo volume rose from USD 0.421041522 to 0.493908192. Only USD 0.006091808 remains on the existing host, below the reservation for one recognition stream. The separate 07b ledger still has USD 0.089697952 for the orchestrator's development text pass. Its future spend is outside these measurements.

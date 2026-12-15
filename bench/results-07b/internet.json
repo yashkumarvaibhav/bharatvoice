@@ -1,0 +1,125 @@
+{
+  "bank": "SIMULATED",
+  "revision": "aef52b1b37b2f713ea61c04915b74688b8fe5286",
+  "before": [
+    [
+      "2026-12-15",
+      "asr",
+      33,
+      289850022
+    ],
+    [
+      "2026-12-15",
+      "caller",
+      3,
+      15300000
+    ],
+    [
+      "2026-12-15",
+      "live",
+      4,
+      1936500
+    ],
+    [
+      "2026-12-15",
+      "tts",
+      185,
+      113955000
+    ]
+  ],
+  "calls": [
+    {
+      "journey": "J4",
+      "turns": [
+        {
+          "kind": "handoff",
+          "first_ms": 1249,
+          "signal_ms": 1249,
+          "drain_ms": 1314,
+          "prompt": "dispute"
+        }
+      ],
+      "steps": [
+        "greet",
+        "handoff",
+        "acknowledged"
+      ],
+      "passed": true,
+      "greeting_ms": 2356,
+      "connected_ms": 9830
+    },
+    {
+      "journey": "J2",
+      "turns": [
+        {
+          "kind": "verify",
+          "first_ms": 1350,
+          "signal_ms": 1351,
+          "drain_ms": 1520,
+          "prompt": "balance"
+        },
+        {
+          "kind": "read",
+          "drain_ms": 1519,
+          "signal_ms": 1803,
+          "first_ms": 1803,
+          "prompt": "first"
+        }
+      ],
+      "steps": [
+        "greet",
+        "verify",
+        "clarify",
+        "read"
+      ],
+      "passed": true,
+      "greeting_ms": 2386,
+      "connected_ms": 15239
+    },
+    {
+      "journey": "J5",
+      "turns": [
+        {
+          "kind": "handoff",
+          "first_ms": 1364,
+          "signal_ms": 1389,
+          "drain_ms": 1415,
+          "prompt": "hostile"
+        }
+      ],
+      "steps": [
+        "greet",
+        "handoff"
+      ],
+      "passed": true,
+      "greeting_ms": 2310,
+      "connected_ms": 14266
+    }
+  ],
+  "after": [
+    [
+      "2026-12-15",
+      "asr",
+      38,
+      333766692
+    ],
+    [
+      "2026-12-15",
+      "caller",
+      6,
+      18735000
+    ],
+    [
+      "2026-12-15",
+      "live",
+      4,
+      1936500
+    ],
+    [
+      "2026-12-15",
+      "tts",
+      236,
+      139470000
+    ]
+  ]
+}

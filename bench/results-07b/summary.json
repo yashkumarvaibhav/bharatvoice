@@ -1,0 +1,260 @@
+{
+  "bank": "SIMULATED",
+  "live-before": {
+    "attempts": 9,
+    "reply_ms": {
+      "n": 9,
+      "p50": 1326,
+      "p95": 4598
+    },
+    "signal_ms": {
+      "n": 9,
+      "p50": 1326,
+      "p95": 4598
+    },
+    "speech_to_send_all_generations_ms": {
+      "n": 9,
+      "p50": 1301,
+      "p95": 4596
+    },
+    "speech_to_final_ms": {
+      "n": 9,
+      "p50": 1230,
+      "p95": 3208
+    },
+    "synthesis_ms": {
+      "n": 9,
+      "p50": 0,
+      "p95": 3309
+    },
+    "asr_streams": 12,
+    "nanodollars": 150184758
+  },
+  "live-minimal": {
+    "attempts": 9,
+    "reply_ms": {
+      "n": 9,
+      "p50": 1260,
+      "p95": 5880
+    },
+    "signal_ms": {
+      "n": 9,
+      "p50": 1260,
+      "p95": 5880
+    },
+    "speech_to_send_all_generations_ms": {
+      "n": 10,
+      "p50": 1226,
+      "p95": 5879
+    },
+    "speech_to_final_ms": {
+      "n": 10,
+      "p50": 1112,
+      "p95": 3736
+    },
+    "synthesis_ms": {
+      "n": 10,
+      "p50": 0,
+      "p95": 2876
+    },
+    "asr_streams": 12,
+    "nanodollars": 155486508
+  },
+  "live-early": {
+    "attempts": 9,
+    "reply_ms": {
+      "n": 9,
+      "p50": 1390,
+      "p95": 4422
+    },
+    "signal_ms": {
+      "n": 9,
+      "p50": 1390,
+      "p95": 4422
+    },
+    "speech_to_send_all_generations_ms": {
+      "n": 9,
+      "p50": 1388,
+      "p95": 4383
+    },
+    "speech_to_final_ms": {
+      "n": 9,
+      "p50": 1136,
+      "p95": 4370
+    },
+    "synthesis_ms": {
+      "n": 9,
+      "p50": 0,
+      "p95": 177
+    },
+    "asr_streams": 18,
+    "nanodollars": 207435012
+  },
+  "live-adaptive": {
+    "attempts": 9,
+    "reply_ms": {
+      "n": 9,
+      "p50": 1403,
+      "p95": 5286
+    },
+    "signal_ms": {
+      "n": 9,
+      "p50": 1403,
+      "p95": 5289
+    },
+    "speech_to_send_all_generations_ms": {
+      "n": 9,
+      "p50": 1394,
+      "p95": 5262
+    },
+    "speech_to_final_ms": {
+      "n": 9,
+      "p50": 1278,
+      "p95": 5240
+    },
+    "synthesis_ms": {
+      "n": 9,
+      "p50": 0,
+      "p95": 166
+    },
+    "asr_streams": 12,
+    "nanodollars": 153385008
+  },
+  "live-after": {
+    "attempts": 9,
+    "reply_ms": {
+      "n": 9,
+      "p50": 1424,
+      "p95": 1586
+    },
+    "signal_ms": {
+      "n": 9,
+      "p50": 1424,
+      "p95": 1586
+    },
+    "speech_to_send_all_generations_ms": {
+      "n": 10,
+      "p50": 1419,
+      "p95": 3310
+    },
+    "speech_to_final_ms": {
+      "n": 10,
+      "p50": 1331,
+      "p95": 1727
+    },
+    "synthesis_ms": {
+      "n": 10,
+      "p50": 0,
+      "p95": 142
+    },
+    "asr_streams": 13,
+    "nanodollars": 165679842
+  },
+  "pauses-before": {
+    "n": 40,
+    "cuts": 10,
+    "by_pause_ms": {
+      "100": 0,
+      "200": 0,
+      "300": 0,
+      "400": 0,
+      "500": 0,
+      "600": 0,
+      "700": 0,
+      "800": 2,
+      "1000": 4,
+      "1200": 4
+    }
+  },
+  "pauses-initial": {
+    "n": 40,
+    "cuts": 6,
+    "by_pause_ms": {
+      "100": 0,
+      "200": 0,
+      "300": 0,
+      "400": 0,
+      "500": 0,
+      "600": 0,
+      "700": 0,
+      "800": 0,
+      "1000": 3,
+      "1200": 3
+    }
+  },
+  "pauses-early": {
+    "n": 40,
+    "cuts": 3,
+    "by_pause_ms": {
+      "100": 0,
+      "200": 0,
+      "300": 0,
+      "400": 0,
+      "500": 0,
+      "600": 0,
+      "700": 0,
+      "800": 0,
+      "1000": 0,
+      "1200": 3
+    }
+  },
+  "pauses": {
+    "n": 40,
+    "cuts": 3,
+    "by_pause_ms": {
+      "100": 0,
+      "200": 0,
+      "300": 0,
+      "400": 0,
+      "500": 0,
+      "600": 0,
+      "700": 0,
+      "800": 0,
+      "1000": 0,
+      "1200": 3
+    }
+  },
+  "internet_before": {
+    "attempts": 9,
+    "reply_ms": {
+      "n": 9,
+      "p50": 2390,
+      "p95": 4760
+    },
+    "signal_ms": {
+      "n": 9,
+      "p50": 2389,
+      "p95": 4760
+    }
+  },
+  "internet_same_prompts_before": {
+    "attempts": 4,
+    "reply_ms": {
+      "n": 4,
+      "p50": 2390,
+      "p95": 4760
+    },
+    "signal_ms": {
+      "n": 4,
+      "p50": 2389,
+      "p95": 4760
+    }
+  },
+  "internet": {
+    "attempts": 4,
+    "reply_ms": {
+      "n": 4,
+      "p50": 1350,
+      "p95": 1803
+    },
+    "signal_ms": {
+      "n": 4,
+      "p50": 1351,
+      "p95": 1803
+    },
+    "passed_calls": 3,
+    "nanodollars": 72866670
+  },
+  "step_nanodollars": 910302048,
+  "products_nanodollars": 5264250
+}

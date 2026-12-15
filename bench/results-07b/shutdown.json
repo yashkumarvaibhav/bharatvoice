@@ -1,0 +1,7 @@
+{
+  "bank": "SIMULATED",
+  "command": "python3 infra/demo.py status",
+  "checked_utc": "2026-12-15T02:49:21.574383+00:00",
+  "state": "stopped",
+  "delayed_aws_budget_usd": 0.244
+}
