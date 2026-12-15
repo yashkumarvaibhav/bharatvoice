@@ -249,7 +249,14 @@ def responsive(q, p, claim):
         raise Rejected("attribute")
     if "insurance" in keys and "amount" in keys and not any(c.isdigit() for c in claim):
         raise Rejected("attribute")
-    if "insurance" in keys and "insurance" not in source:
+    if (
+        "insurance" in keys
+        and "insurance" not in source
+        and not (
+            (focus(q) & focus(claim))
+            - {"amount", "fee", "limit", "deposit", "eligibility"}
+        )
+    ):
         raise Rejected("attribute")
     if "loan" in keys and "gold" in keys and "gold" not in source:
         raise Rejected("variant")
@@ -510,12 +517,38 @@ def compose(q, lang, candidates, output, diagnostic):
                 "hinglish": f"{DATE} se lagu.",
             }[lang]
         )
+    asked = focus(q)
     gaps = sorted(
-        (focus(q) & ATTRIBUTES.keys()) - supplied - {"amount", "fee", "eligibility"}
+        (asked & ATTRIBUTES.keys()) - supplied - {"amount", "fee", "eligibility"}
     )
     # A duplicated field in the missing list cannot retract a verified
     # answer. Preserve an explicit 'other' for gaps outside the vocabulary.
-    missing = [k for k in missing if k not in supplied]
+    missing = [k for k in missing if k not in supplied and (k in asked or k == "other")]
+    if "balance" in supplied and terms(q) & {
+        "average",
+        "period",
+        "quarter",
+        "quarterly",
+        "month",
+    }:
+        for code, explanation in (
+            (
+                "AMB",
+                ("average monthly balance", "औसत मासिक बैलेंस", "average monthly balance"),
+            ),
+            (
+                "AQB",
+                (
+                    "average quarterly balance",
+                    "औसत तिमाही बैलेंस",
+                    "average quarterly balance",
+                ),
+            ),
+        ):
+            if code in text:
+                text = text.replace(
+                    code, explanation[("en", "hi", "hinglish").index(lang)]
+                )
     if failures or missing or gaps:
         diagnostic["partial"] = True
         gap = (gaps or missing or ["other"])[0]

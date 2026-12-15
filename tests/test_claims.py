@@ -136,3 +136,19 @@ def test_unmentioned_variant_and_unrelated_benefit():
 def test_fee_cannot_answer_perk_request(q):
     p = approved_passages()["rates-5-0-4"]
     assert not list(choices(p, q, "en"))
+
+
+def test_missing_fields_cannot_introduce_an_unasked_subject():
+    q = "What is the loan tenure for personal loans?"
+    p = approved_passages()["assets-p9"]
+    part = proposal([p["id"]], next(choices(p, q, "en")))
+    reply = compose(q, "en", [p], {"claims": [part], "missing": ["age"]}, {})
+    assert "age" not in reply.text and reply.queue is None
+    partial = compose(
+        q + " What about insurance?",
+        "en",
+        [p],
+        {"claims": [part], "missing": ["insurance"]},
+        {},
+    )
+    assert "insurance" in partial.text and partial.queue == "Loans"
