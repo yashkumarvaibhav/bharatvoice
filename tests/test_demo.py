@@ -88,6 +88,8 @@ def test_shared_ledger_reopen_and_utc_rollover(monkeypatch, tmp_path):
         assert list(workers.map(attempt, ("asr", "live", "tts"))).count(1) == 1
     budget.configure_demo(budget.PATH, 1, 2)
     assert attempt("tts") is None
+    with pytest.raises(budget.Limit):
+        budget.check_available(1)
     with budget.ledger() as db:
         db.execute("UPDATE charges SET day=date('now','-1 day')")
     assert attempt("live") == 2
@@ -141,7 +143,7 @@ def test_admission(monkeypatch):
                 async with demo.admit(socket):
                     pytest.fail()
         demo.expires = time() + 0.02
-        with pytest.raises(TimeoutError):
+        with pytest.raises(Limit):
             async with demo.admit(socket):
                 await asyncio.sleep(0.1)
         assert demo.slots == 1
@@ -150,3 +152,52 @@ def test_admission(monkeypatch):
                 pytest.fail()
 
     asyncio.run(run())
+
+
+def test_spend_denied_before_providers(monkeypatch, tmp_path):
+    import asyncio
+    import secrets
+
+    from starlette.datastructures import Headers
+
+    from app import live
+    from app.demo import Demo
+    from dialogue import budget
+    from voice.openai_speech import headers
+
+    code = secrets.token_urlsafe()
+    monkeypatch.setenv("DEMO_ORIGINS", "https://demo.localhost")
+    monkeypatch.setenv("DEMO_ACCESS_CODE", code)
+    monkeypatch.setenv("DEMO_EXPIRES_AT", "2099-01-01T00:00:00Z")
+    monkeypatch.setenv("SPEECH", "openai")
+    monkeypatch.setenv("BV_HOSTED", "1")
+    monkeypatch.delenv("CI", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY_DEMO", raising=False)
+    with pytest.raises(RuntimeError, match="credential missing"):
+        headers()
+    monkeypatch.setenv("OPENAI_API_KEY_DEMO", "synthetic-only")
+    assert headers()["Authorization"] == "Bearer synthetic-only"
+    monkeypatch.setattr(live, "demo", Demo())
+    monkeypatch.setattr(budget, "PATH", tmp_path / "test.sqlite3")
+    monkeypatch.setattr(budget, "DEMO_CAPS", None)
+    budget.configure_demo(budget.PATH, 0, 0)
+    monkeypatch.setattr(live, "open_call", lambda _: pytest.fail("opened a call"))
+
+    class Socket:
+        headers = Headers(
+            {"origin": "https://demo.localhost", "host": "demo.localhost"}
+        )
+
+        async def accept(self):
+            pass
+
+        async def receive_text(self):
+            return code
+
+        async def close(self, status):
+            self.status = status
+
+    socket = Socket()
+    asyncio.run(live.call_socket(socket))
+    assert socket.status == 4429
+    assert budget.totals() == []

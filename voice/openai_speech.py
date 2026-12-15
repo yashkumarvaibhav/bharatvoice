@@ -17,6 +17,7 @@ from voice.timing import mark
 LEDGER = Path.home() / ".local/state/bharatvoice/02b-openai.sqlite3"
 KEY = Path.home() / ".config/aureka/openai-api-key-demo.env"
 MODEL = "gpt-live-transcribe"
+ASR_COST = 8_783_334
 
 
 def headers():
@@ -145,7 +146,7 @@ class Realtime:
         if self.capped:
             from dialogue.budget import reserve as charge
 
-            charge("openai", "asr", 8_783_334, limit=20)
+            charge("openai", "asr", ASR_COST, limit=20)
         # Overlapping generations never share an in-flight stream.
         async with AsyncExitStack() as stack:
             if self.idle:

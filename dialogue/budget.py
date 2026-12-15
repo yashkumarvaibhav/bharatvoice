@@ -29,7 +29,7 @@ def configure_demo(path, daily_cents, total_cents):
         db.execute("SELECT day FROM charges LIMIT 1")
 
 
-def reserve_demo(db, provider, stage, cost):
+def check_demo(db, provider, cost):
     # BEGIN IMMEDIATE serialises all three stages, including uncertain charges.
     today, total = db.execute("""
         SELECT COALESCE(sum(cost) FILTER (WHERE day=CURRENT_DATE),0),
@@ -44,6 +44,16 @@ def reserve_demo(db, provider, stage, cost):
         or total + cost > total_cap
     ):
         raise Limit
+
+
+def check_available(cost):
+    # Early refusal before admission. Each actual charge still rechecks atomically.
+    with ledger() as db:
+        check_demo(db, "openai", cost)
+
+
+def reserve_demo(db, provider, stage, cost):
+    check_demo(db, provider, cost)
     return db.execute(
         "INSERT INTO charges(provider,stage,cost) VALUES(?,?,?)",
         (provider, stage, cost),

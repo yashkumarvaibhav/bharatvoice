@@ -133,7 +133,8 @@ const live = {
           if (data.reduce((sum,x)=>sum+x*x,0) > data.length*400*400) { lastSpeech = performance.now(); session.interrupt() }
           // Preserve the entire PCM sequence under temporary backpressure.
           // Fail the call on a full turn of backlog instead of decoding gaps.
-          if (socket.readyState !== WebSocket.OPEN || socket.bufferedAmount >= 3200*300) {
+          if (socket.readyState !== WebSocket.OPEN) return // onclose carries the limit state
+          if (socket.bufferedAmount >= 3200*300) {
             session.close('unavailable')
             return
           }

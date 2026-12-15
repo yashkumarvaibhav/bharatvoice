@@ -453,7 +453,9 @@ class Stream:
 
 def open_call(key):
     with ExitStack() as cleanup:
-        conn = psycopg.connect(os.environ["DATABASE_URL"], autocommit=True)
+        conn = psycopg.connect(
+            os.environ["DATABASE_URL"], autocommit=True, connect_timeout=3
+        )
         cleanup.callback(conn.close)
         customer = demo_customer(conn)
         call = LocalCall(Control(conn, key), customer, "en")
@@ -488,7 +490,7 @@ async def call_socket(ws: WebSocket):
             exc = exc.exceptions[0]
         if isinstance(exc, WebSocketDisconnect):
             return
-        if isinstance(exc, (Limit, TimeoutError)) and demo:
+        if isinstance(exc, Limit) and demo:
             code = 4429
         elif isinstance(exc, AccessDenied):
             code = 4403
@@ -504,7 +506,18 @@ async def call_socket(ws: WebSocket):
 async def serve_call(ws):
     call = None
     try:
-        call = await asyncio.to_thread(open_call, app.state.key)
+        if demo and os.environ["SPEECH"] == "openai":
+            from dialogue.budget import check_available
+            from voice.openai_speech import ASR_COST
+
+            await asyncio.to_thread(check_available, ASR_COST)
+        opening = asyncio.create_task(asyncio.to_thread(open_call, app.state.key))
+        try:
+            call = await asyncio.shield(opening)
+        except asyncio.CancelledError:
+            # A worker cannot be cancelled. Reclaim its private connection on expiry.
+            call = await opening
+            raise
         asr, tts = app.state.engines
         owned = hasattr(asr, "for_call")
         if owned:

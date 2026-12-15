@@ -32,7 +32,7 @@ class Demo:
             raise ValueError("DEMO_ORIGINS")
         self.hosts = [urlsplit(o).hostname for o in self.origins]
         self.code = os.environ["DEMO_ACCESS_CODE"].encode()
-        if len(self.code) < 16:
+        if not 16 <= len(self.code) <= 256:
             raise ValueError("DEMO_ACCESS_CODE")
         expiry = datetime.fromisoformat(os.environ["DEMO_EXPIRES_AT"])
         if expiry.tzinfo is None:
@@ -61,8 +61,13 @@ class Demo:
         if remaining <= 0 or not self.slots:
             raise Limit
         self.slots -= 1
+        timer = asyncio.timeout(remaining)
         try:
-            async with asyncio.timeout(remaining):
+            async with timer:
                 yield
+        except TimeoutError:
+            if timer.expired():
+                raise Limit from None
+            raise
         finally:
             self.slots += 1
