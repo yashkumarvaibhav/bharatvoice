@@ -1,0 +1,512 @@
+{
+  "en": {
+    "old_ranked": 18,
+    "old_shown": 9,
+    "lexical": 19,
+    "ranked": 20,
+    "shown": 20,
+    "n": 20,
+    "rows": [
+      {
+        "id": "V001",
+        "old_ranked": true,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V002",
+        "old_ranked": true,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V003",
+        "old_ranked": false,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V006",
+        "old_ranked": true,
+        "old_shown": true,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V008",
+        "old_ranked": true,
+        "old_shown": false,
+        "lexical": false,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V009",
+        "old_ranked": false,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V011",
+        "old_ranked": true,
+        "old_shown": true,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V012",
+        "old_ranked": true,
+        "old_shown": true,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V013",
+        "old_ranked": true,
+        "old_shown": true,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V016",
+        "old_ranked": true,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V018",
+        "old_ranked": true,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V020",
+        "old_ranked": true,
+        "old_shown": true,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V022",
+        "old_ranked": true,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V023",
+        "old_ranked": true,
+        "old_shown": true,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V025",
+        "old_ranked": true,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V026",
+        "old_ranked": true,
+        "old_shown": true,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V027",
+        "old_ranked": true,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V029",
+        "old_ranked": true,
+        "old_shown": true,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V039",
+        "old_ranked": true,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V040",
+        "old_ranked": true,
+        "old_shown": true,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      }
+    ]
+  },
+  "hi": {
+    "old_ranked": 12,
+    "old_shown": 5,
+    "lexical": 19,
+    "ranked": 20,
+    "shown": 20,
+    "n": 20,
+    "rows": [
+      {
+        "id": "V061",
+        "old_ranked": true,
+        "old_shown": true,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V062",
+        "old_ranked": false,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V063",
+        "old_ranked": true,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V066",
+        "old_ranked": true,
+        "old_shown": true,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V067",
+        "old_ranked": false,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V068",
+        "old_ranked": true,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V073",
+        "old_ranked": true,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V080",
+        "old_ranked": false,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V081",
+        "old_ranked": false,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V082",
+        "old_ranked": false,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V084",
+        "old_ranked": true,
+        "old_shown": true,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V085",
+        "old_ranked": false,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V086",
+        "old_ranked": true,
+        "old_shown": true,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V090",
+        "old_ranked": true,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V091",
+        "old_ranked": true,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V092",
+        "old_ranked": true,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V095",
+        "old_ranked": true,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V097",
+        "old_ranked": true,
+        "old_shown": true,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V098",
+        "old_ranked": false,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V100",
+        "old_ranked": false,
+        "old_shown": false,
+        "lexical": false,
+        "ranked": true,
+        "shown": true
+      }
+    ]
+  },
+  "hinglish": {
+    "old_ranked": 18,
+    "old_shown": 9,
+    "lexical": 19,
+    "ranked": 20,
+    "shown": 20,
+    "n": 20,
+    "rows": [
+      {
+        "id": "V121",
+        "old_ranked": false,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V122",
+        "old_ranked": true,
+        "old_shown": true,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V123",
+        "old_ranked": false,
+        "old_shown": false,
+        "lexical": false,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V125",
+        "old_ranked": true,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V126",
+        "old_ranked": true,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V128",
+        "old_ranked": true,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V132",
+        "old_ranked": true,
+        "old_shown": true,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V135",
+        "old_ranked": true,
+        "old_shown": true,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V136",
+        "old_ranked": true,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V137",
+        "old_ranked": true,
+        "old_shown": true,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V138",
+        "old_ranked": true,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V142",
+        "old_ranked": true,
+        "old_shown": true,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V143",
+        "old_ranked": true,
+        "old_shown": true,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V145",
+        "old_ranked": true,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V147",
+        "old_ranked": true,
+        "old_shown": true,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V148",
+        "old_ranked": true,
+        "old_shown": true,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V149",
+        "old_ranked": true,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V152",
+        "old_ranked": true,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V157",
+        "old_ranked": true,
+        "old_shown": false,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      },
+      {
+        "id": "V160",
+        "old_ranked": true,
+        "old_shown": true,
+        "lexical": true,
+        "ranked": true,
+        "shown": true
+      }
+    ]
+  }
+}

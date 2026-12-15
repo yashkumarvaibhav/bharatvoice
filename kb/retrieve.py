@@ -5,12 +5,50 @@ import re
 from collections import Counter
 from functools import cache
 
+from kb.facets import age, covers, slab, tenures
 from kb.phrasing import normalise
-from kb.search import DATE, index, months, slab_id
+from kb.search import DATE, index
 
 # Prefer an unambiguous English expansion to a guessed product. The original
 # question, including any constraints, always goes to the answer writer.
 ALIASES = {
+    "chartered accountant": r"ca",
+    "company secretary": r"company secretaries|cs",
+    "mbl": r"micro business loan",
+    "canadian cad": r"canadian",
+    "wedding": r"shaadi|shadi|शादी",
+    "consolidation": r"combine|consolidate",
+    "crore": r"करोड़|करोड",
+    "demand draft": r"dd|ड्राफ्ट",
+    "current": r"चालू",
+    "extra": r"अतिरिक्त|additional",
+    "percent": r"प्रतिशत|फ़ीसदी",
+    "quarter": r"quarterly|तिमाही",
+    "foreign": r"विदेश|विदेशी",
+    "ixigo": r"इक्सिगो",
+    "spont": r"स्पॉन्ट",
+    "nomo": r"नोमो",
+    "file": r"फाइल|फ़ाइल",
+    "nomination": r"नामांकन",
+    "trading": r"ट्रेडिंग",
+    "demat": r"डीमैट",
+    "integratedaccount": r"3[ -]in[ -]1|थ्री इन वन|तीन इन वन|three in one",
+    "balloon": r"बैलून",
+    "construction": r"निर्माण|build|बनाने",
+    "land": r"जमीन|ज़मीन|plot",
+    "home": r"घर|होम|housing",
+    "institution": r"संस्था|institutional",
+    "health": r"स्वास्थ्य",
+    "investment": r"निवेश|investing",
+    "upi": r"यूपीआई|यू पी आई",
+    "business": r"व्यापार|कारोबारी|व्यवसाय",
+    "nav": r"एनएवी",
+    "redeem": r"भुनाने|बेचने",
+    "transfer": r"भेजने|हस्तांतरण",
+    "payment": r"भुगतान",
+    "overdue": r"अतिदेय|बकाया|past due",
+    "documentation": r"दस्तावेजी|दस्तावेज़ी",
+    "administration": r"प्रशासन|administrative",
     "minimum balance": r"minimum required balance",
     "average monthly balance": r"amb|mab|औसत मासिक बैलेंस",
     "average quarterly balance": r"aqb|qab",
@@ -18,7 +56,7 @@ ALIASES = {
     "personal loan": r"pl",
     "mutual fund": r"mf|म्यूचुअल फंड|म्युचुअल फंड",
     "insurance": r"बीमा|bima|beema",
-    "cash": r"नकद|कैश",
+    "cash": r"नकदी|नकद|कैश",
     "advance": r"एडवांस|अग्रिम",
     "withdrawal": r"निकासी|nikaasi|nikasi|withdraw",
     "daily": r"रोज़?|दैनिक|roz",
@@ -32,7 +70,7 @@ ALIASES = {
     "proof": r"प्रमाण",
     "replacement": r"replace|बदलने|रिप्लेसमेंट",
     "ltv": r"loan to value",
-    "gst": r"जीएसटी|जी एस टी",
+    "gst": r"जीएसटी|जी एस टी|वस्तु एवं सेवा कर",
     "green": r"ग्रीन|हरा",
     "vetta": r"वेट्टा|वेटा",
     "swadesh": r"स्वदेश",
@@ -46,8 +84,8 @@ ALIASES = {
     "eur": r"euros?|यूरो",
     "collateral": r"secured|girvi|गिरवी",
     "senior": r"varishth|varisth|buzurg",
-    "regular": r"aam|saamanya",
-    "rd": r"recurring deposit|आर\.? ?डी|आवर्ती जमा|रिकरिंग डिपॉजिट",
+    "regular": r"aam|saamanya|नियमित|साधारण",
+    "rd": r"recurring deposits?|आर\.? ?डी|आवर्ती जमा|रिकरिंग डिपॉजिट",
     "locker": r"लॉकर|लाकर",
     "annual": r"yearly|per annum|each year|per year|सालाना|वार्षिक",
     "rent": r"किराया|rentals?",
@@ -62,14 +100,14 @@ ALIASES = {
     "cheque": r"चेक|checkbook",
     "education": r"educational|शिक्षा",
     "personal": r"पर्सनल",
-    "instalment": r"installments?|किस्त|किश्त|kis[h]?t",
+    "instalment": r"installments?|किस्तें?|किस्त|किश्त|kis[h]?t|contribution",
     "amount": r"रकम|राशि",
-    "tenure": r"duration|अवधि",
+    "tenure": r"duration|period|अवधि",
     "maximum": r"max|अधिकतम|zyada se zyada|ceiling|cap",
-    "minimum": r"least|min|floor|kamse kam",
+    "minimum": r"least|min|floor|kamse kam|सबसे छोटी|shortest",
     "fees": r"fees?|charges?|costs?|price|pricing|bill",
     "month": r"monthly|मासिक",
-    "document": r"paperwork|दस्तावेज़?|कागजात|kagaz|kaagaz",
+    "document": r"documentation|paperwork|दस्तावेज़?|कागजात|kagaz|kaagaz",
     "eligibility": r"eligible|qualify|पात्रता",
     "extra large": r"xl",
     "car": r"कार",
@@ -100,7 +138,7 @@ ALIASES = {
     "age": r"उम्र|आयु|umar|umr|old|older",
     "include": r"included|comes with|inclusion|accompanies",
     "application": r"applying|apply|आवेदन",
-    "repayment": r"repay",
+    "repayment": r"repay|चुकाने|पुनर्भुगतान",
 }
 FORMS = re.compile(
     r"(?<![\wऀ-ॣ])(?:"
@@ -109,6 +147,7 @@ FORMS = re.compile(
 )
 STOP = frozenset(
     """
+का की के से में और है क्या कितना कितने कितनी पर लिए को या ये वो मुझे आप मैं हैं से कैसे करें वाले अगर यह लिए जो भी तो
 kitni is tell ka to does bank batao be for can hai much would pe want per hain it from as in get or
 ki a about at how me an ko that please ke i should au with there you could hi my will do par of bhi
 who are kitna and if need what se mein kya on one which the any this
@@ -131,7 +170,7 @@ def terms(text):
         w
         if w in {"vikaas", "imps", "access", "alturaplus", "zenithplus", "xpress"}
         else w.removesuffix("s")
-        for w in re.findall("[a-z]+", canonical(text))
+        for w in re.findall(r"[a-z]+|[ऀ-ॣ॰-ॿ]+|[0-9]+", canonical(text))
         if w not in STOP and len(w) > 1
     }
 
@@ -157,7 +196,6 @@ def documents():
         text, title = body(p), section(p)
         if (
             not text
-            or text.casefold() in {s.casefold() for s in p["section"]}
             or UNSAFE.search(text + " " + title)
             or (p["page"] and p["effective_date"] != DATE)
         ):
@@ -189,6 +227,19 @@ def matches_vehicle(question, passage):
 
 VARIANTS = frozenset(
     [
+        "integratedaccount",
+        "institution",
+        "nomo",
+        "spont",
+        "ixigo",
+        "mbl",
+        "smartloan",
+        "biz",
+        "fcnr",
+        "xpress",
+        "secretary",
+        "home",
+        "mutual",
         "kid",
         "women",
         "shakti",
@@ -225,99 +276,94 @@ VARIANTS = frozenset(
 )
 
 
-def retrieve(question, subject="", aspect="", limit=9):
-    """IDF-weighted search over headings and bodies, with table-specific ranks."""
+def retrieve(question, subject="", aspect="", limit=9, *, vector=None):
+    """Weighted lexical search and cross-language reciprocal rank fusion."""
     rows, weights = documents()
-    original = terms(question)
-    product, property_words = terms(subject), terms(aspect)
-    keys = original | product | property_words
-    query = canonical(f"{question} {subject} {aspect}")
-    rate = bool(
-        keys
-        & {
-            "rate",
-            "interest",
-            "fee",
-            "rent",
-            "charge",
-            "minimum",
-            "penalty",
-            "markup",
-            "conversion",
-            "balance",
-        }
-    )
-    residence = "nre" if "nre" in keys else "nro" if "nro" in keys else "domestic"
-    slab = slab_id(months(question), residence) if "fd" in keys else None
+    keys = terms(f"{question} {subject} {aspect}")
+    variants = keys & VARIANTS
+    pricing = keys & {
+        "rate",
+        "interest",
+        "fee",
+        "annual",
+        "rent",
+        "markup",
+        "balance",
+        "processing",
+        "gst",
+    }
+    tenor = tenures(question)
+    residence = next((k for k in ("nre", "nro") if k in keys), "domestic")
+    if (age(question) or 0) >= 60:
+        keys.add("senior")
+    if "fd" in keys and "rd" in keys:
+        variants.discard("rd")
     ranked = []
     for p, b, t in rows:
         hits = (b | t) & keys
-        if not hits or (product and not product & hits):
+        if not hits:
             continue
-        if (
-            p["id"].startswith(("rates-2-0-", "rates-3-0-"))
-            and "fd" in keys
-            and slab
-            and p["id"] != slab
-        ):
-            continue
-        score = sum(weights[w] * (1.3 if w in b else 1) for w in hits)
-        variants = keys & VARIANTS
-        score += 9 * len(hits & variants)
+        score = sum(weights[w] * (1.35 if w in b else 1) for w in hits)
+        score += 10 * len(variants & hits) + 4 * len(variants & t)
         if variants and not hits & variants:
-            score -= 14
-        if hits & variants & t:
-            score += 5
-        if "world" in t and "world" not in keys:
             score -= 9
-        if "comparison" in t and "compare" not in keys:
-            score -= 5
-        if keys & {"annual", "joining"} and "fee" in keys and "annual" in t:
-            score += 7
-        if keys & {"senior", "regular"} and "fd" in keys and slab and p["id"] != slab:
-            score -= 10
-        if p["page"] and "balance" in keys and "balance" in t:
+        if p["page"] and pricing:
+            score += 4
+        if slab(p):
+            if (
+                not tenor
+                or residence not in t
+                or not keys & {"fd", "deposit", "nre", "nro"}
+                or not any(covers(p, n) for n in tenor)
+            ):
+                continue
+            score += 80
+        if "age" in keys and "year" in b and "age" in b:
+            score += 12
+        if "tenure" in keys and "tenure" in hits and b & {"year", "month", "day"}:
             score += 9
-        if p["page"] and p["effective_date"] in query:
-            score += 4
-        if product:
-            score += 9 * len(product & hits) / len(product)
-        if property_words:
-            score += 6 * len(property_words & hits) / len(property_words)
-        if p["page"] and rate:
-            score += 4
-        if p["id"] == slab:
-            score += 50
-        if (
-            "locker" in keys
-            and "locker" in t
-            and "rent" in t
-            and "discount" not in keys
+        if keys & {"maximum", "minimum", "amount", "age", "rate", "fee"} and re.search(
+            r"\d", body(p)
         ):
-            score += 5
-        if "discount" in keys and "discount" in b:
-            score += 7
-        if "rd" in keys and "rd" in t:
-            score += 8
-        if {"minimum", "maximum", "age", "tenure"} & keys and re.search(r"\d", body(p)):
-            score += 1
-        if "maximum" in keys and "up to" in p["text"].lower():
             score += 2
-        if "gold" in keys and "gold" in t and "loan" in keys and "loan" in t:
-            score += 3
-        if "savings" in query and "loan" in t and "loan" not in keys:
-            score -= 3
-        if "age" in keys and "age" in b and "year" in b:
-            score += 16
-        if "tenure" in keys and "tenure" in hits and ("year" in b or "month" in b):
-            score += 10
-        if "fd" in keys and not slab and "tenure" in keys and "tenure" in b:
-            score += 10
-        if "amount" in keys and "amount" in b and "start" in b:
-            score += 4
-        if "-t" in p["id"]:
-            score -= 2  # Prefer complete product paragraphs over summary tables.
-        if len(hits) >= 2 or max(weights[w] for w in hits) > 4.6:
-            ranked.append((score, p))
-    ranked.sort(key=lambda x: -x[0])
-    return [p for _, p in ranked[:limit]]
+        if "annual" in keys and "annual" in t:
+            score += 6
+        if "world" in t and "world" not in keys:
+            score -= 8
+        if (
+            keys & {"minimum", "maximum"} & b
+            and keys & {"fd", "rd", "deposit", "loan"} & b
+        ):
+            score += 8
+        if p["text"] in p["section"]:
+            score -= 4
+        ranked.append((score, p))
+    ranked.sort(key=lambda x: (-x[0], x[1]["id"]))
+    lexical = [p for _, p in ranked[:80]]
+    if vector is None:
+        return lexical[:limit]
+    from kb.hybrid import nearest
+
+    scores = Counter()
+    table = {}
+    for results in (lexical, nearest(vector, 80)):
+        for i, p in enumerate(results):
+            if slab(p) and (
+                residence not in terms(section(p))
+                or not any(covers(p, n) for n in tenor)
+            ):
+                continue
+            table[p["id"]] = p
+            scores[p["id"]] += 1 / (12 + i)
+    # A short heading, list or exception rarely scores well in isolation.
+    # Give siblings of high scoring anchors a place in the retrieved bundle.
+    from kb.pack import neighbours
+
+    for i, (key, _) in enumerate(scores.most_common(15)):
+        anchor = table[key]
+        for sibling in neighbours(anchor):
+            if sibling["section"] == anchor["section"]:
+                k = sibling["id"]
+                table[k] = sibling
+                scores[k] = max(scores[k], 1 / (20 + i * 0.55))
+    return [table[k] for k, _ in scores.most_common(limit)]
