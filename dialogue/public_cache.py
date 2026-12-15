@@ -9,6 +9,7 @@ from pathlib import Path
 
 from dialogue.answers import DIGEST, Reply, approved, approved_passages
 from dialogue.conditions import bind_columns, relation, scope
+from dialogue.evidence import check
 from dialogue.grounding import Rejected
 from kb.phrasing import normalise
 from kb.search import DATE
@@ -45,6 +46,9 @@ def verify(fact, q, rows, text):
         if DATE not in text:
             raise Rejected("date")
         text = text.split(DATE)[0]
+    # Frozen composites are reviewed against the full set of pinned spans.
+    span = " ".join(quotes)
+    check(q, anchor | {"text": span}, span, text)
     scope(q, anchor, quotes[0], fact.qualifiers, text)
     relation(text, " ".join(quotes))
     bind_columns(q, anchor, quotes[0], fact.qualifiers, text)

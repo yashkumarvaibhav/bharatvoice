@@ -1,0 +1,106 @@
+"""D-062. Check individual claim spans, including the selected FD column."""
+
+import re
+
+from dialogue.conditions import (
+    CARDS,
+    DANGER,
+    LOANS,
+    SAVINGS,
+    numbers,
+    tags,
+    verify_numbers,
+)
+from dialogue.grounding import Rejected
+from kb.facets import age, covers, money, numeric, slab, tenures
+from kb.retrieve import canonical, terms
+
+NON = re.compile(r"(?:non|नॉन|गैर)[ -]*callable")
+LANG = {
+    "en": "English only",
+    "hi": "Hindi in Devanagari",
+    "hinglish": "Hinglish in Roman script",
+}
+ROMAN = re.compile(
+    r"\b(?:hai|hain|ka|ki|ke|mein|liye|se|aur|par|tak|ko|milta|hoga|hoti|hota|kya|sakte|chahiye|nahi|lagta|karein)\b",
+    re.IGNORECASE,
+)
+
+
+def language_ok(text, lang):
+    hindi = bool(re.search("[अ-ह]", text))
+    if lang == "hi":
+        return hindi
+    return not hindi and bool(ROMAN.search(text)) == (lang == "hinglish")
+
+
+def senior(q):
+    m = re.search(
+        r"(?:dad|father|mother|mom|papa|mummy|पापा|पिता|माँ|माता)\s*(?:is |are |ki |की )?(\d{2,3})\b",
+        numeric(q),
+    )
+    return "senior" in terms(q) or (age(q) or (int(m[1]) if m else 0)) >= 60
+
+
+def check_fd(q, p, quote, text):
+    keys = terms(q)
+    residence = keys & {"nre", "nro"} or {"domestic"}
+    category = "senior" if senior(q) else "regular"
+    mode = bool(NON.search(canonical(q)))
+    stated = terms(text)
+    if (
+        not residence <= terms(p["section"][0])
+        or category == "senior"
+        and (mode or residence != {"domestic"})
+    ):
+        raise Rejected("category")
+    if (
+        stated & {"regular", "senior"} - {category}
+        or stated & {"domestic", "nre", "nro"} - residence
+        or "callable" in stated
+        and bool(NON.search(canonical(text))) != mode
+    ):
+        raise Rejected("scope")
+    amounts = money(q)
+    if (
+        any(n >= 30000000 or mode and n < 10001000 for n in amounts)
+        or mode
+        and not amounts
+    ):
+        raise Rejected("amount")
+    if not any(covers(p, t) for t in tenures(q)):
+        raise Rejected("tenure")
+    cols = p["text"].split("|")
+    col = -1 if mode else 2 if category == "senior" else 1
+    rates = {v for v, u, _ in numbers(text) if u == "%"}
+    if (
+        not rates
+        or col >= len(cols)
+        or rates != {v for v, u, _ in numbers(cols[col]) if u == "%"}
+    ):
+        raise Rejected("column")
+    return " ".join(
+        [*sorted(residence), "non-callable" if mode else "callable", category]
+    )
+
+
+def check(q, p, quote, text):
+    if (
+        not quote.strip()
+        or quote not in p["text"]
+        or not text.strip()
+        or DANGER.search(text)
+    ):
+        raise Rejected("span")
+    verify_numbers(text, quote)
+    for d in re.findall(r"\d{1,4}[-/]\d{1,2}[-/]\d{1,4}", canonical(text)):
+        if d not in canonical(quote):
+            raise Rejected("date")
+    requested = tags(q)
+    source = terms(" ".join([*p["section"], quote]))
+    for dimension in (CARDS, SAVINGS, LOANS, {"nre", "nro"}, {"debit", "credit"}):
+        if requested & dimension and not requested & dimension & source:
+            raise Rejected("variant")
+    if slab(p):
+        return check_fd(q, p, quote, text)
+    return ""

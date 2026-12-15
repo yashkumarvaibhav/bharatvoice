@@ -9,12 +9,12 @@ from unittest.mock import patch
 
 from control.local import LocalCall, Stale
 from control.policy import Control
+from dialogue import budget
 from dialogue.llm import Model
 from dialogue.questions import outcomes, status
 from dialogue.session import redact
 from dialogue.teams import canonical_team
 from dialogue.writer import DEFAULT, PRICES
-from scripts.benchmark.d060 import configure, usage
 from scripts.benchmark.multilingual import development_headers
 from scripts.benchmark.products import evaluate
 from scripts.eval_v2.replay import database
@@ -304,7 +304,7 @@ def main():
     target.mkdir(mode=0o700, parents=True, exist_ok=True)
     model = None
     if args.paid and not args.rescore:
-        configure()
+        budget.configure_demo(budget.PATH.with_name("07c-d062.sqlite3"), 100, 100)
         model = Model("openai", "live")
         model.stage = "products"
         model.writer_model = args.model
@@ -358,7 +358,7 @@ def main():
     finally:
         if model:
             model.close()
-            usage()
+            (target / "usage.json").write_text(json.dumps(budget.totals()))
 
 
 if __name__ == "__main__":

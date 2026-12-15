@@ -105,7 +105,7 @@ def reserve(provider, stage, cost, *, limit=None):
         ).lastrowid
 
 
-def settle(ticket, prompt, completion, *, rates=None):
+def settle(ticket, prompt, completion, *, rates=None, cached=0):
     if any(type(n) is not int or n < 0 for n in (prompt, completion)) or not prompt:
         raise ValueError("Missing usage")
     with ledger() as db:
@@ -114,7 +114,13 @@ def settle(ticket, prompt, completion, *, rates=None):
             (ticket,),
         ).fetchone()
         a, b = rates or RATES[provider]
-        actual = a * prompt + b * completion
+        if (
+            type(cached) is not int
+            or not 0 <= cached <= prompt
+            or (cached and (a, b) != (750, 4500))
+        ):
+            raise ValueError("Invalid cached usage")
+        actual = a * (prompt - cached) + 75 * cached + b * completion
         if actual > cost:
             raise RuntimeError("Usage exceeded bound")
         db.execute(
