@@ -11,7 +11,7 @@ from pathlib import Path
 
 from dialogue.answers import Reply, approved_passages
 from dialogue.relations import SUPPORT, relations
-from kb.retrieve import canonical
+from kb.phrasing import normalise
 from kb.search import DATE
 
 # Anchor, option attribute, exact English / Hindi / Roman Hindi intents.
@@ -249,7 +249,7 @@ DIGEST = "a505b168466ab6f8a7f7189c2f3650068ae1e205e983db2936e4c41262cd30cf"
 
 
 def key(q):
-    q = canonical(q).strip(" ?!.।")
+    q = normalise(q).strip(" ?!.।")
     q = re.sub(
         r"^(?:please |can you |could you )?(?:tell me |what is |what are |how much is |how much are )?(?:the )?",
         "",
@@ -265,7 +265,10 @@ def key(q):
 
 def valid():
     # Recheck disk even after warmup. The pinned corpus is under 1 MB.
-    return hashlib.sha256(KB.read_bytes()).hexdigest() == DIGEST
+    try:
+        return hashlib.sha256(KB.read_bytes()).hexdigest() == DIGEST
+    except OSError:
+        return False
 
 
 @cache

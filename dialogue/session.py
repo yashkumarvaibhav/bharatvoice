@@ -433,6 +433,30 @@ class Session:
         denied = (
             "secret" if raw.strip() and (not q or q == "[redacted]") else forbidden(q)
         )
+        cached = None
+        if (
+            self.cascade
+            and isinstance(self.provider, Model)
+            and q
+            and not denied
+            and not (
+                self.pending
+                or self.awaiting
+                or self.labels
+                or self.card
+                or self.uncertain
+                or self.context == "personal_fd"
+            )
+            and not private_query(q)
+        ):
+            from dialogue.public_cache import match
+
+            cached = match(q, self.language)
+        if cached:
+            self.clear()
+            self.route = "cache"
+            mark("verified_cache")
+            return cached
         general = (
             not (
                 self.pending

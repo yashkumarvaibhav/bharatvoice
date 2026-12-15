@@ -4,10 +4,19 @@ import asyncio
 import re
 from contextlib import suppress
 
-from voice.timing import current
+from voice.timing import current, mark
 
 
-async def sentences(tts, text, language):
+async def sentences(tts, text, language, *, public=False):
+    if (
+        public
+        and hasattr(tts, "verified_audio")
+        and (pcm := tts.verified_audio(text, language))
+    ):
+        mark("public_audio")
+        for chunk in pcm:
+            yield chunk
+        return
     parts = re.split(r"(?<=[.!?।])\s+", text, maxsplit=1)
     if len(parts) == 1:
         async for chunk in tts.speak(text, language):

@@ -285,7 +285,9 @@ class Stream:
             # Verified amounts stay local. No prefetch or shared prompt cache.
             mark("stock")
             engine = Stock()
-        async with aclosing(sentences(engine, text, language)) as pcm:
+        async with aclosing(
+            sentences(engine, text, language, public=deferred is not None)
+        ) as pcm:
             async for chunk in pcm:
                 mark("pcm")
                 if deferred is not None:

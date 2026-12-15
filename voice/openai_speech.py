@@ -252,12 +252,43 @@ class MiniSpeech:
         self.caller = caller
         self.local_reads = os.getenv("LOCAL_MONEY_VOICE") == "1"
         self.prompts = {}
+        self.public_audio = {}
+        self.warming = {}
         self.client = None
 
     async def close(self):
         if self.client:
             await self.client.aclose()
             self.client = None
+
+    def verified_audio(self, text, language):
+        from dialogue.public_cache import valid
+
+        if (language, text) in self.public_audio and valid():
+            return self.public_audio[language, text]
+        return None
+
+    async def warm_public(self, language):
+        from dialogue.public_cache import entries, render, valid
+
+        if self.caller or not self.capped or not valid():
+            return
+        async with self.warming.setdefault(language, asyncio.Lock()):
+
+            async def prepare(anchor):
+                text = render(anchor, language).text
+                if (language, text) in self.public_audio:
+                    return
+                try:
+                    pcm = tuple([c async for c in self.speak(text, language)])
+                except Exception:  # noqa: BLE001 - optional prefetch fails closed
+                    return
+                if pcm and valid():
+                    self.public_audio[language, text] = pcm
+
+            anchors = list(entries())
+            for start in range(0, len(anchors), 3):
+                await asyncio.gather(*(prepare(k) for k in anchors[start : start + 3]))
 
     async def warm(self, language):
         # Fixed public templates only, held in RAM. Never speculate about a
@@ -342,6 +373,7 @@ class MiniSpeech:
         async with asyncio.TaskGroup() as group:
             for text in priority:
                 group.create_task(prepare(text))
+        await self.warm_public(language)
         for text in (
             *fixed[1:3],
             *switches,
