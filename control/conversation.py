@@ -18,7 +18,6 @@ from dialogue.questions import (
     topic,
 )
 from dialogue.refusals import forbidden
-from dialogue.rewrite import private_query, product_terms
 from dialogue.session import Request, redact
 from dialogue.teams import canonical_team, team
 
@@ -54,8 +53,8 @@ class Conversation:
         q = redact(text)
         self.planned = False
         if s.product_model:
+            from dialogue.cache_writer import public_only
             from dialogue.generation import READ_FIELDS, Part, propose
-            from dialogue.public_cache import match
 
             # Keep pending state, safety gates, single deterministic reads and
             # actions on the trusted session path. Never split an action by model.
@@ -83,29 +82,18 @@ class Conversation:
                 )
                 or len(ACTION.findall(q)) > 1
                 or re.search(
-                    r"\d{4}|\b(human|agent|english|hindi|hinglish|repeat|stop|cancel)\b|हिंदी|अंग्रेजी|रद्द",
+                    r"\d{4}|\b(human|agent|executive|talk to a person|dispute|english|hindi|hinglish|repeat|stop|cancel)\b|हिंदी|अंग्रेजी|रद्द",
                     q,
                 )
             )
             if (
                 not protected
-                and not s.journey(q)
                 and not (
                     self.holding
                     and intent(q, self.holding, self.slot)
                     and not PRIVATE.search(q)
                 )
-                and not match(q, s.language)
-                and (
-                    multi
-                    or product_terms(q)
-                    and not ACTION.search(q)
-                    or not (
-                        private_query(q)
-                        or ACTION.search(q)
-                        or intent(q, self.holding, self.slot)
-                    )
-                )
+                and (multi or public_only(q))
             ):
                 from dialogue.evidence import turn_language
 

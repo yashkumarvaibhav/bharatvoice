@@ -1022,8 +1022,6 @@ class Session:
             from dialogue.generation import propose
             from dialogue.teams import team
 
-            if self.journey(original):
-                return self.lookup(q)
             if (
                 self.model_used
                 or (private_query(original) and not product_terms(original))

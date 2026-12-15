@@ -47,7 +47,7 @@ def numeric(q):
 def age(q):
     text = numeric(q)
     m = re.search(
-        r"(?:age(?:d)?|i am|i['’]m|उम्र|आयु|umar|umr)\s*(?:is |hai |है |की )?(\d{2,3})\b|\b(\d{2,3})\s*year\s*(?:old|का|की|के|पूरे|ka|ki|ke|से ऊपर)|\b(\d{2,3})\s*(?:का है|ka hai)",
+        r"(?:\bage(?:d)?|(?:depositor|applicant|customer|holder|she|he) is|i am|i['’]m|उम्र|आयु|umar|umr)\s*(?:is |hai |है |की )?(\d{2,3})\b|\b(\d{2,3})\s*year\s*(?:old|का|की|के|पूरे|ka|ki|ke|से ऊपर)|\b(\d{2,3})\s*(?:का है|ka hai)",
         text,
     )
     if m:

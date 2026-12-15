@@ -182,9 +182,25 @@ def parse(content):
             "clarify",
         ):
             raise Rejected("part")
-        p["type"] = "not_in_kb" if p["status"] == "not_in_kb" else "public"
+        kind = p.get("type", "public")
+        if kind not in {"public", "personal", "action", "not_in_kb"}:
+            raise Rejected("type")
+        p["type"] = "not_in_kb" if p["status"] == "not_in_kb" else kind
+        if kind in {"personal", "action"}:
+            # No model-provided field or action is executable.
+            p["personal_field"] = ""
+            p["claims"] = []
+            continue
         # Ignore arbitrary extra fields such as private routing or a slot prompt.
-        for key in set(p) - {"type", "question", "claims", "clarify", "status"}:
+        for key in set(p) - {
+            "type",
+            "question",
+            "claims",
+            "clarify",
+            "status",
+            "attribute",
+            "follow_up",
+        }:
             del p[key]
         p.setdefault("claims", [])
         if (
