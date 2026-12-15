@@ -212,6 +212,7 @@ class Stream:
         self.paused = call.phase in PAUSED
         self.last_voice = None
         self.ack = None
+        self.cancel_notice = None
         self.last_phrase = None
         self.wait_context = "product"
         self.play_until = 0
@@ -237,6 +238,11 @@ class Stream:
             self.ack = None
 
     async def stop(self):
+        if self.public_playback and (
+            monotonic() < self.play_until or self.output and not self.output.done()
+        ):
+            self.call.session.cut_public()
+        self.public_playback = False
         self.end_wait()
         if self.output:
             self.output.cancel()
@@ -379,10 +385,14 @@ class Stream:
                         # A worker thread cannot be cancelled safely. Invalidate any
                         # unpublished readback before processing the new utterance.
                         if self.call.phase in {"confirm", "verify"}:
-                            await asyncio.to_thread(
+                            cancelled = await asyncio.to_thread(
                                 self.call.step, self.call.cursor, "cancel"
                             )
+                            self.cancel_notice = cancelled["text"]
                         return
+                    if self.cancel_notice:
+                        view["text"] = self.cancel_notice + " " + view["text"]
+                        self.cancel_notice = None
                     mark("view")
                     self.busy = False
                     await self.reply(view, self.last_voice)
@@ -499,7 +509,17 @@ class Stream:
     async def event(self, data):
         action = data["action"]
         if action == "stop":
-            await self.stop()
+            if self.paused and self.call.phase in {"verify", "confirm"}:
+                # Capture stays off. Explicit interruption voids the keypad
+                # request through the same trusted cancellation path.
+                view = await asyncio.to_thread(
+                    self.call.step, self.call.cursor, "cancel"
+                )
+                await self.reply(view)
+            else:
+                if self.output and not self.output.done():
+                    self.busy = False
+                await self.stop()
         elif action == "mute":
             self.end_wait()
             self.clear_guard()

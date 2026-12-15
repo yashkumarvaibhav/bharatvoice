@@ -1,5 +1,6 @@
 """Serial, in-memory SIMULATED adapter. No raw text or keypad values in call state."""
 
+from dataclasses import replace
 from datetime import date
 from secrets import token_urlsafe
 from threading import Lock
@@ -9,7 +10,8 @@ from app.contracts import Confirmation, Keypad, Proposal
 from control import verifier
 from control.queue import Handoff
 from dialogue.answers import say
-from dialogue.session import Session
+from dialogue.rewrite import private_query, public_question
+from dialogue.session import Session, redact
 
 
 class Stale(ValueError):
@@ -145,7 +147,21 @@ class LocalCall:
                     self.proof,
                 ):
                     self.session.last_result = None
-                reply = self.session.turn(value)
+                # The microphone is paused in these phases. A replacement
+                # public text turn must void the old cursor and binding first.
+                q = redact(value)
+                if (
+                    self.phase in {"verify", "confirm"}
+                    and public_question(q, None)
+                    and not private_query(q)
+                ):
+                    stopped = self.session.cancel()
+                    reply = stopped
+                    if stopped.kind == "cancelled":
+                        new = self.session.turn(value)
+                        reply = replace(new, text=stopped.text + " " + new.text)
+                else:
+                    reply = self.session.turn(value)
             elif action == "verify" and self.phase == "verify":
                 reply = self.verify(value)
             elif action == "confirm" and self.phase == "confirm" and self.binding:

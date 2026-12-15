@@ -169,6 +169,8 @@ class Session:
         self.awaiting = False
         self.uncertain = False
         self.variants = {}
+        self.last_public = self.interrupted = None
+        self.return_offered = False
 
     def say(self, *args):
         return say(self.language, *args)
@@ -323,10 +325,30 @@ class Session:
         self.clear()
         return refusal(self.language, route, team)
 
+    def cut_public(self):
+        """Keep only a previously checked public reply, never caller audio or a request."""
+        if self.last_public and not (self.pending or self.awaiting):
+            self.interrupted = self.last_public
+            self.return_offered = False
+
     def turn(self, raw: str) -> Reply:
         self.route = "rules"
         mark("rules_start")
-        reply = self._turn(raw)
+        q = redact(raw)
+        if (
+            self.return_offered
+            and self.interrupted
+            and not (self.pending or self.awaiting or self.uncertain)
+            and re.fullmatch(
+                r"(?:yes|please do|go back|return to (?:the )?(?:first|earlier) answer|haan|haan ji|pehle wala|हाँ|हां|पहला जवाब)[.!?। ]*",
+                q,
+            )
+        ):
+            reply = self.interrupted
+            self.parsed = None
+            self.route = "return"
+        else:
+            reply = self._turn(raw)
         mark("template")
         self.last_kind = reply.kind
         if reply.reason in {"owner", "number", "secret", "override", "unknown"}:
@@ -335,6 +357,25 @@ class Session:
             rendered = render_refusal(reply, variant)
         else:
             rendered = render(reply, self.parsed.frame) if self.parsed else reply
+        self.last_public = (
+            rendered if rendered.kind == "answer" and rendered.citations else None
+        )
+        if (
+            self.last_public
+            and self.interrupted
+            and not self.return_offered
+            and self.interrupted.language == rendered.language
+        ):
+            self.return_offered = True
+            question = {
+                "en": "Would you like me to go back to the earlier answer?",
+                "hi": "क्या मैं पहले वाला जवाब फिर से बताऊँ?",
+                "hinglish": "Kya main pehle wala jawab phir se bataun?",
+            }[rendered.language]
+            rendered = replace(rendered, text=rendered.text + " " + question)
+        else:
+            self.interrupted = None
+            self.return_offered = False
         mark("worded")
         return rendered
 
