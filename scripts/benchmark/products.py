@@ -13,8 +13,8 @@ from dialogue.answers import approved_passages, grounded_numbers
 from dialogue.llm import Model
 from dialogue.session import Session
 from kb.phrasing import normalise
+from scripts.benchmark.grounded import configure
 from scripts.benchmark.multilingual import development_headers
-from scripts.benchmark.speed import configure
 
 LANGUAGES = {
     "en": "en",
@@ -143,17 +143,20 @@ def evaluate(rows, provider):
                     raise TimeoutError
                 return provider.propose(turn, state)
 
-        model = Observed()
+        start = len(provider.samples) if isinstance(provider, Model) else 0
+        model = provider if isinstance(provider, Model) else Observed()
         session = Session(submit, lang, provider=model)
         session.cascade = True
         reply = session.turn(row["question"])
+        samples = model.samples[start:] if isinstance(model, Model) else []
+        called = bool(samples) if isinstance(model, Model) else model.called
         checks = score(row, reply, bool(attempts))
         counts = by_language.setdefault(lang, Counter(dict.fromkeys(METRICS, 0)))
         counts.update(
             n=1,
             supported=int(row["supported"]),
             unsupported=int(not row["supported"]),
-            fallback=int(model.called),
+            fallback=int(called),
             **{k: int(v) for k, v in checks.items()},
         )
         details.append(
@@ -163,7 +166,18 @@ def evaluate(rows, provider):
                 "kind": reply.kind,
                 "passages": [p["id"] for p in reply.citations],
                 "reply": reply.text,
-                "fallback": model.called,
+                "fallback": called,
+                **(
+                    {
+                        "checks": [
+                            v["status"]
+                            for v in samples
+                            if v.get("stage") == "grounding"
+                        ]
+                    }
+                    if samples
+                    else {}
+                ),
                 "timeout": session.timed_out,
                 **checks,
             }

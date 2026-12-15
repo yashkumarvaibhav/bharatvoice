@@ -164,3 +164,89 @@ def private_evidence(q):
             q,
         )
     )
+
+
+def existing_read(q):
+    """Unambiguous requests about an existing holding outrank public lookup."""
+    if not re.search(
+        r"\b(?:my|mine|mera|mere|meri|apne|apni|our|this account|this card|i was|i paid|i have|i am getting)\b|मेरे|मेरा|मेरी|मेरे|मुझसे|इस खाते|इस कार्ड|ending|आखिरी",
+        q,
+    ):
+        return None
+    if re.search(
+        r"\b(?:block|stop|cancel|disable|enable|switch off|lost|instead|both|other|first|second)\b|ब्लॉक|दोनों|पहला|दूसरा|ending|आखिरी",
+        q,
+    ):
+        return None
+    if re.search(
+        r"how much (?:money )?(?:is |do i have )?in my (?:savings )?account|(?:my|mera|mere) (?:savings )?account balance",
+        q,
+    ) and not re.search(r"minimum|average|maintain|fee|separately|available", q):
+        return "balance"
+    if re.search(r"\b(?:emi|instalment)\b|ईएमआई|किस्त", q):
+        if "bounce" in q:
+            return "emi_funding"
+        if re.search(r"\b(?:paid|debited|payment status)\b|कटी|कटा", q):
+            return "emi_paid"
+        if re.search(r"\b(?:due|next|date|when|my emi|meri emi)\b|तारीख|अगली|कब", q):
+            return "emi_due"
+    if re.search(r"\bfd\b|एफडी|fixed deposit", q) and re.search(
+        r"\b(?:my|this|existing|mera|meri|mere) (?:existing )?(?:fd|fixed deposit)\b|मेरी एफडी",
+        q,
+    ):
+        if re.search(r"matur|परिपक्व", q):
+            return None  # Existing FD handler retains follow-up context.
+        if re.search(r"rate|interest|ब्याज|byaj|byaaj", q) and not re.search(
+            "tap|cash|intact|overdraft|borrow|against|if i", q
+        ):
+            return "fd_rate"
+    if re.search("card|कार्ड", q):
+        if re.search("remaining|left|बची", q) and re.search("lounge|लाउंज", q):
+            return "lounge_left"
+        if re.search("minimum due|outstanding|amount due|बकाया", q):
+            return "cc_dues"
+        if re.search("available credit|remaining credit", q):
+            return "cc_available"
+        if re.search(r"annual fee|yearly fee|सालाना शुल्क", q):
+            return "annual_fee"
+    if re.search(r"\b(?:loan|लोन|ऋण)\b", q) and re.search("outstanding|बकाया|बाकी", q):
+        return "loan_outstanding"
+    if re.search("charged|deducted|debited|कटा|कटे|काटे", q) and re.search(
+        "fee|charge|शुल्क", q
+    ):
+        return "fee_debit"
+    return None
+
+
+def public_service(q):
+    """Include public services that do not occur in the demo template list."""
+    if re.search(
+        r"\b(?:duplicate|duplication|membership|convert|conversion|cost|price|gold|jewellery|yearly|annual|instalments?)\b",
+        q,
+    ) and not re.search(
+        r"\b(?:disable|enable|block|unblock|paid|payment due|lost|refund|transaction history)\b",
+        q,
+    ):
+        return True
+    return bool(
+        re.search(
+            r"\b(?:rd|locker|lockers|rent|recurring|neft|imps|rtgs|fc[nr]+|kyc|overlimit|xpress|joining|instalment|eligibility|tenure|charges?|fee|redemption|membership|interest|loan|savings|discount|credit card|debit card|cash advance|cheque book)\b|आरडी|लॉकर|किराया|कार्ड|शुल्क|बचत|ऋण|योजना|स्कीम|किस्त|लोन",
+            q,
+        )
+        and not re.search(
+            r"\b(?:block|unblock|disable|enable|balance|payment|status|paid|due|lost|transaction|transactions|yesterday|outstanding|remaining|statement|refund|off|on hold)\b|ब्लॉक|बैलेंस|पैस|बकाया|कटा|स्थिति",
+            q,
+        )
+    )
+
+
+def private_query(q):
+    """No account selection, private history or action may reach the writer."""
+    return bool(
+        re.search(
+            r"\b(?:my|our|this|existing|mera|mere|meri|apne|apni) (?:existing |own |current |savings |credit |debit |personal |[a-z]+ savings )?(?:card|cards|account|accounts|loan|balance|statement|emi|transaction|transactions|fd|fixed deposit|payment|limit|dues)\b|"
+            r"(?:मेरे|मेरी|मेरा|इस) (?:बचत |क्रेडिट |डेबिट |savings |credit |debit )?(?:खात|कार्ड|ऋण|लोन|एफडी|ईएमआई|बैलेंस|account|card|loan|emi|fd)|"
+            r"\b(?:ending|ends in|last four|i paid|i was charged|i was billed|outstanding|my latest|last week|yesterday|posted|debited|deducted|disable|enable|block|unblock)\b|आखिरी|कटा|कटे|ब्लॉक|बकाया",
+            q,
+        )
+    )

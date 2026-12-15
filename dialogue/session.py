@@ -21,9 +21,17 @@ from dialogue.answers import (
 )
 from dialogue.budget import Limit
 from dialogue.coverage import offer_question
-from dialogue.llm import READ, Deadline, Provider, Understanding
+from dialogue.llm import READ, Deadline, Model, Provider, Understanding
 from dialogue.refusals import forbidden, refusal
-from dialogue.rewrite import clear_route, private_evidence, public_question, rewrite
+from dialogue.rewrite import (
+    clear_route,
+    existing_read,
+    private_evidence,
+    private_query,
+    public_question,
+    public_service,
+    rewrite,
+)
 from dialogue.wording import render, render_refusal
 from kb.phrasing import normalise
 from kb.search import TERM, months, topic
@@ -391,16 +399,34 @@ class Session:
                 denied, "Fraud" if denied == "override" else "Customer Support"
             )
         query = normalise(q)
-        public = bool(q) and (
-            public_question(q, self.context)
-            or (
-                not (self.card or self.labels or BLOCK.search(q))
-                and public_question(query, self.context)
-            )
-            or (
-                offer_question(q)
-                and not (
-                    private_evidence(q) or BLOCK.search(q) or self.card or self.labels
+        personal = (
+            existing_read(q)
+            if not (self.card or self.labels or self.pending or self.awaiting)
+            else None
+        )
+        public = (
+            bool(q)
+            and not personal
+            and (
+                (
+                    self.cascade
+                    and isinstance(self.provider, Model)
+                    and not (self.card or self.labels or private_query(q))
+                    and public_service(query)
+                )
+                or public_question(q, self.context)
+                or (
+                    not (self.card or self.labels or BLOCK.search(q))
+                    and public_question(query, self.context)
+                )
+                or (
+                    offer_question(q)
+                    and not (
+                        private_evidence(q)
+                        or BLOCK.search(q)
+                        or self.card
+                        or self.labels
+                    )
                 )
             )
         )
@@ -410,7 +436,7 @@ class Session:
             "recognise nahi|nahi kiya|unrecogn|didn't make|did not make|नहीं किया|dispute",
             q,
         )
-        if not self.pending and not public and not disputed:
+        if not self.pending and not public and not disputed and not personal:
             self.parsed = self.understand(q)
             # A proposal cannot silently drop a caller-specified target.
             if (
@@ -471,6 +497,8 @@ class Session:
                 return dispute_offer(self.language)
             return self.offer("Payment Disputes")
         parsed = self.parsed
+        if personal:
+            return self.send(Request(intent=personal))
         if public:
             return self.product(q)
         if clear_route(q, self.context) == "balance":
@@ -822,8 +850,42 @@ class Session:
         self.amount = mention(q) or self.amount
         preview = copy(self)
         reply = preview.lookup(q)
-        if reply.citations or reply.kind == "clarify":
+        writer = (
+            self.cascade
+            and isinstance(self.provider, Model)
+            and self.provider.name == "openai"
+        )
+        if reply.kind == "clarify" or (
+            reply.citations
+            and not (
+                writer
+                and topic(q) == "loan"
+                and not re.search("interest|processing|fee|rate|charges", q)
+            )
+        ):
             return self.lookup(q)
+        if writer:
+            from dialogue.generation import product_reply
+
+            # No private context, model-supplied text or tools cross into
+            # generation. Selection and confirmation remain Control-only.
+            if not (
+                self.card
+                or self.labels
+                or self.pending
+                or self.awaiting
+                or self.context == "personal_fd"
+                or private_query(original)
+                or private_query(q)
+                or LABEL.search(original)
+                and not re.search(r"₹|rupees|inr|रुपये", original)
+            ):
+                generated = product_reply(self.provider, original, self.language)
+                if generated:
+                    self.clear()
+                    self.parsed = None
+                    return generated
+            return self.decline("unknown", reply.queue or "Customer Support")
         if proposal is None and self.parsed is None and not self.timed_out:
             proposal = self.understand(original, retrieval=True)
         if proposal and proposal.intent == "public" and proposal.terms:

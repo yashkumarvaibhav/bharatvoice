@@ -5,6 +5,8 @@
 - **D-054 follow-up from 9fd5f3a.** The orchestrator reported 0/30 supported with evidence, 34/36 transfers, 6/6 correct abstentions and zero wrong facts on independent questions. No access to the held-out file. New work uses a separate USD 1 ledger and local synthetic calls only. No AWS actions.
 - The scorer now accepts omitted key facts for unsupported rows. The OpenAI path defaults to Nova for amounts. Set `LOCAL_MONEY_VOICE=1` before startup for local monetary reads.
 
+- Committed [60 development prompts](../../bench/eval-07b/grounded.jsonl) at 1a46066 before implementing generation. [Old offline path](../../bench/results-07b/fix/baseline.json) scored 1/54. Free fakes exercised the public/private boundary and injected invalid claims. [First paid pilot](../../bench/results-07b/fix/pilot.json) scored 36/54 with three fact mismatches, two evidence mismatches and 5/6 abstentions. It exposed a minimum-age question answered with a card fee and a generic offer accepted for an unrelated perk. One other mismatch was the scorer treating 15 lakh and 1,500,000 differently. These rows are retained as measured.
+
 ### Original 07b run
 
 - Started at e46dfc7 on task/07b-speed-answers. Read the spec, traceability, evaluation, 04c, 04d, 07 and the external audit. Use new synthetic questions only. Keep the independent set with the orchestrator.

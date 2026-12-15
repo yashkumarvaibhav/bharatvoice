@@ -31,3 +31,95 @@ def test_optional_fact_and_money_voice(tmp_path, monkeypatch):
         == "Account ending 0 1 2 3 has ₹3500."
     )
     assert spoken_labels("खाते 0123 में ₹3500 हैं।") == "खाते 0 1 2 3 में ₹3500 हैं।"
+
+
+def test_numeric_forms():
+    from dialogue.grounding import quantities
+
+    for forms in [
+        ("do lakh", "₹2,00,000", "२ लाख", "Rs 200000"),
+        ("१ करोड़", "one crore", "₹1,00,00,000"),
+        ("XV months", "सवा साल", "sawa saal", "१५ महीने"),
+        ("dedh saal", "18 months", "XVIII months"),
+        ("7.5%", "७.५० प्रतिशत", "7.50 percent"),
+    ]:
+        assert all(quantities(f) == quantities(forms[0]) for f in forms)
+    assert quantities("₹500") != quantities("500%") != quantities("500 days")
+
+
+def test_generation_is_atomic_and_dated():
+    from dialogue.answers import approved_passages
+    from dialogue.grounding import Rejected, checked
+
+    p = approved_passages()["rates-5-0-4"]
+    good = {"id": p["id"], "text": "Vetta card annual fee is ₹2,999."}
+    reply = checked("Vetta annual fee?", "en", [p], {"parts": [good]})
+    assert "2026-04-23" in reply.text and reply.citations == (p,)
+    for bad in (
+        good | {"id": "rates-5-0-3"},
+        good | {"text": "Vetta card annual fee is ₹599."},
+        good | {"text": "The Orion card annual fee is ₹2,999."},
+    ):
+        with pytest.raises(Rejected):
+            checked("Vetta annual fee?", "en", [p], {"parts": [good, bad]})
+    with pytest.raises(Rejected):
+        checked("Vetta fee?", "en", [p | {"text": "changed"}], {"parts": [good]})
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "What is my FD interest rate?",
+        "What is the amount due on my credit card?",
+        "मेरे लोन का बकाया कितना है?",
+        "Meri EMI due date kya hai?",
+        "How much is in my account?",
+    ],
+)
+def test_private_bypasses_writer(monkeypatch, q):
+    from app.contracts import result
+    from dialogue import generation
+    from dialogue.llm import Model
+    from dialogue.session import Session
+
+    monkeypatch.setattr(
+        generation, "completion", lambda *_: pytest.fail("Private text reached writer")
+    )
+    model = Model("openai")
+    monkeypatch.setattr(model, "propose", lambda *_: None)
+    session = Session(lambda _: result("DENIED_UNVERIFIED"), provider=model)
+    session.cascade = True
+    assert session.turn(q).kind == "verify"
+
+
+def test_public_cascade_rewrite_and_fail_closed(monkeypatch):
+    from dialogue import generation
+    from dialogue.llm import Model
+    from dialogue.session import Session
+
+    model = Model("openai")
+    session = Session(lambda _: pytest.fail("private submission"), "hi", provider=model)
+    session.cascade = True
+
+    def run(text):
+        calls = []
+
+        def complete(_, stage, instructions, data, *args):
+            calls.append(stage)
+            if stage == "rewrite":
+                return {
+                    "subject": "recurring deposit",
+                    "aspect": "minimum monthly instalment",
+                    "public": True,
+                }
+            assert "casa-p956" in {r[0] for r in data["rows_id_date_heading_text"]}
+            return {"parts": [{"id": "casa-p956", "text": text}]}
+
+        monkeypatch.setattr(generation, "completion", complete)
+        reply = session.turn("आरडी की किस्त कम से कम कितनी है?")
+        assert calls == ["rewrite", "writer"]
+        return reply
+
+    assert run("RD की न्यूनतम मासिक किस्त ₹100 है।").citations
+    bad = run("RD की न्यूनतम मासिक किस्त ₹200 है।")
+    assert bad.reason == "unknown" and bad.queue and "200" not in bad.text

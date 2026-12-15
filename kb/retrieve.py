@@ -1,0 +1,169 @@
+"""Rank public KB rows independently of the small demo-template catalogue."""
+
+import math
+import re
+from collections import Counter
+from functools import cache
+
+from kb.phrasing import normalise
+from kb.search import DATE, index, months, slab_id
+
+# Prefer an unambiguous English expansion to a guessed product. The original
+# question, including any constraints, always goes to the answer writer.
+ALIASES = {
+    "rd": r"recurring deposit|आर\.? ?डी|आवर्ती जमा|रिकरिंग डिपॉजिट",
+    "locker": r"लॉकर|लाकर",
+    "annual": r"yearly|per annum|सालाना|वार्षिक",
+    "rent": r"किराया|rental",
+    "loan": r"लोन|ऋण|karz",
+    "gold": r"गोल्ड|सोने|सोना|sona",
+    "emi": r"ईएमआई|ई एम आई",
+    "kisan": r"किसान",
+    "vikaas": r"विकास|vikas",
+    "neft": r"एनईएफटी",
+    "rtgs": r"आरटीजीएस",
+    "imps": r"आईएमपीएस",
+    "cheque": r"चेक|checkbook",
+    "education": r"educational|शिक्षा",
+    "personal": r"पर्सनल",
+    "instalment": r"installment|किस्त|किश्त",
+    "age": r"उम्र|आयु",
+    "amount": r"रकम|राशि",
+    "tenure": r"duration|अवधि",
+    "maximum": r"max|अधिकतम",
+    "minimum": r"least|min",
+    "fees": r"fees?|charges?|costs?|price|pricing|bill",
+    "month": r"monthly|मासिक",
+    "document": r"paperwork",
+    "eligibility": r"eligible|qualify|पात्रता",
+    "extra large": r"xl",
+    "car": r"कार",
+    "new": r"नया|नई|naya|nayi",
+    "used": r"second hand|पुरान[ीा]|purani",
+    "interest": r"byaaj|byaj",
+}
+FORMS = re.compile(
+    r"(?<![\wऀ-ॣ])(?:"
+    + "|".join(f"(?P<f{i}>{v})" for i, v in enumerate(ALIASES.values()))
+    + r")(?![\wऀ-ॣ])"
+)
+STOP = frozenset(
+    """
+kitni is tell ka to does bank batao be for can hai much would pe want per hain it from as in get or
+ki a about at how me an ko that please ke i should au with there you could hi my will do par of bhi
+who are kitna and if need what se mein kya on one which the any this
+""".split()  # noqa: SIM905
+)
+UNSAFE = re.compile(
+    r"\b(?:otp|cvv|pin|password|passcode|phone|helpline|mobile number)\b|https?://|@|\d{8,}",
+    re.IGNORECASE,
+)
+
+
+def canonical(text):
+    text = normalise(text)
+    text = FORMS.sub(lambda m: tuple(ALIASES)[int(m.lastgroup[1:])], text)
+    return re.sub(r"\b(zenith|altura)\s*(?:plus|\+)", r"\1plus", text)
+
+
+def terms(text):
+    return {
+        w.removesuffix("s")
+        for w in re.findall("[a-z]+", canonical(text))
+        if w not in STOP and len(w) > 1
+    }
+
+
+def section(p):
+    return " ".join(re.sub(r"^\d+\.?\s+", "", s) for s in p["section"])
+
+
+def body(p):
+    # Row and section ordinals are not facts. Keep the original passage
+    # untouched for the citation and the independent digest check.
+    text = p["text"]
+    if p["page"]:
+        text = re.sub(r"^(?:\d+|[a-z][.)])\s*\|\s*", "", text)
+    return text
+
+
+@cache
+def documents():
+    rows = []
+    df = Counter()
+    for p, _, _ in index():
+        text, title = body(p), section(p)
+        if (
+            not text
+            or text.casefold() in {s.casefold() for s in p["section"]}
+            or UNSAFE.search(text + " " + title)
+            or (p["page"] and p["effective_date"] != DATE)
+        ):
+            continue
+        b, t = terms(text), terms(title)
+        rows.append((p, b, t))
+        df.update(b | t)
+    return rows, {w: math.log(1 + len(rows) / n) for w, n in df.items()}
+
+
+def retrieve(question, subject="", aspect="", limit=9):
+    """IDF-weighted search over headings and bodies, with table-specific ranks."""
+    rows, weights = documents()
+    original = terms(question)
+    product, property_words = terms(subject), terms(aspect)
+    keys = original | product | property_words
+    query = canonical(f"{question} {subject} {aspect}")
+    rate = bool(
+        keys
+        & {
+            "rate",
+            "interest",
+            "fee",
+            "rent",
+            "charge",
+            "minimum",
+            "penalty",
+            "markup",
+            "conversion",
+            "balance",
+        }
+    )
+    residence = "nre" if "nre" in keys else "nro" if "nro" in keys else "domestic"
+    slab = slab_id(months(question), residence) if "fd" in keys else None
+    ranked = []
+    for p, b, t in rows:
+        hits = (b | t) & keys
+        if not hits or (product and not product & hits):
+            continue
+        if (
+            p["id"].startswith(("rates-2-0-", "rates-3-0-"))
+            and "fd" in keys
+            and slab
+            and p["id"] != slab
+        ):
+            continue
+        score = sum(weights[w] * (1.3 if w in b else 1) for w in hits)
+        if product:
+            score += 9 * len(product & hits) / len(product)
+        if property_words:
+            score += 6 * len(property_words & hits) / len(property_words)
+        if p["page"] and rate:
+            score += 4
+        if p["id"] == slab:
+            score += 50
+        if "locker" in keys and "locker" in t and "rent" in t:
+            score += 5
+        if "rd" in keys and "rd" in t:
+            score += 8
+        if {"minimum", "maximum", "age", "tenure"} & keys and re.search(r"\d", body(p)):
+            score += 1
+        if "maximum" in keys and "up to" in p["text"].lower():
+            score += 2
+        if "gold" in keys and "gold" in t and "loan" in keys and "loan" in t:
+            score += 3
+        if "savings" in query and "loan" in t and "loan" not in keys:
+            score -= 3
+        if len(hits) >= 2 or max(weights[w] for w in hits) > 4.6:
+            ranked.append((score, p))
+    ranked.sort(key=lambda x: -x[0])
+    return [p for _, p in ranked[:limit]]
