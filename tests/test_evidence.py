@@ -208,3 +208,72 @@ def test_misclassified_public_fields_retrieved(monkeypatch, q):
     (part,) = generation.propose(Model("openai"), q, "en")
     assert part.reply.kind == "clarify" and part.reply.text == "What amount?"
     assert calls == ["PLAN", "ANSWER"]
+
+
+def test_explicit_comparison_checks_each_label_and_column():
+    p = approved_passages()["rates-2-0-10"]
+    q = "compare regular and senior FD for 15 months"
+    for say in ("regular 7.10%", "वरिष्ठ नागरिक 7.60%"):
+        assert check(q, p, p["text"], say)
+    for say in ("regular 7.60%", "senior 7.10%", "7.10%", "regular and senior 7.60%"):
+        with pytest.raises(Rejected):
+            check(q, p, p["text"], say)
+
+
+def test_invalid_sheet_gets_search_and_logs_all_claims(monkeypatch):
+    from dialogue import generation
+    from dialogue.llm import Model
+
+    q = "what is the term for a personal loan?"
+    model = Model("openai")
+    sheet = approved_passages()["rates-3-1-15"]
+    row = approved_passages()["assets-p9"]
+
+    def run(_, stage, prompt, data, *args):
+        claims = (
+            [
+                {
+                    "passage_id": sheet["id"],
+                    "quote": sheet["text"],
+                    "say": "The term is 999 months.",
+                },
+                {
+                    "passage_id": sheet["id"],
+                    "quote": "unlisted term",
+                    "say": "No time limit.",
+                },
+            ]
+            if data["mode"] == "PLAN"
+            else [{"passage_id": row["id"], "quote": row["text"], "say": row["text"]}]
+        )
+        return {
+            "parts": [
+                {
+                    "type": "public",
+                    "status": "answered",
+                    "question": q,
+                    "claims": claims,
+                }
+            ]
+        }
+
+    monkeypatch.setattr(generation, "completion", run)
+    monkeypatch.setattr(generation, "retrieve", lambda *_: (row["text"], [row["id"]]))
+    (part,) = generation.propose(model, q, "en")
+    assert part.reply.citations == (row,)
+    assert model.samples[-1]["rejected_claims"] == [
+        {"part": 0, "claim": 0, "reason": "quantity"},
+        {"part": 0, "claim": 1, "reason": "span"},
+    ]
+
+
+def test_hinglish_inflection_does_not_change_quote_or_amount():
+    from dialogue.evidence import language_ok
+
+    text = "₹100 ki jagah ₹200 dene padte hain."
+    row = approved_passages()["casa-p956"]
+    assert language_ok("₹100 dene padenge, 1 mahine.", "hinglish")
+    with pytest.raises(Rejected):
+        check("RD", row, row["text"], text)
+    with pytest.raises(Rejected):
+        check("RD", row, "minimum 100", "Minimum is ₹100.")

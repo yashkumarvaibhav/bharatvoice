@@ -22,7 +22,7 @@ LANG = {
     "hinglish": "Hinglish in Roman script",
 }
 ROMAN = re.compile(
-    r"\b(?:hai|hain|ka|ki|ke|mein|liye|se|aur|par|tak|ko|milta|hoga|hoti|hota|kya|sakte|chahiye|nahi|lagta|karein)\b",
+    r"\b(?:hai|hain|ka|ki|ke|mein|liye|se|aur|par|tak|ko|milta|hoga|hoti|hota|kya|sakte|chahiye|nahi|lagta|karein|milti|milte|honge|hogi|hote|lagti|lagte|chahiye|zaroori|sakta|sakti|kijiye|karen|padta|padti|hamesha|shulk|rupaye|mahine|saal|seva|nahiin)\b",
     re.IGNORECASE,
 )
 
@@ -62,6 +62,13 @@ def check_fd(q, p, quote, text):
     category = "senior" if senior(q) else "regular"
     mode = bool(NON.search(canonical(q)))
     stated = terms(text)
+    if {"regular", "senior"} <= keys:
+        # A comparison needs one explicitly labelled rate per claim. The
+        # corresponding column, tenure, mode and amounts still must match.
+        labels = stated & {"regular", "senior"}
+        if len(labels) != 1 or mode or residence != {"domestic"}:
+            raise Rejected("comparison")
+        category = labels.pop()
     if (
         not residence <= terms(p["section"][0])
         or category == "senior"
@@ -106,6 +113,12 @@ def check(q, p, quote, text):
         or DANGER.search(text)
     ):
         raise Rejected("span")
+    if re.search(
+        r"not (?:available|provided|listed|specified)|unavailable|not in (?:the )?kb|जानकारी नहीं|उपलब्ध नहीं|available nahi",
+        text,
+        re.IGNORECASE,
+    ) and not re.search(r"unavailable|not available", quote, re.IGNORECASE):
+        raise Rejected("missing evidence")
     relation(text, quote)
     if re.search(r"(?:₹|%)(?!\s*\d)", text) and not re.search(r"\d", text):
         raise Rejected("unit")

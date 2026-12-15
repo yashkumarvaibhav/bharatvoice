@@ -69,7 +69,8 @@ class LocalCall:
             return self.plan.resume_verified()
         if decision.code == "LOCKED":
             self.session.clear()
-            self.plan.reset()
+            self.plan.pending_reads.clear()
+            self.plan.remaining.clear()
             return say(
                 self.session.language,
                 "handoff",
@@ -155,6 +156,14 @@ class LocalCall:
         if not self.cursor or cursor != self.cursor:
             raise Stale
         if self.phase in ("acknowledged", "receipt_pending") and action != "retry":
+            if action in {"verify", "confirm", "cancel"}:
+                notice = self.session.say(
+                    self.phase,
+                    "No keypad action is available after transfer was requested.",
+                    "ट्रांसफ़र के अनुरोध के बाद कीपैड उपलब्ध नहीं है।",
+                    "Transfer request ke baad keypad available nahi hai.",
+                )
+                return self.view(notice, include_plan=False)
             raise Stale
         if action in ("accept", "retry"):
             if (
