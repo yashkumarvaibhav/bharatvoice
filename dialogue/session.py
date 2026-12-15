@@ -10,7 +10,15 @@ from datetime import date, timedelta
 from app.contracts import Action, Closed, Decision, Entities, Intent
 from dialogue.actions import NEG, REPEAT, UNSUPPORTED, channel_change, describe
 from dialogue.amounts import HISTORY, STRICT, WEEK, mention, scoped_digits
-from dialogue.answers import Language, Reply, answer, gap, say
+from dialogue.answers import (
+    Language,
+    Reply,
+    answer,
+    block_question,
+    dispute_offer,
+    gap,
+    say,
+)
 from dialogue.budget import Limit
 from dialogue.coverage import offer_question
 from dialogue.llm import READ, Deadline, Provider, Understanding
@@ -346,7 +354,10 @@ class Session:
                     q,
                 )
             )
-            and not re.search(r"don't switch|do not switch|मत बोल", q)
+            and not re.search(
+                r"(?:don['’]?t|do not) (?:switch|speak|reply|continue)|मत (?:बोल|बत|कर)|में नहीं",
+                q,
+            )
         ):
             name = switches[-1][0]
             self.language = (
@@ -387,7 +398,13 @@ class Session:
                 )
             )
         )
-        if not self.pending and not public:
+        # These dispute cues already take priority over model proposals below.
+        # Leave cancellation, refusal and explicit human requests in their usual order.
+        disputed = re.search(
+            "recognise nahi|nahi kiya|unrecogn|didn't make|did not make|नहीं किया|dispute",
+            q,
+        )
+        if not self.pending and not public and not disputed:
             self.parsed = self.understand(q)
             # A proposal cannot silently drop a caller-specified target.
             if (
@@ -442,13 +459,11 @@ class Session:
                 ),
                 reason="Human requested",
             )
-        if re.search(
-            "recognise nahi|nahi kiya|unrecogn|didn't make|did not make|नहीं किया|dispute",
-            q,
-        ):
-            return self.offer(
-                "Card Disputes" if "card" in q or "कार्ड" in q else "Payment Disputes"
-            )
+        if disputed:
+            if "card" in q or "कार्ड" in q:
+                self.clear()
+                return dispute_offer(self.language)
+            return self.offer("Payment Disputes")
         parsed = self.parsed
         if public:
             return self.product(q)
@@ -1009,14 +1024,14 @@ class Session:
             self.pending = (request.action, label)
             if not request.action.endswith("_block"):
                 return describe(self.language, request.action, label)
-            permanent = request.action == "permanent_block"
-            mode = "permanent" if permanent else "temporary"
-            hindi = "स्थायी" if permanent else "अस्थायी"
+            question = block_question(
+                self.language, request.action == "permanent_block"
+            )
             return self.say(
                 "confirm",
-                f"Apply a {mode} block to debit card ending {label}? Payments and ATM withdrawals will stop. Confirm on keypad.",
-                f"डेबिट कार्ड {label} पर {hindi} रोक लगाएँ? भुगतान और एटीएम निकासी बंद होंगे। कीपैड से पुष्टि करें।",
-                f"Debit card {label} par {mode} block lagayein? Payments aur ATM withdrawals band honge. Keypad par confirm kijiye.",
+                f"{question} For card ending {label}, payments and ATM withdrawals will stop. Confirm on keypad.",
+                f"{question} कार्ड {label} पर भुगतान और एटीएम निकासी बंद होंगे। कीपैड से पुष्टि करें।",
+                f"{question} Card {label} par payments aur ATM withdrawals band honge. Keypad par confirm kijiye.",
             )
         if (
             request.intent == "large_transactions"

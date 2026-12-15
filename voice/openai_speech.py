@@ -226,7 +226,7 @@ class MiniSpeech:
         # Fixed public templates only, held in RAM. Never speculate about a
         # target, action, result or caller. Playback requires exact text.
         from dialogue.actions import switch_question
-        from dialogue.answers import answer
+        from dialogue.answers import answer, block_question, dispute_offer
         from dialogue.refusals import LINES
 
         # Reusable public introductions only. Revalidate the whole reply and
@@ -267,31 +267,45 @@ class MiniSpeech:
         i = ("en", "hi", "hinglish").index(language)
         denials = [
             re.split(r"(?<=[.!?।])\s+", pair[i][0], maxsplit=1)[0]
-            for pair in LINES.values()
+            for reason, pair in LINES.items()
+            if reason != "override"
         ]
         switches = [
             switch_question(language, f"{verb}_{channel}")
             for verb in ("disable", "enable")
             for channel in ("ecom", "atm", "pos")
         ]
+
+        # Start the dispute question during the greeting, independently of
+        # the verification prompt. Only the final trusted text can select it.
+        async def prepare(text):
+            if (language, text) not in self.prompts:
+                try:
+                    chunks = [part async for part in self.speak(text, language)]
+                except Limit:
+                    raise
+                except Exception:  # noqa: BLE001 - optional prefetch
+                    return False
+                if chunks:
+                    self.prompts[language, text] = chunks
+            return True
+
+        async with asyncio.TaskGroup() as group:
+            group.create_task(prepare(dispute_offer(language).text))
+            group.create_task(prepare(fixed[0]))
         for text in (
-            *fixed[:1],
+            block_question(language, False),
+            re.split(r"(?<=[.!?।])\s+", LINES["override"][i][0], maxsplit=1)[0],
             *openings[:1],
             *fixed[1:3],
             *switches,
+            block_question(language, True),
             *denials,
             *openings[1:],
             *fixed[3:],
         ):
-            if (language, text) not in self.prompts:
-                try:
-                    self.prompts[language, text] = [
-                        part async for part in self.speak(text, language)
-                    ]
-                except Limit:
-                    raise
-                except Exception:  # noqa: BLE001 - optional prefetch
-                    return
+            if not await prepare(text):
+                return
 
     async def speak(self, text, language):
         import httpx

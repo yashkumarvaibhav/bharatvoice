@@ -229,3 +229,26 @@ def answer(q, lang):
             True,
         )
     return gap(lang, queue)
+
+
+def dispute_offer(lang):
+    return Reply(
+        lang,
+        "handoff",
+        {
+            "en": "Would you like help from Card Disputes?",
+            "hi": "क्या मैं आपकी बात Card Disputes से करवाऊँ?",
+            "hinglish": "Card Disputes se help chahiye?",
+        }[lang],
+        "Card Disputes",
+    )
+
+
+def block_question(lang, permanent):
+    mode = "permanent" if permanent else "temporary"
+    hindi = "स्थायी" if permanent else "अस्थायी"
+    return {
+        "en": f"Apply a {mode} debit card block?",
+        "hi": f"डेबिट कार्ड पर {hindi} रोक लगाएँ?",
+        "hinglish": f"Debit card par {mode} block lagayein?",
+    }[lang]
