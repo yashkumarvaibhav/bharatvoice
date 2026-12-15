@@ -233,6 +233,10 @@ def check_part(q, lang, rows, part):
     attribute(q, p, quote)
     relation(text, quote)
     bind_columns(q, p, quote, part["conditions"], text)
+    if re.search(
+        r"\bin (?:certain|selected|some) schemes\b", p["text"], re.IGNORECASE
+    ) and not re.search(r"certain|some|select|कुछ|चुनिंदा|kuch", text, re.IGNORECASE):
+        raise Rejected("qualifier")
     sources = [p]
     if (slab(p) or "senior" in terms(section(p))) and age(q) is not None:
         sources.append(senior_rule()[1])

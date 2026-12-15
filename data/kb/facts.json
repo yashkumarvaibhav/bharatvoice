@@ -25170,6 +25170,58 @@
    "date": "2026-04-23",
    "id": "rates-7-0-7",
    "quote": "8 | RTGS Money Transfer | Inward = Nil | Outward = ₹ 10/transaction"
+  },
+  {
+   "product": "AU Term Deposits",
+   "variant": "3. AU FCNR (B) Deposit",
+   "attribute": "Key Features",
+   "conditions": {
+    "list": "3. AU FCNR (B) Deposit"
+   },
+   "value": "USD",
+   "unit": "USD",
+   "date": null,
+   "id": "casa-p961",
+   "quote": "USD"
+  },
+  {
+   "product": "AU Term Deposits",
+   "variant": "3. AU FCNR (B) Deposit",
+   "attribute": "Key Features",
+   "conditions": {
+    "list": "3. AU FCNR (B) Deposit"
+   },
+   "value": "EUR",
+   "unit": "EUR",
+   "date": null,
+   "id": "casa-p962",
+   "quote": "EUR"
+  },
+  {
+   "product": "AU Term Deposits",
+   "variant": "3. AU FCNR (B) Deposit",
+   "attribute": "Key Features",
+   "conditions": {
+    "list": "3. AU FCNR (B) Deposit"
+   },
+   "value": "GBP",
+   "unit": "GBP",
+   "date": null,
+   "id": "casa-p963",
+   "quote": "GBP"
+  },
+  {
+   "product": "AU Term Deposits",
+   "variant": "3. AU FCNR (B) Deposit",
+   "attribute": "Key Features",
+   "conditions": {
+    "list": "3. AU FCNR (B) Deposit"
+   },
+   "value": "CAD",
+   "unit": "CAD",
+   "date": null,
+   "id": "casa-p964",
+   "quote": "CAD"
   }
  ]
 }

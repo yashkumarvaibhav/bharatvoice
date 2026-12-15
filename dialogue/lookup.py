@@ -13,6 +13,11 @@ from kb.search import DATE
 
 
 @cache
+def words(vocabulary):
+    return frozenset(vocabulary.split())
+
+
+@cache
 def indexes():
     bands = []
     columns = []
@@ -62,53 +67,9 @@ def rates(q, lang):
         or not keys & {"interest", "rate", "return", "earn", "ब्याज"}
     ):
         return None
-    if keys & {
-        "rd",
-        "green",
-        "overdraft",
-        "tax",
-        "penalty",
-        "loan",
-        "saving",
-        "fcnr",
-        "payout",
-        "withdrawal",
-        "break",
-        "renewal",
-        "maturity",
-        "tds",
-        "monthly",
-        "compound",
-        "compounding",
-        "calculate",
-        "calculation",
-        "taxation",
-        "insurance",
-        "premature",
-        "yield",
-        "interest-only",
-        "nri",
-        "special",
-        "joint",
-        "booking",
-        "student",
-        "minor",
-        "staff",
-        "employee",
-        "guarantee",
-        "bonus",
-        "scheme",
-        "women",
-        "business",
-        "corporate",
-        "company",
-        "date",
-        "charges",
-        "fee",
-        "minimum",
-        "maximum",
-        "भीतर",
-    }:
+    if keys & words(
+        "rd green overdraft tax penalty loan saving fcnr payout withdrawal break renewal maturity tds monthly compound compounding calculate calculation taxation insurance premature yield interest-only nri special joint booking student minor staff employee guarantee bonus scheme women business corporate company date charges fee minimum maximum भीतर"
+    ):
         return None
     if re.search(r"\b(?:days?|din)\b|दिन", q, re.IGNORECASE) and not re.search(
         r"\b(?:one|1|ek|एक)\s*(?:day|din|दिन)", q, re.IGNORECASE
@@ -199,39 +160,15 @@ def lookup(q, lang):
     if not approved():
         raise Rejected("digest")
     keys = terms(q)
-    if keys & {
-        "except",
-        "special",
-        "promotion",
-        "subsidy",
-        "refund",
-        "airport",
-        "lounge",
-        "expiry",
-        "sms",
-        "suspend",
-        "passbook",
-        "nominee",
-        "nomination",
-        "late",
-        "quota",
-        "staff",
-        "employee",
-        "point",
-        "पॉइंट",
-        "खत्म",
-        "fuel",
-        "terminal",
-        "customised",
-        "redeem",
-        "movie",
-        "travel",
-        "voucher",
-        "delivery",
-        "courier",
-        "discounted",
-        "waiver",
-    }:
+    if keys & words(
+        "except special promotion subsidy refund airport lounge expiry sms suspend passbook nominee nomination late quota staff employee point पॉइंट खत्म fuel terminal customised movie travel voucher delivery courier discounted waiver"
+    ):
+        return None
+    if (
+        keys & {"loan", "saving", "fd", "rd"}
+        and keys & {"reduction", "discount", "concession", "waiver", "rebate"}
+        and "locker" not in keys
+    ):
         return None
     if not keys or re.search(
         r"\b(?:except|instead|not|nahi|ignore|skip|without)\b|नहीं|छोड़कर",
@@ -244,26 +181,19 @@ def lookup(q, lang):
         or exact_bundle(q, lang)
         or loan_fields(keys, lang)
         or tariff_fields(q, lang)
+        or list_fields(q, lang)
+        or floor_charge(q, lang)
+        or extractive(q, lang)
     ):
         return result
     # Only closed combinations can take the deterministic path. Remaining
     # attributes and exceptions go to the quote writer as a complete bundle.
-    if keys & {"locker", "rent"} == {"locker", "rent"} and not keys & {
-        "discount",
-        "fee",
-        "visit",
-        "lost",
-        "key",
-        "replacement",
-        "insurance",
-    }:
+    if keys & {"locker", "rent"} == {"locker", "rent"} and not keys & words(
+        "discount fee visit lost key replacement insurance"
+    ):
         label = column_label(q)
         sizes = keys & {"small", "medium", "file", "large"}
-        if (
-            label
-            and sizes
-            and not keys & {"extra", "tax", "gst", "monthly", "month", "penalty"}
-        ):
+        if label and sizes and not keys & words("extra tax gst monthly month penalty"):
             lines = []
             sources = []
             for p, row in indexes()[1]:
@@ -288,22 +218,9 @@ def lookup(q, lang):
         and "annual" in keys
         and "fee" in keys
         and not keys
-        & {
-            "debit",
-            "waiver",
-            "cashback",
-            "interest",
-            "markup",
-            "tax",
-            "gst",
-            "joining",
-            "renewal",
-            "lounge",
-            "discount",
-            "free",
-            "replacement",
-            "reward",
-        }
+        & words(
+            "debit waiver cashback interest markup tax gst joining renewal lounge discount free replacement reward"
+        )
     ):
         variants = keys & CARDS
         values = {}
@@ -369,117 +286,24 @@ def attributes():
 def exact_bundle(q, lang):
     """Collect complete typed fields only. A missing slot sends the entire request to the writer."""
     keys = terms(q)
-    if keys & {
-        "change",
-        "skip",
-        "miss",
-        "missed",
-        "misses",
-        "automatically",
-        "close",
-        "grace",
-        "pause",
-        "default",
-        "consecutive",
-        "failure",
-        "nomination",
-        "nominee",
-        "tax",
-        "penalty",
-        "premature",
-        "renewal",
-        "closure",
-        "insurance",
-        "commission",
-        "withdrawal",
-        "transfer",
-        "waiver",
-        "taxation",
-        "tds",
-        "foreclosure",
-        "special",
-        "staff",
-        "employee",
-        "promotional",
-        "benefit",
-        "payout",
-        "calculator",
-        "eligibility",
-        "discount",
-        "reward",
-        "payment",
-        "late",
-        "increase",
-        "decrease",
-        "replacement",
-        "overdue",
-        "dispute",
-        "refund",
-        "switch",
-        "online",
-        "offline",
-        "joint",
-        "ब्रांच",
-        "बदल",
-        "बदलने",
-        "नामांकन",
-        "टैक्स",
-        "चाबी",
-    }:
+    if keys & words(
+        "change skip miss missed misses automatically close grace pause default consecutive failure nomination nominee tax penalty premature renewal closure insurance commission withdrawal transfer waiver taxation tds foreclosure special staff employee promotional benefit payout calculator eligibility discount reward payment late increase decrease replacement overdue dispute refund switch online offline joint ब्रांच बदल बदलने नामांकन टैक्स चाबी"
+    ):
         return None
     products = keys & {"fd", "rd", "fcnr"}
     if products:
-        if keys & {
-            "loan",
-            "depositing",
-            "credit",
-            "card",
-            "locker",
-            "upi",
-            "maturity",
-            "banking",
-            "business",
-            "green",
-            "planet",
-            "nre",
-            "nro",
-            "nri",
-            "currency",
-            "usd",
-            "cad",
-            "eur",
-            "gbp",
-            "tax",
-            "convert",
-            "investment",
-            "sector",
-            "balance",
-            "return",
-            "early",
-            "break",
-            "fee",
-            "new",
-            "corporate",
-            "guarantee",
-            "fixed",
-            "कंपनी",
-            "निवेश",
-        }:
+        if keys & words(
+            "loan depositing credit card locker upi maturity banking business green planet nre nro nri currency usd cad eur gbp tax convert investment sector balance return early break fee new corporate guarantee fixed कंपनी निवेश"
+        ):
             return None
         if tenures(q) or "rate" in keys and "rd" not in products:
             return None
         if keys & {"overdraft", "borrow", "utilized", "od"}:
             products = {"overdraft"}
         requests = []
-        if keys & {
-            "minimum",
-            "smallest",
-            "starting",
-            "start",
-            "entry",
-            "amount",
-            "contribution",
-        } or re.search("कम से कम|शुरू|न्यूनतम", q):
+        if keys & words(
+            "minimum smallest starting start entry amount contribution"
+        ) or re.search("कम से कम|शुरू|न्यूनतम", q):
             requests.extend((k, "minimum") for k in sorted(products))
         if keys & {"tenure", "longest", "duration", "period", "term", "समय"}:
             requests.append(("fd", "tenure"))
@@ -488,14 +312,9 @@ def exact_bundle(q, lang):
             and "overdraft" in products
         ):
             requests.append(("overdraft", "interest"))
-        elif "rd" in products and keys & {
-            "interest",
-            "earn",
-            "extra",
-            "senior",
-            "pensioner",
-            "बुज़ुर्गों",
-        }:
+        elif "rd" in products and keys & words(
+            "interest earn extra senior pensioner बुज़ुर्गों"
+        ):
             if not (
                 keys & {"senior", "extra", "pensioner", "बुज़ुर्गों"} or (age(q) or 0) >= 60
             ):
@@ -516,30 +335,9 @@ def exact_bundle(q, lang):
         if "समय" in keys and "amount" not in keys:
             requests = [pair for pair in requests if pair[1] != "minimum"]
     elif keys & {"personal", "loan"} == {"personal", "loan"}:
-        if keys & {
-            "interest",
-            "date",
-            "rate",
-            "emi",
-            "credit",
-            "fee",
-            "processing",
-            "application",
-            "apply",
-            "online",
-            "account",
-            "salary",
-            "purpose",
-            "document",
-            "foreclose",
-            "age",
-            "approval",
-            "pre",
-            "disbursal",
-            "collateralized",
-            "ब्याज",
-            "आवेदन",
-        }:
+        if keys & words(
+            "interest date rate emi credit fee processing application apply online account salary purpose document foreclose age approval pre disbursal collateralized ब्याज आवेदन"
+        ):
             return None
         requests = []
         if keys & {"maximum", "most", "upper", "ceiling"} and (
@@ -562,8 +360,7 @@ def exact_bundle(q, lang):
             p = approved_passages()[row["id"]]
             product_words = terms(row["variant"])
             if product not in product_words or (
-                product_words
-                & {"overdraft", "green", "planet", "shield", "special", "senior"}
+                product_words & words("overdraft green planet shield special senior")
             ) - {product}:
                 continue
             if "|" in row["quote"] or row["date"]:
@@ -665,59 +462,13 @@ def loan_fields(keys, lang):
         "mbl",
     }:
         return None
-    if keys & {
-        "date",
-        "change",
-        "discount",
-        "staff",
-        "employee",
-        "waiver",
-        "special",
-        "emi",
-        "age",
-        "insurance",
-        "subsidy",
-        "overdue",
-        "penalty",
-        "default",
-        "annual",
-        "pre",
-        "foreclosure",
-        "reduction",
-        "fee-free",
-        "female",
-        "women",
-        "salary",
-        "income",
-        "collateralized",
-        "delay",
-        "extra",
-        "बदल",
-        "बदलने",
-        "बकाया",
-        "late",
-        "repayment",
-        "closure",
-        "tax",
-        "tenure",
-        "gst",
-    }:
+    if keys & words(
+        "date change discount staff employee waiver special emi age insurance subsidy overdue penalty default annual pre foreclosure reduction fee-free female women salary income collateralized delay extra बदल बदलने बकाया late repayment closure tax tenure gst"
+    ):
         return None
-    qualifiers = keys & {
-        "new",
-        "used",
-        "personal",
-        "gold",
-        "education",
-        "car",
-        "wheeler",
-        "tractor",
-        "mbl",
-        "collateral",
-        "guarantee",
-        "two",
-        "three",
-    }
+    qualifiers = keys & words(
+        "new used personal gold education car wheeler tractor mbl collateral guarantee two three"
+    )
     if (
         not qualifiers
         or qualifiers & {"tractor", "car", "wheeler"}
@@ -732,21 +483,9 @@ def loan_fields(keys, lang):
         if (
             not name & qualifiers
             or name
-            & {
-                "new",
-                "used",
-                "personal",
-                "gold",
-                "education",
-                "car",
-                "wheeler",
-                "tractor",
-                "mbl",
-                "collateral",
-                "guarantee",
-                "two",
-                "three",
-            }
+            & words(
+                "new used personal gold education car wheeler tractor mbl collateral guarantee two three"
+            )
             - qualifiers
         ):
             continue
@@ -780,25 +519,9 @@ def loan_fields(keys, lang):
 def named_fields(q, lang):
     """Resolve comparisons only when every named selector is present and unambiguous."""
     keys = terms(q)
-    if keys & {
-        "waived",
-        "refund",
-        "reward",
-        "fuel",
-        "transaction",
-        "online",
-        "point",
-        "cashback",
-        "withdrawal",
-        "cash",
-        "taxation",
-        "interest",
-        "dispute",
-        "emi",
-        "mortgage",
-        "overdraft",
-        "income",
-    }:
+    if keys & words(
+        "waived refund reward fuel transaction online point cashback withdrawal cash taxation interest dispute emi mortgage overdraft income"
+    ):
         return None
     lines = []
     sources = []
@@ -852,17 +575,9 @@ def named_fields(q, lang):
         return None
     if "discount" in keys and "locker" in keys:
         names = keys & (SAVINGS | {"senior"})
-        if not names or keys & {
-            "royale",
-            "world",
-            "secretary",
-            "chartered",
-            "eligibility",
-            "condition",
-            "availability",
-            "family",
-            "branch",
-        }:
+        if not names or keys & words(
+            "royale world secretary chartered eligibility condition availability family branch"
+        ):
             return None
         groups = {}
         for row in table():
@@ -904,21 +619,9 @@ def named_fields(q, lang):
         not selected
         or "debit" in keys
         or keys
-        & {
-            "markup",
-            "tax",
-            "gst",
-            "limit",
-            "instant",
-            "cash",
-            "annualized",
-            "penalty",
-            "minimum",
-            "discount",
-            "freebies",
-            "rate",
-            "offer",
-        }
+        & words(
+            "markup tax gst limit instant cash annualized penalty minimum discount freebies rate offer"
+        )
     ):
         return None
     if not keys & {"fee", "annual", "lifetime", "joining", "जुड़ते"}:
@@ -961,24 +664,9 @@ def tariff_fields(q, lang):
         or not keys & {"replacement", "markup"}
     ):
         return None
-    if keys & {
-        "credit",
-        "loan",
-        "annual",
-        "renewal",
-        "reward",
-        "waiver",
-        "atm",
-        "fee-free",
-        "discount",
-        "student",
-        "monthly",
-        "business",
-        "lost",
-        "delivery",
-        "courier",
-        "time",
-    }:
+    if keys & words(
+        "credit loan annual renewal reward waiver atm fee-free discount student monthly business lost delivery courier time"
+    ):
         return None
     selected = keys & SAVINGS
     if not selected:
@@ -1035,3 +723,262 @@ def tariff_fields(q, lang):
             }[lang]
         )
     return reply(lang, lines, [p])
+
+
+def list_fields(q, lang):
+    """Resolve complete lists under one product. Preserve every item's citation."""
+    keys = terms(q)
+    if not keys & words(
+        "currency usd gbp eur cad pound dollar euro renewal canadian"
+    ) or keys & words(
+        "interest rate fee transfer conversion penalty premature tax automatic auto extension duration tenure maturity exchange taxation resident nre nro"
+    ):
+        return None
+    records = [
+        r
+        for r in table()
+        if "list" in r["conditions"]
+        and (terms(r["variant"]) - {"deposit", "account"}) & keys
+    ]
+    if not records or len({r["variant"] for r in records}) != 1:
+        return None
+    # Do not infer support for an additional currency from a nearby list.
+    if re.search(
+        r"\b(?:yen|jpy|chf|aud|sgd|dirham|aed|rupees?|inr)\b", q, re.IGNORECASE
+    ):
+        return None
+    name = records[0]["variant"].split(". ", 1)[-1]
+    codes = ", ".join(r["value"] for r in records)
+    lines = [
+        {
+            "en": f"{name} supports {codes}.",
+            "hi": f"{name} में {codes} उपलब्ध हैं।",
+            "hinglish": f"{name} mein {codes} available hain.",
+        }[lang]
+    ]
+    sources = [approved_passages()[r["id"]] for r in records]
+    if keys & words("minimum start needed amount many open"):
+        values = [
+            r
+            for r in attributes().get("minimum", [])
+            if terms(name) <= terms(r["variant"])
+            and "unit" in terms(r["value"])
+            and "|" not in r["quote"]
+        ]
+        if len(values) != 1:
+            return None
+        row = values[0]
+        sources.append(approved_passages()[row["id"]])
+        value = row["value"]
+        lines.append(
+            {
+                "en": f"The minimum is {value}.",
+                "hi": f"न्यूनतम जमा {value} है।",
+                "hinglish": f"Minimum deposit {value} hai.",
+            }[lang]
+        )
+    if "renewal" in keys:
+        renew = [
+            r
+            for r in attributes().get("renewal", [])
+            if terms(name) <= terms(r["variant"]) and "facility" in terms(r["quote"])
+        ]
+        if len(renew) != 1:
+            return None
+        sources.append(approved_passages()[renew[0]["id"]])
+        lines.append(
+            {
+                "en": "Renewal is available.",
+                "hi": "नवीनीकरण की सुविधा है।",
+                "hinglish": "Renewal ki facility hai.",
+            }[lang]
+        )
+    return reply(lang, lines, sources)
+
+
+@cache
+def by_product():
+    index = {}
+    for fact in table():
+        if "|" in fact["quote"] or fact["date"]:
+            continue
+        index.setdefault(fact["product"], []).append(fact)
+    return index
+
+
+def extractive(q, lang):
+    """Conjunctive lookup using attribute families and complete source sentences.
+    If any material feature has no eligible source, let the writer handle the request.
+    """
+    keys = terms(q)
+    if keys & {
+        "fee",
+        "penalty",
+        "late",
+        "rate",
+        "salary",
+        "interest",
+        "tax",
+        "risk-free",
+        "return",
+        "delay",
+        "instant",
+        "guarantee",
+        "tenure",
+        "lock",
+        "upi",
+        "waive",
+        "payment",
+        "limit",
+        "age",
+        "date",
+        "apr",
+        "loan",
+        "taxation",
+        "minimum balance",
+        "offer",
+        "promo",
+        "bonus",
+        "renewal",
+    }:
+        return None
+    choices = [
+        (product, rows)
+        for product, rows in by_product().items()
+        if terms(product) <= keys and len(terms(product)) >= 2
+    ]
+    if len(choices) != 1:
+        return None
+    product, rows = choices[0]
+    if not {"mutual", "fund"} <= terms(product):
+        return None
+    requests = []
+    if "kyc" in keys:
+        requests.append("kyc")
+    if keys & {"minimum", "start", "invest", "smallest", "starting"} and keys & words(
+        "amount scheme minimum rupee start hundred starting"
+    ):
+        requests.append("start")
+    if keys & {"manager", "manage", "managee", "managed", "manages"}:
+        requests.append("managed")
+    if "diversification" in keys:
+        requests.extend(("exposure", "reduce"))
+    if keys & {"redeem", "redemption"}:
+        requests.append("redemption")
+        if keys & words("based price nav cost used कीमत आधार normally generally"):
+            requests.append("based")
+    if not requests or keys & words(
+        "sip funding time minimums charges insurance switch banking guaranteed tax daytime pause expiry cutoff suspend nominee proof status verify update document"
+    ):
+        return None
+    sources = []
+    lines = []
+    for attr in requests:
+        matches = [r for r in rows if attr in terms(r["attribute"])]
+        if len(matches) != 1:
+            return None
+        row = matches[0]
+        value = row["value"]
+        condition = row["conditions"].get("applicability", "")
+        if lang == "en":
+            line = row["quote"]
+        else:
+            translations = {
+                "managed": (
+                    f"निवेश का प्रबंधन {value} करते हैं।",
+                    f"Investment ko {value} manage karte hain.",
+                ),
+                "start": (
+                    f"कुछ योजनाओं में निवेश {value} से शुरू हो सकता है।",
+                    f"Kuch schemes mein investment {value} se start ho sakta hai.",
+                ),
+                "kyc": (
+                    f"ग्राहक को {value} होना चाहिए।",
+                    f"Customer ko {value} hona chahiye.",
+                ),
+                "redemption": (
+                    f"{value} को {condition} भुना सकते हैं।",
+                    f"{value} ko {condition} redeem kar sakte hain.",
+                ),
+                "based": (
+                    f"आमतौर पर रिडेम्पशन का आधार {value} होता है।",
+                    f"Redemption generally {value} par based hai.",
+                ),
+                "exposure": (
+                    f"म्यूचुअल फंड में निवेश {value} में बँटता है।",
+                    f"Mutual funds mein investment {value} mein spread hoti hai.",
+                ),
+                "reduce": (
+                    f"इससे {value} कम करने में मदद मिलती है।",
+                    f"Isse {value} kam karne mein madad milti hai.",
+                ),
+            }
+            line = translations[attr][lang == "hinglish"]
+        lines.append(line)
+        sources.append(approved_passages()[row["id"]])
+    return reply(lang, lines, sources)
+
+
+def floor_charge(q, lang):
+    """Select a quoted flat minimum only if the percentage cannot exceed it."""
+    from decimal import Decimal
+
+    keys = terms(q)
+    if (
+        not {"cash", "advance"} <= keys
+        or "debit" in keys
+        or keys
+        & {
+            "interest",
+            "limit",
+            "annual",
+            "atm limit",
+            "gst",
+            "tax",
+            "daily",
+            "withdrawals",
+            "abroad",
+            "foreign",
+            "overdue",
+        }
+    ):
+        return None
+    options = [
+        (p, r)
+        for p, r in indexes()[1]
+        if {"cash", "advance"} <= terms(r["variant"])
+        and "whichever is higher" in r["value"].lower()
+    ]
+    if len(options) != 1:
+        return None
+    p, row = options[0]
+    m = re.fullmatch(
+        r"([\d.]+)% of ([\w ]+) or (₹[\d,]+) whichever is higher\. Zero ([\w ]+) for (.+)\.",
+        row["value"],
+    )
+    if not m or not keys & CARDS:
+        return None
+    percentage, basis, floor, attribute, exempt = m.groups()
+    if keys & CARDS & terms(exempt):
+        if not keys & CARDS <= terms(exempt):
+            return None
+        line = {
+            "en": f"The {attribute} is zero for {exempt}. The usual minimum of {floor} does not apply.",
+            "hi": f"{exempt} पर {attribute} शून्य है। {floor} का सामान्य न्यूनतम लागू नहीं है।",
+            "hinglish": f"{exempt} par {attribute} zero hai. Normal {floor} minimum nahi lagta.",
+        }[lang]
+        return reply(lang, [line], [p])
+    amounts = money(q)
+    if (
+        len(amounts) != 1
+        or amounts[0] <= 0
+        or amounts[0] * Decimal(percentage) / 100 > Decimal(floor[1:].replace(",", ""))
+    ):
+        return None
+    # A derived amount absent from the quote may never enter speech.
+    line = {
+        "en": f"The higher of {percentage}% of the {basis} and {floor} applies. Here the fee is {floor}.",
+        "hi": f"निकासी का {percentage}% या {floor}, जो अधिक हो, लगता है। यहाँ शुल्क {floor} है।",
+        "hinglish": f"Withdrawal ka {percentage}% ya {floor}, jo zyada ho. Yahan charge {floor} hai.",
+    }[lang]
+    return reply(lang, [line], [p])

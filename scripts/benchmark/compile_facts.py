@@ -143,6 +143,31 @@ def compile_table(paid):
             rejected.extend(
                 {"id": k, "reason": "no_proposal"} for k in sources if k not in seen
             )
+    # Independent list parser. Retain every failed model proposal for
+    # review, even if the list grammar also yielded a valid field.
+    group = []
+    for p in approved_passages().values():
+        if (
+            re.fullmatch(r"[A-Z]{3}", p["text"])
+            and len(p["section"]) > 1
+            and not UNSAFE.search(p["text"])
+        ):
+            group.append(p)
+            continue
+        if len(group) > 1 and all(x["section"] == group[0]["section"] for x in group):
+            for member in group:
+                name = member["section"][-2]
+                store(
+                    member,
+                    fact(
+                        member,
+                        member["section"][-1],
+                        member["text"],
+                        {"list": name},
+                        name,
+                    ),
+                )
+        group = []
     for path, data in [
         (PATH, {"facts": accepted}),
         (OUT / "review-list.json", {"review": rejected}),
