@@ -153,6 +153,8 @@ class Session:
         self.provider = provider
         self.planned_read = None
         self.cascade = False
+        self.previous_public = ""
+        self.model_used = False
         self.timed_out = False
         self.parsed = self.last_kind = self.last_result = None
         self.keep = ""
@@ -269,7 +271,13 @@ class Session:
         return req
 
     def understand(self, q, *, retrieval=False):
-        if not self.provider or not q or self.uncertain or len(q) > 600:
+        if (
+            self.model_used
+            or not self.provider
+            or not q
+            or self.uncertain
+            or len(q) > 600
+        ):
             return None
         if LABEL.search(q) and not (
             self.labels
@@ -299,6 +307,7 @@ class Session:
             if v
         }
         try:
+            self.model_used = True
             mark("llm_start")
             try:
                 proposal = self.provider.propose(q, state)
@@ -334,6 +343,7 @@ class Session:
             self.return_offered = False
 
     def turn(self, raw: str) -> Reply:
+        self.model_used = False
         self.route = "rules"
         mark("rules_start")
         q = redact(raw)
@@ -471,6 +481,14 @@ class Session:
             and prospective(q)
             and not existing_read(q)
         )
+        if (
+            denied == "owner"
+            and self.whole_kb
+            and not private_query(q)
+            and re.search(r"\bfd\b|fixed deposit|एफडी", q)
+            and re.search(r"rate|interest|दर|ब्याज", q)
+        ):
+            general = True
         if denied == "owner" and general:
             # Force the public-only branch. Never turn a third-party mention
             # into a private read, even if the writer abstains.
@@ -522,6 +540,26 @@ class Session:
                 )
             )
         )
+        if (
+            self.whole_kb
+            and q
+            and not (
+                self.pending
+                or self.awaiting
+                or self.labels
+                or self.card
+                or self.asking
+                or self.uncertain
+                or personal
+                or private_query(q)
+                or private_evidence(q)
+                or BLOCK.search(q)
+                or STOP.search(q)
+                or channel_change(q, None)
+                or LABEL.search(q)
+            )
+        ):
+            public = True
         # These dispute cues already take priority over model proposals below.
         # Leave cancellation, refusal and explicit human requests in their usual order.
         disputed = re.search(
@@ -934,6 +972,19 @@ class Session:
             "Balance ya card help chahiye?",
         )
 
+    @property
+    def whole_kb(self):
+        return (
+            self.cascade
+            and isinstance(self.provider, Model)
+            and self.provider.name == "openai"
+        )
+
+    def journey(self, q):
+        return topic(normalise(q)) in {"compare", "liquidity"} and not re.search(
+            r"minimum|न्यूनतम|कम से कम|senior|regular|rate|ब्याज|वरिष्ठ|\d", q
+        )
+
     def product(self, q, proposal=None):
         """This branch cannot dispatch a private read, even on failed retrieval."""
         # Try the original constraints against the pinned bundle first.
@@ -941,63 +992,41 @@ class Session:
         original = q
         q = normalise(q)
         self.amount = mention(q) or self.amount
-        preview = copy(self)
-        reply = preview.lookup(q)
-        writer = (
-            self.cascade
-            and isinstance(self.provider, Model)
-            and self.provider.name == "openai"
-        )
-        if (
-            not writer
-            or topic(q) in {"compare", "liquidity"}
-            and not re.search(r"minimum|न्यूनतम|कम से कम", q)
-            or self.context == "public_fd"
-            and topic(q) in {None, "fd"}
-        ) and (
-            reply.kind == "clarify"
-            or (
-                reply.citations
-                and not (
-                    writer
-                    and topic(q) == "loan"
-                    and not re.search("interest|processing|fee|rate|charges", q)
-                )
-            )
-        ):
-            return self.lookup(q)
-        if writer:
-            from dialogue.generation import product_reply
+        if self.whole_kb:
+            from dialogue.generation import propose
             from dialogue.teams import team
 
-            # No private context, model-supplied text or tools cross into
-            # generation. Selection and confirmation remain Control-only.
-            if not (
-                self.card
-                or self.labels
-                or self.pending
-                or self.awaiting
-                or self.context == "personal_fd"
-                or private_query(original)
-                or private_query(q)
-                or LABEL.search(original)
-                and not re.search(r"₹|rupees|inr|रुपये", original)
-            ):
-                from dialogue.lookup import lookup
-
-                mark("fact_lookup")
-                generated = lookup(original, self.language)
-                if generated:
-                    self.route = "facts"
-                    mark("fact_hit")
-                else:
-                    self.route = "writer"
-                    generated = product_reply(self.provider, original, self.language)
-                if generated:
-                    self.clear()
-                    self.parsed = None
-                    return generated
-            return self.decline("unknown", team(original))
+            if self.journey(original):
+                return self.lookup(q)
+            if self.model_used or private_query(original) or LABEL.search(original):
+                return self.decline("unknown", team(original))
+            self.model_used = True
+            self.route = "writer"
+            parts = propose(
+                self.provider, original, self.language, self.previous_public
+            )
+            self.previous_public = original
+            self.clear()
+            self.parsed = None
+            if not parts or any(not p.reply or p.reply.queue for p in parts):
+                return self.decline(
+                    "unknown",
+                    next(
+                        (p.reply.queue for p in parts if p.reply and p.reply.queue),
+                        team(original),
+                    ),
+                )
+            return Reply(
+                self.language,
+                "clarify"
+                if any(p.reply.kind == "clarify" for p in parts)
+                else "answer",
+                " ".join(p.reply.text for p in parts),
+                citations=tuple(p for part in parts for p in part.reply.citations),
+            )
+        reply = copy(self).lookup(q)
+        if reply.kind == "clarify" or reply.citations:
+            return self.lookup(q)
         if proposal is None and self.parsed is None and not self.timed_out:
             proposal = self.understand(original, retrieval=True)
         if proposal and proposal.intent == "public" and proposal.terms:

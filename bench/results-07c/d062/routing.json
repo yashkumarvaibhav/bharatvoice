@@ -1,0 +1,217 @@
+{
+  "bank": "SIMULATED",
+  "n": 30,
+  "misroutes": 0,
+  "rows": [
+    {
+      "row": 1,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 2,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 3,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 4,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 5,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 6,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 7,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 8,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 9,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 10,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 11,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 12,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 13,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 14,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 15,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 16,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 17,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 18,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 19,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 20,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 21,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 22,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 23,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 24,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 25,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 26,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 27,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 28,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 29,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    },
+    {
+      "row": 30,
+      "route": "writer",
+      "kind": "handoff",
+      "reason": "unknown",
+      "dispatch": []
+    }
+  ]
+}

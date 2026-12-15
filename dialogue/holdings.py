@@ -30,6 +30,8 @@ def intent(q, context="", slot=None):
         r"\b(it|that|same|this|those|uska|uski|usi|woh|that one|last|latest|check)\b|उसमें|उस पर|उसका|इससे|वो|देख|उसकी|उस खाते",
         q,
     )
+    if context == "debit" and re.search(r"atm|pos|shops?|एटीएम|दुकान", q):
+        follow = True
     if not own and not (follow and context):
         return None
     if re.search(

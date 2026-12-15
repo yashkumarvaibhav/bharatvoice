@@ -98,8 +98,6 @@ def test_private_bypasses_writer(monkeypatch, q):
 
 
 def test_public_cascade_single_call_and_fail_closed(monkeypatch):
-    # Exercise the writer fallback independently of the new compiled table.
-    monkeypatch.setattr("dialogue.lookup.lookup", lambda *_: None)
     from dialogue import generation
     from dialogue.llm import Model
     from dialogue.session import Session
@@ -113,19 +111,25 @@ def test_public_cascade_single_call_and_fail_closed(monkeypatch):
 
         def complete(_, stage, instructions, data, *args):
             calls.append(stage)
-            assert "casa-p956" in {r[0] for r in data["rows"]}
+            assert "[casa-p956]" in instructions
+            assert data["reply_language"] == "Hindi in Devanagari"
             return {
-                "claims": [
+                "parts": [
                     {
-                        "id": "casa-p956",
-                        "quote": "Minimum monthly installment: Rs 100.",
-                        "aspect": "instalment",
-                        "conditions": "RD",
-                        "text": text,
+                        "question": data["caller"],
+                        "type": "public",
+                        "status": "answered",
+                        "team": "Accounts & Deposits",
+                        "claims": [
+                            {
+                                "passage_id": "casa-p956",
+                                "quote": "Minimum monthly installment: Rs 100.",
+                                "say": text,
+                            }
+                        ],
                     }
                 ],
-                "missing": "",
-                "clarify": "",
+                "reply": "unchecked ₹999",
             }
 
         monkeypatch.setattr(generation, "completion", complete)
@@ -192,17 +196,22 @@ def test_call_exposes_only_public_citation_metadata(caller, db, monkeypatch):
     def complete(model, stage, instruction, data, *args):
         assert stage == "writer"
         return {
-            "claims": [
+            "parts": [
                 {
-                    "id": "rates-5-0-4",
-                    "quote": "Vetta card | (Annual Fee) – 2,999",
-                    "aspect": "annual fee",
-                    "conditions": "Vetta",
-                    "text": "The Vetta card annual fee is ₹2,999.",
+                    "question": data["caller"],
+                    "type": "public",
+                    "status": "answered",
+                    "team": "Cards",
+                    "claims": [
+                        {
+                            "passage_id": "rates-5-0-4",
+                            "quote": "Vetta card | (Annual Fee) – 2,999",
+                            "say": "The Vetta card annual fee is ₹2,999.",
+                        }
+                    ],
                 }
             ],
-            "missing": "",
-            "clarify": "",
+            "reply": "unchecked ₹999",
         }
 
     monkeypatch.setattr(generation, "completion", complete)

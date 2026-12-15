@@ -3,6 +3,7 @@
 import re
 from dataclasses import dataclass
 
+from dialogue.answers import Reply
 from dialogue.conditions import CARDS, SAVINGS
 from dialogue.refusals import forbidden
 from dialogue.rewrite import existing_read, private_query
@@ -13,7 +14,7 @@ PRIVATE = re.compile(
     r"\b(?:my|mine|mera|meri|mere|our|apna|apni|apne|we have|did i|i have|myself|ending|last four)\b|मेर[ेीा]|अपन[ेाी]|आखिरी|अंतिम अंक"
 )
 ACTION = re.compile(
-    r"\b(?:enable|disable|block|unblock|freeze|unfreeze|turn off|turn on|switch on|switch off|lost|stolen|cancel|band kar|chalu kar)\b|ब्लॉक|रोक दो|बंद कर|चालू कर|खो गया|रद्द"
+    r"\b(?:enable|disable|block|unblock|freeze|unfreeze|turn off|turn on|switch on|switch off|lost|stolen|cancel|band kar(?:o|na|iye)?|chalu kar(?:o|na|iye)?)\b|ब्लॉक|रोक दो|बंद कर|चालू कर|खो गया|रद्द"
 )
 URGENT = re.compile(
     r"fraud|unauthori[sz]ed|unrecogni[sz]ed|didn.t make|did not make|nahi kiya|नहीं किया|धोखा|ठगी"
@@ -29,6 +30,8 @@ class Question:
     outcome: str = ""
     team: str | None = None
     parts: tuple[str, ...] = ()
+    checked: Reply | None = None
+    field: str = ""
 
     def event(self):
         return {

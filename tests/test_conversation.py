@@ -46,7 +46,41 @@ def test_verify_once_until_expiry(caller, db):
         call.close()
 
 
-def test_public_then_multiple_personal(caller, db):
+def test_public_then_multiple_personal(caller, db, monkeypatch):
+    calls = []
+
+    def propose(*args):
+        calls.append(args[1])
+        return {
+            "parts": [
+                {
+                    "question": "what is my emi",
+                    "type": "personal",
+                    "personal_field": "emi_due",
+                },
+                {
+                    "question": "what is the personal loan tenure",
+                    "type": "public",
+                    "status": "answered",
+                    "team": "Loans",
+                    "claims": [
+                        {
+                            "passage_id": "assets-p9",
+                            "quote": "Repayment tenure ranging from 12 months to 60 months.",
+                            "say": "Personal loan tenure ranges from 12 months to 60 months.",
+                        }
+                    ],
+                },
+                {
+                    "question": "my fd balance",
+                    "type": "personal",
+                    "personal_field": "fd_summary",
+                },
+            ],
+            "reply": "Wrong ₹999.",
+        }
+
+    monkeypatch.setattr("dialogue.generation.completion", propose)
     call = LocalCall(caller.control, caller.entry.customer_id, "en")
     call.session.provider = Model("openai")
     call.session.cascade = True
@@ -67,6 +101,7 @@ def test_public_then_multiple_personal(caller, db):
             "verify",
         ]
         final = call.step(call.cursor, "verify", caller.entry.code)
+        assert calls == ["writer"] and "999" not in first["text"]
         assert final["text"].count("₹") == 2 and all(
             i["outcome"] == "answer" for i in final["outcomes"]
         )
@@ -87,7 +122,12 @@ def test_multi_team_summary_and_receipt(caller, db, monkeypatch):
     monkeypatch.setattr(
         generation,
         "completion",
-        lambda *a: {"claims": [], "missing": "other", "clarify": ""},
+        lambda *a: {
+            "parts": [
+                {"question": q, "type": "not_in_kb", "team": "General"}
+                for q in ("locker replacement fee", "credit card courier fee")
+            ]
+        },
     )
     try:
         first = call.step(

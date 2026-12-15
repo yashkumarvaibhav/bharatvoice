@@ -3,12 +3,14 @@
 import re
 from dataclasses import replace
 
+from dialogue.actions import channel_change
 from dialogue.answers import Reply
 from dialogue.holdings import intent
 from dialogue.questions import (
     ACTION,
     PRIVATE,
     URGENT,
+    Question,
     outcomes,
     split,
     status,
@@ -16,7 +18,8 @@ from dialogue.questions import (
     topic,
 )
 from dialogue.refusals import forbidden
-from dialogue.session import redact
+from dialogue.rewrite import private_query
+from dialogue.session import Request, redact
 from dialogue.teams import canonical_team, team
 
 
@@ -25,6 +28,7 @@ class Conversation:
         self.session = session
         self.holding = self.public_subject = ""
         self.slot = None
+        self.planned = False
         self.items = []
         self.current = None
         self.remaining = []
@@ -42,16 +46,127 @@ class Conversation:
 
     def start(self, text):
         self.reset()
-        self.items = split(text)
+        s = self.session
+        q = redact(text)
+        self.planned = False
+        if s.whole_kb:
+            from dialogue.generation import propose
+            from dialogue.public_cache import match
+
+            # Keep pending state, safety gates, single deterministic reads and
+            # actions on the trusted session path. Never split an action by model.
+            multi = bool(re.search(r"[?।;].*\w|\b(and|also|aur|then)\b|और|,(?!\d)", q))
+            protected = (
+                not q
+                or forbidden(q)
+                or URGENT.search(q)
+                or s.pending
+                or s.awaiting
+                or s.labels
+                or s.card
+                or s.uncertain
+                or s.asking
+                or s.return_offered
+                or channel_change(q, None)
+                or ACTION.search(q)
+                and re.search(
+                    r"\b(not|except|never|mat|nahi|instead|cancel|stop)\b|नहीं|मत ", q
+                )
+                or len(ACTION.findall(q)) > 1
+                or re.search(
+                    r"\d{4}|\b(human|agent|english|hindi|hinglish|repeat|stop|cancel)\b|हिंदी|अंग्रेजी|रद्द",
+                    q,
+                )
+            )
+            if (
+                not protected
+                and not s.journey(q)
+                and not (
+                    self.holding
+                    and intent(q, self.holding, self.slot)
+                    and not PRIVATE.search(q)
+                )
+                and not match(q, s.language)
+                and (
+                    multi
+                    or not (
+                        private_query(q)
+                        or ACTION.search(q)
+                        or intent(q, self.holding, self.slot)
+                    )
+                )
+            ):
+                self.planned = True
+                s.route = "writer"
+                s.last_result = s.last_public = None
+                parts = propose(
+                    s.provider, q, s.language, s.previous_public or self.holding
+                )
+                s.previous_public = " ".join(
+                    p.question for p in parts if p.kind == "public"
+                )
+                for n, part in enumerate(parts, 1):
+                    self.items.append(
+                        Question(
+                            n,
+                            part.question,
+                            part.reply is None,
+                            topic(part.question),
+                            checked=part.reply,
+                            field=part.field,
+                        )
+                    )
+                if not self.items:
+                    self.items = [
+                        Question(
+                            1, q, False, topic(q), checked=s.decline("unknown", team(q))
+                        )
+                    ]
+            else:
+                self.items = [
+                    Question(
+                        1,
+                        q,
+                        False,
+                        "restricted enquiry"
+                        if forbidden(q) or URGENT.search(q)
+                        else topic(q),
+                    )
+                ]
+        else:
+            self.items = split(text)
         self.remaining = sorted(
             self.items, key=lambda i: (i.private, bool(ACTION.search(i.text)))
         )
-        return self.advance(original=text)
+        result = self.advance(original=text)
+        if self.planned:
+            s.last_kind = result.kind
+            if result.kind == "answer" and result.citations:
+                s.last_public = result
+        return result
 
     def execute(self, item, original):
         """Use only closed context for references. Never give personal results to the writer."""
         s = self.session
         q = item.text
+        if item.checked:
+            return item.checked
+        if self.planned:
+            from dialogue.generation import READ_FIELDS
+
+            # No model-provided parameters, account labels or actions.
+            if item.field in READ_FIELDS and not forbidden(q) and not ACTION.search(q):
+                req = intent(q, self.holding, self.slot)
+                if not req or req.intent != item.field:
+                    req = Request(intent=item.field)
+                return self.read(req, q, item)
+            if ACTION.search(q) and not forbidden(q):
+                provider, s.provider = s.provider, None
+                try:
+                    return s.turn(q)
+                finally:
+                    s.provider = provider
+            return s.offer(team(q))
         if (
             forbidden(q)
             or not q
@@ -68,32 +183,7 @@ class Conversation:
             r"\b(?:switch|hindi|english|hinglish|instead|actually|cancel|stop|wait|agent|human)\b|हिंदी|अंग्रेजी|रद्द|रुक",
             q,
         ):
-            s.timed_out = False
-            s.parsed = None
-            s.last_result = None
-            item.private = True
-            if request.intent.startswith("fd_"):
-                self.holding = "fd"
-            elif request.intent.startswith("cc_") or request.intent == "statement":
-                self.holding = "credit"
-            elif request.intent in {"switches", "debit_status", "pos_status"}:
-                self.holding = "debit"
-            elif request.intent in {
-                "account_type",
-                "account_opened",
-                "balance",
-                "transactions",
-                "last_debit",
-            }:
-                self.holding = "saving"
-                self.slot = request.entities.slot
-            else:
-                self.holding = "loan"
-            s.planned_read = request
-            try:
-                return s.turn(q)
-            finally:
-                s.planned_read = None
+            return self.read(request, q, item)
         if ACTION.search(q):
             if re.search(r"\bdebit\b|डेबिट", q):
                 self.holding = "debit"
@@ -132,6 +222,35 @@ class Conversation:
             else original
         )
 
+    def read(self, request, q, item):
+        s = self.session
+        s.timed_out = False
+        s.parsed = None
+        s.last_result = None
+        item.private = True
+        if request.intent.startswith("fd_"):
+            self.holding = "fd"
+        elif request.intent.startswith("cc_") or request.intent == "statement":
+            self.holding = "credit"
+        elif request.intent in {"switches", "debit_status", "pos_status"}:
+            self.holding = "debit"
+        elif request.intent in {
+            "account_type",
+            "account_opened",
+            "balance",
+            "transactions",
+            "last_debit",
+        }:
+            self.holding = "saving"
+            self.slot = request.entities.slot
+        else:
+            self.holding = "loan"
+        s.planned_read = request
+        try:
+            return s.turn(q)
+        finally:
+            s.planned_read = None
+
     def advance(self, resume=None, original=None):
         s = self.session
         lines = []
@@ -150,7 +269,8 @@ class Conversation:
                 )
             item = self.current
             item.outcome = status(reply.kind)
-            item.parts = tuple(outcomes(item.text, reply.kind))
+            if not self.planned and item.topic != "restricted enquiry":
+                item.parts = tuple(outcomes(item.text, reply.kind))
             if reply.queue:
                 chosen = canonical_team(reply.queue)
                 if chosen == "General" and reply.reason not in {
@@ -175,7 +295,7 @@ class Conversation:
                 and not s.labels
                 and not s.asking
                 and not s.card
-                and not reply.text.endswith(("?", "？"))
+                and (self.planned or not reply.text.endswith(("?", "？")))
             ):
                 item.team = team(item.text)
                 self.unresolved.append(item)
@@ -204,8 +324,6 @@ class Conversation:
             ):
                 item.team = item.team or team(item.text)
                 if reply.kind == "answer":
-                    from dialogue.questions import Question
-
                     leftover = Question(
                         len(self.items) + 1,
                         "",
@@ -225,6 +343,14 @@ class Conversation:
             if not (len(self.items) > 1 and reply.kind == "handoff"):
                 lines.append(reply.text)
         if len(self.items) == 1:
+            if (
+                self.planned
+                or s.whole_kb
+                and item.private
+                and reply.kind == "handoff"
+                and not reply.reason
+            ) and self.unresolved:
+                return self.transfer(self.unresolved[0].team, [], sources)
             return last
         if self.unresolved:
             self.choices = list(dict.fromkeys(i.team for i in self.unresolved))
@@ -257,13 +383,22 @@ class Conversation:
 
     def choose(self, text):
         q = redact(text)
-        if not q or forbidden(q) or ACTION.search(q) or URGENT.search(q):
+        if not q or forbidden(q):
             return self.start(text)
         matches = [
             name for name in self.choices if name.lower() in q or team(q) == name
         ]
         if len(matches) != 1:
-            return self.choice([], {})
+            from kb.retrieve import terms
+
+            overlaps = [
+                (len(terms(q) & terms(i.text)), i.team) for i in self.unresolved
+            ]
+            best = max(n for n, _ in overlaps)
+            candidates = {name for n, name in overlaps if n == best and n}
+            return self.transfer(
+                candidates.pop() if len(candidates) == 1 else "General", [], {}
+            )
         return self.transfer(matches[0], [], {})
 
     def transfer(self, target, lines, sources):

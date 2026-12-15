@@ -8,8 +8,8 @@ from dialogue.conditions import (
     LOANS,
     SAVINGS,
     numbers,
+    relation,
     tags,
-    verify_numbers,
 )
 from dialogue.grounding import Rejected
 from kb.facets import age, covers, money, numeric, slab, tenures
@@ -92,7 +92,15 @@ def check(q, p, quote, text):
         or DANGER.search(text)
     ):
         raise Rejected("span")
-    verify_numbers(text, quote)
+    relation(text, quote)
+    if re.search(r"(?:₹|%)(?!\s*\d)", text) and not re.search(r"\d", text):
+        raise Rejected("unit")
+    if re.search(
+        r"\b(?:one|two|three|four|five|six|seven|eight|nine|ten|twenty|fifty|hundred)\s+(?:lakh|crore|percent|rupees|months?|years?|days?)",
+        text,
+        re.IGNORECASE,
+    ):
+        raise Rejected("use digits")
     for d in re.findall(r"\d{1,4}[-/]\d{1,2}[-/]\d{1,4}", canonical(text)):
         if d not in canonical(quote):
             raise Rejected("date")
@@ -101,6 +109,26 @@ def check(q, p, quote, text):
     for dimension in (CARDS, SAVINGS, LOANS, {"nre", "nro"}, {"debit", "credit"}):
         if requested & dimension and not requested & dimension & source:
             raise Rejected("variant")
+    if not slab(p):
+        if (
+            requested & {"domestic", "nre", "nro"}
+            and source & {"domestic", "nre", "nro"}
+            and not requested & source & {"domestic", "nre", "nro"}
+        ):
+            raise Rejected("residency")
+        if "fd" in requested and any(u == "%" for _, u, _ in numbers(text)):
+            if (
+                "senior" in source
+                and not senior(q)
+                or senior(q)
+                and "regular" in source
+                and "senior" not in source
+            ):
+                raise Rejected("category")
+            if "callable" in source and bool(NON.search(canonical(q))) != bool(
+                NON.search(canonical(quote + " " + " ".join(p["section"])))
+            ):
+                raise Rejected("callability")
     if slab(p):
         return check_fd(q, p, quote, text)
     return ""

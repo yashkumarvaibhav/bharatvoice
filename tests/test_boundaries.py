@@ -1,10 +1,12 @@
 import json
+from pathlib import Path
 
 import pytest
 
 from dialogue.session import Session
 from scripts.benchmark.boundaries import measure
-from scripts.benchmark.d060 import OUT
+
+OUT = Path("bench/results-07c/d062")
 
 
 def test_public_routes():
