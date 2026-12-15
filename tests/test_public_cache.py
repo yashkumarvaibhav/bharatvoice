@@ -1,7 +1,7 @@
 import asyncio
 import json
 
-from dialogue import public_cache
+from dialogue import answers, public_cache
 from dialogue.llm import Model
 from dialogue.session import Session
 from scripts.benchmark.manifest import manifest
@@ -64,7 +64,7 @@ def test_audio_only_for_checked_exact_public_reply(monkeypatch, tmp_path):
         ]
         assert not tts.verified_audio(reply.text + " extra", "en")
         assert not tts.verified_audio(reply.text, "hi")
-        monkeypatch.setattr(public_cache, "KB", tmp_path / "changed")
+        monkeypatch.setattr(answers, "KB", tmp_path / "changed")
         assert not public_cache.match("Altura annual fee", "en")
         assert not tts.verified_audio(reply.text, "en")
 

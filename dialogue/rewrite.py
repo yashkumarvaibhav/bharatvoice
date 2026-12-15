@@ -256,7 +256,7 @@ def public_service(q):
         return True
     return bool(
         re.search(
-            r"\b(?:rd|locker|lockers|rent|recurring|neft|imps|rtgs|fc[nr]+|kyc|overlimit|xpress|joining|instalment|eligibility|tenure|charges?|fee|redemption|membership|interest|loan|savings|discount|credit card|debit card|cash advance|cheque book)\b|आरडी|लॉकर|किराया|कार्ड|शुल्क|बचत|ऋण|योजना|स्कीम|किस्त|लोन",
+            r"\b(?:insurance|mutual funds?|demat|premium|rd|locker|lockers|rent|recurring|neft|imps|rtgs|fc[nr]+|kyc|overlimit|xpress|joining|instalment|eligibility|tenure|charges?|fee|redemption|membership|interest|loan|savings|discount|credit card|debit card|cash advance|cheque book)\b|बीमा|निवेश|म्यूचुअल|आरडी|लॉकर|किराया|कार्ड|शुल्क|बचत|ऋण|योजना|स्कीम|किस्त|लोन",
             q,
         )
         and not re.search(

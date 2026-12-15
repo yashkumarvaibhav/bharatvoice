@@ -3,7 +3,7 @@
 import re
 
 from dialogue.answers import Reply, approved, approved_passages, say
-from dialogue.grounding import Rejected, check_clause, quantities
+from dialogue.grounding import Rejected, check_clause, quantities, vocabulary
 from dialogue.relations import relations
 from kb.pack import allowed, product
 from kb.retrieve import UNSAFE, VARIANTS, body, section, terms
@@ -176,6 +176,15 @@ def responsive(q, p, claim):
     title = section(p)
     source = terms(title + " " + body(p))
     variants = keys & VARIANTS
+    # Shared headings like "annual fees" cannot select a card variant.
+    if p["page"] and p["section"][-1] == "Annual fees":
+        name = terms(body(p).split("|")[0]) - {"credit", "card"}
+        if not name or not name <= keys:
+            raise Rejected("variant")
+    if p["page"] and p["section"][0] == "Domestic savings account":
+        named = terms(body(p).split("|")[0]) - {"account", "saving", "deposit", "bank"}
+        if not named & keys:
+            raise Rejected("variant")
     if variants and not variants & source:
         raise Rejected("variant")
     if (
@@ -236,6 +245,10 @@ def responsive(q, p, claim):
         raise Rejected("attribute")
     if "insurance" in keys and "amount" in keys and not any(c.isdigit() for c in claim):
         raise Rejected("attribute")
+    if "insurance" in keys and "insurance" not in source:
+        raise Rejected("attribute")
+    if "loan" in keys and "gold" in keys and "gold" not in source:
+        raise Rejected("variant")
     if not keys & source:
         raise Rejected("weak")
     asked = focus(q)
@@ -247,6 +260,10 @@ def responsive(q, p, claim):
         and "card" in terms(claim)
     ):
         supplied.add("card_name")
+    if "waiver" in keys and "waiver" not in supplied:
+        raise Rejected("attribute")
+    if "premium" in keys and "insurance" in keys and "premium" not in supplied:
+        raise Rejected("attribute")
     if "advance" in supplied and "exempt" in terms(claim):
         supplied.add("discount")
     if "maintenance" in keys and not "maintenance" in supplied and "fee" in keys:
@@ -317,6 +334,14 @@ def check_part(q, lang, rows, part):
         or not all(isinstance(k, str) and k in rows for k in ids)
     ):
         raise Rejected("citation")
+    if len(set(ids)) != len(ids):
+        raise Rejected("citation")
+    # Order is immaterial. Require the exact set of linked evidence before
+    # rendering. Never supply an omitted page on the writer's behalf.
+    for anchor in ids:
+        if anchor in SUPPORT and set(ids) == {anchor, *SUPPORT[anchor]}:
+            ids = [anchor, *SUPPORT[anchor]]
+            break
     sources = [rows[k] for k in ids]
     if any(
         p != approved_passages().get(p["id"])
@@ -361,6 +386,8 @@ def check_part(q, lang, rows, part):
         part["attribute"]
     ) & terms(source + " " + q):
         raise Rejected("subject")
+    if vocabulary(part["qualifiers"] + " " + part["value"]) - vocabulary(source):
+        raise Rejected("unbound_prose")
     if not terms(part["value"]) & terms(source):
         raise Rejected("value")
     if (
@@ -391,6 +418,35 @@ def check_part(q, lang, rows, part):
             spoken, text, re.IGNORECASE
         ):
             raise Rejected("condition")
+    # Prose may not import an ungrounded attribute from the question. When
+    # there is no recognised focus, require content beyond a shared product.
+    if not focus(q):
+        from dialogue.coverage import FRAME
+
+        cues = (
+            terms(q)
+            - FRAME
+            - terms(p["section"][0])
+            - {
+                "feature",
+                "benefit",
+                "detail",
+                "offer",
+                "available",
+                "service",
+                "include",
+                "account",
+                "card",
+                "loan",
+                "saving",
+            }
+        )
+        if (
+            cues
+            and not cues & terms(source)
+            and not vocabulary(" ".join(cues)) & vocabulary(source)
+        ):
+            raise Rejected("attribute")
     supplied = responsive(q, combined, source + " " + text)
     return text, sources, supplied
 
@@ -442,6 +498,9 @@ def compose(q, lang, candidates, output, diagnostic):
     gaps = sorted(
         (focus(q) & ATTRIBUTES.keys()) - supplied - {"amount", "fee", "eligibility"}
     )
+    # A duplicated field in the missing list cannot retract a verified
+    # answer. Preserve an explicit 'other' for gaps outside the vocabulary.
+    missing = [k for k in missing if k not in supplied]
     if failures or missing or gaps:
         diagnostic["partial"] = True
         gap = (gaps or missing or ["other"])[0]

@@ -2,11 +2,12 @@
 
 import json
 
-from dialogue.public_cache import DIGEST, entries, render, valid
+from dialogue.answers import DIGEST, approved
+from dialogue.public_cache import entries, render
 
 
 def manifest():
-    if not valid():
+    if not approved():
         raise ValueError("Unreviewed corpus")
     return {
         "bank": "SIMULATED",

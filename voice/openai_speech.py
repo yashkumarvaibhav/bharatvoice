@@ -262,16 +262,17 @@ class MiniSpeech:
             self.client = None
 
     def verified_audio(self, text, language):
-        from dialogue.public_cache import valid
+        from dialogue.answers import approved
 
-        if (language, text) in self.public_audio and valid():
+        if (language, text) in self.public_audio and approved():
             return self.public_audio[language, text]
         return None
 
     async def warm_public(self, language):
-        from dialogue.public_cache import entries, render, valid
+        from dialogue.answers import approved
+        from dialogue.public_cache import entries, render
 
-        if self.caller or not self.capped or not valid():
+        if self.caller or not self.capped or not approved():
             return
         async with self.warming.setdefault(language, asyncio.Lock()):
 
@@ -283,7 +284,7 @@ class MiniSpeech:
                     pcm = tuple([c async for c in self.speak(text, language)])
                 except Exception:  # noqa: BLE001 - optional prefetch fails closed
                     return
-                if pcm and valid():
+                if pcm and approved():
                     self.public_audio[language, text] = pcm
 
             anchors = list(entries())

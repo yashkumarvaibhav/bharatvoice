@@ -4,12 +4,10 @@ Selection follows the organiser's public journeys and families of published
 terms. No learned frequencies or semantic nearest-neighbour cache hits.
 """
 
-import hashlib
 import re
 from functools import cache
-from pathlib import Path
 
-from dialogue.answers import Reply, approved_passages
+from dialogue.answers import Reply, approved, approved_passages
 from dialogue.relations import relations
 from kb.phrasing import normalise
 from kb.search import DATE
@@ -245,9 +243,6 @@ MENU = (
     ),
 )
 
-KB = Path(__file__).resolve().parents[1] / "data/kb/passages.jsonl"
-DIGEST = "a505b168466ab6f8a7f7189c2f3650068ae1e205e983db2936e4c41262cd30cf"
-
 
 def key(q):
     q = normalise(q).strip(" ?!.।")
@@ -262,14 +257,6 @@ def key(q):
         q,
     )
     return " ".join(q.split())
-
-
-def valid():
-    # Recheck disk even after warmup. The pinned corpus is under 1 MB.
-    try:
-        return hashlib.sha256(KB.read_bytes()).hexdigest() == DIGEST
-    except OSError:
-        return False
 
 
 @cache
@@ -313,6 +300,6 @@ def render(anchor, lang):
 
 
 def match(q, lang):
-    if valid() and (anchor := lookup().get(key(q))):
+    if approved() and (anchor := lookup().get(key(q))):
         return render(anchor, lang)
     return None

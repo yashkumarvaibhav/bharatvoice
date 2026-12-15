@@ -86,3 +86,40 @@ def test_required_exceptions_packed():
         ids = [p["id"] for p in packed]
         assert anchor in ids and set(SUPPORT[anchor]) <= set(ids)
         assert list(choices(approved_passages()[anchor], q, "en"))
+
+
+def test_order_independent_support_and_no_duplicate_substitution():
+    q = "Royale savings locker discount?"
+    rows = [approved_passages()[key] for key in ("casa-p5", "casa-p37")]
+    part = proposal(["casa-p37", "casa-p5"], next(choices(rows[0], q, "en")))
+    output = {"claims": [part], "missing": ["discount"]}
+    reply = compose(q, "en", rows, output, {})
+    assert reply.citations == tuple(rows) and not reply.queue
+    part["ids"] = ["casa-p5", "casa-p5"]
+    with pytest.raises(Rejected):
+        compose(q, "en", rows, output, {})
+
+
+def test_unmentioned_variant_and_unrelated_benefit():
+    assert not list(
+        choices(approved_passages()["rates-5-0-3"], "Annual credit card fee?", "en")
+    )
+    p = approved_passages()["casa-p186"]
+    part = proposal(
+        [p["id"]],
+        [
+            "Digital Savings",
+            "service",
+            p["text"],
+            "",
+            "Digital Savings offers doorstep cash and cheque pickup.",
+        ],
+    )
+    with pytest.raises(Rejected, match="attribute"):
+        compose(
+            "Does Digital Savings include a hotel voucher?",
+            "en",
+            [p],
+            {"claims": [part], "missing": []},
+            {},
+        )

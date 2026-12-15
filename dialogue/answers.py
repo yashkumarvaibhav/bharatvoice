@@ -50,21 +50,23 @@ def gap(lang, queue):
     )
 
 
-@cache
+KB = Path(__file__).resolve().parents[1] / "data/kb/passages.jsonl"
+DIGEST = "a505b168466ab6f8a7f7189c2f3650068ae1e205e983db2936e4c41262cd30cf"
+
+
 def approved():
-    path = Path(__file__).resolve().parents[1] / "data/kb/passages.jsonl"
-    return (
-        hashlib.sha256(path.read_bytes()).hexdigest()
-        == "a505b168466ab6f8a7f7189c2f3650068ae1e205e983db2936e4c41262cd30cf"
-    )
+    # Recheck the file at use, including after warmup or a live corpus change.
+    try:
+        return hashlib.sha256(KB.read_bytes()).hexdigest() == DIGEST
+    except OSError:
+        return False
 
 
 @cache
 def approved_passages():
     # Independent from the mutable search index. The corpus digest pins reviewed
     # claim bundles, including eligibility, limits and required conditions.
-    path = Path(__file__).resolve().parents[1] / "data/kb/passages.jsonl"
-    return {p["id"]: p for p in map(json.loads, path.read_text().splitlines())}
+    return {p["id"]: p for p in map(json.loads, KB.read_text().splitlines())}
 
 
 def grounded_numbers(text, sources):
