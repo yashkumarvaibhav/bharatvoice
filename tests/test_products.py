@@ -76,6 +76,13 @@ def test_number_rate_and_passage_scoring():
 def test_own_outage_scores_reproduce():
     rows = list(read(Path("bench/eval-07b/questions.jsonl")))
     report = evaluate(rows, None)
+    for row in report["rows"]:
+        assert row.pop("route") in {"public", "rules"}
+        assert row.pop("timings_ms")["worded"] >= 0
+        assert not row.pop("diagnostics")
+        assert [c["id"] for c in row.pop("citations")] == row["passages"]
+        row.pop("queue")
+        row.pop("reason")
     assert report == json.loads(
         Path("bench/results-07b/products-offline.json").read_text()
     )

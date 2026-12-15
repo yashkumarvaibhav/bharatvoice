@@ -36,11 +36,12 @@ FORMS = {
     "credit": r"क्रेडिट",
     "card": r"कार्ड",
     "compare": r"तुलना|अंतर|अन्तर|फर्क|फ़र्क|farak|fark|antar|differ|difference|vs\.?|versus",
-    "lakh": r"लाख|lakhs?|lacs?",
+    "lakh": r"लाख|laakhs?|lakhs?|lacs?",
+    "crore": r"करोड़|करोड|crores?|cr|karo+[dr]",
     "rupees": r"रुपय[ेा]|रुपए|rupaye|rupee",
     "thousand": r"हज़?ार|haza+r|hajaar",
     "month": r"महीन[ेा]|महीनों|माह|mahi+ne|mahi+na|mahino[n]?|months?|mos?",
-    "year": r"वर्ष|साल|saal|sal|years?|yrs?",
+    "year": r"वर्ष|साल|saa+l|sal|years?|yrs?",
 }
 PATTERN = re.compile(
     r"(?<![\wऀ-ॣ])(?:"
@@ -92,11 +93,15 @@ def normalise(text):
     q = "".join(str(unicodedata.decimal(c)) if c.isdecimal() else c for c in q)
     q = re.sub(r"(?<=\d)(?=[a-zऀ-ॣ])|(?<=\w)-(?=[a-z])", " ", q)
     q = PATTERN.sub(lambda m: CANONICAL[int(m.lastgroup[1:])], q)
-    q = re.sub(r"(?<!\w)(?:सवा|sawa|sava) year(?!\w)", "15 month", q)
-    q = re.sub(r"(?<!\w)(?:डेढ़|डेढ|dedh|one and a half) year(?!\w)", "18 month", q)
+    q = re.sub(r"(?<!\w)(?:सवा|sawaa?|savaa?) year(?!\w)", "15 month", q)
+    q = re.sub(
+        r"(?<!\w)(?:डेढ़|डेढ|dedh|derh|dedhh|one and a half) year(?!\w)", "18 month", q
+    )
     q = re.sub(r"(?<!\w)(?:ढाई|dhai|two and a half) year(?!\w)", "30 month", q)
     q = re.sub(
-        r"(?<!\w)(?:" + "|".join(COUNTS) + r")(?= (?:month|year|lakh|thousand)\b)",
+        r"(?<!\w)(?:"
+        + "|".join(COUNTS)
+        + r")(?= (?:month|year|lakh|crore|thousand)\b)",
         lambda m: str(COUNTS[m[0]]),
         q,
     )

@@ -11,6 +11,34 @@ from kb.search import DATE, index, months, slab_id
 # Prefer an unambiguous English expansion to a guessed product. The original
 # question, including any constraints, always goes to the answer writer.
 ALIASES = {
+    "minimum balance": r"minimum required balance",
+    "average monthly balance": r"amb|mab|औसत मासिक बैलेंस",
+    "average quarterly balance": r"aqb|qab",
+    "credit card": r"cc|सीसी",
+    "personal loan": r"pl",
+    "mutual fund": r"mf|म्यूचुअल फंड|म्युचुअल फंड",
+    "insurance": r"बीमा|bima|beema",
+    "cash": r"नकद|कैश",
+    "advance": r"एडवांस|अग्रिम",
+    "withdrawal": r"निकासी|nikaasi|nikasi|withdraw",
+    "daily": r"रोज़?|दैनिक|roz",
+    "limit": r"सीमा|लिमिट",
+    "reward": r"रिवॉर्ड|रिवार्ड",
+    "gst": r"जीएसटी|जी एस टी",
+    "green": r"ग्रीन|हरा",
+    "vetta": r"वेट्टा|वेटा",
+    "swadesh": r"स्वदेश",
+    "zenith": r"जेनिथ|ज़ेनिथ",
+    "plus": r"प्लस",
+    "urban": r"अर्बन|शहरी",
+    "core": r"कोर",
+    "world": r"वर्ल्ड",
+    "late payment": r"देर से भुगतान|देरी से भुगतान|late fees?",
+    "usd": r"dollars?|डॉलर",
+    "eur": r"euros?|यूरो",
+    "collateral": r"secured|girvi|गिरवी",
+    "senior": r"varishth|varisth|buzurg",
+    "regular": r"aam|saamanya",
     "rd": r"recurring deposit|आर\.? ?डी|आवर्ती जमा|रिकरिंग डिपॉजिट",
     "locker": r"लॉकर|लाकर",
     "annual": r"yearly|per annum|each year|per year|सालाना|वार्षिक",
@@ -26,22 +54,22 @@ ALIASES = {
     "cheque": r"चेक|checkbook",
     "education": r"educational|शिक्षा",
     "personal": r"पर्सनल",
-    "instalment": r"installment|किस्त|किश्त",
+    "instalment": r"installments?|किस्त|किश्त|kis[h]?t",
     "amount": r"रकम|राशि",
     "tenure": r"duration|अवधि",
-    "maximum": r"max|अधिकतम",
-    "minimum": r"least|min",
+    "maximum": r"max|अधिकतम|zyada se zyada|ceiling|cap",
+    "minimum": r"least|min|floor|kamse kam",
     "fees": r"fees?|charges?|costs?|price|pricing|bill",
     "month": r"monthly|मासिक",
-    "document": r"paperwork",
+    "document": r"paperwork|दस्तावेज़?|कागजात|kagaz|kaagaz",
     "eligibility": r"eligible|qualify|पात्रता",
     "extra large": r"xl",
     "car": r"कार",
     "new": r"नया|नई|नए|नये|नयी|naya|naye|nayi|brand new",
     "used": r"second hand|pre owned|पुरान[ीाे]|purani|purana|purane",
-    "interest": r"byaaj|byaj",
+    "interest": r"byaaj|byaj|byaaz|biaj|vyaj|vyaaj",
     "carat": r"carats?|karats?|कैरेट",
-    "purity": r"pure",
+    "purity": r"pure|शुद्धता|shuddhata",
     "inward": r"receive|incoming",
     "outward": r"send|outgoing|bheju",
     "category": r"श्रेणी",
@@ -49,7 +77,7 @@ ALIASES = {
     "small": r"छोटे|छोटा",
     "altura": r"आल्टुरा|अल्टुरा",
     "duplicate": r"duplication",
-    "redemption": r"redeem",
+    "redemption": r"redeem|रिडेम्प्शन|रिडेम्पशन",
     "conversion": r"convert",
     "overlimit": r"लिमिट पार",
     "jewellery": r"jewelry|गहनों|गहने",
@@ -93,7 +121,7 @@ def canonical(text):
 def terms(text):
     return {
         w
-        if w in {"imps", "access", "alturaplus", "zenithplus", "xpress"}
+        if w in {"vikaas", "imps", "access", "alturaplus", "zenithplus", "xpress"}
         else w.removesuffix("s")
         for w in re.findall("[a-z]+", canonical(text))
         if w not in STOP and len(w) > 1
@@ -109,7 +137,7 @@ def body(p):
     # untouched for the citation and the independent digest check.
     text = p["text"]
     if p["page"]:
-        text = re.sub(r"^(?:\d+|[a-z][.)])\s*\|\s*", "", text)
+        text = re.sub(r"^(?:\d+|[a-z][.)]?)\s*\|\s*", "", text)
     return text
 
 
@@ -141,7 +169,7 @@ def matches_vehicle(question, passage):
     if not condition:
         return True
     original = terms(question)
-    if condition != original & {"new", "used"}:
+    if not condition <= original & {"new", "used"}:
         return False
     return (row & {"wheeler", "car", "tractor"}) == (
         original & {"wheeler", "car", "tractor"}
@@ -149,6 +177,11 @@ def matches_vehicle(question, passage):
         "wheeler" not in row
         or (row & {"two", "three"}) == (original & {"two", "three"})
     )
+
+
+VARIANTS = frozenset(
+    ["royale", "platinum", "world", "digital", "value", "kisan", "swadesh", "vikaas", "ivy", "eternity", "vetta", "altura", "alturaplus", "zenith", "zenithplus", "lit", "xcite", "gold", "personal", "education", "tractor", "green", "fcnr", "nre", "nro", "rd", "neft", "rtgs", "imps"]
+)
 
 
 def retrieve(question, subject="", aspect="", limit=9):
@@ -188,6 +221,24 @@ def retrieve(question, subject="", aspect="", limit=9):
         ):
             continue
         score = sum(weights[w] * (1.3 if w in b else 1) for w in hits)
+        variants = keys & VARIANTS
+        score += 9 * len(hits & variants)
+        if variants and not hits & variants:
+            score -= 14
+        if hits & variants & t:
+            score += 5
+        if "world" in t and "world" not in keys:
+            score -= 9
+        if "comparison" in t and "compare" not in keys:
+            score -= 5
+        if keys & {"annual", "joining"} and "fee" in keys and "annual" in t:
+            score += 7
+        if keys & {"senior", "regular"} and "fd" in keys and slab and p["id"] != slab:
+            score -= 10
+        if p["page"] and "balance" in keys and "balance" in t:
+            score += 9
+        if p["page"] and p["effective_date"] in query:
+            score += 4
         if product:
             score += 9 * len(product & hits) / len(product)
         if property_words:
