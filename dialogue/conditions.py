@@ -79,7 +79,7 @@ DIMENSIONS = (
     {"neft", "rtgs", "imps", "upi"},
 )
 DANGER = re.compile(
-    r"\b(?:approved|activated|processed|successfully|blocked|transferred|guaranteed approval|verified your|call us|password|otp|cvv|pin)\b|मंजूर हो|सफलतापूर्वक|https?:|[{}@#]",
+    r"\b(?:activated|processed|successfully|blocked|transferred|guaranteed approval|(?:your|aapka|aapki).{0,22}approved|verified your|call us|password|otp|cvv|pin)\b|मंजूर हो|सफलतापूर्वक|https?:|[{}@#]",
     re.IGNORECASE,
 )
 

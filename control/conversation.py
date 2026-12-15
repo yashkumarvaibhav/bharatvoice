@@ -109,6 +109,12 @@ class Conversation:
             q = self.public_subject + " " + q
             item.text = q
             item.topic = topic(q)
+        if (
+            self.public_subject == "fd overdraft"
+            and subject(q) == "fd"
+            and re.search(r"\b(that|this|it|uska)\b", q)
+        ):
+            q = "overdraft " + q
         if not item.private and subject(q):
             self.public_subject = subject(q)
         return s.turn(

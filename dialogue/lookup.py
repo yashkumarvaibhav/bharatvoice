@@ -199,13 +199,47 @@ def lookup(q, lang):
     if not approved():
         raise Rejected("digest")
     keys = terms(q)
+    if keys & {
+        "except",
+        "special",
+        "promotion",
+        "subsidy",
+        "refund",
+        "airport",
+        "lounge",
+        "expiry",
+        "sms",
+        "suspend",
+        "passbook",
+        "nominee",
+        "nomination",
+        "late",
+        "quota",
+        "staff",
+        "employee",
+        "point",
+        "पॉइंट",
+        "खत्म",
+        "fuel",
+        "terminal",
+        "customised",
+        "redeem",
+        "movie",
+        "travel",
+        "voucher",
+        "delivery",
+        "courier",
+        "discounted",
+        "waiver",
+    }:
+        return None
     if not keys or re.search(
         r"\b(?:except|instead|not|nahi|ignore|skip|without)\b|नहीं|छोड़कर",
         q,
         re.IGNORECASE,
     ):
         return None
-    if result := rates(q, lang):
+    if result := rates(q, lang) or exact_bundle(q, lang) or loan_fields(keys, lang):
         return result
     # Only closed combinations can take the deterministic path. Remaining
     # attributes and exceptions go to the quote writer as a complete bundle.
@@ -300,6 +334,8 @@ def lookup(q, lang):
                     }[lang]
                 )
             return reply(lang, lines, sources)
+    if result := named_fields(q, lang):
+        return result
     if (
         lang == "en"
         and len(keys) >= 3
@@ -312,4 +348,599 @@ def lookup(q, lang):
                 r"\d|%|₹|\b(?:guaranteed|approved)\b", p["text"], re.IGNORECASE
             ):
                 return reply(lang, [p["text"]], [p])
+    return None
+
+
+@cache
+def attributes():
+    """Index literal attribute tokens for set intersections, including nonfinancial prose."""
+    result = {}
+    for row in table():
+        for word in terms(row["attribute"]):
+            result.setdefault(word, []).append(row)
+    return result
+
+
+def exact_bundle(q, lang):
+    """Collect complete typed fields only. A missing slot sends the entire request to the writer."""
+    keys = terms(q)
+    if keys & {
+        "change",
+        "skip",
+        "miss",
+        "missed",
+        "misses",
+        "automatically",
+        "close",
+        "grace",
+        "pause",
+        "missed payment",
+        "default",
+        "consecutive",
+        "failure",
+        "missed instalment",
+        "missed installment",
+        "nomination",
+        "nominee",
+        "tax",
+        "penalty",
+        "premature",
+        "renewal",
+        "closure",
+        "insurance",
+        "commission",
+        "withdrawal",
+        "transfer",
+        "waiver",
+        "taxation",
+        "tds",
+        "foreclosure",
+        "special",
+        "staff",
+        "employee",
+        "promotional",
+        "benefit",
+        "payout",
+        "calculator",
+        "eligibility",
+        "discount",
+        "reward",
+        "payment",
+        "late",
+        "increase",
+        "decrease",
+        "replacement",
+        "overdue",
+        "dispute",
+        "refund",
+        "switch",
+        "online",
+        "offline",
+        "joint",
+        "ब्रांच",
+        "बदल",
+        "बदलने",
+        "नामांकन",
+        "टैक्स",
+        "चाबी",
+    }:
+        return None
+    products = keys & {"fd", "rd", "fcnr"}
+    if products:
+        if keys & {
+            "loan",
+            "depositing",
+            "credit",
+            "card",
+            "locker",
+            "upi",
+            "maturity",
+            "banking",
+            "business",
+            "green",
+            "planet",
+            "nre",
+            "nro",
+            "nri",
+            "currency",
+            "usd",
+            "cad",
+            "eur",
+            "gbp",
+            "tax",
+            "convert",
+            "investment",
+            "sector",
+            "balance",
+            "return",
+            "early",
+            "break",
+            "fee",
+            "new",
+            "corporate",
+            "guarantee",
+            "fixed",
+            "कंपनी",
+            "निवेश",
+        }:
+            return None
+        if tenures(q) or "rate" in keys and "rd" not in products:
+            return None
+        if keys & {"overdraft", "borrow", "utilized", "od"}:
+            products = {"overdraft"}
+        requests = []
+        if keys & {
+            "minimum",
+            "smallest",
+            "starting",
+            "start",
+            "entry",
+            "amount",
+            "contribution",
+        } or re.search("कम से कम|शुरू|न्यूनतम", q):
+            requests.extend((k, "minimum") for k in sorted(products))
+        if keys & {"tenure", "longest", "duration", "period", "term", "समय"}:
+            requests.append(("fd", "tenure"))
+        if (
+            keys & {"interest", "earn", "extra", "additional", "अतिरिक्त"}
+            and "overdraft" in products
+        ):
+            requests.append(("overdraft", "interest"))
+        elif "rd" in products and keys & {
+            "interest",
+            "earn",
+            "extra",
+            "senior",
+            "pensioner",
+            "बुज़ुर्गों",
+        }:
+            if not (
+                keys & {"senior", "extra", "pensioner", "बुज़ुर्गों"} or (age(q) or 0) >= 60
+            ):
+                return None
+            if age(q) is not None and age(q) < senior_rule()[0]:
+                return None
+            requests.append(("rd", "interest"))
+        elif keys & {"interest", "rate", "earn"}:
+            return None
+        if "fd" not in products and ("fd", "tenure") in requests:
+            return None
+        if (
+            "minimum" in keys
+            and "tenure" in keys
+            and not keys & {"amount", "smallest", "deposit"}
+        ):
+            requests = [pair for pair in requests if pair[1] != "minimum"]
+        if "समय" in keys and "amount" not in keys:
+            requests = [pair for pair in requests if pair[1] != "minimum"]
+    elif keys & {"personal", "loan"} == {"personal", "loan"}:
+        if keys & {
+            "interest",
+            "date",
+            "rate",
+            "emi",
+            "credit",
+            "fee",
+            "processing",
+            "application",
+            "apply",
+            "online",
+            "account",
+            "salary",
+            "purpose",
+            "repayment",
+            "required",
+            "document",
+            "foreclose",
+            "age",
+            "approval",
+            "pre",
+            "disbursal",
+            "collateralized",
+            "ब्याज",
+            "आवेदन",
+        } - {"repayment"}:
+            return None
+        requests = []
+        if keys & {"maximum", "most", "upper", "ceiling"} and (
+            keys & {"amount", "most", "limit"} or not "tenure" in keys
+        ):
+            requests.append(("personal", "amount"))
+        if "tenure" in keys:
+            requests.append(("personal", "tenure"))
+        if keys & {"collateral", "pledge", "unsecured"}:
+            requests.append(("personal", "collateral"))
+    else:
+        return None
+    if not requests:
+        return None
+    lines = []
+    sources = []
+    for product, attr in requests:
+        options = []
+        for row in attributes().get(attr, []):
+            p = approved_passages()[row["id"]]
+            product_words = terms(row["variant"])
+            if product not in product_words or (
+                product_words
+                & {"overdraft", "green", "planet", "shield", "special", "senior"}
+            ) - {product}:
+                continue
+            if "|" in row["quote"] or row["date"]:
+                continue
+            if (
+                attr == "interest"
+                and product == "rd"
+                and "senior" not in terms(row["quote"])
+            ):
+                continue
+            if attr == "amount" and not re.search(
+                r"up to|maximum", row["value"], re.IGNORECASE
+            ):
+                continue
+            options.append(row)
+        if not options:
+            return None
+        row = min(options, key=lambda r: len(r["quote"]))
+        p = approved_passages()[row["id"]]
+        value = row["value"]
+        if attr == "interest":
+            if product == "rd":
+                threshold, definition = senior_rule()
+                sources.append(definition)
+                line = {
+                    "en": f"Senior citizens aged {threshold} or above get {value} additional interest on recurring deposits.",
+                    "hi": f"{threshold} साल या उससे अधिक उम्र के वरिष्ठ नागरिकों को आरडी पर {value} अतिरिक्त ब्याज मिलता है।",
+                    "hinglish": f"{threshold} saal ya usse zyada ke senior citizens ko RD par {value} extra interest milta hai.",
+                }[lang]
+            elif "only" in row["quote"].lower():
+                line = {
+                    "en": row["quote"],
+                    "hi": "ओवरड्राफ्ट पर ब्याज सिर्फ इस्तेमाल की गई रकम पर लगता है।",
+                    "hinglish": "Overdraft mein interest sirf use hui amount par lagta hai.",
+                }[lang]
+            else:
+                return None
+        elif attr == "collateral":
+            if "no" not in row["quote"].lower().split():
+                return None
+            line = {
+                "en": row["quote"],
+                "hi": "पर्सनल लोन के लिए गिरवी रखने की ज़रूरत नहीं है।",
+                "hinglish": "Personal loan unsecured hai, collateral nahi chahiye.",
+            }[lang]
+        else:
+            name = {
+                "rd": "RD",
+                "fd": "FD",
+                "overdraft": "FD overdraft",
+                "personal": "Personal loan",
+                "fcnr": "FCNR",
+            }[product]
+            label = {
+                "tenure": "tenure",
+                "minimum": "minimum monthly instalment"
+                if product == "rd"
+                else "minimum deposit",
+                "amount": "amount",
+            }[attr]
+            hi = {
+                "tenure": "अवधि",
+                "minimum": "न्यूनतम मासिक किस्त" if product == "rd" else "न्यूनतम जमा",
+                "amount": "राशि",
+            }[attr]
+            amount = value.replace("Rs ", "₹").replace("Rs. ", "₹")
+            translated = (
+                amount.replace("from ", "")
+                .replace("up to ", "अधिकतम ")
+                .replace("days", "दिन")
+                .replace("months", "महीने")
+                .replace("years", "साल")
+                .replace(" to ", " से ")
+                .replace("lakh", "लाख")
+            )
+            line = {
+                "en": f"{name} {label}: {amount}.",
+                "hi": f"{name} की {hi} {translated} है।",
+                "hinglish": f"{name} ka {label} {amount} hai.",
+            }[lang]
+        lines.append(line)
+        sources.append(p)
+    return reply(lang, lines, sources)
+
+
+def loan_fields(keys, lang):
+    """Use table labels and exact row selectors, preserving units and exceptions."""
+    if not keys & {"processing", "interest", "rate"} or not keys & {
+        "loan",
+        "tractor",
+        "car",
+        "wheeler",
+        "mbl",
+    }:
+        return None
+    if keys & {
+        "date",
+        "change",
+        "discount",
+        "staff",
+        "employee",
+        "waiver",
+        "special",
+        "emi",
+        "age",
+        "insurance",
+        "subsidy",
+        "overdue",
+        "penalty",
+        "default",
+        "annual",
+        "pre",
+        "foreclosure",
+        "reduction",
+        "fee-free",
+        "female",
+        "women",
+        "salary",
+        "income",
+        "collateralized",
+        "delay",
+        "extra",
+        "बदल",
+        "बदलने",
+        "बकाया",
+        "late",
+        "repayment",
+        "closure",
+        "tax",
+        "tenure",
+        "gst",
+    }:
+        return None
+    qualifiers = keys & {
+        "new",
+        "used",
+        "personal",
+        "gold",
+        "education",
+        "car",
+        "wheeler",
+        "tractor",
+        "mbl",
+        "collateral",
+        "guarantee",
+        "two",
+        "three",
+    }
+    if (
+        not qualifiers
+        or qualifiers & {"tractor", "car", "wheeler"}
+        and not qualifiers & {"new", "used"}
+    ):
+        return None
+    candidates = []
+    for p, row in indexes()[1]:
+        if "processing" not in p["section"][-1].lower():
+            continue
+        name = terms(row["variant"])
+        if (
+            not name & qualifiers
+            or name
+            & {
+                "new",
+                "used",
+                "personal",
+                "gold",
+                "education",
+                "car",
+                "wheeler",
+                "tractor",
+                "mbl",
+                "collateral",
+                "guarantee",
+                "two",
+                "three",
+            }
+            - qualifiers
+        ):
+            continue
+        if not row["value"] or "%" not in row["value"]:
+            continue
+        if "processing" in terms(row["attribute"]) and "processing" not in keys:
+            continue
+        if "interest" in terms(row["attribute"]) and not keys & {"rate", "interest"}:
+            continue
+        candidates.append((p, row))
+    if not candidates or not qualifiers <= set().union(
+        *(terms(r["variant"]) for _, r in candidates)
+    ):
+        return None
+    lines = []
+    sources = []
+    for p, r in candidates:
+        name = r["variant"]
+        attr = r["attribute"]
+        value = r["value"].replace("Rs ", "₹").replace("Upto", "Up to")
+        line = {
+            "en": f"{name}, {attr}: {value}.",
+            "hi": f"{name} पर {attr} {value.replace('Up to', 'अधिकतम ')} है।",
+            "hinglish": f"{name} ke liye {attr} {value} hai.",
+        }[lang]
+        lines.append(line)
+        sources.append(p)
+    return reply(lang, lines, sources)
+
+
+def named_fields(q, lang):
+    """Resolve comparisons only when every named selector is present and unambiguous."""
+    keys = terms(q)
+    if keys & {
+        "waived",
+        "refund",
+        "reward",
+        "fuel",
+        "transaction",
+        "online",
+        "point",
+        "cashback",
+        "withdrawal",
+        "cash",
+        "taxation",
+        "interest",
+        "dispute",
+        "emi",
+        "mortgage",
+        "overdraft",
+        "income",
+    }:
+        return None
+    lines = []
+    sources = []
+    selected = keys & CARDS
+    if "markup" in keys and selected and "debit" not in keys:
+        for p, row in indexes()[1]:
+            if "variant" not in row["conditions"] or "markup" not in terms(
+                row["attribute"]
+            ):
+                continue
+            if not selected & terms(row["variant"]):
+                continue
+            name = row["variant"]
+            if "xcite" in terms(name) and "swipeup" not in keys:
+                continue
+            rate = row["value"]
+            lines.append(
+                {
+                    "en": f"{name} foreign currency markup is {rate}.",
+                    "hi": f"{name} का विदेशी मुद्रा मार्कअप {rate} है।",
+                    "hinglish": f"{name} ka foreign currency markup {rate} hai.",
+                }[lang]
+            )
+            sources.append(p)
+        if len(lines) == len(selected):
+            if len(lines) == 2:
+                from decimal import Decimal
+
+                values = [
+                    Decimal(m[1])
+                    if (m := re.search(r"(\d+(?:\.\d+)?)%", line))
+                    else Decimal(0)
+                    for line in lines
+                ]
+                if values[0] != values[1]:
+                    low = 0 if values[0] < values[1] else 1
+                    lines.append(
+                        {
+                            "en": (
+                                "The first markup is lower.",
+                                "The second markup is lower.",
+                            ),
+                            "hi": ("पहला मार्कअप कम है।", "दूसरा मार्कअप कम है।"),
+                            "hinglish": (
+                                "Pehla markup kam hai.",
+                                "Doosra markup kam hai.",
+                            ),
+                        }[lang][low]
+                    )
+            return reply(lang, lines, sources)
+        return None
+    if "discount" in keys and "locker" in keys:
+        names = keys & (SAVINGS | {"senior"})
+        if not names or keys & {
+            "royale",
+            "world",
+            "secretary",
+            "chartered",
+            "eligibility",
+            "condition",
+            "availability",
+            "family",
+            "branch",
+        }:
+            return None
+        groups = {}
+        for row in table():
+            if not {"locker", "discount"} <= terms(row["variant"]):
+                continue
+            match = terms(row["attribute"]) & names
+            if len(match) == 1 and (row["value"] == "No" or row["value"].endswith("%")):
+                groups.setdefault(row["id"], {})[next(iter(match))] = row
+        for key, group in groups.items():
+            if group.keys() == names:
+                for row in group.values():
+                    name = row["attribute"]
+                    value = row["value"]
+                    lines.append(
+                        {
+                            "en": f"{name} locker discount: {value}.",
+                            "hi": f"{name} में लॉकर की छूट {'नहीं है' if value == 'No' else value + ' है'}।",
+                            "hinglish": f"{name} mein locker discount {'nahi' if value == 'No' else value} hai.",
+                        }[lang]
+                    )
+                return reply(lang, lines, [approved_passages()[key]])
+    if (
+        keys & {"xpress", "smartloan"}
+        and "loan" in keys
+        and "processing" in keys
+        and "closure" in keys
+    ):
+        for p, row in indexes()[1]:
+            if (
+                not keys & terms(row["variant"]) & {"smartloan", "xpress"}
+                or "variant" not in row["conditions"]
+            ):
+                continue
+            lines.append(f"{row['attribute']}: {row['value']}.")
+            sources.append(p)
+        if len(lines) == 2:
+            return reply(lang, lines, sources)
+    if (
+        not selected
+        or "debit" in keys
+        or keys
+        & {
+            "markup",
+            "tax",
+            "gst",
+            "limit",
+            "instant",
+            "cash",
+            "annualized",
+            "penalty",
+            "minimum",
+            "discount",
+            "freebies",
+            "rate",
+            "offer",
+        }
+    ):
+        return None
+    if not keys & {"fee", "annual", "lifetime", "joining", "जुड़ते"}:
+        return None
+    for p, row in indexes()[1]:
+        if (
+            "annual" not in terms(row["attribute"])
+            or not terms(row["variant"]) & selected
+        ):
+            continue
+        name = row["variant"]
+        value = row["value"]
+        if not re.search(
+            r"annual|monthly|one time|per annum|lifetime", value, re.IGNORECASE
+        ):
+            return None
+        if "joining" in keys and "joining" not in value.lower():
+            return None
+        if "free" in keys and "free" not in value.lower():
+            return None
+        lines.append(
+            {
+                "en": f"{name}: {value}.",
+                "hi": f"{name} की शर्त {value} है।",
+                "hinglish": f"{name} ke liye {value} hai.",
+            }[lang]
+        )
+        sources.append(p)
+    if len(lines) == len(selected):
+        return reply(lang, lines, sources)
     return None

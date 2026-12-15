@@ -29,6 +29,16 @@ def canonical_team(queue):
 
 def team(q):
     words = terms(q)
+    if "rd" in words and "loan" not in words:
+        words.discard("instalment")
+    if "card" in words and not words & {"upi", "neft", "imps", "rtgs"}:
+        words -= {"transaction", "merchant", "भुगतान"}
+    if (
+        "policy" in words
+        and words & {"card", "loan", "fd", "rd", "saving", "account", "locker"}
+        and not words & {"health", "insurance"}
+    ):
+        words.discard("policy")
     for group, words_for_group in (
         ("Fraud", {"fraud", "scam", "phishing", "धोखा", "ठगी"}),
         (

@@ -9914,6 +9914,240 @@
   },
   {
    "product": "Credit cards",
+   "variant": "Altura",
+   "attribute": "Foreign Currency Markup Charges",
+   "conditions": {
+    "variant": "Altura"
+   },
+   "value": "3.49%",
+   "unit": "%",
+   "date": "2026-04-23",
+   "id": "rates-5-0-32",
+   "quote": "Foreign Currency Markup Charges | Altura, Altura Plus, LIT, Business Cashback, AU KOSMO, AU SPONT & SwipeUp - Xcite Series of Cards: 3.49% Vetta: 2.99% ABC Pro, AU CA and Zenith: 1.99%, Zenith+, NOMO, Traverse (NRI): 0.99% ABC Flex, ABC Nxt, ABC Biz: 3.5%, ixigo AU: NIL"
+  },
+  {
+   "product": "Credit cards",
+   "variant": "Altura Plus",
+   "attribute": "Foreign Currency Markup Charges",
+   "conditions": {
+    "variant": "Altura Plus"
+   },
+   "value": "3.49%",
+   "unit": "%",
+   "date": "2026-04-23",
+   "id": "rates-5-0-32",
+   "quote": "Foreign Currency Markup Charges | Altura, Altura Plus, LIT, Business Cashback, AU KOSMO, AU SPONT & SwipeUp - Xcite Series of Cards: 3.49% Vetta: 2.99% ABC Pro, AU CA and Zenith: 1.99%, Zenith+, NOMO, Traverse (NRI): 0.99% ABC Flex, ABC Nxt, ABC Biz: 3.5%, ixigo AU: NIL"
+  },
+  {
+   "product": "Credit cards",
+   "variant": "LIT",
+   "attribute": "Foreign Currency Markup Charges",
+   "conditions": {
+    "variant": "LIT"
+   },
+   "value": "3.49%",
+   "unit": "%",
+   "date": "2026-04-23",
+   "id": "rates-5-0-32",
+   "quote": "Foreign Currency Markup Charges | Altura, Altura Plus, LIT, Business Cashback, AU KOSMO, AU SPONT & SwipeUp - Xcite Series of Cards: 3.49% Vetta: 2.99% ABC Pro, AU CA and Zenith: 1.99%, Zenith+, NOMO, Traverse (NRI): 0.99% ABC Flex, ABC Nxt, ABC Biz: 3.5%, ixigo AU: NIL"
+  },
+  {
+   "product": "Credit cards",
+   "variant": "Business Cashback",
+   "attribute": "Foreign Currency Markup Charges",
+   "conditions": {
+    "variant": "Business Cashback"
+   },
+   "value": "3.49%",
+   "unit": "%",
+   "date": "2026-04-23",
+   "id": "rates-5-0-32",
+   "quote": "Foreign Currency Markup Charges | Altura, Altura Plus, LIT, Business Cashback, AU KOSMO, AU SPONT & SwipeUp - Xcite Series of Cards: 3.49% Vetta: 2.99% ABC Pro, AU CA and Zenith: 1.99%, Zenith+, NOMO, Traverse (NRI): 0.99% ABC Flex, ABC Nxt, ABC Biz: 3.5%, ixigo AU: NIL"
+  },
+  {
+   "product": "Credit cards",
+   "variant": "AU KOSMO",
+   "attribute": "Foreign Currency Markup Charges",
+   "conditions": {
+    "variant": "AU KOSMO"
+   },
+   "value": "3.49%",
+   "unit": "%",
+   "date": "2026-04-23",
+   "id": "rates-5-0-32",
+   "quote": "Foreign Currency Markup Charges | Altura, Altura Plus, LIT, Business Cashback, AU KOSMO, AU SPONT & SwipeUp - Xcite Series of Cards: 3.49% Vetta: 2.99% ABC Pro, AU CA and Zenith: 1.99%, Zenith+, NOMO, Traverse (NRI): 0.99% ABC Flex, ABC Nxt, ABC Biz: 3.5%, ixigo AU: NIL"
+  },
+  {
+   "product": "Credit cards",
+   "variant": "AU SPONT",
+   "attribute": "Foreign Currency Markup Charges",
+   "conditions": {
+    "variant": "AU SPONT"
+   },
+   "value": "3.49%",
+   "unit": "%",
+   "date": "2026-04-23",
+   "id": "rates-5-0-32",
+   "quote": "Foreign Currency Markup Charges | Altura, Altura Plus, LIT, Business Cashback, AU KOSMO, AU SPONT & SwipeUp - Xcite Series of Cards: 3.49% Vetta: 2.99% ABC Pro, AU CA and Zenith: 1.99%, Zenith+, NOMO, Traverse (NRI): 0.99% ABC Flex, ABC Nxt, ABC Biz: 3.5%, ixigo AU: NIL"
+  },
+  {
+   "product": "Credit cards",
+   "variant": "SwipeUp - Xcite Series of Cards",
+   "attribute": "Foreign Currency Markup Charges",
+   "conditions": {
+    "variant": "SwipeUp - Xcite Series of Cards"
+   },
+   "value": "3.49%",
+   "unit": "%",
+   "date": "2026-04-23",
+   "id": "rates-5-0-32",
+   "quote": "Foreign Currency Markup Charges | Altura, Altura Plus, LIT, Business Cashback, AU KOSMO, AU SPONT & SwipeUp - Xcite Series of Cards: 3.49% Vetta: 2.99% ABC Pro, AU CA and Zenith: 1.99%, Zenith+, NOMO, Traverse (NRI): 0.99% ABC Flex, ABC Nxt, ABC Biz: 3.5%, ixigo AU: NIL"
+  },
+  {
+   "product": "Credit cards",
+   "variant": "Vetta",
+   "attribute": "Foreign Currency Markup Charges",
+   "conditions": {
+    "variant": "Vetta"
+   },
+   "value": "2.99%",
+   "unit": "%",
+   "date": "2026-04-23",
+   "id": "rates-5-0-32",
+   "quote": "Foreign Currency Markup Charges | Altura, Altura Plus, LIT, Business Cashback, AU KOSMO, AU SPONT & SwipeUp - Xcite Series of Cards: 3.49% Vetta: 2.99% ABC Pro, AU CA and Zenith: 1.99%, Zenith+, NOMO, Traverse (NRI): 0.99% ABC Flex, ABC Nxt, ABC Biz: 3.5%, ixigo AU: NIL"
+  },
+  {
+   "product": "Credit cards",
+   "variant": "ABC Pro",
+   "attribute": "Foreign Currency Markup Charges",
+   "conditions": {
+    "variant": "ABC Pro"
+   },
+   "value": "1.99%",
+   "unit": "%",
+   "date": "2026-04-23",
+   "id": "rates-5-0-32",
+   "quote": "Foreign Currency Markup Charges | Altura, Altura Plus, LIT, Business Cashback, AU KOSMO, AU SPONT & SwipeUp - Xcite Series of Cards: 3.49% Vetta: 2.99% ABC Pro, AU CA and Zenith: 1.99%, Zenith+, NOMO, Traverse (NRI): 0.99% ABC Flex, ABC Nxt, ABC Biz: 3.5%, ixigo AU: NIL"
+  },
+  {
+   "product": "Credit cards",
+   "variant": "AU CA",
+   "attribute": "Foreign Currency Markup Charges",
+   "conditions": {
+    "variant": "AU CA"
+   },
+   "value": "1.99%",
+   "unit": "%",
+   "date": "2026-04-23",
+   "id": "rates-5-0-32",
+   "quote": "Foreign Currency Markup Charges | Altura, Altura Plus, LIT, Business Cashback, AU KOSMO, AU SPONT & SwipeUp - Xcite Series of Cards: 3.49% Vetta: 2.99% ABC Pro, AU CA and Zenith: 1.99%, Zenith+, NOMO, Traverse (NRI): 0.99% ABC Flex, ABC Nxt, ABC Biz: 3.5%, ixigo AU: NIL"
+  },
+  {
+   "product": "Credit cards",
+   "variant": "Zenith",
+   "attribute": "Foreign Currency Markup Charges",
+   "conditions": {
+    "variant": "Zenith"
+   },
+   "value": "1.99%",
+   "unit": "%",
+   "date": "2026-04-23",
+   "id": "rates-5-0-32",
+   "quote": "Foreign Currency Markup Charges | Altura, Altura Plus, LIT, Business Cashback, AU KOSMO, AU SPONT & SwipeUp - Xcite Series of Cards: 3.49% Vetta: 2.99% ABC Pro, AU CA and Zenith: 1.99%, Zenith+, NOMO, Traverse (NRI): 0.99% ABC Flex, ABC Nxt, ABC Biz: 3.5%, ixigo AU: NIL"
+  },
+  {
+   "product": "Credit cards",
+   "variant": "Zenith+",
+   "attribute": "Foreign Currency Markup Charges",
+   "conditions": {
+    "variant": "Zenith+"
+   },
+   "value": "0.99%",
+   "unit": "%",
+   "date": "2026-04-23",
+   "id": "rates-5-0-32",
+   "quote": "Foreign Currency Markup Charges | Altura, Altura Plus, LIT, Business Cashback, AU KOSMO, AU SPONT & SwipeUp - Xcite Series of Cards: 3.49% Vetta: 2.99% ABC Pro, AU CA and Zenith: 1.99%, Zenith+, NOMO, Traverse (NRI): 0.99% ABC Flex, ABC Nxt, ABC Biz: 3.5%, ixigo AU: NIL"
+  },
+  {
+   "product": "Credit cards",
+   "variant": "NOMO",
+   "attribute": "Foreign Currency Markup Charges",
+   "conditions": {
+    "variant": "NOMO"
+   },
+   "value": "0.99%",
+   "unit": "%",
+   "date": "2026-04-23",
+   "id": "rates-5-0-32",
+   "quote": "Foreign Currency Markup Charges | Altura, Altura Plus, LIT, Business Cashback, AU KOSMO, AU SPONT & SwipeUp - Xcite Series of Cards: 3.49% Vetta: 2.99% ABC Pro, AU CA and Zenith: 1.99%, Zenith+, NOMO, Traverse (NRI): 0.99% ABC Flex, ABC Nxt, ABC Biz: 3.5%, ixigo AU: NIL"
+  },
+  {
+   "product": "Credit cards",
+   "variant": "Traverse (NRI)",
+   "attribute": "Foreign Currency Markup Charges",
+   "conditions": {
+    "variant": "Traverse (NRI)"
+   },
+   "value": "0.99%",
+   "unit": "%",
+   "date": "2026-04-23",
+   "id": "rates-5-0-32",
+   "quote": "Foreign Currency Markup Charges | Altura, Altura Plus, LIT, Business Cashback, AU KOSMO, AU SPONT & SwipeUp - Xcite Series of Cards: 3.49% Vetta: 2.99% ABC Pro, AU CA and Zenith: 1.99%, Zenith+, NOMO, Traverse (NRI): 0.99% ABC Flex, ABC Nxt, ABC Biz: 3.5%, ixigo AU: NIL"
+  },
+  {
+   "product": "Credit cards",
+   "variant": "ABC Flex",
+   "attribute": "Foreign Currency Markup Charges",
+   "conditions": {
+    "variant": "ABC Flex"
+   },
+   "value": "3.5%",
+   "unit": "%",
+   "date": "2026-04-23",
+   "id": "rates-5-0-32",
+   "quote": "Foreign Currency Markup Charges | Altura, Altura Plus, LIT, Business Cashback, AU KOSMO, AU SPONT & SwipeUp - Xcite Series of Cards: 3.49% Vetta: 2.99% ABC Pro, AU CA and Zenith: 1.99%, Zenith+, NOMO, Traverse (NRI): 0.99% ABC Flex, ABC Nxt, ABC Biz: 3.5%, ixigo AU: NIL"
+  },
+  {
+   "product": "Credit cards",
+   "variant": "ABC Nxt",
+   "attribute": "Foreign Currency Markup Charges",
+   "conditions": {
+    "variant": "ABC Nxt"
+   },
+   "value": "3.5%",
+   "unit": "%",
+   "date": "2026-04-23",
+   "id": "rates-5-0-32",
+   "quote": "Foreign Currency Markup Charges | Altura, Altura Plus, LIT, Business Cashback, AU KOSMO, AU SPONT & SwipeUp - Xcite Series of Cards: 3.49% Vetta: 2.99% ABC Pro, AU CA and Zenith: 1.99%, Zenith+, NOMO, Traverse (NRI): 0.99% ABC Flex, ABC Nxt, ABC Biz: 3.5%, ixigo AU: NIL"
+  },
+  {
+   "product": "Credit cards",
+   "variant": "ABC Biz",
+   "attribute": "Foreign Currency Markup Charges",
+   "conditions": {
+    "variant": "ABC Biz"
+   },
+   "value": "3.5%",
+   "unit": "%",
+   "date": "2026-04-23",
+   "id": "rates-5-0-32",
+   "quote": "Foreign Currency Markup Charges | Altura, Altura Plus, LIT, Business Cashback, AU KOSMO, AU SPONT & SwipeUp - Xcite Series of Cards: 3.49% Vetta: 2.99% ABC Pro, AU CA and Zenith: 1.99%, Zenith+, NOMO, Traverse (NRI): 0.99% ABC Flex, ABC Nxt, ABC Biz: 3.5%, ixigo AU: NIL"
+  },
+  {
+   "product": "Credit cards",
+   "variant": "ixigo AU",
+   "attribute": "Foreign Currency Markup Charges",
+   "conditions": {
+    "variant": "ixigo AU"
+   },
+   "value": "NIL",
+   "unit": "",
+   "date": "2026-04-23",
+   "id": "rates-5-0-32",
+   "quote": "Foreign Currency Markup Charges | Altura, Altura Plus, LIT, Business Cashback, AU KOSMO, AU SPONT & SwipeUp - Xcite Series of Cards: 3.49% Vetta: 2.99% ABC Pro, AU CA and Zenith: 1.99%, Zenith+, NOMO, Traverse (NRI): 0.99% ABC Flex, ABC Nxt, ABC Biz: 3.5%, ixigo AU: NIL"
+  },
+  {
+   "product": "Credit cards",
    "variant": "Card Tranfer Charges",
    "attribute": "Other charges",
    "conditions": {
@@ -9933,6 +10167,19 @@
     "row": "EMI Conversion Charges"
    },
    "value": "Xpress EMI: 1% of amount (Min ₹99 + GST) Instant EMI: ₹199 + GST per transaction.",
+   "unit": "%",
+   "date": "2026-04-23",
+   "id": "rates-5-0-34",
+   "quote": "EMI Conversion Charges | Xpress EMI: 1% of amount (Min ₹99 + GST) Instant EMI: ₹199 + GST per transaction."
+  },
+  {
+   "product": "Credit cards",
+   "variant": "EMI Conversion Charges",
+   "attribute": "Xpress EMI",
+   "conditions": {
+    "variant": "EMI Conversion Charges"
+   },
+   "value": "1% of amount ",
    "unit": "%",
    "date": "2026-04-23",
    "id": "rates-5-0-34",
@@ -9998,6 +10245,58 @@
     "row": "Xpress Loan/SmartLoan"
    },
    "value": "Processing fee: 2% of loan amount. Pre-closure charges: 3% of balance principal.",
+   "unit": "%",
+   "date": "2026-04-23",
+   "id": "rates-5-0-39",
+   "quote": "Xpress Loan/SmartLoan | Processing fee: 2% of loan amount. Pre-closure charges: 3% of balance principal."
+  },
+  {
+   "product": "Credit cards",
+   "variant": "Processing fee",
+   "attribute": "Xpress Loan/SmartLoan",
+   "conditions": {
+    "variant": "Processing fee"
+   },
+   "value": "2%",
+   "unit": "%",
+   "date": "2026-04-23",
+   "id": "rates-5-0-39",
+   "quote": "Xpress Loan/SmartLoan | Processing fee: 2% of loan amount. Pre-closure charges: 3% of balance principal."
+  },
+  {
+   "product": "Credit cards",
+   "variant": "of loan amount. Pre-closure charges",
+   "attribute": "Xpress Loan/SmartLoan",
+   "conditions": {
+    "variant": "of loan amount. Pre-closure charges"
+   },
+   "value": "3%",
+   "unit": "%",
+   "date": "2026-04-23",
+   "id": "rates-5-0-39",
+   "quote": "Xpress Loan/SmartLoan | Processing fee: 2% of loan amount. Pre-closure charges: 3% of balance principal."
+  },
+  {
+   "product": "Credit cards",
+   "variant": "Xpress Loan/SmartLoan",
+   "attribute": "Processing fee",
+   "conditions": {
+    "variant": "Xpress Loan/SmartLoan"
+   },
+   "value": "2% of loan amount",
+   "unit": "%",
+   "date": "2026-04-23",
+   "id": "rates-5-0-39",
+   "quote": "Xpress Loan/SmartLoan | Processing fee: 2% of loan amount. Pre-closure charges: 3% of balance principal."
+  },
+  {
+   "product": "Credit cards",
+   "variant": "Xpress Loan/SmartLoan",
+   "attribute": "Pre-closure charges",
+   "conditions": {
+    "variant": "Xpress Loan/SmartLoan"
+   },
+   "value": "3% of balance principal",
    "unit": "%",
    "date": "2026-04-23",
    "id": "rates-5-0-39",

@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
 
@@ -67,6 +68,25 @@ def structure(p):
             yield fact(p, label, value, {"row": cells[0], "column": label}, cells[0])
     elif p["page"] and len(cells) == 2:
         yield fact(p, path[-1], cells[1], {"row": cells[0]}, cells[0])
+        # Expand compact "A, B and C: rate" schedules without splitting
+        # decimal amounts, tenure bands or annual/monthly pairs.
+        if len(re.findall(r":\s*(?:[\d.]+%|NIL)", cells[1])) >= 2 and "(" not in re.sub(
+            r"\(NRI\)", "", cells[1]
+        ):
+            for match in re.finditer(r"([^:]+):\s*([\d.]+%|NIL)", cells[1]):
+                for name in re.split(r",| and | & ", match[1]):
+                    if name.strip():
+                        yield fact(
+                            p,
+                            cells[0],
+                            match[2],
+                            {"variant": name.strip()},
+                            name.strip(),
+                        )
+        for match in re.finditer(
+            r"(?:^|\. )([A-Za-z -]+): (\d+(?:\.\d+)?% of [A-Za-z ]+)", cells[1]
+        ):
+            yield fact(p, match[1], match[2], {"variant": cells[0]}, cells[0])
 
 
 def compile_table(paid):

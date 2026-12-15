@@ -91,6 +91,35 @@ def relevant(question, subject, aspect, p):
 def attribute(q, p, quote):
     keys = terms(q)
     source = terms(section(p) + " " + quote)
+    for dimension in (
+        {"passbook", "पासबुक"},
+        {"courier", "कूरियर"},
+        {"ambulance", "एम्बुलेंस"},
+        {"terminal", "टर्मिनल"},
+        {"nominee", "nomination"},
+        {"brokerage", "broker"},
+        {"suspend", "pause", "suspension"},
+        {"sms", "alert"},
+        {"diabetes", "diabetic"},
+        {"beneficiary"},
+        {"quota"},
+        {"cutoff", "deadline"},
+        {"penalty", "premature"},
+        {"employee", "staff", "employer"},
+        {"provider", "network"},
+        {"expiry", "expire", "expiration", "खत्म"},
+    ):
+        if keys & dimension and not source & dimension:
+            raise Rejected("attribute")
+    if (
+        keys & {"emi", "instalment"}
+        and keys & {"date", "schedule", "तारीख"}
+        and keys & {"shift", "change", "moving", "reschedule", "बदल", "बदलवा"}
+        and not source & {"schedule", "date", "shift", "reschedule"}
+    ):
+        raise Rejected("attribute")
+    if "rate" in keys and "conversion" in source and "conversion" not in keys:
+        raise Rejected("attribute")
     if (
         "insurance" in keys
         and "insurance" not in source
@@ -198,7 +227,7 @@ def check_part(q, lang, rows, part):
         or not part["aspect"].strip()
     ):
         raise Rejected("unsafe")
-    if quote in p["section"] and p["text"] == quote:
+    if quote.endswith(":") or quote in p["section"] and p["text"] == quote:
         raise Rejected("heading")
     scope(q, p, quote, part["conditions"], text)
     attribute(q, p, quote)

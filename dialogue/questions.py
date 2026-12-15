@@ -61,9 +61,16 @@ def topic(q):
         "balance",
         "saving",
         "account",
+        "passbook",
         "transaction",
         "payment",
     )
+    if "पासबुक" in keys:
+        keys.add("passbook")
+    if "बीमा" in keys or "health" in keys:
+        keys.add("insurance")
+    if "sip" in keys:
+        keys.add("mutual")
     name = next((k for k in labels if k in keys), "general")
     features = (
         "replacement",
@@ -89,6 +96,25 @@ def topic(q):
         "refund",
     )
     feature = next((k for k in features if k in keys and k != name), "enquiry")
+    for clue, label in (
+        (r"nominee|नामांक", "nominee"),
+        (r"pause|suspend|रोक", "pause period"),
+        (r"delivery|courier|कूरियर", "delivery charges"),
+        (r"reschedule|shift|moving|change|बदल", "change request"),
+        (r"payout|proceeds", "maturity proceeds"),
+        (r"eligib|qualif|staff|employee|छूट", "eligibility"),
+        (r"opening date|खोलने की", "opening date"),
+        (r"lost|lock |चाबी|चाबि|खो जाए", "replacement"),
+        (r"reward|points|पॉइंट", "reward terms"),
+        (r"lounge|लाउंज", "lounge access"),
+        (r"insurance|ambulance|बीमा", "coverage"),
+        (r"visit|quota", "visit quota"),
+        (r"फँस|retained|stuck", "retained card"),
+        (r"penalty|जुर्माना", "penalty"),
+    ):
+        if re.search(clue, q):
+            feature = label
+            break
     return name + " " + feature
 
 
@@ -186,7 +212,7 @@ def split(raw):
             )
         ) or (
             not change
-            and re.search(r"compare|versus|difference| vs |तुलना|फर्क|अंतर", left)
+            and re.search(r"compare|versus|differen(?:ce|t)| vs |तुलना|फर्क|अंतर", left)
             and not PRIVATE.search(fragment)
         ):
             parts[-1] += " and " + fragment
@@ -204,7 +230,12 @@ def split(raw):
                 r"nominee|registered|payout|opening date|खोलने की|तारीख क्या थी", part
             ):
                 owner = True
-            part = ("my " if owner else "") + inherited + " " + part
+            part = (
+                ("my " if owner else "")
+                + inherited
+                + " "
+                + (re.sub(r"^uska ", "", part) if owner else part)
+            )
         if family:
             inherited = subject(part)
         items.append(Question(i, part, owner, topic(part)))
