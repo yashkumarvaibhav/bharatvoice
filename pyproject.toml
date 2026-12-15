@@ -2,7 +2,13 @@
 name = "bharatvoice"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
-dependencies = ["fastapi", "uvicorn", "psycopg[binary]", "openpyxl"]
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "psycopg[binary]",
+    "openpyxl",
+    "numpy>=2.5.5",
+]
 
 [project.optional-dependencies]
 demo = ["httpx>=0.29.0", "websockets>=17.4"]

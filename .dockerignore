@@ -19,3 +19,4 @@
 !web/assets/*.js
 !web/assets/*.txt
 !web/assets/*.svg
+!data/kb/vectors.npz
