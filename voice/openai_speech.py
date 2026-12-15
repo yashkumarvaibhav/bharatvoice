@@ -80,11 +80,28 @@ class Realtime:
         self.capped = capped
         self.idle = None
         self.early_commit = capped
+        self.standby = None
 
     def for_call(self):
         return Realtime(capped=self.capped)
 
+    async def warm_standby(self):
+        # One additional call-local socket. No audio is sent until a
+        # separately reserved decode needs it. Never share across callers.
+        if self.capped and self.standby is None:
+            self.standby = self.for_call()
+            await self.standby.warm()
+
+    @property
+    def ready(self):
+        return self.idle is not None or (
+            self.standby is not None and self.standby.idle is not None
+        )
+
     async def close(self):
+        if self.standby:
+            await self.standby.close()
+            self.standby = None
         if self.idle:
             stack, _ = self.idle
             self.idle = None
@@ -144,6 +161,11 @@ class Realtime:
                     return ws
 
     async def listen(self, chunks):
+        if self.idle is None and self.standby and self.standby.idle:
+            mark("asr_standby")
+            async for hypothesis in self.standby.listen(chunks):
+                yield hypothesis
+            return
         if self.capped:
             from dialogue.budget import reserve as charge
 

@@ -282,7 +282,7 @@ class Stream:
         # During a brief pause the preceding decode is usually just about
         # to return a clean socket. Queue PCM while waiting a bounded time
         # instead of immediately paying for another cold handshake.
-        if previous and not previous.done():
+        if previous and not previous.done() and not getattr(self.asr, "ready", False):
             mark("asr_wait")
             await asyncio.wait([previous], timeout=0.7)
             if generation != self.generation:
@@ -463,6 +463,8 @@ class Stream:
                 self.call.session.language = chosen
                 if hasattr(self.asr, "warm") and self.connecting is None:
                     self.connecting = self.tasks.create_task(self.asr.warm())
+                    if hasattr(self.asr, "warm_standby"):
+                        self.tasks.create_task(self.asr.warm_standby())
                 if hasattr(self.tts, "warm") and self.warm is None:
                     self.warm = self.tasks.create_task(self.tts.warm(chosen))
                 await self.stop()

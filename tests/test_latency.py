@@ -367,3 +367,38 @@ def test_hesitation_delays_commit_and_resumption_backs_off():
             stream.ack.cancel()
 
     asyncio.run(run())
+
+
+def test_standby_belongs_to_one_call_and_never_sends_speculative_audio(monkeypatch):
+    from dialogue import budget
+    from voice.openai_speech import Realtime
+
+    opened = []
+    charges = []
+
+    async def open_fake(self, stack):
+        opened.append(self)
+        stack.callback(opened.remove, self)
+        return SimpleNamespace(close_code=None)
+
+    async def run():
+        one, two = Realtime(capped=True), Realtime(capped=True)
+        await one.warm_standby()
+        await one.warm_standby()
+        assert one.ready and not two.ready
+        assert opened == [one.standby] and not charges
+        seen = []
+
+        async def listen(chunks):
+            seen.append(chunks)
+            yield Transcript("complete", "en", True)
+
+        monkeypatch.setattr(one.standby, "listen", listen)
+        assert [t.text async for t in one.listen("frames")] == ["complete"]
+        assert seen == ["frames"] and not charges
+        await one.close()
+        assert not opened and not one.ready
+
+    monkeypatch.setattr(Realtime, "open", open_fake)
+    monkeypatch.setattr(budget, "reserve", lambda *a, **kw: charges.append(1))
+    asyncio.run(run())
