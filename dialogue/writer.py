@@ -157,7 +157,9 @@ def completion(model, stage, instruction, data, schema, cap):
         if stage == "writer" and (opening := current_opening.get()):
             result = stream_response(model.client, url, request, data, opening)
         else:
-            response = model.client.post(url, json=request, timeout=12)
+            response = model.client.post(
+                url, json=request, timeout=75 if stage == "extract" else 12
+            )
             response.raise_for_status()
             result = response.json()
         tokens = result["usage"]

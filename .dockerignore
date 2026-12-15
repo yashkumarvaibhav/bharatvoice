@@ -21,3 +21,4 @@
 !web/assets/*.svg
 !data/kb/vectors.npz
 !bench/eval-07c/public-manifest.json
+!data/kb/facts.json
