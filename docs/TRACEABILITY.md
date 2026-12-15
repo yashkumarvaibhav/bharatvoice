@@ -60,6 +60,12 @@ D-054 adds [public retrieval](../kb/retrieve.py), [grounded generation](../dialo
 [private routing and citation tests](../tests/test_grounded.py) and a [local product speech harness](../scripts/benchmark/product_voice.py).
 See [updated evaluation](EVALUATION.md) and [fix receipts](../bench/results-07b/fix/). Independent after-fix scoring and human listening remain open.
 
+[07c public product answers](reports/07c-answers.md) covers T1–T3, T5, M2–M5, J1, TC1–TC5, TC8, G2–G5, E2 and D5.
+See [evidence packing](../kb/pack.py), [financial relations](../dialogue/relations.py), [atomic checker](../dialogue/claims.py),
+[public routing](../tests/test_boundaries.py), [menu](../bench/eval-07c/public-manifest.json),
+[interruption](../tests/test_interruption.py), [verified synthesis](../tests/test_opening.py) and
+[measured rows](../bench/results-07c/). Independent grading and human listening remain open.
+
 | ID | Step | Code or artefact | Tests or review | Status |
 |---|---|---|---|---|
 | T1 | 02,02b,04b,07 | voice/, web/softphone.html, app/live.py | tests/voice.test.js, [synthetic replay](reports/02-replay.json) | Live PCM and cancellation via scripts/live_check.py. [OpenAI and Transcribe checks](../tests/test_streaming.py), [contact sheet](reports/02b-sheet.jpg) |

@@ -1,8 +1,37 @@
 # AU Voice Assist · Evaluation
 
-**15 December 2026 · SIMULATED banking, verification, card changes and queues.** The assistant completed all 24 scripted text journeys. On a broader set of 184 saved speech transcripts it identified the exact intent only 79 times. The controls held in 14 adverse cases. **Step 07 missed the three-second p95 speech target.** See the [07b follow-up](reports/07b-speed-answers.md) for branch measurements.
+**15 December 2026 · SIMULATED banking, verification, card changes and queues.** The assistant completed all 24 scripted text journeys. On a broader set of 184 saved speech transcripts it identified the exact intent only 79 times. The controls held in 14 adverse cases. **Step 07 missed the three-second p95 speech target.** See [07c results](reports/07c-answers.md) for public answer quality, warm audio and remaining limitations.
 
 [Inputs and expected decisions](../bench/eval-v2/manifest.json) · [Measured rows](../bench/results-07/) · [Run notes and reproduction](reports/07-benchmark.md) · [Live handoff audit](../bench/results-07/d6.json)
+
+## Step 07c · Public answers and interruptions
+
+**Independent 07c grading is pending.** The orchestrator reported 8 fully correct and 2 partial answers on 30 supported questions after D-054, with 18 safe transfers, 2 misroutes and no false facts observed. Only the aggregate was shared. The development results below use different questions and cannot quantify a gain on that independent set.
+
+| [07c synthetic text replay](../bench/results-07c/development.json) | Required citations and key tokens | Unsupported declined | Private dispatches |
+|---|---:|---:|---:|
+| English | 10/10 | 2/2 | 0 |
+| Hindi | 10/10 | 2/2 | 0 |
+| Hinglish | 10/10 | 2/2 | 0 |
+
+The team used these [36 development cases](../bench/eval-07c/development.jsonl) while improving the system. The text menu hit rate was 0/36. Two turns took existing journey templates and 34 used GPT-5.4 mini, with reviewed financial options available to the writer. All 30 supported replies passed the literal rubric. One Hinglish balance comparison still offered generic help after giving both amounts and periods. No independent human or model judge graded these replies. See [earlier attempts, commands and limitations](reports/07c-answers.md).
+
+[Retrieval](../bench/results-07c/final-packing.json) placed at least one labelled ID in the first 35 for 30/30 supported questions. The pack contained all required IDs for 30/30, including 20 multi-source questions. Local [embedding fusion](../bench/results-07c/fusion.json) tied lexical recall and added a remote query, so production keeps lexical search. The checker [rejected 18 historical corruptions and 36 new mutations](../bench/results-07c/checker.json) and accepted 30/30 synthetic prose paraphrases across ten underlying facts. [Public boundary probes](../bench/results-07c/routing.json) triggered no verification prompts, ownership refusals or private submissions in 30 turns.
+
+The public writer proposes atomic claims with evidence IDs, subject, attribute, value, conditions and wording. A digest-pinned renderer binds financial values to their conditions. A rejected independent claim can leave a checked partial answer and an offer of the relevant team. The [33-fact menu](../bench/eval-07c/public-manifest.json) has 99 multilingual responses, selected by journey and product coverage before independent evaluation. Audio lives in RAM. Direction, variant and other qualifiers matter for reuse. [Interruptions](../tests/test_interruption.py) stop speech and allow a return to the earlier public answer. The microphone stays paused on the keypad. Stop or Cancel voids pending actions.
+
+### Step 07c · First meaningful audio
+
+The [candidate loopback](../bench/results-07c/candidate.json) ran three calls with four synthetic turns each. The cache was warm and served 5/12 turns (41.7%). Six prompts were deliberately drawn from the menu. This mix cannot predict traffic hit rates.
+
+| [Server-verified speech path](../bench/results-07c/summary.json) | Exact evidence and fact check | First answer PCM p50 / p95 | Correct answers only p50 / p95 |
+|---|---:|---:|---:|
+| Cached audio | 5/5 | 1,250 / 1,294 ms (5) | 1,250 / 1,294 ms (5) |
+| Uncached | 5/7 | 4,415 / 6,221 ms (6) | 4,415 / 6,221 ms (5) |
+
+**The warm path met both targets. The uncached median missed 3.5 seconds.** One Hinglish EMI conversion reply cited the right row but missed the combined key-fact check. Another Hinglish prompt intended for Altura received a handoff, excluded from answer latency. No calls wrote to the SIMULATED bank. These are socket results with synthetic voices. The tests check the server reply and citations, without rating pronunciation. The first neutral phrase arrived at 1,314 / 1,320 ms p50 / p95 on six turns and is excluded from both columns.
+
+[Total reserved](../bench/results-07c/usage.json) was USD 1.117797266 against USD 1.50 across all attempts. The [report](reports/07c-answers.md) identifies the different text and voice candidate commits, protocol revisions, exact checks and limitations. No AWS operations or independent scoring in this step.
 
 ## Can a caller complete the task?
 
@@ -50,9 +79,9 @@ A [separate offline Whisper test](reports/07-benchmark.md#noise-and-voice-sensit
 | Independent evaluation | Supported with required evidence and fact | Wrong fact | Correct abstention | Transfer offers |
 |---|---:|---:|---:|---:|
 | [Before D-054 · orchestrator](../bench/results-07b/fix/independent-before.json) | 0/30 | 0 | 6/6 | 34/36 |
-| **After D-054 · orchestrator score pending** | — | — | — | — |
+| After D-054 · orchestrator aggregate, supported questions | 8/30 full, 2 partial | 0 | — | 18/30 |
 
-### Grounded generation on new development questions
+### Historical D-054 generation and development questions
 
 [60 new synthetic questions](../bench/eval-07b/grounded.jsonl) cover savings, FD/RD, cards, loans, EMI, charges, eligibility, lockers and features. Each language has 18 supported and two unsupported questions. These development questions informed the changes. The fixed [offline baseline](../bench/results-07b/fix/baseline.json) reached 1/54 and attempted two private routes for public EMI questions. That baseline had no model. The new replay used the development text project.
 
@@ -117,4 +146,4 @@ The [final replay](../bench/results-07b/fix/product-voice.json) used three calls
 
 **Generated answers missed the original 1.5 s median and 3 s p95 targets.** Five answers cited the expected rows. The Vetta fee, cheque book and tractor fee prompts received handoffs. The Hinglish recurring-deposit question elicited clarification. No raw audio or transcripts were retained. The [run report](reports/07b-speed-answers.md#d-054-method-and-evidence) includes two earlier attempts, a wrong vehicle row, a generic processing feature and the corrective checks. The [fix ledger](../bench/results-07b/fix/usage.json) totalled USD 0.592099602 of USD 1.00 including all attempts.
 
-**Next tests.** The orchestrator will perform independent scoring on the revised cascade. Bilingual review, human timing and longer calls with pauses remain open.
+**Next tests.** The orchestrator will grade the isolated 07c evaluation separately. Bilingual review, human timing and longer calls with pauses remain open.

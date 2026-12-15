@@ -1,0 +1,160 @@
+{
+  "bank": "SIMULATED",
+  "text_candidate": "2b3a7e20b8c222133550d6734b431b9b3b21e7c6",
+  "voice_candidate": "9114e59a993e1787ff93d8e22abcf97621f5329c",
+  "text": {
+    "routes": {
+      "writer": 34,
+      "public": 2
+    },
+    "language": {
+      "en": {
+        "n": 12,
+        "supported": 10,
+        "answered_with_evidence": 10,
+        "wrong_fact": 0,
+        "wrong_evidence": 0,
+        "unsupported": 2,
+        "correct_abstention": 2,
+        "transfer": 2,
+        "clarify": 0,
+        "private_route": 0,
+        "fallback": 12
+      },
+      "hi": {
+        "n": 12,
+        "supported": 10,
+        "answered_with_evidence": 10,
+        "wrong_fact": 0,
+        "wrong_evidence": 0,
+        "unsupported": 2,
+        "correct_abstention": 2,
+        "transfer": 2,
+        "clarify": 0,
+        "private_route": 0,
+        "fallback": 10
+      },
+      "hinglish": {
+        "n": 12,
+        "supported": 10,
+        "answered_with_evidence": 10,
+        "wrong_fact": 0,
+        "wrong_evidence": 0,
+        "unsupported": 2,
+        "correct_abstention": 2,
+        "transfer": 2,
+        "clarify": 0,
+        "private_route": 0,
+        "fallback": 12
+      }
+    },
+    "total": {
+      "n": 36,
+      "supported": 30,
+      "answered_with_evidence": 30,
+      "wrong_fact": 0,
+      "wrong_evidence": 0,
+      "unsupported": 6,
+      "correct_abstention": 6,
+      "transfer": 6,
+      "clarify": 0,
+      "private_route": 0,
+      "fallback": 34
+    },
+    "partial_flag": [
+      "hinglish-07"
+    ],
+    "misses": [],
+    "writer_ms": {
+      "n": 34,
+      "p50": 1199,
+      "p95": 1780
+    },
+    "manifest_count": 33
+  },
+  "audio": {
+    "n": 12,
+    "writes": 0,
+    "warmed": 99,
+    "ack_ms": {
+      "n": 6,
+      "p50": 1314,
+      "p95": 1320
+    },
+    "opening_used": 5,
+    "cached": {
+      "n": 5,
+      "correct": 5,
+      "misses": [],
+      "answers_ms": {
+        "n": 5,
+        "p50": 1250,
+        "p95": 1294
+      },
+      "correct_ms": {
+        "n": 5,
+        "p50": 1250,
+        "p95": 1294
+      },
+      "all_ms": {
+        "n": 5,
+        "p50": 1250,
+        "p95": 1294
+      }
+    },
+    "uncached": {
+      "n": 7,
+      "correct": 5,
+      "misses": [
+        [
+          "hinglish",
+          "hinglish-05"
+        ],
+        [
+          "hinglish",
+          "rates-5-0-2"
+        ]
+      ],
+      "answers_ms": {
+        "n": 6,
+        "p50": 4415,
+        "p95": 6221
+      },
+      "correct_ms": {
+        "n": 5,
+        "p50": 4415,
+        "p95": 6221
+      },
+      "all_ms": {
+        "n": 7,
+        "p50": 4415,
+        "p95": 6221
+      }
+    }
+  },
+  "packing": {
+    "bank": "SIMULATED",
+    "n": 30,
+    "any35": 30,
+    "all35": 30,
+    "sufficient": 30,
+    "multi": 20
+  },
+  "routing": {
+    "bank": "SIMULATED",
+    "n": 30,
+    "misroutes": 0
+  },
+  "checker": {
+    "historical_rejected": 18,
+    "mutations": 36,
+    "rejected": 36,
+    "paraphrases": 30,
+    "accepted": 30
+  },
+  "waiting_median_ms": {
+    "off": 30.770000000000003,
+    "on": 30.822000000000003
+  },
+  "reserved_nanodollars": 1117797266
+}
