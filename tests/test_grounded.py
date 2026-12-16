@@ -104,6 +104,7 @@ def test_public_cascade_retrieves_once_and_fails_closed(monkeypatch):
     from dialogue.session import Session
 
     model = Model("openai")
+    monkeypatch.setattr(generation, "propose", generation.historical_retrieval)
     session = Session(lambda _: pytest.fail("private submission"), "hi", provider=model)
     session.cascade = True
 
@@ -161,7 +162,7 @@ def test_public_cascade_retrieves_once_and_fails_closed(monkeypatch):
 
     assert run("पर्सनल लोन की अवधि 12 महीने से 60 महीने है।").citations
     bad = run("पर्सनल लोन की अवधि 12 महीने से 200 महीने है।")
-    assert bad.reason == "unknown" and bad.queue and "200" not in bad.text
+    assert bad.kind == "handoff" and bad.queue and "200" not in bad.text
 
 
 def test_table_corruptions_are_rejected():
@@ -191,7 +192,7 @@ def test_relevance_uses_requested_feature():
     assert not matches("23", "Effective 2026-04-23.")
 
 
-def test_writer_failure_retains_template_and_weak_query_cannot_publish(monkeypatch):
+def test_writer_failure_offers_help_and_weak_query_cannot_publish(monkeypatch):
     from dialogue import generation
     from dialogue.llm import Model
     from dialogue.session import Session
@@ -205,9 +206,11 @@ def test_writer_failure_retains_template_and_weak_query_cannot_publish(monkeypat
         lambda _: pytest.fail("private submission"), provider=Model("openai")
     )
     session.cascade = True
-    assert session.turn("Compare savings and FD").citations and stages == ["writer"]
+    assert session.turn("Compare savings and FD").kind == "handoff" and stages == [
+        "writer"
+    ]
     stages.clear()
-    assert session.turn("Are asteroid samples insured in a locker?").reason == "unknown"
+    assert session.turn("Are asteroid samples insured in a locker?").kind == "handoff"
     assert stages == ["writer"]
 
 

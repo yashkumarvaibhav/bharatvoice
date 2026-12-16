@@ -25,18 +25,9 @@ def test_frozen_intents_and_replies(monkeypatch):
             monkeypatch.setattr(
                 s.provider, "propose", lambda *_: pytest.fail("private")
             )
-            from kb.rate_table import tabular
-
-            frozen = public_cache.match(form, lang)
-            if any(tabular(p) for p in frozen.citations):
-                # Frozen audio is still digest-checked, but the product planner
-                # cannot bypass the new tariff table with a menu price.
-                monkeypatch.setattr("dialogue.generation.propose", lambda *_: [])
-                assert not s.turn(form).citations and s.route == "writer"
-                reply = frozen
-            else:
-                reply = s.turn(form)
-                assert s.route == "cache", form
+            reply = public_cache.match(form, lang)
+            monkeypatch.setattr("dialogue.generation.propose", lambda *_: [])
+            assert not s.turn(form).citations and s.route == "writer"
             assert reply.text == fact["responses"][lang]
             assert [p["id"] for p in reply.citations] == [
                 p["id"] for p in fact["sources"]

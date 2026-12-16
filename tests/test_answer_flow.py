@@ -1,4 +1,4 @@
-"""D-073 SIMULATED conversations through the real streaming parser and call adapter."""
+"""D-075 SIMULATED conversations through the real streaming parser and call adapter."""
 
 import json
 
@@ -51,90 +51,71 @@ def call(caller):
         session.close()
 
 
-def lookup(q, *slots, follow_up=False):
-    return draft(
-        q,
-        type="table_lookup",
-        status="table_lookup",
-        slots=list(slots),
-        follow_up=follow_up,
+def test_probe_contract():
+    from hashlib import sha256
+
+    from dialogue.generation import CACHE_PLAN
+    from dialogue.probe import SYSTEM
+
+    # Hash of SYSTEM in the owner-supplied conv-probe.py.
+    assert (
+        sha256(SYSTEM.encode()).hexdigest()
+        == "590e79b254fea12eaedb465ba9e98709b947a97a17c9096f4349f3053f44d6c5"
     )
+    schema = CACHE_PLAN["properties"]
+    assert set(schema) == {"parts", "reply"}
+    fields = schema["parts"]["items"]["properties"]
+    assert set(fields) == {"question", "status", "claims", "clarify"}
+    assert set(fields["claims"]["items"]["properties"]) == {
+        "passage_id",
+        "quote",
+        "say",
+    }
 
 
 def test_followup_and_changed_age(call, monkeypatch):
     turns = [
-        (
-            "regular domestic callable fd rate for 12 months?",
-            {
-                "tenure": "12 months",
-                "residency": "domestic",
-                "callable": "callable",
-                "customer_category": "regular",
-            },
-            "6.35%",
-        ),
-        ("add one more day", {}, "7.10%"),
-        ("the depositor is 67", {"customer_category": "regular"}, "7.60%"),
-        ("and for 16 months?", {"tenure": "16 months"}, "7.50%"),
-        ("instead age 45", {"age": "45"}, "7.00%"),
-        ("what about nre for that term?", {"residency": "nre"}, "7.00%"),
-        (
-            "aur domestic senior ke liye?",
-            {"residency": "domestic", "customer_category": "senior"},
-            "7.50%",
-        ),
+        ("regular domestic callable fd rate for 12 months?", 9, "6.35%"),
+        ("add one more day", 10, "7.10%"),
+        ("the depositor is 67", 10, "7.60%"),
+        ("and for 16 months?", 11, "7.50%"),
+        ("instead age 45", 11, "7.00%"),
     ]
     requests = fake(
-        monkeypatch,
-        [
-            lookup(
-                q,
-                {
-                    "family": "deposit",
-                    "product": "fd",
-                    "attribute": "rate",
-                    "conditions": changes,
-                },
-                follow_up=bool(i),
-            )
-            for i, (q, changes, _) in enumerate(turns)
-        ],
+        monkeypatch, [draft(q, claim(f"rates-2-0-{n}", v)) for q, n, v in turns]
     )
     for i, (q, _, value) in enumerate(turns):
         result = call.step(call.cursor, "turn", q)
-        assert result["kind"] == "answer" and value in result["text"], (
-            i,
-            result["text"],
-        )
-        assert len(requests) == i + 1
-        assert len(requests[-1][1]["messages"]) == 2 * i + 2
+        assert result["text"] == value
+        messages = requests[i][1]["messages"]
+        assert len(messages) == 2 * i + 2 and messages[-1] == {
+            "role": "user",
+            "content": q,
+        }
 
 
-def test_never_stream_or_transfer_context_without_value(call, monkeypatch):
-    q = "the depositor is 69, what is the fd rate for 14 months?"
-    context = claim("rates-2-0-2", "The slab is Less than 3 Crore.", "context")
+@pytest.mark.parametrize("fix", [True, False])
+def test_senior_retry_is_atomic(call, monkeypatch, fix):
+    q = "the depositor is 60, what is the fd rate for 14 months?"
+    context = claim("rates-2-0-2", "The slab is Less than 3 Crore.")
     wrong = claim("rates-2-0-10", "The rate is 7.10%.")
-    right = lookup(
-        q,
-        {
-            "family": "deposit",
-            "product": "fd",
-            "attribute": "rate",
-            "conditions": {"tenure": "14 months", "residency": "domestic"},
-        },
+    right = claim("rates-2-0-10", "The rate is 7.60%.")
+    requests = fake(
+        monkeypatch,
+        [draft(q, context, wrong), draft(q, context, right if fix else wrong)],
     )
-    fake(monkeypatch, [draft(q, context, wrong), right])
     heard = []
     token = current_claim.set(lambda text, *_: heard.append(text))
     try:
         view = call.step(call.cursor, "turn", q)
-        assert not heard and not view["sources"] and view["kind"] == "clarify"
-        assert "can't confirm" in view["text"] and "Accounts" in view["text"]
-        assert "slab" not in view["text"] and "Effective" not in view["text"]
-        view = call.step(call.cursor, "turn", q)
-        assert "7.60%" in view["text"] and "7.10%" not in view["text"]
     finally:
         current_claim.reset(token)
+    assert len(requests) == 2 and "7.6" in requests[1][1]["messages"][-1]["content"]
+    assert "7.10%" not in str(heard) + view["text"]
+    assert "slab" in view["text"] and "Effective" not in view["text"]
+    assert ("7.60%" in view["text"]) == fix
+    assert view["text"].count("Would you") == int(not fix)
+    assert call.session.provider.samples[-1]["drops"] == int(not fix)
 
 
 def test_terminal_current_cursor_has_explicit_reply(call, monkeypatch):
@@ -142,6 +123,8 @@ def test_terminal_current_cursor_has_explicit_reply(call, monkeypatch):
     requests = fake(monkeypatch, [draft(q, status="not_in_kb")])
     old = call.cursor
     view = call.step(old, "turn", q)
+    assert view["kind"] == "handoff"
+    view = call.step(call.cursor, "turn", "yes")
     assert view["kind"] == "acknowledged" and "ended" in view["text"]
     with pytest.raises(Stale):
         call.step(old, "turn", q)
@@ -166,24 +149,16 @@ def test_terminal_current_cursor_has_explicit_reply(call, monkeypatch):
 )
 def test_two_products_and_missing_side(lang, q, monkeypatch):
     q = q.casefold()
-    a = {
-        "family": "credit",
-        "product": "credit card",
-        "variant": "Altura",
-        "attribute": "annual fee",
-    }
-    b = a | {"variant": "Vetta"}
-    fake(monkeypatch, [lookup(q, a, b), lookup(q, a, b | {"attribute": "unsupported"})])
+    a = claim("rates-5-0-2", "Altura ₹199.")
+    b = claim("rates-5-0-4", "Vetta ₹2,999.")
+    fake(monkeypatch, [draft(q, a, b), draft(q, a, status="not_in_kb")])
     (good,) = propose(Model("openai"), q, lang)
-    assert len(good.reply.citations) == 2 and not good.reply.queue
     assert (
-        "2,999" in good.reply.text
-        and "199" in good.reply.text
-        and "2800" in good.reply.text
+        good.reply.text == "Altura ₹199. Vetta ₹2,999."
+        and len(good.reply.citations) == 2
     )
-    (partial,) = propose(Model("openai"), q, lang)
-    assert partial.reply.queue and len(partial.reply.citations) == 1
-    assert "Vetta" in partial.reply.text
+    partial, gap = propose(Model("openai"), q, lang)
+    assert partial.reply.text == a["say"] and gap.reply.queue == "Cards"
 
 
 def test_distinct_cases_keep_direction():
@@ -210,7 +185,7 @@ def test_option_labels_and_fragment(monkeypatch):
     fake(
         monkeypatch,
         [
-            draft(q, status="clarify", options=["Xpress EMI", "Instant EMI"]),
+            draft(q, status="clarify", clarify="Xpress EMI ya Instant EMI?"),
             draft(
                 other,
                 claim("assets-p9", "Personal loan tenure is 12 months to 60 months."),
@@ -223,7 +198,7 @@ def test_option_labels_and_fragment(monkeypatch):
         == "Xpress EMI ya Instant EMI?"
     )
     reply = propose(Model("openai"), other, "en")[0].reply
-    assert "60 months" in reply.text and "group" not in reply.text
+    assert "60 months" in reply.text and "group" in reply.text
 
 
 @pytest.mark.parametrize(
@@ -241,46 +216,84 @@ def test_public_terms_stay_public(q):
     assert public_only("my actual balance?") == ""
 
 
-def test_partial_hindi_offer_does_not_transfer(call, monkeypatch):
-    q = "Altura और Vetta की सालाना फीस कितनी है?".casefold()
-    a = {
-        "family": "credit",
-        "product": "credit card",
-        "attribute": "annual fee",
-        "variant": "Altura",
-    }
-    fake(
-        monkeypatch,
-        [
-            lookup(q, a, a | {"variant": "Vetta", "attribute": "missing"}),
-            lookup(q, a, a | {"variant": "Vetta"}),
-        ],
+@pytest.mark.parametrize(
+    "lang,q,private,speech,no,yes",
+    [
+        (
+            "en",
+            "personal loan tenure?",
+            "my emi",
+            "The term is 12 to 60 months.",
+            "no",
+            "yes",
+        ),
+        (
+            "hi",
+            "लोन की अवधि कितनी है?",
+            "मेरी ईएमआई कितनी है",
+            "अवधि 12 से 60 महीने है।",
+            "नहीं",
+            "हाँ",
+        ),
+        (
+            "hinglish",
+            "loan tenure kitna hai?",
+            "meri emi",
+            "Tenure 12 se 60 months hai.",
+            "nahi",
+            "haan",
+        ),
+    ],
+)
+def test_offer_decline_new_question_verify_and_accept(
+    call, caller, monkeypatch, lang, q, private, speech, no, yes
+):
+    call.session.language = lang
+    good = claim("assets-p9", speech)
+    gap = draft(q, status="not_in_kb")
+    requests = fake(monkeypatch, [gap, gap, draft(q, good, good), gap])
+
+    def step(text):
+        result = call.step(call.cursor, "turn", text)
+        assert result["text"]
+        return result
+
+    assert step(q)["kind"] == "handoff"
+    assert step(no)["kind"] == "clarify"
+    assert step(q)["kind"] == "handoff"
+    mixed = step(q + " " + private + "?")
+    assert (
+        mixed["kind"] == "verify"
+        and mixed["text"].startswith(speech)
+        and mixed["text"].count(speech) == 1
     )
-    first = call.step(call.cursor, "turn", q)
-    assert first["kind"] == "answer" and "पुष्टि नहीं" in first["text"]
-    second = call.step(call.cursor, "turn", q)
-    assert second["kind"] == "answer" and "2,999" in second["text"]
+    assert private not in str(requests[-1][1]["messages"][1:])
+    assert call.step(call.cursor, "verify", caller.entry.code)["kind"] == "read"
+    assert step(private)["kind"] == "read"
+    assert step(q)["kind"] == "handoff"
+    end = step(yes)
+    assert end["kind"] == "acknowledged" and end["summary"] and len(requests) == 4
 
 
-def test_table_part_ignores_all_writer_prices(call, monkeypatch):
+def test_independent_quote_and_number_checks(monkeypatch):
+    q = "personal loan tenure?"
+    good = claim("assets-p9", "It runs up to 60 months.")
+    quote = good | {"quote": good["quote"].swapcase()}
+    number = good | {"say": "It runs up to 61 months."}
+    requests = fake(monkeypatch, [draft(q, quote, number, good)])
+    model = Model("openai")
+    (answer,) = propose(model, q, "en")
+    assert answer.reply.text == good["say"] and len(requests) == 1
+    assert model.samples[-1]["rejections"] == ["quote", "number"]
+
+
+def test_wrong_fee_corrected_from_allowed_rows(call, monkeypatch):
     q = "how much is the neft outward charge for ₹10 thousand?"
-    item = {
-        "product": "NEFT",
-        "attribute": "fee",
-        "amount": "10 thousand",
-        "direction": "outward",
-    }
     requests = fake(
         monkeypatch,
-        [
-            draft(
-                q,
-                claim("rates-7-0-5", "The fee is ₹999."),
-                type="table_lookup",
-                slots=[item],
-            )
-        ],
+        [draft(q, claim("rates-7-0-5", f"The fee is ₹{v}.")) for v in (10, 2)],
     )
     view = call.step(call.cursor, "turn", q)
-    assert "₹ 2/" in view["text"] and "999" not in view["text"]
-    assert "[rates-7-0-5]" not in requests[0][1]["messages"][0]["content"]
+    assert view["text"] == "The fee is ₹2."
+    assert "[rates-7-0-5]" in requests[0][1]["messages"][0]["content"]
+    assert len(requests) == 2 and call.session.provider.samples[-1]["mismatches"] == 1

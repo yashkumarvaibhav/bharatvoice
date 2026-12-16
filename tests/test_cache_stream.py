@@ -99,16 +99,14 @@ def test_request_local_fallback(monkeypatch, failure):
 def test_empty_retry_both_then_handoff(monkeypatch, invalid):
     requests = fake(monkeypatch, [invalid] * 4)
     (p,) = propose(Model("openai"), QUESTION, "en")
-    assert [host for host, _ in requests] == ["api.openai.com"] * 2 + [
-        "api.meta.ai"
-    ] * 2
+    assert [host for host, _ in requests] == ["api.openai.com", "api.meta.ai"]
     assert p.reply.text and p.reply.queue == "Loans"
 
 
 def test_empty_then_valid(monkeypatch):
     requests = fake(monkeypatch, ["", VALID])
     assert propose(Model("openai"), QUESTION, "en")[0].reply.citations
-    assert [host for host, _ in requests] == ["api.openai.com"] * 2
+    assert [host for host, _ in requests] == ["api.openai.com", "api.meta.ai"]
 
 
 def test_wall_deadline(monkeypatch):
@@ -135,8 +133,8 @@ def test_limited_public_context():
             "reply_language": "English",
         },
     )
-    assert len(turns) == 16
-    assert all(x not in str(turns) for x in ("discarded", "private", "emi"))
+    assert len(turns) == 18 and "discarded" in str(turns)
+    assert all(x not in str(turns) for x in ("private", "emi"))
     assert writer.public_only("my account ending 1234") == ""
     q = "what about regular?"
     assert "senior" not in cache_scope(q, q, [{"question": q}], [("senior fd", "")])

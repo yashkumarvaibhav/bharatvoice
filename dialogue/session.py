@@ -488,12 +488,7 @@ class Session:
                 from dialogue.evidence import turn_language
 
                 self.language = turn_language(q, self.language)
-            cached = match(q, self.language)
-            if cached and self.product_model:
-                from kb.rate_table import tabular
-
-                if any(tabular(p) for p in cached.citations):
-                    cached = None
+            cached = None if self.product_model else match(q, self.language)
         if cached:
             self.clear()
             self.public_history.append((q, cached.text))
@@ -1068,52 +1063,25 @@ class Session:
             self.previous_public = original
             self.clear()
             self.parsed = None
-            from dialogue.generation import cache_enabled
+            from dialogue.probe import offer, unique
 
-            if parts and all(p.reply for p in parts) and cache_enabled():
-                # Keep every public outcome, including gaps alongside answers.
-                missing = any(p.kind == "not_in_kb" for p in parts)
-                replies = [p.reply for p in parts]
-                return Reply(
-                    self.language,
-                    "handoff"
-                    if missing
-                    else "clarify"
-                    if any(r.kind == "clarify" for r in replies)
-                    else "answer",
-                    " ".join(r.text for r in replies),
-                    next((r.queue for r in replies if r.queue), None),
-                    tuple(c for r in replies for c in r.citations),
-                )
-            good = [p.reply for p in parts if p.reply and p.reply.kind == "answer"]
-            gaps = [
-                p.reply
-                for p in parts
-                if p.reply and p.reply.queue and p.reply.kind != "answer"
-            ]
-            if good and gaps:
-                return replace(
-                    gaps[0],
-                    text=" ".join(r.text for r in [*good, gaps[0]]),
-                    citations=tuple(c for r in good for c in r.citations),
-                )
-            if not parts and self.journey(original):
-                return self.lookup(q)
-            if not parts or any(not p.reply or p.reply.queue for p in parts):
-                return self.decline(
-                    "unknown",
-                    next(
-                        (p.reply.queue for p in parts if p.reply and p.reply.queue),
-                        team(original),
-                    ),
-                )
+            replies = [p.reply for p in parts if p.reply]
+            gaps = list(dict.fromkeys(r.queue for r in replies if r.queue))
+            lines = [r.text for r in replies if not r.queue]
+            if not replies:
+                return offer(self.language, team(original))
+            if gaps:
+                lines.append(offer(self.language, gaps[0]).text)
             return Reply(
                 self.language,
-                "clarify"
-                if any(p.reply.kind == "clarify" for p in parts)
+                "handoff"
+                if gaps
+                else "clarify"
+                if any(r.kind == "clarify" for r in replies)
                 else "answer",
-                " ".join(p.reply.text for p in parts),
-                citations=tuple(p for part in parts for p in part.reply.citations),
+                unique(lines),
+                gaps[0] if gaps else None,
+                tuple(c for r in replies for c in r.citations),
             )
         reply = copy(self).lookup(q)
         if reply.kind == "clarify" or reply.citations:

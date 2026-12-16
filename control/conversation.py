@@ -4,8 +4,9 @@ import re
 from dataclasses import replace
 
 from dialogue.actions import channel_change
-from dialogue.answers import Reply
+from dialogue.answers import Reply, say
 from dialogue.holdings import intent
+from dialogue.probe import unique
 from dialogue.questions import (
     ACTION,
     PRIVATE,
@@ -101,7 +102,7 @@ class Conversation:
                     and intent(q, self.holding, self.slot)
                     and not PRIVATE.search(q)
                 )
-                and (multi or public_only(q))
+                and public_only(q)
             ):
                 from dialogue.evidence import turn_language
 
@@ -116,39 +117,25 @@ class Conversation:
                     s.previous_public or self.holding,
                     s.public_history,
                 )
-                # Recover independently identifiable reads omitted during
-                # splitting. Never infer an action or a target from a draft.
-                if multi and not ACTION.search(q):
-                    for clause in re.split(r"[?।;]|,(?!\d)|\b(?:and|aur|then)\b|और", q):
-                        clause = clause.strip()
-                        request = intent(clause)
-                        if not request or request.intent not in READ_FIELDS:
-                            continue
-                        if any(
-                            p.field == request.intent
-                            and (clause in p.question or p.question in clause)
-                            for p in parts
-                        ):
-                            continue
+                # Reconstruct protected parts only from the redacted caller.
+                for clause in re.split(
+                    r"[?।;]|,(?!\d)|\b(?:and|aur|then|also)\b|और", q
+                ):
+                    clause = clause.strip()
+                    if not clause:
+                        continue
+                    request = intent(clause)
+                    if ACTION.search(clause):
+                        parts.append(Part(clause, "action", None))
+                    elif request and request.intent in READ_FIELDS:
                         parts.append(Part(clause, "personal", None, request.intent))
+                    elif not public_only(clause):
+                        parts.append(Part(clause, "personal", None, "unavailable"))
                 s.previous_public = " ".join(
                     p.question for p in parts if p.kind == "public"
                 )
-                parts.sort(key=lambda p: q.find(p.question))
-                families = {team(p.question) for p in parts} - {"General"}
+                parts.sort(key=lambda p: q.find(p.question.casefold()))
                 for n, part in enumerate(parts, 1):
-                    if (
-                        part.reply
-                        and part.reply.queue == "General"
-                        and len(families) == 1
-                        and re.search(
-                            r"\b(?:its|that|this|same|discount|reduction|concession|uski|uska)\b|उसकी|उसका|उसे|छूट",
-                            part.question,
-                        )
-                    ):
-                        part = replace(
-                            part, reply=replace(part.reply, queue=next(iter(families)))
-                        )
                     self.items.append(
                         Question(
                             n,
@@ -308,147 +295,90 @@ class Conversation:
         return self.advance(reply) if self.current else reply
 
     def advance(self, resume=None, original=None):
+        """Drain public, then protected work. Only a keypad or clarification pauses it."""
         s = self.session
         lines = []
         sources = {}
+        last = resume
         private = False
-        last = None
         self.direct = False
         while resume or self.remaining:
             if resume:
-                reply = resume
-                resume = None
+                reply, resume = resume, None
             else:
                 self.current = self.remaining.pop(0)
                 reply = self.execute(
                     self.current, original if len(self.items) == 1 else None
                 )
             item = self.current
+            last = reply
             item.outcome = status(reply.kind)
             if not self.planned and item.topic != "restricted enquiry":
                 item.parts = tuple(outcomes(item.text, reply.kind))
-            if reply.queue:
-                chosen = canonical_team(reply.queue)
-                if chosen == "General" and reply.reason not in {
-                    "override",
-                    "owner",
-                    "secret",
-                    "number",
-                    "Human requested",
-                }:
-                    chosen = team(item.text)
-                item.team = chosen
-                if reply.kind == "handoff" and chosen != canonical_team(reply.queue):
-                    reply = replace(reply, queue=chosen)
-            else:
-                item.team = None
-            last = reply
-            private |= reply.kind == "read"
             sources.update({p["id"]: p for p in reply.citations})
-            if (
-                self.planned
-                and item.checked
-                and reply.kind == "clarify"
-                and reply.queue
-            ):
-                # A check failed. Offer assistance without delivering a ticket.
-                lines.append(reply.text)
-                continue
-            if self.planned and item.checked and reply.kind == "clarify":
-                self.clarifications.append(reply)
-                continue
-            if (
-                len(self.items) > 1
-                and reply.kind == "clarify"
-                and not s.labels
-                and not s.asking
-                and not s.card
-                and (self.planned or not reply.text.endswith(("?", "？")))
-            ):
-                item.team = team(item.text)
-                self.unresolved.append(item)
-                continue
-            if reply.kind in {"verify", "confirm", "clarify"}:
-                # Every other personal read is covered by the same verification
-                # gate. No private operation is dispatched while paused.
-                if reply.kind == "verify" and s.awaiting and s.active:
-                    self.pending_reads = [
-                        (item, s.active),
-                        *((other, None) for other in self.remaining),
-                    ]
-                    self.remaining = []
-                for other in self.remaining or [i for i, _ in self.pending_reads[1:]]:
-                    other.outcome = (
-                        "verify"
-                        if reply.kind == "verify" and other.private
-                        else "clarify"
-                    )
-                return replace(
-                    reply,
-                    text=" ".join([*lines, reply.text]),
-                    citations=tuple(sources.values()),
-                )
-            if (
-                reply.kind == "handoff"
-                or not item.checked
-                and reply.kind == "answer"
-                and reply.queue
-                and any(
-                    x in reply.text for x in ("can't verify", "पुष्टि नहीं", "verify nahi")
-                )
-            ):
-                item.team = item.team or team(item.text)
-                if reply.kind == "answer":
-                    leftover = Question(
-                        len(self.items) + 1,
-                        "",
-                        False,
-                        item.topic + " details",
-                        "transfer",
-                        item.team,
-                    )
-                    self.items.append(leftover)
-                    self.unresolved.append(leftover)
-                    if len(self.items) == 2 and not self.remaining:
-                        return reply
-                else:
+            private |= reply.kind == "read"
+            if reply.queue:
+                item.team = canonical_team(reply.queue)
+                if item.team == "General" and not reply.reason:
+                    item.team = team(item.text)
+                if reply.kind == "handoff":
                     self.unresolved.append(item)
-                if len(self.items) > 1 and reply.kind == "handoff" and not item.checked:
+                    item.outcome = "offered"
+                    if len(self.items) == 1 and not item.checked:
+                        return reply
                     continue
-            if self.planned and reply.kind == "handoff" and item.checked:
-                from dialogue.generation import unconfirmed
-
-                lines.append(unconfirmed(s.language, None, item.text).text)
-            elif not (len(self.items) > 1 and reply.kind == "handoff"):
-                lines.append(reply.text)
-        if self.clarifications:
-            prompt = self.clarifications.pop(0)
-            lines.extend(r.text for r in self.clarifications)
-            self.clarifications.clear()
-            return replace(
-                prompt,
-                text=" ".join([*lines, prompt.text]),
-                citations=tuple(sources.values()),
-            )
-        if len(self.items) == 1:
+            if reply.kind == "verify" and s.awaiting and s.active:
+                self.pending_reads = [
+                    (item, s.active),
+                    *((other, None) for other in self.remaining),
+                ]
+                self.remaining = []
+                for other, _ in self.pending_reads:
+                    other.outcome = "verify"
+                topics = ", ".join(
+                    dict.fromkeys(i.topic for i, _ in self.pending_reads)
+                )
+                lines.append(
+                    {
+                        "en": f"For {topics},",
+                        "hi": f"{topics} के लिए,",
+                        "hinglish": f"{topics} ke liye,",
+                    }[s.language]
+                )
+            lines.append(reply.text)
             if (
-                self.planned
-                or s.product_model
-                and item.private
-                and reply.kind == "handoff"
-                and not reply.reason
-            ) and self.unresolved:
-                return self.transfer(self.unresolved[0].team, lines, sources)
-            return last
+                reply.kind in {"verify", "confirm"}
+                or reply.kind == "clarify"
+                and not item.checked
+            ):
+                return replace(
+                    reply, text=unique(lines), citations=tuple(sources.values())
+                )
+            if reply.kind == "clarify":
+                self.clarifications.append(reply)
         if self.unresolved:
             self.choices = list(dict.fromkeys(i.team for i in self.unresolved))
             if len(self.choices) > 1:
                 return self.choice(lines, sources)
-            return self.transfer(self.choices[0], lines, sources)
-        return Reply(
-            s.language,
-            "read" if private else last.kind,
-            " ".join(lines),
+            target = self.choices.pop()
+            topics = ", ".join(dict.fromkeys(i.topic for i in self.unresolved))
+            gap = say(
+                s.language,
+                "handoff",
+                f"I can't confirm that part ({topics}).",
+                f"मैं इस हिस्से की पुष्टि नहीं कर सकती ({topics})।",
+                f"Main yeh hissa confirm nahi kar sakti ({topics}).",
+                target,
+            )
+            return replace(
+                gap, text=unique([*lines, gap.text]), citations=tuple(sources.values())
+            )
+        if not last:
+            return s.offer("General")
+        return replace(
+            last,
+            kind="clarify" if self.clarifications else "read" if private else last.kind,
+            text=unique(lines) or s.offer("General").text,
             citations=tuple(sources.values()),
         )
 
@@ -465,13 +395,18 @@ class Conversation:
         return Reply(
             lang,
             "clarify",
-            " ".join([*lines, prompt]),
+            unique([*lines, prompt]),
             citations=tuple(sources.values()),
         )
 
     def choose(self, text):
         q = redact(text)
         if not q or forbidden(q):
+            return self.start(text)
+        if re.search(
+            r"[?？]|\b(what|how|when|why|where|which|can|tell|is|does|kya|kitna|kaise)\b|क्या|कितन|कैसे",
+            q,
+        ):
             return self.start(text)
         matches = [
             name for name in self.choices if name.lower() in q or team(q) == name
@@ -484,9 +419,14 @@ class Conversation:
             ]
             best = max(n for n, _ in overlaps)
             candidates = {name for n, name in overlaps if n == best and n}
-            return self.transfer(
-                candidates.pop() if len(candidates) == 1 else "General", [], {}
-            )
+            if len(candidates) == 1:
+                return self.transfer(candidates.pop(), [], {})
+            if re.fullmatch(
+                r"(?:any(?:one| team)?|general|kisi se bhi|कोई भी|any of them)[.!। ]*",
+                q,
+            ):
+                return self.transfer("General", [], {})
+            return self.start(text)
         return self.transfer(matches[0], [], {})
 
     def transfer(self, target, lines, sources):

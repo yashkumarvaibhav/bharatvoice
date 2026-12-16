@@ -4,17 +4,17 @@ from dialogue.answers import approved_passages
 from dialogue.evidence import check
 from dialogue.generation import prefix
 from dialogue.grounding import Rejected
-from kb.rate_table import tabular
 
 
 def test_prefix_is_complete_and_stable():
     rows = approved_passages()
-    lines = prefix().split("KB:\n")[-1].splitlines()
-    assert lines == [
-        f"[{p['id']}] {' > '.join(p['section'])} :: {p['text'].replace(chr(10), ' ')}"
-        for p in rows.values()
-        if not tabular(p)
-    ]
+    lines = prefix().split("KNOWLEDGE BASE:\n")[-1]
+    assert lines == "\n".join(
+        [
+            f"[{p['id']}] {' > '.join(p['section'])} :: {p['text']}"
+            for p in rows.values()
+        ]
+    )
 
 
 @pytest.mark.parametrize(
@@ -60,7 +60,7 @@ def test_core_only_rate_evidence(monkeypatch):
     core = generation.core()
     assert core == generation.core() and len(core) < len(prefix()) // 3
     assert all(f"[{key}]" not in core for key in rates)
-    assert "table_lookup" in core and "table_lookup" in prefix()
+    assert "table_lookup" in core and "table_lookup" not in prefix()
     assert all(f"[{key}]" not in core for key in rows.keys() - rates)
     q = "what is the loan tenure?"
     model = Model("openai")
@@ -87,7 +87,7 @@ def test_core_only_rate_evidence(monkeypatch):
 
     monkeypatch.setattr(generation, "retrieve", lambda *_: ("", []))
     monkeypatch.setattr(generation, "completion", fabricated)
-    (part,) = generation.propose(model, q, "en")
+    (part,) = generation.historical_retrieval(model, q, "en")
     assert part.reply.kind == "handoff" and model.samples[-1]["rejections"] == [
         "unseen",
     ]
@@ -158,7 +158,7 @@ def test_planner_cannot_decline_before_search(monkeypatch):
 
     monkeypatch.setattr(generation, "completion", complete)
     monkeypatch.setattr(generation, "retrieve", search)
-    (part,) = generation.propose(model, q, "en")
+    (part,) = generation.historical_retrieval(model, q, "en")
     assert calls == ["PLAN", "search", "ANSWER"] and part.reply.citations == (row,)
 
 
@@ -211,7 +211,7 @@ def test_misclassified_public_fields_retrieved(monkeypatch, q):
 
     monkeypatch.setattr(generation, "completion", complete)
     monkeypatch.setattr(generation, "retrieve", retrieve)
-    (part,) = generation.propose(Model("openai"), q, "en")
+    (part,) = generation.historical_retrieval(Model("openai"), q, "en")
     assert part.reply.kind == "clarify" and part.reply.text == "What amount?"
     assert calls == ["PLAN", "ANSWER"]
 
@@ -266,7 +266,7 @@ def test_invalid_sheet_gets_search_and_logs_all_claims(monkeypatch):
 
     monkeypatch.setattr(generation, "completion", run)
     monkeypatch.setattr(generation, "retrieve", lambda *_: (row["text"], [row["id"]]))
-    (part,) = generation.propose(model, q, "en")
+    (part,) = generation.historical_retrieval(model, q, "en")
     assert part.reply.citations == (row,)
     assert model.samples[-1]["rejected_claims"] == [
         {"part": 0, "claim": 0, "reason": "table_only"},
@@ -303,12 +303,7 @@ def test_ambiguous_tariff_uses_one_trusted_slot(monkeypatch, question, slot):
         "completion",
         lambda *_: {
             "parts": [
-                {
-                    "question": question,
-                    "type": "public",
-                    "status": "retrieve",
-                    "team": "General",
-                }
+                {"question": question, "status": "clarify", "clarify": f"Which {slot}?"}
             ]
         },
     )

@@ -1,5 +1,6 @@
 """Serial, in-memory SIMULATED adapter. No raw text or keypad values in call state."""
 
+import re
 from dataclasses import replace
 from datetime import date
 from secrets import token_urlsafe
@@ -178,6 +179,31 @@ class LocalCall:
                 )
                 return self.view(notice, include_plan=False)
             raise Stale
+        if (
+            action == "turn"
+            and not self.session.return_offered
+            and (self.handoff.offer or self.plan.choices)
+        ):
+            answer = redact(value).strip(" .,!?।")
+            if re.fullmatch(
+                r"(?:yes|please do|sure|ok(?:ay)?|haan?|han|हाँ|हां|जी हाँ|जी हां)(?: please| ji| जी)?",
+                answer,
+            ):
+                if self.plan.choices:
+                    return self.view(self.plan.choice([], {}))
+                action = "accept"
+            elif re.fullmatch(
+                r"(?:no|nope|nahi[n]?|नहीं|नही|मत)(?: thanks| thank you| ji| जी)?",
+                answer,
+            ):
+                self.plan.reset()
+                reply = self.session.say(
+                    "clarify",
+                    "Okay. How else can I help?",
+                    "ठीक है। और क्या मदद कर सकती हूँ?",
+                    "Theek hai. Aur kya help kar sakti hoon?",
+                )
+                return self.view(self.handoff.observe(reply))
         if action in ("accept", "retry"):
             if (
                 not self.handoff.offer
@@ -187,6 +213,10 @@ class LocalCall:
                 raise Stale
             reply = self.handoff.accept(available=not self.offline)
             self.offline = False
+            if self.handoff.summary:
+                reply = replace(
+                    reply, text=", ".join(self.handoff.summary) + ". " + reply.text
+                )
         else:
             if action == "readback" and getattr(value, "kind", None) == "clarify":
                 from dialogue.questions import Question

@@ -63,8 +63,16 @@ def messages(instruction, data):
     caller = public_only(data["caller"])
     if not caller:
         raise Rejected("private")
-    result = [{"role": "system", "content": instruction}]
-    for question, reply in data.get("history", ())[-8:]:
+    result = [
+        {
+            "role": "system",
+            "content": instruction
+            + "\nReply language: "
+            + data["reply_language"]
+            + ". Omit effective dates unless asked.",
+        }
+    ]
+    for question, reply in data.get("history", ()):
         if question and question == public_only(question) and not UNSAFE.search(reply):
             result.extend(
                 [
@@ -75,9 +83,11 @@ def messages(instruction, data):
     result.append(
         {
             "role": "user",
-            "content": f"Reply language: {data['reply_language']}\nCaller: {caller}",
+            "content": caller,
         }
     )
+    if data.get("correction"):
+        result.append({"role": "system", "content": data["correction"]})
     return result
 
 
@@ -176,23 +186,6 @@ def parse(content):
     if not 1 <= len(draft["parts"]) <= 12:
         raise Rejected("parts")
     for p in draft["parts"]:
-        if p.get("type") == "table_lookup" or p.get("status") == "table_lookup":
-            if not isinstance(p.get("question"), str) or not p["question"].strip():
-                raise Rejected("question")
-            # Discard any generated prose, price, citation, action or field.
-            slots = p.get("slots", p.get("lookups", []))
-            follow = p.get("follow_up") is True
-            question = p["question"]
-            p.clear()
-            p.update(
-                question=question,
-                type="table_lookup",
-                status="table_lookup",
-                slots=slots,
-                follow_up=follow,
-                claims=[],
-            )
-            continue
         if not isinstance(p.get("question"), str) or p["status"] not in (
             "answered",
             "not_in_kb",
@@ -246,82 +239,84 @@ def answer(model, instruction, data, cap):
 
     key = sha256((DIGEST + instruction).encode()).hexdigest()
     for provider, name, url, a, cached_rate, b in PROVIDERS:
-        for attempt in range(2):
-            start = monotonic()
-            if (
-                start >= deadline
-                or provider == "meta"
-                and not os.getenv("META_MODEL_API_KEY")
-            ):
-                break
-            sample = {
-                "stage": "writer",
-                "attempt": attempt + 1,
-                "model": name,
-                "provider": provider,
-                "status": "error",
-            }
-            request = {
-                "messages": turns,
-                "model": name,
-                "reasoning_effort": "low",
-                "stream": True,
-                "stream_options": {"include_usage": True},
-                "response_format": {"type": "json_object"},
-            }
-            if provider == "openai":
-                request.update(
-                    store=False, prompt_cache_key=key, max_completion_tokens=cap
-                )
-            else:
-                request.update(max_tokens=cap)
-            # Published OpenAI token count plus instruction/framing headroom.
-            bound = (
-                (68000 if provider == "openai" else len(instruction.encode()))
-                + len(json.dumps(turns[1:], ensure_ascii=False).encode())
-                + 1024
-            )
+        start = monotonic()
+        if (
+            start >= deadline
+            or provider == "meta"
+            and not os.getenv("META_MODEL_API_KEY")
+        ):
+            continue
+        sample = {
+            "stage": "writer",
+            "attempt": 1,
+            "model": name,
+            "provider": provider,
+            "status": "error",
+        }
+        request = {
+            "messages": turns,
+            "model": name,
+            "reasoning_effort": "low",
+            "stream": True,
+            "stream_options": {"include_usage": True},
+            "response_format": {"type": "json_object"},
+        }
+        if provider == "openai":
+            request.update(store=False, prompt_cache_key=key, max_completion_tokens=cap)
+        else:
+            request.update(max_tokens=cap)
+        # Published OpenAI token count plus instruction/framing headroom.
+        bound = (
+            (68000 if provider == "openai" else len(instruction.encode()))
+            + len(json.dumps(turns[1:], ensure_ascii=False).encode())
+            + 1024
+        )
+        try:
             ticket = budget.reserve(provider, "writer-" + name, a * bound + b * cap)
+        except RuntimeError:
+            if provider == "openai" and os.getenv("META_MODEL_API_KEY"):
+                continue
+            raise
+        try:
+            content, usage = receive(
+                model, provider, url, request, deadline, data.get("progress")
+            )
+            if usage:
+                n, m = usage["prompt_tokens"], usage["completion_tokens"]
+                cached = (usage.get("prompt_tokens_details") or {}).get(
+                    "cached_tokens", 0
+                )
+                budget.settle(
+                    ticket,
+                    n,
+                    m,
+                    rates=(a, b),
+                    cached=cached,
+                    cache_rate=cached_rate,
+                )
+                sample.update(prompt=n, completion=m, cached=cached)
             try:
-                content, usage = receive(
-                    model, provider, url, request, deadline, data.get("progress")
-                )
-                if usage:
-                    n, m = usage["prompt_tokens"], usage["completion_tokens"]
-                    cached = (usage.get("prompt_tokens_details") or {}).get(
-                        "cached_tokens", 0
-                    )
-                    budget.settle(
-                        ticket,
-                        n,
-                        m,
-                        rates=(a, b),
-                        cached=cached,
-                        cache_rate=cached_rate,
-                    )
-                    sample.update(prompt=n, completion=m, cached=cached)
-                try:
-                    draft = parse(content)
-                except (ValueError, TypeError, KeyError, AttributeError):
-                    sample["status"] = "invalid"
-                    if getattr(data.get("progress"), "published", False):
-                        raise Rejected("published") from None
-                    continue
-                sample["status"] = "ok"
-                return draft
-            except budget.Limit:
-                raise
-            except Exception as exc:  # noqa: BLE001 - never retain provider payloads
-                sample["status"] = getattr(
-                    getattr(exc, "response", None), "status_code", type(exc).__name__
-                )
+                draft = parse(content)
+            except (ValueError, TypeError, KeyError, AttributeError):
+                sample["status"] = "invalid"
                 if getattr(data.get("progress"), "published", False):
-                    raise Rejected("unavailable") from None
-                break
-            finally:
-                sample["ms"] = round(1000 * (monotonic() - start))
-                model.samples.append(sample)
-                logging.getLogger(__name__).info(
-                    "public writer %s %s", provider, sample["status"]
-                )
+                    raise Rejected("published") from None
+                continue
+            sample["status"] = "ok"
+            return draft
+        except budget.Limit:
+            raise
+        except Exception as exc:  # noqa: BLE001 - never retain provider payloads
+            sample["status"] = getattr(
+                getattr(exc, "response", None), "status_code", type(exc).__name__
+            )
+            if getattr(data.get("progress"), "published", False):
+                raise Rejected("unavailable") from None
+            continue
+        finally:
+            sample["ms"] = round(1000 * (monotonic() - start))
+            model.samples.append(sample)
+            logging.getLogger(__name__).info(
+                "public writer %s %s", provider, sample["status"]
+            )
     raise Rejected("unavailable")

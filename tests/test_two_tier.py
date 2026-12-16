@@ -125,15 +125,17 @@ def test_one_call_drops_only_failed_claims(monkeypatch, survivor):
 
     monkeypatch.setattr(generation, "completion", complete)
     model = Model("openai")
-    (part,) = generation.propose(model, q, "en")
-    assert len(calls) == 1
+    parts = generation.propose(model, q, "en")
+    assert len(calls) == 2 and "correction" in calls[-1]
     assert model.samples[-1]["kb_hash"] == DIGEST
-    assert model.samples[-1]["rejections"] == ["table_only"] * (1 + int(survivor))
-    assert part.reply.queue == "Loans" and "processing" in part.reply.text
-    assert not part.reply.citations and "%" not in part.reply.text
+    assert model.samples[-1]["rejections"] == ["table"]
+    assert parts[-1].reply.queue == "Loans"
+    assert len(parts) == 1 + int(survivor)
+    if survivor:
+        assert parts[0].reply.text == "Up to 4%."
 
 
-def test_legacy_column_warning_does_not_trigger_repair(monkeypatch):
+def test_wrong_column_retries_once(monkeypatch):
     q = "personal loan processing fee"
     proposal = {
         "question": q,
@@ -144,9 +146,7 @@ def test_legacy_column_warning_does_not_trigger_repair(monkeypatch):
     monkeypatch.setattr(generation, "completion", lambda *_: {"parts": [proposal]})
     model = Model("openai")
     (part,) = generation.propose(model, q, "en")
-    assert not part.reply.citations and model.samples[-1]["rejections"] == [
-        "table_only"
-    ]
+    assert not part.reply.citations and model.samples[-1]["rejections"] == ["table"]
 
 
 @pytest.mark.parametrize(
@@ -222,7 +222,7 @@ def test_one_cache_call_and_missing_question(monkeypatch):
         Model("openai"), "what is personal loan tenure? what is the card fee?", "en"
     )
     assert calls == ["CACHE"]
-    assert parts[0].reply.citations and parts[1].reply.queue == "Cards"
+    assert parts[0].reply.citations and len(parts) == 1
 
 
 @pytest.mark.parametrize(
@@ -254,15 +254,9 @@ def test_cache_language_switch(monkeypatch):
         lambda *args: {
             "parts": [
                 {
-                    "type": "table_lookup",
                     "question": args[3]["caller"],
-                    "slots": [
-                        {
-                            "product": "credit card",
-                            "variant": "Altura",
-                            "attribute": "annual fee",
-                        }
-                    ],
+                    "status": "answered",
+                    "claims": [claim("rates-5-0-2", "Annual fee ₹199.")],
                 }
             ]
         },

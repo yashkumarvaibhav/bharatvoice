@@ -123,7 +123,7 @@ def test_public_then_multiple_personal(caller, db, monkeypatch, tier):
             "verify",
         ]
         final = call.step(call.cursor, "verify", caller.entry.code)
-        assert calls == (["PLAN", "ANSWER"] if tier == "retrieval" else ["CACHE"])
+        assert calls == ["CACHE"]
         assert "999" not in first["text"]
         from dialogue.answers import DIGEST
 
@@ -194,8 +194,8 @@ def test_one_team_after_personal_result(caller, db):
         )
         assert first["kind"] == "verify"
         last = call.step(call.cursor, "verify", caller.entry.code)
-        assert last["kind"] == "acknowledged" and last["team"] == "Accounts & Deposits"
-        assert last["text"].index("₹") < last["text"].index("received")
+        assert last["kind"] == "handoff" and last["team"] == "Accounts & Deposits"
+        assert last["text"].index("₹") < last["text"].index("Would you")
         assert len(last["summary"]) == 1
     finally:
         call.close()
@@ -248,7 +248,7 @@ def test_checked_plan_with_unresolved_and_personal(
         last = call.step(call.cursor, "turn", choice)
         assert last["kind"] == "acknowledged" and last["team"] == expected
         assert last["text"] and len(last["summary"]) == 2
-        assert calls == ["PLAN"]
+        assert calls == ["CACHE"]
     finally:
         call.close()
 
@@ -344,7 +344,7 @@ def test_ordered_queue_survives_retry_and_lost_session_slot(caller, monkeypatch)
             )
         call.session.active = None
         final = call.step(call.cursor, "verify", caller.entry.code)
-        assert final["kind"] == "acknowledged" and final["team"] == "Payments"
+        assert final["kind"] == "handoff" and final["team"] == "Payments"
         assert (
             final["text"].index("FD balance")
             < final["text"].index("EMI")
@@ -420,7 +420,8 @@ def test_missing_personal_clause_precedes_transfer(caller, monkeypatch):
         )
         assert first["kind"] == "verify" and "₹" not in first["text"]
         final = call.step(call.cursor, "verify", caller.entry.code)
-        assert final["kind"] == "acknowledged"
+        assert final["kind"] == "handoff"
+        assert call.step(call.cursor, "turn", "yes")["kind"] == "acknowledged"
         assert final["text"].index("₹") < final["text"].index("Investments & Insurance")
         for action in ("confirm", "cancel", "verify"):
             guidance = call.step(call.cursor, action)
