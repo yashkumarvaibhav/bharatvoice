@@ -1,12 +1,102 @@
 """At most one recovery of one missing public part, before speech commitment."""
 
+import re
 from time import monotonic
 
 import httpx
 import psycopg
 
+from dialogue import bound
+from dialogue.call_state import update
 from dialogue.grounding import Rejected
+from dialogue.operations import HEDGE
+from dialogue.questions import ACTION, split
 from kb import compact
+from kb.retrieve import canonical
+
+
+def visible_tariff(span, frame, ids, previous=()):
+    """Only a uniquely identified published attribute can fill a collapsed gap."""
+    q = canonical(span)
+    if (
+        HEDGE.search(q)
+        or ACTION.search(q)
+        or re.search(
+            r"waiv|penalty|tax|discount|gift|reward|offer|eligib|renew|छूट|जुर्माना|उपहार",
+            q,
+        )
+    ):
+        return None
+    rows = bound.index()[0]
+    attrs = bound.intent_attributes(q)
+    if (
+        not attrs
+        and previous
+        and re.search(
+            r"\b(?:month|year|day|tenure|amount|lakh|crore|callable)\b|अवधि|रकम", q
+        )
+    ):
+        attrs = {
+            rows[i]["attribute"]
+            for i in previous
+            if rows[i]["product"] in ("fd", "fcnr")
+        }
+    if len(attrs) != 1 or len(frame.get("products", ())) != 1:
+        return None
+    product = frame["products"][0]
+    pool = [
+        r
+        for r in rows.values()
+        if r["product"] == product and r["attribute"] in attrs and r["effective_date"]
+    ]
+    allowed = bound.scope(pool, frame)
+    if len(allowed) == 1 and (ids is None or allowed[0]["source_passages"][0] in ids):
+        return {
+            "question": span,
+            "type": "public",
+            "status": "answered",
+            "claims": [{"row_id": allowed[0]["id"], "_omitted": True}],
+        }
+    return None
+
+
+def partition_gap(parts, data, diag, previous):
+    """One unsupported proposal cannot own several independent caller requests.
+    Leave private spans as gaps for Control's local capability check.
+    """
+    if len(parts) != 1 or parts[0].get("type") != "not_in_kb" or parts[0].get("claims"):
+        return parts
+    caller = data["caller"]
+    spans = split(caller)
+    if len(spans) == 1:
+        if (
+            not data["followup"]
+            or spans[0].private
+            or any(
+                "uncertain" in a["status"].values()
+                for a in data["request"]["alternatives"]
+            )
+        ):
+            return parts
+        row = visible_tariff(
+            caller, data["conditions"], diag.get("evidence_ids"), previous
+        )
+        if row:
+            diag["gap_resolution"] = "visible_tariff"
+            return [row]
+        return parts
+    if any(ACTION.search(s.text) for s in spans):
+        return parts
+    result = []
+    for s in spans:
+        gap = parts[0] | {"question": s.text}
+        if s.private:
+            result.append(gap)
+            continue
+        row = visible_tariff(s.text, update({}, s.text), diag.get("evidence_ids"))
+        result.append(row or gap)
+    diag["partitioned_gap"] = len(result)
+    return result
 
 
 def recover(model, parts, data, diag, complete, instruction, schema):
@@ -24,7 +114,8 @@ def recover(model, parts, data, diag, complete, instruction, schema):
         span = p["question"].strip().casefold().strip("?।.")
         if not span or span not in data["caller"]:
             continue
-        query = compact.missing_fact(span, ids, data["conditions"])
+        frame = update({}, span) if diag.get("partitioned_gap") else data["conditions"]
+        query = compact.missing_fact(span, ids, frame)
         if not query:
             continue
         diag["recovery"] = "missing_fact"
@@ -38,7 +129,14 @@ def recover(model, parts, data, diag, complete, instruction, schema):
             diag["recovery_ids"] = added
             if not added or not evidence or deadline - monotonic() < 1:
                 raise Rejected("no evidence")
-            retry = data | {"caller": span, "compact": evidence, "recovery": True}
+            retry = data | {
+                "caller": span,
+                "compact": evidence,
+                "recovery": True,
+                "conditions": frame,
+            }
+            if diag.get("partitioned_gap"):
+                retry.pop("request", None)
             diag["retries"] = 1
             repaired = complete(model, "writer", instruction, retry, schema, 1200)[
                 "parts"

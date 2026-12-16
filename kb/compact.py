@@ -160,7 +160,11 @@ def search(db, data):
             db, tokens, None, include_rates=True, feedback=local[:4] or seeds[:4]
         )
         # Interleave complementary rankings per part, skipping repeated parents.
-        rankings.extend([local, hybrid, seeds[:8]])
+        if data.get("followup"):
+            # Show the active offer and applicable cells before older context.
+            rankings.extend([seeds[:8], local, hybrid])
+        else:
+            rankings.extend([local, hybrid, seeds[:8]])
     if recent:
         rankings.append([p["id"] for p in retrieve(recent, limit=4)])
     return pack(rankings)

@@ -150,6 +150,23 @@ def reconcile(result, blocks, diag, lang, requests):
     diag["bindings"] = [b for _, b, *_ in kept.values()]
 
 
+def relevant_evidence(data, ids):
+    from kb.retrieve import terms
+
+    context = data["conditions"]
+    names = (
+        context.get("variants") or context.get("channel") or context.get("products", [])
+    )
+    wanted = terms(" ".join(names))
+    if not wanted:
+        return False
+    for pid in ids:
+        p = approved_passages()[pid]
+        if wanted & terms(" ".join(p["section"]) + " " + p["text"]):
+            return True
+    return False
+
+
 def propose(model, q, lang, history, complete, schema, make_part):
     caller = public_only(q, planning=True)
     prior = list(history or ())
@@ -157,7 +174,12 @@ def propose(model, q, lang, history, complete, schema, make_part):
     state.requests = {}
     previous = state.frame
     frame = state.apply(caller) if caller else {}
-    followup = public_followup(caller, prior)
+    followup = public_followup(caller, prior) or bool(
+        previous
+        and previous.get("products") == frame.get("products")
+        and state.last_rows
+        and len(caller.split()) <= 12
+    )
     diag = {
         "stage": "grounding",
         "request": state.request.projection(),
@@ -240,8 +262,9 @@ def propose(model, q, lang, history, complete, schema, make_part):
         else:
             instruction = prefix()
         parts = complete(model, "writer", instruction, data, schema, 1800)["parts"]
-        from dialogue.recovery import recover
+        from dialogue.recovery import partition_gap, recover
 
+        parts = partition_gap(parts, data, diag, state.last_rows)
         parts = recover(model, parts, data, diag, complete, instruction, schema)
         mark("checker")
         # Split writer parts sometimes contain one tariff each. Join only
@@ -329,7 +352,7 @@ def propose(model, q, lang, history, complete, schema, make_part):
             focus = caller
             context = frame
             if (
-                question in caller
+                (question in caller or diag.get("partitioned_gap"))
                 and question != caller
                 and (len(parts) > 1 or len(split(caller)) > 1)
             ):
@@ -564,9 +587,15 @@ def propose(model, q, lang, history, complete, schema, make_part):
             elif status == "not_in_kb":
                 if (
                     followup
-                    and not p.get("team")
-                    or followup
-                    and p.get("team") == "General"
+                    and len(parts) == 1
+                    and (
+                        not p.get("team")
+                        or p.get("team") == "General"
+                        or resolve_team(caller, state) == "General"
+                        or "compact" in data
+                        and not diag.get("recovery_ids")
+                        and not relevant_evidence(data, diag["evidence_ids"])
+                    )
                 ):
                     ask(question)
                     diag["outcomes"].append("clarify")

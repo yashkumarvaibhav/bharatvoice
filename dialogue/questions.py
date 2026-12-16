@@ -244,7 +244,7 @@ def split(raw):
             fragment,
         )
         complete = re.search(
-            r"\b(?:what|how|can|need|amount|fees?|charges?|price|cost|when|date|tenure|interest|balance|limit|emi|status|charges|fees|loan|apply|allowed|redeem|manages|are|opening|account|खाता|ऋण|है|मिलता|चाहिए|सुविधा|ब्याज|redeem|kyc|kitn\w*|bata\w*|kya|check|owe|quota|loan amount)\b|कितन|क्या|शुल्क|तारीख|दर |मिलता|राशि|ब्याज|पैसे|देख|सुविधा|जोड़|लगते|महीन|लोन|खाता",
+            r"\b(?:what|how|can|need|amount|fees?|charges?|price|cost|when|date|tenure|interest|balance|limit|लिमिट|सीमा|बैलेंस|emi|status|charges|fees|loan|apply|allowed|redeem|manages|are|opening|account|खाता|ऋण|है|मिलता|चाहिए|सुविधा|ब्याज|redeem|kyc|kitn\w*|bata\w*|kya|check|owe|quota|loan amount)\b|कितन|क्या|शुल्क|तारीख|दर |मिलता|राशि|ब्याज|पैसे|देख|सुविधा|जोड़|लगते|महीन|लोन|खाता",
             left,
         )
         new_request = bool(
@@ -253,6 +253,7 @@ def split(raw):
         # Do not divide a comparison, a compound qualifier or a correction.
         if (
             not new_request
+            and not (before and after and before != after and ask and complete)
             and not (
                 before
                 and change
