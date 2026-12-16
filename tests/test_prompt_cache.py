@@ -170,6 +170,10 @@ def test_actual_kb_wire_prefix(monkeypatch):
     assert len({json.loads(body)["messages"][-1]["content"] for body in raw}) >= 12
     publication = probe.prefix()
     assert "ROW DIRECTORY:\n" in publication and "KNOWLEDGE BASE:\n" in publication
+    assert (
+        sha256(publication.encode()).hexdigest()
+        == "ef4a2adfced6d49d498e550c03a84df380cb2c3c68b943f3e9a3662d563a5b65"
+    )
     expected = {"role": "system", "content": publication}
     leading = (
         b'{"messages":['
@@ -182,6 +186,7 @@ def test_actual_kb_wire_prefix(monkeypatch):
         assert wire.startswith(leading)
         payload = json.loads(wire)
         assert payload["messages"][0] == expected
+        assert payload["prompt_cache_retention"] == "24h"
         assert (
             payload["prompt_cache_key"]
             == sha256((answers.DIGEST + publication).encode()).hexdigest()

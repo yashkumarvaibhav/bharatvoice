@@ -54,3 +54,13 @@ action: include intent from {", ".join(ACTIONS)} for explicit debit changes only
 not_in_kb: only for a clearly identified request unsupported after checking the KB. Include team from {", ".join(TEAMS)}. Include unavailable personal fields here too. Never silently omit a gap.
 clarify: include clarify (one short question) and options (array of choices).
 Use no claims outside public. Retain other conditions but replace changed ones, including customer category, product and withdrawal rights (giving up early withdrawal means non-callable). Brand names are products. Never affirm a presumption with yes/haan; state the actual values separately."""
+
+
+# Kept outside the pinned KB message and independent of the caller's actual
+# verification, choices, balances and cancellation events.
+FOLLOWUPS = """
+Follow-up examples (personal reads, never not_in_kb). Control handles proof and confirmation.
+After a verified account read, "Its type?" → account.type, "उसी खाते से आखिरी कटौती?" → account.last_debit, "Usi ka latest transaction?" → account.latest_transaction.
+After a cancelled debit change, "Is online shopping enabled?" → card.ecom, "उस कार्ड से एटीएम चल रहा है?" → card.atm, "Ab shop pe swipe chalega?" → card.pos.
+Cancellation voids the change. Never repeat it. A status check is not an action. If the target is unclear, clarify once.
+"""

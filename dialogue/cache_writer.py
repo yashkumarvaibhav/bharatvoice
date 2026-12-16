@@ -85,6 +85,8 @@ def public_only(q, *, planning=False):
 
 
 def messages(instruction, data):
+    from dialogue.planner import FOLLOWUPS
+
     planning = data.get("planning", False)
     caller = public_only(data["caller"], planning=planning)
     if not caller:
@@ -106,6 +108,7 @@ def messages(instruction, data):
             "content": "Reply language: "
             + data["reply_language"]
             + ". Omit effective dates unless asked."
+            + (FOLLOWUPS if planning else "")
             + (
                 " Continue the previous public exchange. Resolve references using history, or ask one clarifying question."
                 if data.get("followup")
@@ -328,7 +331,7 @@ def answer(model, instruction, data, cap):
     deadline = monotonic() + (min(3.0, limit) if data.get("correction") else limit)
     deadline = min(deadline, data.get("deadline", deadline))
     turns = messages(instruction, data)
-    key = prompt_cache.key(instruction) if "compact" in data else prompt_cache.key()
+    publication = instruction if "compact" in data else None
     retry = False
     for attempt, (provider, name, url, a, cached_rate, b) in enumerate(routes, 1):
         if preset and attempt > 1 and not retry:
@@ -359,7 +362,11 @@ def answer(model, instruction, data, cap):
             "response_format": {"type": "json_object"},
         }
         if provider == "openai":
-            request.update(store=False, prompt_cache_key=key, max_completion_tokens=cap)
+            request.update(
+                store=False,
+                **prompt_cache.openai_options(publication),
+                max_completion_tokens=cap,
+            )
         else:
             request.update(max_tokens=cap)
         # Published OpenAI token count plus instruction/framing headroom.

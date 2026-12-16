@@ -20,6 +20,14 @@ def test_single_provider_retry_and_checked_speech(monkeypatch, preset, bad):
     model.comparison_writer = preset
     (part,) = propose(model, QUESTION, "en")
     assert part.reply.text == CLAIM["say"]
+    from dialogue.planner import FOLLOWUPS
+
+    for _, body in requests:
+        assert FOLLOWUPS in body["messages"][1]["content"]
+        if preset == "ember":
+            assert "prompt_cache_retention" not in body
+        else:
+            assert body["prompt_cache_retention"] == "24h"
     writer, reasoning = cache_writer.WRITERS[preset]
     assert len(requests) == 2 and all(
         host in writer[2]
@@ -93,6 +101,7 @@ def test_compact_wire_has_fixed_prefix_and_complete_groups(monkeypatch):
         model.kb_dsn = "test"
         assert propose(model, QUESTION, "en")[0].reply.text == CLAIM["say"]
     a, b, c = [body for _, body in requests]
+    assert all(body["prompt_cache_retention"] == "24h" for body in (a, b, c))
     assert a["prompt_cache_key"] == b["prompt_cache_key"] != c["prompt_cache_key"]
     assert (
         a["messages"][0]

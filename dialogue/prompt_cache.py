@@ -39,6 +39,10 @@ def key(publication=None):
     return _key(answers.DIGEST, publication or prefix())
 
 
+def openai_options(publication=None):
+    return {"prompt_cache_key": key(publication), "prompt_cache_retention": "24h"}
+
+
 class CacheWindow:
     """Ten completed usage receipts, independent of individual phone sessions."""
 

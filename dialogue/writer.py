@@ -166,7 +166,7 @@ def completion(model, stage, instruction, data, schema, cap):
             },
         }
         if carries_kb:
-            request["prompt_cache_key"] = prompt_cache.key()
+            request.update(prompt_cache.openai_options())
         if stage == "writer" and not structured and (opening := current_opening.get()):
             result = stream_response(model.client, url, request, data, opening)
         else:
