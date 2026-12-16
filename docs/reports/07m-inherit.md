@@ -2,8 +2,28 @@
 
 ## Progress
 
-Started from b79f292 on task/07m-inherit. Captured 308 SIMULATED parent turn views from the permitted validation recordings for private comparison. Added structured inheritance, separate first-offer terms, explicit reset evidence, named choices and multilingual scripts. Offline validation in progress.
+Started from b79f292 on task/07m-inherit. Captured 308 SIMULATED parent turn views from the permitted validation recordings for private comparison. Added structured inheritance, separate first-offer terms, explicit reset evidence, named choices and multilingual scripts.
 
-The first push passed [CI 49805460212](https://github.com/yashkumarvaibhav/bharatvoice/actions/runs/49805460212). Added ordered operand examples, explicit identical repeats on the planner wire and deterministic savings portions. The 83 focused tests passed, including checked stream openings. All 78 frozen turns passed with a fixed writer. The full offline suite and paired replays are running.
+The first push passed [CI 49805460212](https://github.com/yashkumarvaibhav/bharatvoice/actions/runs/49805460212). Added ordered operand examples, explicit identical repeats on the planner wire and deterministic savings portions. The 83 focused tests passed, including checked stream openings. All 78 frozen turns passed with a fixed writer.
 
 The first [paid run](../../bench/results-07m/luna.json) on d6cd3bd matched 72/78 final turns. The [runtime CI](https://github.com/yashkumarvaibhav/bharatvoice/actions/runs/49806386523) passed. One total was wrong because the writer omitted the quantity and code assumed one unit. The revised executor withholds that total. Added wire tests for missing counts and 12 multilingual product scripts, plus a bounded class recheck against the same ledger. The original results remain visible.
+
+## Stage 1 · Financial queries
+
+[Implementation](../ARCHITECTURE.md#07m--call-history-repeated-items-and-savings-interest) and [generated scripts](../../tests/test_inherit.py) cover the three tariff families and published incremental savings schedules. A separately stored first offer can be continued as quoted. An unanswered query cannot introduce new defaults. A reset requires literal evidence. The latest group in each family survives eviction. Competing choices with different retained conditions get one named question.
+
+[Product tests](../../tests/test_live_correctness.py) exercise a mislabelled new query across all three languages and four bases, two different transfers, missing counts and single-slab proposals. Bare numeric principals in synthetic scripts hit the existing privacy guard. Stage 1 used spoken words on the wire. Stage 6 addresses the numeric case. Code requires an explicit identical-repeat value on the writer wire. The frozen oracle still represents the same repeated items with an integer. The fixed transport wraps those counts without changing the 60 calls or the scoring labels.
+
+[Executor](../../bench/results-07m/edges.json) passed 2,379/2,379 and [omissions](../../bench/results-07m/material.json) 496/496. [Fixed writer](../../bench/results-07m/fixed.json) matched 78/78 turns, with six necessary questions. Both synthetic suites passed 8/8. [Binding](../../bench/results-07m/binding.json) rejected 0/147 good proposals and caught all 72 bad ones. [Boundaries](../../bench/results-07m/boundaries.json) passed 6,879 checks.
+
+### First paid pass on d6cd3bd
+
+56/60 complete calls, 71/78 exact resolved queries, 72/78 matching replies, 65/69 price requests quoted, 64/65 quoted turns correct. Six questions were needed. Five asked for the intended field, one asked for a different field and four additional questions were unnecessary. English 27/30, Hindi 20/23, Hinglish 25/25. Text latency p50 1.901 s, p95 5.203 s. The [receipts](../../bench/results-07m/luna.json) cover 82 Luna low requests, USD 0.060284015. No other paid provider.
+
+* Call 28 gave an uncertain repeat count, so the agent asked how many. Call 34 lost the direction and asked about that instead of the missing channel.
+* Call 41 failed size validation twice. Without a saved base, the next two selections also failed. No prices were spoken.
+* Call 45 omitted the number of lockers and gave one unit's ₹4,000 as the total for two. This violated R1. The next commit rejects an omitted count for a single priced total before playback and provides a bounded retry with the validation key. The earlier 07l score was 77/78. The first 07m pass regressed.
+
+The expanded brief superseded the proposed 22-call paid recheck. No such requests were sent. The remaining pass is reserved for the expanded fixtures.
+
+Stage 1 completed at bca4f1e. [Paired replays](../../bench/results-07m/replay.json) passed 97/97 calls and all 308 agenda checks per mode. Both [comparison](../../bench/results-07m/comparison.jsonl) and [product](../../bench/results-07m/product.jsonl) match the 07l records except for the baseline-dependent change flag. The 68 recorded legacy price proposals still require new queries. Product replay exercised 31 mock fallback attempts and nine missing recovery responses. The [rollback](../../bench/results-07m/rollback.json) matched all 308 parent replies and bank operations. Two pilot singles had no proposals. These mechanical checks cannot establish semantic accuracy.

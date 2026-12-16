@@ -1,0 +1,13 @@
+{
+  "bank": "SIMULATED",
+  "stage1": {
+    "tests_passed": 1034,
+    "ruff_check": true,
+    "ruff_format": true,
+    "browser_tests": 7,
+    "integration": 11,
+    "fake_socket": "passed",
+    "probes": 8,
+    "reviewer": 8
+  }
+}
