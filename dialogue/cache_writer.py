@@ -20,6 +20,13 @@ PROVIDERS = (
     ("openai", "gpt-6.2-sol", "https://api.openai.com/v1", 2000, 100, 10000),
     ("meta", "muse-ember-1.1", "https://api.meta.ai/v1", 70, 2, 350),
 )
+LUNA = ("openai", "gpt-6-luna", PROVIDERS[0][2], 100, 10, 500)
+WRITERS = {
+    "luna-low": (LUNA, "low"),
+    "luna-default": (LUNA, None),
+    "ember": (PROVIDERS[1], "low"),
+    "sol": (PROVIDERS[0], "low"),
+}
 IDENTIFIER = re.compile(
     r"\b(?:ending|last four|ends in|account number|card number|my name|registered address|mailing address|email|customer id|ifsc|aadhaar|pan number|i owe|my balance is)\b|आखिरी|अंतिम अंक|\d(?:[ -]*\d){7,}|\[redacted\]",
     re.IGNORECASE,
@@ -187,6 +194,7 @@ def receive(model, provider, url, request, deadline, progress):
     ).start()
     content = ""
     finish = usage = None
+    model.reported_model = None
     try:
         while True:
             left = deadline - monotonic()
@@ -201,6 +209,8 @@ def receive(model, provider, url, request, deadline, progress):
                 failure = Rejected("provider")
                 failure.provider_error = event["error"]
                 raise failure
+            if re.fullmatch(r"[a-zA-Z0-9_.:/-]{1,100}", str(event.get("model") or "")):
+                model.reported_model = event["model"]
             usage = event.get("usage") or usage
             if event.get("choices"):
                 choice = event["choices"][0]
@@ -298,11 +308,21 @@ def parse(content):
 def answer(model, instruction, data, cap):
     if model.name != "openai":
         raise Rejected("provider")
-    deadline = monotonic() + (min(3.0, LIMIT) if data.get("correction") else LIMIT)
+    preset = getattr(model, "comparison_writer", None)
+    if preset:
+        writer, reasoning = WRITERS[preset]
+        routes = [writer, writer]
+    else:
+        routes, reasoning = PROVIDERS, "low"
+    limit = getattr(model, "writer_deadline", LIMIT) if preset else LIMIT
+    deadline = monotonic() + (min(3.0, limit) if data.get("correction") else limit)
     deadline = min(deadline, data.get("deadline", deadline))
     turns = messages(instruction, data)
     key = prompt_cache.key()
-    for provider, name, url, a, cached_rate, b in PROVIDERS:
+    retry = False
+    for attempt, (provider, name, url, a, cached_rate, b) in enumerate(routes, 1):
+        if preset and attempt > 1 and not retry:
+            break
         start = monotonic()
         if data.get("correction_started"):
             break
@@ -314,7 +334,8 @@ def answer(model, instruction, data, cap):
             continue
         sample = {
             "stage": "writer",
-            "attempt": 1,
+            "attempt": attempt if preset else 1,
+            "reasoning": reasoning or "default",
             "model": name,
             "provider": provider,
             "status": "error",
@@ -322,7 +343,7 @@ def answer(model, instruction, data, cap):
         request = {
             "messages": turns,
             "model": name,
-            "reasoning_effort": "low",
+            **({"reasoning_effort": reasoning} if reasoning else {}),
             "stream": True,
             "stream_options": {"include_usage": True},
             "response_format": {"type": "json_object"},
@@ -337,9 +358,13 @@ def answer(model, instruction, data, cap):
             + len(json.dumps(turns[1:], ensure_ascii=False).encode())
             + 1024
         )
+        cold = (a * 5 // 4 if preset and provider == "openai" else a) * bound + b * cap
         try:
-            ticket = budget.reserve(provider, "writer-" + name, a * bound + b * cap)
+            ticket = budget.reserve(provider, "writer-" + name, cold)
         except RuntimeError:
+            if preset:
+                model.samples.append(sample | {"status": "budget", "ms": 0})
+                raise Rejected("budget") from None
             if provider == "openai" and os.getenv("META_MODEL_API_KEY"):
                 continue
             if budget.DEMO_CAPS is not None:
@@ -348,44 +373,66 @@ def answer(model, instruction, data, cap):
         if data.get("correction"):
             data["correction_started"] = True
         try:
-            with budget.provider_attempt(ticket, sample):
+            # A comparison never reuses uncertain spend, even on cancellation.
+            if preset:
+                sample["unreceipted_bound"] = cold
+            with nullcontext() if preset else budget.provider_attempt(ticket, sample):
                 content, usage = receive(
                     model, provider, url, request, deadline, data.get("progress")
                 )
+                sample["reported_model"] = getattr(model, "reported_model", None)
                 if tape := getattr(model, "tape", None):
                     tape.capture(content)
                 if usage:
                     n, m = usage["prompt_tokens"], usage["completion_tokens"]
-                    cached = (usage.get("prompt_tokens_details") or {}).get(
-                        "cached_tokens", 0
+                    details = usage.get("prompt_tokens_details") or {}
+                    cached = details.get("cached_tokens", 0)
+                    written = details.get(
+                        "cache_write_tokens", details.get("cache_creation_tokens")
                     )
-                    budget.settle(
+                    cost = budget.settle(
                         ticket,
                         n,
                         m,
                         rates=(a, b),
                         cached=cached,
                         cache_rate=cached_rate,
+                        written=(written or 0)
+                        if preset and provider == "openai"
+                        else 0,
                     )
-                    sample.update(prompt=n, completion=m, cached=cached)
+                    sample.pop("unreceipted_bound", None)
+                    sample.update(
+                        prompt=n,
+                        completion=m,
+                        cached=cached,
+                        written=written,
+                        nanodollars=cost,
+                        reasoning_tokens=(
+                            usage.get("completion_tokens_details") or {}
+                        ).get("reasoning_tokens"),
+                    )
                     if provider == "openai":
                         prompt_cache.window.record(sample, n, cached)
-                elif not content:
+                elif not content and not preset:
                     raise Rejected("empty")
             try:
                 draft = parse(content)
             except (ValueError, TypeError, KeyError, AttributeError):
-                if not usage:
+                if not usage and not preset:
                     sample["released"] = budget.release(ticket)
-                sample["status"] = "invalid"
+                retry = True
+                sample["status"] = "invalid" if content.strip() else "empty"
                 if getattr(data.get("progress"), "published", False):
                     raise Rejected("published") from None
                 continue
+            sample["blank_reply"] = not str(draft.get("reply") or "").strip()
             sample["status"] = "ok"
             return draft
         except budget.Limit:
             raise
         except Exception as exc:  # noqa: BLE001 - never retain provider payloads
+            sample["error_code"] = budget.error_code(exc)
             sample["status"] = getattr(
                 getattr(exc, "response", None), "status_code", type(exc).__name__
             )

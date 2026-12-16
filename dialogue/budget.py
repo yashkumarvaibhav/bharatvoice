@@ -155,7 +155,9 @@ def provider_attempt(ticket, sample=None):
         raise
 
 
-def settle(ticket, prompt, completion, *, rates=None, cached=0, cache_rate=75):
+def settle(
+    ticket, prompt, completion, *, rates=None, cached=0, cache_rate=75, written=0
+):
     if any(type(n) is not int or n < 0 for n in (prompt, completion)) or not prompt:
         raise ValueError("Missing usage")
     with ledger() as db:
@@ -167,20 +169,36 @@ def settle(ticket, prompt, completion, *, rates=None, cached=0, cache_rate=75):
         if (
             type(cached) is not int
             or not 0 <= cached <= prompt
+            or type(written) is not int
+            or not 0 <= written <= prompt - cached
+            or written
+            and (provider != "openai" or a not in {100, 2000})
             or (
                 cached
                 and (a, cache_rate, b)
-                not in {(750, 75, 4500), (2000, 100, 10000), (70, 2, 350)}
+                not in {
+                    (750, 75, 4500),
+                    (2000, 100, 10000),
+                    (70, 2, 350),
+                    (100, 10, 500),
+                }
             )
         ):
             raise ValueError("Invalid cached usage")
-        actual = a * (prompt - cached) + cache_rate * cached + b * completion
+        actual = (
+            a * (prompt - cached)
+            + cache_rate * cached
+            + b * completion
+            + written * a // 4
+        )
         if actual > cost:
             raise RuntimeError("Usage exceeded bound")
         db.execute(
             "UPDATE charges SET cost=?,prompt=?,completion=? WHERE rowid=?",
             (actual, prompt, completion, ticket),
         )
+
+        return actual
 
 
 def totals():
