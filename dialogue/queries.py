@@ -1,4 +1,4 @@
-"""Call-local public tariff language. Only the writer interprets caller words."""
+"""Call-local public tariff language. Code verifies all numerical evidence."""
 
 from dataclasses import dataclass, field
 from functools import cache
@@ -8,6 +8,7 @@ from pydantic import Field, StrictInt, field_validator
 
 from app.contracts import Closed
 from dialogue.conditions import senior_rule
+from dialogue.numerals import bind, stated_age
 from kb.rate_table import publication
 
 PRODUCTS = {
@@ -96,6 +97,7 @@ class Member(Scope):
 
 class Query(Scope):
     family: Literal["deposit", "transfer", "locker", "savings"]
+    proposed_percentage: list[object] | None = None
     operation: Literal["new", "compare", "revise", "retain", "return_to_previous"]
     fact: str
     reset: dict[str, str] = Field(default_factory=dict, max_length=10)
@@ -146,7 +148,7 @@ def duration(value, old):
     return result
 
 
-def checked(family, key, pair, caller, old, *, wire=False):
+def checked(family, key, pair, caller, old, *, wire=False, position=None, count=1):
     if pair in UNKNOWN:
         return pair
     if isinstance(pair, dict) and set(pair) == {"value", "evidence"}:
@@ -162,9 +164,27 @@ def checked(family, key, pair, caller, old, *, wire=False):
         raise Invalid(key)
     if isinstance(value, str) and key in domains(family):
         value = value.lower()
+    add = isinstance(value, dict) and "add" in value
+
+    def normalized():
+        try:
+            return bind(key, caller, words, old, position, count, add)
+        except ValueError:
+            raise Invalid(key) from None
+
+    if key == "percentage":
+        return normalized()
     if key == "tenure":
         try:
-            return duration(value, old)
+            # Reject malformed units even if a number can be recovered.
+            if isinstance(value, dict) and add:
+                Period.model_validate(value["add"])
+            elif isinstance(value, dict) and set(value) == {"base", "increment"}:
+                Period.model_validate(value["base"])
+                Period.model_validate(value["increment"])
+            else:
+                Period.model_validate(value)
+            return normalized()
         except ValueError:
             raise Invalid(key) from None
     if key == "amount" and isinstance(value, dict):
@@ -186,6 +206,9 @@ def checked(family, key, pair, caller, old, *, wire=False):
             # A writer must explicitly identify one repeated operand.
             raise Invalid("repeat")
     if key in ("amount", "age", "quantity"):
+        if type(value) != int:
+            raise Invalid(key)
+        value = normalized()
         limit = {"age": 130, "quantity": 100, "amount": 999999999999}[key]
         if type(value) != int or not int(key != "age") <= value <= limit:
             raise Invalid(key)
@@ -314,6 +337,21 @@ class Book:
 
     def resolve(self, raw, caller, *, wire=False):
         q = Query.model_validate(raw)
+        if q.proposed_percentage is not None:
+            # Caller suggestions are checked but cannot enter a tariff lookup.
+            rate = checked(q.family, "percentage", q.proposed_percentage, caller, None)
+            q.proposed_percentage = [rate, q.proposed_percentage[1]]
+        if q.family == "deposit":
+            try:
+                age = stated_age(caller)
+            except ValueError:
+                raise Conflict("age") from None
+            if (
+                age is not None
+                and not any("age" in m.fields for m in q.alternatives)
+                and q.shared.get("age", "missing") in UNKNOWN
+            ):
+                q.shared["age"] = [age, caller]
         if q.fact not in FACTS[q.family]:
             raise Invalid("fact")
         if (
@@ -364,7 +402,15 @@ class Book:
             raise Invalid()
         members, inherited, offers = [], [], []
         peers = ()
-        for m in q.alternatives or [Member()]:
+        for index, m in enumerate(q.alternatives or [Member()]):
+
+            def ordering(k, m=m, index=index):
+                return (
+                    {"position": index, "count": len(q.alternatives)}
+                    if k in m.fields
+                    else {}
+                )
+
             if m.ref and q.ref and m.ref != q.ref or m.fields.keys() & q.shared.keys():
                 raise Invalid()
             ref = m.ref or q.ref
@@ -388,7 +434,7 @@ class Book:
                 ):
                     raise Conflict("reference")
                 absolute = {
-                    k: checked(q.family, k, v, caller, None, wire=wire)
+                    k: checked(q.family, k, v, caller, None, wire=wire, **ordering(k))
                     for k, v in changes.items()
                 }
                 ref = self.infer(choices, absolute, reset)
@@ -421,6 +467,7 @@ class Book:
                     caller,
                     old.get(k) if k not in reset else None,
                     wire=wire,
+                    **ordering(k),
                 )
             # No implicit single item in an aggregate. A missing count on
             # a priced total is a failed proposal, never a unit-price total.
@@ -560,7 +607,7 @@ MANDATORY exception to directory, default and claims rules. The full tariff for 
         + "\n".join(schema)
         + """
 Use exactly one of these operation strings: new, compare, revise, retain, return_to_previous. Put operation INSIDE query, not on the part. A comparison is ONE query, even if requesting a total. Include the exact part question.
-Every shared or alternative field is [typed_value,"exact contiguous words copied from current caller"] or the string "uncertain" or "missing". Omit absent fields entirely. Do not fill defaults yourself. Always emit the partial query even if fields are missing. Code alone decides which fields need clarification. Never infer quantity from the number of alternatives. Speak no secrets. Use lower-case enums, JSON boolean callable (true allows early withdrawal, false waives it), integer age OR customer_category, amounts as whole units per transaction/deposit (lakh=100000, crore=10000000), quantity value {"identical":N} for N identical items (N is a positive integer). For a single-member total you MUST include quantity with the caller's count evidence. Use fee or rent for unit prices. FCNR needs residency fcnr and currency, no category/callable. Tenure value is {"value":2,"unit":"year"} (day/month/year singular), or {"base":{"value":6,"unit":"month"},"increment":{"value":2,"unit":"day"}}. Never calculate.
+Quote the COMPLETE number including currency, scale, units and both parts of a duration. Every shared or alternative field is [typed_value,"exact contiguous words copied from current caller"] or the string "uncertain" or "missing". Omit absent fields entirely. Do not fill defaults yourself. Always emit the partial query even if fields are missing. Code alone decides which fields need clarification. Never infer quantity from the number of alternatives. Speak no secrets. Use lower-case enums, JSON boolean callable (true allows early withdrawal, false waives it), integer age OR customer_category, amounts as whole units per transaction/deposit (lakh=100000, crore=10000000), quantity value {"identical":N} for N identical items (N is a positive integer). For a single-member total you MUST include quantity with the caller's count evidence. Use fee or rent for unit prices. FCNR needs residency fcnr and currency, no category/callable. Tenure value is {"value":2,"unit":"year"} (day/month/year singular), or {"base":{"value":6,"unit":"month"},"increment":{"value":2,"unit":"day"}}. Never calculate.
 Use operation new for independent requests. For compare put common fields in shared and all members in order in alternatives e.g. [{"fields":{"direction":["inward","receive"]}},{"fields":{"direction":["outward","send"]}}]. Do not repeat shared keys. Use fact difference for differences, total for combined or repeated charges, cheapest for lowest cost.
 For revise (including clarifications) set ref to prior public query ID, retain:["*"] for unchanged fields or list specific names, put only changes in shared. Within-turn amounts can use {"base":500,"increment":1}. Relative amount value {"add":-500}, relative tenure value {"add":{"value":1,"unit":"month"}}. Use retain or return_to_previous operations for unchanged references. Select one member with .1, .2 etc e.g. "deposit_1.2". Use the exact ref printed beside the selected member. No new evidence is required for retained fields. Never copy previous values into changes. Relative changes use the prior ref. All tenure objects are INSIDE the value/evidence pair. If a phrase spans multiple fields, a single continuous caller quote covering the phrase is valid for each. Never invent a ref.
 Short follow-ups in ANY language change only the stated field. Keep the entire earlier member by ref, even if the caller omits the product name. Only explicit resets use reset:{"amount":"ignore the amount"} or reset:{"*":"unrelated request"} with exact caller words. Never assume a reset. If the choice is unclear omit ref, code asks.

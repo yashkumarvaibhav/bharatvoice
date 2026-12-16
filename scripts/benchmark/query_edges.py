@@ -2,11 +2,12 @@
 
 import json
 from collections import Counter
+from copy import deepcopy
 from decimal import Decimal
 from itertools import product
 
 from dialogue.queries import Book
-from dialogue.query_executor import run
+from dialogue.query_executor import run as execute_query
 from kb.rate_table import publication
 
 
@@ -17,6 +18,34 @@ def query(family, fact, **values):
         "fact": fact,
         "shared": {key: [v, "fixture"] for key, v in values.items()},
     }
+
+
+def run(book, raw, caller, lang, **kw):
+    """Give generated executor inputs literal spans. Real utterances pass through."""
+    if caller == "fixture":
+        raw = deepcopy(raw)
+        for fields in [
+            raw.get("shared", {}),
+            *(m.get("fields", {}) for m in raw.get("alternatives", [])),
+        ]:
+            for key, pair in fields.items():
+                if not isinstance(pair, list) or len(pair) != 2 or pair[1] != "fixture":
+                    continue
+                v = pair[0]
+                if key == "tenure":
+                    pieces = [v["base"], v["increment"]] if "base" in v else [v]
+                    words = " plus ".join(f"{p['value']} {p['unit']}" for p in pieces)
+                elif key == "amount":
+                    words = f"₹{v}"
+                elif key == "quantity":
+                    words = f"{v.get('identical') if isinstance(v, dict) else v} times"
+                elif key == "age":
+                    words = f"age {v}"
+                else:
+                    continue
+                pair[1] = words
+                caller += "; " + words
+    return execute_query(book, raw, caller, lang, **kw)
 
 
 def probes():

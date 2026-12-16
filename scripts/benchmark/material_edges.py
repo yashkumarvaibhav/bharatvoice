@@ -4,9 +4,8 @@ import json
 from collections import Counter
 
 from dialogue.queries import Book
-from dialogue.query_executor import run
 from kb.rate_table import publication
-from scripts.benchmark.query_edges import point, query
+from scripts.benchmark.query_edges import point, query, run
 
 
 def compatible(row, values):

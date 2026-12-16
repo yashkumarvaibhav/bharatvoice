@@ -1,0 +1,10 @@
+# 07n · Evidence and semantic validation
+
+## Progress
+
+Started on task/07n-semantic at bca4f1e. All bank operations and calls are SIMULATED.
+The [offline receipts](../../bench/results-07n/) distinguish the frozen 60-call writer oracle from the two historical validation replays. The latter predate structured queries. They test agenda safety and compatibility, not new generation quality. Each replay validates every agenda, checks for premature closure, pre-verification reads and card writes, and checks structural R7.
+
+| Stage | Change | Offline gate | Paid measurement |
+|---|---|---|---|
+| [1](../../bench/results-07n/1.json) | Complete numerical spans, age recovery and signed offsets. Caller percentages cannot price an offer. Executor fixtures now supply literal numerical evidence. | 40 counterexamples, 78/78 fixed, 97/97 each mode | Deferred |

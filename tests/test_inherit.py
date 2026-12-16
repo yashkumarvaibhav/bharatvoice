@@ -5,8 +5,7 @@ from itertools import product
 import pytest
 
 from dialogue.queries import Book
-from dialogue.query_executor import run
-from scripts.benchmark.query_edges import query
+from scripts.benchmark.query_edges import query, run
 
 
 def months(n):

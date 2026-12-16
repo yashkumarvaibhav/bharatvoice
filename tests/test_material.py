@@ -3,9 +3,8 @@
 import pytest
 
 from dialogue.queries import Book
-from dialogue.query_executor import run
 from scripts.benchmark.material_edges import measure
-from scripts.benchmark.query_edges import query
+from scripts.benchmark.query_edges import query, run
 
 
 def test_every_omission():
