@@ -29,6 +29,7 @@ class Alternative:
     position: int
     conditions: dict
     status: dict
+    evidence: dict
 
     def confirmed(self):
         return {
@@ -54,6 +55,7 @@ class Request:
                     "position": a.position,
                     "conditions": a.confirmed(),
                     "status": a.status,
+                    "evidence": a.evidence,
                 }
                 for a in self.alternatives
             ],
@@ -119,19 +121,73 @@ def reference(q, saved, previous):
     }
 
 
-def resolve(previous, frame, current, q, operation=None):
+HEDGE = re.compile(
+    r"(?<![\wऀ-ॣ])(?:maybe|perhaps|probably|not sure|unsure|i guess|i think|shayad|शायद|पक्का नहीं)(?![\wऀ-ॣ])"
+)
+REFERENCES = {
+    "tenure": r"tenure|term|duration|अवधि",
+    "amount": r"amount|principal|रकम|राशि|rakam",
+    "variants": r"variant|card|account|version|कार्ड",
+    "customer_category": r"category|श्रेणी",
+    "location_category": r"category|श्रेणी|branch",
+    "residency": r"residency|residence",
+    "callable": r"withdrawal|निकासी|option",
+    "direction": r"direction|दिशा",
+}
+
+
+def resolve(
+    previous, frame, current, q, operation=None, *, prior=None, turn=1, uncertain=()
+):
+
     values = {k: v for k, v in frame.items() if k in AXES or k in ("products", "age")}
     status = {k: Status.OBSOLETE for k in previous.keys() - values.keys() if k in AXES}
     retained = KEEP.search(q)
+    references = {
+        k
+        for k, pattern in REFERENCES.items()
+        if re.search(r"(?<![\wऀ-ॣ])(?:" + pattern + r")(?![\wऀ-ॣ])", q)
+    }
+    evidence = {}
     for k, v in values.items():
-        if k in current or previous.get(k) != v:
-            status[k] = Status.CHANGED
-        elif retained:
-            status[k] = Status.RETAINED
-        elif re.search(r"\b(?:alternative|another|different|other)\b", q):
+        old = prior.alternatives[0].evidence.get(k) if prior else None
+        changed = k in current or previous.get(k) != v
+        retained_field = retained and (not references or k in references)
+        relative = (
+            operation in (Operation.ADD, Operation.SUBTRACT)
+            and k in {"amount", "tenure"}
+            and previous.get(k) != v
+        )
+        dependent = (
+            not changed
+            or relative
+            or operation == Operation.RETURN
+            and k not in current
+        )
+        weak = (
+            k in uncertain
+            or changed
+            and HEDGE.search(q)
+            and k != "products"
+            or dependent
+            and (not old or old["confidence"] != "confirmed")
+        )
+        if weak:
             status[k] = Status.UNCERTAIN
+        elif changed:
+            status[k] = Status.CHANGED
+        elif retained_field:
+            status[k] = Status.RETAINED
         else:
             status[k] = Status.INHERITED
+        evidence[k] = {
+            "turn": turn if changed else old["turn"] if old else None,
+            "confidence": "uncertain" if weak else "confirmed",
+        }
+        if relative and old:
+            evidence[k]["base_turn"] = old["turn"]
+        if retained_field:
+            evidence[k]["retained_turn"] = turn
     axes = tuple(k for k in AXES if len(values.get(k, [])) > 1)
     n = max((len(values[k]) for k in axes), default=1)
     # Never form the cartesian product of two incomplete lists.
@@ -140,7 +196,9 @@ def resolve(previous, frame, current, q, operation=None):
         n = 1
     shared = {k: v for k, v in values.items() if k not in axes}
     alternatives = tuple(
-        Alternative(i + 1, shared | {k: [values[k][i]] for k in axes}, status.copy())
+        Alternative(
+            i + 1, shared | {k: [values[k][i]] for k in axes}, status.copy(), evidence
+        )
         for i in range(n)
     )
     if not operation:
@@ -156,4 +214,9 @@ def resolve(previous, frame, current, q, operation=None):
             operation = Operation.RETAIN
         else:
             operation = Operation.REPLACE
-    return Request(operation, shared, alternatives, axes)
+    return Request(
+        operation,
+        {k: v for k, v in shared.items() if status[k] != Status.UNCERTAIN},
+        alternatives,
+        axes,
+    )

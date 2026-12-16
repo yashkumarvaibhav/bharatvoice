@@ -60,6 +60,8 @@ D-054 adds [public retrieval](../kb/retrieve.py), [grounded generation](../dialo
 [private routing and citation tests](../tests/test_grounded.py) and a [local product speech harness](../scripts/benchmark/product_voice.py).
 See [updated evaluation](EVALUATION.md) and [fix receipts](../bench/results-07b/fix/). Independent after-fix scoring and human listening remain open.
 
+[07j applicability](reports/07j-trust-row.md) covers T2–T4, M2–M4, G3, G5, TC1–TC3 and E2 in part. See [condition evidence](../dialogue/operations.py) and [number roles](../dialogue/number_roles.py).
+
 [07i correctness](reports/07i-correctness.md) covers T2–T6, M2–M6, G2–G5 and E2 in part. See [operations](../dialogue/operations.py), [speech regressions](../tests/test_operations.py), [agenda and privacy](../tests/test_coverage_flow.py), [live fallback checks](../tests/test_live_correctness.py) and [validation replay](../bench/results-07i/replay.json).
 
 [07h and FIX1](reports/07h-compare.md) cover T2–T6, M2–M7, TC1–TC7, G2–G5 and E2 in part. See [transfer checks](../control/capabilities.py), [multilingual regressions](../tests/test_transfer_guard.py), [validation replay](../bench/results-07h/transfer-fix1.json), [boundaries](../bench/results-07h/edges.json), [agenda](../bench/results-07h/agenda-fix1.json), [SIMULATED integration](../bench/results-07h/integration.json), [compact retrieval](../kb/compact.py), [writer comparison](../scripts/benchmark/compare_writers.py) and [wire tests](../tests/test_prompt_cache.py). Semantic grading and live 24h cache measurements remain separate.

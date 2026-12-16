@@ -4,9 +4,10 @@ import re
 from functools import cache
 
 from dialogue.conditions import CARDS, SAVINGS, senior_rule
+from dialogue.number_roles import classify
 from dialogue.operations import BACK, CLEAR, Operation, reference, resolve
 from dialogue.quantities import caller_age, number_words
-from kb.rate_slots import amount, callable_mode, digits, duration
+from kb.rate_slots import digits, duration
 from kb.rate_table import key, publication
 from kb.retrieve import canonical
 
@@ -19,10 +20,6 @@ BOTH = re.compile(
     r"\b(?:both|compare|versus|vs|difference|either|dono|donon|all|each)\b|दोनों|तुलना|अंतर"
 )
 OTHER = re.compile(r"\b(?:other (?:one|card|product)|dusra|doosra)\b|दूसर[ेाी]")
-MONEY = re.compile(
-    r"(?:₹\s*|rs\.? |inr )?\d+(?:\.\d+)?\s*(?:crore|lakh|thousand|hundred)(?:\s+(?:and |aur |और )?\d+(?: (?:thousand|hundred))?(?![\d.]| (?:month|year|day|lakh|crore)))*"
-    r"|(?:₹\s*|rs\.? |inr )\d+|\d+ (?:rupees?|rupaye|रुपये|रुपए)"
-)
 TERM = re.compile(
     r"(\d+(?:\.\d+)?) (year|month|day)(?: (?:and |aur |और |से |plus )?(\d+) day)?"
 )
@@ -154,7 +151,30 @@ def relative_amount(spoken, amounts, previous, operations):
     return None
 
 
-def update(previous, text, operations=None):
+def words(pattern, q):
+    return re.search(r"(?<![\wऀ-ॣ])(?:" + pattern + r")(?![\wऀ-ॣ])", q)
+
+
+def withdrawal(q):
+    if not words(
+        r"withdraw(?:al)?|break|exit early|early access|निकाल(?:ने|ना|ना चाहूँ)?|निकासी|तोड़(?:ने|ना)?|तुड़वा|nikal(?:ne|na)?|tod(?:ne|na|un|u)",
+        q,
+    ):
+        return None
+    if words(
+        r"give up|giving up|forgo|waive|surrender|remov(?:e|ed|ing)|drop(?:ped)?|disable|without|no|not|cannot|can.t|don.t|नहीं|नही|न (?:लें|लेना|रखें|रखूँ)|बिना|हटा(?:ना|कर|एँ| दें| दूँ)?|nahi[n]?|na (?:le(?:in|na)?|rakhun)|bina|hata(?:o|na|un)?",
+        q,
+    ):
+        return False
+    if words(
+        r"keep(?:ing)?|retain|allow(?:ed)?|with|right|option|facility|early|premature|can break|समय से पहले|बीच में|सुविधा|विकल्प|रख(?:ें|ना|ूँ)|rakh(?:un|na|u|oon)?|suvidha|beech mein|sak(?:ta|te|ti)?|सक(?:ते|ता|ती)?",
+        q,
+    ):
+        return True
+    return None
+
+
+def update(previous, text, operations=None, *, numbers=None, quoted=()):
     """Unmentioned dimensions survive a follow-up. A topic switch starts a clean frame."""
     if operations is None:
         operations = []
@@ -168,12 +188,12 @@ def update(previous, text, operations=None):
     )
     original = text
     text = re.sub(
-        r"(?<![\wऀ-ॣ])(?:भेजने|भेजना|भेजें|भेजूँ|भेज|bhejne|bhejna|bhejo|प्रेषक)(?![\wऀ-ॣ])",
+        r"(?<![\wऀ-ॣ])(?:भेजने|भेजना|भेजें|भेजूँ|भेजूं|भेजा|भेज|bheju|bhejun|bhejne|bhejna|bhejo|प्रेषक)(?![\wऀ-ॣ])",
         "outward",
         text,
     )
     text = re.sub(
-        r"(?<![\wऀ-ॣ])(?:प्राप्तकर्ता|पाने|लेने|paane|lene|aane|प्राप्त|रिसीवर)(?![\wऀ-ॣ])",
+        r"(?<![\wऀ-ॣ])(?:प्राप्तकर्ता|पाने|लेने|paane|lene|aane|aaye|aayen|आए|आये|आई|प्राप्त|रिसीवर)(?![\wऀ-ॣ])",
         "inward",
         text,
     )
@@ -186,7 +206,9 @@ def update(previous, text, operations=None):
     q = canonical(number_words(text))
     q = re.sub(r"\blockers\b", "locker", q)
     q = re.sub(
-        r"\b(?:incoming|recipient[s]?|beneficiar(?:y|ies)|receiv\w*)\b|आवक", "inward", q
+        r"\b(?:incoming|recipient[s]?|beneficiar(?:y|ies)|receiv(?:e|es|ed|er|ers|ing)|comes? in|coming in)\b|आवक",
+        "inward",
+        q,
     )
     q = re.sub(r"\b(?:outgoing|send(?:er|ers|ing|s)?)\b|जावक", "outward", q)
     q = re.sub(r"\bpounds?\b|पाउंड", "gbp", q)
@@ -196,6 +218,11 @@ def update(previous, text, operations=None):
         q = q.replace(word + " category", letter + " category").replace(
             "category " + word, "category " + letter
         )
+    if words(
+        r"(?:new|different|another|fresh) (?:request|question|deposit|fd|transaction|transfer|loan|card|account)|अलग (?:सवाल|जमा|खाता)|नई (?:जमा|एफडी)|naya (?:account|deposit|sawal)",
+        q,
+    ):
+        previous = {}
     products = list(dict.fromkeys(family(v) for v in PRODUCT.findall(q)))
     variants = card_variants(q, previous)
     if (
@@ -236,9 +263,7 @@ def update(previous, text, operations=None):
         products = ["savings"]
     frame = dict(previous)
     if products:
-        if set(products).isdisjoint(frame.get("products", [])) and not re.search(
-            r"\bsame\b|वही", q
-        ):
+        if set(products).isdisjoint(frame.get("products", [])):
             frame.clear()
         frame["products"] = products
     if variants:
@@ -307,26 +332,21 @@ def update(previous, text, operations=None):
             and not BOTH.search(q)
         ):
             frame["callable"] = frame["callable"][-1:]
-    elif re.search(
-        r"give up|giving up|forgo|waive|without|no (?:right|option)|not allowed|cannot|can.t|नहीं|nahi",
-        q,
-    ) and re.search(r"withdrawal|break|निकाल|निकासी|तोड़|nikal|todna", q):
-        frame["callable"] = [False]
-    elif re.search(
-        r"withdrawal early|early access|can break|can exit early|निकाल सक|nikal sak|बीच में (?:तोड़|तुड़)|पहले (?:तोड़|तुड़)",
-        q,
+    elif (right := withdrawal(q)) is not None:
+        frame["callable"] = [right]
+    if words(
+        r"(?:other|opposite|doosri|dusri|दूसरी) (?:customer )?(?:category|श्रेणी)", q
     ):
-        frame["callable"] = [
-            not bool(re.search(r"cannot|can.t|no longer|नहीं|नही|nahi", q))
-        ]
-    elif re.search("premature withdrawal|early withdrawal|समय से पहले", q):
-        if re.search(
-            r"\b(?:no|without|cannot|can't|not) (?:allowing |any )?(?:early|premature) withdrawal",
-            q,
+        if (
+            frame.get("products") == ["fd"]
+            and len(frame.get("customer_category", [])) == 1
         ):
-            frame["callable"] = [False]
-        else:
-            frame["callable"] = [callable_mode(q)]
+            frame["customer_category"] = [
+                "regular" if frame["customer_category"] == ["senior"] else "senior"
+            ]
+            frame.pop("age", None)
+        elif "location_category" in frame:
+            frame.pop("location_category")
     if (
         REVERSE.search(q)
         and not ordered(DIMENSIONS["direction"], q)
@@ -384,31 +404,28 @@ def update(previous, text, operations=None):
     )
     spoken = re.sub(r"\brupaya\b", "rupees", spoken)
     spoken = re.sub(r"(\d+) (more|और|aur) (rupees?|rupaye)", r"\1 \3 \2", spoken)
-    amounts = []
-    for match in MONEY.finditer(spoken):
-        # A suggested fee is not a new principal for the next calculation.
-        if re.search(
-            r"(?:fee|charge|penalty|minimum fee) (?:is |of )?$", spoken[: match.start()]
-        ):
-            continue
-        try:
-            amounts.append(amount(match[0].strip()))
-        except ValueError:
-            continue
+    spoken = re.sub(
+        r"(\d+) day (?:more than|after) (\d+(?:\.\d+)? (?:year|month))",
+        r"\2 plus \1 day",
+        spoken,
+    )
+    spoken = re.sub(
+        r"(\d+ (?:year|month)) (?:से |se )?(\d+) day (?:more|अधिक|ज्यादा|ज़्यादा|zyada)",
+        r"\1 plus \2 day",
+        spoken,
+    )
+    roles = list(classify(spoken, age, quoted))
+    if numbers is not None:
+        numbers.extend(roles)
+    amounts = [
+        n.value
+        for n in roles
+        if n.role in ("principal", "proposed") and n.value is not None
+    ]
     correction = re.search(
         r"\b(?:actually|i meant|instead|rather|sorry|nahi|correction)\b|नहीं|असल में|की जगह",
         q,
     )
-    if (
-        not amounts
-        and frame.get("amount")
-        and (
-            m := re.search(
-                r"\b(\d+) (?:more|less|कम|ज़्यादा)(?! (?:day|year|month))", spoken
-            )
-        )
-    ):
-        amounts = [int(m[1])]
     if amounts:
         changed = relative_amount(spoken, amounts, frame, operations)
         if changed is not None:
@@ -419,7 +436,11 @@ def update(previous, text, operations=None):
             )
     spans = []
     for m in TERM.finditer(spoken.replace(" more day", " day")):
-        if m[2] == "year" and float(m[1]) >= 16:
+        if (
+            any(n.start == m.start() and n.role == "age" for n in roles)
+            or m[2] == "year"
+            and float(m[1]) >= 16
+        ):
             continue
         try:
             d = duration(f"{m[1]} {m[2]}") + int(m[3] or 0)
@@ -454,6 +475,15 @@ def update(previous, text, operations=None):
         r"first available|earliest available|shortest available|minimum term", q
     ):
         frame.pop("tenure", None)
+    if (
+        len(spans) == 1
+        and not frame.get("tenure")
+        and re.search(
+            r"^(?:and |aur |और )?(?:plus |add |minus )?\d+ (?:day|month|year) (?:more|less|extra|longer|और|aur|zyada|कम)\b",
+            spoken,
+        )
+    ):
+        spans.clear()
     if spans:
         frame["tenure"] = spans[-1:] if correction and not BOTH.search(q) else spans
     return frame
@@ -503,6 +533,9 @@ class CallState(list):
         super().__init__(history)
         self.frame = {}
         self.saved = None
+        self.turn = 0
+        self.numbers = []
+        self.quoted = set()
         self.previous = {}
         self.request = resolve({}, {}, {}, "")
         self.items = []
@@ -516,6 +549,9 @@ class CallState(list):
     def remember(self, ids):
         self.last_rows = tuple(dict.fromkeys(ids))
         rows = [r for r in publication()["rows"] if r["id"] in self.last_rows]
+        self.quoted = {
+            r["value"] for r in rows if r["unit"] == "INR" and r["value"] is not None
+        }
         if (
             len(rows) >= 2
             and len({(r["family"], r["attribute"], r["unit"]) for r in rows}) == 1
@@ -526,7 +562,11 @@ class CallState(list):
     def apply(self, caller):
         q = canonical(number_words(caller))
         operations = []
-        frame = update(self.frame, caller, operations)
+        self.turn += 1
+        self.numbers = []
+        frame = update(
+            self.frame, caller, operations, numbers=self.numbers, quoted=self.quoted
+        )
         op = operations[-1] if operations else None
         current = explicit(frame, caller)
         if CLEAR.fullmatch(q):
@@ -565,7 +605,49 @@ class CallState(list):
                     r"which|compare|दोनों|किसका|किसकी|dono", caller, re.IGNORECASE
                 ):
                     frame["variants"] = names
-        self.request = resolve(self.frame, frame, current, q, op)
+        uncertain = set()
+        # A projection from a stale or guessed parse has no caller evidence.
+        for k in frame.keys() & self.frame.keys() - current.keys():
+            if (
+                frame[k] == self.frame[k]
+                and not any(
+                    a.conditions.get(k) == frame[k] for a in self.request.alternatives
+                )
+                and k not in self.request.axes
+            ):
+                uncertain.add(k)
+        if words(
+            r"(?:different|another|other|अलग|दूसरी|dusri|doosri) (?:customer )?(?:category|श्रेणी)",
+            q,
+        ):
+            if "location_category" in self.frame and "location_category" not in current:
+                frame["location_category"] = self.frame["location_category"]
+                uncertain.add("location_category")
+            if (
+                "customer_category" in frame
+                and self.frame.get("customer_category") == frame["customer_category"]
+                and "customer_category" not in current
+            ):
+                uncertain.add("customer_category")
+        if (
+            words("alternative", q)
+            and frame.get("variants")
+            and "variants" not in current
+        ):
+            # An explicit request for an alternative supersedes the old variant.
+            frame.pop("variants")
+        if not any(n.role in ("principal", "proposed") for n in self.numbers):
+            current.pop("amount", None)
+        self.request = resolve(
+            self.frame,
+            frame,
+            current,
+            q,
+            op,
+            prior=self.request,
+            turn=self.turn,
+            uncertain=uncertain,
+        )
         if self.request.axes and op != Operation.RETURN:
             self.saved = self.request
         self.previous = {} if op == Operation.CLEAR else self.frame
