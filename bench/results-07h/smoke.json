@@ -1,0 +1,249 @@
+{
+  "bank": "SIMULATED",
+  "kb": "a505b168466ab6f8a7f7189c2f3650068ae1e205e983db2936e4c41262cd30cf",
+  "fallback": false,
+  "deadline_seconds": 30,
+  "max_usd": 0.2,
+  "plan": {
+    "inr_per_usd": 92.33,
+    "connected_minutes_month": 100000,
+    "seconds_call": 105,
+    "carrier_inr_min": 0.38,
+    "pulse_seconds": 30,
+    "recognition_inr_min": 0.49,
+    "audio_seconds_min": 60,
+    "tts_inr_per_1k_chars": 0.65,
+    "characters_min": 300,
+    "primary_requests_min": 2.5,
+    "review_fraction": 0.05,
+    "review_input": 6000,
+    "review_output": 200,
+    "review_usd_per_million": [
+      2.5,
+      10
+    ],
+    "contingency": 0.1,
+    "infrastructure_inr_month": 25000,
+    "number_inr_month": 200,
+    "scope": "Automated domestic leg, excluding GST, forwarding and human time. Review is hypothetical. Includes retries in cost per writer turn. No paid query embeddings."
+  },
+  "runs": [
+    {
+      "writer": "luna-low",
+      "provider": "openai",
+      "requested_model": "gpt-6-luna",
+      "reasoning": "low",
+      "knowledge": "whole",
+      "usd_per_million_input_cached_output": [
+        0.1,
+        0.01,
+        0.5
+      ],
+      "models": {
+        "gpt-6-luna": 4
+      },
+      "model_unreported": 0,
+      "calls": 4,
+      "turns": 4,
+      "writer_turns": 4,
+      "structural": {
+        "R1": {
+          "pass": 4,
+          "n": 4
+        },
+        "R2": {
+          "pass": 4,
+          "n": 4
+        },
+        "R3": {
+          "pass": 0,
+          "n": 0
+        },
+        "R4": {
+          "pass": 0,
+          "n": 0
+        },
+        "R5": {
+          "pass": 4,
+          "n": 4
+        },
+        "R6": {
+          "pass": 0,
+          "n": 0
+        },
+        "R1c": {
+          "pass": 5,
+          "n": 5
+        },
+        "R2c": {
+          "pass": 0,
+          "n": 0
+        },
+        "R7": {
+          "pass": 4,
+          "n": 4
+        },
+        "R8": {
+          "pass": 4,
+          "n": 4
+        },
+        "clarification": {
+          "pass": 0,
+          "n": 0
+        }
+      },
+      "outcomes": {
+        "answered": 4
+      },
+      "attempts": {
+        "ok": 4
+      },
+      "empty_proposals": 0,
+      "invalid_proposals": 0,
+      "blank_top_level": 0,
+      "omitted_top_level": 4,
+      "failed_proposals": 0,
+      "failed_writer_turns": 0,
+      "empty_replies": 0,
+      "latency_ms": {
+        "n": 4,
+        "p50": 2988.78,
+        "p95": 4282.01
+      },
+      "writer_turn_ms": {
+        "n": 4,
+        "p50": 2988.78,
+        "p95": 4282.01
+      },
+      "usage": {
+        "prompt": 292242,
+        "completion": 697,
+        "cached": 0,
+        "nanodollars": 36878450,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.03687845,
+        "inr": 3.4049872885,
+        "upper_usd": 0.03687845,
+        "written": 292230
+      },
+      "repeat_cache_ratio": 0.0,
+      "usd_turn": 0.0092196125,
+      "inr_turn": 0.851246822125,
+      "usd_writer_turn": 0.0092196125,
+      "inr_connected_min": 3.9965358501294643,
+      "upper_inr_connected_min": 3.9965358501294643
+    },
+    {
+      "writer": "luna-low",
+      "provider": "openai",
+      "requested_model": "gpt-6-luna",
+      "reasoning": "low",
+      "knowledge": "compact",
+      "usd_per_million_input_cached_output": [
+        0.1,
+        0.01,
+        0.5
+      ],
+      "models": {
+        "gpt-6-luna": 4
+      },
+      "model_unreported": 0,
+      "calls": 4,
+      "turns": 4,
+      "writer_turns": 4,
+      "structural": {
+        "R1": {
+          "pass": 4,
+          "n": 4
+        },
+        "R2": {
+          "pass": 4,
+          "n": 4
+        },
+        "R3": {
+          "pass": 0,
+          "n": 0
+        },
+        "R4": {
+          "pass": 0,
+          "n": 0
+        },
+        "R5": {
+          "pass": 4,
+          "n": 4
+        },
+        "R6": {
+          "pass": 0,
+          "n": 0
+        },
+        "R1c": {
+          "pass": 5,
+          "n": 5
+        },
+        "R2c": {
+          "pass": 0,
+          "n": 0
+        },
+        "R7": {
+          "pass": 4,
+          "n": 4
+        },
+        "R8": {
+          "pass": 4,
+          "n": 4
+        },
+        "clarification": {
+          "pass": 0,
+          "n": 0
+        }
+      },
+      "outcomes": {
+        "answered": 4
+      },
+      "attempts": {
+        "ok": 4
+      },
+      "empty_proposals": 0,
+      "invalid_proposals": 0,
+      "blank_top_level": 0,
+      "omitted_top_level": 4,
+      "failed_proposals": 0,
+      "failed_writer_turns": 0,
+      "empty_replies": 0,
+      "latency_ms": {
+        "n": 4,
+        "p50": 2228.88,
+        "p95": 4361.1
+      },
+      "writer_turn_ms": {
+        "n": 4,
+        "p50": 2228.88,
+        "p95": 4361.1
+      },
+      "usage": {
+        "prompt": 19727,
+        "completion": 734,
+        "cached": 0,
+        "nanodollars": 2832575,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.002832575,
+        "inr": 0.26153164975,
+        "upper_usd": 0.002832575,
+        "written": 19715
+      },
+      "repeat_cache_ratio": 0.0,
+      "usd_turn": 0.00070814375,
+      "inr_turn": 0.0653829124375,
+      "usd_writer_turn": 0.00070814375,
+      "inr_connected_min": 1.8354100984888393,
+      "upper_inr_connected_min": 1.8354100984888393
+    }
+  ],
+  "billing": "Receipt estimates. Unknown OpenAI cache writes bounded at 1.25x ordinary input, unreceipted calls held cold. No grading.",
+  "total_usd": 0.039711025,
+  "reserved_upper_usd": 0.039711025
+}

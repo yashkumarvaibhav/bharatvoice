@@ -2,6 +2,23 @@
 
 All banking, identity verification, card changes, audit events and queues are SIMULATED. The public product corpus is independent of the customer workbook.
 
+## 07h comparison and FIX1
+
+[Control](../control/conversation.py) checks proposed handoffs against local
+[capabilities](../control/capabilities.py) and the selected holding before
+ordering the agenda. A recognized operation returns through the normal verification,
+ownership and confirmation checks. A cancellation invalidates the change while
+preserving the subject. A transfer uses the caller's product family and issue.
+Only a durable receipt ends the call. The [agenda](../control/agenda.py) records
+one closed outcome per recognized part, including failures with reasons.
+
+The [comparison](reports/07h-compare.md) selects a writer and either the pinned
+whole publication or [compact sections](../kb/compact.py) from the public hybrid
+index. Both share the renderer, checks and controller. The examples are separate
+from each mode's immutable first message. All OpenAI KB requests use the same
+24h retention option and rolling receipt monitor. Comparison runs disable vendor
+fallback. The existing live route is unchanged.
+
 ## How a turn reaches speech
 
 [Control](../control/conversation.py) owns the call. Its [call state](../dialogue/call_state.py) holds the public history, normalized public conditions, comparison partners, question agenda and deferred gaps. A new turn replaces explicitly changed conditions. Each multipart span can refine that frame. Only the bounded public exchanges and condition projection reach the writer. Neither the agenda nor keypad values, protected results, card labels or confirmation bindings are serialized into prompts. An unrelated product starts a new frame.
