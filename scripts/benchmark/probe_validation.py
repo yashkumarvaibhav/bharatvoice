@@ -108,6 +108,12 @@ def summarize(rows):
                 if any(d["stage"] == "writer" for d in t["diagnostics"])
             ]
         ),
+        "outcomes": dict(
+            Counter(x for d in diagnostics for x in d.get("outcomes", []))
+        ),
+        "proposals_recorded": sum(
+            bool(x) for t in turns for x in t.get("proposals", [])
+        ),
         "attempts": dict(Counter(f"{d['provider']} {d['status']}" for d in writers)),
         "checks": dict(
             Counter(reason for d in diagnostics for reason in d.get("rejections", []))
@@ -137,8 +143,9 @@ def main():
     PRIVATE.mkdir(mode=0o700, parents=True, exist_ok=False)
     budget.PATH = PRIVATE / "ledger.sqlite3"
     budget.CAPS.update(openai=2_500_000_000, meta=200_000_000)
-    cache_writer.LIMIT = 6.8
+    cache_writer.LIMIT = 12.0
     model = Model("openai", "live")
+    model.writer_deadline = cache_writer.LIMIT
     model.evaluation_headers = rubrics.development_headers
     model.samples = EvaluationSamples()
     model.tape = Tape()

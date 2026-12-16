@@ -86,6 +86,7 @@ def propose(model, q, lang, history, complete, schema, part):
         "public_followup": followup,
         "status": "error",
         "bindings": [],
+        "cells": [],
         "outcomes": [],
         "blocked": False,
         "rejections": [],
@@ -96,7 +97,7 @@ def propose(model, q, lang, history, complete, schema, part):
     }
     data = {
         "mode": "CACHE",
-        "deadline": monotonic() + 6.8,
+        "deadline": monotonic() + getattr(model, "writer_deadline", 6.8),
         "planning": True,
         "followup": followup,
         "conditions": frame,
@@ -192,7 +193,7 @@ def propose(model, q, lang, history, complete, schema, part):
             for c in p.get("claims", []):
                 try:
                     statements, pids, bindings, request = bound.bind(
-                        c, context, focus, lang, prior
+                        c, context, focus, lang, prior, len(p["claims"]) > 1
                     )
                 except Rejected as exc:
                     lost = True
@@ -202,6 +203,12 @@ def propose(model, q, lang, history, complete, schema, part):
                 if request:
                     prompt = prompt or request
                     continue
+                if not bindings:
+                    diag["cells"].extend(
+                        pid
+                        for pid in pids
+                        if bound.FINANCE.search(approved_passages()[pid]["text"])
+                    )
                 sources.update({pid: approved_passages()[pid] for pid in pids})
                 lines.extend(statements)
                 traces.update({b["row"]: b for b in bindings})

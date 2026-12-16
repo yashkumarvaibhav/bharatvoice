@@ -193,9 +193,11 @@ def record(path, inputs, model, conversations=False):
 
 def additional(row, turns, test):
     """Structural evidence checks. Semantic proposal correctness needs a label."""
+    from dialogue.answers import approved_passages
     from dialogue.bound import index, render
     from dialogue.call_state import update
     from dialogue.probe import unique
+    from kb.rate_table import key
 
     calls = row.get("turns", [row])
     frame = {}
@@ -225,6 +227,15 @@ def additional(row, turns, test):
             )
         labels = expected.get("expected_rows")
         for d in diagnostics:
+            for pid in d.get("cells", []):
+                cell = approved_passages().get(pid)
+                test(
+                    "R1c",
+                    cell
+                    and pid in t["sources"]
+                    and unique([cell["text"]]) in t["reply"],
+                    "verbatim financial cell missing or changed",
+                )
             for binding in d.get("bindings", []):
                 rid = binding["row"]
                 r = index()[0].get(rid)
@@ -235,6 +246,23 @@ def additional(row, turns, test):
                     and unique([line]) in t["reply"]
                     and (not labels or rid in labels)
                 )
+                if (
+                    valid
+                    and not labels
+                    and r["family"] in {"credit", "debit"}
+                    and r["variant"]
+                ):
+                    # Independently compare named products within the same
+                    # column. Only score known identities, not generic labels.
+                    known = {
+                        key(x["variant"])
+                        for x in index()[0].values()
+                        if (x["family"], x["attribute"])
+                        == (r["family"], r["attribute"])
+                    }
+                    requested = set(frame.get("variants", [])) & known
+                    if requested and len(d["bindings"]) == 1:
+                        valid = key(r["variant"]) in requested
                 if valid and "compact" not in binding:
                     valid = render(r, binding["language"]) in line
                 if valid and r["attribute"] == "revolving interest":
@@ -405,6 +433,11 @@ def main():
     parser.add_argument("--paid", action="store_true")
     parser.add_argument("--rescore", action="store_true")
     parser.add_argument(
+        "--record-proposals",
+        action="store_true",
+        help="Save synthetic conversation proposals in private turn records",
+    )
+    parser.add_argument(
         "--whole-kb",
         action="store_true",
         help="offline perfect retrieval reference only",
@@ -423,6 +456,10 @@ def main():
         model = Model("openai", "live")
         model.stage = "products"
         model.validation_replay = True
+        if args.record_proposals:
+            from scripts.benchmark.proposals import Tape
+
+            model.tape = Tape()
         model.evaluation_headers = development_headers
         if args.whole_kb:
             os.environ["KB_CACHE_TOKENS"] = "80000"

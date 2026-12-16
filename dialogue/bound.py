@@ -59,6 +59,11 @@ def intent_attributes(q):
         (r"annual|yearly|membership|सालाना|वार्षिक", "annual fee"),
         (r"minimum balance|\b[am]qb\b|\bamb\b|न्यूनतम बैलेंस", "minimum balance"),
         (r"revolv", "revolving interest"),
+        (r"cash advance|atm cash", "cash advance"),
+        (r"monthly (?:fee|membership)", "monthly fee"),
+        (r"minimum deposit|minimum instal", "minimum deposit"),
+        (r"overlimit", "overlimit"),
+        (r"late (?:payment|fee)", "late payment"),
         (r"interest|\brate\b|ब्याज|दर", "rate"),
         (r"emi conversion", "emi conversion"),
         (r"redemption|redeem", "reward redemption fee"),
@@ -89,6 +94,18 @@ def variant_options(rows, variants):
         found.extend(named)
     if not found and set(variants) & {"ace", "ultra", "xcite"}:
         found = [r for r in rows if "xcite" in key(r["variant"])]
+    # A different named tariff is not a default for an unlisted card.
+    if (
+        not found
+        and set(variants) & CARDS
+        and rows
+        and all(r["family"] == "credit" and r["variant"] for r in rows)
+        and all(
+            r["attribute"] in {"annual fee", "monthly fee", "joining fee", "markup"}
+            for r in rows
+        )
+    ):
+        return []
     return found or rows
 
 
@@ -114,7 +131,7 @@ def scope(rows, frame):
     return variant_options(eligible, frame.get("variants"))
 
 
-def select(c, frame, question, lang):
+def select(c, frame, question, lang, multiple):
     """Return row(s), a correction bit and at most one local clarification."""
     by_id, by_source = index()
     rid = c.get("row_id")
@@ -203,12 +220,18 @@ def select(c, frame, question, lang):
         and "gst" not in attrs
     ):
         attrs = {r["attribute"] for r in requested}
+    if c.get("product") and key(c["product"]) != key(product):
+        raise Rejected("product")
     if c.get("attribute") and c["attribute"] not in attrs:
         raise Rejected("attribute")
     pool = [r for r in pool if r["attribute"] in attrs]
     if (
         frame.get("partners")
-        and not rid
+        and (
+            not rid
+            or BOTH.search(canonical(question))
+            or re.search(r"\bsame (?:charge|fee|price|exemption)\b", question)
+        )
         and (
             len(frame.get("variants", [])) == 1
             and re.search(
@@ -220,11 +243,45 @@ def select(c, frame, question, lang):
     ):
         frame["variants"] = frame["partners"]
     if product == "fd" and "rate" in attrs:
+        minimum = max(
+            (
+                r["value"]
+                for r in by_id.values()
+                if r["product"] == "fd" and r["attribute"] == "minimum deposit"
+            ),
+            default=0,
+        )
+        if any(value < minimum for value in frame.get("amount", [])):
+            raise Rejected("below_minimum")
         frame.setdefault("residency", ["domestic"])
     allowed = scope(pool, frame)
     ids = {r["id"] for r in allowed}
     picked = [r for r in cited if r["id"] in ids]
     corrected = False
+    if rid and picked and len(allowed) > 1 and not multiple:
+        missing = (
+            product == "locker"
+            and not {"size", "location_category"} <= frame.keys()
+            or product == "transfer"
+            and (not frame.get("direction") or not frame.get("amount"))
+            or product == "cheque return"
+            and frame.get("direction") == ["inward"]
+            and not frame.get("occurrence")
+            or product == "fd"
+            and attrs == {"rate"}
+            and not frame.get("tenure")
+        )
+        if missing and (prompt := clarify(allowed, lang)):
+            return [], False, prompt
+        if (
+            len(allowed) == 2
+            and BOTH.search(canonical(question))
+            and (
+                len(frame.get("variants", [])) == 2
+                or len(frame.get("customer_category", [])) == 2
+            )
+        ):
+            picked = allowed
     if not picked:
         corrected = True
         picked = allowed
@@ -312,7 +369,11 @@ def description(p, c, caller, history, lang):
         raise Rejected("unsafe")
     if re.search(r"\d", body + digits(number_words(proposed))):
         # Keep nonfinancial durations and ages in the caller's language.
-        if not re.search(r"months?|years?|days?|age", body, re.IGNORECASE):
+        if re.search(
+            r"fees?|charges?|cost|interest|limits?|balance|amount|price|दर|शुल्क|ब्याज|रकम|कीमत|पैसा|दाम",
+            proposed,
+            re.IGNORECASE,
+        ) or not re.search(r"months?|years?|days?|age", body, re.IGNORECASE):
             return body
         _, missing = supported(
             proposed, literal(c["quote"]), [caller, *[q for q, _ in history]]
@@ -334,6 +395,8 @@ def local(lang, en, hi, mix):
 
 def render(r, lang):
     display = r["display_text"]
+    if r["product"] == "rd" and r["attribute"] == "minimum deposit":
+        r = r | {"attribute": "minimum monthly installment"}
     if r["attribute"] == "rent":
         r = r | {"attribute": "annual rent"}
     if (
@@ -358,6 +421,16 @@ def derived(rows, q, frame, lang, op=""):
             a["unit"] == b["unit"]
             and a["unit"] in {"INR", "%"}
             and a["attribute"] == b["attribute"]
+            and a["family"] == b["family"]
+            and (
+                a["conditions"].get("currency") == b["conditions"].get("currency")
+                or a["unit"] == "%"
+            )
+            and all(
+                bool(re.search(pattern, a["display_text"], re.IGNORECASE))
+                == bool(re.search(pattern, b["display_text"], re.IGNORECASE))
+                for pattern in (r"up ?to", r"per month", r"per transaction")
+            )
             and all(
                 r["value"] is not None
                 and not re.search(
@@ -419,6 +492,9 @@ def derived(rows, q, frame, lang, op=""):
             total = price * int(counts[-1])
     if (
         r["unit"] == "%"
+        and not re.search(
+            r"minimum|maximum|पहले से|कम से कम|at least|flat fee", q, re.IGNORECASE
+        )
         and len(frame.get("amount", [])) == 1
         and r["attribute"]
         in {
@@ -446,13 +522,13 @@ def derived(rows, q, frame, lang, op=""):
     )
 
 
-def bind(c, frame, q, lang, history):
+def bind(c, frame, q, lang, history, multiple=False):
     if not c.get("row_id"):
         p = approved_passages().get(c["passage_id"])
         quote = literal(c["quote"])
         if not p or not quote or quote not in literal(p["text"]):
             raise Rejected("quote")
-    rows, corrected, prompt = select(c, frame, q, lang)
+    rows, corrected, prompt = select(c, frame, q, lang, multiple)
     if prompt:
         return [], [], [], prompt
     if not rows:

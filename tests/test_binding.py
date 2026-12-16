@@ -231,3 +231,57 @@ def test_metrics():
     }
     checks = rubrics.assertions(row, {"turns": [t]}, {})
     assert {"R1c", "R2c", "R7", "R8"} <= {x["rubric"] for x in checks if not x["pass"]}
+
+
+def test_changed_amount_and_tenure():
+    state = CallState()
+    state.apply("One year and six months regular FD for one lakh")
+    assert state.frame["tenure"] == [545]
+    state.apply("Sorry, not one lakh, I meant two lakh")
+    state.apply("No, not regular, senior")
+    assert state.frame["amount"] == [200000] and state.frame["customer_category"] == [
+        "senior"
+    ]
+    state.apply("what about NEFT outward?")
+    assert not {"tenure", "customer_category", "amount"}.intersection(state.frame)
+
+
+def test_explicit_bad_binding_metadata(monkeypatch):
+    q = "How much is the Altura annual membership fee?"
+    p = draft(q, "rates-5-0-2:1")
+    p["claims"][0]["product"] = "fd"
+    fake(monkeypatch, [raw(p)])
+    item = propose(Model("openai"), q, "en")[0]
+    assert (
+        item.reply.kind == "clarify"
+        and not item.reply.queue
+        and "199" not in item.reply.text
+    )
+
+
+def test_ambiguity_even_if_model_guessed(monkeypatch):
+    q = "IMPS outward fee?"
+    fake(monkeypatch, [raw(draft(q, "rates-7-0-6:2"))])
+    item = propose(Model("openai"), q, "en")[0]
+    assert (
+        item.reply.kind == "clarify"
+        and "10,000" in item.reply.text
+        and item.reply.text.count("?") == 1
+    )
+
+
+def test_explicit_human_after_answer(caller, monkeypatch):
+    q = "Vetta annual fee and connect me to Cards"
+    fake(monkeypatch, [raw(draft("Vetta annual fee", "rates-5-0-4:1"))])
+    call = LocalCall(caller.control, caller.entry.customer_id, "en")
+    call.session.provider = Model("openai")
+    call.session.cascade = True
+    try:
+        view = call.step(call.cursor, "turn", q)
+        assert (
+            view["kind"] == "acknowledged"
+            and view["team"] == "Cards"
+            and "₹2,999" in view["text"]
+        )
+    finally:
+        call.close()

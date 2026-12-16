@@ -19,7 +19,7 @@ BOTH = re.compile(
 )
 OTHER = re.compile(r"\b(?:other (?:one|card|product)|dusra|doosra)\b|दूसर[ेाी]")
 MONEY = re.compile(
-    r"(?:₹\s*|rs\.? |inr )?\d+(?:\.\d+)?\s*(?:crore|lakh|thousand|hundred)(?:\s+(?:and |aur |और )?\d+(?: (?:thousand|hundred))?(?![\d.]| (?:month|year|day)))*"
+    r"(?:₹\s*|rs\.? |inr )?\d+(?:\.\d+)?\s*(?:crore|lakh|thousand|hundred)(?:\s+(?:and |aur |और )?\d+(?: (?:thousand|hundred))?(?![\d.]| (?:month|year|day|lakh|crore)))*"
     r"|(?:₹\s*|rs\.? |inr )\d+|\d+ (?:rupees?|rupaye|रुपये|रुपए)"
 )
 TERM = re.compile(
@@ -72,6 +72,14 @@ def family(product):
 
 def update(previous, text):
     """Unmentioned dimensions survive a follow-up. A topic switch starts a clean frame."""
+    # Corrections such as "not regular, senior" replace a dimension.
+    # Do not treat a negated withdrawal right as a negated value.
+    text = re.sub(
+        r"\bnot (?:an? )?(?:regular|senior|non[ -]?callable|callable|inward|outward|domestic|nre|nro)\b(?=.*(?:senior|regular|callable|inward|outward|domestic|nre|nro))",
+        "",
+        text,
+        flags=re.IGNORECASE,
+    )
     q = canonical(number_words(text))
     q = re.sub(r"\b(?:incoming|receiv\w*)\b|आवक", "inward", q)
     q = re.sub(r"\b(?:outgoing|send\w*)\b|जावक|भेज", "outward", q)
@@ -87,7 +95,11 @@ def update(previous, text):
         variants.append("gold")
     if not products and set(variants) & (CARDS | {"chartered accountant"}):
         products = ["credit card"]
-    if not products and set(variants) & SAVINGS and not previous.get("products"):
+    if (
+        not products
+        and set(variants) & SAVINGS
+        and previous.get("products") not in (["debit card"], ["credit card"])
+    ):
         products = ["savings"]
     frame = dict(previous)
     if products:
@@ -122,6 +134,22 @@ def update(previous, text):
             frame[name] = values
             if name == "customer_category":
                 frame.pop("age", None)
+    if not BOTH.search(q):
+        for name in (
+            "customer_category",
+            "direction",
+            "residency",
+            "vehicle",
+            "variants",
+        ):
+            if (
+                len(frame.get(name, [])) > 1
+                and frame[name] != previous.get(name)
+                and re.search(
+                    r"\b(?:actually|instead|i meant|not|nahi)\b|नहीं|की जगह", q
+                )
+            ):
+                frame[name] = frame[name][-1:]
     if (age := caller_age(text)) is not None:
         frame.update(
             age=age,
@@ -148,14 +176,28 @@ def update(previous, text):
     if re.search(r"\b(?:later|second|next|renew\w*|year two|subsequent)\b|अगली", q):
         frame["occurrence"] = ["later"]
     spoken = digits(number_words(text))
+    spoken = re.sub(
+        r"(\d+) year (?:and |aur |और )?(\d+) month",
+        lambda m: f"{12 * int(m[1]) + int(m[2])} month",
+        spoken,
+    )
     amounts = []
     for match in MONEY.finditer(spoken):
+        # A suggested fee is not a new principal for the next calculation.
+        if re.search(
+            r"(?:fee|charge|penalty|minimum fee) (?:is |of )?$", spoken[: match.start()]
+        ):
+            continue
         try:
             amounts.append(amount(match[0].strip()))
         except ValueError:
             continue
+    correction = re.search(
+        r"\b(?:actually|i meant|instead|rather|sorry|nahi|correction)\b|नहीं|असल में|की जगह",
+        q,
+    )
     if amounts:
-        frame["amount"] = amounts
+        frame["amount"] = amounts[-1:] if correction and not BOTH.search(q) else amounts
     spans = []
     for m in TERM.finditer(spoken.replace(" more day", " day")):
         if m[2] == "year" and float(m[1]) >= 16:
@@ -171,7 +213,7 @@ def update(previous, text):
                 d = frame["tenure"][-1] - d
         spans.append(d)
     if spans:
-        frame["tenure"] = spans
+        frame["tenure"] = spans[-1:] if correction and not BOTH.search(q) else spans
     return frame
 
 
