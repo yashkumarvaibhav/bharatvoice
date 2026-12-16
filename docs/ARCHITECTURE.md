@@ -1,8 +1,18 @@
-# BharatVoice call planning · 07g
+# BharatVoice call planning · 07i
 
 All banking, identity verification, card changes, audit events and queues are SIMULATED. The public product corpus is independent of the customer workbook.
 
-## 07h comparison and FIX1
+## 07i live answer path
+
+The live [cascade](../app/live.py) uses GPT-6 Luna low with [compact evidence](../kb/compact.py). Set `BV_KB_DSN` to the approved public pgvector index or publish that index in `DATABASE_URL`. A stale or absent index leaves the question open. Rules-only rehearsals still work offline. Earlier whole-publication modes remain available to controlled comparison and fixture runners.
+
+[Operations](../dialogue/operations.py) split shared conditions from ordered comparison members. A member's position survives a correction, even when two members use one cell. The [binder](../dialogue/bound.py) checks each alternative against the dated publication. It can replace a conflicting cell with a unique applicable tariff, request a distinguishing condition or report a proven exclusion. The [calculator](../dialogue/calculation.py) keeps counts separate from source identifiers. [Assembly](../dialogue/probe.py) checks spoken members and conclusions before calling the speech callback.
+
+The [writer](../dialogue/cache_writer.py) reserves cold input, maximum output and potential OpenAI cache writes. The shared live deadline includes retrieval. A transport or malformed-response failure can use one remaining attempt on Muse Ember 1.1 compact. A malformed response with no Meta credential can use Luna again. An already published answer prevents fallback. Direct human requests and urgent cases stay with Control.
+
+Only an identified missing public fact can trigger [semantic recovery](../dialogue/recovery.py). A single query embedding complements full text on unseen approved passages. A retry can supply only that public part. A failed recovery cannot authorize a transfer. There is no whole-publication retry. See [07i results and scope](reports/07i-correctness.md).
+
+## Historical 07h comparison and FIX1
 
 [Control](../control/conversation.py) checks proposed handoffs against local
 [capabilities](../control/capabilities.py) and the selected holding before
@@ -19,7 +29,7 @@ from each mode's immutable first message. All OpenAI KB requests use the same
 24h retention option and rolling receipt monitor. Comparison runs disable vendor
 fallback. The existing live route is unchanged.
 
-## How a turn reaches speech
+## Historical 07g speech path
 
 [Control](../control/conversation.py) owns the call. Its [call state](../dialogue/call_state.py) holds the public history, normalized public conditions, comparison partners, question agenda and deferred gaps. A new turn replaces explicitly changed conditions. Each multipart span can refine that frame. Only the bounded public exchanges and condition projection reach the writer. Neither the agenda nor keypad values, protected results, card labels or confirmation bindings are serialized into prompts. An unrelated product starts a new frame.
 

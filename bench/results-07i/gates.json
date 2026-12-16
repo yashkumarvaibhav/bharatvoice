@@ -1,0 +1,12 @@
+{
+  "bank": "SIMULATED",
+  "revision": "a910d85cbd0183b90bb58f9c548077ebf0db4b18",
+  "pytest_passed": 862,
+  "browser_passed": 7,
+  "integration_passed": 11,
+  "synthetic_passed": 8,
+  "reviewer_needing_review": 0,
+  "reviewer_total": 8,
+  "offline_validation_openings_matching": 4,
+  "offline_usd": 0
+}

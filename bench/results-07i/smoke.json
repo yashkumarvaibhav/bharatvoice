@@ -1,0 +1,170 @@
+{
+  "bank": "SIMULATED",
+  "paid": true,
+  "turns": [
+    {
+      "turn": 1,
+      "kind": "answer",
+      "ms": 4361,
+      "retrieval_ms": 1045,
+      "evidence_count": 63,
+      "matching_validation_sources": true,
+      "opening_equals_reply": true,
+      "rows": [
+        "rates-2-0-9:1"
+      ],
+      "answered_by": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "status": [
+        "ok"
+      ],
+      "usage": {
+        "prompt": 5382,
+        "completion": 161,
+        "cached": 0,
+        "nanodollars": 753175,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000753175,
+        "inr": 0.06954064775,
+        "upper_usd": 0.000753175,
+        "written": 5379
+      }
+    },
+    {
+      "turn": 2,
+      "kind": "answer",
+      "ms": 2568,
+      "retrieval_ms": 41,
+      "evidence_count": 67,
+      "matching_validation_sources": true,
+      "opening_equals_reply": true,
+      "rows": [
+        "rates-2-0-10:1"
+      ],
+      "answered_by": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "status": [
+        "ok"
+      ],
+      "usage": {
+        "prompt": 5431,
+        "completion": 160,
+        "cached": 0,
+        "nanodollars": 758800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0007588,
+        "inr": 0.070060004,
+        "upper_usd": 0.0007588,
+        "written": 5428
+      }
+    },
+    {
+      "turn": 3,
+      "kind": "answer",
+      "ms": 2762,
+      "retrieval_ms": 44,
+      "evidence_count": 91,
+      "matching_validation_sources": true,
+      "opening_equals_reply": true,
+      "rows": [
+        "rates-2-0-10:2"
+      ],
+      "answered_by": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "status": [
+        "ok"
+      ],
+      "usage": {
+        "prompt": 5332,
+        "completion": 199,
+        "cached": 0,
+        "nanodollars": 765925,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000765925,
+        "inr": 0.07071785525,
+        "upper_usd": 0.000765925,
+        "written": 5329
+      }
+    },
+    {
+      "turn": 4,
+      "kind": "answer",
+      "ms": 2131,
+      "retrieval_ms": 46,
+      "evidence_count": 140,
+      "matching_validation_sources": true,
+      "opening_equals_reply": true,
+      "rows": [
+        "rates-2-0-11:2"
+      ],
+      "answered_by": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "status": [
+        "ok"
+      ],
+      "usage": {
+        "prompt": 5769,
+        "completion": 173,
+        "cached": 0,
+        "nanodollars": 807550,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00080755,
+        "inr": 0.0745610915,
+        "upper_usd": 0.00080755,
+        "written": 5766
+      }
+    }
+  ],
+  "latency_ms": {
+    "n": 4,
+    "p50": 2568,
+    "p95": 4361
+  },
+  "usage": {
+    "prompt": 21914,
+    "completion": 693,
+    "cached": 0,
+    "nanodollars": 3085450,
+    "unreceipted_bound": 0,
+    "write_uncertainty": 0,
+    "cache_ratio": 0.0,
+    "usd": 0.00308545,
+    "inr": 0.2848795985,
+    "upper_usd": 0.00308545,
+    "written": 21902
+  },
+  "reserved_upper_usd": 0.00308545,
+  "remaining_usd": 0.09691455,
+  "projected_inr_min": 1.8514618132544647,
+  "revision": "a910d85cbd0183b90bb58f9c548077ebf0db4b18",
+  "offline_ci": 49769521605,
+  "cap_usd": 0.1,
+  "failed_requests": 0,
+  "embeddings": 0,
+  "meta": 0,
+  "scope": "Validation text with checked speech callback only. Receipt cost including cache writes. No paid speech or judging."
+}
