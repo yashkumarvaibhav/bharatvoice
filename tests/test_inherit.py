@@ -195,3 +195,91 @@ def test_long_call_preserves_family_without_using_another_family():
     result = run(b, query("deposit", "rate", tenure=months(24)), "fixture", "en")
     assert "USD 18,000" in result.reply.text and "4.65%" in result.reply.text
     assert len(b.entries) == 12
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize(
+    "family,fact,common,dimension,values,labels",
+    [
+        (
+            "transfer",
+            "total",
+            {"channel": "imps", "direction": "outward"},
+            "amount",
+            [10000, 10001],
+            ["₹10,000", "₹10,001", "₹7.5"],
+        ),
+        (
+            "deposit",
+            "rate",
+            {"residency": "fcnr", "currency": "usd", "amount": 12000},
+            "tenure",
+            [months(16), months(24)],
+            ["5.30%", "4.65%"],
+        ),
+        (
+            "deposit",
+            "rate",
+            {"residency": "fcnr", "currency": "usd", "tenure": months(12)},
+            "amount",
+            [400000, 500000],
+            ["5.30%", "5.35%"],
+        ),
+        (
+            "locker",
+            "total",
+            {"location_category": "b"},
+            "size",
+            ["medium", "large"],
+            ["Medium", "Large", "₹7400"],
+        ),
+    ],
+)
+def test_independent_alternatives(
+    lang, family, fact, common, dimension, values, labels
+):
+    q = query(family, fact, **common)
+    q.update(
+        operation="compare",
+        alternatives=[{"fields": {dimension: [v, "fixture"]}} for v in values],
+    )
+    result = run(Book(), q, "fixture", lang, wire=True)
+    assert len(result.rows) == 2 and all(label in result.reply.text for label in labels)
+    if family != "deposit":
+        q["shared"]["quantity"] = [{"identical": 2}, "fixture"]
+        assert run(Book(), q, "fixture", lang, wire=True).field == "repeat"
+
+
+@pytest.mark.parametrize("residency", ["domestic", "nre", "nro"])
+@pytest.mark.parametrize("lang", LANGS)
+def test_savings_portions(residency, lang):
+    from dialogue.incremental import portions
+
+    for amount in [
+        99999,
+        100000,
+        100001,
+        300000,
+        500001,
+        1000000,
+        250000001,
+        999999999,
+    ]:
+        parts = portions(amount, residency)
+        assert sum(n for _, n in parts) == amount and all(n > 0 for _, n in parts)
+    b = Book()
+    out = run(
+        b,
+        query("savings", "portion", amount=750000, residency=residency),
+        "fixture",
+        lang,
+    )
+    assert (
+        len(out.rows) == 4 and out.reply.citations[0]["effective_date"] == "2026-04-23"
+    )
+    text = out.reply.text
+    assert text.count("2.50%") == 2 and "2.75%" in text and "3.50%" in text
+    assert text.count("₹200,000") == 2 and "₹250,000" in text
+    for q in [query("savings", "total"), query("savings", "rate", amount=1000000000)]:
+        reply = run(b, q, "fixture", lang).reply
+        assert "%" not in reply.text and reply.queue == "Accounts & Deposits"

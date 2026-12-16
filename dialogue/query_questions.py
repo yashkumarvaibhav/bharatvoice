@@ -67,6 +67,12 @@ def question(lang, key, family=None, candidates=(), book=None):
             "आप कितनी राशि सोच रहे हैं, रुपये में या विदेशी मुद्रा में?",
             "Aap kitni rakam soch rahe hain, rupees ya foreign currency mein?",
         )
+    if key == "repeat":
+        return local(
+            "Are the items identical, or should I price each one separately?",
+            "क्या सभी एक जैसे हैं या हर एक का शुल्क अलग निकालूँ?",
+            "Sab ek jaise hain ya har ek ka charge alag nikalun?",
+        )
     if key == "quantity":
         noun = (
             local("lockers", "लॉकर", "lockers")

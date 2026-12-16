@@ -223,10 +223,13 @@ def additional(row, turns, test):
         queries = [q for d in diagnostics for q in d.get("queries", [])]
         query_rows = {rid for q in queries for rid in q["rows"]}
         if queries:
+            from dialogue.incremental import rate_label
+            from dialogue.queries import incremental_ids
             from dialogue.row_speech import sentence
 
             for rid in query_rows:
                 tariff = index()[0].get(rid)
+                render_query = rate_label if rid in incremental_ids() else sentence
                 test(
                     "R1c",
                     bool(
@@ -234,7 +237,7 @@ def additional(row, turns, test):
                         and set(tariff["source_passages"]) <= set(t["sources"])
                         and (not labels or rid in labels)
                         and any(
-                            unique([sentence(tariff, lang)]) in t["reply"]
+                            unique([render_query(tariff, lang)]) in t["reply"]
                             for lang in ("en", "hi", "hinglish")
                         )
                     ),

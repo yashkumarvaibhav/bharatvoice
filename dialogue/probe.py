@@ -2,6 +2,7 @@
 
 import os
 import re
+from dataclasses import replace
 from functools import cache
 from time import monotonic
 
@@ -13,6 +14,7 @@ from dialogue.call_state import CallState, update
 from dialogue.evidence import LANG
 from dialogue.grounding import Rejected
 from dialogue.holdings import intent
+from dialogue.incremental import assistance
 from dialogue.legacy_checks import check, condition_state, conditions, source_rows  # noqa: F401
 from dialogue.planner import ACTIONS, READS, instructions
 from dialogue.questions import split
@@ -89,8 +91,6 @@ def offer(lang, target):
 
 def reconcile(result, blocks, diag, lang, requests):
     """Resolve repeats and exceptions across parts before streaming any speech."""
-    from dataclasses import replace
-
     from dialogue.row_speech import exception_pair, exception_sentence
 
     by_id = bound.index()[0]
@@ -414,6 +414,14 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 else:
                     ask(question)
                 continue
+            if structured and any(
+                c.get("row_id") in queries.incremental_ids()
+                for c in p.get("claims", [])
+            ):
+                # A single legacy price cannot establish a portion calculation.
+                diag["outcomes"].append("clarify")
+                ask(question, assistance(lang))
+                continue
             if structured and ("query" in p or queries.legacy_claim(p)):
                 if (
                     "query" not in p
@@ -424,7 +432,7 @@ def propose(model, q, lang, history, complete, schema, make_part):
                     diag["rejections"].append("query_required")
                 else:
                     outcome = query_executor.run(
-                        state.queries, p["query"], caller, lang
+                        state.queries, p["query"], caller, lang, wire=True
                     )
                 diag["queries"].append(
                     {
@@ -524,6 +532,13 @@ def propose(model, q, lang, history, complete, schema, make_part):
                     lost = True
                     diag["rejections"].append(str(exc))
                     diag["drops"] += 1
+                    continue
+                if structured and (
+                    any(b["row"] in queries.incremental_ids() for b in bindings)
+                    or not bindings
+                    and set(pids) & queries.incremental_sources()
+                ):
+                    prompt = assistance(lang)
                     continue
                 if structured and set(pids) & queries.source_ids():
                     lost = True

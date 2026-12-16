@@ -408,3 +408,76 @@ def test_inconsistent_category_is_not_a_transport_failure(live, monkeypatch):
         and "senior" in view["text"]
         and "%" not in view["text"]
     )
+
+
+def test_unconfirmed_repeat_never_streams_one_amount_twice(live, monkeypatch):
+    q = "Send ten thousand and then ten thousand and one by IMPS. Total fee?"
+    common = {"channel": ["imps", "IMPS"], "direction": ["outward", "Send"]}
+    obj = {
+        "family": "transfer",
+        "fact": "total",
+        "operation": "new",
+        "shared": common | {"amount": [10000, "ten thousand"], "quantity": [2, q]},
+    }
+    bad = raw({"type": "public", "question": q, "query": obj})
+    correct = obj | {
+        "operation": "compare",
+        "shared": common,
+        "alternatives": [
+            {"fields": {"amount": [10000, "ten thousand"]}},
+            {"fields": {"amount": [10001, "ten thousand and one"]}},
+        ],
+    }
+    good = raw({"type": "public", "question": q, "query": correct})
+    requests = fake(monkeypatch, [bad, good])
+    heard = []
+    token = current_claim.set(lambda text, *_: heard.append(text))
+    try:
+        view = live.step(live.cursor, "turn", q)
+    finally:
+        current_claim.reset(token)
+    assert len(requests) == 2 and heard == [view["text"]]
+    assert "₹7.5" in view["text"] and "₹10,001" in view["text"]
+    assert live.session.public_history.queries.serial == 1
+
+
+@pytest.mark.parametrize("mode", ["portion", "total", "legacy", "quote"])
+def test_savings_on_live_path(live, monkeypatch, mode):
+    q = "What interest applies on the upper portion of seven lakh in NRE savings?"
+    obj = {
+        "family": "savings",
+        "fact": mode,
+        "operation": "new",
+        "shared": {"amount": [700000, "seven lakh"], "residency": ["nre", "NRE"]},
+    }
+    part = {"type": "public", "question": q, "query": obj}
+    if mode == "legacy":
+        part = draft(q, "rates-1-2-2:6")
+    if mode == "quote":
+        part = {
+            "question": q,
+            "claims": [
+                {
+                    "passage_id": "rates-1-2-2",
+                    "quote": "3.50% p.a.",
+                    "say": "The rate is 3.50% p.a.",
+                }
+            ],
+        }
+    fake(monkeypatch, [raw(part)])
+    heard = []
+    token = current_claim.set(lambda text, *_: heard.append(text))
+    try:
+        view = live.step(live.cursor, "turn", q)
+    finally:
+        current_claim.reset(token)
+    if mode == "portion":
+        assert heard == [view["text"]] and len(view["sources"]) == 1
+        assert "₹200,000" in view["text"] and view["text"].count("%") == 4
+    else:
+        assert (
+            not heard
+            and "%" not in view["text"]
+            and view["team"] == "Accounts & Deposits"
+        )
+        assert view["kind"] == "clarify"

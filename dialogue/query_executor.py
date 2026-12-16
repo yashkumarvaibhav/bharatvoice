@@ -133,6 +133,10 @@ def execute(entry, lang):
     if not approved():
         raise ValueError("unapproved publication")
     q = entry.query
+    if q.family == "savings":
+        from dialogue.incremental import savings
+
+        return savings(entry, lang)
     lines = []
     citations = {}
     operands = []
@@ -199,10 +203,10 @@ def execute(entry, lang):
     )
 
 
-def run(book, raw, caller, lang):
+def run(book, raw, caller, lang, *, wire=False):
     family = raw.get("family") if isinstance(raw, dict) else None
     try:
-        entry = book.resolve(raw, caller)
+        entry = book.resolve(raw, caller, wire=wire)
     except Invalid as e:
         return clarify(lang, e.key, family, book=book)
     except ValueError:

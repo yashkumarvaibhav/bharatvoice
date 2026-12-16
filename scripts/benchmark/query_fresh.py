@@ -1,4 +1,4 @@
-"""SIMULATED 07l fixed-query replay or one capped, synthetic-only Luna run."""
+"""SIMULATED 07m fixed-query replay or one capped, synthetic-only Luna run."""
 
 import argparse
 import hashlib
@@ -27,7 +27,16 @@ from voice.early import current_claim
 
 CASES = Path("tests/fixtures/query-cases.jsonl")
 CAP = 100_000_000
-LEDGER = Path.home() / ".local/state/bharatvoice/07l-validation"
+LEDGER = Path.home() / ".local/state/bharatvoice/07m-validation"
+
+
+def fixed_wire(query):
+    """Encode the frozen oracle's identical repeats in the new writer format."""
+    shared = query.get("shared", {})
+    if "quantity" not in shared:
+        return query
+    count, span = shared["quantity"]
+    return query | {"shared": shared | {"quantity": [{"identical": count}, span]}}
 
 
 def gold(book, t, lang):
@@ -154,7 +163,7 @@ def evaluate(paid):
                         {
                             "question": turn["say"],
                             "type": "public",
-                            "query": turn["query"],
+                            "query": fixed_wire(turn["query"]),
                         }
                     ]
                 }

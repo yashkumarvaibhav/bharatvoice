@@ -10,10 +10,16 @@ from app.contracts import Closed
 from dialogue.conditions import senior_rule
 from kb.rate_table import publication
 
-PRODUCTS = {"deposit": ("fd", "fcnr"), "transfer": ("transfer",), "locker": ("locker",)}
+PRODUCTS = {
+    "deposit": ("fd", "fcnr"),
+    "transfer": ("transfer",),
+    "locker": ("locker",),
+    "savings": ("savings",),
+}
 FACTS = {
     "deposit": {"rate", "minimum", "tenure", "difference", "highest", "availability"},
     "transfer": {"fee", "difference", "total", "cheapest", "availability"},
+    "savings": {"rate", "portion", "total"},
     "locker": {"rent", "difference", "total", "cheapest", "availability"},
 }
 UNKNOWN = ("missing", "uncertain")
@@ -21,7 +27,12 @@ UNKNOWN = ("missing", "uncertain")
 
 @cache
 def rows(family):
-    return tuple(r for r in publication()["rows"] if r["product"] in PRODUCTS[family])
+    return tuple(
+        r
+        for r in publication()["rows"]
+        if r["product"] in PRODUCTS[family]
+        and (family != "savings" or r["attribute"] == "rate")
+    )
 
 
 @cache
@@ -45,6 +56,7 @@ def fields(family):
         "deposit": {"age", "tenure", "amount"},
         "transfer": {"amount", "quantity"},
         "locker": {"quantity"},
+        "savings": {"amount"},
     }
     return domains(family).keys() | extra[family]
 
@@ -83,7 +95,7 @@ class Member(Scope):
 
 
 class Query(Scope):
-    family: Literal["deposit", "transfer", "locker"]
+    family: Literal["deposit", "transfer", "locker", "savings"]
     operation: Literal["new", "compare", "revise", "retain", "return_to_previous"]
     fact: str
     reset: dict[str, str] = Field(default_factory=dict, max_length=10)
@@ -134,7 +146,7 @@ def duration(value, old):
     return result
 
 
-def checked(family, key, pair, caller, old):
+def checked(family, key, pair, caller, old, *, wire=False):
     if pair in UNKNOWN:
         return pair
     if isinstance(pair, dict) and set(pair) == {"value", "evidence"}:
@@ -166,6 +178,13 @@ def checked(family, key, pair, caller, old):
             value = old + value["add"]
         else:
             raise Invalid(key)
+    if key == "quantity":
+        if isinstance(value, dict) and set(value) == {"identical"}:
+            value = value["identical"]
+        elif wire and value != 1:
+            # Legacy counts remain valid for trusted, typed offline fixtures.
+            # A writer must explicitly identify one repeated operand.
+            raise Invalid("repeat")
     if key in ("amount", "age", "quantity"):
         limit = {"age": 130, "quantity": 100, "amount": 999999999999}[key]
         if type(value) != int or not int(key != "age") <= value <= limit:
@@ -253,7 +272,7 @@ class Book:
             if part.get("claims"):
                 raise Invalid("fact")
             try:
-                trial.save(trial.resolve(part["query"], caller))
+                trial.save(trial.resolve(part["query"], caller, wire=True))
             except Conflict:
                 continue
 
@@ -293,7 +312,7 @@ class Book:
             raise Conflict("reference")
         return ref
 
-    def resolve(self, raw, caller):
+    def resolve(self, raw, caller, *, wire=False):
         q = Query.model_validate(raw)
         if q.fact not in FACTS[q.family]:
             raise Invalid("fact")
@@ -320,6 +339,18 @@ class Book:
             raise Invalid()
         if q.retain and any(m.retain and m.retain != q.retain for m in q.alternatives):
             raise Invalid()
+        if len(q.alternatives) > 1 and "quantity" in q.shared:
+            # Each alternative must own its repeats. A shared count might
+            # just be the number of alternatives.
+            count = (
+                checked(
+                    q.family, "quantity", q.shared["quantity"], caller, None, wire=wire
+                )
+                if "quantity" in fields(q.family)
+                else None
+            )
+            if count != 1:
+                raise Invalid("repeat")
         choices = self.choices(q.family)
         reset = set(q.reset)
         if reset and (
@@ -357,7 +388,8 @@ class Book:
                 ):
                     raise Conflict("reference")
                 absolute = {
-                    k: checked(q.family, k, v, caller, None) for k, v in changes.items()
+                    k: checked(q.family, k, v, caller, None, wire=wire)
+                    for k, v in changes.items()
                 }
                 ref = self.infer(choices, absolute, reset)
             if not ref and choices and "*" not in reset:
@@ -383,7 +415,12 @@ class Book:
             values = {k: old[k] for k in copied}
             for k, pair in changes.items():
                 values[k] = checked(
-                    q.family, k, pair, caller, old.get(k) if k not in reset else None
+                    q.family,
+                    k,
+                    pair,
+                    caller,
+                    old.get(k) if k not in reset else None,
+                    wire=wire,
                 )
             inherited.append({k: ref for k in sorted(copied)})
             # Two independent fully specified requests can both be live.
@@ -454,7 +491,22 @@ class Book:
 
 @cache
 def source_ids():
-    return {r["source_passages"][0] for family in PRODUCTS for r in rows(family)}
+    return {
+        r["source_passages"][0]
+        for family in PRODUCTS
+        if family != "savings"
+        for r in rows(family)
+    }
+
+
+@cache
+def incremental_ids():
+    return {r["id"] for r in rows("savings")}
+
+
+@cache
+def incremental_sources():
+    return {pid for r in rows("savings") for pid in r["source_passages"]}
 
 
 def without_cells(evidence):
@@ -492,20 +544,28 @@ def instructions():
         )
     return (
         """
-MANDATORY exception to directory, default and claims rules. The full tariff for fixed deposits (FD, NRE, NRO, FCNR), NEFT/RTGS/IMPS charges and locker annual rent is available to code even when absent here. For these public lookups ONLY, including follow-ups, output one public part per calculation with query instead of claims. Never supply their row IDs, prices, assumptions or prose. Do not use this for personal reads, other products or general policies.
+MANDATORY exception to directory, default and claims rules. The full tariff for fixed deposits (FD, NRE, NRO, FCNR), NEFT/RTGS/IMPS charges and locker annual rent and savings interest by portion is available to code even when absent here. For these public lookups ONLY, including follow-ups, output one public part per calculation with query instead of claims. Never supply their row IDs, prices, assumptions or prose. Do not use this for personal reads, other products or general policies.
 {"question":"exact caller span","type":"public","query":{"family":"transfer","operation":"new","fact":"fee","shared":{"channel":["neft","NEFT"],"direction":["outward","send"],"amount":[80000,"80 thousand"]}}}
 """
         + "\n".join(schema)
         + """
 Use exactly one of these operation strings: new, compare, revise, retain, return_to_previous. Put operation INSIDE query, not on the part. A comparison is ONE query, even if requesting a total. Include the exact part question.
-Every shared or alternative field is [typed_value,"exact contiguous words copied from current caller"] or the string "uncertain" or "missing". Omit absent fields entirely. Do not fill defaults yourself. Always emit the partial query even if fields are missing. Code alone decides which fields need clarification. Never infer quantity from the number of alternatives. Speak no secrets. Use lower-case enums, JSON boolean callable (true allows early withdrawal, false waives it), integer age OR customer_category, amounts as whole units per transaction/deposit (lakh=100000, crore=10000000), integer quantity for repeats. FCNR needs residency fcnr and currency, no category/callable. Tenure value is {"value":2,"unit":"year"} (day/month/year singular), or {"base":{"value":6,"unit":"month"},"increment":{"value":2,"unit":"day"}}. Never calculate.
+Every shared or alternative field is [typed_value,"exact contiguous words copied from current caller"] or the string "uncertain" or "missing". Omit absent fields entirely. Do not fill defaults yourself. Always emit the partial query even if fields are missing. Code alone decides which fields need clarification. Never infer quantity from the number of alternatives. Speak no secrets. Use lower-case enums, JSON boolean callable (true allows early withdrawal, false waives it), integer age OR customer_category, amounts as whole units per transaction/deposit (lakh=100000, crore=10000000), quantity value {"identical":3} ONLY for three identical items with explicit repeat evidence. Omit quantity for a single item. FCNR needs residency fcnr and currency, no category/callable. Tenure value is {"value":2,"unit":"year"} (day/month/year singular), or {"base":{"value":6,"unit":"month"},"increment":{"value":2,"unit":"day"}}. Never calculate.
 Use operation new for independent requests. For compare put common fields in shared and all members in order in alternatives e.g. [{"fields":{"direction":["inward","receive"]}},{"fields":{"direction":["outward","send"]}}]. Do not repeat shared keys. Use fact difference for differences, total for combined or repeated charges, cheapest for lowest cost.
 For revise (including clarifications) set ref to prior public query ID, retain:["*"] for unchanged fields or list specific names, put only changes in shared. Within-turn amounts can use {"base":500,"increment":1}. Relative amount value {"add":-500}, relative tenure value {"add":{"value":1,"unit":"month"}}. Use retain or return_to_previous operations for unchanged references. Select one member with .1, .2 etc e.g. "deposit_1.2". Use the exact ref printed beside the selected member. No new evidence is required for retained fields. Never copy previous values into changes. Relative changes use the prior ref. All tenure objects are INSIDE the value/evidence pair. If a phrase spans multiple fields, a single continuous caller quote covering the phrase is valid for each. Never invent a ref.
+Short follow-ups in ANY language change only the stated field. Keep the entire earlier member by ref, even if the caller omits the product name. Only explicit resets use reset:{"amount":"ignore the amount"} or reset:{"*":"unrelated request"} with exact caller words. Never assume a reset. If the choice is unclear omit ref, code asks.
+Different amounts, tenures, locker sizes or categories ALWAYS mean separate alternatives, even in one sentence or the same fee band. Never count them as repetitions. Keep quantity inside its own member, never shared across alternatives. Use savings with amount=full hypothetical balance for incremental or top portion interest, residency domestic for Ivy, nre or nro as stated. Use fact total for actual interest payable. Never give savings interest via a claim.
 Example queries (illustrative only):
 {"family":"deposit","operation":"new","fact":"rate","shared":{"tenure":[{"value":8,"unit":"month"},"eight months"]}}
 {"family":"deposit","operation":"revise","fact":"rate","ref":"deposit_2","retain":["*"],"shared":{"tenure":[{"add":{"value":2,"unit":"day"}},"two more days"]}}
 {"family":"transfer","operation":"retain","ref":"transfer_4.2","fact":"fee"}
 {"family":"transfer","operation":"compare","fact":"total","alternatives":[{"ref":"transfer_4.1","retain":["*"]},{"ref":"transfer_4.3","retain":["*"]}]}
+{"family":"deposit","operation":"revise","ref":"deposit_1","retain":["*"],"fact":"rate","shared":{"tenure":[{"value":28,"unit":"month"},"28 महीने"]}}
+{"family":"locker","operation":"revise","ref":"locker_2","retain":["*"],"fact":"rent","shared":{"location_category":["b","ab category B"]}}
+{"family":"transfer","operation":"revise","ref":"transfer_3","retain":["*"],"fact":"fee","shared":{"amount":[45000,"forty five thousand"]}}
+{"family":"transfer","operation":"compare","fact":"total","shared":{"channel":["imps","IMPS"],"direction":["outward","send"]},"alternatives":[{"fields":{"amount":[9000,"9,000"]}},{"fields":{"amount":[12500,"12,500"]}}]}
+{"family":"transfer","operation":"new","fact":"total","shared":{"quantity":[{"identical":3},"three times"],"amount":[6000,"6000 each"],"channel":["neft","NEFT"],"direction":["outward","send"]}}
+For two tenures e.g. 6 और 9 महीने, use alternatives [{"fields":{"tenure":[{"value":6,"unit":"month"},"6"]}},{"fields":{"tenure":[{"value":9,"unit":"month"},"9 महीने"]}}].
 When selecting an earlier member unchanged, use retain for the current selection, return_to_previous to go back. Never issue a price claim for these queries.
 """
     )
