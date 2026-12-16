@@ -61,6 +61,8 @@ def readback(m, lang, full=False):
                 parts.append(v.upper())
         if m.get("currency") not in (*UNKNOWN, None, "inr") and "amount" not in m:
             parts.append(m["currency"].upper())
+        if type(m.get("quantity")) is int:
+            parts.append(choose(lang, "count ", "संख्या ", "count ") + str(m["quantity"]))
         if type(m.get("callable")) == bool:
             parts.append("callable" if m["callable"] else "non-callable")
     if type(m.get("age")) == int:
@@ -136,8 +138,10 @@ def execute(entry, lang):
     operands = []
     amounts = []
     for i, m in enumerate(entry.members, 1):
+        if not entry.first:
+            m = entry.effective(i - 1)
         try:
-            match = lookup(q.family, q.fact, m)
+            match = lookup(q.family, q.fact, m, first=entry.first)
         except Invalid as e:
             return clarify(lang, e.key, q.family)
         if match.question:

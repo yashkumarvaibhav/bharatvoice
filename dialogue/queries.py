@@ -86,6 +86,7 @@ class Query(Scope):
     family: Literal["deposit", "transfer", "locker"]
     operation: Literal["new", "compare", "revise", "retain", "return_to_previous"]
     fact: str
+    reset: dict[str, str] = Field(default_factory=dict, max_length=10)
     shared: dict[str, object] = Field(default_factory=dict, max_length=10)
     alternatives: list[Member] = Field(default_factory=list, max_length=8)
 
@@ -182,11 +183,23 @@ class Entry:
     name: str
     query: Query
     members: tuple[dict, ...]
+    first: bool
+    inherited: tuple[dict[str, str], ...]
+    offers: tuple[dict, ...]
+    peers: tuple[str, ...] = ()
+
+    def ref(self, index):
+        return self.name if len(self.members) == 1 else f"{self.name}.{index + 1}"
+
+    def effective(self, index):
+        return self.offers[index] | self.members[index]
 
     def projection(self):
         return {
             "id": self.name,
             "fact": self.query.fact,
+            "inherited": list(self.inherited),
+            "offer": list(self.offers),
             "members": [
                 {
                     k: {"months": v.months, "days": v.days}
@@ -215,10 +228,10 @@ class Book:
         if not entry or entry.query.family != family:
             raise Invalid()
         if not index and "." not in ref and len(entry.members) == 1:
-            return entry.members[0]
+            return entry.effective(0)
         if index not in {str(i + 1) for i in range(len(entry.members))}:
             raise Invalid()
-        return entry.members[int(index) - 1]
+        return entry.effective(int(index) - 1)
 
     def prompt_state(self):
         """Name every selectable member. Never serialize evidence or private state."""
@@ -226,9 +239,7 @@ class Book:
         for entry in self.entries.values():
             obj = entry.projection()
             for i, m in enumerate(obj["members"], 1):
-                m["ref"] = (
-                    entry.name if len(entry.members) == 1 else f"{entry.name}.{i}"
-                )
+                m["ref"] = entry.ref(i - 1)
             state.append(obj)
         return state
 
@@ -245,6 +256,42 @@ class Book:
                 trial.save(trial.resolve(part["query"], caller))
             except Conflict:
                 continue
+
+    def choices(self, family):
+        latest = next(
+            (e for e in reversed(self.entries.values()) if e.query.family == family),
+            None,
+        )
+        if not latest:
+            return {}
+        choices = {
+            latest.ref(i): latest.effective(i) for i in range(len(latest.members))
+        }
+        for ref in latest.peers:
+            if ref.partition(".")[0] in self.entries:
+                choices[ref] = self.member(family, ref)
+        return choices
+
+    @staticmethod
+    def infer(choices, changes, reset):
+        """Select on structured evidence only. Never break a tie using a price."""
+        if not choices or "*" in reset:
+            return ""
+        candidates = {}
+        for ref, old in choices.items():
+            matches = sum(
+                v == old.get(k) for k, v in changes.items() if v not in UNKNOWN
+            )
+            remaining = {
+                k: v for k, v in old.items() if k not in changes and k not in reset
+            }
+            candidates[ref] = matches, remaining
+        best = max(n for n, _ in candidates.values())
+        tied = [(ref, rest) for ref, (n, rest) in candidates.items() if n == best]
+        ref, rest = tied[0]
+        if any(other != rest for _, other in tied[1:]):
+            raise Conflict("reference")
+        return ref
 
     def resolve(self, raw, caller):
         q = Query.model_validate(raw)
@@ -273,37 +320,83 @@ class Book:
             raise Invalid()
         if q.retain and any(m.retain and m.retain != q.retain for m in q.alternatives):
             raise Invalid()
-        members = []
+        choices = self.choices(q.family)
+        reset = set(q.reset)
+        if reset and (
+            not choices
+            or not (reset == {"*"} or reset <= fields(q.family))
+            or any(
+                not span.strip() or span.casefold() not in caller.casefold()
+                for span in q.reset.values()
+            )
+        ):
+            raise Invalid()
+        members, inherited, offers = [], [], []
+        peers = ()
         for m in q.alternatives or [Member()]:
             if m.ref and q.ref and m.ref != q.ref or m.fields.keys() & q.shared.keys():
                 raise Invalid()
             ref = m.ref or q.ref
-            old = self.member(q.family, ref)
             keep = m.retain or q.retain
             changes = q.shared | m.fields
-            if q.operation in ("revise", "retain", "return_to_previous") and not ref:
+            if q.operation in ("retain", "return_to_previous") and not ref:
                 raise Invalid()
-            if not changes.keys() <= fields(q.family) or (keep and not ref):
+            if not changes.keys() <= fields(q.family) or len(set(keep)) != len(keep):
                 raise Invalid()
-            if (
-                ref
-                and not keep
+            # Missing is an omission. Uncertainty explicitly supersedes history.
+            changes = {k: v for k, v in changes.items() if v != "missing"}
+            if not ref and len(choices) > 1:
+                # Resolve absolute fields before selecting a member. Relative
+                # expressions require an explicit base when several are live.
+                if any(
+                    isinstance(pair, list)
+                    and pair
+                    and isinstance(pair[0], dict)
+                    and "add" in pair[0]
+                    for pair in changes.values()
+                ):
+                    raise Conflict("reference")
+                absolute = {
+                    k: checked(q.family, k, v, caller, None) for k, v in changes.items()
+                }
+                ref = self.infer(choices, absolute, reset)
+            if not ref and choices and "*" not in reset:
+                ref = next(iter(choices))
+            old = self.member(q.family, ref)
+            if keep and (
+                not ref
+                or keep != ["*"]
                 and (
-                    q.operation in ("retain", "return_to_previous")
-                    or "retain" not in q.model_fields_set
-                    and "retain" not in m.model_fields_set
+                    not set(keep) <= old.keys() or set(keep) & (changes.keys() | reset)
                 )
             ):
-                keep = ["*"]
-            if len(set(keep)) != len(keep):
                 raise Invalid()
-            if keep == ["*"]:
-                keep = old.keys() - changes.keys()
-            if not set(keep) <= old.keys() or set(keep) & changes.keys():
-                raise Invalid()
-            values = {k: old[k] for k in keep}
+            if "*" in reset:
+                old = {}
+            copied = old.keys() - changes.keys() - reset
+            # Age and customer category are alternative representations of
+            # one condition. Check contradictions stated together below.
+            if "age" in changes:
+                copied.discard("customer_category")
+            if "customer_category" in changes:
+                copied.discard("age")
+            values = {k: old[k] for k in copied}
             for k, pair in changes.items():
-                values[k] = checked(q.family, k, pair, caller, old.get(k))
+                values[k] = checked(
+                    q.family, k, pair, caller, old.get(k) if k not in reset else None
+                )
+            inherited.append({k: ref for k in sorted(copied)})
+            # Two independent fully specified requests can both be live.
+            # A revision, selection or reset instead focuses the new result.
+            if (
+                q.operation == "new"
+                and not q.alternatives
+                and not reset
+                and old
+                and not (copied - {"attribute"})
+                and any(k in old and old[k] != v for k, v in values.items())
+            ):
+                peers = tuple(choices)
             age = values.get("age")
             category = values.get("customer_category")
             if (
@@ -324,14 +417,39 @@ class Book:
                 raise Conflict("currency")
             if q.family == "locker" and "attribute" not in values:
                 values["attribute"] = "rent"
+            if ref:
+                name, _, index = ref.partition(".")
+                prior_offer = self.entries[name].offers[int(index or 1) - 1]
+                offer = {k: values.pop(k) for k in prior_offer.keys() & copied}
+            else:
+                offer = {}
             members.append(values)
-        return Entry(f"{q.family}_{self.serial + 1}", q, tuple(members))
+            offers.append(offer)
+        if (
+            not choices
+            and q.family == "deposit"
+            and q.fact not in ("minimum", "tenure")
+        ):
+            from dialogue.material import first_offers
+
+            offers = first_offers(q, members)
+        return Entry(
+            f"{q.family}_{self.serial + 1}",
+            q,
+            tuple(members),
+            not choices,
+            tuple(inherited),
+            tuple(offers),
+            peers,
+        )
 
     def save(self, entry):
         self.serial += 1
         self.entries[entry.name] = entry
         if len(self.entries) > 12:
-            self.entries.pop(next(iter(self.entries)))
+            # Keep the newest member group per family even in long calls.
+            latest = {e.query.family: e.name for e in self.entries.values()}
+            self.entries.pop(next(k for k in self.entries if k not in latest.values()))
 
 
 @cache

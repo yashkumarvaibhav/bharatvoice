@@ -145,17 +145,17 @@ def question(lang, key, family=None, candidates=(), book=None):
     if book and key == "reference":
         from dialogue.query_executor import readback
 
-        for entry in reversed(book.entries.values()):
-            if entry.query.family == family and len(entry.members) > 1:
-                labels = alternatives(
-                    lang, [readback(m, lang, True) for m in entry.members]
+        choices = book.choices(family)
+        if len(choices) > 1:
+            labels = alternatives(
+                lang, [readback(m, lang, True) for m in choices.values()]
+            )
+            if labels:
+                return local(
+                    f"Which earlier choice did you mean, {labels}?",
+                    f"आप पिछले किस विकल्प की बात कर रहे हैं, {labels}?",
+                    f"Pehle ka kaunsa option, {labels}?",
                 )
-                if labels:
-                    return local(
-                        f"Which earlier choice did you mean, {labels}?",
-                        f"आप पिछले किस विकल्प की बात कर रहे हैं, {labels}?",
-                        f"Pehle ka kaunsa option, {labels}?",
-                    )
     if family == "deposit":
         return local(
             "Did you want the FD rate, minimum deposit or term?",

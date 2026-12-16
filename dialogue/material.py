@@ -78,7 +78,7 @@ def other_offer(pool, chosen, defaults, conditions):
     return None
 
 
-def lookup(family, fact, m):
+def lookup(family, fact, m, *, first=False):
     c = {
         k: v
         for k, v in m.items()
@@ -122,7 +122,8 @@ def lookup(family, fact, m):
                     ("callable", True),
                 ):
                     if (
-                        key not in c
+                        first
+                        and key not in c
                         and m.get(key) != "uncertain"
                         and not (
                             key == "customer_category" and m.get("age") == "uncertain"
@@ -169,3 +170,28 @@ def lookup(family, fact, m):
         return selection(candidates, proof, "quantity")
     alt = other_offer(known, candidates[0], defaults, c) if defaults else None
     return selection(candidates, proof, alternative=alt)
+
+
+def first_offers(query, members):
+    """Remember only the terms of a spoken offer, separately from caller evidence."""
+    offers = []
+    for m in members:
+        try:
+            result = lookup(query.family, query.fact, m, first=True)
+        except Invalid:
+            break
+        if result.question:
+            break
+        group = result.applicable
+        offers.append(
+            {
+                k: v
+                for k, v in (group[0]["conditions"] if group else {}).items()
+                if k in ("customer_category", "callable", "residency")
+                and k not in m
+                and not (k == "customer_category" and "age" in m)
+                and all(r["conditions"].get(k) == v for r in group)
+            }
+        )
+    # An unresolved comparison withholds every offer.
+    return offers if len(offers) == len(members) else [{} for _ in members]
