@@ -83,7 +83,12 @@ def messages(instruction, data):
             "content": instruction
             + "\nReply language: "
             + data["reply_language"]
-            + ". Omit effective dates unless asked.",
+            + ". Omit effective dates unless asked."
+            + (
+                " Latest explicit conditions: " + json.dumps(data["conditions"])
+                if data.get("conditions")
+                else ""
+            ),
         }
     ]
     for question, reply in data.get("history", ()):
@@ -255,13 +260,15 @@ def parse(content):
 def answer(model, instruction, data, cap):
     if model.name != "openai":
         raise Rejected("provider")
-    deadline = monotonic() + LIMIT
+    deadline = monotonic() + (min(3.0, LIMIT) if data.get("correction") else LIMIT)
     turns = messages(instruction, data)
     from dialogue.answers import DIGEST
 
     key = sha256((DIGEST + instruction).encode()).hexdigest()
     for provider, name, url, a, cached_rate, b in PROVIDERS:
         start = monotonic()
+        if data.get("correction_started"):
+            break
         if (
             start >= deadline
             or provider == "meta"
@@ -301,6 +308,8 @@ def answer(model, instruction, data, cap):
             if budget.DEMO_CAPS is not None:
                 raise
             raise Rejected("budget") from None
+        if data.get("correction"):
+            data["correction_started"] = True
         try:
             content, usage = receive(
                 model, provider, url, request, deadline, data.get("progress")

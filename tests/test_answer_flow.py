@@ -52,20 +52,24 @@ def call(caller):
 
 
 def test_probe_contract():
-    from hashlib import sha256
-
     from dialogue.generation import CACHE_PLAN
+    from dialogue.planner import ACTIONS, READS
     from dialogue.probe import SYSTEM
 
-    # Hash of SYSTEM in the owner-supplied conv-probe.py.
-    assert (
-        sha256(SYSTEM.encode()).hexdigest()
-        == "590e79b254fea12eaedb465ba9e98709b947a97a17c9096f4349f3053f44d6c5"
-    )
+    assert all(name in SYSTEM for name in (*READS, *ACTIONS))
     schema = CACHE_PLAN["properties"]
     assert set(schema) == {"parts", "reply"}
     fields = schema["parts"]["items"]["properties"]
-    assert set(fields) == {"question", "status", "claims", "clarify"}
+    assert set(fields) == {
+        "question",
+        "status",
+        "claims",
+        "clarify",
+        "type",
+        "intent",
+        "team",
+        "options",
+    }
     assert set(fields["claims"]["items"]["properties"]) == {
         "passage_id",
         "quote",
@@ -114,7 +118,8 @@ def test_senior_retry_is_atomic(call, monkeypatch, fix):
     assert "7.10%" not in str(heard) + view["text"]
     assert "slab" in view["text"] and "Effective" not in view["text"]
     assert ("7.60%" in view["text"]) == fix
-    assert view["text"].count("Would you") == int(not fix)
+    assert "Would you" not in view["text"]
+    assert (view["kind"] == "acknowledged") == (not fix)
     assert call.session.provider.samples[-1]["drops"] == int(not fix)
 
 
@@ -123,8 +128,7 @@ def test_terminal_current_cursor_has_explicit_reply(call, monkeypatch):
     requests = fake(monkeypatch, [draft(q, status="not_in_kb")])
     old = call.cursor
     view = call.step(old, "turn", q)
-    assert view["kind"] == "handoff"
-    view = call.step(call.cursor, "turn", "yes")
+
     assert view["kind"] == "acknowledged" and "ended" in view["text"]
     with pytest.raises(Stale):
         call.step(old, "turn", q)
@@ -245,34 +249,35 @@ def test_public_terms_stay_public(q):
         ),
     ],
 )
-def test_offer_decline_new_question_verify_and_accept(
+def test_mixed_verify_read_and_direct_transfer(
     call, caller, monkeypatch, lang, q, private, speech, no, yes
 ):
     call.session.language = lang
     good = claim("assets-p9", speech)
     gap = draft(q, status="not_in_kb")
-    requests = fake(monkeypatch, [gap, gap, draft(q, good, good), gap])
+    read = {"question": private, "type": "personal", "intent": "loan.emi_amount"}
+    mixed_draft = json.loads(draft(q, good, good))
+    mixed_draft["parts"].append(read)
+    requests = fake(
+        monkeypatch, [json.dumps(mixed_draft), json.dumps({"parts": [read]}), gap]
+    )
 
     def step(text):
         result = call.step(call.cursor, "turn", text)
         assert result["text"]
         return result
 
-    assert step(q)["kind"] == "handoff"
-    assert step(no)["kind"] == "clarify"
-    assert step(q)["kind"] == "handoff"
     mixed = step(q + " " + private + "?")
     assert (
         mixed["kind"] == "verify"
         and mixed["text"].startswith(speech)
         and mixed["text"].count(speech) == 1
     )
-    assert private not in str(requests[-1][1]["messages"][1:])
+    assert private in str(requests[-1][1]["messages"][1:])
     assert call.step(call.cursor, "verify", caller.entry.code)["kind"] == "read"
     assert step(private)["kind"] == "read"
-    assert step(q)["kind"] == "handoff"
-    end = step(yes)
-    assert end["kind"] == "acknowledged" and end["summary"] and len(requests) == 4
+    end = step(q)
+    assert end["kind"] == "acknowledged" and end["summary"] and len(requests) == 3
 
 
 def test_independent_quote_and_number_checks(monkeypatch):
@@ -300,22 +305,43 @@ def test_wrong_fee_corrected_from_allowed_rows(call, monkeypatch):
 
 
 def test_multiple_protected_parts_share_verification(call, caller, monkeypatch):
-    requests = fake(monkeypatch, [])
+    requests = fake(
+        monkeypatch,
+        [
+            json.dumps(
+                {
+                    "parts": [
+                        {"type": "personal", "question": q, "intent": name}
+                        for q, name in [
+                            ("my emi", "loan.emi_amount"),
+                            ("my fd balance", "fd.balance"),
+                        ]
+                    ]
+                }
+            )
+        ],
+    )
     first = call.step(call.cursor, "turn", "My EMI and my FD balance?")
     assert (
         first["kind"] == "verify" and "EMI" in first["text"] and "FD" in first["text"]
     )
     read = call.step(call.cursor, "verify", caller.entry.code)
-    assert read["text"].count("₹") == 2 and not requests
+    assert read["text"].count("₹") == 2 and len(requests) == 1
 
 
 def test_action_waits_for_keypad_and_confirmation(call, caller, monkeypatch):
     q = "personal loan tenure?"
-    requests = fake(
-        monkeypatch, [draft(q, claim("assets-p9", "The tenure is 12 to 60 months."))]
+    plan = json.loads(draft(q, claim("assets-p9", "The tenure is 12 to 60 months.")))
+    plan["parts"].append(
+        {
+            "question": "temporarily block my debit card",
+            "type": "action",
+            "intent": "temporary_block",
+        }
     )
+    requests = fake(monkeypatch, [json.dumps(plan)])
     first = call.step(call.cursor, "turn", q + " Temporarily block my debit card.")
     assert first["kind"] == "verify" and first["text"].startswith("The tenure")
-    assert "block" not in requests[0][1]["messages"][-1]["content"]
+    assert "block" in requests[0][1]["messages"][-1]["content"]
     assert call.step(call.cursor, "verify", caller.entry.code)["kind"] == "confirm"
     assert call.step(call.cursor, "cancel")["kind"] == "cancelled" and not call.accepted

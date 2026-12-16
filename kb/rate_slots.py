@@ -134,7 +134,7 @@ def category(text):
 def callable_mode(text):
     q = canonical(str(text))
     if re.search(
-        r"non[ -]*callable|नॉन|गैर|not allowed|no premature|without premature|nahi|नहीं|false",
+        r"non[ -]*callable|नॉन|गैर|not allowed|give up|giving up|forgo|waive|surrender|no premature|without premature|nahi|नहीं|false",
         q,
     ):
         return False

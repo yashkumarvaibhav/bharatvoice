@@ -46,7 +46,7 @@ ACTIONS = (*get_args(Action), "block")
 
 def instructions():
     return f"""Plan every part of ONLY the latest caller turn in order. Return one JSON object {{"parts":[...]}}. Each part must have question (exact caller span) and type:
-public: include status answered and claims as above. Split independent facts. No offers, greetings, repetition or full reply.
+public: include status answered and claims [{{"passage_id":"...","quote":"verbatim passage text","say":"spoken answer"}}]. Split independent facts. No offers, greetings, repetition or full reply.
 personal: include intent from {", ".join(READS)}. For existing holdings and follow-ups, including implicit ones, resolve against history. Paid instalment count differs from settlement status. Card switches are debit, outstanding/limit/dates credit. Never supply data or ask for verification.
 action: include intent from {", ".join(ACTIONS)} for explicit debit changes only. Use block if duration unspecified.
 not_in_kb: include team from {", ".join(TEAMS)}. Include unavailable personal fields here too. Never silently omit a gap.

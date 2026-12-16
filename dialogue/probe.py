@@ -7,12 +7,13 @@ from functools import cache
 
 from dialogue.answers import DIGEST, Reply, approved, approved_passages, say
 from dialogue.binding import FREE, attributes
-from dialogue.cache_checks import literal, normalize, quantities
+from dialogue.cache_checks import literal, normalize
 from dialogue.cache_writer import public_only
 from dialogue.conditions import senior_rule
 from dialogue.evidence import LANG
 from dialogue.grounding import Rejected
 from dialogue.planner import ACTIONS, READS, instructions
+from dialogue.quantities import supported
 from dialogue.tariffs import slots
 from dialogue.teams import canonical_team, team
 from kb.facets import age, numeric
@@ -21,17 +22,20 @@ from kb.retrieve import canonical
 from voice.early import current_claim
 from voice.timing import mark
 
-SYSTEM = """You are AU Small Finance Bank's voice assistant (SIMULATED). Answer ONLY from the knowledge base below.
+SYSTEM = (
+    """You are AU Small Finance Bank's voice assistant (SIMULATED). Answer ONLY from the knowledge base below.
 Each line is: [passage_id] section path :: text.
 This is a phone conversation: use earlier turns for context (follow-ups, corrections, changed conditions — the latest condition the caller gives wins).
 Rules: answer every part of the caller's latest turn in the caller's language (English, Hindi in Devanagari, or Hinglish in Roman script), briefly, for speech.
 Respect every condition the caller has stated (age/senior citizen, customer category, product variant, account type, tenure, amount, inward/outward, callable/non-callable). If the KB distinguishes a condition the caller has not given, ask one short clarifying question for that part.
 For each fact you state, give a claim with: passage_id, a VERBATIM quote copied exactly from that passage's text that contains the fact's numbers, and the spoken wording.
-If a part is not in the KB, say so for that part ("not_in_kb") and offer help — never guess.
-Return JSON: {"parts":[{"question":"...","status":"answered|clarify|not_in_kb","claims":[{"passage_id":"...","quote":"...","say":"..."}],"clarify":"..."}],"reply":"<full spoken reply>"}
+"""
+    + instructions()
+    + """
 
 KNOWLEDGE BASE:
 """
+)
 
 
 @cache
@@ -79,6 +83,32 @@ def caller_age(text):
     return int(match[1]) if match else None
 
 
+def condition_state(questions):
+    """Latest explicit dimensions, shared with the whole-KB planner."""
+    from dialogue.conditions import CARDS, SAVINGS
+    from kb.rate_slots import callable_mode
+
+    state = {}
+    for question in questions:
+        q = canonical(question)
+        products = set(q.split()) & (SAVINGS | CARDS)
+        if products:
+            state["products"] = sorted(products)
+        categories = set(q.split()) & {"regular", "senior"}
+        if categories:
+            state["categories"] = sorted(categories)
+        if (years := caller_age(q)) is not None:
+            state["categories"] = ["senior" if years >= senior_rule()[0] else "regular"]
+        if re.search(r"callable|premature withdrawal|early withdrawal|समय से पहले", q):
+            if re.search(r"non[ -]*callable", q) and re.search(
+                r"(?<!non )(?<!non-)\bcallable", q
+            ):
+                state.pop("callable", None)
+            else:
+                state["callable"] = callable_mode(q)
+    return state
+
+
 def conditions(rows, question, history, spoken):
     """Infer the lookup identity from the cited cell and conditions from public turns."""
     scoped = requested_attribute(rows, question) or rows
@@ -97,6 +127,8 @@ def conditions(rows, question, history, spoken):
     for q in [*(q for q, _ in history), question]:
         if (n := caller_age(q)) is not None:
             years = n
+        elif re.search(r"\bregular\b|सामान्य|नियमित", canonical(q)):
+            years = None
         try:
             case = slots(
                 {
@@ -115,8 +147,28 @@ def conditions(rows, question, history, spoken):
             if r["variant"]
             and re.search(r"\b" + re.escape(key(r["variant"])) + r"\b", canonical(q))
         }
+        if not labels:
+            labels = {
+                r["variant"]
+                for r in pool
+                if len(key(r["variant"]).split()) > 1
+                and key(r["variant"]).split()[-1] in canonical(q).split()
+            }
         if labels:
-            case["variant"] = max(labels, key=len) if len(labels) == 1 else ""
+            longest = max(labels, key=len)
+            case["variant"] = (
+                longest
+                if all(
+                    key(v) in key(longest) and canonical(q).count(key(v)) <= 1
+                    for v in labels
+                )
+                else ""
+            )
+        if (
+            re.search(r"\b(next|thereafter|subsequent|second)\b|अगली", canonical(q))
+            and product == "cheque return"
+        ):
+            case["occurrence"] = "later"
         for name in ("location_category", "size", "currency", "channel", "occurrence"):
             choices = {
                 str(r["conditions"][name]) for r in pool if name in r["conditions"]
@@ -128,6 +180,9 @@ def conditions(rows, question, history, spoken):
             ]
             if len(hits) == 1:
                 case[name] = hits[0]
+    state = condition_state([q for q, _ in history] + [question])
+    if product == "fd" and "callable" in state:
+        case["callable"] = state["callable"]
     senior = (
         family == "deposit"
         and any(r["attribute"] == "rate" for r in scoped)
@@ -148,13 +203,17 @@ def conditions(rows, question, history, spoken):
             r, case
         )
 
-    selected = [r for r in scoped if eligible(r)]
-    if not selected:
-        selected = [r for r in pool if eligible(r)]
+    selected = [r for r in pool if eligible(r)]
+    if senior and not any(
+        r["conditions"].get("customer_category") == "senior" for r in selected
+    ):
+        selected = [
+            r for r in scoped if r["conditions"].get("customer_category") == "senior"
+        ]
     return selected, senior
 
 
-def check(claim, question, history):
+def check(claim, question, history, *, caller=None):
     row = approved_passages().get(claim["passage_id"])
     quote = literal(claim["quote"])
     spoken = claim["say"].strip()
@@ -162,12 +221,17 @@ def check(claim, question, history):
         return "quote", []
     words = normalize(spoken)
     try:
-        values = quantities(words)
-        cited = quantities(normalize(quote))
+        values, missing = supported(
+            spoken, quote, [q for q, _ in history] + [caller or question]
+        )
     except Rejected:
         return "number", []
     prices = {(v, u) for v, u in values if u in ("money", "%")}
-    if re.search(FREE, words):
+    if (
+        not prices
+        and re.search(FREE, words)
+        and not re.search(r"free nahi|not free", words)
+    ):
         prices.add((Decimal(0), "money"))
     rows = source_rows().get(row["id"], [])
     if (
@@ -176,32 +240,24 @@ def check(claim, question, history):
         and re.search(r"fee|charge|limit|balance|शुल्क|सीमा|फीस", words)
     ):
         prices = {(v, "money") for v, u in values if not u}
-    if prices and (
-        rows
-        or re.search(
-            r"rate|fee|charge|minimum balance|limit|ब्याज|दर|शुल्क|सीमा|फीस", words
-        )
-    ):
-        allowed, senior = (
-            conditions(rows, question, history, words) if rows else ([], False)
-        )
-        # Amounts in a percentage band can be principals or slab boundaries.
-        if any(u == "%" for _, u in prices) and not any(
-            r["unit"] == "INR" for r in allowed
-        ):
-            prices = {(v, u) for v, u in prices if u == "%"}
-        if senior and re.search(r"\bregular\b|सामान्य|नियमित", words):
+    if rows and prices:
+        allowed, senior = conditions(rows, question, history, words)
+        if senior and (not allowed or re.search(r"\bregular\b|सामान्य|नियमित", words)):
             return "senior", allowed
-        if any(
-            not any(
-                r["unit"] == ("%" if unit == "%" else "INR")
-                and Decimal(str(r["value"])) == value
-                for r in allowed
-            )
-            for value, unit in prices
-        ):
-            return "senior" if senior else "table", allowed
-    if not {v for v, _ in values} <= {v for v, _ in cited}:
+        if len(allowed) == 1:
+            r = allowed[0]
+            unit = "%" if r["unit"] == "%" else "money"
+            amounts = {v for v, u in prices if u == unit}
+            # A monthly cell cannot establish an annualised claim.
+            if re.search(r"per month|monthly", quote, re.IGNORECASE) and re.search(
+                r"annual|saalana|yearly|सालाना", words
+            ):
+                amounts = set()
+            if len(amounts) == 1 and Decimal(str(r["value"])) not in amounts:
+                return "senior" if senior else "table", allowed
+            if senior and amounts and Decimal(str(r["value"])) not in amounts:
+                return "senior", allowed
+    if missing:
         return "number", []
     return "", []
 
@@ -226,6 +282,7 @@ def propose(model, q, lang, history, complete, schema, part):
         "tier": "probe",
         "status": "error",
         "rejections": [],
+        "rejected_claims": [],
         "mismatches": 0,
         "retries": 0,
         "drops": 0,
@@ -233,18 +290,30 @@ def propose(model, q, lang, history, complete, schema, part):
     data = {
         "mode": "CACHE",
         "planning": True,
+        "conditions": condition_state([q for q, _ in prior] + [caller]),
         "caller": caller,
         "history": prior,
         "reply_language": LANG[lang],
     }
 
+    def validate(c, question, context):
+        rule, rows = check(c, question, context, caller=caller)
+        if rule:
+            reason = {
+                "quote": "quote absent from passage",
+                "number": "unsupported quantity",
+                "table": "value differs from selected row",
+                "senior": "senior rate required",
+            }[rule]
+            diag["rejections"].append(rule)
+            diag["rejected_claims"].append(
+                {"claim": c["say"], "quote": c["quote"], "rule": rule, "reason": reason}
+            )
+        return rule, rows
+
     def request():
         mark("writer_start")
-        prompt = prefix().replace(
-            SYSTEM[SYSTEM.index("If a part") : SYSTEM.index("KNOWLEDGE BASE")],
-            instructions() + "\n\n",
-        )
-        draft = complete(model, "writer", prompt, data, schema, 1800)
+        draft = complete(model, "writer", prefix(), data, schema, 1800)
         mark("checker")
         return draft["parts"]
 
@@ -258,11 +327,9 @@ def propose(model, q, lang, history, complete, schema, part):
         valid = {}
         for i, p in enumerate(parts):
             for j, c in enumerate(p.get("claims", [])):
-                reason, rows = check(
+                reason, rows = validate(
                     c, caller if len(parts) == 1 else p["question"], context
                 )
-                if reason:
-                    diag["rejections"].append(reason)
                 if reason in ("table", "senior"):
                     repairs[i, j] = [
                         {
@@ -295,7 +362,7 @@ def propose(model, q, lang, history, complete, schema, part):
             for (i, j), allowed in repairs.items():
                 if i < len(retry) and j < len(retry[i].get("claims", [])):
                     c = retry[i]["claims"][j]
-                    reason, _ = check(
+                    reason, _ = validate(
                         c, caller if len(parts) == 1 else parts[i]["question"], context
                     )
                     if not reason and any(
@@ -326,7 +393,14 @@ def propose(model, q, lang, history, complete, schema, part):
                 if valid[i, j]:
                     pid = c["passage_id"]
                     sources[pid] = approved_passages()[pid]
-                    lines.append(c["say"])
+                    line = re.sub(
+                        r"^(?:(?:yes|haan|han|ji|हाँ|हां|जी)\s*[,!.।:—-]\s*)+",
+                        "",
+                        c["say"].strip(),
+                        flags=re.IGNORECASE,
+                    )
+                    if line:
+                        lines.append(line)
             status = p.get("status", p.get("type"))
             if status == "clarify" and p.get("clarify"):
                 lines.append(p["clarify"])

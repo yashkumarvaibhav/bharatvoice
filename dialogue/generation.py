@@ -14,6 +14,7 @@ from dialogue.completeness import attribute, options, sentence, supplies
 from dialogue.conditions import DANGER
 from dialogue.evidence import LANG, check, language_ok, senior
 from dialogue.grounding import Rejected
+from dialogue.planner import ACTIONS, READS
 from dialogue.tariffs import resolve
 from dialogue.teams import TEAMS, destination
 from dialogue.writer import S, closed, completion
@@ -75,6 +76,10 @@ CACHE_PLAN = closed(
     parts={
         "type": "array",
         "items": closed(
+            type=enum("public", "personal", "action", "not_in_kb", "clarify"),
+            intent=enum("", *READS, *ACTIONS),
+            options={"type": "array", "items": S},
+            team=enum(*TEAMS),
             question=S,
             status=enum("answered", "clarify", "not_in_kb"),
             claims={"type": "array", "items": closed(passage_id=S, quote=S, say=S)},

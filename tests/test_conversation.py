@@ -259,7 +259,15 @@ def test_followup_reads_verified_channels(caller, db, monkeypatch):
     call.session.cascade = True
     monkeypatch.setattr(
         "dialogue.generation.completion",
-        lambda *_: pytest.fail("Unexpected model call"),
+        lambda *a: {
+            "parts": [
+                {
+                    "type": "personal",
+                    "question": a[3]["caller"],
+                    "intent": "card.ecom" if not a[3]["history"] else "card.pos",
+                }
+            ]
+        },
     )
     try:
         first = call.step(call.cursor, "turn", "Is online enabled on my debit card?")
@@ -344,7 +352,7 @@ def test_ordered_queue_survives_retry_and_lost_session_slot(caller, monkeypatch)
             )
         call.session.active = None
         final = call.step(call.cursor, "verify", caller.entry.code)
-        assert final["kind"] == "handoff" and final["team"] == "Payments"
+        assert final["kind"] == "acknowledged" and final["team"] == "Payments"
         assert (
             final["text"].index("FD balance")
             < final["text"].index("EMI")
@@ -383,7 +391,15 @@ def test_holding_followup_does_not_override_hypothetical(caller, monkeypatch):
     call.session.cascade = True
     monkeypatch.setattr(
         "dialogue.generation.completion",
-        lambda *_: pytest.fail("private read sent to writer"),
+        lambda *a: {
+            "parts": [
+                {
+                    "type": "personal",
+                    "question": a[3]["caller"],
+                    "intent": "fd.maturity_date" if not a[3]["history"] else "fd.rate",
+                }
+            ]
+        },
     )
     try:
         assert (
@@ -420,8 +436,7 @@ def test_missing_personal_clause_precedes_transfer(caller, monkeypatch):
         )
         assert first["kind"] == "verify" and "₹" not in first["text"]
         final = call.step(call.cursor, "verify", caller.entry.code)
-        assert final["kind"] == "handoff"
-        assert call.step(call.cursor, "turn", "yes")["kind"] == "acknowledged"
+        assert final["kind"] == "acknowledged"
         assert final["text"].index("₹") < final["text"].index("Investments & Insurance")
         for action in ("confirm", "cancel", "verify"):
             guidance = call.step(call.cursor, action)

@@ -232,7 +232,7 @@ def test_stream_before_final_without_duplicate(monkeypatch):
     asyncio.run(run())
 
 
-def test_mixed_stream_never_sends_personal_parts(caller, monkeypatch):
+def test_mixed_stream_includes_requests_but_never_bank_results(caller, monkeypatch):
     from control.local import LocalCall
 
     requests = fake(monkeypatch, [VALID])
@@ -246,15 +246,14 @@ def test_mixed_stream_never_sends_personal_parts(caller, monkeypatch):
         assert view["kind"] == "verify" and view["text"].startswith(CLAIM["say"])
         message = requests[0][1]["messages"][-1]["content"]
         assert (
-            QUESTION.strip("?") in message
-            and "emi" not in message
-            and "balance" not in message
+            QUESTION.strip("?") in message and "emi" in message and "balance" in message
         )
         view = call.step(call.cursor, "verify", caller.entry.code)
         assert view["kind"] == "read" and view["text"].count("₹") == 2
-        assert len(requests) == 1 and call.session.public_history == [
-            (QUESTION.strip("?"), CLAIM["say"])
-        ]
+        assert len(requests) == 1
+        assert call.session.public_history[0][0] == message
+        assert CLAIM["say"] in call.session.public_history[0][1]
+        assert "₹" not in str(call.session.public_history)
     finally:
         call.close()
 
