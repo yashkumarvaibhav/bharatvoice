@@ -231,6 +231,7 @@ class Entry:
     inherited: tuple[dict[str, str], ...]
     offers: tuple[dict, ...]
     peers: tuple[str, ...] = ()
+    broad: bool = False
 
     def ref(self, index):
         return self.name if len(self.members) == 1 else f"{self.name}.{index + 1}"
@@ -374,6 +375,33 @@ class Book:
                 and q.shared.get("age", "missing") in UNKNOWN
             ):
                 q.shared["age"] = [age, caller]
+        # An explicit all-values request differs from a missing field.
+        axes = [
+            k
+            for k, v in q.shared.items()
+            if isinstance(v, list) and len(v) == 2 and v[0] == "all"
+        ]
+        if axes:
+            if (
+                len(axes) != 1
+                or q.alternatives
+                or q.fact in ("total", "minimum", "tenure")
+            ):
+                raise Invalid()
+            axis = axes[0]
+            domain = domains(q.family).get(axis, ())
+            if not 2 <= len(domain) <= 3:
+                raise Conflict(axis if domain else "fact")
+            shared = q.shared.copy()
+            _, words = shared.pop(axis)
+            q = q.model_copy(
+                update={
+                    "shared": shared,
+                    "alternatives": [
+                        Member(fields={axis: [v, words]}) for v in sorted(domain)
+                    ],
+                }
+            )
         if q.fact not in FACTS[q.family]:
             raise Invalid("fact")
         if (
@@ -615,6 +643,7 @@ class Book:
             tuple(inherited),
             tuple(offers),
             peers,
+            bool(axes),
         )
 
     def save(self, entry):
@@ -686,6 +715,7 @@ MANDATORY exception to directory, default and claims rules. The full tariff for 
 """
         + "\n".join(schema)
         + """
+Only when asked for every option, put ["all","exact evidence"] on the varying query field. For a small set of tariff claims, set part scope to occurrence or variant and select each cell.
 Use exactly one of these operation strings: new, compare, revise, retain, return_to_previous. Put operation INSIDE query, not on the part. A comparison is ONE query, even if requesting a total. Include the exact part question.
 Quote the COMPLETE number including currency, scale, units and both parts of a duration. Every shared or alternative field is [typed_value,"exact contiguous words copied from current caller"] or the string "uncertain" or "missing". Omit absent fields entirely. Do not fill defaults yourself. Always emit the partial query even if fields are missing. Code alone decides which fields need clarification. Never infer quantity from the number of alternatives. Speak no secrets. Use lower-case enums, JSON boolean callable (true allows early withdrawal, false waives it), integer age OR customer_category, amounts as whole units per transaction/deposit (lakh=100000, crore=10000000), quantity value {"identical":N} for N identical items (N is a positive integer). For a single-member total you MUST include quantity with the caller's count evidence. Use fee or rent for unit prices. FCNR needs residency fcnr and currency, no category/callable. Tenure value is {"value":2,"unit":"year"} (day/month/year singular), or {"base":{"value":6,"unit":"month"},"increment":{"value":2,"unit":"day"}}. Never calculate.
 Use operation new for independent requests. For compare put common fields in shared and all members in order in alternatives e.g. [{"fields":{"direction":["inward","receive"]}},{"fields":{"direction":["outward","send"]}}]. Do not repeat shared keys. Use fact difference for differences, total for combined or repeated charges, cheapest for lowest cost.

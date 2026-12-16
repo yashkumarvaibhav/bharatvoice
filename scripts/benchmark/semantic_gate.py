@@ -50,6 +50,14 @@ def summary(directory):
         [sys.executable, "-m", "pytest", "-q", "tests/test_semantic.py"], text=True
     )
     report["counterexamples"] = result.strip().splitlines()[-1].split(" in ")[0]
+    if directory.name.startswith("7"):
+        for test in ("public_options", "spoken", "semantic_repair", "public_first"):
+            module = Path("tests") / f"test_{test}.py"
+            if module.exists():
+                result = subprocess.check_output(
+                    [sys.executable, "-m", "pytest", "-q", str(module)], text=True
+                )
+                report[test] = result.strip().splitlines()[-1].split(" in ")[0]
     return report
 
 

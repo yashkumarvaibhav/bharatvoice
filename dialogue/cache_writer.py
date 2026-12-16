@@ -327,12 +327,25 @@ def parse(content, *, caller=None):
             "clarify",
             "status",
             "attribute",
+            "scope",
             "operation",
             "follow_up",
             "options",
             "team",
         }:
             del p[key]
+        if p.get("scope", "specific") not in (
+            "specific",
+            "occurrence",
+            "variant",
+            "direction",
+            "location_category",
+            "vehicle",
+            "period",
+            "rate_type",
+            "options",
+        ):
+            raise Rejected("scope")
         p.setdefault("claims", [])
         if (
             not p["question"].strip()
