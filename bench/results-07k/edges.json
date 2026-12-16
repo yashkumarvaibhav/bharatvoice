@@ -1,0 +1,12 @@
+{
+  "bank": "SIMULATED",
+  "counts": {
+    "fd_edges": 1020,
+    "fd_columns": 648,
+    "other_fd": 3,
+    "rent": 60,
+    "transfer": 192
+  },
+  "total": 1923,
+  "distinct_rows": 117
+}

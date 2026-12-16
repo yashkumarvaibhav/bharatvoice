@@ -60,6 +60,8 @@ D-054 adds [public retrieval](../kb/retrieve.py), [grounded generation](../dialo
 [private routing and citation tests](../tests/test_grounded.py) and a [local product speech harness](../scripts/benchmark/product_voice.py).
 See [updated evaluation](EVALUATION.md) and [fix receipts](../bench/results-07b/fix/). Independent after-fix scoring and human listening remain open.
 
+[07k structured queries](reports/07k-structured-query.md) covers T2, T3, M2, TC2 and E2 in part. See the [public language](../dialogue/queries.py), [execution](../dialogue/query_executor.py) and [table oracle](../scripts/benchmark/query_edges.py).
+
 [07j applicability](reports/07j-trust-row.md) covers T2–T4, M2–M4, G3, G5, TC1–TC3 and E2 in part. See [condition evidence](../dialogue/operations.py) and [number roles](../dialogue/number_roles.py).
 
 [07i correctness](reports/07i-correctness.md) covers T2–T6, M2–M6, G2–G5 and E2 in part. See [operations](../dialogue/operations.py), [speech regressions](../tests/test_operations.py), [agenda and privacy](../tests/test_coverage_flow.py), [live fallback checks](../tests/test_live_correctness.py) and [validation replay](../bench/results-07i/replay.json).
