@@ -73,8 +73,17 @@ def waiting(item, lang):
 
 
 class Conversation:
+    @property
+    def items(self):
+        return self.state.items
+
+    @items.setter
+    def items(self, value):
+        self.state.items = value
+
     def __init__(self, session):
         self.session = session
+        self.state = session.public_history
         self.holding = self.public_subject = ""
         self.slot = None
         self.planned = False
@@ -119,6 +128,11 @@ class Conversation:
             return self.advance(
                 s.send(Request(intent="debit_action", action="permanent_block"))
             )
+        # Retain deferred writer gaps through clarification, even across a
+        # verification event. A fresh topic supersedes the old public agenda.
+        old_products = self.state.frame.get("products", [])
+        held = self.state.held
+        self.state.held = []
         self.reset()
         self.planned = False
         if s.product_model:
@@ -126,6 +140,22 @@ class Conversation:
             from dialogue.evidence import turn_language
             from dialogue.generation import Part, propose
 
+            explicit = HUMAN_REQUEST.search(q)
+            mixed = None
+            if (
+                explicit
+                and not forbidden(q)
+                and not s.pending
+                and not s.awaiting
+                and not re.search(r"don't|do not|नहीं|mat ", q)
+            ):
+                prefix = q[: explicit.start()].strip(" .,?")
+                if (
+                    re.search(r"\b(and|then|also|aur)\b$|और$", prefix)
+                    and len(prefix.split()) >= 3
+                ):
+                    mixed = q[explicit.start() :]
+                    q = re.sub(r"(?:\b(?:and|then|also|aur)\b|और|[,.? ])+$", "", prefix)
             if (
                 q
                 and not forbidden(q)
@@ -221,6 +251,30 @@ class Conversation:
                             field=part.field,
                         )
                     )
+                if mixed:
+                    target = resolve_team(mixed, s.public_history)
+                    self.items.append(
+                        Question(
+                            len(self.items) + 1,
+                            mixed,
+                            False,
+                            topic(mixed),
+                            checked=Reply(
+                                s.language, "handoff", "", target, reason="human"
+                            ),
+                        )
+                    )
+                if held and (
+                    not self.state.frame.get("products")
+                    or not old_products
+                    or set(old_products).intersection(
+                        self.state.frame.get("products", [])
+                    )
+                ):
+                    for gap in held:
+                        if not any(item.text == gap.text for item in self.items):
+                            gap.number = len(self.items) + 1
+                            self.items.append(gap)
                 if not self.items:
                     self.items = [
                         Question(
@@ -445,7 +499,9 @@ class Conversation:
                     self.planned = True
             item = self.current
             last = reply
-            item.outcome = status(reply.kind)
+            item.outcome = (
+                "failed" if reply.reason == "processing_failure" else status(reply.kind)
+            )
             if not self.planned and item.topic != "restricted enquiry":
                 item.parts = tuple(outcomes(item.text, reply.kind))
             sources.update({p["id"]: p for p in reply.citations})
@@ -462,7 +518,6 @@ class Conversation:
                         return reply
                     continue
             if reply.kind == "verify" and s.awaiting and s.active:
-                self.clarifications.clear()
                 self.pending_reads = [
                     (item, s.active),
                     *((other, None) for other in self.remaining),
@@ -510,6 +565,9 @@ class Conversation:
                     "hinglish": "Permanent block chahiye toh confirm karne se pehle bataiye.",
                 }[s.language]
                 reply = replace(reply, text=reply.text + " " + alternative)
+            if reply.kind == "clarify" and item.checked:
+                self.clarifications.append(reply)
+                continue
             lines.append(reply.text)
             if (
                 reply.kind in {"verify", "confirm"}
@@ -521,14 +579,24 @@ class Conversation:
                 )
             if reply.kind == "clarify":
                 self.clarifications.append(reply)
+        if self.clarifications:
+            self.state.held = self.unresolved.copy()
+            prompt = self.clarifications[0]
+            return replace(
+                prompt,
+                text=unique([*lines, prompt.text]),
+                citations=tuple(sources.values()),
+            )
         if self.unresolved:
             self.choices = list(dict.fromkeys(i.team for i in self.unresolved))
             if len(self.choices) > 1:
                 return self.choice(lines, sources)
             target = self.choices.pop()
-            if self.planned:
+            if self.planned and all(i.checked for i in self.unresolved):
                 self.transfer_source = (
-                    "writer" if any(i.checked for i in self.unresolved) else "control"
+                    "human"
+                    if any(i.checked.reason == "human" for i in self.unresolved)
+                    else "writer"
                 )
                 return self.transfer(target, lines, sources)
             topics = ", ".join(dict.fromkeys(i.topic for i in self.unresolved))
@@ -617,7 +685,7 @@ class Conversation:
             }[self.session.language]
         )
         for item in self.unresolved:
-            item.outcome = "transfer"
+            item.outcome = "transfer_pending"
             item.team = target
         return Reply(
             self.session.language,

@@ -102,7 +102,7 @@ def claim(code, text):
 
 
 @pytest.mark.parametrize("survivor", [True, False])
-def test_one_call_drops_only_failed_claims(monkeypatch, survivor):
+def test_one_call_renders_only_supported_cells(monkeypatch, survivor):
     calls = []
     q = "personal loan processing fee"
 
@@ -130,16 +130,14 @@ def test_one_call_drops_only_failed_claims(monkeypatch, survivor):
     monkeypatch.setattr(generation, "completion", complete)
     model = Model("openai")
     parts = generation.propose(model, q, "en")
-    assert len(calls) == 2 and "correction" in calls[-1]
+    assert len(calls) == 1 and "correction" not in calls[0]
     assert model.samples[-1]["kb_hash"] == DIGEST
-    assert model.samples[-1]["rejections"] == ["table", "table"]
-    assert parts[-1].reply.kind == "clarify" and not parts[-1].reply.queue
-    assert len(parts) == 1 + int(survivor)
-    if survivor:
-        assert parts[0].reply.text == "Up to 4%."
+    assert len(parts) == 1 and parts[0].reply.kind == "answer"
+    text = parts[0].reply.text
+    assert "999%" not in text and text.count("4%") == 1 and "minimum" in text
 
 
-def test_wrong_column_retries_once(monkeypatch):
+def test_wrong_column_corrected_without_retry(monkeypatch):
     q = "personal loan processing fee"
     proposal = {
         "question": q,
@@ -150,10 +148,8 @@ def test_wrong_column_retries_once(monkeypatch):
     monkeypatch.setattr(generation, "completion", lambda *_: {"parts": [proposal]})
     model = Model("openai")
     (part,) = generation.propose(model, q, "en")
-    assert not part.reply.citations and model.samples[-1]["rejections"] == [
-        "table",
-        "table",
-    ]
+    assert part.reply.citations and "30%" not in part.reply.text
+    assert "4%" in part.reply.text and "minimum" in part.reply.text
 
 
 @pytest.mark.parametrize(

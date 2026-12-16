@@ -1,0 +1,539 @@
+"""Evidence selection and speech for the pinned SIMULATED publication.
+
+A row ID selects a cell directly. Only a contradiction broadens the search to
+siblings. Neither prices nor labels are extracted from proposed speech.
+"""
+
+import re
+from decimal import Decimal
+from functools import cache
+
+from dialogue.answers import approved_passages
+from dialogue.binding import attributes
+from dialogue.cache_checks import literal
+from dialogue.call_state import BOTH, DIMENSIONS
+from dialogue.conditions import CARDS, DANGER
+from dialogue.grounding import Rejected
+from dialogue.quantities import number_words, supported
+from dialogue.tariffs import clarify, labels, number, speak
+from kb.rate_slots import digits
+from kb.rate_table import key, matches, publication
+from kb.retrieve import UNSAFE, canonical
+
+
+@cache
+def index():
+    by_id, by_source = {}, {}
+    for row in publication()["rows"]:
+        by_id[row["id"]] = row
+        by_source.setdefault(row["source_passages"][0], []).append(row)
+    return by_id, by_source
+
+
+def catalogue(p):
+    rows = index()[1].get(p["id"], [])
+    if not rows:
+        return ""
+
+    def label(r):
+        c = labels(r)
+        if r["product"] == "fd":
+            c.pop("tenure", None)
+            c.pop("amount", None)
+        return " ".join(
+            [
+                r["id"].split(":")[-1],
+                r["product"],
+                r["attribute"],
+                *c.values(),
+                str(r["value"] if r["value"] is not None else "-"),
+            ]
+        )
+
+    return " # " + " / ".join(map(label, rows))
+
+
+def intent_attributes(q):
+    tags = attributes(q)
+    for pattern, attr in [
+        (r"annual|yearly|membership|सालाना|वार्षिक", "annual fee"),
+        (r"minimum balance|\b[am]qb\b|\bamb\b|न्यूनतम बैलेंस", "minimum balance"),
+        (r"revolv", "revolving interest"),
+        (r"interest|\brate\b|ब्याज|दर", "rate"),
+        (r"emi conversion", "emi conversion"),
+        (r"redemption|redeem", "reward redemption fee"),
+    ]:
+        if re.search(pattern, q):
+            tags.add(attr)
+    return tags
+
+
+def relevant(rows, q):
+    tags = intent_attributes(canonical(q))
+    return [r for r in rows if any(r["attribute"].startswith(a) for a in tags)]
+
+
+def variant_options(rows, variants):
+    if not variants:
+        return rows
+    found = []
+    for name in variants:
+        exact = [r for r in rows if key(r["variant"]) == name]
+        named = exact or [r for r in rows if name in key(r["variant"]).split()]
+        if not named and name in CARDS:
+            named = [
+                r
+                for r in rows
+                if r["variant"].lower().startswith(("all other", "other"))
+            ]
+        found.extend(named)
+    if not found and set(variants) & {"ace", "ultra", "xcite"}:
+        found = [r for r in rows if "xcite" in key(r["variant"])]
+    return found or rows
+
+
+def applicable(r, frame):
+    c = r["conditions"]
+    for name in (*DIMENSIONS, "amount", "tenure", "callable", "occurrence"):
+        if name not in frame:
+            continue
+        if not (
+            name in c
+            or name in ("amount", "tenure")
+            or name == "direction"
+            and c.get("channel") == "imps"
+        ):
+            continue
+        if not any(matches(r, {name: value}) for value in frame[name]):
+            return False
+    return True
+
+
+def scope(rows, frame):
+    eligible = [r for r in rows if applicable(r, frame)]
+    return variant_options(eligible, frame.get("variants"))
+
+
+def select(c, frame, question, lang):
+    """Return row(s), a correction bit and at most one local clarification."""
+    by_id, by_source = index()
+    rid = c.get("row_id")
+    if rid:
+        if rid not in by_id:
+            raise Rejected("row_id")
+        row = by_id[rid]
+        if c.get("passage_id") and row["source_passages"][0] != c["passage_id"]:
+            raise Rejected("source")
+        cited = [row]
+    else:
+        cited = by_source.get(c["passage_id"], [])
+    if not cited:
+        return [], False, None
+    # Published defaults apply only to the ordinary domestic FD column.
+    frame = dict(frame)
+    if cited[0]["product"] == "fd" and cited[0]["attribute"] == "rate":
+        if frame.get("residency", ["domestic"]) == ["domestic"]:
+            frame.setdefault("customer_category", ["regular"])
+        frame.setdefault("callable", [True])
+    family = cited[0]["family"]
+    product = cited[0]["product"]
+    products = frame.get("products", [])
+    hard = {
+        "credit card",
+        "debit card",
+        "transfer",
+        "cheque return",
+        "locker",
+        "fd",
+        "rd",
+        "fcnr",
+    }
+    if (
+        product in hard
+        and (
+            rid or len(products) == 1 and not re.search(r"\band\b|और|\baur\b", question)
+        )
+        and products
+        and set(products) <= hard
+        and product not in products
+    ):
+        raise Rejected("product")
+    if rid and products and len(products) == 1:
+        expected = {
+            "loan": "loan",
+            "fd": "deposit",
+            "fcnr": "deposit",
+            "rd": "deposit",
+            "locker": "locker",
+            "credit card": "credit",
+            "debit card": "debit",
+            "transfer": "payment",
+            "cheque return": "payment",
+        }
+        if products[0] in expected and family != expected[products[0]]:
+            raise Rejected("product")
+    if family == "loan" and products == ["loan"]:
+        named = {
+            key(r["product"])
+            for r in by_id.values()
+            if r["family"] == "loan"
+            and key(r["product"])
+            and re.search(
+                r"\b" + re.escape(key(r["product"])) + r" loan\b", canonical(question)
+            )
+        }
+        if named and key(product) not in named:
+            raise Rejected("product")
+    pool = [
+        r
+        for r in by_id.values()
+        if r["family"] == family and r["product"].casefold() == product.casefold()
+    ]
+    # A claim's declared attribute cannot rename a cell. Restrict broad
+    # questions only where the caller has unambiguously named a field.
+    requested = relevant(pool, question)
+    attrs = {r["attribute"] for r in cited}
+    if (
+        (
+            requested
+            and len({r["attribute"] for r in requested}) == 1
+            and not attrs.intersection(r["attribute"] for r in requested)
+        )
+        and rid
+        and "gst" not in attrs
+    ):
+        attrs = {r["attribute"] for r in requested}
+    if c.get("attribute") and c["attribute"] not in attrs:
+        raise Rejected("attribute")
+    pool = [r for r in pool if r["attribute"] in attrs]
+    if (
+        frame.get("partners")
+        and not rid
+        and (
+            len(frame.get("variants", [])) == 1
+            and re.search(
+                r"same|compare|and |both|as |other|kam|more|less|lower|higher",
+                question,
+                re.IGNORECASE,
+            )
+        )
+    ):
+        frame["variants"] = frame["partners"]
+    if product == "fd" and "rate" in attrs:
+        frame.setdefault("residency", ["domestic"])
+    allowed = scope(pool, frame)
+    ids = {r["id"] for r in allowed}
+    picked = [r for r in cited if r["id"] in ids]
+    corrected = False
+    if not picked:
+        corrected = True
+        picked = allowed
+    if not picked and product in ("fd", "fcnr") and len(frame.get("tenure", [])) == 1:
+        # State an explicitly labelled publication boundary, never an
+        # extrapolated rate for the caller's out-of-range term.
+        term = frame.pop("tenure")[0]
+        available = scope(pool, frame)
+        if available:
+            low = min(r["conditions"].get("tenure_min_days", 0) for r in available)
+            high = max(r["conditions"].get("tenure_max_days", 0) for r in available)
+            if term < low or term > high:
+                picked = [
+                    r
+                    for r in available
+                    if matches(r, {"tenure": low if term < low else high})
+                ]
+    if not picked:
+        raise Rejected("conditions")
+    if not rid:
+        # Old recordings identify a passage and a verbatim span. Use that
+        # evidence only, never the proposed number or product wording.
+        exact = [r for r in picked if literal(r["display_text"]) in literal(c["quote"])]
+        picked = exact or picked
+        if (not exact or len(exact) > 1) and not (
+            len({r["attribute"] for r in picked}) > 1
+            and len(exact) == len(cited)
+            and "and" in question
+        ):
+            picked = relevant(picked, question) or picked
+    if len(picked) > 1:
+        same = (
+            len(
+                {
+                    (r["attribute"], r["unit"], r["value"], r["display_text"])
+                    for r in picked
+                }
+            )
+            == 1
+        )
+        compared = BOTH.search(canonical(question)) or any(
+            isinstance(v, list) and len(v) > 1 for v in frame.values()
+        )
+        separate = len({r["attribute"] for r in picked}) > 1
+        if not same and not (not corrected and (compared or separate)):
+            prompt = clarify(picked, lang)
+            if prompt:
+                return [], False, prompt
+            raise Rejected("conflict")
+    return picked, corrected, None
+
+
+FINANCE = re.compile(
+    r"[%₹$€£]|\b(?:rs|inr|usd|gbp|eur|cad|paisa|paise|rupees?|rupay[ae]|percent\w*|pratishat|lakh\w*|crore\w*|thousand|hundred|million|free|nil|waiv\w*|zero)\b|रुप[यए]|पैस[ेा]|प्रतिशत|लाख|करोड़|ह[ज़ज]ा|मुफ्त|शून्य",
+    re.IGNORECASE,
+)
+RESTRICT = re.compile(
+    r"\b(?:eligib\w*|qualif\w*|only|up ?to|min(?:imum)?|max(?:imum)?|at least|at most|less than|more than|above|below|subject to|not|no|never|except\w*|unless|if|without|may|must|cannot|unavailable|select(?:ed)?|certain|depending|required|limited|restricted|excluding|applicable)\b",
+    re.IGNORECASE,
+)
+AFFIRM = re.compile(
+    r"^(?:(?:yes|haan|han|ji|हाँ|हां|जी)(?=\s|[,!.।:—-]|$)[\s,!.।:—-]*)+", re.IGNORECASE
+)
+
+
+def description(p, c, caller, history, lang):
+    """Preserve the complete source restriction even if a short quote elides it."""
+    body = p["text"].strip()
+    proposed = AFFIRM.sub("", c.get("say", "").strip())
+    if UNSAFE.search(body):
+        raise Rejected("unsafe")
+    if (
+        not proposed
+        or FINANCE.search(body)
+        or RESTRICT.search(body)
+        or FINANCE.search(proposed)
+        or p["page"]
+    ):
+        # A complete approved sentence, including its qualifiers, is the
+        # authority. No model paraphrase can narrow or expand the promise.
+        if lang == "en" and re.match(r"^.+(?<! is) available in ", body):
+            return body.replace(" available in ", " is available in ", 1)
+        return body
+    if DANGER.search(proposed) or UNSAFE.search(proposed):
+        raise Rejected("unsafe")
+    if re.search(r"\d", body + digits(number_words(proposed))):
+        # Keep nonfinancial durations and ages in the caller's language.
+        if not re.search(r"months?|years?|days?|age", body, re.IGNORECASE):
+            return body
+        _, missing = supported(
+            proposed, literal(c["quote"]), [caller, *[q for q, _ in history]]
+        )
+        if missing:
+            raise Rejected("number")
+    if re.search(
+        r"\b(?:everywhere|always|guaranteed|unlimited|never|without|not|no|nahi)\b|नहीं|हर जगह",
+        proposed,
+        re.IGNORECASE,
+    ):
+        return body
+    return proposed
+
+
+def local(lang, en, hi, mix):
+    return {"en": en, "hi": hi, "hinglish": mix}[lang]
+
+
+def render(r, lang):
+    display = r["display_text"]
+    if r["attribute"] == "rent":
+        r = r | {"attribute": "annual rent"}
+    if (
+        r["product"] == "transfer"
+        and r["unit"] == "INR"
+        and r["value"]
+        and "transaction" not in display
+    ):
+        r = r | {"display_text": display + " per transaction"}
+    if r["unit"] == "INR" and re.fullmatch(
+        r"\(Monthly fee\)\s*-\s*\d+", display, re.IGNORECASE
+    ):
+        r = r | {"display_text": "₹" + str(r["value"])}
+    return speak(r, {"product": r["product"]}, lang)
+
+
+def derived(rows, q, frame, lang, op=""):
+    """Only like-for-like flat tariffs and stated percentage bases."""
+    if len(rows) == 2:
+        a, b = rows
+        comparable = (
+            a["unit"] == b["unit"]
+            and a["unit"] in {"INR", "%"}
+            and a["attribute"] == b["attribute"]
+            and all(
+                r["value"] is not None
+                and not re.search(
+                    "whichever|minimum|subject to|maximum|\\bor\\b",
+                    r["display_text"],
+                    re.IGNORECASE,
+                )
+                for r in rows
+            )
+        )
+        if not comparable:
+            return ""
+        x, y = [Decimal(str(r["value"])) for r in rows]
+        if (
+            op == "sum"
+            and a["unit"] == "INR"
+            and re.search(r"total|sum|together|कुल|jod", q, re.IGNORECASE)
+        ):
+            total = "₹" + number(x + y)
+            return local(
+                lang,
+                f"The sum of those fees is {total}.",
+                f"कुल शुल्क {total} है।",
+                f"Total fees {total} hai.",
+            )
+        diff = number(abs(x - y))
+        value = (
+            "₹" + diff
+            if a["unit"] == "INR"
+            else diff + " percentage point" + ("s" if diff != "1" else "")
+        )
+        return local(
+            lang,
+            f"The difference is {value}.",
+            f"अंतर {value} है।",
+            f"Farak {value} hai.",
+        )
+    if (
+        len(rows) != 1
+        or rows[0]["unit"] not in ("INR", "%")
+        or rows[0]["value"] is None
+    ):
+        return ""
+    r = rows[0]
+    display = r["display_text"]
+    price = Decimal(str(r["value"]))
+    total = None
+    if r["unit"] == "INR" and re.search(
+        r"per (?:successful |duplicated physical )?(?:transaction|redemption|statement|cheque)|/\s*transaction",
+        display,
+        re.IGNORECASE,
+    ):
+        text = digits(number_words(q))
+        counts = re.findall(
+            r"\b(\d{1,3}) (?:successful |alag |सफल )?(?:transactions?|redemptions?|successful|times|cheques?|statements?|बार|लेनदेन|सफल)",
+            text,
+        )
+        if counts and 1 < int(counts[-1]) <= 100:
+            total = price * int(counts[-1])
+    if (
+        r["unit"] == "%"
+        and len(frame.get("amount", [])) == 1
+        and r["attribute"]
+        in {
+            "late payment",
+            "payment return",
+            "cash advance",
+            "emi conversion",
+            "overlimit",
+        }
+    ):
+        total = price * frame["amount"][0] / 100
+        for label, limit in re.findall(
+            r"(min(?:imum)?|maximum|or)\s*₹\s*([\d,]+)", display, re.IGNORECASE
+        ):
+            total = (min if label.lower() == "maximum" else max)(
+                total, Decimal(limit.replace(",", ""))
+            )
+    if total is None:
+        return ""
+    value = "₹" + number(total)
+    if "gst" in display.lower():
+        value += " + GST"
+    return local(
+        lang, f"That comes to {value}.", f"कुल {value} है।", f"Total {value} hai."
+    )
+
+
+def bind(c, frame, q, lang, history):
+    if not c.get("row_id"):
+        p = approved_passages().get(c["passage_id"])
+        quote = literal(c["quote"])
+        if not p or not quote or quote not in literal(p["text"]):
+            raise Rejected("quote")
+    rows, corrected, prompt = select(c, frame, q, lang)
+    if prompt:
+        return [], [], [], prompt
+    if not rows:
+        return [description(p, c, q, history, lang)], [p["id"]], [], None
+    ids = list(dict.fromkeys(s for r in rows for s in r["source_passages"]))
+    traces = []
+    lines = []
+    for r in rows:
+        line = render(r, lang)
+        if (
+            r["product"] in ("fd", "fcnr")
+            and frame.get("tenure")
+            and not applicable(r, frame)
+        ):
+            line = (
+                local(
+                    lang,
+                    "That term is outside the listed range. ",
+                    "यह अवधि सूची में नहीं है। ",
+                    "Woh tenure listed nahi hai. ",
+                )
+                + line
+            )
+        lines.append(line)
+        traces.append(
+            {
+                "row": r["id"],
+                "requested": c.get("row_id"),
+                "corrected": corrected,
+                "text": line,
+                "language": lang,
+            }
+        )
+    return lines, ids, traces, None
+
+
+def question(text, lang):
+    from dialogue.answers import Reply
+
+    text = re.split(r"(?<=[?？])", text, maxsplit=1)[0].strip()
+    if (
+        text.endswith(("?", "？"))
+        and len(text) <= 180
+        and not (
+            FINANCE.search(text)
+            or DANGER.search(text)
+            or UNSAFE.search(text)
+            or re.search(r"\d", digits(number_words(text)))
+        )
+    ):
+        return Reply(lang, "clarify", text)
+    return None
+
+
+def compact(rows, frame, q, lang):
+    if lang != "en" or not rows:
+        return ""
+    if (
+        len(rows) == 1
+        and rows[0]["product"] == "fd"
+        and rows[0]["attribute"] == "rate"
+        and all(
+            len(frame.get(k, [])) == 1
+            for k in ("residency", "tenure", "amount", "callable", "customer_category")
+        )
+        and applicable(rows[0], frame)
+    ):
+        return f"The rate is {rows[0]['display_text']} per year."
+    if (
+        all(r["attribute"] == "revolving interest" for r in rows)
+        and "monthly" in q
+        and not re.search("annual|year|difference|how much more", q)
+    ):
+        variants = frame.get("variants", [])
+        if {key(r["variant"]) for r in rows} == set(variants):
+            ordered = sorted(rows, key=lambda r: variants.index(key(r["variant"])))
+            return (
+                " and ".join(
+                    f"{r['variant']} charges {r['display_text'].split(' (')[0]}"
+                    for r in ordered
+                )
+                + "."
+            )
+    return ""

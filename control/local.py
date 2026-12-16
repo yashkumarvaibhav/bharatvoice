@@ -326,12 +326,18 @@ class LocalCall:
                     citations=reply.citations,
                 )
                 self.plan.direct = False
+            if reply.kind == "acknowledged":
+                for item in self.plan.unresolved:
+                    item.outcome = "transfer"
             for item in self.plan.events():
                 self.control._audit(
                     self.ids["call_id"],
                     "question_outcome",
                     f"{item['number']} {item['topic']} {item['outcome']}",
                 )
+        if action in ("accept", "retry") and reply.kind == "acknowledged":
+            for item in self.plan.unresolved:
+                item.outcome = "transfer"
         return self.view(reply)
 
     def view(self, reply, *, include_plan=True):

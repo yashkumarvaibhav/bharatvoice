@@ -1081,7 +1081,11 @@ class Session:
             gaps = list(dict.fromkeys(r.queue for r in replies if r.queue))
             lines = [r.text for r in replies if not r.queue]
             if not replies:
-                return offer(self.language, team(original))
+                from dialogue.routing import clarify
+
+                return clarify(self.language)
+            if any(r.kind == "clarify" for r in replies):
+                gaps = []
             if gaps:
                 lines.append(offer(self.language, gaps[0]).text)
             return Reply(

@@ -27,17 +27,29 @@ class Question:
     text: str
     private: bool
     topic: str
-    outcome: str = ""
+    outcome: str = "pending"
     team: str | None = None
     parts: tuple[str, ...] = ()
     checked: Reply | None = None
     field: str = ""
+
+    @property
+    def state(self):
+        # The older wire vocabulary remains available to dashboard consumers.
+        return {
+            "verify": "waiting_verification",
+            "confirm": "waiting_confirmation",
+            "answer": "answered",
+            "transfer": "transferred",
+            "offered": "pending",
+        }.get(self.outcome, self.outcome)
 
     def event(self):
         return {
             "number": self.number,
             "topic": self.topic,
             "outcome": self.outcome,
+            "state": self.state,
             "team": self.team,
         }
 

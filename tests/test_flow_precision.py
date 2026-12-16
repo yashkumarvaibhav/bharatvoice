@@ -124,7 +124,7 @@ def test_replay(row, plans, monkeypatch, db, simulation):
                 )
             if "verify" in e:
                 expected = "verify"
-                assert "₹" not in t["reply"]
+                assert not any(event == "bank_call" for event, _ in t["events"])
             if "confirm_action" in e:
                 expected = "confirm"
                 assert t["verified"] and any(
@@ -138,7 +138,19 @@ def test_replay(row, plans, monkeypatch, db, simulation):
                 assert all(x in t["reply"] for x in e["ask_team"])
         assert t["kind"] == expected
         if expected in {"verify", "clarify", "acknowledged"} and t["sources"]:
-            assert t["reply"].startswith("Supported.")
+            # Bound cells replace placeholder speech. Public evidence must
+            # precede the flow prompt, including on mixed verification turns.
+            assert t["reply"].split()[0] not in {
+                "Sure,",
+                "आपके",
+                "Aapke",
+                "Which",
+                "I’ll",
+            }
+            assert any(
+                d.get("outcomes") and "answered" in d["outcomes"]
+                for d in t["diagnostics"]
+            )
     assert not plans
 
 

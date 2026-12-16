@@ -69,8 +69,11 @@ def test_probe_contract():
         "intent",
         "team",
         "options",
+        "operation",
     }
-    assert set(fields["claims"]["items"]["properties"]) == {
+    row, prose = fields["claims"]["items"]["anyOf"]
+    assert set(row["properties"]) == {"row_id"}
+    assert set(prose["properties"]) == {
         "passage_id",
         "quote",
         "say",
@@ -90,7 +93,7 @@ def test_followup_and_changed_age(call, monkeypatch):
     )
     for i, (q, _, value) in enumerate(turns):
         result = call.step(call.cursor, "turn", q)
-        assert result["text"] == value
+        assert value in result["text"] and "per annum" in result["text"]
         messages = requests[i][1]["messages"]
         assert len(messages) == 2 * i + 2 and messages[-1] == {
             "role": "user",
@@ -98,15 +101,14 @@ def test_followup_and_changed_age(call, monkeypatch):
         }
 
 
-@pytest.mark.parametrize("fix", [True, False])
-def test_senior_retry_is_atomic(call, monkeypatch, fix):
+def test_senior_binding_is_atomic(call, monkeypatch):
     q = "the depositor is 60, what is the fd rate for 14 months?"
     context = claim("rates-2-0-2", "The slab is Less than 3 Crore.")
     wrong = claim("rates-2-0-10", "The rate is 7.10%.")
-    right = claim("rates-2-0-10", "The rate is 7.60%.")
+    wrong["row_id"] = "rates-2-0-10:1"
     requests = fake(
         monkeypatch,
-        [draft(q, context, wrong), draft(q, context, right if fix else wrong)],
+        [draft(q, context, wrong)],
     )
     heard = []
     token = current_claim.set(lambda text, *_: heard.append(text))
@@ -114,13 +116,13 @@ def test_senior_retry_is_atomic(call, monkeypatch, fix):
         view = call.step(call.cursor, "turn", q)
     finally:
         current_claim.reset(token)
-    assert len(requests) == 2 and "7.6" in requests[1][1]["messages"][-1]["content"]
+    assert len(requests) == 1 and heard == [view["text"]]
     assert "7.10%" not in str(heard) + view["text"]
-    assert "slab" in view["text"] and "Effective" not in view["text"]
-    assert ("7.60%" in view["text"]) == fix
+    assert "below 3 crore" in view["text"] and "Effective" not in view["text"]
+    assert "7.60%" in view["text"] and "senior" in view["text"]
     assert "Would you" not in view["text"]
-    assert view["kind"] == ("answer" if fix else "clarify")
-    assert call.session.provider.samples[-1]["drops"] == int(not fix)
+    assert view["kind"] == "answer"
+    assert call.session.provider.samples[-1]["outcomes"] == ["corrected_from_row"]
 
 
 def test_terminal_current_cursor_has_explicit_reply(call, monkeypatch):
@@ -158,11 +160,13 @@ def test_two_products_and_missing_side(lang, q, monkeypatch):
     fake(monkeypatch, [draft(q, a, b), draft(q, a, status="not_in_kb")])
     (good,) = propose(Model("openai"), q, lang)
     assert (
-        good.reply.text == "Altura ₹199. Vetta ₹2,999."
+        all(
+            v in good.reply.text for v in ("Altura", "Vetta", "₹199", "₹2,999", "₹2800")
+        )
         and len(good.reply.citations) == 2
     )
     partial, gap = propose(Model("openai"), q, lang)
-    assert partial.reply.text == a["say"] and gap.reply.queue == "Cards"
+    assert "₹199" in partial.reply.text and gap.reply.queue == "Cards"
 
 
 def test_distinct_cases_keep_direction():
@@ -287,7 +291,8 @@ def test_independent_quote_and_number_checks(monkeypatch):
     number = good | {"say": "It runs up to 61 months."}
     requests = fake(monkeypatch, [draft(q, quote, number, good)])
     model = Model("openai")
-    (answer,) = propose(model, q, "en")
+    answer, pending = propose(model, q, "en")
+    assert pending.reply.kind == "clarify" and not pending.reply.queue
     assert answer.reply.text == good["say"] and len(requests) == 1
     assert model.samples[-1]["rejections"] == ["quote", "number"]
 
@@ -296,12 +301,12 @@ def test_wrong_fee_corrected_from_allowed_rows(call, monkeypatch):
     q = "how much is the neft outward charge for ₹10 thousand?"
     requests = fake(
         monkeypatch,
-        [draft(q, claim("rates-7-0-5", f"The fee is ₹{v}.")) for v in (10, 2)],
+        [draft(q, {"row_id": "rates-7-0-5:3"})],
     )
     view = call.step(call.cursor, "turn", q)
-    assert view["text"] == "The fee is ₹2."
+    assert "₹ 2/ transaction" in view["text"] and "Outward" in view["text"]
     assert "[rates-7-0-5]" in requests[0][1]["messages"][0]["content"]
-    assert len(requests) == 2 and call.session.provider.samples[-1]["mismatches"] == 1
+    assert len(requests) == 1 and call.session.provider.samples[-1]["mismatches"] == 1
 
 
 def test_multiple_protected_parts_share_verification(call, caller, monkeypatch):

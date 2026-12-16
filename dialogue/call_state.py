@@ -1,10 +1,12 @@
 """One call-local agenda and public frame. Only the public projection goes to the writer."""
 
 import re
+from functools import cache
 
 from dialogue.conditions import CARDS, SAVINGS, senior_rule
 from dialogue.quantities import caller_age, number_words
 from kb.rate_slots import amount, callable_mode, digits, duration
+from kb.rate_table import key, publication
 from kb.retrieve import canonical
 
 PRODUCT = re.compile(
@@ -35,12 +37,24 @@ DIMENSIONS = {
 }
 
 
+@cache
+def variants_in_table():
+    return VARIANTS | {
+        key(r["variant"])
+        for r in publication()["rows"]
+        if r["variant"] and len(key(r["variant"]).split()) > 1
+    }
+
+
 def ordered(names, q):
     return list(
         dict.fromkeys(
             m[0]
             for m in re.finditer(
-                r"\b(?:" + "|".join(sorted(names, key=len, reverse=True)) + r")\b", q
+                r"\b(?:"
+                + "|".join(map(re.escape, sorted(names, key=len, reverse=True)))
+                + r")\b",
+                q,
             )
         )
     )
@@ -65,14 +79,21 @@ def update(previous, text):
     q = re.sub(r"\beuros?\b|यूरो", "eur", q)
     q = re.sub(r"second[- ]hand", "used", q)
     products = list(dict.fromkeys(family(v) for v in PRODUCT.findall(q)))
-    variants = ordered(VARIANTS, q)
-    if not products and set(variants) & CARDS:
+    variants = ordered(variants_in_table(), q.replace("विद्यार्थी", "student"))
+    variants = [
+        v for v in variants if not any(v != w and v in w.split() for w in variants)
+    ]
+    if "debit card" in products and re.search(r"\bgold\b", q):
+        variants.append("gold")
+    if not products and set(variants) & (CARDS | {"chartered accountant"}):
         products = ["credit card"]
     if not products and set(variants) & SAVINGS and not previous.get("products"):
         products = ["savings"]
     frame = dict(previous)
     if products:
-        if set(products).isdisjoint(frame.get("products", [])):
+        if set(products).isdisjoint(frame.get("products", [])) and not re.search(
+            r"\bsame\b|वही", q
+        ):
             frame.clear()
         frame["products"] = products
     if variants:

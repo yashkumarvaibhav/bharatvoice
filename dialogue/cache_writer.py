@@ -254,6 +254,7 @@ def parse(content):
             "clarify",
             "status",
             "attribute",
+            "operation",
             "follow_up",
             "options",
             "team",
@@ -267,10 +268,15 @@ def parse(content):
         ):
             raise Rejected("part")
         if p["status"] == "answered" and not any(
-            isinstance(c.get("say"), str) and c["say"].strip() for c in p["claims"]
+            c.get("row_id") or isinstance(c.get("say"), str) and c["say"].strip()
+            for c in p["claims"]
         ):
             raise Rejected("empty")
         for c in p["claims"]:
+            if c.get("row_id"):
+                if not isinstance(c["row_id"], str):
+                    raise Rejected("row")
+                continue
             if not all(isinstance(c[k], str) for k in ("passage_id", "quote", "say")):
                 raise Rejected("claim")
     return draft
@@ -317,7 +323,7 @@ def answer(model, instruction, data, cap):
         # Published OpenAI token count plus instruction/framing headroom.
         bound = (
             (
-                68000
+                84000
                 if provider == "openai" and not data.get("correction")
                 else len(instruction.encode())
             )

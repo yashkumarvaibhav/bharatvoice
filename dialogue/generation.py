@@ -82,7 +82,13 @@ CACHE_PLAN = closed(
             team=enum(*TEAMS),
             question=S,
             status=enum("answered", "clarify", "not_in_kb"),
-            claims={"type": "array", "items": closed(passage_id=S, quote=S, say=S)},
+            operation=enum("", "sum", "difference"),
+            claims={
+                "type": "array",
+                "items": {
+                    "anyOf": [closed(row_id=S), closed(passage_id=S, quote=S, say=S)]
+                },
+            },
             clarify=S,
         ),
     },
