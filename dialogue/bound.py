@@ -11,7 +11,7 @@ from functools import cache
 from dialogue.answers import approved_passages
 from dialogue.binding import attributes
 from dialogue.cache_checks import literal
-from dialogue.call_state import BOTH, DIMENSIONS
+from dialogue.call_state import BOTH, DIMENSIONS, explicit
 from dialogue.conditions import CARDS, DANGER
 from dialogue.grounding import Rejected
 from dialogue.quantities import number_words, supported
@@ -140,7 +140,152 @@ def scope(rows, frame):
     return variant_options(eligible, frame.get("variants"))
 
 
-def select(c, frame, question, lang, multiple):
+def issue(events, reason, decision, rows, fields=()):
+    events.append(
+        {
+            "reason": reason,
+            "decision": decision,
+            "rows": [r["id"] for r in rows],
+            "fields": sorted(fields),
+        }
+    )
+
+
+def options(rows, lang):
+    from dialogue.answers import say
+
+    if rows and (prompt := clarify(rows, lang)):
+        return prompt
+    return say(
+        lang,
+        "clarify",
+        "I found conflicting terms. Should I check another variant or connect you to the team?",
+        "शर्तों में अंतर है। कोई दूसरा विकल्प देखूँ या आपको टीम से जोड़ूँ?",
+        "Sharton mein farak hai. Doosra variant dekhun ya team se jodun?",
+    )
+
+
+def direct(row, current, frame, q, lang, multiple, events):
+    """A remembered condition alone never invalidates an explicit writer choice."""
+    family, product, attr = (row[k] for k in ("family", "product", "attribute"))
+    siblings = [
+        r
+        for r in index()[0].values()
+        if r["family"] == family and r["product"].casefold() == product.casefold()
+    ]
+    requested = relevant(siblings, q)
+    attrs = {r["attribute"] for r in requested}
+    fields = {
+        name
+        for name in (*DIMENSIONS, "tenure", "amount", "callable", "occurrence")
+        if name in current and not applicable(row, {name: current[name]})
+    }
+    if (
+        len(attrs) == 1
+        and attr not in attrs
+        and not multiple
+        and attr != "gst"
+        and not re.search(
+            r"cheaper|costlier|lower|higher|कम है|ज़्यादा है|kam hai", q, re.IGNORECASE
+        )
+        and not ("interest" in attr and "rate" in attrs)
+    ):
+        fields.add("attribute")
+    else:
+        attrs = {attr}
+    pool = [r for r in siblings if r["attribute"] in attrs]
+    variants = current.get("variants", [])
+    if multiple and frame.get("partners") and re.search(r"\bsame\b|वही|बराबर", q, re.I):
+        variants = frame["partners"]
+    if variants and row["variant"] and row not in variant_options(pool, variants):
+        # A base name may introduce its own exceptions. It does not
+        # explicitly negate a more specific variant named by the writer.
+        broad = any(key(row["variant"]).startswith(v + " ") for v in variants)
+        if not broad and not (multiple and BOTH.search(canonical(q))):
+            fields.add("variant")
+    if product == "fd" and attr == "rate" and current.get("amount"):
+        minimum = max(
+            r["value"] for r in siblings if r["attribute"] == "minimum deposit"
+        )
+        if any(v < minimum for v in current["amount"]):
+            issue(events, "below_minimum", "clarify", [row], ["amount"])
+            return [], False, options([], lang)
+    if fields:
+        # Retain only compatible history as context for a current contradiction.
+        # A stale dimension that also disagrees with the proposal has no vote.
+        case = dict(current)
+        for k in (
+            *DIMENSIONS,
+            "tenure",
+            "amount",
+            "callable",
+            "occurrence",
+            "variants",
+        ):
+            if k not in case and k in frame and row in scope(siblings, {k: frame[k]}):
+                case[k] = frame[k]
+        for name in (*DIMENSIONS, "callable", "occurrence"):
+            values = case.get(name, [])
+            value = row["conditions"].get(name)
+            if len(values) > 1 and value in values:
+                case[name] = [value]
+        # Stay in the selected tariff column for a changed slab and vice versa.
+        if product == "fd":
+            for name in ("residency", "customer_category", "callable"):
+                if name in row["conditions"]:
+                    case.setdefault(name, [row["conditions"][name]])
+        if product == "transfer":
+            if "channel" not in case:
+                case["channel"] = [row["conditions"]["channel"]]
+            if "direction" not in case:
+                case["direction"] = [row["conditions"].get("direction", "outward")]
+        allowed = scope(pool, case)
+        if len(allowed) == 1:
+            issue(events, "current_constraint", "corrected", [row, *allowed], fields)
+            return allowed, True, None
+        if (
+            not allowed
+            and product in ("fd", "fcnr")
+            and fields == {"tenure"}
+            and boundary(pool, case) == row
+        ):
+            # A writer may cite the actual published endpoint as a contrast.
+            # This is never permission to change to a different term.
+            issue(events, "published_boundary", "kept", [row], fields)
+            return [row], False, None
+        issue(events, "current_constraint", "clarify", [row, *allowed], fields)
+        return [], False, options(allowed or [row, *pool], lang)
+    inherited = {
+        k
+        for k in (*DIMENSIONS, "amount", "tenure", "callable", "occurrence", "variants")
+        if k not in current and k in frame and row not in scope(pool, {k: frame[k]})
+    }
+    if inherited:
+        issue(events, "history_disagrees", "kept", [row], inherited)
+    if not multiple:
+        missing = (
+            product == "locker"
+            and not {"size", "location_category"} <= frame.keys()
+            or product == "transfer"
+            and (not frame.get("direction") or not frame.get("amount"))
+            or product == "cheque return"
+            and frame.get("direction") == ["inward"]
+            and not frame.get("occurrence")
+            or product == "fd"
+            and attr == "rate"
+            and not frame.get("tenure")
+        )
+        if missing:
+            allowed = scope(
+                pool, {k: v for k, v in frame.items() if k not in inherited}
+            )
+            if len(allowed) > 1 and (prompt := clarify(allowed, lang)):
+                issue(events, "missing_dimension", "clarify", allowed)
+                return [], False, prompt
+    return [row], False, None
+
+
+def select(c, frame, question, lang, multiple, events):
     """Return row(s), a correction bit and at most one local clarification."""
     by_id, by_source = index()
     rid = c.get("row_id")
@@ -155,15 +300,16 @@ def select(c, frame, question, lang, multiple):
         cited = by_source.get(c["passage_id"], [])
     if not cited:
         return [], False, None
-    # Published defaults apply only to the ordinary domestic FD column.
+    current = explicit(frame, question) if rid else frame
+    # Only quote-only proposals need implicit column selection.
     frame = dict(frame)
-    if cited[0]["product"] == "fd" and cited[0]["attribute"] == "rate":
+    if not rid and cited[0]["product"] == "fd" and cited[0]["attribute"] == "rate":
         if frame.get("residency", ["domestic"]) == ["domestic"]:
             frame.setdefault("customer_category", ["regular"])
         frame.setdefault("callable", [True])
     family = cited[0]["family"]
     product = cited[0]["product"]
-    products = frame.get("products", [])
+    products = current.get("products", [])
     hard = {
         "credit card",
         "debit card",
@@ -210,35 +356,18 @@ def select(c, frame, question, lang, multiple):
         }
         if named and key(product) not in named:
             raise Rejected("product")
+    attrs = {r["attribute"] for r in cited}
+    if rid:
+        if c.get("product") and key(c["product"]) != key(product):
+            raise Rejected("product")
+        if c.get("attribute") and c["attribute"] not in attrs:
+            raise Rejected("attribute")
+        return direct(row, current, frame, question, lang, multiple, events)
     pool = [
         r
         for r in by_id.values()
         if r["family"] == family and r["product"].casefold() == product.casefold()
     ]
-    # A claim's declared attribute cannot rename a cell. Restrict broad
-    # questions only where the caller has unambiguously named a field.
-    requested = relevant(pool, question)
-    attrs = {r["attribute"] for r in cited}
-    if (
-        (
-            requested
-            and len({r["attribute"] for r in requested}) == 1
-            and not attrs.intersection(r["attribute"] for r in requested)
-        )
-        and rid
-        and not multiple
-        and not re.search(
-            r"cheaper|costlier|lower|higher|कम है|ज़्यादा है|kam hai",
-            question,
-            re.IGNORECASE,
-        )
-        and "gst" not in attrs
-        and not (
-            any("interest" in name for name in attrs)
-            and requested[0]["attribute"] == "rate"
-        )
-    ):
-        attrs = {r["attribute"] for r in requested}
     if c.get("product") and key(c["product"]) != key(product):
         raise Rejected("product")
     if c.get("attribute") and c["attribute"] not in attrs:
@@ -246,18 +375,11 @@ def select(c, frame, question, lang, multiple):
     pool = [r for r in pool if r["attribute"] in attrs]
     if (
         frame.get("partners")
-        and (
-            not rid
-            or BOTH.search(canonical(question))
-            or re.search(r"\bsame (?:charge|fee|price|exemption)\b", question)
-        )
-        and (
-            len(frame.get("variants", [])) == 1
-            and re.search(
-                r"same|compare|and |both|as |other|kam|more|less|lower|higher",
-                question,
-                re.IGNORECASE,
-            )
+        and len(frame.get("variants", [])) == 1
+        and re.search(
+            r"same|compare|and |both|as |other|kam|more|less|lower|higher",
+            question,
+            re.IGNORECASE,
         )
     ):
         frame["variants"] = frame["partners"]
@@ -277,67 +399,36 @@ def select(c, frame, question, lang, multiple):
     ids = {r["id"] for r in allowed}
     picked = [r for r in cited if r["id"] in ids]
     corrected = False
-    if rid and picked and len(allowed) > 1 and not multiple:
-        missing = (
-            product == "locker"
-            and not {"size", "location_category"} <= frame.keys()
-            or product == "transfer"
-            and (not frame.get("direction") or not frame.get("amount"))
-            or product == "cheque return"
-            and frame.get("direction") == ["inward"]
-            and not frame.get("occurrence")
-            or product == "fd"
-            and attrs == {"rate"}
-            and not frame.get("tenure")
-        )
-        if missing and (prompt := clarify(allowed, lang)):
-            return [], False, prompt
-        if (
-            len(allowed) == 2
-            and BOTH.search(canonical(question))
-            and (
-                len(frame.get("variants", [])) == 2
-                or len(frame.get("customer_category", [])) == 2
+    if not picked:
+        # A verbatim passage constrains even historical recordings. Try
+        # present evidence alone before crossing a passage boundary.
+        fresh = scope(cited, explicit(frame, question))
+        edge = boundary(cited, frame)
+        if edge and edge in cited:
+            picked = [edge]
+            issue(events, "published_boundary", "kept", picked, ["tenure"])
+        elif fresh:
+            picked = fresh
+            issue(events, "history_disagrees", "kept", picked)
+        else:
+            corrected = True
+            picked = allowed if len(allowed) == 1 else []
+            issue(
+                events,
+                "quote_scope",
+                "corrected" if picked else "clarify",
+                cited + picked,
             )
-        ):
-            picked = allowed
-    if not picked:
-        corrected = True
-        picked = allowed
-        # Only change the contradicted axis. Where the caller requested both
-        # columns the writer's column still identifies one comparison leg.
-        if rid:
-            for name in (*DIMENSIONS, "callable", "occurrence"):
-                values = frame.get(name, [])
-                value = cited[0]["conditions"].get(name)
-                if len(values) > 1 and value in values:
-                    picked = [r for r in picked if r["conditions"].get(name) == value]
-    if not picked and product in ("fd", "fcnr") and len(frame.get("tenure", [])) == 1:
-        # State an explicitly labelled publication boundary, never an
-        # extrapolated rate for the caller's out-of-range term.
-        term = frame.pop("tenure")[0]
-        available = scope(pool, frame)
-        if available:
-            low = min(r["conditions"].get("tenure_min_days", 0) for r in available)
-            high = max(r["conditions"].get("tenure_max_days", 0) for r in available)
-            if term < low or term > high:
-                picked = [
-                    r
-                    for r in available
-                    if matches(r, {"tenure": low if term < low else high})
-                ]
-    if not picked:
-        raise Rejected("conditions")
-    if not rid:
-        # Old recordings identify a passage and a verbatim span. Use that
-        # evidence only, never the proposed number or product wording.
-        exact = [r for r in picked if literal(r["display_text"]) in literal(c["quote"])]
-        picked = exact or picked
-        if (not exact or len(exact) > 1) and not (
-            len({r["attribute"] for r in picked}) > 1
-            and (multiple or len(exact) == len(cited) and "and" in question)
-        ):
-            picked = relevant(picked, question) or picked
+            if not picked:
+                return [], False, options(allowed or cited, lang)
+    # Quote recordings identify a passage and a verbatim span.
+    exact = [r for r in picked if literal(r["display_text"]) in literal(c["quote"])]
+    picked = exact or picked
+    if (not exact or len(exact) > 1) and not (
+        len({r["attribute"] for r in picked}) > 1
+        and (multiple or len(exact) == len(cited) and "and" in question)
+    ):
+        picked = relevant(picked, question) or picked
     if len(picked) > 1:
         same = (
             len(
@@ -566,7 +657,9 @@ def derived(rows, q, frame, lang, op=""):
     )
 
 
-def bind(c, frame, q, lang, history, multiple=False):
+def bind(c, frame, q, lang, history, multiple=False, events=None):
+    if events is None:
+        events = []
     if not c.get("row_id"):
         p = approved_passages().get(c["passage_id"])
         quote = literal(c["quote"])
@@ -590,7 +683,14 @@ def bind(c, frame, q, lang, history, multiple=False):
                 raise Rejected("quote")
             p = candidates[0]
             return [p["text"]], [p["id"]], [], None
-    rows, corrected, prompt = select(c, frame, q, lang, multiple)
+    try:
+        rows, corrected, prompt = select(c, frame, q, lang, multiple, events)
+    except Rejected as exc:
+        rid = c.get("row_id")
+        if rid and rid in index()[0]:
+            issue(events, str(exc), "clarify", [index()[0][rid]])
+            return [], [], [], options([], lang)
+        raise
     if prompt:
         return [], [], [], prompt
     if not rows:
@@ -603,7 +703,14 @@ def bind(c, frame, q, lang, history, multiple=False):
         if (
             r["product"] in ("fd", "fcnr")
             and frame.get("tenure")
-            and not applicable(r, frame)
+            and not applicable(r, {"tenure": frame["tenure"]})
+            and (
+                not c.get("row_id")
+                or any(
+                    event["reason"] == "published_boundary" and r["id"] in event["rows"]
+                    for event in events
+                )
+            )
         ):
             line = (
                 local(
@@ -677,6 +784,27 @@ def compact(rows, frame, q, lang):
     return ""
 
 
+def boundary(rows, frame):
+    if (
+        not rows
+        or len(frame.get("tenure", [])) != 1
+        or not all("tenure_min_days" in r["conditions"] for r in rows)
+    ):
+        return None
+    term = frame["tenure"][0]
+    candidates = scope(rows, {k: v for k, v in frame.items() if k != "tenure"})
+    if not candidates:
+        return None
+    low = min(r["conditions"]["tenure_min_days"] for r in candidates)
+    high = max(r["conditions"]["tenure_max_days"] for r in candidates)
+    if low <= term <= high:
+        return None
+    limits = [
+        r for r in candidates if matches(r, {"tenure": low if term < low else high})
+    ]
+    return limits[0] if len(limits) == 1 else None
+
+
 def outside_term(last_rows, previous, frame, question):
     """Use a prior cited rate only to state a verified boundary on a changed term."""
     if (
@@ -715,9 +843,7 @@ def outside_term(last_rows, previous, frame, question):
         ],
         case,
     )
-    return bool(rows) and not min(
-        v["conditions"]["tenure_min_days"] for v in rows
-    ) <= frame["tenure"][0] <= max(v["conditions"]["tenure_max_days"] for v in rows)
+    return boundary(rows, case | {"tenure": frame["tenure"]})
 
 
 def missing_dimension(rows, frame, question, lang):

@@ -86,6 +86,7 @@ def propose(model, q, lang, history, complete, schema, part):
         "public_followup": followup,
         "status": "error",
         "bindings": [],
+        "conflicts": [],
         "cells": [],
         "outcomes": [],
         "blocked": False,
@@ -202,9 +203,19 @@ def propose(model, q, lang, history, complete, schema, part):
                 status == "not_in_kb"
                 and len(parts) == 1
                 and not p.get("claims")
-                and bound.outside_term(state.last_rows, previous, frame, caller)
+                and (
+                    edge := bound.outside_term(state.last_rows, previous, frame, caller)
+                )
             ):
-                p = p | {"claims": [{"row_id": state.last_rows[0]}]}
+                # No row was proposed. Report the unique published limit.
+                bound.issue(
+                    diag["conflicts"],
+                    "published_boundary",
+                    "boundary",
+                    [edge],
+                    ["tenure"],
+                )
+                p = p | {"claims": [{"row_id": edge["id"]}]}
                 status = "answered"
             sources = {}
             lines = []
@@ -214,7 +225,13 @@ def propose(model, q, lang, history, complete, schema, part):
             for c in p.get("claims", []):
                 try:
                     statements, pids, bindings, request = bound.bind(
-                        c, context, selection, lang, prior, len(p["claims"]) > 1
+                        c,
+                        context,
+                        selection,
+                        lang,
+                        prior,
+                        len(p["claims"]) > 1,
+                        diag["conflicts"],
                     )
                 except Rejected as exc:
                     lost = True
@@ -240,6 +257,7 @@ def propose(model, q, lang, history, complete, schema, part):
                     state.last_rows, bound_rows, focus, lang
                 ) or bound.missing_dimension(bound_rows, context, focus, lang)
             if options:
+                bound.issue(diag["conflicts"], "ambiguous_basis", "clarify", bound_rows)
                 prompt = prompt or options
                 lines = [
                     s for s in lines if s not in {b["text"] for b in traces.values()}

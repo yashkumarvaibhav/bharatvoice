@@ -70,6 +70,77 @@ def family(product):
     return product
 
 
+SUBTYPES = (
+    "chartered accountant",
+    "company secretary",
+    "salary",
+    "nre",
+    "current",
+    "savings",
+)
+RELATIVE = re.compile(
+    r"\b(more|extra|add|additional|increase|plus|less|subtract|minus|reduce|kam|zyada|badha)\b|ज़्यादा|ज्यादा|अधिक|बढ़|घटा|कम"
+)
+REVERSE = re.compile(r"\b(?:reverse|flip|opposite|other way|ulta)\b|उलट|विपरीत")
+
+
+def card_variants(q, previous):
+    """Resolve abbreviated professional and account qualifiers in card context."""
+    q = re.sub(
+        "चार्टर्ड (?:अकाउंटेंट|एकाउंटेंट|अकाउन्टेन्ट)|सी[ .]*ए(?![ऀ-ॿ])", "chartered accountant", q
+    )
+    q = re.sub("कंपनी (?:सचिव|सेक्रेटरी)|सी[ .]*एस", "company secretary", q)
+    q = re.sub("इंस्ट[ैे]ंट|इन्स्टेंट", "instant", q)
+    q = re.sub(r"\bexpress(?= emi\b)", "xpress", q)
+    prior = previous.get("variants", [])
+    if re.search(r"\bemi\b", q) or any(v.endswith(" emi") for v in prior):
+        q = re.sub(r"\b(xpress|instant)\b(?! emi)", r"\1 emi", q)
+    names = ordered(variants_in_table(), q.replace("विद्यार्थी", "student"))
+    debit = "debit" in q or "debit card" in previous.get("products", [])
+    if "royale" in q or (
+        debit and any(v.startswith("royale") for v in prior) and "credit card" not in q
+    ):
+        for subtype in SUBTYPES:
+            full = "royale " + subtype
+            if full in names or not re.search(r"\b" + subtype + r"\b", q):
+                continue
+            if full in variants_in_table() and not set(names) - {"royale", subtype}:
+                names = [full]
+                break
+    if (
+        not names
+        and len(prior) == 1
+        and re.search(r"\b(?:base|original|plain|standard)\b|बेस|मूल", q)
+    ):
+        base = prior[0].removesuffix("plus")
+        if base in CARDS:
+            names = [base]
+        elif debit and base.startswith("royale "):
+            names = ["royale"]
+    return names
+
+
+def relative_amount(spoken, amounts, previous):
+    if not amounts:
+        return None
+    anchor = amounts[:-1] or previous.get("amount", [])
+    if len(anchor) != 1:
+        return None
+    delta = amounts[-1]
+    # An 'and' joining independent questions must not become an increment.
+    increment = re.search(
+        r"(?:rupees?|rupay[ae]|thousand|hundred|lakh|crore|रुपय[ेा]) (?:और|aur)(?=\s*(?:[?।.,!]|$|भेज|बढ़|जोड़|कर|bhej|badha|add))",
+        spoken,
+    )
+    change = RELATIVE.search(spoken)
+    if change and re.search(r"\b(?:more|less) than\b|कम से कम|से कम", spoken):
+        change = None
+    if change or increment:
+        minus = change and re.search("less|minus|subtract|reduce|kam|घटा|कम", change[0])
+        return anchor[0] + (-delta if minus else delta)
+    return None
+
+
 def update(previous, text):
     """Unmentioned dimensions survive a follow-up. A topic switch starts a clean frame."""
     # Corrections such as "not regular, senior" replace a dimension.
@@ -91,14 +162,26 @@ def update(previous, text):
             "category " + word, "category " + letter
         )
     products = list(dict.fromkeys(family(v) for v in PRODUCT.findall(q)))
-    variants = ordered(variants_in_table(), q.replace("विद्यार्थी", "student"))
+    variants = card_variants(q, previous)
+    if (
+        "debit card" in previous.get("products", [])
+        and any(v.startswith("royale ") for v in variants)
+        and products in (["savings"], ["current account"])
+    ):
+        products = ["debit card"]
+    if any(v in ("instant emi", "xpress emi") for v in variants) and not products:
+        products = ["credit card"]
     # Longest-first matching already consumed nested words. Keep a
     # separately named base product alongside a qualified variant.
     if not re.search(r"\b(?:compare|and|aur|versus|vs|regular|both)\b|और|दोनों", q):
         variants = [
             v for v in variants if not any(v != w and v in w.split() for w in variants)
         ]
-    if "debit card" not in products:
+    if (
+        "debit card" not in products
+        and "debit card" not in previous.get("products", [])
+        and "royale savings" not in variants
+    ):
         variants = [v.removesuffix(" savings") for v in variants]
     if "debit card" in products and re.search(r"\bgold\b", q):
         variants.append("gold")
@@ -171,12 +254,26 @@ def update(previous, text):
             age=age,
             customer_category=["senior" if age >= senior_rule()[0] else "regular"],
         )
-    if re.search("callable|premature withdrawal|early withdrawal|समय से पहले", q):
-        frame["callable"] = [callable_mode(q)]
-        if "non" in q and re.search(r"(?<!non )(?<!non-)\bcallable", q):
-            frame["callable"] = [True, False]
+    mode = re.sub(r"(?:non|नॉन|गैर)[ -]*callable", "noncallable", q)
+    modes = ordered({"noncallable", "callable"}, mode)
+    if modes:
+        frame["callable"] = [v == "callable" for v in modes]
+        if (
+            len(modes) > 1
+            and re.search("instead|नहीं|nahi|actually|rather", q)
+            and not BOTH.search(q)
+        ):
+            frame["callable"] = frame["callable"][-1:]
+    elif re.search("premature withdrawal|early withdrawal|समय से पहले", q):
+        if re.search(
+            r"\b(?:no|without|cannot|can't|not) (?:any )?(?:early|premature) withdrawal",
+            q,
+        ):
+            frame["callable"] = [False]
+        else:
+            frame["callable"] = [callable_mode(q)]
     if (
-        re.search(r"\b(?:reverse|flip|opposite|other way|ulta)\b|उलट|विपरीत", q)
+        REVERSE.search(q)
         and not ordered(DIMENSIONS["direction"], q)
         and len(frame.get("direction", [])) == 1
     ):
@@ -197,6 +294,8 @@ def update(previous, text):
         lambda m: f"{12 * int(m[1]) + int(m[2])} month",
         spoken,
     )
+    spoken = re.sub(r"\brupaya\b", "rupees", spoken)
+    spoken = re.sub(r"(\d+) (more|और|aur) (rupees?|rupaye)", r"\1 \3 \2", spoken)
     amounts = []
     for match in MONEY.finditer(spoken):
         # A suggested fee is not a new principal for the next calculation.
@@ -212,8 +311,24 @@ def update(previous, text):
         r"\b(?:actually|i meant|instead|rather|sorry|nahi|correction)\b|नहीं|असल में|की जगह",
         q,
     )
+    if (
+        not amounts
+        and frame.get("amount")
+        and (
+            m := re.search(
+                r"\b(\d+) (?:more|less|कम|ज़्यादा)(?! (?:day|year|month))", spoken
+            )
+        )
+    ):
+        amounts = [int(m[1])]
     if amounts:
-        frame["amount"] = amounts[-1:] if correction and not BOTH.search(q) else amounts
+        changed = relative_amount(spoken, amounts, frame)
+        if changed is not None:
+            frame["amount"] = [changed] if changed > 0 else []
+        else:
+            frame["amount"] = (
+                amounts[-1:] if correction and not BOTH.search(q) else amounts
+            )
     spans = []
     for m in TERM.finditer(spoken.replace(" more day", " day")):
         if m[2] == "year" and float(m[1]) >= 16:
@@ -231,6 +346,39 @@ def update(previous, text):
     if spans:
         frame["tenure"] = spans[-1:] if correction and not BOTH.search(q) else spans
     return frame
+
+
+def explicit(frame, text):
+    """This turn's evidence only. Context can resolve an explicit relative change."""
+    current = update({}, text)
+    q = canonical(number_words(text))
+    for name in ("tenure", "amount", "callable", "direction"):
+        if name in current and name in frame:
+            current[name] = frame[name]
+    if REVERSE.search(q) and "direction" in frame:
+        current["direction"] = frame["direction"]
+    if (
+        "amount" in frame
+        and RELATIVE.search(q)
+        and re.search(r"\d", digits(number_words(text)))
+    ):
+        current["amount"] = frame["amount"]
+    if frame.get("variants") and (
+        current.get("variants")
+        or OTHER.search(q)
+        or re.search(
+            r"\b(?:plus|base|original|plain|instant|xpress|salary|nre|chartered accountant|company secretary)\b|प्लस|बेस|सीए|सीएस|सचिव|सेक्रेटरी|इंस्टेंट|चार्टर्ड",
+            q,
+        )
+    ):
+        current["variants"] = frame["variants"]
+        if (
+            "debit card" in frame.get("products", [])
+            and current.get("products") == ["credit card"]
+            and "credit" not in q
+        ):
+            current.pop("products")
+    return current
 
 
 class CallState(list):
