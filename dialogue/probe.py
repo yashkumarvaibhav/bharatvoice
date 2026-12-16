@@ -369,16 +369,13 @@ def propose(model, q, lang, history, complete, schema, make_part):
                     context.get("variants", [])
                 ) - set(previous.get("variants", [])):
                     context["variants"] = frame["variants"]
-                for name in (
-                    "age",
-                    "customer_category",
-                    "amount",
-                    "tenure",
-                    "residency",
-                    "callable",
+                if len(frame.get("products", [])) <= 1 and (
+                    not context.get("products")
+                    or context.get("products") == frame.get("products")
                 ):
-                    if name in frame and len(frame.get("products", [])) <= 1:
-                        context.setdefault(name, frame[name])
+                    # A split subquestion may omit a shared qualifier. A stale
+                    # value in the previous frame must not win over that change.
+                    context.update(state.request.shared)
             if (
                 p.get("operation") in ("difference", "sum")
                 and len(p.get("claims", [])) > 1
@@ -585,7 +582,7 @@ def propose(model, q, lang, history, complete, schema, make_part):
                         ),
                     )
                 )
-            if lost or prompt or status == "clarify":
+            if focus != caller and (lost or prompt or status == "clarify"):
                 # Focus the next turn on the unresolved public span, not a
                 # different product mentioned only in a mixed-turn leftover.
                 state.frame = {
@@ -606,6 +603,7 @@ def propose(model, q, lang, history, complete, schema, make_part):
                     and (
                         not p.get("team")
                         or p.get("team") == "General"
+                        or question.strip(" ?।.") not in caller
                         or resolve_team(caller, state) == "General"
                         or "compact" in data
                         and not diag.get("recovery_ids")

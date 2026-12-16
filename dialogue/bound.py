@@ -120,6 +120,12 @@ def variant_options(rows, variants):
 
 
 def applicable(r, frame):
+    if (
+        r["family"] == "loan"
+        and frame.get("loan_product")
+        and key(r["product"]) not in frame["loan_product"]
+    ):
+        return False
     c = r["conditions"]
     for name in (*DIMENSIONS, "amount", "tenure", "callable", "occurrence"):
         if name not in frame:
@@ -332,6 +338,31 @@ def direct(row, current, frame, q, lang, multiple, events):
         )
         if not broad and not general:
             fields.add("variant")
+    if (
+        product == "fd"
+        and attr == "rate"
+        and not current.get("amount")
+        and (
+            current.get("callable") == [False]
+            or "callable" not in current
+            and row["conditions"].get("callable") is False
+        )
+        and q
+    ):
+        issue(events, "special_minimum", "clarify", [row], ["amount"])
+        from dialogue.answers import say
+
+        return (
+            [],
+            False,
+            say(
+                lang,
+                "clarify",
+                "What amount should I check for the non-callable deposit, or do you want to keep early withdrawal?",
+                "बिना समयपूर्व निकासी वाली जमा के लिए कितनी राशि जाँचूँ, या आप निकासी की सुविधा रखना चाहते हैं?",
+                "Non-callable deposit ka amount kya hai, ya aap early withdrawal rakhna chahenge?",
+            ),
+        )
     if product in {"fd", "fcnr"} and attr == "rate" and current.get("amount"):
         minimum = max(
             r["value"] for r in siblings if r["attribute"] == "minimum deposit"
@@ -533,13 +564,7 @@ def select(c, frame, question, lang, multiple, events):
         if products[0] in expected and family != expected[products[0]]:
             raise Rejected("product")
     if family == "loan" and products == ["loan"]:
-        if (
-            current.get("loan_product")
-            and key(product) not in current["loan_product"]
-            and not (
-                key(product) == "educational" and "education" in current["loan_product"]
-            )
-        ):
+        if current.get("loan_product") and key(product) not in current["loan_product"]:
             raise Rejected("product")
         named = {
             key(r["product"])
@@ -596,7 +621,9 @@ def select(c, frame, question, lang, multiple, events):
     picked = [r for r in cited if r["id"] in ids]
     corrected = False
     if not picked:
-        edge = boundary(pool, frame) if not allowed else None
+        edge = (
+            boundary(pool, frame) if not allowed and not scope(pool, current) else None
+        )
         if edge and edge in cited:
             return unavailable(edge, lang, events, ["tenure"], edge)
         else:
@@ -1080,7 +1107,28 @@ def operands(claims, request, context):
         return plain
     rows = index()[0]
     cited = [rows.get(c.get("row_id")) for c in claims]
-    if not all(cited) or len({(r["product"], r["attribute"]) for r in cited}) != 1:
+    if not all(cited):
+        return plain
+    if request.axes == ("loan_product",) and all(r["family"] == "loan" for r in cited):
+        grouped = []
+        for c, row in zip(claims, cited, strict=True):
+            members = [
+                a
+                for a in request.alternatives
+                if applicable(row, {"loan_product": a.conditions["loan_product"]})
+            ]
+            if len(members) != 1:
+                return plain
+            a = members[0]
+            grouped.append(
+                (
+                    c,
+                    checked_context(request, a.confirmed()) | {"_member": True},
+                    a.position,
+                )
+            )
+        return grouped
+    if len({(r["product"], r["attribute"]) for r in cited}) != 1:
         return plain
     first = cited[0]
     pool = [

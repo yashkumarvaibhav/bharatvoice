@@ -1,4 +1,4 @@
-"""At most one recovery of one missing public part, before speech commitment."""
+"""One bounded recovery for missing public evidence or a collapsed mixed plan."""
 
 import re
 from time import monotonic
@@ -22,7 +22,7 @@ def visible_tariff(span, frame, ids, previous=()):
         HEDGE.search(q)
         or ACTION.search(q)
         or re.search(
-            r"waiv|penalty|tax|discount|gift|reward|offer|eligib|renew|छूट|जुर्माना|उपहार",
+            r"waiv|penalty|tax|discount|gift|reward|(?:special|new|promotional) offer|eligib|renew|छूट|जुर्माना|उपहार",
             q,
         )
     ):
@@ -64,7 +64,24 @@ def partition_gap(parts, data, diag, previous):
     """One unsupported proposal cannot own several independent caller requests.
     Leave private spans as gaps for Control's local capability check.
     """
-    if len(parts) != 1 or parts[0].get("type") != "not_in_kb" or parts[0].get("claims"):
+    if len(parts) > 1:
+        result = []
+        for part in parts:
+            text = part["question"].strip().casefold().strip(" ?।.")
+            if (
+                part.get("type") == "not_in_kb"
+                and not part.get("claims")
+                and text
+                and text in data["caller"]
+                and len(split(text)) > 1
+            ):
+                result.extend(
+                    partition_gap([part], data | {"caller": text}, diag, previous)
+                )
+            else:
+                result.append(part)
+        return result
+    if not parts or parts[0].get("type") != "not_in_kb" or parts[0].get("claims"):
         return parts
     caller = data["caller"]
     spans = split(caller)
@@ -96,6 +113,67 @@ def partition_gap(parts, data, diag, previous):
         row = visible_tariff(s.text, update({}, s.text), diag.get("evidence_ids"))
         result.append(row or gap)
     diag["partitioned_gap"] = len(result)
+    if (
+        any(s.private for s in spans)
+        and sum(not s.private for s in spans) >= 2
+        and not any(p.get("claims") for p in result)
+    ):
+        diag["public_replan"] = True
+    return result
+
+
+def replan_public(model, parts, data, diag, complete, instruction, schema):
+    """A collapsed mixed opening needs a separate verdict per public span.
+    Reuse the visible evidence. A failed retry leaves these spans open.
+    """
+    positions = {
+        i: p["question"]
+        for i, p in enumerate(parts)
+        if p.get("type") == "not_in_kb"
+        and p["question"] in data["caller"]
+        and not split(p["question"])[0].private
+    }
+    if len(positions) < 2:
+        return parts
+    result = list(parts)
+    for i, text in positions.items():
+        result[i] = {"question": text, "type": "public", "status": "clarify"}
+    if data["deadline"] - monotonic() < 1:
+        return result
+    retry = data | {
+        "caller": "? ".join(positions.values()) + "?",
+        "recovery": True,
+        "conditions": {},
+    }
+    retry.pop("request", None)
+    diag.update(retries=1, recovery="public_spans")
+    try:
+        answers = complete(model, "writer", instruction, retry, schema, 1200)["parts"]
+        for i, text in positions.items():
+            match = [
+                p for p in answers if p["question"].strip(" ?।.").casefold() == text
+            ]
+            if len(match) != 1 or match[0].get("type", "public") not in (
+                "public",
+                "not_in_kb",
+                "clarify",
+            ):
+                continue
+            if all(
+                (c.get("passage_id") or c.get("row_id", "").split(":")[0])
+                in diag["evidence_ids"]
+                for c in match[0].get("claims", [])
+            ):
+                result[i] = match[0] | {"question": text}
+    except (
+        ValueError,
+        KeyError,
+        TypeError,
+        TimeoutError,
+        RuntimeError,
+        httpx.HTTPError,
+    ) as exc:
+        diag["recovery_failure"] = type(exc).__name__
     return result
 
 
@@ -107,6 +185,8 @@ def recover(model, parts, data, diag, complete, instruction, schema):
         or data.get("no_recovery")
     ):
         return parts
+    if diag.get("public_replan"):
+        return replan_public(model, parts, data, diag, complete, instruction, schema)
     ids = diag["evidence_ids"]
     for i, p in enumerate(parts):
         if p.get("type") != "not_in_kb" or p.get("claims"):

@@ -15,7 +15,7 @@ PAST = re.compile(
     r"\b(?:said|quoted|mentioned|told me|earlier|bola|bataya|pehle)\b|बताय[ाेी]|कहा|पहले"
 )
 DEDUCT = re.compile(
-    r"\b(?:deduct\w*|charged|cut|debit(?:ed)?|kat(?:e\w*|ta|na)|kateg\w*|lagenge|lagega)\b|कट[ेैता]|लगे|वसूल"
+    r"\b(?:deduct\w*|charged|cut|debit(?:ed)?|kat(?:e\w*|ta|na)|kateg\w*|lagenge|lagega)\b|कट[ेैता]|काट(?:ेंगे|ेगा|ेगी)|लगे|वसूल"
 )
 PRINCIPAL = r"(?:send(?:ing)?|receiv(?:e|ing)|deposit(?:ing)?|invest(?:ing)?|transfer(?:ring)?|principal|amount|balance|rakam|bhej\w*|jama|रकम|राशि|जमा|भेज[ऀ-ॣ]*)"
 PRODUCT = r"(?:fd|rd|fcnr|imps|neft|rtgs|outward|inward|loan|investment|payment|एफडी)"
@@ -33,6 +33,13 @@ class Number:
 
 def classify(text, age=None, quoted=()):
     """Use adjacent words, not the size of a number, to identify its role."""
+    # Keep the second amount separate when it introduces a charge or count,
+    # while preserving compound amounts such as two lakh and ten thousand.
+    text = re.sub(
+        r"(?<=\w) (?:and|aur|और) (?=\d+ (?:rupees?|fees?|charges?|transactions?|statements?|बार|शुल्क))",
+        lambda m: "," + " " * (len(m[0]) - 1),
+        text,
+    )
     for m in NUMBER.finditer(text):
         left = text[: m.start()].rstrip()
         right = text[m.end() :].lstrip()
@@ -61,7 +68,7 @@ def classify(text, age=None, quoted=()):
         elif not money and COUNT.match(right):
             role = "quantity"
         elif re.search(rf"{FEE} (?:is |of |was )?$", left + " ") or re.match(
-            rf"{FEE}(?![\wऀ-ॣ])", right
+            rf"(?:(?:is|was) (?:the |your )?)?{FEE}(?![\wऀ-ॣ])", right
         ):
             role = "quoted" if PAST.search(local_left) or value in quoted else "fee"
         elif re.search(

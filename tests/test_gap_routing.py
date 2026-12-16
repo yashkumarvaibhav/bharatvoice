@@ -114,11 +114,7 @@ def test_resolved_evidence_before_followup_gap(call, follow, field, value):
         and "rates-2-0-10" in seen[-1][1]
     )
     assert not call.accepted and not view["team"]
-    assert (
-        view["kind"] == "answer"
-        if field == "tenure"
-        else view["kind"] in ("answer", "clarify")
-    )
+    assert view["kind"] == "answer" and "%" in view["text"]
 
 
 def test_tier_reference_never_routes_a_paraphrased_gap_to_general(call):
@@ -146,3 +142,43 @@ def test_tier_reference_never_routes_a_paraphrased_gap_to_general(call):
         view = call.step(call.cursor, "turn", follow)
     assert writer.call_args.args[3]["conditions"]["variants"] == ["zenithplus"]
     assert view["kind"] == "clarify" and not view["team"] and not call.accepted
+
+
+def test_mixed_prose_replan_cannot_replace_the_private_part(call, caller):
+    from tests.test_cache_stream import CLAIM
+
+    public = "what is the personal loan tenure"
+    private = "my credit card limit"
+    missing = "what is the insurance courier deadline"
+    q = f"{public}? {private}? {missing}?"
+    model = call.session.provider
+    model.knowledge_mode = "compact"
+    model.kb_dsn = "mock"
+    with (
+        patch(
+            "dialogue.generation.completion",
+            side_effect=[
+                {"parts": [gap(q)]},
+                {
+                    "parts": [
+                        {"question": public, "type": "public", "claims": [CLAIM]},
+                        {"question": private, "type": "action", "intent": "block"},
+                        gap(missing),
+                    ]
+                },
+            ],
+        ) as writer,
+        patch.object(
+            compact, "retrieve_compact", return_value=compact.pack([["assets-p9"]])
+        ),
+    ):
+        first = call.step(call.cursor, "turn", q)
+    assert writer.call_count == 2 and private not in writer.call_args.args[3]["caller"]
+    assert (
+        first["kind"] == "verify"
+        and CLAIM["say"] in first["text"]
+        and not first["team"]
+    )
+    last = call.step(call.cursor, "verify", caller.entry.code)
+    assert last["kind"] == "acknowledged" and last["team"] == "Investments & Insurance"
+    assert "₹" in last["text"] and len(last["summary"]) == 1

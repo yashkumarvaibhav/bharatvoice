@@ -156,8 +156,9 @@ def words(pattern, q):
 
 
 def withdrawal(q):
+    q = re.sub(r"^(?:no|नहीं|nahi),\s*", "", q)
     if not words(
-        r"withdraw(?:al)?|break|exit early|early access|निकाल(?:ने|ना|ना चाहूँ)?|निकासी|तोड़(?:ने|ना)?|तुड़वा|nikal(?:ne|na)?|tod(?:ne|na|un|u)",
+        r"withdraw(?:al)?|break(?:ing)?|exit early|early access|निकाल(?:ने|ना|ना चाहूँ)?|निकासी|तोड़(?:ने|ना)?|तुड़वा|nikal(?:ne|na)?|tod(?:ne|na|un|u)",
         q,
     ):
         return None
@@ -193,7 +194,7 @@ def update(previous, text, operations=None, *, numbers=None, quoted=()):
         text,
     )
     text = re.sub(
-        r"(?<![\wऀ-ॣ])(?:प्राप्तकर्ता|पाने|लेने|paane|lene|aane|aaye|aayen|आए|आये|आई|प्राप्त|रिसीवर)(?![\wऀ-ॣ])",
+        r"(?<![\wऀ-ॣ])(?:प्राप्तकर्ता|पाने|लेने|paane|lene|aane|aaye|aayen|aayega|aayegi|आए|आये|आएँ|आएंगे|आएगा|आएगी|आई|प्राप्त|रिसीवर)(?![\wऀ-ॣ])",
         "inward",
         text,
     )
@@ -349,6 +350,7 @@ def update(previous, text, operations=None, *, numbers=None, quoted=()):
     mode = re.sub(r"(?:non|नॉन|गैर)[ -]*callable", "noncallable", q)
     mode = re.sub(r"\b(?:not|no longer) callable\b", "noncallable", mode)
     mode = re.sub(r"\bnot noncallable\b", "callable", mode)
+    mode = re.sub(r"\b(?:instead of|rather than) (?:non)?callable\b", "", mode)
     modes = ordered({"noncallable", "callable"}, mode)
     if modes:
         frame["callable"] = [v == "callable" for v in modes]
@@ -402,6 +404,7 @@ def update(previous, text, operations=None, *, numbers=None, quoted=()):
     ):
         frame["occurrence"] = ["first", "later"]
     spoken = re.sub(r"(?<=\w)\s*\+\s*(?=\d)", " plus ", digits(number_words(original)))
+    spoken = re.sub(r"(month|year),\s*(?=(?:plus|and|aur|और|\+) )", r"\1 ", spoken)
     if BOTH.search(q):
         spoken = re.sub(
             r"(?<=lakh) (?:and|aur|और) (?=\d+ thousand)", " compare ", spoken

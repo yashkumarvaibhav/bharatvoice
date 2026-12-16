@@ -222,3 +222,37 @@ def test_resolve_before_exclusion(term, days, rid):
 def test_unanchored_increment_is_not_a_one_day_deposit():
     text, d = spoken("add one day", "rates-2-0-9:1")
     assert "not available" not in text and not d["bindings"] and text.count("?") == 1
+
+
+def test_principal_and_quoted_charge_in_one_clause():
+    state = CallState()
+    state.apply("If I send two lakh and fifteen rupees is the charge")
+    assert state.frame["amount"] == [200000]
+    assert [n.role for n in state.numbers] == ["principal", "fee"]
+    assert state.apply("अगर पैसे आएंगे तो क्या ₹15 काटेंगे?")["direction"] == ["inward"]
+    assert state.frame["amount"] == [200000]
+
+
+def test_category_change_depends_on_which_table():
+    state = CallState()
+    state.apply("regular domestic callable FD for 12 months, plus one day")
+    text, _ = spoken("other category", "rates-2-0-9:1", state=state)
+    assert "7.60%" in text and state.frame["tenure"] == [366]
+    state.apply("large locker category B")
+    text, d = spoken("दूसरी श्रेणी", "rates-4-1-9:1", state=state, lang="hi")
+    assert "category A" in text and "category C" in text and not d["bindings"]
+
+
+def test_missing_special_minimum_and_persistent_uncertainty():
+    state = CallState()
+    text, d = spoken(
+        "non-callable domestic regular FD for 15 months", "rates-2-0-10:3", state=state
+    )
+    assert text.count("?") == 1 and "%" not in text and not d["bindings"]
+    state = CallState()
+    state.apply(FD)
+    for turn in ("maybe callable", "same tenure"):
+        text, d = spoken(turn, "rates-2-0-10:3", state=state)
+        assert not d["bindings"] and "%" not in text and "callable" in text
+    text, d = spoken("keep early withdrawal", "rates-2-0-10:3", state=state)
+    assert "7.10%" in text and d["bindings"][0]["decision"] == "resolved"
