@@ -135,3 +135,44 @@ def test_invalid(change):
         and result.reply.text.count("?") == 1
         and "₹" not in result.reply.text
     )
+
+
+def test_partial_exclusion_precedes_missing_irrelevant_fields():
+    q = query(
+        "deposit", "availability", residency="nre", tenure={"unit": "day", "value": 45}
+    )
+    result = run(Book(), q, "fixture", "en")
+    assert "no matching" in result.reply.text and "%" not in result.reply.text
+    q = query(
+        "deposit", "rate", residency="domestic", tenure={"unit": "day", "value": 45}
+    )
+    assert run(Book(), q, "fixture", "en").field == "customer_category"
+
+
+def test_shared_slab_with_distinct_amount_and_quantity():
+    q = query("transfer", "difference", direction="outward", channel="imps")
+    q.update(
+        operation="compare",
+        alternatives=[
+            {"fields": {"amount": [a, "fixture"], "quantity": [n, "fixture"]}}
+            for a, n in ((8000, 4), (9000, 2))
+        ],
+    )
+    result = run(Book(), q, "fixture", "en")
+    assert result.rows == ("rates-7-0-6:2",) * 2
+    assert "₹8,000" in result.reply.text and "₹9,000" in result.reply.text
+    assert "₹5." in result.conclusion
+    q["alternatives"][0]["fields"]["amount"] = "uncertain"
+    assert run(Book(), q, "fixture", "en").field == "amount"
+
+
+def test_fresh_expectations():
+    from scripts.benchmark.query_fresh import CASES, gold
+    from scripts.benchmark.rubrics import read
+
+    cases = read(CASES)
+    assert len(cases) >= 60
+    for case in cases:
+        book = Book()
+        for t in case["turns"]:
+            gold(book, t, case["language"])

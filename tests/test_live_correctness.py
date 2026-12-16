@@ -268,14 +268,14 @@ def test_legacy_cell_cannot_supply_structured_price(live, monkeypatch):
 
 
 def test_query_missing_then_unavailable(live, monkeypatch):
-    q = "Regular callable NRE FD for six months"
+    q = "Regular callable NRE FD for sixteen months"
     first = {
         "operation": "new",
         "family": "deposit",
         "fact": "rate",
         "shared": {
             "residency": ["nre", "NRE"],
-            "tenure": [{"unit": "month", "value": 6}, "six months"],
+            "tenure": [{"unit": "month", "value": 16}, "sixteen months"],
             "customer_category": ["regular", "regular"],
             "callable": [True, "callable"],
             "amount": "uncertain",
@@ -287,13 +287,13 @@ def test_query_missing_then_unavailable(live, monkeypatch):
         "fact": "availability",
         "ref": "deposit_1",
         "retain": ["*"],
-        "shared": {"amount": [200000, "two lakh"]},
+        "shared": {"amount": [40000000, "four crore"]},
     }
     fake(
         monkeypatch,
         [
             raw({"type": "public", "question": caller, "query": obj})
-            for caller, obj in [(q, first), ("two lakh", second)]
+            for caller, obj in [(q, first), ("four crore", second)]
         ],
     )
     start = live.step(live.cursor, "turn", q)
@@ -302,7 +302,7 @@ def test_query_missing_then_unavailable(live, monkeypatch):
         and start["text"].count("?") == 1
         and "amount" in start["text"]
     )
-    view = live.step(live.cursor, "turn", "two lakh")
+    view = live.step(live.cursor, "turn", "four crore")
     assert (
         "no matching offer" in view["text"]
         and "%" not in view["text"]

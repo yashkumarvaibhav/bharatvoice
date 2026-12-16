@@ -594,6 +594,19 @@ class CallState(list):
         for caller, _ in history:
             self.apply(caller)
 
+    def clear_legacy(self):
+        """No old comparisons or parsed conditions may cross a query-only turn."""
+        self.frame = {}
+        self.previous = {}
+        self.numbers = []
+        self.saved = None
+        self.last_rows = ()
+        self.quoted.clear()
+        self.prices.clear()
+        from dialogue.operations import Alternative, Request
+
+        self.request = Request(Operation.CLEAR, {}, (Alternative(1, {}, {}, {}),), ())
+
     def remember(self, ids):
         self.last_rows = tuple(dict.fromkeys(ids))
         rows = [r for r in publication()["rows"] if r["id"] in self.last_rows]

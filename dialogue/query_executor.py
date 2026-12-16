@@ -67,6 +67,7 @@ def lookup(family, fact, m):
     attr = {"locker": "rent", "transfer": "fee", "deposit": "rate"}[family]
     product = family
     proof = []
+    required = []
     if family == "deposit":
         need(m, "residency")
         fcnr = c["residency"] == "fcnr"
@@ -78,7 +79,7 @@ def lookup(family, fact, m):
             c = {}
         else:
             if fcnr:
-                need(m, "currency")
+                required.append("currency")
                 if {"age", "customer_category", "callable"} & m.keys() and any(
                     m.get(k, "missing") != "missing"
                     for k in ("age", "customer_category", "callable")
@@ -95,17 +96,18 @@ def lookup(family, fact, m):
                         "senior" if m["age"] >= threshold else "regular"
                     )
                     proof.append(source["id"])
-                elif not c.get("customer_category"):
+                elif m.get("age") == "uncertain":
                     raise Invalid("customer_category")
-                need(m, "callable")
-            need(m, "tenure", "amount")
-            c["tenure"] = m["tenure"].key()
+                required.extend(["customer_category", "callable"])
+            required.extend(["tenure", "amount"])
+            if "tenure" in c:
+                c["tenure"] = m["tenure"].key()
             minimum = next(
                 r
                 for r in rows(family)
                 if r["product"] == product and r["attribute"] == "minimum deposit"
             )
-            if c["amount"] < minimum["value"]:
+            if "amount" in c and c["amount"] < minimum["value"]:
                 return None, minimum["source_passages"]
     elif family == "locker":
         need(m, "size", "location_category")
@@ -137,6 +139,7 @@ def lookup(family, fact, m):
         return None, list(
             dict.fromkeys(pid for r in scope for pid in r["source_passages"])
         )
+    need(c, *required)
     if len(selected) != 1:
         raise Invalid()
     return selected[0], proof + selected[0]["source_passages"]
@@ -155,6 +158,8 @@ def readback(m, lang, full=False):
         ):
             if (v := m.get(k)) and v not in UNKNOWN:
                 parts.append(v.upper())
+        if m.get("currency") not in (*UNKNOWN, None, "inr") and "amount" not in m:
+            parts.append(m["currency"].upper())
         if type(m.get("callable")) == bool:
             parts.append("callable" if m["callable"] else "non-callable")
     if type(m.get("age")) == int:
@@ -225,7 +230,9 @@ def execute(entry, lang):
     amounts = []
     for i, m in enumerate(entry.members, 1):
         try:
-            if m.get("quantity") in UNKNOWN:
+            if m.get("quantity") in UNKNOWN or (
+                q.fact == "total" and len(entry.members) == 1 and "quantity" not in m
+            ):
                 raise Invalid("quantity")
             row, proof = lookup(q.family, q.fact, m)
         except Invalid as e:

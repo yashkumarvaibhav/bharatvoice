@@ -305,12 +305,8 @@ def propose(model, q, lang, history, complete, schema, make_part):
                     )
             else:
                 frame = {}
-                state.frame = {}
-                state.saved = None
-                state.last_rows = ()
-                state.previous = {}
-                state.quoted.clear()
-                state.prices.clear()
+                state.clear_legacy()
+                diag["request"] = state.request.projection()
             if (
                 reference
                 and len(frame.get("variants", [])) > 1
@@ -336,6 +332,10 @@ def propose(model, q, lang, history, complete, schema, make_part):
         joint = bool(
             state.request.axes
             and len(parts) > 1
+            and not (
+                structured
+                and any(queries.legacy_claim(p) or "query" in p for p in parts)
+            )
             and members
             and all(candidates)
             and all(

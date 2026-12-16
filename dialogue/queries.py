@@ -135,9 +135,16 @@ def checked(family, key, pair, caller, old):
         except ValueError:
             raise Invalid(key) from None
     if key == "amount" and isinstance(value, dict):
-        if set(value) != {"add"} or type(value["add"]) != int or type(old) != int:
+        if (
+            set(value) == {"base", "increment"}
+            and all(type(x) == int for x in value.values())
+            and value["base"] > 0
+        ):
+            value = value["base"] + value["increment"]
+        elif set(value) == {"add"} and type(value["add"]) == int and type(old) == int:
+            value = old + value["add"]
+        else:
             raise Invalid(key)
-        value = old + value["add"]
     if key in ("amount", "age", "quantity"):
         limit = {"age": 130, "quantity": 100, "amount": 999999999999}[key]
         if type(value) != int or not int(key != "age") <= value <= limit:
@@ -214,6 +221,12 @@ class Book:
             raise Invalid()
         if q.ref:
             self.member(q.family, q.ref)
+        if q.operation == "revise" and not (
+            q.shared or any(m.fields for m in q.alternatives)
+        ):
+            raise Invalid()
+        if q.retain and any(m.retain and m.retain != q.retain for m in q.alternatives):
+            raise Invalid()
         members = []
         for m in q.alternatives or [Member()]:
             if m.ref and q.ref and m.ref != q.ref or m.fields.keys() & q.shared.keys():
@@ -228,6 +241,8 @@ class Book:
                 raise Invalid()
             if ref and not keep and q.operation in ("retain", "return_to_previous"):
                 keep = ["*"]
+            if len(set(keep)) != len(keep):
+                raise Invalid()
             if keep == ["*"]:
                 keep = old.keys() - changes.keys()
             if not set(keep) <= old.keys() or set(keep) & changes.keys():
@@ -239,7 +254,7 @@ class Book:
             category = values.get("customer_category")
             if (
                 type(age) == int
-                and category is not None
+                and category not in (None, "missing")
                 and category != ("senior" if age >= senior_rule()[0] else "regular")
             ):
                 raise Invalid("customer_category")
@@ -253,7 +268,7 @@ class Book:
                 and (currency == "inr") == (residency == "fcnr")
             ):
                 raise Invalid("currency")
-            if q.family == "locker" and q.fact == "rent" and "attribute" not in values:
+            if q.family == "locker" and "attribute" not in values:
                 values["attribute"] = "rent"
             members.append(values)
         return Entry(f"{q.family}_{self.serial + 1}", q, tuple(members))
@@ -310,8 +325,8 @@ MANDATORY exception to directory, default and claims rules. The full tariff for 
 """
         + "\n".join(schema)
         + """
-Every shared or alternative field is [typed_value,"exact contiguous words copied from current caller"] or the string "uncertain" or "missing". Omit absent fields. No defaults. Speak no secrets. Use lower-case enums, JSON boolean callable (true allows early withdrawal, false waives it), integer age OR customer_category, amounts as whole units per transaction/deposit (lakh=100000, crore=10000000), integer quantity for repeats. FCNR needs residency fcnr and currency, no category/callable. Tenure value is {"value":2,"unit":"year"} (day/month/year singular), or {"base":{"value":6,"unit":"month"},"increment":{"value":2,"unit":"day"}}. Never calculate.
+Every shared or alternative field is [typed_value,"exact contiguous words copied from current caller"] or the string "uncertain" or "missing". Omit absent fields. No defaults. Always emit a query with partial fields even if clarification is needed. Never infer quantity from the number of alternatives. Speak no secrets. Use lower-case enums, JSON boolean callable (true allows early withdrawal, false waives it), integer age OR customer_category, amounts as whole units per transaction/deposit (lakh=100000, crore=10000000), integer quantity for repeats. FCNR needs residency fcnr and currency, no category/callable. Tenure value is {"value":2,"unit":"year"} (day/month/year singular), or {"base":{"value":6,"unit":"month"},"increment":{"value":2,"unit":"day"}}. Never calculate.
 Use operation new for independent requests. For compare put common fields in shared and all members in order in alternatives e.g. [{"fields":{"direction":["inward","receive"]}},{"fields":{"direction":["outward","send"]}}]. Do not repeat shared keys. Use fact difference for differences, total for combined or repeated charges, cheapest for lowest cost.
-For revise (including clarifications) set ref to prior public query ID, retain:["*"] for unchanged fields or list specific names, put only changes in shared. Relative amount value {"add":-500}, relative tenure value {"add":{"value":1,"unit":"month"}}. Use retain or return_to_previous operations for unchanged references. Select one member with .1, .2 etc e.g. "deposit_1.2". Each alternative can have its own ref and retain instead. Resolve 'other' or ordinals from the ordered state. Ask if ambiguous. Never invent a reference or copy old evidence.
+For revise (including clarifications) set ref to prior public query ID, retain:["*"] for unchanged fields or list specific names, put only changes in shared. Within-turn amounts can use {"base":500,"increment":1}. Relative amount value {"add":-500}, relative tenure value {"add":{"value":1,"unit":"month"}}. Use retain or return_to_previous operations for unchanged references. Select one member with .1, .2 etc e.g. "deposit_1.2". Each alternative can have its own ref and retain instead. Resolve 'other' or ordinals from the ordered state. Ask if ambiguous. Never invent a reference or copy old evidence.
 """
     )
