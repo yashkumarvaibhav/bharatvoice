@@ -27,3 +27,11 @@ The first [paid run](../../bench/results-07m/luna.json) on d6cd3bd matched 72/78
 The expanded brief superseded the proposed 22-call paid recheck. No such requests were sent. The remaining pass is reserved for the expanded fixtures.
 
 Stage 1 completed at bca4f1e. [Paired replays](../../bench/results-07m/replay.json) passed 97/97 calls and all 308 agenda checks per mode. Both [comparison](../../bench/results-07m/comparison.jsonl) and [product](../../bench/results-07m/product.jsonl) match the 07l records except for the baseline-dependent change flag. The 68 recorded legacy price proposals still require new queries. Product replay exercised 31 mock fallback attempts and nine missing recovery responses. The [rollback](../../bench/results-07m/rollback.json) matched all 308 parent replies and bank operations. Two pilot singles had no proposals. These mechanical checks cannot establish semantic accuracy.
+
+## Stage 2 · Strict planning
+
+The [compact prompt](../../dialogue/probe.py) puts the role, ten principles, query semantics and 14 examples ahead of the KB. Reply language, evidence, member references and history vary after the stable prefix. Whitespace counts excluding the schema, KB and variable context were 1,170 at b79f292 and 1,411 at bca4f1e. The new compact prefix has 551 words. The [test](../../tests/test_prompt_cache.py) pins the original directory and entire KB suffix separately from the changed instruction hash.
+
+The [closed schema](../../dialogue/plan_schema.py) uses OpenAI [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs) for the structured product and comparison paths. Every object requires every field and forbids extras. Conditions are lists of name/value/evidence records because a dynamic dictionary would violate that contract. The adapter lowers these to the existing typed executor, rejecting duplicate fields. Code tables own private projections and team destinations. The historical rollback and old recording reader retain their wire shape for comparability. The fallback transport was mocked. No paid pass here.
+
+Gate passed 102 tests across strict serialization, cache bytes, answer flow, writer comparison and the product adapter. Ruff passed. Stage 1 runtime [CI 49807552194](https://github.com/yashkumarvaibhav/bharatvoice/actions/runs/49807552194) also passed.

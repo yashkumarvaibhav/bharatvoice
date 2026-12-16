@@ -111,7 +111,7 @@ def messages(instruction, data):
             "content": "Reply language: "
             + data["reply_language"]
             + ". Omit effective dates unless asked."
-            + (FOLLOWUPS if planning else "")
+            + (FOLLOWUPS if planning and "compact" not in data else "")
             + (
                 " Continue the previous public exchange. Resolve references using history, or ask one clarifying question."
                 if data.get("followup")
@@ -131,14 +131,12 @@ def messages(instruction, data):
         }
     )
     if "query_state" in data:
-        from dialogue.queries import instructions, without_cells
+        from dialogue.queries import without_cells
 
         for message in result[:-1]:
             message["content"] = without_cells(message["content"])
-        result[-1]["content"] += (
-            instructions()
-            + "Public query state: "
-            + json.dumps(data["query_state"], ensure_ascii=False)
+        result[-1]["content"] += " Public query state: " + json.dumps(
+            data["query_state"], ensure_ascii=False
         )
     for question, reply in data.get("history", ()):
         if (
@@ -281,7 +279,21 @@ def parse(content, *, caller=None):
                 part.setdefault("question", caller)
     if not 1 <= len(draft["parts"]) <= 12:
         raise Rejected("parts")
+    if any(
+        isinstance(p, dict) and ("answer" in p or "topic" in p) for p in draft["parts"]
+    ):
+        from dialogue.plan_schema import Plan
+
+        Plan.model_validate(draft)
     for p in draft["parts"]:
+        if not isinstance(p, dict):
+            raise Rejected("part")
+        if "answer" in p:
+            from dialogue.plan_schema import normalize
+
+            clean = normalize(p)
+            p.clear()
+            p.update(clean)
         kind = p.get("type", "public")
         p.setdefault("status", kind if kind in ("not_in_kb", "clarify") else "answered")
         if kind == "clarify":
@@ -327,6 +339,8 @@ def parse(content, *, caller=None):
             "follow_up",
             "options",
             "team",
+            "topic",
+            "scope",
         }:
             del p[key]
         p.setdefault("claims", [])
@@ -412,6 +426,10 @@ def answer(model, instruction, data, cap):
             "stream_options": {"include_usage": True},
             "response_format": {"type": "json_object"},
         }
+        if "query_state" in data:
+            from dialogue.plan_schema import response_format
+
+            request["response_format"] = response_format()
         if provider == "openai":
             request.update(
                 store=False,
@@ -428,6 +446,7 @@ def answer(model, instruction, data, cap):
                 else len(turns[0]["content"].encode())
             )
             + len(json.dumps(turns[1:], ensure_ascii=False).encode())
+            + len(json.dumps(request["response_format"]).encode())
             + 1024
         )
         cold = (

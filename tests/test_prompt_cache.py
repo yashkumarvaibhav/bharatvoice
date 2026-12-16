@@ -172,7 +172,12 @@ def test_actual_kb_wire_prefix(monkeypatch):
     assert "ROW DIRECTORY:\n" in publication and "KNOWLEDGE BASE:\n" in publication
     assert (
         sha256(publication.encode()).hexdigest()
-        == "ef4a2adfced6d49d498e550c03a84df380cb2c3c68b943f3e9a3662d563a5b65"
+        == "21097791b74a256247bb3ee4c407e00a08c6870f42e9911b5a2730fa8955ec0d"
+    )
+    # Pin the exact directory and KB bytes from b79f292 independently.
+    assert (
+        sha256(publication.split("ROW DIRECTORY:\n", 1)[1].encode()).hexdigest()
+        == "097b97ef6e0acb1551d9c1c2e8f62da6559fb9db4b5f9886a7f1947132b5ffd6"
     )
     expected = {"role": "system", "content": publication}
     leading = (

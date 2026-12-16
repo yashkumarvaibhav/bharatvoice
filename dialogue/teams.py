@@ -236,3 +236,21 @@ def destination(question, anchors=(), suggestion=None):
     if len(families) == 1:
         return families.pop()
     return suggestion if suggestion in families else "General"
+
+
+# A proposal may identify a subject. Only local policy selects a destination.
+TOPICS = {
+    "account": ACCOUNTS,
+    "deposit": ACCOUNTS,
+    "locker": ACCOUNTS,
+    "loan": "Loans",
+    "credit_card": "Cards",
+    "debit_card": "Cards",
+    "transfer": "Payments",
+    "payment": "Payments",
+    "investment": INVESTMENTS,
+    "insurance": INVESTMENTS,
+    "dispute": "Disputes",
+    "fraud": "Fraud",
+    "unknown": "General",
+}

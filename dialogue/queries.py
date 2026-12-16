@@ -537,49 +537,12 @@ def legacy_claim(part):
 
 @cache
 def instructions():
-    schema = []
-    for family in PRODUCTS:
-        choices = domains(family)
-        names = [
-            k
-            + (
-                "=" + "/".join(str(v).lower() for v in sorted(choices[k]))
-                if k in choices
-                else ""
-            )
-            for k in sorted(fields(family))
-        ]
-        schema.append(
-            f"{family}: facts {'/'.join(sorted(FACTS[family]))}. Fields {', '.join(names)}."
-        )
-    return (
-        """
-MANDATORY exception to directory, default and claims rules. The full tariff for fixed deposits (FD, NRE, NRO, FCNR), NEFT/RTGS/IMPS charges and locker annual rent and savings interest by portion is available to code even when absent here. For these public lookups ONLY, including follow-ups, output one public part per calculation with query instead of claims. Never supply their row IDs, prices, assumptions or prose. Do not use this for personal reads, other products or general policies.
-{"question":"exact caller span","type":"public","query":{"family":"transfer","operation":"new","fact":"fee","shared":{"channel":["neft","NEFT"],"direction":["outward","send"],"amount":[80000,"80 thousand"]}}}
+    return """Use Lookup for FD/FCNR rates and terms, transfer charges, locker rent and incremental savings interest even without directory rows. Omit unstated conditions. Use empty lists and empty ref where inapplicable. Use exact caller evidence per field. Reset only on explicit instruction (* clears a topic). For revise name the prior ref and only changed fields. Alternatives share common fields. Use integer amounts per item, age or customer_category, boolean callable, tenure {value,unit} or {base,increment}. For relative changes use {add:delta}. Use quantity {identical:N} only for identical repeats. Include count for a single priced total. For savings give the full hypothetical amount and stated schedule.
+deposit: residency domestic/nre/nro/fcnr, currency inr/usd/eur/gbp/cad, customer_category regular/senior. transfer: channel imps/rtgs/neft, direction outward/inward. locker: size small/medium/large/extra large/file, location_category a/b/c/d.
+EN “NRE for a year” → new deposit rate, residency nre, tenure 1 year.
+HI “अब अठारह महीने?” → revise deposit_1, tenure 18 months.
+Mix “Ab ek din aur” → revise deposit_2, tenure add 1 day.
+EN “Send 9000 and 12000 via IMPS” → compare transfer total, shared outward imps, two alternatives with amount 9000 and 12000.
+HI “तीन बार बीस हज़ार भेजूँ” → transfer total, outward, amount 20000, quantity {identical:3}.
+Mix “B mein medium aur large ka farak?” → compare locker difference, shared location_category b, sizes medium and large.
 """
-        + "\n".join(schema)
-        + """
-Use exactly one of these operation strings: new, compare, revise, retain, return_to_previous. Put operation INSIDE query, not on the part. A comparison is ONE query, even if requesting a total. Include the exact part question.
-Every shared or alternative field is [typed_value,"exact contiguous words copied from current caller"] or the string "uncertain" or "missing". Omit absent fields entirely. Do not fill defaults yourself. Always emit the partial query even if fields are missing. Code alone decides which fields need clarification. Never infer quantity from the number of alternatives. Speak no secrets. Use lower-case enums, JSON boolean callable (true allows early withdrawal, false waives it), integer age OR customer_category, amounts as whole units per transaction/deposit (lakh=100000, crore=10000000), quantity value {"identical":N} for N identical items (N is a positive integer). For a single-member total you MUST include quantity with the caller's count evidence. Use fee or rent for unit prices. FCNR needs residency fcnr and currency, no category/callable. Tenure value is {"value":2,"unit":"year"} (day/month/year singular), or {"base":{"value":6,"unit":"month"},"increment":{"value":2,"unit":"day"}}. Never calculate.
-Use operation new for independent requests. For compare put common fields in shared and all members in order in alternatives e.g. [{"fields":{"direction":["inward","receive"]}},{"fields":{"direction":["outward","send"]}}]. Do not repeat shared keys. Use fact difference for differences, total for combined or repeated charges, cheapest for lowest cost.
-For revise (including clarifications) set ref to prior public query ID, retain:["*"] for unchanged fields or list specific names, put only changes in shared. Within-turn amounts can use {"base":500,"increment":1}. Relative amount value {"add":-500}, relative tenure value {"add":{"value":1,"unit":"month"}}. Use retain or return_to_previous operations for unchanged references. Select one member with .1, .2 etc e.g. "deposit_1.2". Use the exact ref printed beside the selected member. No new evidence is required for retained fields. Never copy previous values into changes. Relative changes use the prior ref. All tenure objects are INSIDE the value/evidence pair. If a phrase spans multiple fields, a single continuous caller quote covering the phrase is valid for each. Never invent a ref.
-Short follow-ups in ANY language change only the stated field. Keep the entire earlier member by ref, even if the caller omits the product name. Only explicit resets use reset:{"amount":"ignore the amount"} or reset:{"*":"unrelated request"} with exact caller words. Never assume a reset. If the choice is unclear omit ref, code asks.
-Different amounts, tenures, locker sizes or categories ALWAYS mean separate alternatives, even in one sentence or the same fee band. Never count them as repetitions. Keep quantity inside its own member, never shared across alternatives. Use savings with amount=full hypothetical balance for incremental or top portion interest, residency domestic for Ivy, nre or nro as stated. Use fact total for actual interest payable. Never give savings interest via a claim.
-Example queries (illustrative only):
-{"family":"deposit","operation":"new","fact":"rate","shared":{"tenure":[{"value":8,"unit":"month"},"eight months"]}}
-{"family":"deposit","operation":"revise","fact":"rate","ref":"deposit_2","retain":["*"],"shared":{"tenure":[{"add":{"value":2,"unit":"day"}},"two more days"]}}
-{"family":"transfer","operation":"retain","ref":"transfer_4.2","fact":"fee"}
-{"family":"transfer","operation":"compare","fact":"total","alternatives":[{"ref":"transfer_4.1","retain":["*"]},{"ref":"transfer_4.3","retain":["*"]}]}
-{"family":"deposit","operation":"revise","ref":"deposit_1","retain":["*"],"fact":"rate","shared":{"tenure":[{"value":28,"unit":"month"},"28 महीने"]}}
-{"family":"locker","operation":"revise","ref":"locker_2","retain":["*"],"fact":"rent","shared":{"location_category":["b","ab category B"]}}
-{"family":"transfer","operation":"revise","ref":"transfer_3","retain":["*"],"fact":"fee","shared":{"amount":[45000,"forty five thousand"]}}
-{"family":"transfer","operation":"compare","fact":"total","shared":{"channel":["imps","IMPS"],"direction":["outward","send"]},"alternatives":[{"fields":{"amount":[9000,"9,000"]}},{"fields":{"amount":[12500,"12,500"]}}]}
-{"family":"transfer","operation":"new","fact":"total","shared":{"quantity":[{"identical":3},"three times"],"amount":[6000,"6000 each"],"channel":["neft","NEFT"],"direction":["outward","send"]}}
-For two tenures e.g. 6 और 9 महीने, use alternatives [{"fields":{"tenure":[{"value":6,"unit":"month"},"6"]}},{"fields":{"tenure":[{"value":9,"unit":"month"},"9 महीने"]}}].
-Keep every expressed condition, even for incomplete queries. Sending (भेजना, bhejna) is outward, receiving is inward. Count words in any language qualify as repeat evidence for identical items. A size and a branch category are independent dimensions. For coordinated lists use the exact individual words as evidence.
-{"family":"locker","operation":"new","fact":"total","shared":{"quantity":[{"identical":5},"पाँच"],"size":["medium","मध्यम"],"location_category":["d","श्रेणी डी"]}}
-{"family":"transfer","operation":"new","fact":"total","shared":{"direction":["outward","भेजूँ"],"quantity":[{"identical":2},"दो बार"],"amount":[30000,"तीस हज़ार"]}}
-{"family":"locker","operation":"compare","fact":"difference","shared":{"location_category":["a","category A"]},"alternatives":[{"fields":{"size":["medium","medium"]}},{"fields":{"size":["extra large","extra large"]}}]}
-When selecting an earlier member unchanged, use retain for the current selection, return_to_previous to go back. Never issue a price claim for these queries.
-"""
-    )
