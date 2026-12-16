@@ -119,7 +119,7 @@ def test_compact_wire_has_fixed_prefix_and_complete_groups(monkeypatch):
 def test_pricing_and_no_zero_cost_on_timeout():
     from scripts.benchmark.compare_writers import measurements, projection
 
-    assert projection((6000 * 0.07 + 550 * 0.35) / 1e6) == pytest.approx(1.81112543)
+    assert projection((6000 * 0.07 + 550 * 0.35) / 1e6) == pytest.approx(1.595304058)
     usage = measurements(
         [
             {"nanodollars": 150, "prompt": 10, "cached": 2, "completion": 2},
@@ -169,3 +169,26 @@ def test_simulated_matrix(monkeypatch, tmp_path, simulation, db):
             assert path.stat().st_mode & 0o077 == 0
             db.execute("DROP TABLE initial_controls")
     assert len(requests) == 8
+
+
+def test_observed_fallback_and_recovery_included_once():
+    from scripts.benchmark.compare_writers import WRITERS, measurements
+
+    receipts = [
+        {"stage": "writer", "nanodollars": 600},
+        {
+            "stage": "writer",
+            "model": WRITERS["ember"][0][1],
+            "fallback_reason": "timeout",
+            "nanodollars": 80,
+        },
+        {"stage": "writer", "model": WRITERS["ember"][0][1], "nanodollars": 70},
+        {"stage": "writer", "recovery": True, "nanodollars": 120},
+        {"stage": "embedding", "recovery": True, "nanodollars": 20},
+        {"stage": "embedding", "recovery": True, "unreceipted_bound": 500},
+    ]
+    usage = measurements(receipts)
+    assert usage["usd"] == 890 / 1e9 and usage["upper_usd"] == 1390 / 1e9
+    assert usage["included"]["ember_fallback"]["nanodollars"] == 80
+    assert usage["included"]["recovery_writer"]["nanodollars"] == 120
+    assert usage["included"]["recovery_embedding"]["upper_usd"] == 520 / 1e9

@@ -22,12 +22,13 @@ def corpus():
     ]
 
 
-def embed(client, texts):
+def embed(client, texts, *, sample=None):
     if any(UNSAFE.search(text) for text in texts):
         raise ValueError("Unsafe embedding input")
-    ticket = budget.reserve(
-        "openai", "embedding", 20 * sum(len(t.encode()) + 8 for t in texts)
-    )
+    bound = 20 * sum(len(t.encode()) + 8 for t in texts)
+    ticket = budget.reserve("openai", "embedding", bound)
+    if sample is not None:
+        sample.update(unreceipted_bound=bound)
     response = client.post(
         "https://api.openai.com/v1/embeddings",
         json={"model": MODEL, "dimensions": 512, "input": texts},
@@ -35,7 +36,11 @@ def embed(client, texts):
     )
     response.raise_for_status()
     body_json = response.json()
-    budget.settle(ticket, body_json["usage"]["prompt_tokens"], 0, rates=(20, 0))
+    prompt = body_json["usage"]["prompt_tokens"]
+    cost = budget.settle(ticket, prompt, 0, rates=(20, 0))
+    if sample is not None:
+        sample.pop("unreceipted_bound", None)
+        sample.update(prompt=prompt, nanodollars=cost, written=0)
     data = sorted(body_json["data"], key=lambda item: item["index"])
     matrix = np.asarray([item["embedding"] for item in data], dtype=np.float32)
     if matrix.shape != (len(texts), 512) or not np.isfinite(matrix).all():

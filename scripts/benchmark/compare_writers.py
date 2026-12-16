@@ -29,14 +29,10 @@ PLAN = {
     "tts_inr_per_1k_chars": 0.65,
     "characters_min": 300,
     "primary_requests_min": 2.5,
-    "review_fraction": 0.05,
-    "review_input": 6000,
-    "review_output": 200,
-    "review_usd_per_million": [2.5, 10],
     "contingency": 0.1,
     "infrastructure_inr_month": 25000,
     "number_inr_month": 200,
-    "scope": "Automated domestic leg, excluding GST, forwarding and human time. Review is hypothetical. Includes retries in cost per writer turn. No paid query embeddings.",
+    "scope": "Automated domestic leg, excluding GST, forwarding and human time. Assume observed Ember fallback, retry and recovery usage per active turn repeats. Include each receipt once. Disabled paths contribute zero.",
 }
 FX = PLAN["inr_per_usd"]
 
@@ -50,27 +46,36 @@ def projection(usd_per_request):
     pulse = p["pulse_seconds"]
     carrier = math.ceil(seconds / pulse) * pulse * p["carrier_inr_min"] / seconds
     primary = usd_per_request * p["primary_requests_min"] * FX
-    a, b = p["review_usd_per_million"]
-    review = (
-        p["primary_requests_min"]
-        * p["review_fraction"]
-        * (a * p["review_input"] + b * p["review_output"])
-        * FX
-        / 1e6
-    )
     voice = p["characters_min"] * p["tts_inr_per_1k_chars"] / 1000
     recognition = p["recognition_inr_min"] * p["audio_seconds_min"] / 60
     fixed = (p["infrastructure_inr_month"] + p["number_inr_month"]) / p[
         "connected_minutes_month"
     ]
-    return (
-        carrier
-        + fixed
-        + (1 + p["contingency"]) * (primary + review + recognition + voice)
-    )
+    return carrier + fixed + (1 + p["contingency"]) * (primary + recognition + voice)
 
 
 def measurements(attempts):
+    """Attribute extra work within the measured total, never as a surcharge."""
+    usage = totals(attempts)
+    groups = {
+        "ember_fallback": [
+            a
+            for a in attempts
+            if a.get("model") == WRITERS["ember"][0][1] and a.get("fallback_reason")
+        ],
+        "recovery_writer": [
+            a for a in attempts if a.get("recovery") and a.get("stage") == "writer"
+        ],
+        "recovery_embedding": [a for a in attempts if a.get("stage") == "embedding"],
+    }
+    usage["included"] = {
+        name: {"attempts": len(group), **totals(group)}
+        for name, group in groups.items()
+    }
+    return usage
+
+
+def totals(attempts):
     usage = {
         k: sum(d.get(k, 0) or 0 for d in attempts)
         for k in (
@@ -102,6 +107,10 @@ def writers(turn):
     return [d for d in turn["diagnostics"] if d["stage"] == "writer"]
 
 
+def billable(turn):
+    return [d for d in turn["diagnostics"] if d["stage"] in ("writer", "embedding")]
+
+
 def annotate(turn, preset, mode):
     attempts = writers(turn)
     success = next((d for d in reversed(attempts) if d["status"] == "ok"), None)
@@ -113,7 +122,7 @@ def annotate(turn, preset, mode):
         model_source=("receipt" if success.get("reported_model") else "request")
         if success
         else None,
-        usage=measurements(attempts),
+        usage=measurements(billable(turn)),
     )
 
 
@@ -121,7 +130,7 @@ def summarize(rows, preset, mode):
     turns = [t for r in rows for t in r["turns"]]
     active = [t for t in turns if writers(t)]
     attempts = [d for turn in active for d in writers(turn)]
-    usage = measurements(attempts)
+    usage = measurements([d for t in active for d in billable(t)])
     n = len(turns)
     route, reasoning = WRITERS[preset]
     valid = bool(active) and not any(d["status"] == "budget" for d in attempts)

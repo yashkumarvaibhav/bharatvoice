@@ -270,7 +270,9 @@ def recover_compact(model, query, seen, deadline):
     if deadline - monotonic() < 3:
         raise TimeoutError
     with client_for(model, "openai") as client:
-        vector = embed(client, [query])[0]
+        sample = {"stage": "embedding", "recovery": True}
+        model.samples.append(sample)
+        vector = embed(client, [query], sample=sample)[0]
     if deadline - monotonic() < 1.5:
         raise TimeoutError
     with psycopg.connect(

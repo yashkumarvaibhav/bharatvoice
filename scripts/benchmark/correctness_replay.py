@@ -1,4 +1,4 @@
-"""Offline SIMULATED 07i. Only named validation recordings, no grading inputs.
+"""Offline SIMULATED 07j. Only named validation recordings, no grading inputs.
 
 Use --baseline with private JSONL lines of [[folder, cell, case, turn], view].
 The baseline is an independent run of the same recorded inputs on the parent.
@@ -138,6 +138,7 @@ def measure(baseline):
     total = Counter()
     cells = {}
     times = []
+    disagreements = []
     for folder, name, recorded, new in replay():
         cell = cells.setdefault(folder + "/" + name, Counter())
         counts = Counter(calls=1)
@@ -151,6 +152,33 @@ def measure(baseline):
         for i, (old, t) in enumerate(zip(recorded["turns"], new["turns"], strict=True)):
             counts.update(turn_metrics(t))
             times.append(t["ms"])
+            changed = []
+            for d in t["diagnostics"]:
+                for check in d.get("row_checks", []):
+                    counts["model_row_checks"] += 1
+                    chosen = check["selected"]
+                    if not chosen:
+                        counts["no_selected_row"] += 1
+                    elif chosen == [check["proposed"]]:
+                        counts["accepted_proposals"] += 1
+                    else:
+                        counts["disagreements"] += 1
+                        changed.append(check)
+            if changed:
+                counts["disagreement_turns"] += 1
+                # Only published renderings, never caller text or bank data.
+                spoken = list(
+                    dict.fromkeys(
+                        b.get("compact", b["text"])
+                        for d in t["diagnostics"]
+                        for b in d.get("bindings", [])
+                        if any(b["row"] in c["selected"] for c in changed)
+                        and b.get("compact", b["text"]) in t["reply"]
+                    )
+                )
+                disagreements.append(
+                    {"cell": folder + "/" + name, "checks": changed, "spoken": spoken}
+                )
             counts["suppressed_proposals"] += None in old["proposals"]
             counts["premature_closures"] += (
                 t["kind"] == "acknowledged" and i < len(new["turns"]) - 1
@@ -167,6 +195,7 @@ def measure(baseline):
                     )
             if baseline:
                 before = baseline[folder, name, new["id"], i]
+                counts["same_reply"] += before["reply"] == t["reply"]
                 counts["same_kind_team"] += (before["kind"], before["team"]) == (
                     t["kind"],
                     t["team"],
@@ -191,7 +220,8 @@ def measure(baseline):
         "bank": "SIMULATED",
         "mode": "offline validation proposals",
         "usd": 0,
-        "baseline": "d0b0b66" if baseline else None,
+        "disagreements": disagreements,
+        "baseline": "e68c462" if baseline else None,
         "offline_ms": stats(times),
         "total": total,
         "cells": cells,

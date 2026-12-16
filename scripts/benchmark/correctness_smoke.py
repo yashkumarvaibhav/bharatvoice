@@ -1,4 +1,4 @@
-"""SIMULATED 07i text pilot. Offline by default. No speech or grading."""
+"""SIMULATED 07j text pilot. Offline by default. No speech or grading."""
 
 import argparse
 import json
@@ -43,7 +43,7 @@ def smoke(paid):
             )
         )
         if paid:
-            folder = Path.home() / ".local/state/bharatvoice/07i-validation"
+            folder = Path.home() / ".local/state/bharatvoice/07j-validation"
             folder.mkdir(parents=True, mode=0o700, exist_ok=False)
             budget.configure_demo(folder / "ledger.sqlite3", 10, 10)
         else:
@@ -113,7 +113,9 @@ def smoke(paid):
                 break
             if i == 0 and log[0]["usage"]["upper_usd"] * len(turns) * 1.3 > CAP / 1e9:
                 break
-        usage = measurements([s for s in model.samples if s["stage"] == "writer"])
+        usage = measurements(
+            [s for s in model.samples if s["stage"] in ("writer", "embedding")]
+        )
         reserved = sum(r[3] for r in budget.totals()) if paid else 0
         assert reserved <= CAP
         return {

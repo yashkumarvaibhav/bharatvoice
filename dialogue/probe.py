@@ -190,6 +190,7 @@ def propose(model, q, lang, history, complete, schema, make_part):
         "public_followup": followup,
         "status": "error",
         "bindings": [],
+        "row_checks": [],
         "conflicts": [],
         "cells": [],
         "outcomes": [],
@@ -266,6 +267,12 @@ def propose(model, q, lang, history, complete, schema, make_part):
 
         parts = partition_gap(parts, data, diag, state.last_rows)
         parts = recover(model, parts, data, diag, complete, instruction, schema)
+        proposed = [
+            c
+            for part in parts
+            for c in part.get("claims", [])
+            if c.get("row_id") and not c.get("_omitted")
+        ]
         mark("checker")
         # Split writer parts sometimes contain one tariff each. Join only
         # homogeneous financial comparisons, preserving the original origins.
@@ -435,6 +442,14 @@ def propose(model, q, lang, history, complete, schema, make_part):
                     diag["rejections"].append(str(exc))
                     diag["drops"] += 1
                     continue
+                if any(c is original for original in proposed):
+                    diag["row_checks"].append(
+                        {
+                            "proposed": c["row_id"],
+                            "selected": [b["row"] for b in bindings],
+                            "member": member,
+                        }
+                    )
                 if request:
                     prompt = prompt or request
                     continue
