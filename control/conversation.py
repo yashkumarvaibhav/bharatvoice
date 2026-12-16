@@ -5,6 +5,7 @@ from dataclasses import replace
 
 from app.contracts import Entities
 from control import agenda
+from control.capabilities import ACCOUNT_READS, account_slot, capability
 from dialogue.actions import NEG, UNSUPPORTED, channel_change
 from dialogue.answers import Reply, say
 from dialogue.holdings import intent
@@ -85,8 +86,9 @@ class Conversation:
     def __init__(self, session):
         self.session = session
         self.state = session.public_history
-        self.holding = self.public_subject = ""
+        self.holding = self.public_subject = self.last_read = ""
         self.slot = None
+        self.account_label = None
         self.planned = False
         self.items = []
         self.expected = ()
@@ -139,9 +141,9 @@ class Conversation:
         self.reset()
         self.planned = False
         if s.product_model:
-            from dialogue.cache_writer import CLAUSES, public_only
+            from dialogue.cache_writer import public_only
             from dialogue.evidence import turn_language
-            from dialogue.generation import Part, propose
+            from dialogue.generation import propose
 
             explicit = HUMAN_REQUEST.search(q)
             mixed = None
@@ -168,7 +170,7 @@ class Conversation:
             ):
                 if s.pending or s.awaiting:
                     s.cancel()
-                target = resolve_team(q, s.public_history)
+                target = resolve_team(q, s.public_history, holding=self.holding)
                 self.items = [Question(1, q, False, topic(q), team=target)]
                 self.unresolved = self.items.copy()
                 self.transfer_source = "human"
@@ -197,7 +199,21 @@ class Conversation:
                     q,
                 )
             )
-            if not protected and public_only(q, planning=True):
+            can_plan = not protected and public_only(q, planning=True)
+            if (
+                not protected
+                and not can_plan
+                and not re.search(r"\d|ending|last four|अंतिम अंक|आखिरी चार", q)
+                and (read := capability(q, self.holding, self.last_read))
+                in READS.values()
+            ):
+                # The redaction gate can withhold a word meaning both "last"
+                # and "ending". Keep such unnumbered reads entirely local.
+                self.planned = True
+                self.caller = q
+                s.language = turn_language(q, s.language)
+                self.items = [Question(1, q, True, topic(q), field=read)]
+            elif can_plan:
                 s.language = turn_language(q, s.language)
                 self.planned = True
                 self.caller = q
@@ -211,38 +227,7 @@ class Conversation:
                     s.public_history,
                 )
                 requests = self.state.requests
-                # Recover explicit owned reads omitted from a mixed plan. Never
-                # infer a write or target from generated text.
-                if not forbidden(q):
-                    for clause in CLAUSES.split(q):
-                        clause = clause.strip()
-                        req = None if public_scope(clause) else intent(clause)
-                        if (
-                            req
-                            and req.intent in READS.values()
-                            and PRIVATE.search(clause)
-                            and not any(p.field == req.intent for p in parts)
-                        ):
-                            replaced = next(
-                                (
-                                    p.origin
-                                    for p in parts
-                                    if p.kind == "not_in_kb"
-                                    and p.question.strip(" ?।.") == clause.strip(" ?।.")
-                                ),
-                                0,
-                            )
-                            parts = [
-                                p
-                                for p in parts
-                                if not (
-                                    p.kind == "not_in_kb"
-                                    and p.question.strip(" ?।.") == clause.strip(" ?।.")
-                                )
-                            ]
-                            parts.append(
-                                Part(clause, "personal", None, req.intent, replaced)
-                            )
+                parts = self.review_plan(q, parts)
                 s.previous_public = " ".join(
                     p.question for p in parts if p.kind == "public"
                 )
@@ -283,7 +268,7 @@ class Conversation:
                             )
                         )
                 if mixed:
-                    target = resolve_team(mixed, s.public_history)
+                    target = resolve_team(mixed, s.public_history, holding=self.holding)
                     self.items.append(
                         Question(
                             len(self.items) + 1,
@@ -352,6 +337,68 @@ class Conversation:
             return s.finish(result)
         return result
 
+    def review_plan(self, caller, parts):
+        """Resolve gaps before sorting or queuing, including later keypad resumes."""
+        from dialogue.cache_writer import CLAUSES
+        from dialogue.generation import Part
+
+        if forbidden(caller):
+            return parts
+        clauses = [v.strip() for v in CLAUSES.split(caller) if v.strip()]
+        reviewed = []
+        for part in parts:
+            gap = part.kind == "not_in_kb"
+            if not gap and not (part.reply and part.reply.kind == "clarify"):
+                reviewed.append(part)
+                continue
+            # An invented paraphrase is never evidence for a read or change.
+            span = part.question.casefold().strip(" ?।.")
+            if len(clauses) == 1:
+                span = caller
+            elif not span or span not in caller:
+                span = ""
+            field = capability(span, self.holding, self.last_read) if span else None
+            if field in READS.values() or field in ACTIONS:
+                kind = "action" if field in ACTIONS else "personal"
+                reviewed.append(Part(span, kind, None, field, part.origin))
+            elif field == "clarify":
+                reviewed.append(
+                    Part(
+                        span,
+                        "public",
+                        clarify(self.session.language),
+                        origin=part.origin,
+                    )
+                )
+            elif gap:
+                target = resolve_team(
+                    span or part.question, self.state, holding=self.holding
+                )
+                reviewed.append(replace(part, reply=replace(part.reply, queue=target)))
+            else:
+                reviewed.append(part)
+
+        # A writer may omit the supported part altogether. Recover only caller
+        # clauses, never allow an inferred change without the ordinary guard.
+        for clause in clauses:
+            field = capability(clause, self.holding, self.last_read)
+            if not field or any(p.field == field for p in reviewed):
+                continue
+            if any(
+                p.question.strip(" ?।.") == clause.strip(" ?।.") and p.kind == "public"
+                for p in reviewed
+            ):
+                continue
+            if field in READS.values() and (
+                PRIVATE.search(clause)
+                or self.holding
+                and any(p.kind == "not_in_kb" for p in reviewed)
+            ):
+                reviewed.append(Part(clause, "personal", None, field))
+            elif field in ACTIONS and any(p.kind == "not_in_kb" for p in reviewed):
+                reviewed.append(Part(clause, "action", None, field))
+        return reviewed
+
     def execute(self, item, original):
         """Use only closed context for references. Never give personal results to the writer."""
         s = self.session
@@ -363,22 +410,23 @@ class Conversation:
                 return s.decline("owner")
             if item.field in READS.values():
                 # Bind account selection only to the caller, never a model entity.
-                slot = self.slot
-                if item.field in {
-                    "balance",
-                    "account_type",
-                    "transactions",
-                    "last_debit",
-                }:
-                    span = q if q in self.caller else self.caller
-                    if re.search(r"primary|main|first|मुख्य|पहला|pehla", span):
-                        slot = 1
-                    elif re.search(r"secondary|second|दूसर|dusra", span):
-                        slot = 2
-                else:
-                    slot = None
+                span = q if q in self.caller else self.caller
+                slot = (
+                    account_slot(span, self.slot)
+                    if item.field in ACCOUNT_READS
+                    else None
+                )
+                label = (
+                    self.account_label
+                    if item.field in ACCOUNT_READS and slot is None
+                    else None
+                )
                 return self.read(
-                    Request(intent=item.field, entities=Entities(slot=slot)), q, item
+                    Request(
+                        intent=item.field, entities=Entities(slot=slot, last4=label)
+                    ),
+                    q,
+                    item,
                 )
             if item.field in ACTIONS:
                 return self.change(item)
@@ -467,6 +515,7 @@ class Conversation:
         else:
             return clarify(s.language)
         self.holding = "debit"
+        self.last_read = ""
         return s.send(Request(intent="debit_action", action=action))
 
     def read(self, request, q, item):
@@ -475,6 +524,7 @@ class Conversation:
         s.parsed = None
         s.last_result = None
         item.private = True
+        self.last_read = request.intent
         if request.intent.startswith("fd_"):
             self.holding = "fd"
         elif request.intent.startswith("cc_") or request.intent in {
@@ -493,6 +543,7 @@ class Conversation:
         }:
             self.holding = "saving"
             self.slot = request.entities.slot
+            self.account_label = request.entities.last4
         elif request.intent != "personal_gap":
             self.holding = "loan"
         if self.planned:
@@ -540,9 +591,26 @@ class Conversation:
                         for d in s.provider.samples[before:]
                     )
                 ):
-                    self.current.checked = reply
-                    self.planned = True
+                    # A protected fallback cannot authorize a direct transfer.
+                    # Leave it as an offer unless the normal review ran.
+                    reply = replace(
+                        reply,
+                        queue=resolve_team(
+                            self.current.text, self.state, holding=self.holding
+                        ),
+                    )
             item = self.current
+            if (
+                reply.kind == "read"
+                and s.active
+                and s.active.intent in ACCOUNT_READS
+                and s.active.entities.last4
+            ):
+                # Resolve a keypad-era account choice locally. Never put a
+                # last-four label in the public history or a writer request.
+                self.account_label = s.active.entities.last4
+                self.last_read = s.active.intent
+                self.holding = "saving"
             last = reply
             item.outcome = (
                 "failed"

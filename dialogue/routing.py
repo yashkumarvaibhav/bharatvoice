@@ -3,7 +3,7 @@
 import re
 
 from dialogue.answers import say
-from dialogue.teams import canonical_team, team
+from dialogue.teams import ACCOUNTS, team
 
 POLICY = re.compile(
     r"\b(?:penalt(?:y|ies)|charges?|fees?|tariffs?|polic(?:y|ies)|waivers?|eligib\w*|criteria|minimum balance|cheque returns?)\b|शुल्क|जुर्माना|पेनल्टी|फीस|पात्रता"
@@ -43,17 +43,32 @@ def public_followup(q, history):
     return len(q.split()) <= 12
 
 
-def resolve_team(question, history=(), suggestion=None):
+def resolve_team(question, history=(), suggestion=None, *, holding=""):
+    """Only local topic evidence and caller context can select a destination."""
     direct = team(question)
+    if direct in {"Fraud", "Disputes"}:
+        return direct
+    if (
+        holding == "saving"
+        and re.search(r"\bdebit(?:s|ed)?\b|डेबिट|कटौती", question)
+        and not re.search(r"card|कार्ड|upi|imps|neft|rtgs", question)
+    ):
+        return ACCOUNTS
     if direct != "General":
         return direct
-    proposed = canonical_team(suggestion)
-    if proposed != "General":
-        return proposed
-    for caller, reply in reversed(history):
-        for text in (caller, reply):
-            if (target := team(text)) != "General":
-                return target
+    if holding and re.search(
+        r"\b(?:that|its?|same|this|us[ie]|woh|those)\b|उसी|उस|इस", question
+    ):
+        return {
+            "saving": ACCOUNTS,
+            "fd": ACCOUNTS,
+            "loan": "Loans",
+            "debit": "Cards",
+            "credit": "Cards",
+        }.get(holding, "General")
+    for caller, _ in reversed(history):
+        if (target := team(caller)) != "General":
+            return target
     return "General"
 
 

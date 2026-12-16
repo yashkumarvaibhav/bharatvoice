@@ -92,7 +92,14 @@ def team(q):
         or "current account" in q
     ):
         return ACCOUNTS
+    # A debit entry is not itself a debit card. Explicit card, payment
+    # rail and dispute cues above still take precedence.
     if words & {
+        "khata",
+        "khate",
+        "khaata",
+        "khaate",
+        "अकाउंट",
         "fd",
         "rd",
         "locker",
@@ -102,7 +109,7 @@ def team(q):
         "fcnr",
         "saving",
         "account",
-    } and not words & {"card", "debit", "demat", "integratedaccount", "trading", "sip"}:
+    } and not words & {"card", "demat", "integratedaccount", "trading", "sip"}:
         return ACCOUNTS
     if (
         "policy" in words
