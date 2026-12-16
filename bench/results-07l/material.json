@@ -1,0 +1,15 @@
+{
+  "bank": "SIMULATED",
+  "checks": {
+    "fd_default": 180,
+    "fd_material": 60,
+    "fd_invariant": 60,
+    "fcnr_material": 52,
+    "fcnr_invariant": 48,
+    "locker_material": 40,
+    "locker_invariant": 20,
+    "transfer_invariant": 16,
+    "transfer_material": 20
+  },
+  "total": 496
+}

@@ -4,11 +4,11 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from dialogue.answers import Reply, approved, approved_passages
-from dialogue.conditions import senior_rule
-from dialogue.queries import UNKNOWN, Invalid, Term, domains, rows
+from dialogue.material import lookup
+from dialogue.queries import UNKNOWN, Invalid, Term
+from dialogue.query_questions import question
 from dialogue.row_speech import choose, period, sentence
 from dialogue.tariffs import number
-from kb.rate_table import matches
 
 
 @dataclass(frozen=True)
@@ -19,134 +19,31 @@ class Result:
     field: str = ""
 
 
-def clarify(lang, key, member=None):
-    choices = {
-        "callable": "callable / non-callable",
-        "amount": choose(lang, "amount", "राशि", "rakam"),
-        "tenure": choose(
-            lang,
-            "term in days, months or years",
-            "अवधि दिन, महीने या साल में",
-            "tenure din, mahine ya saal mein",
-        ),
-        "quantity": choose(lang, "how many", "कितने", "kitne"),
-        "reference": choose(
-            lang,
-            "which option and conditions",
-            "कौन सा विकल्प और शर्तें",
-            "kaunsa option aur shartein",
-        ),
-        "fact": "rate / fee / rent",
-    }
-    for family in ("deposit", "transfer", "locker"):
-        for k, values in domains(family).items():
-            choices.setdefault(k, " / ".join(str(v).upper() for v in sorted(values)))
-    if member and member.get("residency") == "fcnr":
-        choices["currency"] = " / ".join(
-            sorted(v.upper() for v in domains("deposit")["currency"] if v != "inr")
-        )
-    label = choices.get(key, choices["reference"])
-    text = choose(
-        lang,
-        f"Please confirm {label}?",
-        f"कृपया बताइए, {label}?",
-        f"Please batayenge, {label}?",
-    )
+def clarify(lang, key, family=None, candidates=(), book=None):
+    text = question(lang, key, family, candidates, book)
     return Result(Reply(lang, "clarify", text), field=key)
 
 
-def need(m, *keys):
-    for k in keys:
-        if m.get(k, "missing") in UNKNOWN:
-            raise Invalid(k)
-
-
-def lookup(family, fact, m):
-    """Return a unique applicable row or a proved exclusion and its sources."""
-    c = {
-        k: v
-        for k, v in m.items()
-        if v not in UNKNOWN and k not in ("quantity", "attribute", "age")
-    }
-    attr = {"locker": "rent", "transfer": "fee", "deposit": "rate"}[family]
-    product = family
-    proof = []
-    required = []
-    if family == "deposit":
-        need(m, "residency")
-        fcnr = c["residency"] == "fcnr"
-        product = "fcnr" if fcnr else "fd"
-        if fact in ("minimum", "tenure"):
-            attr = "minimum deposit" if fact == "minimum" else "tenure"
-            if fact == "tenure" and c["residency"] != "domestic":
-                raise Invalid("fact")
-            c = {}
-        else:
-            if fcnr:
-                required.append("currency")
-                if {"age", "customer_category", "callable"} & m.keys() and any(
-                    m.get(k, "missing") != "missing"
-                    for k in ("age", "customer_category", "callable")
-                ):
-                    raise Invalid("reference")
-                del c["residency"]
-            else:
-                if m.get("currency") == "uncertain":
-                    raise Invalid("currency")
-                c.pop("currency", None)
-                if type(m.get("age")) == int:
-                    threshold, source = senior_rule()
-                    c["customer_category"] = (
-                        "senior" if m["age"] >= threshold else "regular"
-                    )
-                    proof.append(source["id"])
-                elif m.get("age") == "uncertain":
-                    raise Invalid("customer_category")
-                required.extend(["customer_category", "callable"])
-            required.extend(["tenure", "amount"])
-            if "tenure" in c:
-                c["tenure"] = m["tenure"].key()
-            minimum = next(
-                r
-                for r in rows(family)
-                if r["product"] == product and r["attribute"] == "minimum deposit"
-            )
-            if "amount" in c and c["amount"] < minimum["value"]:
-                return None, minimum["source_passages"]
-    elif family == "locker":
-        need(m, "size", "location_category")
-        if m.get("attribute") in UNKNOWN:
-            raise Invalid("attribute")
-    else:
-        need(m, "channel", "direction")
-        if c["direction"] == "outward" and any(
-            r["conditions"].get("channel") == c["channel"]
-            and ("amount_min" in r["conditions"] or "amount_max" in r["conditions"])
-            for r in rows(family)
-        ):
-            need(m, "amount")
-    pool = [
-        r for r in rows(family) if r["product"] == product and r["attribute"] == attr
-    ]
-    selected = [r for r in pool if matches(r, c)]
-    if not selected:
-        # A negative answer is about this publication, never service eligibility.
-        scope = [
-            r
-            for r in pool
-            if all(
-                r["conditions"].get(k) == c[k]
-                for k in ("residency", "currency")
-                if k in c
-            )
-        ]
-        return None, list(
-            dict.fromkeys(pid for r in scope for pid in r["source_passages"])
+def alternative(lang, base, other):
+    if not other:
+        return ""
+    delta = Decimal(str(other["value"])) - Decimal(str(base["value"]))
+    if delta <= 0:
+        return ""
+    if other["conditions"].get("customer_category") == "senior":
+        label = choose(
+            lang, "The senior rate", "वरिष्ठ नागरिकों की दर", "Senior citizen rate"
         )
-    need(c, *required)
-    if len(selected) != 1:
-        raise Invalid()
-    return selected[0], proof + selected[0]["source_passages"]
+    else:
+        label = choose(
+            lang, "The non-callable rate", "नॉन-कॉलेबल दर", "Non-callable rate"
+        )
+    return choose(
+        lang,
+        f" {label} is {delta:.2f} percentage points higher.",
+        f" {label} {delta:.2f} प्रतिशत अंक अधिक है।",
+        f" {label} {delta:.2f} percentage points zyada hai.",
+    )
 
 
 def readback(m, lang, full=False):
@@ -240,14 +137,13 @@ def execute(entry, lang):
     amounts = []
     for i, m in enumerate(entry.members, 1):
         try:
-            if m.get("quantity") in UNKNOWN or (
-                q.fact == "total" and len(entry.members) == 1 and "quantity" not in m
-            ):
-                raise Invalid("quantity")
-            row, proof = lookup(q.family, q.fact, m)
+            match = lookup(q.family, q.fact, m)
         except Invalid as e:
-            return clarify(lang, e.key, m)
-        citations.update((pid, approved_passages()[pid]) for pid in proof)
+            return clarify(lang, e.key, q.family)
+        if match.question:
+            return clarify(lang, match.question, q.family, match.applicable)
+        citations.update((pid, approved_passages()[pid]) for pid in match.sources)
+        row = match.applicable[0] if match.applicable else None
         label = (
             choose(lang, f"Option {i}, ", f"विकल्प {i}, ", f"Option {i}, ")
             if len(entry.members) > 1
@@ -267,10 +163,12 @@ def execute(entry, lang):
                 )
             )
             continue
-        operands.append(row["id"])
-        text = sentence(row, lang)
+        # A common price across several slabs still has just one multiplier.
+        operands.extend(r["id"] for r in match.applicable)
+        text = " ".join(sentence(r, lang) for r in match.applicable)
+        text += alternative(lang, row, match.alternative)
         if row["unit"] in ("INR", "%") and q.fact != "minimum":
-            count = m.get("quantity", 1)
+            count = m["quantity"] if type(m.get("quantity")) == int else 1
             price = Decimal(str(row["value"])) * count
             amounts.append(price)
             if count > 1 and (len(entry.members) > 1 or q.fact != "total"):
@@ -298,12 +196,13 @@ def execute(entry, lang):
 
 
 def run(book, raw, caller, lang):
+    family = raw.get("family") if isinstance(raw, dict) else None
     try:
         entry = book.resolve(raw, caller)
     except Invalid as e:
-        return clarify(lang, e.key)
+        return clarify(lang, e.key, family, book=book)
     except ValueError:
-        return clarify(lang, "reference")
+        return clarify(lang, "reference", family, book=book)
     result = execute(entry, lang)
     book.save(entry)
     return result

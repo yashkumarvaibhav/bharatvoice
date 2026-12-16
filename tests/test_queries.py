@@ -146,7 +146,12 @@ def test_partial_exclusion_precedes_missing_irrelevant_fields():
     q = query(
         "deposit", "rate", residency="domestic", tenure={"unit": "day", "value": 45}
     )
-    assert run(Book(), q, "fixture", "en").field == "customer_category"
+    answer = run(Book(), q, "fixture", "en").reply.text
+    assert (
+        "regular domestic callable" in answer
+        and "3.50%" in answer
+        and "0.50 percentage points" in answer
+    )
 
 
 def test_shared_slab_with_distinct_amount_and_quantity():

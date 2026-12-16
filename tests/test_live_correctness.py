@@ -267,7 +267,7 @@ def test_legacy_cell_cannot_supply_structured_price(live, monkeypatch):
     assert view["kind"] == "clarify" and "₹" not in view["text"]
 
 
-def test_query_missing_then_unavailable(live, monkeypatch):
+def test_query_single_slab_then_unavailable(live, monkeypatch):
     q = "Regular callable NRE FD for sixteen months"
     first = {
         "operation": "new",
@@ -298,9 +298,9 @@ def test_query_missing_then_unavailable(live, monkeypatch):
     )
     start = live.step(live.cursor, "turn", q)
     assert (
-        start["kind"] == "clarify"
-        and start["text"].count("?") == 1
-        and "amount" in start["text"]
+        start["kind"] == "answer"
+        and "7.00%" in start["text"]
+        and "below 3 crore" in start["text"]
     )
     view = live.step(live.cursor, "turn", "four crore")
     assert (
