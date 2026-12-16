@@ -71,6 +71,69 @@ def offer(lang, target):
     )
 
 
+def reconcile(result, blocks, diag, lang):
+    """Resolve repeats and exceptions across parts before streaming any speech."""
+    from dataclasses import replace
+
+    from dialogue.row_speech import exception_pair, exception_sentence
+
+    by_id = bound.index()[0]
+    kept = {}
+    for pos, lines, traces, extra in blocks:
+        for b in traces:
+            row = by_id[b["row"]]
+            signature = bound.identity(row)
+            if signature in kept:
+                first = kept[signature][0]
+                bound.issue(diag["conflicts"], "duplicate", "merged", [first, row])
+                if b["text"] in lines:
+                    lines.remove(b["text"])
+                continue
+            kept[signature] = (row, b, pos, lines, extra)
+    for base, trace, pos, lines, extra in kept.values():
+        matches = [v for v in kept.values() if exception_pair(base, v[0])]
+        if not matches:
+            continue
+        exceptions = [v[0] for v in matches]
+        sentence = exception_sentence(base, exceptions, lang, trace.get("template"))
+        bound.issue(
+            diag["conflicts"], "published_exception", "combined", [base, *exceptions]
+        )
+        trace["exception_rows"] = [r["id"] for r in [base, *exceptions]]
+        trace["exception_template"] = trace.get("template")
+        for _, other, _, other_lines, addition in [
+            (base, trace, pos, lines, extra),
+            *matches,
+        ]:
+            if other["text"] in other_lines:
+                other_lines.remove(other["text"])
+            if addition and addition in other_lines:
+                other_lines.remove(addition)
+            other.update(
+                text=sentence,
+                exception_rows=trace["exception_rows"],
+                exception_template=trace["exception_template"],
+            )
+        lines.append(sentence)
+        reply = result[pos].reply
+        cites = {p["id"]: p for p in reply.citations}
+        for row in exceptions:
+            cites.update(
+                {pid: approved_passages()[pid] for pid in row["source_passages"]}
+            )
+        result[pos] = replace(
+            result[pos], reply=replace(reply, citations=tuple(cites.values()))
+        )
+    for pos, lines, _, _ in reversed(blocks):
+        if lines:
+            result[pos] = replace(
+                result[pos], reply=replace(result[pos].reply, text=unique(lines))
+            )
+        else:
+            del result[pos]
+    diag["bindings"] = [b for _, b, *_ in kept.values()]
+
+
 def propose(model, q, lang, history, complete, schema, part):
     caller = public_only(q, planning=True)
     prior = list(history or ())
@@ -128,6 +191,7 @@ def propose(model, q, lang, history, complete, schema, part):
         parts = complete(model, "writer", prefix(), data, schema, 1800)["parts"]
         mark("checker")
         result = []
+        blocks = []
 
         def ask(question, reply=None):
             if not any(r.reply and r.reply.kind == "clarify" for r in result):
@@ -248,8 +312,20 @@ def propose(model, q, lang, history, complete, schema, part):
                         if bound.FINANCE.search(approved_passages()[pid]["text"])
                     )
                 sources.update({pid: approved_passages()[pid] for pid in pids})
-                lines.extend(statements)
-                traces.update({b["row"]: b for b in bindings})
+                if bindings:
+                    for b in bindings:
+                        if b["row"] in traces:
+                            bound.issue(
+                                diag["conflicts"],
+                                "duplicate",
+                                "merged",
+                                [bound.index()[0][b["row"]]],
+                            )
+                        else:
+                            traces[b["row"]] = b
+                            lines.append(b["text"])
+                else:
+                    lines.extend(statements)
             bound_rows = [bound.index()[0][rid] for rid in traces]
             options = None
             if traces and not lost:
@@ -266,7 +342,7 @@ def propose(model, q, lang, history, complete, schema, part):
                     pid: p for pid, p in sources.items() if pid not in bound.index()[1]
                 }
                 traces.clear()
-            diag["bindings"].extend(traces.values())
+            extra = None
             corrected = sum(b["corrected"] for b in traces.values())
             diag["mismatches"] += corrected
             if traces:
@@ -287,6 +363,8 @@ def propose(model, q, lang, history, complete, schema, part):
                 ):
                     lines.append(extra)
             if lines:
+                if traces:
+                    blocks.append((len(result), lines, list(traces.values()), extra))
                 diag["outcomes"].append(
                     "corrected_from_row" if corrected else "answered"
                 )
@@ -330,6 +408,8 @@ def propose(model, q, lang, history, complete, schema, part):
                     result.append(part(question, "not_in_kb", offer(lang, target)))
             elif not lines:
                 ask(question, failed())
+        if blocks:
+            reconcile(result, blocks, diag, lang)
         if not result:
             raise Rejected("empty")
         speech = unique(p.reply.text for p in result if p.kind == "public")

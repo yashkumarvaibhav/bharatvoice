@@ -132,7 +132,11 @@ def relative_amount(spoken, amounts, previous):
         r"(?:rupees?|rupay[ae]|thousand|hundred|lakh|crore|रुपय[ेा]) (?:और|aur)(?=\s*(?:[?।.,!]|$|भेज|बढ़|जोड़|कर|bhej|badha|add))",
         spoken,
     )
-    change = RELATIVE.search(spoken)
+    # Avoid reading a tier name ("Platinum Plus") or a tenure increment
+    # as arithmetic on a separately stated transfer amount.
+    change = RELATIVE.search(
+        re.sub(r"\b(?:more|less|extra) (?:year|day|month)\b", "", spoken)
+    )
     if change and re.search(r"\b(?:more|less) than\b|कम से कम|से कम", spoken):
         change = None
     if change or increment:
@@ -161,6 +165,11 @@ def update(previous, text):
         q = q.replace(word + " category", letter + " category").replace(
             "category " + word, "category " + letter
         )
+    if (
+        re.search(r"भेज|bhej|sending|outgoing", text, re.IGNORECASE)
+        and "outward" not in q
+    ):
+        q += " outward"
     products = list(dict.fromkeys(family(v) for v in PRODUCT.findall(q)))
     variants = card_variants(q, previous)
     if (
@@ -183,6 +192,12 @@ def update(previous, text):
         and "royale savings" not in variants
     ):
         variants = [v.removesuffix(" savings") for v in variants]
+    if (
+        len(variants) > 1
+        and re.search(r"\b(?:switch|change|instead)\b|बदल|की जगह", q)
+        and not BOTH.search(q)
+    ):
+        variants = variants[-1:]
     if "debit card" in products and re.search(r"\bgold\b", q):
         variants.append("gold")
     if not products and set(variants) & (CARDS | {"chartered accountant"}):
@@ -255,6 +270,8 @@ def update(previous, text):
             customer_category=["senior" if age >= senior_rule()[0] else "regular"],
         )
     mode = re.sub(r"(?:non|नॉन|गैर)[ -]*callable", "noncallable", q)
+    mode = re.sub(r"\b(?:not|no longer) callable\b", "noncallable", mode)
+    mode = re.sub(r"\bnot noncallable\b", "callable", mode)
     modes = ordered({"noncallable", "callable"}, mode)
     if modes:
         frame["callable"] = [v == "callable" for v in modes]
@@ -264,9 +281,13 @@ def update(previous, text):
             and not BOTH.search(q)
         ):
             frame["callable"] = frame["callable"][-1:]
+    elif re.search(r"withdrawal early|बीच में (?:तोड़|तुड़)|पहले (?:तोड़|तुड़)", q):
+        frame["callable"] = [
+            not bool(re.search(r"cannot|can.t|no longer|नहीं|नही|nahi", q))
+        ]
     elif re.search("premature withdrawal|early withdrawal|समय से पहले", q):
         if re.search(
-            r"\b(?:no|without|cannot|can't|not) (?:any )?(?:early|premature) withdrawal",
+            r"\b(?:no|without|cannot|can't|not) (?:allowing |any )?(?:early|premature) withdrawal",
             q,
         ):
             frame["callable"] = [False]

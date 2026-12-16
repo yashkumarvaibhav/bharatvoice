@@ -284,8 +284,26 @@ def additional(row, turns, test):
                         r["source_passages"][0] in expected_sources
                         and original["source_passages"][0] not in expected_sources
                     )
-                if valid and "compact" not in binding:
-                    valid = render(r, binding["language"]) in line
+                if valid and "exception_rows" in binding:
+                    from dialogue.row_speech import exception_pair, exception_sentence
+
+                    base, *others = [index()[0][k] for k in binding["exception_rows"]]
+                    valid = (
+                        rid in binding["exception_rows"]
+                        and bool(others)
+                        and all(exception_pair(base, x) for x in others)
+                        and line
+                        == exception_sentence(
+                            base,
+                            others,
+                            binding["language"],
+                            binding.get("exception_template"),
+                        )
+                    )
+                elif valid and "compact" not in binding:
+                    valid = (
+                        render(r, binding["language"], binding.get("template")) in line
+                    )
                 if valid and r["attribute"] == "revolving interest":
                     valid = (
                         f"{r['variant']}" in line

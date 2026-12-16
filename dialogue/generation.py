@@ -86,7 +86,10 @@ CACHE_PLAN = closed(
             claims={
                 "type": "array",
                 "items": {
-                    "anyOf": [closed(row_id=S), closed(passage_id=S, quote=S, say=S)]
+                    "anyOf": [
+                        closed(row_id=S, say=S),
+                        closed(passage_id=S, quote=S, say=S),
+                    ]
                 },
             },
             clarify=S,

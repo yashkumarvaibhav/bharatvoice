@@ -15,7 +15,8 @@ from dialogue.call_state import BOTH, DIMENSIONS, explicit
 from dialogue.conditions import CARDS, DANGER
 from dialogue.grounding import Rejected
 from dialogue.quantities import number_words, supported
-from dialogue.tariffs import clarify, labels, number, speak
+from dialogue.row_speech import checked_sentence, sentence
+from dialogue.tariffs import clarify, labels, number
 from kb.rate_slots import digits
 from kb.rate_table import key, matches, publication
 from kb.retrieve import UNSAFE, canonical
@@ -140,6 +141,41 @@ def scope(rows, frame):
     return variant_options(eligible, frame.get("variants"))
 
 
+def identity(r):
+    """A slab, applicability category or period distinguishes legitimate prices."""
+    return (
+        r["family"],
+        key(r["product"]),
+        key(r["variant"]),
+        r["attribute"],
+        tuple(sorted(r["conditions"].items())),
+    )
+
+
+@cache
+def contradictions():
+    groups = {}
+    for r in index()[0].values():
+        groups.setdefault(identity(r), []).append(r)
+    return {
+        k: g for k, g in groups.items() if len({(r["value"], r["unit"]) for r in g}) > 1
+    }
+
+
+def conflicting_publication(row, lang):
+    from dialogue.answers import say
+
+    name = row["variant"] or row["product"]
+    attribute = row["attribute"]
+    return say(
+        lang,
+        "clarify",
+        f"The published terms disagree on the {attribute} for {name}. Would you like to check a different variant or speak to a specialist?",
+        f"{name} के लिए {attribute} की जानकारी मेल नहीं खाती। क्या आप दूसरा विकल्प देखना चाहेंगे या किसी प्रतिनिधि से बात करेंगे?",
+        f"{name} ke {attribute} ki details match nahi karti. Doosra variant dekhein ya kisi representative se baat karein?",
+    )
+
+
 def issue(events, reason, decision, rows, fields=()):
     events.append(
         {
@@ -195,13 +231,20 @@ def direct(row, current, frame, q, lang, multiple, events):
         attrs = {attr}
     pool = [r for r in siblings if r["attribute"] in attrs]
     variants = current.get("variants", [])
-    if multiple and frame.get("partners") and re.search(r"\bsame\b|वही|बराबर", q, re.I):
+    if (
+        multiple
+        and frame.get("partners")
+        and re.search(r"\bsame\b|वही|बराबर", q, re.IGNORECASE)
+    ):
         variants = frame["partners"]
     if variants and row["variant"] and row not in variant_options(pool, variants):
         # A base name may introduce its own exceptions. It does not
         # explicitly negate a more specific variant named by the writer.
         broad = any(key(row["variant"]).startswith(v + " ") for v in variants)
-        if not broad and not (multiple and BOTH.search(canonical(q))):
+        general = multiple and any(
+            v.startswith(key(row["variant"]) + " ") for v in variants
+        )
+        if not broad and not general and not (multiple and BOTH.search(canonical(q))):
             fields.add("variant")
     if product == "fd" and attr == "rate" and current.get("amount"):
         minimum = max(
@@ -260,6 +303,13 @@ def direct(row, current, frame, q, lang, multiple, events):
         for k in (*DIMENSIONS, "amount", "tenure", "callable", "occurrence", "variants")
         if k not in current and k in frame and row not in scope(pool, {k: frame[k]})
     }
+    if (
+        "products" not in current
+        and frame.get("products")
+        and product not in frame["products"]
+        and family not in frame["products"]
+    ):
+        inherited.add("products")
     if inherited:
         issue(events, "history_disagrees", "kept", [row], inherited)
     if not multiple:
@@ -512,24 +562,8 @@ def local(lang, en, hi, mix):
     return {"en": en, "hi": hi, "hinglish": mix}[lang]
 
 
-def render(r, lang):
-    display = r["display_text"]
-    if r["product"] == "rd" and r["attribute"] == "minimum deposit":
-        r = r | {"attribute": "minimum monthly installment"}
-    if r["attribute"] == "rent":
-        r = r | {"attribute": "annual rent"}
-    if (
-        r["product"] == "transfer"
-        and r["unit"] == "INR"
-        and r["value"]
-        and "transaction" not in display
-    ):
-        r = r | {"display_text": display + " per transaction"}
-    if r["unit"] == "INR" and re.fullmatch(
-        r"\(Monthly fee\)\s*-\s*\d+", display, re.IGNORECASE
-    ):
-        r = r | {"display_text": "₹" + str(r["value"])}
-    return speak(r, {"product": r["product"]}, lang)
+def render(r, lang, template=None):
+    return sentence(r, lang, template)
 
 
 def derived(rows, q, frame, lang, op=""):
@@ -692,14 +726,26 @@ def bind(c, frame, q, lang, history, multiple=False, events=None):
             return [], [], [], options([], lang)
         raise
     if prompt:
+        if not c.get("row_id"):
+            issue(
+                events, "quote_options", "clarify", index()[1].get(c["passage_id"], [])
+            )
         return [], [], [], prompt
     if not rows:
         return [description(p, c, q, history, lang)], [p["id"]], [], None
+    for r in rows:
+        if conflict := contradictions().get(identity(r)):
+            issue(events, "conflicting_publication", "clarify", conflict)
+            return [], [], [], conflicting_publication(r, lang)
     ids = list(dict.fromkeys(s for r in rows for s in r["source_passages"]))
     traces = []
     lines = []
     for r in rows:
-        line = render(r, lang)
+        template = c.get("say") if c.get("row_id") else None
+        if template and not checked_sentence(template, lang):
+            issue(events, "unsafe_wording", "rendered_from_row", [r])
+            template = None
+        line = render(r, lang, template)
         if (
             r["product"] in ("fd", "fcnr")
             and frame.get("tenure")
@@ -726,6 +772,7 @@ def bind(c, frame, q, lang, history, multiple=False, events=None):
             {
                 "row": r["id"],
                 "requested": c.get("row_id"),
+                "template": template,
                 "corrected": corrected,
                 "text": line,
                 "language": lang,

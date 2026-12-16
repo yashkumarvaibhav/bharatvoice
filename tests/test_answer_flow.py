@@ -72,7 +72,7 @@ def test_probe_contract():
         "operation",
     }
     row, prose = fields["claims"]["items"]["anyOf"]
-    assert set(row["properties"]) == {"row_id"}
+    assert set(row["properties"]) == {"row_id", "say"}
     assert set(prose["properties"]) == {
         "passage_id",
         "quote",
@@ -304,7 +304,7 @@ def test_wrong_fee_corrected_from_allowed_rows(call, monkeypatch):
         [draft(q, {"row_id": "rates-7-0-5:3"})],
     )
     view = call.step(call.cursor, "turn", q)
-    assert "₹ 2/ transaction" in view["text"] and "Outward" in view["text"]
+    assert "₹ 2 per transaction" in view["text"] and "Outward" in view["text"]
     assert "[rates-7-0-5]" in requests[0][1]["messages"][0]["content"]
     assert len(requests) == 1 and call.session.provider.samples[-1]["mismatches"] == 1
 
