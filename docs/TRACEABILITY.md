@@ -60,6 +60,8 @@ D-054 adds [public retrieval](../kb/retrieve.py), [grounded generation](../dialo
 [private routing and citation tests](../tests/test_grounded.py) and a [local product speech harness](../scripts/benchmark/product_voice.py).
 See [updated evaluation](EVALUATION.md) and [fix receipts](../bench/results-07b/fix/). Independent after-fix scoring and human listening remain open.
 
+[07g bound evidence and outcomes](reports/07g-binding.md) covers T2–T6, M2–M6, TC1–TC5, TC8, G2–G5 and E2 in part. See the [call state](../dialogue/call_state.py), [row and prose rendering](../dialogue/bound.py), [SIMULATED regressions](../tests/test_binding.py), [offline receipts](../bench/results-07g/offline.json) and [rubrics](../scripts/benchmark/rubrics.py). Sealed accuracy and speech remain separate evaluations.
+
 The [07f follow-up audit](reports/07f-flow-precision.md#follow-up-audit) covers T2–T6, M2–M6, TC1–TC5, G2, G3, G5 and E2 in part. See [public boundaries](../dialogue/routing.py), [multilingual checks](../tests/test_flow_precision.py), [provider failure tests](../tests/test_writer_recovery.py) and [receipt metrics](../scripts/benchmark/probe_validation.py).
 
 [07f mixed call flow and precision](reports/07f-flow-precision.md) covers T2–T6, M2–M6, TC1–TC5, G2–G5 and E2 in part. See [closed intents](../dialogue/planner.py), [call flow](../control/conversation.py), [numeric checks](../dialogue/quantities.py) and [SIMULATED replays](../tests/test_flow_precision.py).

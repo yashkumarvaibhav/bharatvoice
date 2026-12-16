@@ -1,8 +1,20 @@
-# BharatVoice call planning · 07f
+# BharatVoice call planning · 07g
 
 All banking, identity verification, card changes, audit events and queues are SIMULATED. The public product corpus is independent of the customer workbook.
 
-## Whole-KB writer
+## How a turn reaches speech
+
+[Control](../control/conversation.py) owns the call. Its [call state](../dialogue/call_state.py) holds the public history, normalized public conditions, comparison partners, question agenda and deferred gaps. A new turn replaces explicitly changed conditions. Each multipart span can refine that frame. Only the bounded public exchanges and condition projection reach the writer. Neither the agenda nor keypad values, protected results, card labels or confirmation bindings are serialized into prompts. An unrelated product starts a new frame.
+
+The [whole-KB prompt](../dialogue/probe.py) includes a deterministic directory built from the 460 rows of the reviewed publication, followed by the original approved passages. Each cell is addressed as its passage ID and local ordinal joined by a colon. The [planner](../dialogue/planner.py) proposes one or more cell IDs, descriptive evidence, closed read or action names, a clarification or explicit unsupported parts. The writer has no tools. Sol is primary and Ember is the transport fallback. A checker mismatch uses no model call.
+
+The [binder](../dialogue/bound.py) resolves a proposed ID, checks the product, attribute and applicable caller dimensions and keeps the selected cell when compatible. A contradicted selection can be replaced by a matching sibling. Ambiguity can supply the options for a single question. Values, units, slab boundaries, exception text and periodicity come from the publication. A rate at a published tenure boundary is explicitly distinguished from an out-of-range term. Decimal arithmetic covers compatible differences and sums, specified per-item charges and supported percentage charges with floors or ceilings. No interest accrual or EMI estimate is inferred. The full source list accompanies the result.
+
+For prose the quote must match the approved passage. A financial cell outside the table or a restriction in the source uses extractive wording, including qualifiers outside a shortened quote. Other descriptions retain local-language wording with safety and nonfinancial quantity checks. This is a conservative trade-off. Some Hindi and Hinglish replies contain English source wording. The checks do not prove the writer chose the best evidence.
+
+Public speech is assembled before playback. Checked read proposals pass through the existing SIMULATED verification and ownership controls. A card write additionally requires its own live confirmation binding. A pending clarification or processing failure keeps a writer gap on hold across keypad steps. A writer-declared gap can transfer after other work finishes. Several destinations prompt for a choice. Human requests have a separate route. Only a durable receipt marks a transfer complete. See the [07g report](reports/07g-binding.md) for measured coverage, exceptions and limitations.
+
+## Historical 07f planner
 
 07f sends redacted caller requests and non-data agent context to one [planner](../dialogue/planner.py). It uses the approved corpus and latest public conditions. Public claims need quotes. Personal and action proposals use closed names. Only Control can authorise the bank operation. No verification value, bank result or confirmation target is added to planner history. The [call plan](../control/conversation.py) returns public speech, drains held reads after verification and waits for a separate bound confirmation before any write. It transfers one outstanding team directly or asks for a choice. Only a durable receipt closes the call.
 
