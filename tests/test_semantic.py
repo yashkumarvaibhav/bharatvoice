@@ -207,3 +207,43 @@ def test_base_increment():
         "amount_roles": {"AMOUNT_1": "base", "AMOUNT_2": "increment"}
     }
     assert Book().resolve(q, words, wire=True).members[0]["amount"] == 10001
+
+
+@pytest.mark.parametrize(
+    "lang,age,regular,senior,term",
+    [
+        ("en", "age", "regular", "senior", "fifteen months"),
+        ("hi", "उम्र", "सामान्य", "वरिष्ठ", "पंद्रह महीने"),
+        ("hinglish", "umar", "regular", "senior", "15 mahine"),
+    ],
+)
+@pytest.mark.parametrize("offset", [-1, 0, 6])
+def test_published_age_rule(lang, age, regular, senior, term, offset):
+    from dialogue.conditions import senior_rule
+
+    threshold, source = senior_rule()
+    words = f"FD {age} {threshold + offset}, {term}"
+    q = {
+        "family": "deposit",
+        "operation": "new",
+        "fact": "rate",
+        "shared": {"tenure": [{"value": 15, "unit": "month"}, term]},
+    }
+    reply = run(Book(), q, words, lang, wire=True).reply
+    assert ("7.60%" if offset >= 0 else "7.10%") in reply.text
+    assert source["id"] in {p["id"] for p in reply.citations}
+    other = regular if offset >= 0 else senior
+    for category in (
+        {},
+        {"customer_category": ["regular" if offset >= 0 else "senior", other]},
+    ):
+        b = Book()
+        result = run(
+            b,
+            q | {"shared": q["shared"] | category},
+            words + " " + other,
+            lang,
+            wire=True,
+        )
+        assert result.field == "customer_category" and result.reply.text.count("?") == 1
+        assert "%" not in result.reply.text and b.serial == 0

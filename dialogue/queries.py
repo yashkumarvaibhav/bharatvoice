@@ -500,10 +500,11 @@ class Book:
                 peers = tuple(choices)
             age = values.get("age")
             category = values.get("customer_category")
+            derived = age_category(caller, age) if type(age) == int else None
             if (
                 type(age) == int
                 and category not in (None, "missing")
-                and category != ("senior" if age >= senior_rule()[0] else "regular")
+                and category != derived
             ):
                 raise Conflict("customer_category")
             currency = values.get("currency")
@@ -637,3 +638,23 @@ Keep every expressed condition, even for incomplete queries. Sending (भेज�
 When selecting an earlier member unchanged, use retain for the current selection, return_to_previous to go back. Never issue a price claim for these queries.
 """
     )
+
+
+def age_category(text, age):
+    """Check independently stated category even when omitted from a proposal."""
+    import re
+
+    expected = "senior" if age >= senior_rule()[0] else "regular"
+    regular = re.search(
+        r"\b(?:regular|general|ordinary|non[- ]senior|samanya)\b|सामान्य|रेगुलर",
+        text,
+        re.IGNORECASE,
+    )
+    senior = re.search(
+        r"\b(?:senior|varishth\w*)\b|वरिष्ठ|सीनियर",
+        re.sub(r"non[- ]senior", "", text, flags=re.IGNORECASE),
+        re.IGNORECASE,
+    )
+    if regular and expected == "senior" or senior and expected == "regular":
+        raise Conflict("customer_category")
+    return expected

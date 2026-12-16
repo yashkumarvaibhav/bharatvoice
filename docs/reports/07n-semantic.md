@@ -9,3 +9,4 @@ The [offline receipts](../../bench/results-07n/) distinguish the frozen 60-call 
 |---|---|---|---|
 | [1](../../bench/results-07n/1.json) | Complete numerical spans, age recovery and signed offsets. Caller percentages cannot price an offer. Executor fixtures now supply literal numerical evidence. | 40 counterexamples, 78/78 fixed, 97/97 each mode | Deferred |
 | [2](../../bench/results-07n/2.json) | Lossless public ₹ spans, ordered AMOUNT references, proposed fees, changes, comparisons and repeats. Literal compatibility inputs also require full coverage. No public_currencies port. | 51 counterexamples, 78/78 fixed, 97/97 each mode | Deferred |
+| [3](../../bench/results-07n/3.json) | Independently check stated categories against the published age threshold. Require one clarification on conflict. | 60 counterexamples, 78/78 fixed, 97/97 each mode | Deferred |
