@@ -66,6 +66,10 @@ def resolve_team(question, history=(), suggestion=None, *, holding=""):
             "debit": "Cards",
             "credit": "Cards",
         }.get(holding, "General")
+    frame = getattr(history, "frame", {})
+    families = {team(p) for p in frame.get("products", [])} - {"General"}
+    if len(families) == 1:
+        return families.pop()
     for caller, _ in reversed(history):
         if (target := team(caller)) != "General":
             return target
@@ -87,4 +91,40 @@ def clarify(lang, followup=False):
         "Which product or service would you like me to check?",
         "आप किस प्रोडक्ट या सेवा के बारे में जानना चाहते हैं?",
         "Aap kis product ya service ke baare mein pooch rahe hain?",
+    )
+
+
+PUBLIC_REFERENCE = re.compile(
+    r"\b(?:its?|that (?:one|card|account|product)|this (?:one|card)|us(?:i)? card|uska|uski|uske|us par|is par)\b|उसका|उसकी|उसके|उस कार्ड|उस पर|इस कार्ड"
+)
+
+
+def public_reference(q, frame):
+    from dialogue.questions import ACTION, PRIVATE
+    from dialogue.rewrite import product_terms
+
+    if (
+        not PUBLIC_REFERENCE.search(q)
+        or PRIVATE.search(q)
+        or ACTION.search(q)
+        or ACCOUNT_DATA.search(q)
+    ):
+        return False
+    return bool(
+        frame.get("variants")
+        and (
+            public_scope(q)
+            or product_terms(q)
+            or re.search(r"benefits?|markup|rewards?|lounge|फायदे|लाभ|सुविधा|फायदा", q)
+        )
+    )
+
+
+def reference_question(lang):
+    return say(
+        lang,
+        "clarify",
+        "Which of those products do you mean?",
+        "आप किस उत्पाद की बात कर रहे हैं?",
+        "Aap kis product ki baat kar rahe hain?",
     )

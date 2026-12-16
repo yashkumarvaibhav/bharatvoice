@@ -334,10 +334,12 @@ class LocalCall:
                 self.plan.direct = False
             if reply.kind == "acknowledged":
                 for item in self.plan.unresolved:
-                    item.outcome = "transfer"
+                    if item.failure != "team_not_selected":
+                        item.outcome = "transfer"
         if action in ("accept", "retry") and reply.kind == "acknowledged":
             for item in self.plan.unresolved:
-                item.outcome = "transfer"
+                if item.failure != "team_not_selected":
+                    item.outcome = "transfer"
         return self.view(reply)
 
     def view(self, reply, *, include_plan=True, unavailable=None):

@@ -74,12 +74,13 @@ def redact(raw):
     if (
         not private_query(q)
         and not forbidden(q)
-        and re.search(r"neft|imps|rtgs|\bfd\b|fee|charge|rate|शुल्क|दर", q)
+        and not re.search(r"ending|digits?|number|last four|आखिरी|नंबर|अंक", q)
+        and re.search(r"neft|imps|rtgs|\bfd\b|fee|charge|rate|शुल्क|दर|₹", q)
     ):
         from kb.rate_slots import public_amount
 
         q = re.sub(
-            r"₹\s*(?:\d{1,2},(?:\d{2},){0,2}\d{3}|\d{3},\d{3})(?![\d,]|\.\d)",
+            r"₹\s*(?:\d{1,2},(?:\d{2},){0,2}\d{3}|\d{3},\d{3}|[1-9]\d{4,6})(?![\d,]|\.\d|[ -]+\d)",
             public_amount,
             q,
         )

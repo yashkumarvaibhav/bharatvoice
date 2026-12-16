@@ -24,7 +24,7 @@ from dialogue.questions import (
 )
 from dialogue.refusals import forbidden
 from dialogue.rewrite import product_terms
-from dialogue.routing import clarify, public_scope, resolve_team
+from dialogue.routing import clarify, public_reference, public_scope, resolve_team
 from dialogue.session import Request, redact
 from dialogue.teams import canonical_team, team
 
@@ -90,6 +90,7 @@ class Conversation:
         self.slot = None
         self.account_label = None
         self.planned = False
+        self.dispositions = []
         self.items = []
         self.expected = ()
         self.current = None
@@ -102,6 +103,12 @@ class Conversation:
         self.transfer_source = None
 
     def reset(self):
+        if self.items:
+            # Retain only closed labels. Replacement and interruption never
+            # resume a write or copy text, proof or a target into history.
+            self.dispositions.append(
+                agenda.snapshot(self.expected or self.distinct(), "superseded")
+            )
         self.items = []
         self.expected = ()
         self.remaining = []
@@ -180,7 +187,15 @@ class Conversation:
                 or forbidden(q)
                 and not (
                     forbidden(q) == "owner"
-                    and (product_terms(q) or public_scope(q))
+                    and (
+                        product_terms(q)
+                        or public_scope(q)
+                        or public_reference(q, self.state.frame)
+                    )
+                    and not re.search(
+                        r"outstanding|dues?|actual balance|balance in|account balance|बकाया|बैलेंस बत",
+                        q,
+                    )
                     and not ACTION.search(q)
                 )
                 or URGENT.search(q)
@@ -203,6 +218,7 @@ class Conversation:
             if (
                 not protected
                 and not can_plan
+                and len(split(q)) == 1
                 and not re.search(r"\d|ending|last four|अंतिम अंक|आखिरी चार", q)
                 and (read := capability(q, self.holding, self.last_read))
                 in READS.values()
@@ -765,6 +781,7 @@ class Conversation:
             r"[?？]|\b(what|how|when|why|where|which|can|tell|is|does|kya|kitna|kaise|fees?|rates?|balance|tenure|minimum|charges?|interest|limits?|batao)\b|क्या|कितन|कैसे|शुल्क|ब्याज|सीमा|बताइ",
             q,
         ):
+            self.state.held = self.unresolved.copy()
             return self.start(text)
         matches = [
             name for name in self.choices if name.lower() in q or team(q) == name
@@ -784,7 +801,7 @@ class Conversation:
                 q,
             ):
                 return self.transfer("General", [], {})
-            return self.start(text)
+            return self.choice([], {})
         return self.transfer(matches[0], [], {})
 
     def transfer(self, target, lines, sources):
@@ -802,8 +819,12 @@ class Conversation:
             }[self.session.language]
         )
         for item in self.unresolved:
-            item.outcome = "transfer_pending"
-            item.team = target
+            if item.team and item.team != target and target != "General":
+                item.outcome = "failed"
+                item.failure = "team_not_selected"
+            else:
+                item.outcome = "transfer_pending"
+                item.team = target
         return Reply(
             self.session.language,
             "handoff",

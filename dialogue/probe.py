@@ -15,7 +15,14 @@ from dialogue.holdings import intent
 from dialogue.legacy_checks import check, condition_state, conditions, source_rows  # noqa: F401
 from dialogue.planner import ACTIONS, READS, instructions
 from dialogue.questions import split
-from dialogue.routing import clarify, public_followup, public_scope, resolve_team
+from dialogue.routing import (
+    clarify,
+    public_followup,
+    public_reference,
+    public_scope,
+    reference_question,
+    resolve_team,
+)
 from voice.early import current_claim
 from voice.timing import mark
 
@@ -198,6 +205,16 @@ def propose(model, q, lang, history, complete, schema, make_part):
     try:
         if not caller or not approved():
             raise Rejected("unsafe")
+        reference = public_reference(caller, previous)
+        if (
+            reference
+            and len(frame.get("variants", [])) > 1
+            and not bound.BOTH.search(caller)
+            and len(split(caller)) == 1
+        ):
+            state.requests[1] = (caller, "clarify")
+            diag.update(status="checked", outcomes=["clarify"])
+            return [make_part(caller, "public", reference_question(lang), origin=1)]
         mark("writer_start")
         if getattr(model, "knowledge_mode", "whole") == "compact":
             from kb.compact import retrieve_compact
@@ -216,6 +233,21 @@ def propose(model, q, lang, history, complete, schema, make_part):
             instruction = prefix()
         parts = complete(model, "writer", instruction, data, schema, 1800)["parts"]
         mark("checker")
+        # Split writer parts sometimes contain one tariff each. Join only
+        # homogeneous financial comparisons, preserving the original origins.
+        members = [c for p in parts for c in p.get("claims", [])]
+        candidates = [bound.index()[0].get(c.get("row_id")) for c in members]
+        joint = bool(
+            state.request.axes
+            and len(parts) > 1
+            and members
+            and all(candidates)
+            and all(
+                p.get("claims") and p.get("type", "public") == "public" for p in parts
+            )
+            and len({(r["product"], r["attribute"]) for r in candidates}) == 1
+        )
+
         result = []
         blocks = []
 
@@ -237,9 +269,19 @@ def propose(model, q, lang, history, complete, schema, make_part):
                     part(question, "public", reply or clarify(lang, followup))
                 )
 
+        if joint:
+            parts = [parts[0] | {"question": caller, "claims": members}]
         for origin, p in enumerate(parts, 1):
             question = p["question"].strip().casefold() or caller
             kind = p.get("type")
+            if (
+                reference
+                and len(frame.get("variants", [])) == 1
+                and len(parts) == 1
+                and kind in ("personal", "action")
+            ):
+                ask(caller, reference_question(lang))
+                continue
             if kind in {"personal", "action"}:
                 name = p.get("intent", p.get("personal_field", ""))
                 if kind == "personal" and (
@@ -403,6 +445,12 @@ def propose(model, q, lang, history, complete, schema, make_part):
                                 )
                                 + b["text"]
                             )
+                        if (
+                            member
+                            and sum(x.get("row_id") == b["row"] for x, _, _ in work) > 1
+                            and case.get("variants")
+                        ):
+                            b["text"] = case["variants"][0].title() + " — " + b["text"]
                         if (member, b["row"]) in traces:
                             bound.issue(
                                 diag["conflicts"],
@@ -525,6 +573,43 @@ def propose(model, q, lang, history, complete, schema, make_part):
             for p in result
             if p.kind == "public" and p.reply.kind == "answer"
         )
+        if joint:
+            for i in list(state.requests)[1:]:
+                state.requests[i] = (
+                    state.requests[i][0],
+                    "answer"
+                    if ready and not any(p.reply.kind == "clarify" for p in result)
+                    else "clarify",
+                )
+        scoped = [b for b in diag["bindings"] if b.get("member")]
+        covered = {
+            b["member"]
+            for b in scoped
+            if unique([b.get("compact", b["text"])]) in ready
+        }
+        conclusions = diag.get("conclusions", [])
+        diag["coverage"] = {
+            "expected": len(state.request.alternatives) if scoped else 0,
+            "spoken": len(covered),
+            "conclusion_requested": bool(requested(caller) and scoped),
+            "conclusion_spoken": bool(
+                conclusions and all(c in ready for c in conclusions)
+            ),
+        }
+        if (
+            scoped
+            and (
+                len(covered) < len(state.request.alternatives)
+                or (
+                    diag["coverage"]["conclusion_requested"]
+                    and not diag["coverage"]["conclusion_spoken"]
+                )
+            )
+            and not any(p.reply and p.reply.kind == "clarify" for p in result)
+        ):
+            # Never play an incomplete comparison as a finished answer.
+            ask(caller, clarify(lang, True))
+            speech = unique(p.reply.text for p in result if p.kind == "public")
         if history is not None:
             history.append((caller, speech or ""))
             del history[:-12]

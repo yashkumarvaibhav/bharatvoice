@@ -43,8 +43,9 @@ def public_only(q, *, planning=False):
     from dialogue.session import redact
 
     q = q.casefold()
+    safe = redact(q)
     if (
-        not redact(q)
+        not safe
         or UNSAFE.search(q)
         or IDENTIFIER.search(
             re.sub(
@@ -61,6 +62,8 @@ def public_only(q, *, planning=False):
     ):
         return ""
     if planning:
+        # Never reintroduce the original digit sequence after normalization.
+        q = safe
         # Allow requests for fields, never volunteered private values.
         if re.search(
             r"(?:my|mera|meri|mere|मेर[ीेा]).{0,32}(?:balance|emi|outstanding|limit|बैलेंस|किस्त)\s*(?:is|hai|है|of|=|:)?\s*(?:₹|\d|one |two |three |four |five |six |seven |eight |nine |एक |दो )",
