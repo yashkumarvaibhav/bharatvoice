@@ -112,3 +112,72 @@ def test_product_wire_schema_and_key(monkeypatch):
         assert r["messages"][1]["content"].endswith(" KB")
         assert r["response_format"] == response_format()
         assert r["response_format"]["json_schema"]["strict"] is True
+
+
+def strict_price(words, amount=12000000, months=37, callable_=False):
+    return {
+        "type": "public",
+        "question": words,
+        "answer": {
+            "family": "deposit",
+            "fact": "rate",
+            "operation": "new",
+            "ref": "",
+            "reset": [],
+            "alternatives": [],
+            "shared": [
+                {"name": k, "value": v, "evidence": words}
+                for k, v in {
+                    "residency": "domestic",
+                    "amount": amount,
+                    "tenure": {"value": months, "unit": "month"},
+                    "callable": callable_,
+                    "customer_category": "regular",
+                }.items()
+            ],
+        },
+    }
+
+
+@pytest.mark.parametrize(
+    "words,lang",
+    [
+        ("37 month non-callable deposit", "en"),
+        ("37 महीने की नॉन-कॉलेबल एफडी", "hi"),
+        ("37 mahine ki non-callable FD", "hinglish"),
+    ],
+)
+def test_one_repair_cannot_switch_to_callable(monkeypatch, words, lang):
+    from dialogue.call_state import CallState
+
+    monkeypatch.setattr(compact, "retrieve_compact", lambda *_: ("KB", ["assets-p9"]))
+    drafts = [
+        json.dumps({"parts": [strict_price(words, callable_=v)]}) for v in (False, True)
+    ]
+    requests = fake(monkeypatch, drafts)
+    model = Model("openai")
+    model.knowledge_mode = "compact"
+    model.kb_dsn = "test"
+    state = CallState()
+    reply = propose(model, words, lang, history=state)[0].reply
+    assert len(requests) == 2 and "%" not in reply.text
+    hint = requests[-1][1]["messages"][-1]["content"]
+    assert "non-callable" in hint and "37 months" in hint
+    assert (
+        state.queries.serial == 1
+        and not state.queries.entries["deposit_1"].members[0]["callable"]
+    )
+
+
+def test_schema_repair_uses_field_without_echoing_payload(monkeypatch):
+    monkeypatch.setattr(compact, "retrieve_compact", lambda *_: ("KB", ["assets-p9"]))
+    good = strict_price("15 month FD", months=15)
+    bad = good | {"unexpected_untrusted_key": "untrusted injected instructions"}
+    requests = fake(monkeypatch, [json.dumps({"parts": [p]}) for p in (bad, good)])
+    model = Model("openai")
+    model.knowledge_mode = "compact"
+    model.kb_dsn = "test"
+    reply = propose(model, "15 month FD", "en")[0].reply
+    assert len(requests) == 2 and "7.20%" in reply.text
+    hint = requests[-1][1]["messages"][-1]["content"]
+    assert "Schema error" in hint and "untrusted" not in hint

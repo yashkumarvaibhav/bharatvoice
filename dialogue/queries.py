@@ -268,13 +268,28 @@ class Book:
         # create references, consume IDs or change the next prompt.
         trial = Book(self.entries.copy(), self.serial)
         for part in parts:
-            if part.get("type") != "public" or "query" not in part:
+            if part.get("type") != "public":
+                continue
+            strict = part.get("_strict", False)
+            if "query" not in part:
+                if strict:
+                    from dialogue.repair import check_claims
+
+                    check_claims(part.get("claims", []))
                 continue
             if part.get("claims"):
                 raise Invalid("fact")
             try:
-                trial.save(trial.resolve(part["query"], caller, wire=True))
-            except Conflict:
+                entry = trial.resolve(part["query"], caller, wire=True)
+                if strict:
+                    from dialogue.repair import check_selection
+
+                    check_selection(entry)
+                trial.save(entry)
+            except Conflict as exc:
+                # Never invite the planner to guess among caller choices.
+                if strict and exc.key in ("currency", "customer_category"):
+                    raise
                 continue
 
     def choices(self, family):

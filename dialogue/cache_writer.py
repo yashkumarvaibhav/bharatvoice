@@ -288,7 +288,8 @@ def parse(content, *, caller=None):
     for p in draft["parts"]:
         if not isinstance(p, dict):
             raise Rejected("part")
-        if "answer" in p:
+        strict = "answer" in p
+        if strict:
             from dialogue.plan_schema import normalize
 
             clean = normalize(p)
@@ -343,6 +344,8 @@ def parse(content, *, caller=None):
             "scope",
         }:
             del p[key]
+        if strict:
+            p["_strict"] = True
         p.setdefault("claims", [])
         if (
             not p["question"].strip()
@@ -391,6 +394,7 @@ def answer(model, instruction, data, cap):
     publication = instruction if "compact" in data else None
     retry = False
     rejected_query = None
+    original_plan = None
     fallback_reason = None
     for attempt, (provider, name, url, a, cached_rate, b) in enumerate(routes, 1):
         if preset and attempt > 1 and not retry:
@@ -534,33 +538,52 @@ def answer(model, instruction, data, cap):
                         prompt_cache.window.record(sample, n, cached)
                 elif not content and not preset and not live:
                     raise Rejected("empty")
+            from dialogue.queries import Conflict, Invalid
+            from dialogue.repair import Violation, detail, preserves
+
+            draft = None
             try:
                 draft = parse(
                     content, caller=data["caller"] if "query_state" in data else None
                 )
                 if validate := data.get("validate_queries"):
-                    try:
-                        validate(draft["parts"], data["caller"])
-                    except ValueError as exc:
-                        sample["query_error"] = getattr(exc, "key", "schema")
-                        # Only a closed validation key crosses the retry boundary.
-                        # Never resend an unchecked answer or provider error.
-                        from dialogue.queries import Invalid
-
-                        if isinstance(exc, Invalid):
-                            turns = [
-                                *turns,
-                                {
-                                    "role": "system",
-                                    "content": f"Invalid query field: {exc.key}. Reconstruct the query from the caller. Check enums, references and exact contiguous evidence for every new field. Use separate alternatives for different items and quantity only for explicit identical repeats.",
-                                },
-                            ]
-                        if len(draft["parts"]) == 1 and not draft["parts"][0].get(
-                            "claims"
+                    if original_plan and not preserves(original_plan, draft):
+                        raise Violation(
+                            "changed", "Repair changed the original request."
+                        )
+                    validate(draft["parts"], data["caller"])
+            except (ValueError, TypeError, KeyError, AttributeError) as exc:
+                if (
+                    "query_state" in data
+                    and content.strip()
+                    and not isinstance(exc, json.JSONDecodeError)
+                ):
+                    sample["query_error"] = getattr(exc, "key", "schema")
+                    hint = detail(exc)
+                    if attempt == 1:
+                        turns = [
+                            *turns,
+                            {
+                                "role": "system",
+                                "content": hint
+                                + " Repair once. Preserve other parts and caller conditions. Never change terms to obtain a price.",
+                            },
+                        ]
+                    if draft and not original_plan:
+                        if isinstance(exc, (Violation, Conflict)) and getattr(
+                            exc, "key", ""
+                        ) not in ("quote", "row", "changed"):
+                            original_plan = draft
+                        if (
+                            isinstance(exc, Invalid)
+                            and (len(draft["parts"]) == 1 or original_plan)
+                            and all(
+                                not p.get("claims") or p.get("_strict")
+                                for p in draft["parts"]
+                            )
+                            and exc.key not in ("row", "quote", "changed")
                         ):
                             rejected_query = draft
-                        raise
-            except (ValueError, TypeError, KeyError, AttributeError):
                 if not usage and not preset and not live:
                     sample["released"] = budget.release(ticket)
                 retry = True

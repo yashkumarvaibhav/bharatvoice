@@ -49,3 +49,9 @@ The [speech checks](../../dialogue/spoken.py) run after validation of the origin
 The [call plan](../../control/conversation.py) speaks localized topics. The durable summary is still available to the receiving team, and the [adapter](../../control/local.py) no longer prefixes it to the spoken receipt. Verification, consent, writes and queue receipt checks are unchanged. One regression test caught a loss of specificity in the English UPI cooling period wording. Preserved that term.
 
 Gate passed 215 tests covering localized speech, options, inheritance, live adapter, transfer, queue and conversation behavior. Ruff passed.
+
+## Stage 5 · One bounded repair
+
+Before accepting a strict proposal, [validation](../../dialogue/repair.py) checks member selection, contradictory business conditions, exact quote spans and cell existence on a copy. For a parsable failure the existing second attempt receives only the field, schema path or controlled description of the unavailable member. No extra deadline, unchecked model body, proof or private state is added. An unavailable query cannot be repaired by discarding its conditions. Unresolved choices stay with the caller. Legacy tapes retain the original contract. Transport failures and truncated JSON keep the normal clean fallback.
+
+The schema, live adapter, comparison, streaming, localized speech, query and inheritance suites passed 183 tests and Ruff. A failed first run exposed an appended correction for non-JSON input. The writer now restricts that feedback to parseable content. [Tests](../../tests/test_plan_schema.py) challenge a non-callable term in three languages and an injected schema error.
