@@ -177,9 +177,12 @@ def update(previous, text, operations=None):
         "inward",
         text,
     )
-    text = re.sub(r"एक्स्ट्रा|एक्सट्रा", "extra", text)
-    text = re.sub(r"लार्ज|बड़ी", "large", text)
-    text = re.sub(r"मीडियम|मध्यम", "medium", text)
+    for names, label in (
+        ("एक्स्ट्रा|एक्सट्रा", "extra"),
+        ("लार्ज|बड़ी", "large"),
+        ("मीडियम|मध्यम", "medium"),
+    ):
+        text = re.sub(r"(?<![\wऀ-ॣ])(?:" + names + r")(?![\wऀ-ॣ])", label, text)
     q = canonical(number_words(text))
     q = re.sub(r"\blockers\b", "locker", q)
     q = re.sub(
@@ -332,15 +335,35 @@ def update(previous, text, operations=None):
         frame["direction"] = [
             "inward" if frame["direction"] == ["outward"] else "outward"
         ]
-    if m := re.search(
-        r"(?:category|class|श्रेणी) ([a-d])\b|\b([a-d]) (?:category|श्रेणी)", q
-    ):
-        frame["location_category"] = [m[1] or m[2]]
+    locations = [
+        m[1] or m[2]
+        for m in re.finditer(
+            r"(?:category|class|श्रेणी) ([a-d])\b|\b([a-d]) (?:category|श्रेणी)", q
+        )
+    ]
+    if pair := re.search(r"category ([a-d]) (?:and|aur|compare|और) ([a-d])\b", q):
+        locations = list(pair.groups())
+    if locations:
+        frame["location_category"] = list(dict.fromkeys(locations))
     if re.search(r"\b(?:first|year one|pehl\w*)\b|पहल", q):
         frame["occurrence"] = ["first"]
     if re.search(r"\b(?:later|second|next|renew\w*|year two|subsequent)\b|अगली", q):
         frame["occurrence"] = ["later"]
-    spoken = digits(number_words(original))
+    if (
+        "cheque return" in frame.get("products", [])
+        and re.search("first|पहली|pehli", q)
+        and re.search("subsequent|later|next|अगली", q)
+    ):
+        frame["occurrence"] = ["first", "later"]
+    spoken = re.sub(r"(?<=\w)\s*\+\s*(?=\d)", " plus ", digits(number_words(original)))
+    if BOTH.search(q):
+        spoken = re.sub(
+            r"(?<=lakh) (?:and|aur|और) (?=\d+ thousand)", " compare ", spoken
+        )
+    if frame.get("products") == ["fcnr"]:
+        spoken = re.sub(r"\b(?:gbp|usd|eur|cad) (\d+)", r"₹\1", spoken)
+        spoken = re.sub(r"(\d+) (?:gbp|usd|eur|cad)\b", r"₹\1", spoken)
+
     spoken = re.sub(
         r"\b(?<!\d )(?:an? |1 )?(?:extra|additional|more) (?:one |1 )?(day|month|year)\b",
         r"1 \1 more",
@@ -408,11 +431,17 @@ def update(previous, text, operations=None):
             before = spoken[: m.start()].strip()
             after = spoken[m.end() :].strip()
             plus = re.search(
-                r"\b(?:add|plus|increase|extend|badhao?)(?: just| by)?$|बढ़ा$", before
-            ) or re.match(r"(?:more|extra|longer|बढ़ा|और|aur|jodo|जोड़)(?![\wऀ-ॣ])", after)
+                r"\b(?:add|plus|increase|extend|badhao?)(?: the)?(?: term| tenure)?(?: just| by)?$|बढ़ा$",
+                before,
+            ) or re.match(
+                r"(?:more|extra|longer|badha(?:o|na)?|बढ़ा|और|aur|jodo|जोड़)(?![\wऀ-ॣ])",
+                after,
+            )
             minus = re.search(
                 r"\b(?:remove|subtract|minus|reduce)(?: by)?$", before
-            ) or re.match(r"(?:less|shorter|हटा|घटा|कम|kam)(?![\wऀ-ॣ])", after)
+            ) or re.match(
+                r"(?:less|shorter|hatao|ghata(?:o|na)?|हटा|घटा|कम|kam)(?![\wऀ-ॣ])", after
+            )
             if (
                 (plus or minus)
                 and not BOTH.search(q)

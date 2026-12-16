@@ -292,6 +292,29 @@ def direct(row, current, frame, q, lang, multiple, events):
                 if r["attribute"] == "minimum deposit" and r["value"] == minimum
             )
             return unavailable(minimum_row, lang, events, ["amount"])
+    if (
+        fields
+        and multiple
+        and not frame.get("_member")
+        and re.search(
+            r"\b(?:compare|versus|vs|difference|cheaper)\b|तुलना|अंतर", q, re.IGNORECASE
+        )
+        and fields
+        & {
+            "size",
+            "channel",
+            "direction",
+            "variants",
+            "variant",
+            "currency",
+            "customer_category",
+            "vehicle",
+        }
+    ):
+        # When one leg is unknown, do not use the parsed leg to rewrite
+        # the other proposal. Ask for the missing distinction instead.
+        issue(events, "incomplete_comparison", "clarify", [row], fields)
+        return [], False, options(pool, lang)
     if fields:
         case = dict(current)
         if product == "fd" and attr == "rate":
@@ -352,7 +375,6 @@ def direct(row, current, frame, q, lang, multiple, events):
             )
             or product == "fcnr"
             and attr == "rate"
-            and (not frame.get("currency") or not frame.get("tenure"))
         )
         if missing:
             allowed = scope(
@@ -484,10 +506,12 @@ def select(c, frame, question, lang, multiple, events):
         # A verbatim passage constrains even historical recordings. Try
         # present evidence alone before crossing a passage boundary.
         fresh = scope(cited, explicit(frame, question))
-        edge = boundary(cited, frame)
+        confirmed = frame.get("_confirmed", {})
+        if product in ("fd", "fcnr", "transfer", "locker") and confirmed:
+            fresh = scope(fresh, confirmed)
+        edge = boundary(pool, frame) if not allowed else None
         if edge and edge in cited:
-            picked = [edge]
-            issue(events, "published_boundary", "kept", picked, ["tenure"])
+            return unavailable(edge, lang, events, ["tenure"], edge)
         elif fresh:
             picked = fresh
             issue(events, "history_disagrees", "kept", picked)
@@ -601,11 +625,22 @@ def derived(rows, q, frame, lang, op=""):
     """Only like-for-like flat tariffs and stated percentage bases."""
     if len(rows) == 1 and rows[0]["attribute"] == "non-maintenance charges":
         rule = rows[0]["display_text"]
+        condition = re.fullmatch(
+            r"waived if customer has an? ([a-z ]+) with (au)(?: sfb)?",
+            rule,
+            re.IGNORECASE,
+        )
         if (
-            rule.lower().startswith("waived if")
-            and re.search(r"\bactive farm loan\b", rule, re.IGNORECASE)
-            and re.search(r"\bactive (?:au |au sfb )?farm loan\b", q, re.IGNORECASE)
-            and re.search(r"\bau(?: sfb)?\b", q, re.IGNORECASE)
+            condition
+            and re.search(
+                r"\b"
+                + re.escape(condition[1])
+                + r" (?:at|with|from) "
+                + condition[2]
+                + r"\b",
+                q,
+                re.IGNORECASE,
+            )
             and not re.search(
                 r"\b(?:no|not|inactive|without|expired|nahi|closed)\b|नहीं",
                 q,
@@ -940,14 +975,15 @@ def operands(claims, request, context):
     """Assign by applicability, independent of proposal order. Recover omitted
     members only from a unique published cell of the requested tariff.
     """
-    if not request.axes and not context.get("comparison"):
+    if not request.axes:
         confirmed = request.alternatives[0].confirmed()
         # The current frame can include incidental product references. Carry
         # only dimensional constraints into the active financial question.
         confirmed = {
             k: v
             for k, v in confirmed.items()
-            if k not in ("products", "age") and (k != "variants" or len(claims) == 1)
+            if k not in ("products", "age")
+            and (k != "variants" or len(claims) == 1 and not context.get("comparison"))
         }
         context = context | {"_confirmed": confirmed}
     plain = [(c, context, None) for c in claims]

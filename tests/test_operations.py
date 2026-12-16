@@ -241,3 +241,118 @@ def test_eligibility_and_waiver_limits():
     waiver = index()[0]["casa-t4-2:1"]
     assert "waived" in derived([waiver], "with an active farm loan at AU", {}, "en")
     assert not derived([waiver], "without an active farm loan at AU", {}, "en")
+
+
+@pytest.mark.parametrize("lang", ["en", "hi", "hinglish"])
+@pytest.mark.parametrize(
+    "rid,phrases,required",
+    [
+        (
+            "rates-1-1-11:2",
+            (
+                "Women savings core minimum balance",
+                "महिला बचत कोर न्यूनतम बैलेंस",
+                "women savings core ka minimum balance",
+            ),
+            ("5,000", "AMB"),
+        ),
+        (
+            "rates-2-0-10:2",
+            (
+                "senior domestic FD 15 months",
+                "वरिष्ठ घरेलू एफडी 15 महीने",
+                "senior FD pandrah mahine",
+            ),
+            ("7.60%",),
+        ),
+        (
+            "rates-3-0-17:1",
+            ("GBP FCNR one year", "GBP FCNR एक साल", "GBP FCNR ek saal"),
+            ("5.00%", "GBP"),
+        ),
+        (
+            "rates-4-0-6:1",
+            ("used car loan rate", "पुरानी कार लोन दर", "purani car loan ka rate"),
+            ("26%",),
+        ),
+        (
+            "rates-4-1-10:1",
+            (
+                "XL category A locker",
+                "श्रेणी ए एक्स्ट्रा लार्ज लॉकर",
+                "category A XL locker ka kiraya",
+            ),
+            ("10000",),
+        ),
+        (
+            "rates-5-0-3:1",
+            (
+                "Altura Plus annual fee",
+                "अल्टुरा प्लस सालाना शुल्क",
+                "Altura Plus ki annual fee",
+            ),
+            ("499",),
+        ),
+        (
+            "rates-6-0-7:1",
+            (
+                "Gold debit card annual fee",
+                "गोल्ड डेबिट कार्ड सालाना शुल्क",
+                "gold debit card ka annual fee",
+            ),
+            ("349",),
+        ),
+        (
+            "rates-7-0-7:2",
+            ("RTGS sender fee", "आरटीजीएस भेजने का शुल्क", "RTGS bhejne ka charge"),
+            ("10", "RTGS"),
+        ),
+        (
+            "mf-p14:1",
+            (
+                "mutual fund minimum investment",
+                "म्यूचुअल फंड न्यूनतम निवेश",
+                "mutual fund mein minimum investment",
+            ),
+            ("100", "certain schemes"),
+        ),
+    ],
+)
+def test_families_through_speech(lang, rid, phrases, required):
+    q = phrases[("en", "hi", "hinglish").index(lang)]
+    text, d = spoken(q, rid, lang=lang)
+    assert all(v in text for v in required), text
+    assert [b["row"] for b in d["bindings"]] == [rid]
+
+
+def test_unrecognized_modifier_cannot_collapse_an_option():
+    q = "Compare rent for large vs jumbo lockers in category A"
+    with patch(
+        "dialogue.generation.completion",
+        return_value={
+            "parts": [
+                {
+                    "question": q,
+                    "type": "public",
+                    "claims": [
+                        {"row_id": i} for i in ("rates-4-1-9:1", "rates-4-1-10:1")
+                    ],
+                }
+            ]
+        },
+    ):
+        answers = propose(Model("openai"), q, "en")
+    assert sum(p.reply.text.count("?") for p in answers) == 1
+
+
+def test_new_dimensions_and_minimum():
+    s = CallState()
+    assert s.apply("FD 1 year + 1 day")["tenure"] == [366]
+    assert s.apply("increase tenure by two months")["tenure"] == [426]
+    assert s.apply("Category A and B large lockers")["location_category"] == ["a", "b"]
+    assert s.apply("compare outward NEFT on 2 lakh and 50 thousand")["amount"] == [
+        200000,
+        50000,
+    ]
+    text, _ = spoken("FCNR USD 499 for one year", "rates-3-0-15:1")
+    assert "not available" in text and "%" not in text
