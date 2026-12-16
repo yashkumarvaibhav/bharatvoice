@@ -192,3 +192,40 @@ def test_observed_fallback_and_recovery_included_once():
     assert usage["included"]["ember_fallback"]["nanodollars"] == 80
     assert usage["included"]["recovery_writer"]["nanodollars"] == 120
     assert usage["included"]["recovery_embedding"]["upper_usd"] == 520 / 1e9
+
+
+def test_product_path_records_recovery_and_fallback(monkeypatch):
+    from kb import compact
+    from scripts.benchmark.compare_writers import annotate, evaluation_writer
+    from tests.test_binding import draft, raw
+
+    q = "What is the minimum balance for Swadesh savings?"
+    gap = raw({"type": "not_in_kb", "team": "Accounts & Deposits", "question": q})
+    monkeypatch.setattr(
+        compact, "retrieve_compact", lambda *_: compact.pack([["assets-p9"]])
+    )
+    monkeypatch.setattr(
+        compact, "recover_compact", lambda *_: compact.pack([["rates-1-1-12"]])
+    )
+    for path in ["product", "comparison"]:
+        model = evaluation_writer(path, "luna-low", "compact", "mock", 30)
+        requests = fake(monkeypatch, [gap, raw(draft(q, "rates-1-1-12:1"))])
+        try:
+            propose(model, q, "en")
+            turn = {"diagnostics": model.samples}
+            annotate(turn, "luna-low", "compact")
+            assert len(requests) == (2 if path == "product" else 1)
+            assert turn["recovery"] == ("missing_fact" if path == "product" else None)
+            assert turn["provider"] == "openai"
+            if path == "product":
+                assert turn["recovery_provider"]["model"] == "gpt-6-luna"
+            model.samples.clear()
+            fake(monkeypatch, [429, VALID])
+            propose(model, QUESTION, "en")
+            turn = {"diagnostics": model.samples}
+            annotate(turn, "luna-low", "compact")
+            assert turn["provider"] == ("meta" if path == "product" else None)
+            if path == "product":
+                assert turn["fallback_reason"] == "provider_unavailable"
+        finally:
+            model.close()

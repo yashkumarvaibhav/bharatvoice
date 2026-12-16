@@ -688,6 +688,15 @@ class Stream:
                     await self.event(json.loads(msg["text"]))
 
 
+def product_writer(dsn):
+    """Shared text path for calls and product evaluation."""
+    provider = Model("openai", "live")
+    provider.knowledge_mode = "compact"
+    provider.kb_dsn = dsn
+    provider.writer_deadline = 6.8
+    return provider
+
+
 def open_call(key):
     with ExitStack() as cleanup:
         conn = psycopg.connect(
@@ -701,11 +710,9 @@ def open_call(key):
             "cascade" if os.getenv("SPEECH") in {"openai", "gnani"} else "rules",
         )
         if name in ("openai", "cascade"):
-            provider = Model("openai", "live")
-            provider.knowledge_mode = "compact"
-            provider.kb_dsn = os.getenv("BV_KB_DSN") or os.environ["DATABASE_URL"]
-            provider.writer_deadline = 6.8
-            call.session.provider = provider
+            call.session.provider = product_writer(
+                os.getenv("BV_KB_DSN") or os.environ["DATABASE_URL"]
+            )
             call.session.cascade = True
         elif name != "rules":
             raise ValueError("Unknown dialogue provider")

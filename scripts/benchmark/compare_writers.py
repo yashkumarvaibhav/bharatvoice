@@ -1,4 +1,4 @@
-"""Explicitly capped SIMULATED text comparisons. No judge and no vendor fallback."""
+"""Explicitly capped SIMULATED text comparisons. No judge. Product mode includes live recovery and fallback."""
 
 import argparse
 import json
@@ -9,6 +9,7 @@ from pathlib import Path
 
 import psycopg
 
+from app.live import product_writer
 from dialogue import budget
 from dialogue.answers import DIGEST
 from dialogue.cache_writer import WRITERS
@@ -114,7 +115,15 @@ def billable(turn):
 def annotate(turn, preset, mode):
     attempts = writers(turn)
     success = next((d for d in reversed(attempts) if d["status"] == "ok"), None)
+    ground = next(
+        (d for d in reversed(turn["diagnostics"]) if d["stage"] == "grounding"), {}
+    )
     turn.update(
+        recovery=ground.get("recovery"),
+        recovery_failure=ground.get("recovery_failure"),
+        recovery_provider=ground.get("recovery_provider"),
+        answered_by=ground.get("answered_by"),
+        fallback_reason=ground.get("fallback_reason"),
         preset=preset,
         knowledge=mode,
         provider=success["provider"] if success else None,
@@ -149,6 +158,11 @@ def summarize(rows, preset, mode):
         "structural": rubrics.aggregate(rows),
         "outcomes": dict(Counter(e["state"] for t in turns for e in t["outcomes"])),
         "attempts": dict(Counter(str(d["status"]) for d in attempts)),
+        "recoveries": dict(Counter(t["recovery"] for t in turns if t.get("recovery"))),
+        "recovery_failures": sum(bool(t.get("recovery_failure")) for t in turns),
+        "fallbacks": dict(
+            Counter(t["fallback_reason"] for t in turns if t.get("fallback_reason"))
+        ),
         "empty_proposals": sum(d["status"] == "empty" for d in attempts),
         "invalid_proposals": sum(d["status"] == "invalid" for d in attempts),
         "blank_top_level": sum(d.get("blank_reply", False) for d in attempts),
@@ -170,12 +184,24 @@ def summarize(rows, preset, mode):
     }
 
 
-def run_cell(cases, labels, directory, preset, mode, dsn, record, deadline):
+def evaluation_writer(path, preset, mode, dsn, deadline):
+    if path == "product":
+        if (preset, mode) != ("luna-low", "compact"):
+            raise ValueError("Product uses Luna low compact with Ember fallback")
+        return product_writer(dsn)
     model = Model("openai", "live")
     model.comparison_writer = preset
     model.knowledge_mode = mode
     model.kb_dsn = dsn
     model.writer_deadline = deadline
+    model.structured_queries = True
+    return model
+
+
+def run_cell(
+    cases, labels, directory, preset, mode, dsn, record, deadline, path="comparison"
+):
+    model = evaluation_writer(path, preset, mode, dsn, deadline)
     model.evaluation_headers = rubrics.development_headers
     if record:
         model.tape = Tape()
@@ -205,15 +231,16 @@ def main():
     parser.add_argument("--cases", required=True, type=Path)
     parser.add_argument("--teams", type=Path)
     parser.add_argument(
+        "--path", choices=("comparison", "product"), default="comparison"
+    )
+    parser.add_argument(
         "--output",
         type=Path,
         required=True,
         help="New private directory outside the checkout",
     )
-    parser.add_argument("--writers", nargs="+", choices=WRITERS, required=True)
-    parser.add_argument(
-        "--modes", nargs="+", choices=("whole", "compact"), default=["whole", "compact"]
-    )
+    parser.add_argument("--writers", nargs="+", choices=WRITERS)
+    parser.add_argument("--modes", nargs="+", choices=("whole", "compact"))
     parser.add_argument("--limit", type=int, help="First N complete validation calls")
     parser.add_argument(
         "--max-usd",
@@ -227,6 +254,16 @@ def main():
     args = parser.parse_args()
     if not args.paid or os.getenv("CI") or os.getenv("GITHUB_ACTIONS"):
         parser.error("Paid runs require --paid outside CI")
+    if args.path == "product":
+        if args.writers not in (None, ["luna-low"]) or args.modes not in (
+            None,
+            ["compact"],
+        ):
+            parser.error("Product mode fixes writer and evidence")
+        args.writers, args.modes, args.deadline = ["luna-low"], ["compact"], 6.8
+    elif not args.writers:
+        parser.error("Select comparison writers")
+    args.modes = args.modes or ["whole", "compact"]
     cents = args.max_usd * 100
     if (
         not cents.is_finite()
@@ -260,7 +297,10 @@ def main():
     report = {
         "bank": "SIMULATED",
         "kb": DIGEST,
-        "fallback": False,
+        "path": args.path,
+        "fallback": args.path == "product" and bool(os.getenv("META_MODEL_API_KEY")),
+        "recovery": args.path == "product",
+        "structured_queries": os.getenv("BV_STRUCTURED_QUERIES", "1") != "0",
         "deadline_seconds": args.deadline,
         "max_usd": float(args.max_usd),
         "plan": PLAN,
@@ -278,6 +318,7 @@ def main():
                 dsn,
                 args.record_proposals,
                 args.deadline,
+                args.path,
             )
             report["runs"].append(cell)
             report["total_usd"] = sum(c["usage"]["usd"] for c in report["runs"])
