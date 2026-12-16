@@ -98,7 +98,19 @@ def grade(t, expected, actual, language):
     return answer, errors, sorted(a.keys() | b.keys())
 
 
-def evaluate(paid):
+def recheck_group(case):
+    """Entire classes, including their follow-ups. No selection by outcome or ID."""
+    first = case["turns"][0]
+    q = first["query"]
+    return bool(
+        q.get("alternatives")
+        or "quantity" in q.get("shared", {})
+        or isinstance(first["expected"], str)
+        and first["expected"] != "absent"
+    )
+
+
+def evaluate(paid, recheck=False):
     if paid and (os.getenv("CI") or os.getenv("GITHUB_ACTIONS")):
         raise RuntimeError("No paid CI")
     if (
@@ -108,6 +120,9 @@ def evaluate(paid):
     ):
         raise RuntimeError("Paid smoke limited to frozen synthetic calls")
     cases = rubrics.read(CASES)
+    if recheck:
+        cases = [c for c in cases if recheck_group(c)]
+    prior = 0
     size = sum(len(c["turns"]) for c in cases)
     model = product_writer(os.environ["BV_KB_DSN"])
     attempts = []
@@ -140,9 +155,20 @@ def evaluate(paid):
         if paid:
             rubrics.development_headers()
             model.evaluation_headers = rubrics.development_headers
-            LEDGER.mkdir(parents=True, mode=0o700, exist_ok=False)
-            budget.configure_demo(LEDGER / "charges.sqlite3", 10, 10)
-            checkpoint = stack.enter_context((LEDGER / "receipts.jsonl").open("x"))
+            ledger = LEDGER / "charges.sqlite3"
+            filename = "receipts.jsonl"
+            if recheck:
+                if (
+                    not ledger.is_file()
+                    or len((LEDGER / filename).read_text().splitlines()) != 78
+                ):
+                    raise RuntimeError("Full run ledger and receipts required")
+                filename = "recheck.jsonl"
+            else:
+                LEDGER.mkdir(parents=True, mode=0o700, exist_ok=False)
+            budget.configure_demo(ledger, 10, 10)
+            prior = sum(r[3] for r in budget.totals())
+            checkpoint = stack.enter_context((LEDGER / filename).open("x"))
         else:
             stack.enter_context(patch.object(budget, "reserve", return_value=1))
             stack.enter_context(patch.object(budget, "settle", return_value=0))
@@ -256,7 +282,7 @@ def evaluate(paid):
                     stopped = paid and (
                         not writers
                         or pilot is None
-                        or pilot > CAP / 1e9
+                        or pilot > (CAP - prior) / 1e9
                         or any(
                             w["status"]
                             in (400, 401, 403, 404, 429, "budget", "ConnectError")
@@ -300,10 +326,14 @@ def evaluate(paid):
             "latency_ms": stats([r["ms"] for r in rows]),
             "usage": totals(attempts) if paid else {},
             "pilot_plus_30_usd": pilot,
-            "upper_usd": reserved / 1e9,
+            "prior_usd": prior / 1e9,
+            "upper_usd": (reserved - prior) / 1e9,
+            "cumulative_usd": reserved / 1e9,
             "remaining_usd": (CAP - reserved) / 1e9,
-            "upper_inr_turn": reserved / 1e9 * FX / n,
-            "projected_inr_min": projection(reserved / 1e9 / n) if reserved else None,
+            "upper_inr_turn": (reserved - prior) / 1e9 * FX / n,
+            "projected_inr_min": projection((reserved - prior) / 1e9 / n)
+            if reserved
+            else None,
             "results": rows,
         }
 
@@ -311,4 +341,6 @@ def evaluate(paid):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--paid", action="store_true")
-    print(json.dumps(evaluate(parser.parse_args().paid), indent=2))
+    parser.add_argument("--recheck", action="store_true")
+    args = parser.parse_args()
+    print(json.dumps(evaluate(args.paid, args.recheck), indent=2))

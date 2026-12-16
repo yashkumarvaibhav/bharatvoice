@@ -1,10 +1,24 @@
-# BharatVoice call planning · 07l
+# BharatVoice call planning · 07m
 
 All banking, identity verification, card changes, audit events and queues are SIMULATED. The public product corpus is independent of the customer workbook.
 
+## 07m · Call history, repeated items and savings interest
+
+[Query history](../dialogue/queries.py) resolves every member before [material selection](../dialogue/material.py). The first query in a family may use published defaults. If that yields an answer, the history records its quoted offer separately from the caller's conditions. A follow-up can continue that offer but cannot introduce new defaults. If a reset or an earlier unanswered question leaves a material field open, code asks about it.
+
+An explicit member reference selects the base. Otherwise even `new` inherits omitted and `missing` fields from the latest compatible family context. The projection records each inherited key and source reference. A stated value or `uncertain` supersedes that field. Age and category represent one condition. A literal caller span is required for a reset, e.g. `"reset":{"amount":"ignore the amount"}` or `"reset":{"*":"start over"}`. A different family has separate history. The bounded book retains the latest group for each family.
+
+A comparison or independent fully restated requests can leave several choices. Code compares the stated fields against the choices and asks one question naming the alternatives if the best matches would inherit different terms. It never uses the resulting price to break a tie. The writer can select a specific member on the next turn.
+
+Use one ordered alternative per different amount, term or locker option. A writer can repeat one identical item with `"quantity":[{"identical":3},"three times"]`. A bare count above one on the wire triggers validation failure. A single priced total with no count also fails validation. The existing retry receives the invalid field name and a reminder about evidence. No extra attempt is added. Counts above one must be local to their operand in a comparison. Code selects every member before releasing a comparison or total.
+
+[Savings calculations](../dialogue/incremental.py) use the full hypothetical balance and a named schedule. The `savings` family supports `portion`, `rate` and `total`. Both rate queries walk the contiguous published bands, reporting each positive portion and annual rate. The domestic schedule is explicitly scoped to Ivy. Unsupported totals, unknown schedules, missing balances and balances requiring a branch quote offer Accounts & Deposits. The offer remains open for consent. The minimum-balance cells on the same source pages remain on the ordinary evidence path.
+
+See [07m evidence and limits](reports/07m-inherit.md).
+
 ## 07l applicability, questions and transport
 
-[Material selection](../dialogue/material.py) first restricts the approved table by the confirmed fields in each structured member. It checks minimum deposits and exclusions before considering any default. For unstated FD dimensions it narrows the offer to domestic, regular and callable when those columns exist. An age selects the published category. A specified foreign currency selects the FCNR family. The defaults describe what is quoted and remain outside caller evidence. Explicit uncertainty cannot silently select a default.
+[Material selection](../dialogue/material.py) first restricts the approved table by the confirmed fields in each structured member. It checks minimum deposits and exclusions before considering any default. On the first query only, for unstated FD dimensions it narrows the offer to domestic, regular and callable when those columns exist. An age selects the published category. A specified foreign currency selects the FCNR family. The defaults describe what is quoted and remain outside caller evidence. Explicit uncertainty cannot silently select a default.
 
 If compatible rows agree on the unit and price, the [executor](../dialogue/query_executor.py) reads back the qualifying terms and counts their common value once in arithmetic. Where published prices still differ, the [question](../dialogue/query_questions.py) uses a distinguishing dimension and the available options. An unresolved member holds back the comparison. An alternative senior or non-callable uplift is calculated only from eligible published peers, with both sources attached.
 
@@ -32,7 +46,7 @@ For example, a request to compare inward and outward RTGS charges can produce th
 ```
 
 - Each field has a typed value and literal evidence span, or `missing` or `uncertain`. Omission denotes missing information. Fields, categories, products and supported operations are closed. The [pinned table](../kb/rate_table.py) supplies the vocabularies. A span check establishes that the words occurred. Their interpretation still depends on the writer.
-- `new` starts independently. `compare` preserves caller order. `revise` changes values. `retain` and `return_to_previous` can select earlier members. A top-level or alternative-level `ref` such as `transfer_1.2` selects the second member. A bare ID works only for a single member. `retain` lists copied fields or uses `["*"]` to copy all unchanged fields. The last 12 typed queries, including partial clarifications, are available in this call. A stale, foreign or ambiguous reference cannot select a price.
+- `new` introduces a request subject to the 07m inheritance rules. `compare` preserves caller order. `revise` changes values. `retain` and `return_to_previous` can select earlier members. A top-level or alternative-level `ref` such as `transfer_1.2` selects the second member. A bare ID works only for a single member. `retain` lists copied fields or uses `["*"]` to copy all unchanged fields. Up to 12 typed queries, including partial clarifications, are available in this call. A stale, foreign or ambiguous reference cannot select a price.
 - Durations use integer day, month or year units. Code combines base and increment before converting whole years to 365 days and remaining months to 30 days under the publication convention. An `add` expression can adjust a referenced amount or term. Age uses the published senior threshold. Contradictions and uncertain material dimensions get one question.
 - The [executor](../dialogue/query_executor.py) checks deposit minima, inclusive slab bounds and column applicability. Where confirmed fields already rule out every row, it reports publication absence. It withholds all prices in an ambiguous comparison. Code renders the row, conditions, unit and period, multiplies quantities, and computes totals, extrema and percentage-point or rupee differences. It never computes maturity proceeds. Only checked speech reaches the opening callback. Control retains the existing authority for personal work and actions.
 

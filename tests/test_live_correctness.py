@@ -14,6 +14,7 @@ from dialogue.probe import COMPACT_SYSTEM
 from kb import compact
 from tests.test_binding import draft, raw
 from tests.test_cache_stream import QUESTION, VALID, fake
+from tests.test_inherit import LANGS, SCRIPTS
 from voice.early import current_claim
 
 
@@ -481,3 +482,77 @@ def test_savings_on_live_path(live, monkeypatch, mode):
             and view["team"] == "Accounts & Deposits"
         )
         assert view["kind"] == "clarify"
+
+
+@pytest.mark.parametrize("script", SCRIPTS)
+@pytest.mark.parametrize("lang", LANGS)
+def test_implicit_revision_on_product_wire(live, monkeypatch, script, lang):
+    """Run the short follow-up as a fresh planner proposal through Control."""
+    family, fact, base, start, change, follow, spoken = script
+    live.session.language = lang
+    i = LANGS.index(lang)
+
+    def proposal(words, values):
+        shared = {
+            k: [{"identical": v} if k == "quantity" else v, words]
+            for k, v in values.items()
+        }
+        return raw(
+            {
+                "type": "public",
+                "question": words,
+                "query": {
+                    "family": family,
+                    "fact": fact,
+                    "operation": "new",
+                    "shared": shared,
+                },
+            }
+        )
+
+    requests = fake(
+        monkeypatch, [proposal(start[i], base), proposal(follow[i], change)]
+    )
+    heard = []
+    token = current_claim.set(lambda text, *_: heard.append(text))
+    try:
+        one = live.step(live.cursor, "turn", start[i])
+        two = live.step(live.cursor, "turn", follow[i])
+    finally:
+        current_claim.reset(token)
+    assert len(requests) == 2 and heard == [one["text"], two["text"]]
+    assert two["sources"] and two["kind"] == "answer"
+    assert all(x in two["text"] for x in spoken)
+    assert live.session.public_history.queries.serial == 2
+
+
+@pytest.mark.parametrize(
+    "family,fields",
+    [
+        ("locker", {"size": "medium", "location_category": "d"}),
+        ("transfer", {"direction": "outward", "channel": "neft", "amount": 30000}),
+    ],
+)
+def test_total_cannot_silently_price_one_unit(live, monkeypatch, family, fields):
+    q = (
+        "Annual rent for five medium lockers in D combined?"
+        if family == "locker"
+        else "Total fee for sending thirty thousand five times by NEFT?"
+    )
+    obj = {
+        "operation": "new",
+        "family": family,
+        "fact": "total",
+        "shared": {k: [v, q] for k, v in fields.items()},
+    }
+    bad = raw({"question": q, "type": "public", "query": obj})
+    requests = fake(monkeypatch, [bad, bad])
+    heard = []
+    token = current_claim.set(lambda text, *_: heard.append(text))
+    try:
+        view = live.step(live.cursor, "turn", q)
+    finally:
+        current_claim.reset(token)
+    assert len(requests) == 2 and not heard and view["kind"] == "clarify"
+    assert "quantity" in requests[-1][1]["messages"][-1]["content"]
+    assert "₹" not in view["text"] and not view["sources"]

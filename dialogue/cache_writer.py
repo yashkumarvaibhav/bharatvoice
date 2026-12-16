@@ -524,6 +524,18 @@ def answer(model, instruction, data, cap):
                         validate(draft["parts"], data["caller"])
                     except ValueError as exc:
                         sample["query_error"] = getattr(exc, "key", "schema")
+                        # Only a closed validation key crosses the retry boundary.
+                        # Never resend an unchecked answer or provider error.
+                        from dialogue.queries import Invalid
+
+                        if isinstance(exc, Invalid):
+                            turns = [
+                                *turns,
+                                {
+                                    "role": "system",
+                                    "content": f"Invalid query field: {exc.key}. Reconstruct the query from the caller. Check enums, references and exact contiguous evidence for every new field. Use separate alternatives for different items and quantity only for explicit identical repeats.",
+                                },
+                            ]
                         if len(draft["parts"]) == 1 and not draft["parts"][0].get(
                             "claims"
                         ):

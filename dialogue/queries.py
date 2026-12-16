@@ -422,6 +422,16 @@ class Book:
                     old.get(k) if k not in reset else None,
                     wire=wire,
                 )
+            # No implicit single item in an aggregate. A missing count on
+            # a priced total is a failed proposal, never a unit-price total.
+            if (
+                q.fact == "total"
+                and q.family in ("locker", "transfer")
+                and len(q.alternatives) < 2
+                and "quantity" not in values
+                and values.get("direction") != "inward"
+            ):
+                raise Invalid("quantity")
             inherited.append({k: ref for k in sorted(copied)})
             # Two independent fully specified requests can both be live.
             # A revision, selection or reset instead focuses the new result.
@@ -550,7 +560,7 @@ MANDATORY exception to directory, default and claims rules. The full tariff for 
         + "\n".join(schema)
         + """
 Use exactly one of these operation strings: new, compare, revise, retain, return_to_previous. Put operation INSIDE query, not on the part. A comparison is ONE query, even if requesting a total. Include the exact part question.
-Every shared or alternative field is [typed_value,"exact contiguous words copied from current caller"] or the string "uncertain" or "missing". Omit absent fields entirely. Do not fill defaults yourself. Always emit the partial query even if fields are missing. Code alone decides which fields need clarification. Never infer quantity from the number of alternatives. Speak no secrets. Use lower-case enums, JSON boolean callable (true allows early withdrawal, false waives it), integer age OR customer_category, amounts as whole units per transaction/deposit (lakh=100000, crore=10000000), quantity value {"identical":3} ONLY for three identical items with explicit repeat evidence. Omit quantity for a single item. FCNR needs residency fcnr and currency, no category/callable. Tenure value is {"value":2,"unit":"year"} (day/month/year singular), or {"base":{"value":6,"unit":"month"},"increment":{"value":2,"unit":"day"}}. Never calculate.
+Every shared or alternative field is [typed_value,"exact contiguous words copied from current caller"] or the string "uncertain" or "missing". Omit absent fields entirely. Do not fill defaults yourself. Always emit the partial query even if fields are missing. Code alone decides which fields need clarification. Never infer quantity from the number of alternatives. Speak no secrets. Use lower-case enums, JSON boolean callable (true allows early withdrawal, false waives it), integer age OR customer_category, amounts as whole units per transaction/deposit (lakh=100000, crore=10000000), quantity value {"identical":N} for N identical items (N is a positive integer). For a single-member total you MUST include quantity with the caller's count evidence. Use fee or rent for unit prices. FCNR needs residency fcnr and currency, no category/callable. Tenure value is {"value":2,"unit":"year"} (day/month/year singular), or {"base":{"value":6,"unit":"month"},"increment":{"value":2,"unit":"day"}}. Never calculate.
 Use operation new for independent requests. For compare put common fields in shared and all members in order in alternatives e.g. [{"fields":{"direction":["inward","receive"]}},{"fields":{"direction":["outward","send"]}}]. Do not repeat shared keys. Use fact difference for differences, total for combined or repeated charges, cheapest for lowest cost.
 For revise (including clarifications) set ref to prior public query ID, retain:["*"] for unchanged fields or list specific names, put only changes in shared. Within-turn amounts can use {"base":500,"increment":1}. Relative amount value {"add":-500}, relative tenure value {"add":{"value":1,"unit":"month"}}. Use retain or return_to_previous operations for unchanged references. Select one member with .1, .2 etc e.g. "deposit_1.2". Use the exact ref printed beside the selected member. No new evidence is required for retained fields. Never copy previous values into changes. Relative changes use the prior ref. All tenure objects are INSIDE the value/evidence pair. If a phrase spans multiple fields, a single continuous caller quote covering the phrase is valid for each. Never invent a ref.
 Short follow-ups in ANY language change only the stated field. Keep the entire earlier member by ref, even if the caller omits the product name. Only explicit resets use reset:{"amount":"ignore the amount"} or reset:{"*":"unrelated request"} with exact caller words. Never assume a reset. If the choice is unclear omit ref, code asks.
@@ -566,6 +576,10 @@ Example queries (illustrative only):
 {"family":"transfer","operation":"compare","fact":"total","shared":{"channel":["imps","IMPS"],"direction":["outward","send"]},"alternatives":[{"fields":{"amount":[9000,"9,000"]}},{"fields":{"amount":[12500,"12,500"]}}]}
 {"family":"transfer","operation":"new","fact":"total","shared":{"quantity":[{"identical":3},"three times"],"amount":[6000,"6000 each"],"channel":["neft","NEFT"],"direction":["outward","send"]}}
 For two tenures e.g. 6 और 9 महीने, use alternatives [{"fields":{"tenure":[{"value":6,"unit":"month"},"6"]}},{"fields":{"tenure":[{"value":9,"unit":"month"},"9 महीने"]}}].
+Keep every expressed condition, even for incomplete queries. Sending (भेजना, bhejna) is outward, receiving is inward. Count words in any language qualify as repeat evidence for identical items. A size and a branch category are independent dimensions. For coordinated lists use the exact individual words as evidence.
+{"family":"locker","operation":"new","fact":"total","shared":{"quantity":[{"identical":5},"पाँच"],"size":["medium","मध्यम"],"location_category":["d","श्रेणी डी"]}}
+{"family":"transfer","operation":"new","fact":"total","shared":{"direction":["outward","भेजूँ"],"quantity":[{"identical":2},"दो बार"],"amount":[30000,"तीस हज़ार"]}}
+{"family":"locker","operation":"compare","fact":"difference","shared":{"location_category":["a","category A"]},"alternatives":[{"fields":{"size":["medium","medium"]}},{"fields":{"size":["extra large","extra large"]}}]}
 When selecting an earlier member unchanged, use retain for the current selection, return_to_previous to go back. Never issue a price claim for these queries.
 """
     )
