@@ -41,3 +41,11 @@ Gate passed 102 tests across strict serialization, cache bytes, answer flow, wri
 The [option selector](../../dialogue/options.py) checks product, attribute, effective date and fixed conditions, then varies one named dimension. It reads two or three compatible published rows together with their sources. Conflicts and larger sets ask for a distinction. An explicit all-values field in a structured lookup expands against that field's finite domain. Ordinary omissions still use the material-field rules. The feature has no action path.
 
 The [option cases](../../tests/test_public_options.py), strict plan, material selection, executor, inheritance, agenda and live adapter suites passed 150 tests. Ruff passed. The new tests cover first and later fees, two account variants, unspecified versus both directions and larger or mixed sets.
+
+## Stage 4 · Spoken language and handoffs
+
+The [speech checks](../../dialogue/spoken.py) run after validation of the original passage. Non-English prose must pass the language, number, polarity and qualifier checks before playback. A failed check withholds the proposal. Local templates translate common tariff phrases while retaining the cited product names and prices. The code cannot prove arbitrary translations semantically equivalent. Proper names, banking acronyms and some technical terms remain in English.
+
+The [call plan](../../control/conversation.py) speaks localized topics. The durable summary is still available to the receiving team, and the [adapter](../../control/local.py) no longer prefixes it to the spoken receipt. Verification, consent, writes and queue receipt checks are unchanged. One regression test caught a loss of specificity in the English UPI cooling period wording. Preserved that term.
+
+Gate passed 215 tests covering localized speech, options, inheritance, live adapter, transfer, queue and conversation behavior. Ruff passed.

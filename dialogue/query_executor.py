@@ -113,7 +113,13 @@ def calculate(fact, amounts, lang, rates):
     if len(amounts) == 2 or fact == "difference":
         delta = max(amounts) - min(amounts)
         label = (
-            number(delta) + " percentage point" + ("s" if delta != 1 else "")
+            number(delta)
+            + choose(
+                lang,
+                " percentage point" + ("s" if delta != 1 else ""),
+                " प्रतिशत अंक",
+                " percentage point" + ("s" if delta != 1 else ""),
+            )
             if rates
             else "₹" + number(delta)
         )

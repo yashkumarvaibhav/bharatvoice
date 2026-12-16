@@ -27,6 +27,7 @@ from dialogue.routing import (
     reference_question,
     resolve_team,
 )
+from dialogue.spoken import local_sentence, spoken_claim, translation
 from voice.early import current_claim
 from voice.timing import mark
 
@@ -570,6 +571,27 @@ def propose(model, q, lang, history, complete, schema, make_part):
                         len(work) > 1,
                         diag["conflicts"],
                     )
+                    if (
+                        structured
+                        and lang == "en"
+                        and statements
+                        and not bindings
+                        and not all(local_sentence(line, lang) for line in statements)
+                    ):
+                        raise Rejected("language")
+                    if (
+                        structured
+                        and lang != "en"
+                        and statements
+                        and not bindings
+                        and c.get("passage_id")
+                    ):
+                        original = approved_passages()[c["passage_id"]]
+                        if original["id"] not in pids:
+                            raise Rejected("translation source")
+                        statements = [
+                            translation(original["text"], c.get("say", ""), lang)
+                        ]
                 except Rejected as exc:
                     lost = True
                     diag["rejections"].append(str(exc))
@@ -611,7 +633,8 @@ def propose(model, q, lang, history, complete, schema, make_part):
                     diag["cells"].extend(
                         pid
                         for pid in pids
-                        if bound.FINANCE.search(approved_passages()[pid]["text"])
+                        if not (structured and lang != "en")
+                        and bound.FINANCE.search(approved_passages()[pid]["text"])
                         and approved_passages()[pid]["text"] in statements
                     )
                 sources.update({pid: approved_passages()[pid] for pid in pids})
@@ -653,6 +676,12 @@ def propose(model, q, lang, history, complete, schema, make_part):
                                 [bound.index()[0][b["row"]]],
                             )
                         else:
+                            if structured and lang != "en":
+                                translated = spoken_claim(
+                                    bound.index()[0][b["row"]], lang, b["text"]
+                                )
+                                if translated != b["text"]:
+                                    b.update(text=translated, localized=True)
                             traces[member, b["row"]] = b
                             lines.append(b["text"])
                 else:
@@ -742,6 +771,8 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 diag["outcomes"].append("clarify")
                 if not prompt:
                     prompt = bound.question(p.get("clarify", ""), lang)
+                if structured and prompt and not local_sentence(prompt.text, lang):
+                    prompt = None
                 ask(question, prompt)
             elif status == "not_in_kb":
                 if (
