@@ -11,6 +11,7 @@ from functools import cache
 from dialogue.answers import approved_passages
 from dialogue.binding import attributes
 from dialogue.cache_checks import literal
+from dialogue.calculation import compare, eligibility, quantity, threshold
 from dialogue.call_state import BOTH, DIMENSIONS, explicit
 from dialogue.conditions import CARDS, DANGER
 from dialogue.grounding import Rejected
@@ -598,66 +599,27 @@ def render(r, lang, template=None):
 
 def derived(rows, q, frame, lang, op=""):
     """Only like-for-like flat tariffs and stated percentage bases."""
-    if len(rows) == 2:
-        a, b = rows
-        comparable = (
-            a["unit"] == b["unit"]
-            and a["unit"] in {"INR", "%"}
-            and a["attribute"] == b["attribute"]
-            and a["family"] == b["family"]
-            and (
-                a["conditions"].get("currency") == b["conditions"].get("currency")
-                or a["unit"] == "%"
-            )
-            and all(
-                bool(re.search(pattern, a["display_text"], re.IGNORECASE))
-                == bool(re.search(pattern, b["display_text"], re.IGNORECASE))
-                for pattern in (r"up ?to", r"per month", r"per transaction")
-            )
-            and all(
-                r["value"] is not None
-                and not re.search(
-                    "whichever|minimum|subject to|maximum|\\bor\\b",
-                    r["display_text"],
-                    re.IGNORECASE,
-                )
-                for r in rows
-            )
-        )
-        if not comparable:
-            return ""
-        x, y = [Decimal(str(r["value"])) for r in rows]
+    if len(rows) == 1 and rows[0]["attribute"] == "non-maintenance charges":
+        rule = rows[0]["display_text"]
         if (
-            op == "sum"
-            and a["unit"] == "INR"
-            and re.search(r"total|sum|together|कुल|jod", q, re.IGNORECASE)
+            rule.lower().startswith("waived if")
+            and re.search(r"\bactive farm loan\b", rule, re.IGNORECASE)
+            and re.search(r"\bactive (?:au |au sfb )?farm loan\b", q, re.IGNORECASE)
+            and re.search(r"\bau(?: sfb)?\b", q, re.IGNORECASE)
+            and not re.search(
+                r"\b(?:no|not|inactive|without|expired|nahi|closed)\b|नहीं",
+                q,
+                re.IGNORECASE,
+            )
         ):
-            total = "₹" + number(x + y)
             return local(
                 lang,
-                f"The sum of those fees is {total}.",
-                f"कुल शुल्क {total} है।",
-                f"Total fees {total} hai.",
+                "Under that condition the charge is waived.",
+                "इस शर्त पर शुल्क माफ़ है।",
+                "Is shart par charge maaf hai.",
             )
-        if x == y:
-            return local(
-                lang,
-                "The two values are the same.",
-                "दोनों में कोई अंतर नहीं है।",
-                "Dono mein koi farak nahi hai.",
-            )
-        diff = number(abs(x - y))
-        value = (
-            "₹" + diff
-            if a["unit"] == "INR"
-            else diff + " percentage point" + ("s" if diff != "1" else "")
-        )
-        return local(
-            lang,
-            f"The difference is {value}.",
-            f"अंतर {value} है।",
-            f"Farak {value} hai.",
-        )
+    if len(rows) >= 2:
+        return compare(rows, q, lang, op)
     if (
         len(rows) != 1
         or rows[0]["unit"] not in ("INR", "%")
@@ -668,18 +630,11 @@ def derived(rows, q, frame, lang, op=""):
     display = r["display_text"]
     price = Decimal(str(r["value"]))
     total = None
-    if r["unit"] == "INR" and re.search(
-        r"per (?:successful |duplicated physical )?(?:transaction|redemption|statement|cheque)|/\s*transaction",
-        display,
-        re.IGNORECASE,
-    ):
-        text = digits(number_words(q))
-        counts = re.findall(
-            r"\b(\d{1,3}) (?:successful |alag |सफल )?(?:transactions?|redemptions?|successful|times|cheques?|statements?|बार|लेनदेन|सफल)",
-            text,
-        )
-        if counts and 1 < int(counts[-1]) <= 100:
-            total = price * int(counts[-1])
+    count = quantity(r, q)
+    if count > 1 and r["unit"] == "INR":
+        total = price * count
+    if result := threshold(r, frame, lang):
+        return result
     if (
         r["unit"] == "%"
         and not re.search(
@@ -723,6 +678,8 @@ def derived(rows, q, frame, lang, op=""):
     value = "₹" + number(total)
     if "gst" in display.lower():
         value += " + GST"
+    if count > 1:
+        value = f"{count} × ₹{number(price)} = {value}"
     return local(
         lang, f"That comes to {value}.", f"कुल {value} है।", f"Total {value} hai."
     )
@@ -771,7 +728,10 @@ def bind(c, frame, q, lang, history, multiple=False, events=None):
             )
         return [], [], [], prompt
     if not rows:
-        return [description(p, c, q, history, lang)], [p["id"]], [], None
+        lines = [description(p, c, q, history, lang)]
+        if conclusion := eligibility(p, q, lang):
+            lines.append(conclusion)
+        return lines, [p["id"]], [], None
     for r in rows:
         if conflict := contradictions().get(identity(r)):
             issue(events, "conflicting_publication", "clarify", conflict)
@@ -1041,3 +1001,104 @@ def operands(claims, request, context):
         if cited[i] not in [rows.get(c.get("row_id")) for c, _, _ in result]
     )
     return result
+
+
+def prefer_sheet(claims, frame, q, events):
+    """Find dated equivalents by product, attribute and variant, never by value.
+    Keep product-only rules distinct from the dated tariff.
+    """
+    rows, by_source = index()
+    output = []
+    for c in claims:
+        source = approved_passages().get(c.get("passage_id"))
+        row = rows.get(c.get("row_id"))
+        if not row and source and len(by_source.get(source["id"], [])) == 1:
+            row = by_source[source["id"]][0]
+        if row and row["effective_date"] or not row and not source:
+            output.append(c)
+            continue
+        if row:
+            product, attribute, variant = (
+                row["product"],
+                row["attribute"],
+                key(row["variant"]),
+            )
+            source = approved_passages()[row["source_passages"][0]]
+        else:
+            heading = key(source["section"][0]) if source["section"] else ""
+            if not (
+                "savings" in heading
+                and re.search(
+                    r"\b(?:A[QM]B|average (?:monthly|quarterly) balance|balance requirement)\b",
+                    source["text"],
+                    re.IGNORECASE,
+                )
+            ):
+                output.append(c)
+                continue
+            product, attribute, variant = (
+                "savings",
+                "minimum balance",
+                heading.removesuffix(" savings"),
+            )
+        if product == "savings" and attribute in {
+            "average monthly balance (amb)",
+            "savings account balance",
+            "amb requirement",
+        }:
+            attribute = "minimum balance"
+        if product == "savings" and attribute in {
+            "annual debit card fee",
+            "debit card fee",
+        }:
+            product, attribute, variant = (
+                "debit card",
+                "annual fee",
+                variant + " savings",
+            )
+        peers = [
+            r
+            for r in rows.values()
+            if r["effective_date"]
+            and r["product"] == product
+            and r["attribute"] == attribute
+            and key(r["variant"]) == variant
+            and applicable(r, frame)
+        ]
+        if not peers:
+            output.append(c)
+            continue
+        same = len({(r["unit"], r["display_text"]) for r in peers}) == 1
+        if not same:
+            output.append(c)
+            continue
+        text = source["text"]
+        alternatives = re.search(
+            r"\b(?:alternative|eligibility|qualify|instead|fd|criteria|option)\b|विकल्प|पात्रता",
+            q,
+            re.IGNORECASE,
+        )
+        if peers[0]["value"] == 0 and re.search(
+            r"no minimum balance|zero balance", text, re.IGNORECASE
+        ):
+            output.extend({"row_id": r["id"]} for r in peers)
+            output.append(c)
+            continue
+        if (
+            not alternatives
+            and any(
+                tag in text.upper() and tag in peers[0]["display_text"]
+                for tag in ("AMB", "AQB")
+            )
+            and str(peers[0]["value"]) in re.findall(r"\d+", text.replace(",", ""))
+        ):
+            output.extend({"row_id": r["id"]} for r in peers)
+            output.append(c)
+            continue
+        issue(events, "dated_tariff", "preferred", peers)
+        output.extend({"row_id": r["id"]} for r in peers)
+        if alternatives and re.search(
+            r"\b(?:FD|alternative|eligibility)\b", text, re.IGNORECASE
+        ):
+            output.append(c | {"_criterion": True})
+    return output

@@ -134,3 +134,110 @@ def test_term_arithmetic():
     assert s.apply("दो दिन और")["tenure"] == [368]
     assert s.apply("two more days")["tenure"] == [370]
     assert s.apply("one year plus two months")["tenure"] == [425]
+
+
+@pytest.mark.parametrize(
+    "lang,q,n",
+    [
+        ("en", "Total for two duplicate physical statements", 2),
+        ("hi", "तीन डुप्लिकेट स्टेटमेंट का कुल शुल्क", 3),
+        ("hinglish", "do duplicate statements ka total", 2),
+    ],
+)
+def test_count(lang, q, n):
+    rid = "rates-5-0-37:1"
+    for ids in ([rid], [rid] * n):
+        text, d = spoken(q, *ids, lang=lang)
+        assert "₹100" in text and f"{n} × ₹100 = ₹{n * 100}" in text
+        assert d["operands"] == [{"row": rid, "count": n}]
+
+
+@pytest.mark.parametrize("order", ["regular and senior", "senior vs regular"])
+def test_rate_delta(order):
+    text, d = spoken(
+        f"Compare {order} domestic callable FD rates for 15 months",
+        "rates-2-0-10:1",
+        "rates-2-0-10:2",
+    )
+    assert "0.5 percentage points" in text and "7.10%" in text and "7.60%" in text
+    assert all(category in text for category in ("regular", "senior", "per annum"))
+    assert len(d["bindings"]) == 2
+
+
+def test_minimum_tie_sum_and_shared_id():
+    q = "Which annual fee is cheapest for Altura, Altura Plus and Vetta?"
+    text, d = spoken(q, "rates-5-0-4:1", "rates-5-0-2:1")
+    assert all(
+        s in text
+        for s in ["₹199", "₹499", "₹2,999", "Altura credit card has the lowest"]
+    )
+    text, _ = spoken(
+        "Which is cheapest Xcite Ace or Xcite Ultra annual fee?",
+        "rates-5-0-9:1",
+        "rates-5-0-10:1",
+    )
+    assert "tie" in text and "Ace" in text and "Ultra" in text
+    text, _ = spoken(
+        "Total annual fee for Altura, Altura Plus and Vetta?", "rates-5-0-4:1"
+    )
+    assert "₹3697" in text
+    text, d = spoken("Total outward IMPS fees on ₹20,000 and ₹40,000", "rates-7-0-6:3")
+    assert (
+        len(d["bindings"]) == 2
+        and "₹10" in text
+        and "20,000" in text
+        and "40,000" in text
+    )
+
+
+def test_mismatched_basis_and_threshold():
+    from dialogue.bound import derived, index
+
+    r = index()[0]["rates-5-0-34:2"]
+    for changed in (
+        {"display_text": "₹199 per transaction"},
+        {"display_text": "₹199 + GST per month"},
+        {"conditions": {"currency": "usd"}},
+        {"unit": "%"},
+    ):
+        assert not derived([r, r | changed], "total", {}, "en", "sum")
+    for n, word in [(999, "below"), (1000, "meets")]:
+        text, _ = spoken(
+            f"Does ₹{n} meet the minimum deposit for an FD?", "casa-t28-1:1"
+        )
+        assert word in text
+
+
+def test_dated_balance_precedes_undated_quarterly_prose():
+    from dialogue.answers import approved_passages
+
+    q = "What is the minimum balance for Swadesh savings?"
+    p = approved_passages()["casa-t9-1"]
+    claims = [
+        {"passage_id": p["id"], "quote": p["text"], "say": p["text"]},
+        {"row_id": "casa-t10-1:1"},
+    ]
+    with patch(
+        "dialogue.generation.completion",
+        return_value={"parts": [{"type": "public", "question": q, "claims": claims}]},
+    ):
+        reply = propose(Model("openai"), q, "en")[0].reply
+    assert (
+        "5,000 AMB" in reply.text
+        and "AQB" not in reply.text
+        and "10,000" not in reply.text
+    )
+    assert all(p["effective_date"] for p in reply.citations)
+
+
+def test_eligibility_and_waiver_limits():
+    from dialogue.answers import approved_passages
+    from dialogue.bound import derived, index
+    from dialogue.calculation import eligibility
+
+    rule = approved_passages()["casa-p431"]
+    assert "is met" in eligibility(rule, "age 17", "en")
+    assert "not met" in eligibility(rule, "age 18", "en")
+    waiver = index()[0]["casa-t4-2:1"]
+    assert "waived" in derived([waiver], "with an active farm loan at AU", {}, "en")
+    assert not derived([waiver], "without an active farm loan at AU", {}, "en")

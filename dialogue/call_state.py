@@ -3,8 +3,8 @@
 import re
 from functools import cache
 
-from dialogue.operations import BACK, CLEAR, Operation, reference, resolve
 from dialogue.conditions import CARDS, SAVINGS, senior_rule
+from dialogue.operations import BACK, CLEAR, Operation, reference, resolve
 from dialogue.quantities import caller_age, number_words
 from kb.rate_slots import amount, callable_mode, digits, duration
 from kb.rate_table import key, publication

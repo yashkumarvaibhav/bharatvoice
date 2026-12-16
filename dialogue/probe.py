@@ -7,6 +7,7 @@ from time import monotonic
 from dialogue import bound
 from dialogue.answers import DIGEST, Reply, approved, approved_passages, say
 from dialogue.cache_writer import CLAUSES, public_only
+from dialogue.calculation import quantity, requested
 from dialogue.call_state import CallState, update
 from dialogue.evidence import LANG
 from dialogue.grounding import Rejected
@@ -333,10 +334,13 @@ def propose(model, q, lang, history, complete, schema, make_part):
             traces = {}
             prompt = None
             lost = False
+            claims = bound.prefer_sheet(
+                p.get("claims", []), context, focus, diag["conflicts"]
+            )
             work = (
-                bound.operands(p.get("claims", []), state.request, context)
+                bound.operands(claims, state.request, context)
                 if focus == caller
-                else [(c, context, None) for c in p.get("claims", [])]
+                else [(c, context, None) for c in claims]
             )
             for c, case, member in work:
                 try:
@@ -357,11 +361,22 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 if request:
                     prompt = prompt or request
                     continue
+                if c.get("_criterion"):
+                    prefix_label = bound.local(
+                        lang,
+                        "Separate product eligibility criterion: ",
+                        "उत्पाद की अलग पात्रता शर्त: ",
+                        "Alag product eligibility condition: ",
+                    )
+                    for b in bindings:
+                        b["text"] = prefix_label + b["text"]
+                    statements = [prefix_label + line for line in statements]
                 if not bindings:
                     diag["cells"].extend(
                         pid
                         for pid in pids
                         if bound.FINANCE.search(approved_passages()[pid]["text"])
+                        and approved_passages()[pid]["text"] in statements
                     )
                 sources.update({pid: approved_passages()[pid] for pid in pids})
                 if bindings:
@@ -421,6 +436,10 @@ def propose(model, q, lang, history, complete, schema, make_part):
             diag["mismatches"] += corrected
             if traces:
                 rows = bound_rows
+                diag.setdefault("operands", []).extend(
+                    {"row": r["id"], "count": quantity(r, focus)} for r in rows
+                )
+
                 short = bound.compact(rows, context, focus, lang)
                 if (
                     short
@@ -436,6 +455,20 @@ def propose(model, q, lang, history, complete, schema, make_part):
                     rows, focus, context, lang, p.get("operation", "")
                 ):
                     lines.append(extra)
+                    diag.setdefault("conclusions", []).append(extra)
+                elif (
+                    requested(focus)
+                    and len(rows) > 1
+                    and not any(bound.exception_pair(r, t) for r in rows for t in rows)
+                ):
+                    lines.append(
+                        bound.local(
+                            lang,
+                            "Those terms have different bases, so I cannot combine them.",
+                            "इन शर्तों का आधार अलग है, इसलिए इनकी गणना साथ नहीं कर सकती।",
+                            "In sharton ka basis alag hai, isliye saath calculate nahi kar sakti.",
+                        )
+                    )
             if lines:
                 if traces:
                     blocks.append((len(result), lines, list(traces.values()), extra))
