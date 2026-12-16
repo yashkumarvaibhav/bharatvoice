@@ -227,6 +227,11 @@ def select(c, frame, question, lang, multiple):
         )
         and rid
         and not multiple
+        and not re.search(
+            r"cheaper|costlier|lower|higher|कम है|ज़्यादा है|kam hai",
+            question,
+            re.IGNORECASE,
+        )
         and "gst" not in attrs
         and not (
             any("interest" in name for name in attrs)
@@ -713,3 +718,25 @@ def outside_term(last_rows, previous, frame, question):
     return bool(rows) and not min(
         v["conditions"]["tenure_min_days"] for v in rows
     ) <= frame["tenure"][0] <= max(v["conditions"]["tenure_max_days"] for v in rows)
+
+
+def missing_dimension(rows, frame, question, lang):
+    """Two different prices for one unspecified condition are not a comparison."""
+    if (
+        len(rows) < 2
+        or len({(r["product"], r["attribute"], r["variant"]) for r in rows}) != 1
+    ):
+        return None
+    if (
+        len({r["value"] for r in rows}) == 1
+        or BOTH.search(canonical(question))
+        or re.search(
+            r"slabs?|branches|categories|range|अलग-अलग|सभी", question, re.IGNORECASE
+        )
+    ):
+        return None
+    for name in ("vehicle", "location_category", "size", "direction", "occurrence"):
+        choices = {r["conditions"].get(name) for r in rows}
+        if name not in frame and None not in choices and len(choices) > 1:
+            return clarify(rows, lang)
+    return None

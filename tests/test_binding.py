@@ -411,3 +411,25 @@ def test_wrong_attribute_is_flagged_even_if_correctly_rendered():
         assert any(x["rubric"] == "R1c" and not x["pass"] for x in checks)
         if case["expected_rows"]:
             assert any(x["rubric"] == "R2c" and not x["pass"] for x in checks)
+
+
+def test_quoted_comparison_survives_clarification():
+    state = CallState()
+    state.apply("Compare Vetta and Zenith")
+    state.remember(["rates-5-0-4:1", "rates-5-0-5:1"])
+    state.apply("And the markup?")
+    state.remember([])
+    assert state.apply("the cheaper one")["variants"] == ["vetta"]
+    assert state.apply("the other one")["variants"] == ["zenith"]
+
+
+def test_distinct_price_options_require_a_choice(monkeypatch):
+    q = "medium locker annual rent"
+    fake(monkeypatch, [raw(draft(q, "rates-4-1-7:1", "rates-4-1-7:2"))])
+    item = propose(Model("openai"), q, "en")[0]
+    assert (
+        item.reply.kind == "clarify"
+        and "category A" in item.reply.text
+        and "category B" in item.reply.text
+        and "₹" not in item.reply.text
+    )

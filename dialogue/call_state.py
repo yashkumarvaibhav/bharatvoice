@@ -86,6 +86,10 @@ def update(previous, text):
     q = re.sub(r"\bpounds?\b|पाउंड", "gbp", q)
     q = re.sub(r"\beuros?\b|यूरो", "eur", q)
     q = re.sub(r"second[- ]hand", "used", q)
+    for word, letter in zip(("ए", "बी", "सी", "डी"), "abcd", strict=True):
+        q = q.replace(word + " category", letter + " category").replace(
+            "category " + word, "category " + letter
+        )
     products = list(dict.fromkeys(family(v) for v in PRODUCT.findall(q)))
     variants = ordered(variants_in_table(), q.replace("विद्यार्थी", "student"))
     # Longest-first matching already consumed nested words. Keep a
@@ -242,9 +246,41 @@ class CallState(list):
         self.items = []
         self.held = []
         self.last_rows = ()
+        self.prices = {}
         for caller, _ in history:
             self.apply(caller)
 
+    def remember(self, ids):
+        self.last_rows = tuple(dict.fromkeys(ids))
+        rows = [r for r in publication()["rows"] if r["id"] in self.last_rows]
+        if (
+            len(rows) >= 2
+            and len({(r["family"], r["attribute"], r["unit"]) for r in rows}) == 1
+            and all(r["variant"] and r["unit"] in {"INR", "%"} for r in rows)
+        ):
+            self.prices = {key(r["variant"]): r["value"] for r in rows}
+
     def apply(self, caller):
-        self.frame = update(self.frame, caller)
+        frame = update(self.frame, caller)
+        if frame.get("products") != self.frame.get("products"):
+            self.prices = {}
+        # An intervening request for clarification does not erase the
+        # comparison. Resolve a relative reference from confirmed values.
+        if len(self.prices) > 1 and set(frame.get("variants", [])) == set(self.prices):
+            low = re.search(
+                r"cheaper|lower|less expensive|कम है|kam hai", caller, re.IGNORECASE
+            )
+            high = re.search(
+                r"costlier|higher|more expensive|ज़्यादा है|zyada hai",
+                caller,
+                re.IGNORECASE,
+            )
+            if bool(low) != bool(high):
+                price = (min if low else max)(self.prices.values())
+                names = [name for name, v in self.prices.items() if v == price]
+                if len(names) == 1 and not re.search(
+                    r"which|compare|दोनों|किसका|किसकी|dono", caller, re.IGNORECASE
+                ):
+                    frame["variants"] = names
+        self.frame = frame
         return self.frame

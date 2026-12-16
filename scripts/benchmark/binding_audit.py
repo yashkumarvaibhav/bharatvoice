@@ -2,6 +2,7 @@
 
 import json
 from collections import Counter
+from pathlib import Path
 
 from scripts.benchmark import probe_validation as validation
 from scripts.benchmark import rubrics
@@ -103,5 +104,47 @@ def main():
     print(json.dumps(output["total"]))
 
 
+def compare():
+    """Compute paired before/after checks without imputing suppressed calls."""
+    before = []
+    after = []
+    output = {
+        "bank": "SIMULATED",
+        "comparison": "offline only, excluding calls with suppressed proposals",
+    }
+    for name, file in validation.FILES.items():
+        cases = rubrics.read(Path("../logs") / file)
+        old = rubrics.read(validation.PRIVATE / (name + ".jsonl"))
+        new = rubrics.read(validation.PRIVATE / (name + "-fixed.jsonl"))
+        start = len(before)
+        for case, a, b in zip(cases, old, new, strict=True):
+            assert case["id"] == a["id"] == b["id"]
+            if any(None in t["proposals"] for t in a["turns"]):
+                continue
+            for dest, row in ((before, a), (after, b)):
+                row["tests"] = rubrics.assertions(case, row, {})
+                dest.append(row)
+        output[name] = {
+            "calls": len(before) - start,
+            "before": rubrics.aggregate(before[start:]),
+            "after": rubrics.aggregate(after[start:]),
+        }
+    output["total"] = {
+        "calls": len(before),
+        "turns": sum(len(x["turns"]) for x in before),
+        "before": rubrics.aggregate(before),
+        "after": rubrics.aggregate(after),
+    }
+    print(json.dumps(output["total"]))
+    validation.OUTPUT.with_name("replay.json").write_text(
+        json.dumps(output, indent=2) + "\n"
+    )
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+
+    if sys.argv[1:] == ["--compare"]:
+        compare()
+    else:
+        main()

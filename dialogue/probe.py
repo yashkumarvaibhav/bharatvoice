@@ -233,6 +233,23 @@ def propose(model, q, lang, history, complete, schema, part):
                 sources.update({pid: approved_passages()[pid] for pid in pids})
                 lines.extend(statements)
                 traces.update({b["row"]: b for b in bindings})
+            if (
+                traces
+                and not lost
+                and (
+                    options := bound.missing_dimension(
+                        [bound.index()[0][rid] for rid in traces], context, focus, lang
+                    )
+                )
+            ):
+                prompt = prompt or options
+                lines = [
+                    s for s in lines if s not in {b["text"] for b in traces.values()}
+                ]
+                sources = {
+                    pid: p for pid, p in sources.items() if pid not in bound.index()[1]
+                }
+                traces.clear()
             diag["bindings"].extend(traces.values())
             corrected = sum(b["corrected"] for b in traces.values())
             diag["mismatches"] += corrected
@@ -316,7 +333,7 @@ def propose(model, q, lang, history, complete, schema, part):
         ):
             mark("first_claim")
             publish(ready, lang, result[0].reply.citations[0])
-        state.last_rows = tuple(dict.fromkeys(b["row"] for b in diag["bindings"]))
+        state.remember([b["row"] for b in diag["bindings"]])
         diag["status"] = "checked"
         return result
     except (
