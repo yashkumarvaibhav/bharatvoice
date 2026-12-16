@@ -41,7 +41,13 @@ def public_only(q, *, planning=False):
         not redact(q)
         or UNSAFE.search(q)
         or IDENTIFIER.search(
-            re.sub(r"(?:last four|आखिरी चार)(?!\s*\d)", "", q) if planning else q
+            re.sub(
+                r"(?:last four|आखिरी चार)(?!\s*\d)|(?<=what )i owe\b|\bemail(?= (?:delivery|service|charges?|fees?))",
+                "",
+                q,
+            )
+            if planning
+            else q
         )
         or re.search(
             r"(?<![₹\d])\b\d{4}\b(?!\s*(?:rupees?|inr|rs|रुपये))", re.sub(r"₹\s+", "₹", q)
@@ -261,6 +267,7 @@ def answer(model, instruction, data, cap):
     if model.name != "openai":
         raise Rejected("provider")
     deadline = monotonic() + (min(3.0, LIMIT) if data.get("correction") else LIMIT)
+    deadline = min(deadline, data.get("deadline", deadline))
     turns = messages(instruction, data)
     from dialogue.answers import DIGEST
 

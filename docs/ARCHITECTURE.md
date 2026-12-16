@@ -1,8 +1,14 @@
-# BharatVoice public answers · D-075
+# BharatVoice call planning · 07f
 
 All banking, identity verification, card changes, audit events and queues are SIMULATED. The public product corpus is independent of the customer workbook.
 
 ## Whole-KB writer
+
+07f sends redacted caller requests and non-data agent context to one [planner](../dialogue/planner.py). It uses the approved corpus and latest public conditions. Public claims need quotes. Personal and action proposals use closed names. Only Control can authorise the bank operation. No verification value, bank result or confirmation target is added to planner history. The [call plan](../control/conversation.py) returns public speech, drains held reads after verification and waits for a separate bound confirmation before any write. It transfers one outstanding team directly or asks for a choice. Only a durable receipt closes the call.
+
+[Quantity checks](../dialogue/quantities.py) account for caller conditions. A unique matching tariff row can trigger a correction. A single batch correction has at most three seconds within a 6.8-second writer deadline. See the [report](reports/07f-flow-precision.md).
+
+## Historical D-075 writer
 
 D-075 supersedes the historical routing and rendering designs below. [The probe](../dialogue/probe.py) serializes all approved passages in source order, including prices. The JSON contract carries the caller question, status, claims and clarification for each part, plus a top-level reply. A claim contains one passage ID, quote and spoken sentence. The unchecked top-level reply never goes to speech. The caller language and instruction to omit unsolicited effective dates follow the stable prefix. The [writer](../dialogue/cache_writer.py) sends alternating public caller and assistant messages from this call. It attempts GPT-6.2 Sol low, then Muse Ember 1.1 low on failure or an unavailable reservation. The normal app deadline is eight seconds per writer request including fallback. The whole-KB path is independent of the historical retrieval token threshold and frozen menu.
 

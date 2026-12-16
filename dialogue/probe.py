@@ -4,6 +4,7 @@ import json
 import re
 from decimal import Decimal
 from functools import cache
+from time import monotonic
 
 from dialogue.answers import DIGEST, Reply, approved, approved_passages, say
 from dialogue.binding import FREE, attributes
@@ -289,6 +290,7 @@ def propose(model, q, lang, history, complete, schema, part):
     }
     data = {
         "mode": "CACHE",
+        "deadline": monotonic() + 6.8,
         "planning": True,
         "conditions": condition_state([q for q, _ in prior] + [caller]),
         "caller": caller,
@@ -394,7 +396,7 @@ def propose(model, q, lang, history, complete, schema, part):
                     pid = c["passage_id"]
                     sources[pid] = approved_passages()[pid]
                     line = re.sub(
-                        r"^(?:(?:yes|haan|han|ji|हाँ|हां|जी)\s*[,!.।:—-]\s*)+",
+                        r"^(?:(?:yes|haan|han|ji|हाँ|हां|जी)(?=\s|[,!.।:—-]|$)[\s,!.।:—-]*)+",
                         "",
                         c["say"].strip(),
                         flags=re.IGNORECASE,

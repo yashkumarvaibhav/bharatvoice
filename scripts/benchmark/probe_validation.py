@@ -16,8 +16,8 @@ FILES = {
     "singles": "eval-v5/val/val-90.jsonl",
     "hard": "eval-hard/val/hard-val-as-conv.jsonl",
 }
-PRIVATE = budget.PATH.parent / "07e-validation"
-OUTPUT = Path("bench/results-07e/validation.json")
+PRIVATE = budget.PATH.parent / "07f-validation"
+OUTPUT = Path("bench/results-07f/validation.json")
 
 
 def summarize(rows):
@@ -64,12 +64,13 @@ def summarize(rows):
 
 
 def main():
-    if not all(os.getenv(k) for k in ("OPENAI_API_KEY", "META_MODEL_API_KEY")):
-        raise RuntimeError("Supply both development credentials")
+    if not all(os.getenv(k) for k in ("OPENAI_API_KEY_DEMO", "META_MODEL_API_KEY")):
+        raise RuntimeError("Supply demo and fallback credentials")
+    os.environ["OPENAI_API_KEY"] = os.environ["OPENAI_API_KEY_DEMO"]
     PRIVATE.mkdir(mode=0o700, parents=True, exist_ok=False)
     budget.PATH = PRIVATE / "ledger.sqlite3"
-    budget.CAPS.update(openai=1_000_000_000, meta=200_000_000)
-    cache_writer.LIMIT = 25
+    budget.CAPS.update(openai=2_000_000_000, meta=200_000_000)
+    cache_writer.LIMIT = 6.8
     model = Model("openai", "live")
     results = {"bank": "SIMULATED", "deadline_seconds": cache_writer.LIMIT}
     all_rows = []
@@ -77,7 +78,20 @@ def main():
         for name, filename in FILES.items():
             cases = rubrics.read(Path("../logs") / filename)
             path = PRIVATE / (name + ".jsonl")
-            rubrics.record(path, cases, model, name != "singles")
+            # Exercise LocalCall for singles too so actual delivery, summary
+            # and receipt are observable to the existing singles assertions.
+            inputs = cases
+            if name == "singles":
+                inputs = [
+                    {
+                        "id": case["id"],
+                        "language": case["language"],
+                        "type": "single",
+                        "turns": [{"say": case["question"]}],
+                    }
+                    for case in cases
+                ]
+            rubrics.record(path, inputs, model, True)
             rows = rubrics.read(path)
             for case, row in zip(cases, rows, strict=True):
                 assert case["id"] == row["id"]

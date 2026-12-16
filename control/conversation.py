@@ -119,7 +119,7 @@ class Conversation:
                 and not forbidden(q)
                 and not s.uncertain
                 and re.search(
-                    r"\b(?:(?:get|connect|transfer|put|give) me (?:to |through to )?(?:someone|somebody|a person|an? agent|the |a human|[a-z]+ team)|(?:talk|speak) (?:to|with) (?:someone|a person|a human|an? agent|the )|human agent|agent please|team se (?:baat|connect))|विभाग से बात|प्रतिनिधि से",
+                    r"\b(?:(?:get|connect|transfer|put|give) me (?:to |through to )?(?:someone|somebody|a person|an? agent|the |a human|loans?|cards?|deposits?|accounts?|payments?|investments?|insurance|support|[a-z]+ team)|(?:talk|speak) (?:to|with) (?:someone|a person|a human|an? agent|the )|human agent|agent please|(?:want|need|speak to|talk to) (?:an? )?(?:human|agent|executive|representative)|team se (?:baat|connect))|विभाग से बात|प्रतिनिधि से",
                     q,
                 )
                 and not re.search(r"don't|do not|नहीं|mat ", q)
@@ -365,7 +365,10 @@ class Conversation:
         item.private = True
         if request.intent.startswith("fd_"):
             self.holding = "fd"
-        elif request.intent.startswith("cc_") or request.intent == "statement":
+        elif request.intent.startswith("cc_") or request.intent in {
+            "statement",
+            "due_first",
+        }:
             self.holding = "credit"
         elif request.intent in {"switches", "debit_status", "pos_status"}:
             self.holding = "debit"
@@ -429,7 +432,7 @@ class Conversation:
                     self.unresolved.append(item)
                     if s.product_model:
                         item.outcome = "offered"
-                    if len(self.items) == 1 and not item.checked:
+                    if len(self.items) == 1 and not item.checked and not self.planned:
                         return reply
                     continue
             if reply.kind == "verify" and s.awaiting and s.active:
@@ -446,7 +449,7 @@ class Conversation:
                 )
                 reply = s.say(
                     "verify",
-                    f"Sure, I’ll need to verify you first for your {topics}. Please enter your code on the secure keypad.",
+                    f"Sure, to help with your {topics}, I need to verify you first. Please enter your code on the secure keypad.",
                     f"आपके {topics} के लिए पहले पहचान की पुष्टि कर लूँ। कृपया सुरक्षित कीपैड पर अपना कोड डालें।",
                     f"Aapke {topics} ke liye pehle aapko verify karna hoga. Please secure keypad par apna code daaliye.",
                 )
@@ -457,6 +460,23 @@ class Conversation:
                 ):
                     caller, public = s.public_history[-1]
                     s.public_history[-1] = (caller, unique([public, reply.text]))
+            if (
+                reply.kind == "confirm"
+                and self.planned
+                and s.pending
+                and s.pending[0].endswith("_block")
+            ):
+                action, label = s.pending
+                permanent = action == "permanent_block"
+                duration = "permanently" if permanent else "temporarily"
+                hindi = "स्थायी" if permanent else "अस्थायी"
+                mix = "permanent" if permanent else "temporary"
+                reply = s.say(
+                    "confirm",
+                    f"Shall I {duration} block your debit card ending in {label}? Payments and ATM withdrawals will stop. Please confirm on the keypad.",
+                    f"क्या मैं {label} पर समाप्त होने वाले आपके डेबिट कार्ड पर {hindi} रोक लगा दूँ? भुगतान और एटीएम निकासी बंद हो जाएँगे। कृपया कीपैड पर पुष्टि करें।",
+                    f"Kya main {label} wale debit card par {mix} block laga doon? Payments aur ATM withdrawals band ho jayenge. Please keypad par confirm kijiye.",
+                )
             if reply.kind == "confirm" and item.field == "block":
                 alternative = {
                     "en": "If you want a permanent block instead, say so before confirming.",
