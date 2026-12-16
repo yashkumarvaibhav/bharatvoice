@@ -133,6 +133,7 @@ def completion(model, stage, instruction, data, schema, cap):
         raise Rejected("provider")
     start = perf_counter()
     sample = {"stage": stage, "status": "error", "model": name}
+    ticket = None
     try:
         if model.client is None:
             model.connect()
@@ -210,6 +211,11 @@ def completion(model, stage, instruction, data, schema, cap):
         output = json.loads(choice["message"]["content"])
         sample["status"] = "ok"
         return output
+    except BaseException as exc:
+        sample["error_code"] = budget.error_code(exc)
+        raise
     finally:
+        if ticket is not None and "prompt" not in sample:
+            sample["released"] = budget.release(ticket)
         sample["ms"] = round(1000 * (perf_counter() - start))
         model.samples.append(sample)

@@ -14,7 +14,7 @@ def test_public_routes():
     assert len(data["rows"]) == len(
         json.loads((OUT / "routing.json").read_text())["rows"]
     )
-    assert all(r["route"] == "writer" and r["kind"] == "handoff" for r in data["rows"])
+    assert all(r["route"] == "writer" and r["kind"] == "clarify" for r in data["rows"])
     assert data["n"] == 30 and not data["misroutes"]
 
 

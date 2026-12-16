@@ -1,6 +1,7 @@
-"""Demo and historical reservations in integer nanodollars. Never release an uncertain charge."""
+"""Demo and historical reservations in integer nanodollars. Release failed attempts without touching settled usage."""
 
 import os
+import re
 import sqlite3
 from contextlib import closing, contextmanager
 from pathlib import Path
@@ -103,6 +104,55 @@ def reserve(provider, stage, cost, *, limit=None):
         return db.execute(
             "INSERT INTO charges VALUES(?,?,?,NULL,NULL)", (provider, stage, cost)
         ).lastrowid
+
+
+def release(ticket):
+    """Keep attempt IDs stable and never reverse a settled charge."""
+    if ticket is None:
+        return False
+    with ledger() as db:
+        return (
+            db.execute(
+                "UPDATE charges SET cost=0,prompt=0,completion=0 WHERE rowid=? AND prompt IS NULL",
+                (ticket,),
+            ).rowcount
+            == 1
+        )
+
+
+def error_code(exc):
+    """Return only a short machine code, never the provider response or message."""
+    response = getattr(exc, "response", None)
+    error = getattr(exc, "provider_error", None)
+    if response is not None:
+        try:
+            error = response.json().get("error")
+        except (ValueError, TypeError, AttributeError, RuntimeError):
+            pass
+    if isinstance(error, dict):
+        for value in (error.get("code"), error.get("type")):
+            if (
+                re.fullmatch(
+                    r"[a-z][a-z0-9_.-]{0,63}|[0-9]{1,6}", str(value), re.IGNORECASE
+                )
+                and value
+            ):
+                return str(value)
+    return (
+        f"http_{response.status_code}" if response is not None else type(exc).__name__
+    )
+
+
+@contextmanager
+def provider_attempt(ticket, sample=None):
+    """Scope failure cleanup to this call, including cancellation."""
+    try:
+        yield
+    except BaseException as exc:
+        released = release(ticket)
+        if sample is not None:
+            sample.update(error_code=error_code(exc), released=released)
+        raise
 
 
 def settle(ticket, prompt, completion, *, rates=None, cached=0, cache_rate=75):

@@ -208,6 +208,7 @@ class Model:
     def request(self, turn, state):
         start = perf_counter()
         sample = {"status": "error"}
+        ticket = None
         try:
             if self.client is None:
                 self.connect()
@@ -299,7 +300,10 @@ class Model:
             return proposal
         except Exception as exc:
             sample["status"] = type(exc).__name__
+            sample["error_code"] = budget.error_code(exc)
             raise
         finally:
+            if ticket is not None and "prompt" not in sample:
+                sample["released"] = budget.release(ticket)
             sample["ms"] = round((perf_counter() - start) * 1000)
             self.samples.append(sample)

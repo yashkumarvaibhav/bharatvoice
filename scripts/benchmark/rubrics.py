@@ -322,6 +322,7 @@ def main():
         model = Model("openai", "live")
         model.stage = "products"
         model.validation_replay = True
+        model.evaluation_headers = development_headers
         if args.whole_kb:
             os.environ["KB_CACHE_TOKENS"] = "80000"
     try:

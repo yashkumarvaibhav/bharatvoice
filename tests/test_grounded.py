@@ -192,7 +192,7 @@ def test_relevance_uses_requested_feature():
     assert not matches("23", "Effective 2026-04-23.")
 
 
-def test_writer_failure_offers_help_and_weak_query_cannot_publish(monkeypatch):
+def test_writer_failure_clarifies_and_weak_query_cannot_publish(monkeypatch):
     from dialogue import generation
     from dialogue.llm import Model
     from dialogue.session import Session
@@ -206,11 +206,11 @@ def test_writer_failure_offers_help_and_weak_query_cannot_publish(monkeypatch):
         lambda _: pytest.fail("private submission"), provider=Model("openai")
     )
     session.cascade = True
-    assert session.turn("Compare savings and FD").kind == "handoff" and stages == [
+    assert session.turn("Compare savings and FD").kind == "clarify" and stages == [
         "writer"
     ]
     stages.clear()
-    assert session.turn("Are asteroid samples insured in a locker?").kind == "handoff"
+    assert session.turn("Are asteroid samples insured in a locker?").kind == "clarify"
     assert stages == ["writer"]
 
 

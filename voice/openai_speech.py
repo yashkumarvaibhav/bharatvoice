@@ -10,7 +10,7 @@ import sqlite3
 from contextlib import AsyncExitStack, closing
 from pathlib import Path
 
-from dialogue.budget import Limit
+from dialogue.budget import Limit, provider_attempt
 from voice.providers import Transcript, language
 from voice.timing import mark
 
@@ -169,9 +169,11 @@ class Realtime:
         if self.capped:
             from dialogue.budget import reserve as charge
 
-            charge("openai", "asr", ASR_COST, limit=20)
+            ticket = charge("openai", "asr", ASR_COST, limit=20)
         # Overlapping generations never share an in-flight stream.
         async with AsyncExitStack() as stack:
+            if self.capped:
+                stack.enter_context(provider_attempt(ticket))
             if self.idle:
                 owner, ws = self.idle
                 self.idle = None
@@ -386,7 +388,6 @@ class MiniSpeech:
                 return
 
     async def speak(self, text, language):
-        import httpx
 
         if cached := self.prompts.get((language, text)):
             mark("cached")
@@ -399,11 +400,18 @@ class MiniSpeech:
         if self.capped:
             from dialogue.budget import reserve as charge
 
-            # Character-priced streaming is bounded even on cancelled synthesis.
+            # Reserve the full synthesis before opening the provider stream.
             text = spoken_labels(text)
-            charge("openai", "tts", len(text) * 15000)
+            ticket = charge("openai", "tts", len(text) * 15000)
         else:
             reserve(characters=len(text) + len(prompt))
+        with provider_attempt(ticket if self.capped else None):
+            async for pcm in self._synthesize(auth, prompt, text):
+                yield pcm
+
+    async def _synthesize(self, auth, prompt, text):
+        import httpx
+
         body = {
             "model": "gpt-4o-mini-tts",
             "voice": "coral",

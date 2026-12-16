@@ -62,6 +62,7 @@ def fake(monkeypatch, results):
         lambda *_: httpx.Client(transport=httpx.MockTransport(handler)),
     )
     monkeypatch.setattr(writer.budget, "reserve", lambda *_: 1)
+    monkeypatch.setattr(writer.budget, "release", lambda *_: True)
     monkeypatch.setattr(writer.budget, "settle", lambda *_, **kw: None)
     return requests
 

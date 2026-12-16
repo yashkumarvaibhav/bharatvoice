@@ -130,7 +130,11 @@ def client_for(model, provider):
         if model.client is None:
             if os.getenv("CI") or os.getenv("GITHUB_ACTIONS"):
                 raise Rejected("offline")
-            if os.getenv("BV_HOSTED") != "1" and os.getenv("OPENAI_API_KEY"):
+            if getattr(model, "evaluation_headers", None):
+                model.client = httpx.Client(
+                    trust_env=False, headers=model.evaluation_headers()
+                )
+            elif os.getenv("BV_HOSTED") != "1" and os.getenv("OPENAI_API_KEY"):
                 model.client = httpx.Client(
                     trust_env=False,
                     headers={"Authorization": "Bearer " + os.environ["OPENAI_API_KEY"]},
@@ -157,6 +161,8 @@ def read_stream(model, provider, url, request, deadline, events, cancelled):
                 timeout=max(0.01, deadline - monotonic()),
             ) as response,
         ):
+            if response.is_error:
+                response.read()
             response.raise_for_status()
             for line in response.iter_lines():
                 if cancelled.is_set():
@@ -167,7 +173,7 @@ def read_stream(model, provider, url, request, deadline, events, cancelled):
                         break
                     events.put(json.loads(raw))
         events.put(None)
-    except Exception as exc:  # noqa: BLE001 - never retain provider payloads
+    except BaseException as exc:  # noqa: BLE001 - deliver cancellation to reservation owner
         events.put(exc)
 
 
@@ -190,10 +196,12 @@ def receive(model, provider, url, request, deadline, progress):
             event = events.get(timeout=left)
             if event is None:
                 break
-            if isinstance(event, Exception):
+            if isinstance(event, BaseException):
                 raise event
             if "error" in event:
-                raise Rejected("provider")
+                failure = Rejected("provider")
+                failure.provider_error = event["error"]
+                raise failure
             usage = event.get("usage") or usage
             if event.get("choices"):
                 choice = event["choices"][0]
@@ -211,7 +219,7 @@ def receive(model, provider, url, request, deadline, progress):
     if not content.strip():
         return "", usage
     if finish != "stop":
-        raise Rejected("incomplete")
+        return "", usage
     return content, usage
 
 
@@ -323,26 +331,31 @@ def answer(model, instruction, data, cap):
         if data.get("correction"):
             data["correction_started"] = True
         try:
-            content, usage = receive(
-                model, provider, url, request, deadline, data.get("progress")
-            )
-            if usage:
-                n, m = usage["prompt_tokens"], usage["completion_tokens"]
-                cached = (usage.get("prompt_tokens_details") or {}).get(
-                    "cached_tokens", 0
+            with budget.provider_attempt(ticket, sample):
+                content, usage = receive(
+                    model, provider, url, request, deadline, data.get("progress")
                 )
-                budget.settle(
-                    ticket,
-                    n,
-                    m,
-                    rates=(a, b),
-                    cached=cached,
-                    cache_rate=cached_rate,
-                )
-                sample.update(prompt=n, completion=m, cached=cached)
+                if usage:
+                    n, m = usage["prompt_tokens"], usage["completion_tokens"]
+                    cached = (usage.get("prompt_tokens_details") or {}).get(
+                        "cached_tokens", 0
+                    )
+                    budget.settle(
+                        ticket,
+                        n,
+                        m,
+                        rates=(a, b),
+                        cached=cached,
+                        cache_rate=cached_rate,
+                    )
+                    sample.update(prompt=n, completion=m, cached=cached)
+                elif not content:
+                    raise Rejected("empty")
             try:
                 draft = parse(content)
             except (ValueError, TypeError, KeyError, AttributeError):
+                if not usage:
+                    sample["released"] = budget.release(ticket)
                 sample["status"] = "invalid"
                 if getattr(data.get("progress"), "published", False):
                     raise Rejected("published") from None

@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import os
 from collections import Counter
 from pathlib import Path
 from unittest.mock import patch
@@ -16,14 +17,21 @@ from scripts.speech_scores import compare
 
 
 def development_headers():
-    path = Path.home() / ".config/aureka/openai-api-key.env"
+    selector = os.getenv("BV_EVAL_KEY", "demo")
+    if selector not in ("dev", "demo"):
+        raise ValueError("BV_EVAL_KEY must be demo or dev")
+    variable = "OPENAI_API_KEY_DEMO" if selector == "demo" else "OPENAI_API_KEY"
+    if value := os.getenv(variable, "").strip():
+        return {"Authorization": "Bearer " + value}
+    filename = "openai-api-key-demo.env" if selector == "demo" else "openai-api-key.env"
+    path = Path.home() / ".config/aureka" / filename
     if path.stat().st_mode & 0o077:
         raise PermissionError
     for line in path.read_text().splitlines():
         name, _, value = line.removeprefix("export ").partition("=")
-        if name.strip() == "OPENAI_API_KEY" and value.strip():
+        if name.strip() == variable and value.strip():
             return {"Authorization": "Bearer " + value.strip().strip("\"'")}
-    raise ValueError("Missing development project")
+    raise ValueError("Missing evaluation credential")
 
 
 def recognition(turns, saved):
