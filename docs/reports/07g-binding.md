@@ -2,6 +2,8 @@
 
 ## Progress
 
+The offline [cache follow-up](#cache-follow-up--offline-only) isolates the publication and adds a ten-call warning.
+
 Branched from `1b64bef`. Reproduced four false acceptances with the independent offline
 reviewer. Both wrong frequencies, the card swap and the unrestricted location claim
 passed R1 and R2 on the base. The four paired controls passed too. No inference required.
@@ -20,6 +22,77 @@ proposals through the live binding path. CI reuses the redacted claim projection
 runs synthetic mixed calls, condition switches and a raw proposal replay. The two
 original known-good file checksums match. The first integrated CI reached the HTTPS
 demo and timed out waiting for the landing iframe. No UI changes were made.
+
+## Cache follow-up · offline only
+
+The [offline comparison](../../bench/results-07g/cache.json) used the same 12 public
+turns in English, Hindi and Hinglish on three code snapshots. Each snapshot built
+real production requests. Transport and billing were replaced by local fixtures.
+This round made zero paid calls and did not read sealed inputs.
+
+| Revision | Static prefix bytes | Common leading content bytes | Distinct first system messages | Distinct keys |
+|---|---:|---:|---:|---:|
+| 6b40823 | 272,548 | 272,565 | 5 | 1 |
+| bcc9c24 | 298,141 | 298,158 | 12 | 1 |
+| 62d1c71 | 298,141 | 298,141 | 1 | 1 |
+
+**What changed.** The directory and planner instructions added 25,593 UTF-8 bytes.
+At both earlier revisions the writer appended the language and conditions to the
+first system message. The first 17 bytes of that suffix were constant. The expanded
+07g frame and follow-up instructions varied the rest more often. On `bcc9c24`,
+all 12 requests already shared every byte through the end of the KB. None had
+caller-dependent instructions inside `prefix()`. The SHA-256 of the version and
+prefix was constant within each revision. The old live and new live stages both
+used a combined planner/writer. The 07f retry at `6b40823` used the same prefix
+and appended correction instructions. The 07g controller repairs rows locally,
+so a second correction request cannot explain the measured misses.
+
+The separate historical retrieval planner and its answer stage used a different
+core and a key including their JSON schema. A caller supplying a reduced instruction
+for a repair would also have changed the key. These were real inconsistencies
+between paths, but neither ran in the ordinary 07g Sol path. The earlier
+[usage receipts](../../bench/results-07g/coverage.json) had 16 completely cold
+Sol calls out of 26. The client evidence rules out per-turn key churn on that
+path. The provider-side reason for the drop remains unverified. Different first
+message boundaries, prefix length, routing and eviction cannot be distinguished
+by an offline test.
+
+**Change.** The [shared builder](../../dialogue/prompt_cache.py) makes the exact
+publication a complete first system message and keys it solely by the KB digest
+and those bytes. Stage instructions, language, conditions, filtered history, current
+question and any correction constraints follow that message. The directory and KB
+are unchanged. Historical planner, answer and row-bearing benchmark requests now
+also receive the full publication before their task-specific instructions. Those
+legacy paths therefore use larger cold reservations and should not be compared
+directly with older retrieval-only benchmarks. The schema no longer contributes
+to the key. A previously observed small prompt cannot lower another stage's
+reservation. No extra production request was introduced. The separate intent-only
+classifier, speech requests and empty-evidence judges do not carry this KB.
+
+**Guard.** Each OpenAI KB usage receipt adds `cache_ratio` and `cache_ratio_10`
+to diagnostics. The latter is the sum of cached input tokens divided by the sum
+of prompt tokens over the latest ten OpenAI KB receipts across sessions in this
+process. It is unset until ten receipts arrive. Meta, attempts without usage and
+non-KB calls cannot dilute this measure. A full window below 0.60 logs a warning.
+The [hosted formatter](../../app/serve.py) allows only numeric ratios and fixed
+labels. No prompts, headers, call identifiers or raw provider output are logged.
+The warning does not change routing, deadlines, billing or answers.
+
+**Verification.** [CI coverage](../../tests/test_prompt_cache.py) captures 18
+serialized HTTP bodies through a mock transport. The 12 caller turns include
+three languages, new topics, changed conditions and follow-ups. Three explicit
+repair payloads, a historical planner, a structured answer and a passage-based
+writer use the same leading bytes including JSON framing and the same versioned
+key. Separate checks cover the ten-receipt threshold, recovery, redaction and
+fallback isolation. `DATABASE_URL=postgresql:///postgres make test` passed lint,
+formatting and 687 tests with one skip.
+
+**Estimate.** The original 26 Sol receipts averaged 72,939 input and 92 output
+tokens. At the repository's USD 2.00 uncached, 0.10 cached and 10.00 output
+per million tokens, an 89% cached fraction gives about USD 0.0235 per turn.
+A cold request is about USD 0.1468. The new guard's 60% boundary corresponds
+to about USD 0.0637. These are cost scenarios based on earlier receipts.
+No cache-hit improvement is claimed without a new authorized measurement.
 
 ## Design and verification
 

@@ -1,0 +1,54 @@
+{
+  "bank": "SIMULATED",
+  "network_calls": 0,
+  "scope": "Same twelve synthetic turns as tests/test_prompt_cache.py, live generation.propose path, mocked receive and ledger. common_bytes counts unescaped leading UTF-8 content shared by first messages.",
+  "revisions": {
+    "6b40823": {
+      "requests": 12,
+      "prefix_bytes": 272548,
+      "common_bytes": 272565,
+      "distinct_systems": 5,
+      "distinct_keys": 1,
+      "prefix_sha256": "9cf752522956c2ae8ecbf7c061d19090735b7848086d1a39a32707fd8c946a29",
+      "all_prefix": true
+    },
+    "bcc9c24": {
+      "requests": 12,
+      "prefix_bytes": 298141,
+      "common_bytes": 298158,
+      "distinct_systems": 12,
+      "distinct_keys": 1,
+      "prefix_sha256": "f13b5de73c014f7724b04ece383afdff2e36ed5fc9a30406a7826079fa0b4104",
+      "all_prefix": true
+    },
+    "62d1c71": {
+      "requests": 12,
+      "prefix_bytes": 298141,
+      "common_bytes": 298141,
+      "distinct_systems": 1,
+      "distinct_keys": 1,
+      "prefix_sha256": "f13b5de73c014f7724b04ece383afdff2e36ed5fc9a30406a7826079fa0b4104",
+      "all_prefix": true
+    }
+  },
+  "cost_estimates": {
+    "model": "gpt-6.2-sol",
+    "source": "coverage.json, total.providers.openai",
+    "usd_per_million": {
+      "input": 2.0,
+      "cached": 0.1,
+      "output": 10.0
+    },
+    "usd_per_turn_by_cached_fraction": {
+      "0": 0.14680077,
+      "0.07": 0.13709985,
+      "0.16": 0.12462724,
+      "0.32": 0.10245372,
+      "0.6": 0.06365005,
+      "0.89": 0.02346053,
+      "0.95": 0.01514546,
+      "0.99": 0.00960208,
+      "1": 0.00821623
+    }
+  }
+}
