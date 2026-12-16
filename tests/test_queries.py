@@ -205,3 +205,23 @@ def test_rubric_requires_spoken_condition_and_sources_for_queries():
             lambda k, v, _, checks=checks: checks.append((k, v)),
         )
         assert ("R1c", ok) in checks
+
+
+def test_fcnr_without_currency_never_implies_rupees():
+    q = query(
+        "deposit",
+        "rate",
+        residency="fcnr",
+        tenure={"value": 1, "unit": "year"},
+        amount=800,
+    )
+    result = run(Book(), q, "fixture", "en")
+    assert result.field == "currency" and "INR" not in result.reply.text
+    assert all(k in result.reply.text for k in ("USD", "CAD", "EUR", "GBP"))
+    q["shared"]["amount"] = [400, "fixture"]
+    reply = run(Book(), q, "fixture", "en").reply
+    assert (
+        "no matching" in reply.text
+        and "400 currency units" in reply.text
+        and "₹" not in reply.text
+    )

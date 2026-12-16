@@ -19,7 +19,7 @@ class Result:
     field: str = ""
 
 
-def clarify(lang, key):
+def clarify(lang, key, member=None):
     choices = {
         "callable": "callable / non-callable",
         "amount": choose(lang, "amount", "राशि", "rakam"),
@@ -41,6 +41,10 @@ def clarify(lang, key):
     for family in ("deposit", "transfer", "locker"):
         for k, values in domains(family).items():
             choices.setdefault(k, " / ".join(str(v).upper() for v in sorted(values)))
+    if member and member.get("residency") == "fcnr":
+        choices["currency"] = " / ".join(
+            sorted(v.upper() for v in domains("deposit")["currency"] if v != "inr")
+        )
     label = choices.get(key, choices["reference"])
     text = choose(
         lang,
@@ -165,11 +169,17 @@ def readback(m, lang, full=False):
     if type(m.get("age")) == int:
         parts.append(choose(lang, "age ", "उम्र ", "umar ") + str(m["age"]))
     if type(m.get("amount")) == int:
-        unit = m.get("currency", "inr")
-        parts.append(
-            ("₹" if unit == "inr" or unit in UNKNOWN else unit.upper() + " ")
-            + f"{m['amount']:,}"
-        )
+        unit = m.get("currency", "missing")
+        if m.get("residency") == "fcnr" and unit in UNKNOWN:
+            parts.append(
+                f"{m['amount']:,} "
+                + choose(lang, "currency units", "मुद्रा इकाइयाँ", "currency units")
+            )
+        else:
+            parts.append(
+                ("₹" if unit == "inr" or unit in UNKNOWN else unit.upper() + " ")
+                + f"{m['amount']:,}"
+            )
     if isinstance(t := m.get("tenure"), Term):
         text = " ".join(
             f"{n} {unit}" + ("s" if abs(n) != 1 else "")
@@ -236,7 +246,7 @@ def execute(entry, lang):
                 raise Invalid("quantity")
             row, proof = lookup(q.family, q.fact, m)
         except Invalid as e:
-            return clarify(lang, e.key)
+            return clarify(lang, e.key, m)
         citations.update((pid, approved_passages()[pid]) for pid in proof)
         label = (
             choose(lang, f"Option {i}, ", f"विकल्प {i}, ", f"Option {i}, ")

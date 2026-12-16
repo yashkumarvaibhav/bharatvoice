@@ -2,6 +2,7 @@
 
 import json
 from collections import Counter
+from decimal import Decimal
 from itertools import product
 
 from dialogue.queries import Book
@@ -58,6 +59,69 @@ def probes():
             a,
             t,
         )
+
+
+def point(row):
+    """A concrete member, using a valid principal even for unbounded slabs."""
+    c = row["conditions"]
+    member = {k: v for k, v in c.items() if not k.startswith(("amount", "tenure"))}
+    if row["product"] == "transfer":
+        member.setdefault("direction", "outward")
+        member["amount"] = c.get("amount_min", 6000)
+    if row["product"] in ("fd", "fcnr"):
+        member.setdefault("residency", "fcnr")
+        member["tenure"] = {"value": c["tenure_min_days"], "unit": "day"}
+        member["amount"] = c.get("amount_min", 2000)
+    return member
+
+
+def paired(table, totals):
+    """Compare each cell to its next sibling, revise the first and return to it."""
+    for product_name in ("fd", "fcnr", "locker", "transfer"):
+        family = "deposit" if product_name in ("fd", "fcnr") else product_name
+        group = [
+            r
+            for r in table
+            if r["product"] == product_name
+            and r["attribute"] in ("fee", "rent", "rate")
+        ]
+        for a, b in zip(group, group[1:] + group[:1], strict=True):
+            first, second = point(a), point(b)
+            common = {k: v for k, v in first.items() if second.get(k) == v}
+            q = query(family, "difference", **common)
+            alternatives = [
+                {"fields": {k: [v, "fixture"] for k, v in m.items() if k not in common}}
+                for m in (first, second)
+            ]
+            q.update(operation="compare", alternatives=alternatives)
+            book = Book()
+            out = run(book, q, "fixture", "en")
+            assert out.rows == (a["id"], b["id"]), (q, out)
+            delta = abs(Decimal(str(a["value"])) - Decimal(str(b["value"])))
+            label = format(delta.normalize(), "f")
+            assert (
+                label + " percentage point"
+                if family == "deposit"
+                else "₹" + label + "."
+            ) in out.conclusion
+            totals["comparisons"] += 1
+            follow = {
+                "family": family,
+                "fact": a["attribute"],
+                "ref": family + "_1.1",
+                "retain": ["*"],
+            }
+            revision = follow | {
+                "operation": "revise",
+                "shared": alternatives[1]["fields"],
+            }
+            assert run(book, revision, "fixture", "en").rows == (b["id"],)
+            totals["revisions"] += 1
+            for op in ("return_to_previous", "retain"):
+                assert run(book, follow | {"operation": op}, "fixture", "en").rows == (
+                    a["id"],
+                )
+                totals[op] += 1
 
 
 def measure():
@@ -145,6 +209,7 @@ def measure():
             expected,
         )
         assert f"total is ₹{count * price:g}." in line
+    paired(table, totals)
     assert selected == {
         r["id"] for r in table if r["product"] in ("fd", "fcnr", "locker", "transfer")
     }

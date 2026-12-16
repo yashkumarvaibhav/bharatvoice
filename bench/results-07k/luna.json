@@ -1,0 +1,4420 @@
+{
+  "bank": "SIMULATED",
+  "paid": true,
+  "cases": 60,
+  "turns": 78,
+  "planned": 78,
+  "query_correct": 56,
+  "fields": {
+    "age": [
+      2,
+      2
+    ],
+    "alternatives": [
+      68,
+      78
+    ],
+    "amount": [
+      47,
+      53
+    ],
+    "attribute": [
+      28,
+      33
+    ],
+    "callable": [
+      15,
+      21
+    ],
+    "channel": [
+      27,
+      29
+    ],
+    "currency": [
+      6,
+      6
+    ],
+    "customer_category": [
+      11,
+      18
+    ],
+    "direction": [
+      28,
+      29
+    ],
+    "fact": [
+      68,
+      78
+    ],
+    "family": [
+      68,
+      78
+    ],
+    "location_category": [
+      27,
+      32
+    ],
+    "operation": [
+      58,
+      78
+    ],
+    "quantity": [
+      5,
+      10
+    ],
+    "ref": [
+      10,
+      19
+    ],
+    "residency": [
+      22,
+      28
+    ],
+    "retain": [
+      10,
+      19
+    ],
+    "size": [
+      27,
+      32
+    ],
+    "tenure": [
+      22,
+      28
+    ]
+  },
+  "final_correct": 67,
+  "clarifications": 17,
+  "openings": 61,
+  "latency_ms": {
+    "n": 78,
+    "p50": 1979,
+    "p95": 3471
+  },
+  "usage": {
+    "prompt": 388398,
+    "completion": 11263,
+    "cached": 10732,
+    "nanodollars": 52941220,
+    "unreceipted_bound": 0,
+    "write_uncertainty": 0,
+    "cache_ratio": 0.027631450213440854,
+    "usd": 0.05294122,
+    "inr": 4.888062842599999,
+    "upper_usd": 0.05294122,
+    "written": 377432
+  },
+  "pilot_plus_30_usd": 0.067448745,
+  "upper_usd": 0.05294122,
+  "remaining_usd": 0.14705878,
+  "upper_inr_turn": 0.06266747234102563,
+  "projected_inr_min": 1.612121263223535,
+  "results": [
+    {
+      "case": 1,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-2-0-10:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "deposit_1",
+        "fact": "rate",
+        "members": [
+          {
+            "residency": "domestic",
+            "amount": 200000,
+            "callable": true,
+            "customer_category": "regular",
+            "tenure": {
+              "months": 14,
+              "days": 0
+            }
+          }
+        ]
+      },
+      "language": "en",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 4431,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 4654,
+        "completion": 167,
+        "cached": 0,
+        "nanodollars": 665175,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000665175,
+        "inr": 0.06141560775,
+        "upper_usd": 0.000665175,
+        "written": 4651
+      }
+    },
+    {
+      "case": 1,
+      "turn": 2,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-2-0-10:2"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "deposit_2",
+        "fact": "rate",
+        "members": [
+          {
+            "callable": true,
+            "tenure": {
+              "months": 14,
+              "days": 0
+            },
+            "residency": "domestic",
+            "amount": 200000,
+            "customer_category": "senior"
+          }
+        ]
+      },
+      "language": "en",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 2331,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 4854,
+        "completion": 126,
+        "cached": 0,
+        "nanodollars": 669675,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000669675,
+        "inr": 0.06183109275,
+        "upper_usd": 0.000669675,
+        "written": 4851
+      }
+    },
+    {
+      "case": 2,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-2-0-9:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "deposit_1",
+        "fact": "rate",
+        "members": [
+          {
+            "residency": "domestic",
+            "amount": 300000,
+            "tenure": {
+              "months": 12,
+              "days": 0
+            },
+            "customer_category": "regular",
+            "callable": true
+          }
+        ]
+      },
+      "language": "hi",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 2585,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 4698,
+        "completion": 177,
+        "cached": 0,
+        "nanodollars": 675675,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000675675,
+        "inr": 0.06238507275,
+        "upper_usd": 0.000675675,
+        "written": 4695
+      }
+    },
+    {
+      "case": 2,
+      "turn": 2,
+      "query_errors": [
+        "alternatives",
+        "amount.0",
+        "callable.0",
+        "customer_category.0",
+        "fact",
+        "family",
+        "operation",
+        "ref.0",
+        "residency.0",
+        "retain.0",
+        "tenure.0"
+      ],
+      "observed": [
+        {
+          "rows": [],
+          "clarification": "tenure",
+          "conclusion": ""
+        }
+      ],
+      "resolved": null,
+      "language": "hi",
+      "correct": false,
+      "kind": "clarify",
+      "opening": false,
+      "ms": 2331,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5160,
+        "completion": 143,
+        "cached": 0,
+        "nanodollars": 716425,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000716425,
+        "inr": 0.06614752025000001,
+        "upper_usd": 0.000716425,
+        "written": 5157
+      }
+    },
+    {
+      "case": 3,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-2-0-28:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "deposit_1",
+        "fact": "rate",
+        "members": [
+          {
+            "residency": "nro",
+            "amount": 12000000,
+            "customer_category": "regular",
+            "tenure": {
+              "months": 16,
+              "days": 0
+            },
+            "callable": true
+          }
+        ]
+      },
+      "language": "hinglish",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 2089,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 4001,
+        "completion": 201,
+        "cached": 0,
+        "nanodollars": 600550,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00060055,
+        "inr": 0.0554487815,
+        "upper_usd": 0.00060055,
+        "written": 3998
+      }
+    },
+    {
+      "case": 3,
+      "turn": 2,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-3-0-5:2"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "deposit_2",
+        "fact": "rate",
+        "members": [
+          {
+            "amount": 12000000,
+            "customer_category": "regular",
+            "tenure": {
+              "months": 16,
+              "days": 0
+            },
+            "residency": "nre",
+            "callable": false
+          }
+        ]
+      },
+      "language": "hinglish",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 2639,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5064,
+        "completion": 232,
+        "cached": 0,
+        "nanodollars": 748925,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000748925,
+        "inr": 0.06914824525,
+        "upper_usd": 0.000748925,
+        "written": 5061
+      }
+    },
+    {
+      "case": 3,
+      "turn": 3,
+      "query_errors": [
+        "alternatives",
+        "amount.0",
+        "callable.0",
+        "customer_category.0",
+        "fact",
+        "family",
+        "operation",
+        "ref.0",
+        "residency.0",
+        "retain.0",
+        "tenure.0"
+      ],
+      "observed": [
+        {
+          "rows": [],
+          "clarification": "reference",
+          "conclusion": ""
+        }
+      ],
+      "resolved": null,
+      "language": "hinglish",
+      "correct": false,
+      "kind": "clarify",
+      "opening": false,
+      "ms": 1833,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 3987,
+        "completion": 109,
+        "cached": 0,
+        "nanodollars": 552800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0005528,
+        "inr": 0.051040023999999996,
+        "upper_usd": 0.0005528,
+        "written": 3984
+      }
+    },
+    {
+      "case": 4,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-2-0-14:2"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "deposit_1",
+        "fact": "rate",
+        "members": [
+          {
+            "age": 60,
+            "callable": true,
+            "residency": "domestic",
+            "tenure": {
+              "months": 36,
+              "days": 0
+            },
+            "amount": 500000
+          }
+        ]
+      },
+      "language": "en",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 2192,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 4935,
+        "completion": 186,
+        "cached": 0,
+        "nanodollars": 709800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0007098,
+        "inr": 0.065535834,
+        "upper_usd": 0.0007098,
+        "written": 4932
+      }
+    },
+    {
+      "case": 5,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-2-0-7:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "deposit_1",
+        "fact": "rate",
+        "members": [
+          {
+            "age": 59,
+            "residency": "domestic",
+            "callable": true,
+            "amount": 800000,
+            "tenure": {
+              "months": 0,
+              "days": 90
+            }
+          }
+        ]
+      },
+      "language": "hi",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 2194,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 4962,
+        "completion": 171,
+        "cached": 0,
+        "nanodollars": 705675,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000705675,
+        "inr": 0.06515497275,
+        "upper_usd": 0.000705675,
+        "written": 4959
+      }
+    },
+    {
+      "case": 6,
+      "turn": 1,
+      "query_errors": [
+        "customer_category.0"
+      ],
+      "observed": [
+        {
+          "rows": [],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "deposit_1",
+        "fact": "availability",
+        "members": [
+          {
+            "residency": "nre",
+            "amount": 400000,
+            "callable": true,
+            "tenure": {
+              "months": 0,
+              "days": 300
+            }
+          }
+        ]
+      },
+      "language": "hinglish",
+      "correct": false,
+      "kind": "answer",
+      "opening": true,
+      "ms": 2315,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5247,
+        "completion": 165,
+        "cached": 0,
+        "nanodollars": 738300,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0007383,
+        "inr": 0.068167239,
+        "upper_usd": 0.0007383,
+        "written": 5244
+      }
+    },
+    {
+      "case": 7,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "deposit_1",
+        "fact": "rate",
+        "members": [
+          {
+            "residency": "domestic",
+            "customer_category": "regular",
+            "callable": false,
+            "amount": 9000000,
+            "tenure": {
+              "months": 20,
+              "days": 0
+            }
+          }
+        ]
+      },
+      "language": "en",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1819,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 4950,
+        "completion": 153,
+        "cached": 0,
+        "nanodollars": 695175,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000695175,
+        "inr": 0.06418550775,
+        "upper_usd": 0.000695175,
+        "written": 4947
+      }
+    },
+    {
+      "case": 8,
+      "turn": 1,
+      "query_errors": [
+        "alternatives",
+        "amount.0",
+        "amount.1",
+        "callable.0",
+        "callable.1",
+        "customer_category.0",
+        "customer_category.1",
+        "fact",
+        "family",
+        "operation",
+        "residency.0",
+        "residency.1",
+        "tenure.0",
+        "tenure.1"
+      ],
+      "observed": [
+        {
+          "rows": [],
+          "clarification": "tenure",
+          "conclusion": ""
+        }
+      ],
+      "resolved": null,
+      "language": "hi",
+      "correct": false,
+      "kind": "clarify",
+      "opening": false,
+      "ms": 2170,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 4870,
+        "completion": 214,
+        "cached": 0,
+        "nanodollars": 715675,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000715675,
+        "inr": 0.06607827275,
+        "upper_usd": 0.000715675,
+        "written": 4867
+      }
+    },
+    {
+      "case": 9,
+      "turn": 1,
+      "query_errors": [
+        "alternatives",
+        "callable.0",
+        "customer_category.0",
+        "fact",
+        "family",
+        "operation",
+        "residency.0",
+        "tenure.0"
+      ],
+      "observed": [
+        {
+          "rows": [],
+          "clarification": "tenure",
+          "conclusion": ""
+        }
+      ],
+      "resolved": null,
+      "language": "hinglish",
+      "correct": false,
+      "kind": "clarify",
+      "opening": false,
+      "ms": 2118,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 4569,
+        "completion": 159,
+        "cached": 0,
+        "nanodollars": 650550,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00065055,
+        "inr": 0.0600652815,
+        "upper_usd": 0.00065055,
+        "written": 4566
+      }
+    },
+    {
+      "case": 9,
+      "turn": 2,
+      "query_errors": [
+        "callable.0",
+        "customer_category.0",
+        "operation",
+        "ref.0",
+        "residency.0",
+        "retain.0",
+        "tenure.0"
+      ],
+      "observed": [
+        {
+          "rows": [],
+          "clarification": "residency",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "deposit_1",
+        "fact": "rate",
+        "members": [
+          {
+            "amount": 700000
+          }
+        ]
+      },
+      "language": "hinglish",
+      "correct": false,
+      "kind": "clarify",
+      "opening": false,
+      "ms": 4305,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5375,
+        "completion": 542,
+        "cached": 0,
+        "nanodollars": 942800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0009428,
+        "inr": 0.08704872400000001,
+        "upper_usd": 0.0009428,
+        "written": 5372
+      }
+    },
+    {
+      "case": 10,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-2-0-10:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "deposit_1",
+        "fact": "rate",
+        "members": [
+          {
+            "residency": "domestic",
+            "customer_category": "regular",
+            "callable": true,
+            "amount": 600000,
+            "tenure": {
+              "months": 12,
+              "days": 2
+            }
+          }
+        ]
+      },
+      "language": "en",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 2049,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 4847,
+        "completion": 125,
+        "cached": 0,
+        "nanodollars": 668300,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0006683,
+        "inr": 0.061704139000000005,
+        "upper_usd": 0.0006683,
+        "written": 4844
+      }
+    },
+    {
+      "case": 11,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-2-0-23:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "deposit_1",
+        "fact": "rate",
+        "members": [
+          {
+            "residency": "nro",
+            "customer_category": "regular",
+            "callable": true,
+            "tenure": {
+              "months": 0,
+              "days": 7
+            },
+            "amount": 100000
+          }
+        ]
+      },
+      "language": "hi",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 2584,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 4217,
+        "completion": 215,
+        "cached": 0,
+        "nanodollars": 634550,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00063455,
+        "inr": 0.0585880015,
+        "upper_usd": 0.00063455,
+        "written": 4214
+      }
+    },
+    {
+      "case": 12,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-3-0-8:2"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "deposit_1",
+        "fact": "rate",
+        "members": [
+          {
+            "amount": 20000000,
+            "residency": "nre",
+            "callable": false,
+            "customer_category": "regular",
+            "tenure": {
+              "months": 31,
+              "days": 0
+            }
+          }
+        ]
+      },
+      "language": "hinglish",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 2105,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 4672,
+        "completion": 168,
+        "cached": 0,
+        "nanodollars": 667925,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000667925,
+        "inr": 0.06166951525,
+        "upper_usd": 0.000667925,
+        "written": 4669
+      }
+    },
+    {
+      "case": 13,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-3-0-15:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "deposit_1",
+        "fact": "rate",
+        "members": [
+          {
+            "residency": "fcnr",
+            "currency": "usd",
+            "amount": 499999,
+            "tenure": {
+              "months": 12,
+              "days": 0
+            }
+          }
+        ]
+      },
+      "language": "en",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1540,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 4642,
+        "completion": 113,
+        "cached": 0,
+        "nanodollars": 636675,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000636675,
+        "inr": 0.05878420274999999,
+        "upper_usd": 0.000636675,
+        "written": 4639
+      }
+    },
+    {
+      "case": 13,
+      "turn": 2,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-3-0-16:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "deposit_2",
+        "fact": "rate",
+        "members": [
+          {
+            "tenure": {
+              "months": 12,
+              "days": 0
+            },
+            "residency": "fcnr",
+            "currency": "usd",
+            "amount": 500000
+          }
+        ]
+      },
+      "language": "en",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 2591,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5181,
+        "completion": 258,
+        "cached": 0,
+        "nanodollars": 776550,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00077655,
+        "inr": 0.0716988615,
+        "upper_usd": 0.00077655,
+        "written": 5178
+      }
+    },
+    {
+      "case": 14,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-3-0-18:5"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "deposit_1",
+        "fact": "rate",
+        "members": [
+          {
+            "residency": "fcnr",
+            "currency": "eur",
+            "amount": 10000,
+            "tenure": {
+              "months": 60,
+              "days": 0
+            }
+          }
+        ]
+      },
+      "language": "hi",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 2042,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 4681,
+        "completion": 147,
+        "cached": 0,
+        "nanodollars": 658550,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00065855,
+        "inr": 0.060803921500000004,
+        "upper_usd": 0.00065855,
+        "written": 4678
+      }
+    },
+    {
+      "case": 15,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-3-0-19:3"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "deposit_1",
+        "fact": "rate",
+        "members": [
+          {
+            "residency": "fcnr",
+            "amount": 20000,
+            "currency": "cad",
+            "tenure": {
+              "months": 36,
+              "days": 0
+            }
+          }
+        ]
+      },
+      "language": "hinglish",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 2392,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 4642,
+        "completion": 168,
+        "cached": 0,
+        "nanodollars": 664175,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000664175,
+        "inr": 0.06132327775,
+        "upper_usd": 0.000664175,
+        "written": 4639
+      }
+    },
+    {
+      "case": 16,
+      "turn": 1,
+      "query_errors": [
+        "operation"
+      ],
+      "observed": [
+        {
+          "rows": [
+            "rates-3-0-17:2",
+            "rates-3-0-18:2"
+          ],
+          "clarification": "",
+          "conclusion": "The difference is 2.05 percentage points."
+        }
+      ],
+      "resolved": {
+        "id": "deposit_1",
+        "fact": "difference",
+        "members": [
+          {
+            "residency": "fcnr",
+            "amount": 25000,
+            "tenure": {
+              "months": 24,
+              "days": 0
+            },
+            "currency": "gbp"
+          },
+          {
+            "residency": "fcnr",
+            "amount": 25000,
+            "tenure": {
+              "months": 24,
+              "days": 0
+            },
+            "currency": "eur"
+          }
+        ]
+      },
+      "language": "en",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1536,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 3222,
+        "completion": 128,
+        "cached": 0,
+        "nanodollars": 466675,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000466675,
+        "inr": 0.043088102749999996,
+        "upper_usd": 0.000466675,
+        "written": 3219
+      }
+    },
+    {
+      "case": 17,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [],
+          "clarification": "currency",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "deposit_1",
+        "fact": "rate",
+        "members": [
+          {
+            "residency": "fcnr",
+            "amount": 50000,
+            "tenure": {
+              "months": 36,
+              "days": 0
+            }
+          }
+        ]
+      },
+      "language": "hi",
+      "correct": true,
+      "kind": "clarify",
+      "opening": false,
+      "ms": 1721,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 4683,
+        "completion": 176,
+        "cached": 0,
+        "nanodollars": 673300,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0006733,
+        "inr": 0.062165789000000006,
+        "upper_usd": 0.0006733,
+        "written": 4680
+      }
+    },
+    {
+      "case": 18,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [],
+          "clarification": "customer_category",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "deposit_1",
+        "fact": "rate",
+        "members": [
+          {
+            "residency": "domestic",
+            "callable": true,
+            "amount": 1000000,
+            "tenure": {
+              "months": 22,
+              "days": 0
+            }
+          }
+        ]
+      },
+      "language": "hinglish",
+      "correct": true,
+      "kind": "clarify",
+      "opening": false,
+      "ms": 2503,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5196,
+        "completion": 194,
+        "cached": 0,
+        "nanodollars": 746425,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000746425,
+        "inr": 0.06891742025,
+        "upper_usd": 0.000746425,
+        "written": 5193
+      }
+    },
+    {
+      "case": 19,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-2-0-26:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "deposit_1",
+        "fact": "rate",
+        "members": [
+          {
+            "residency": "nro",
+            "amount": 100000,
+            "callable": true,
+            "customer_category": "regular",
+            "tenure": {
+              "months": 12,
+              "days": 0
+            }
+          }
+        ]
+      },
+      "language": "en",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1992,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 3864,
+        "completion": 165,
+        "cached": 0,
+        "nanodollars": 565425,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000565425,
+        "inr": 0.052205690250000006,
+        "upper_usd": 0.000565425,
+        "written": 3861
+      }
+    },
+    {
+      "case": 20,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "deposit_1",
+        "fact": "availability",
+        "members": [
+          {
+            "amount": 30000000,
+            "callable": true,
+            "customer_category": "regular",
+            "residency": "domestic",
+            "tenure": {
+              "months": 24,
+              "days": 0
+            }
+          }
+        ]
+      },
+      "language": "hi",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1675,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 4282,
+        "completion": 163,
+        "cached": 0,
+        "nanodollars": 616675,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000616675,
+        "inr": 0.05693760275,
+        "upper_usd": 0.000616675,
+        "written": 4279
+      }
+    },
+    {
+      "case": 21,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-7-0-6:2"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "transfer_1",
+        "fact": "fee",
+        "members": [
+          {
+            "channel": "imps",
+            "direction": "outward",
+            "amount": 10000
+          }
+        ]
+      },
+      "language": "en",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1891,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5731,
+        "completion": 74,
+        "cached": 0,
+        "nanodollars": 753300,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0007533,
+        "inr": 0.069552189,
+        "upper_usd": 0.0007533,
+        "written": 5728
+      }
+    },
+    {
+      "case": 21,
+      "turn": 2,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-7-0-6:3"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "transfer_2",
+        "fact": "fee",
+        "members": [
+          {
+            "direction": "outward",
+            "channel": "imps",
+            "amount": 10001
+          }
+        ]
+      },
+      "language": "en",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 2192,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 4920,
+        "completion": 229,
+        "cached": 0,
+        "nanodollars": 729425,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000729425,
+        "inr": 0.06734781025,
+        "upper_usd": 0.000729425,
+        "written": 4917
+      }
+    },
+    {
+      "case": 21,
+      "turn": 3,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-7-0-6:2"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "transfer_3",
+        "fact": "fee",
+        "members": [
+          {
+            "direction": "outward",
+            "channel": "imps",
+            "amount": 10000
+          }
+        ]
+      },
+      "language": "en",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 2141,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5436,
+        "completion": 175,
+        "cached": 0,
+        "nanodollars": 766925,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000766925,
+        "inr": 0.07081018525,
+        "upper_usd": 0.000766925,
+        "written": 5433
+      }
+    },
+    {
+      "case": 22,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-7-0-5:2"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "transfer_1",
+        "fact": "fee",
+        "members": [
+          {
+            "channel": "neft",
+            "direction": "outward",
+            "amount": 100000
+          }
+        ]
+      },
+      "language": "hi",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1568,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5338,
+        "completion": 122,
+        "cached": 0,
+        "nanodollars": 728175,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000728175,
+        "inr": 0.06723239774999999,
+        "upper_usd": 0.000728175,
+        "written": 5335
+      }
+    },
+    {
+      "case": 22,
+      "turn": 2,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-7-0-5:3"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "transfer_2",
+        "fact": "fee",
+        "members": [
+          {
+            "direction": "outward",
+            "channel": "neft",
+            "amount": 100050
+          }
+        ]
+      },
+      "language": "hi",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1979,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5597,
+        "completion": 205,
+        "cached": 0,
+        "nanodollars": 802050,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00080205,
+        "inr": 0.0740532765,
+        "upper_usd": 0.00080205,
+        "written": 5594
+      }
+    },
+    {
+      "case": 23,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-7-0-6:4"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "transfer_1",
+        "fact": "fee",
+        "members": [
+          {
+            "channel": "imps",
+            "direction": "outward",
+            "amount": 150000
+          }
+        ]
+      },
+      "language": "hinglish",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 2174,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5420,
+        "completion": 119,
+        "cached": 0,
+        "nanodollars": 736925,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000736925,
+        "inr": 0.06804028525,
+        "upper_usd": 0.000736925,
+        "written": 5417
+      }
+    },
+    {
+      "case": 23,
+      "turn": 2,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-7-0-6:3"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "transfer_2",
+        "fact": "fee",
+        "members": [
+          {
+            "direction": "outward",
+            "channel": "imps",
+            "amount": 100000
+          }
+        ]
+      },
+      "language": "hinglish",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1965,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 2984,
+        "completion": 143,
+        "cached": 0,
+        "nanodollars": 444425,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000444425,
+        "inr": 0.041033760249999995,
+        "upper_usd": 0.000444425,
+        "written": 2981
+      }
+    },
+    {
+      "case": 24,
+      "turn": 1,
+      "query_errors": [
+        "operation"
+      ],
+      "observed": [
+        {
+          "rows": [
+            "rates-7-0-7:2",
+            "rates-7-0-7:1"
+          ],
+          "clarification": "",
+          "conclusion": "The difference is \u20b910."
+        }
+      ],
+      "resolved": {
+        "id": "transfer_1",
+        "fact": "difference",
+        "members": [
+          {
+            "amount": 300000,
+            "channel": "rtgs",
+            "direction": "outward"
+          },
+          {
+            "amount": 300000,
+            "channel": "rtgs",
+            "direction": "inward"
+          }
+        ]
+      },
+      "language": "en",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 2092,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5382,
+        "completion": 98,
+        "cached": 0,
+        "nanodollars": 721675,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000721675,
+        "inr": 0.06663225275,
+        "upper_usd": 0.000721675,
+        "written": 5379
+      }
+    },
+    {
+      "case": 25,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-7-0-6:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "transfer_1",
+        "fact": "fee",
+        "members": [
+          {
+            "channel": "imps",
+            "direction": "inward",
+            "amount": "missing"
+          }
+        ]
+      },
+      "language": "hi",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1567,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5694,
+        "completion": 73,
+        "cached": 0,
+        "nanodollars": 748175,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000748175,
+        "inr": 0.06907899775,
+        "upper_usd": 0.000748175,
+        "written": 5691
+      }
+    },
+    {
+      "case": 26,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-7-0-5:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "transfer_1",
+        "fact": "fee",
+        "members": [
+          {
+            "channel": "neft",
+            "direction": "inward"
+          }
+        ]
+      },
+      "language": "hinglish",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1575,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5628,
+        "completion": 63,
+        "cached": 0,
+        "nanodollars": 734925,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000734925,
+        "inr": 0.06785562525,
+        "upper_usd": 0.000734925,
+        "written": 5625
+      }
+    },
+    {
+      "case": 27,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-7-0-7:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "transfer_1",
+        "fact": "fee",
+        "members": [
+          {
+            "channel": "rtgs",
+            "direction": "inward"
+          }
+        ]
+      },
+      "language": "en",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1456,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5627,
+        "completion": 102,
+        "cached": 0,
+        "nanodollars": 754300,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0007543,
+        "inr": 0.06964451899999999,
+        "upper_usd": 0.0007543,
+        "written": 5624
+      }
+    },
+    {
+      "case": 28,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-7-0-6:2"
+          ],
+          "clarification": "",
+          "conclusion": "\u0915\u0941\u0932 \u0936\u0941\u0932\u094d\u0915 \u20b910 \u0939\u0948\u0964"
+        }
+      ],
+      "resolved": {
+        "id": "transfer_1",
+        "fact": "total",
+        "members": [
+          {
+            "channel": "imps",
+            "direction": "outward",
+            "amount": 8000,
+            "quantity": 4
+          }
+        ]
+      },
+      "language": "hi",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 2179,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5361,
+        "completion": 134,
+        "cached": 0,
+        "nanodollars": 737050,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00073705,
+        "inr": 0.06805182650000001,
+        "upper_usd": 0.00073705,
+        "written": 5358
+      }
+    },
+    {
+      "case": 29,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-7-0-5:3"
+          ],
+          "clarification": "",
+          "conclusion": "Total \u20b960 hai."
+        }
+      ],
+      "resolved": {
+        "id": "transfer_1",
+        "fact": "total",
+        "members": [
+          {
+            "channel": "neft",
+            "direction": "outward",
+            "amount": 200000,
+            "quantity": 6
+          }
+        ]
+      },
+      "language": "hinglish",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 2997,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5412,
+        "completion": 87,
+        "cached": 0,
+        "nanodollars": 719925,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000719925,
+        "inr": 0.06647067525,
+        "upper_usd": 0.000719925,
+        "written": 5409
+      }
+    },
+    {
+      "case": 30,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-7-0-7:2"
+          ],
+          "clarification": "",
+          "conclusion": "The total is \u20b930."
+        }
+      ],
+      "resolved": {
+        "id": "transfer_1",
+        "fact": "total",
+        "members": [
+          {
+            "channel": "rtgs",
+            "direction": "outward",
+            "amount": 400000,
+            "quantity": 3
+          }
+        ]
+      },
+      "language": "en",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1725,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5379,
+        "completion": 125,
+        "cached": 0,
+        "nanodollars": 734800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0007348,
+        "inr": 0.067844084,
+        "upper_usd": 0.0007348,
+        "written": 5376
+      }
+    },
+    {
+      "case": 31,
+      "turn": 1,
+      "query_errors": [
+        "operation"
+      ],
+      "observed": [
+        {
+          "rows": [
+            "rates-7-0-6:3",
+            "rates-7-0-5:2"
+          ],
+          "clarification": "",
+          "conclusion": "\u0935\u093f\u0915\u0932\u094d\u092a 2 \u092e\u0947\u0902 \u0938\u092c\u0938\u0947 \u0915\u092e \u0936\u0941\u0932\u094d\u0915 \u0939\u0948\u0964 \u0905\u0902\u0924\u0930 \u20b93 \u0939\u0948\u0964"
+        }
+      ],
+      "resolved": {
+        "id": "transfer_1",
+        "fact": "cheapest",
+        "members": [
+          {
+            "amount": 25000,
+            "direction": "outward",
+            "channel": "imps"
+          },
+          {
+            "amount": 25000,
+            "direction": "outward",
+            "channel": "neft"
+          }
+        ]
+      },
+      "language": "hi",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 2296,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 4931,
+        "completion": 188,
+        "cached": 0,
+        "nanodollars": 710300,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0007103,
+        "inr": 0.065581999,
+        "upper_usd": 0.0007103,
+        "written": 4928
+      }
+    },
+    {
+      "case": 32,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [],
+          "clarification": "amount",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "transfer_1",
+        "fact": "fee",
+        "members": [
+          {
+            "channel": "imps",
+            "direction": "outward"
+          }
+        ]
+      },
+      "language": "hinglish",
+      "correct": true,
+      "kind": "clarify",
+      "opening": false,
+      "ms": 1395,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5691,
+        "completion": 99,
+        "cached": 0,
+        "nanodollars": 760800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0007608,
+        "inr": 0.070244664,
+        "upper_usd": 0.0007608,
+        "written": 5688
+      }
+    },
+    {
+      "case": 32,
+      "turn": 2,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-7-0-6:2"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "transfer_2",
+        "fact": "fee",
+        "members": [
+          {
+            "channel": "imps",
+            "direction": "outward",
+            "amount": 9000
+          }
+        ]
+      },
+      "language": "hinglish",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1808,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 2949,
+        "completion": 168,
+        "cached": 0,
+        "nanodollars": 452550,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00045255,
+        "inr": 0.041783941500000005,
+        "upper_usd": 0.00045255,
+        "written": 2946
+      }
+    },
+    {
+      "case": 33,
+      "turn": 1,
+      "query_errors": [
+        "alternatives",
+        "amount.0",
+        "channel.0",
+        "fact",
+        "family",
+        "operation"
+      ],
+      "observed": [
+        {
+          "rows": [],
+          "clarification": "direction",
+          "conclusion": ""
+        }
+      ],
+      "resolved": null,
+      "language": "en",
+      "correct": true,
+      "kind": "clarify",
+      "opening": false,
+      "ms": 1349,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5765,
+        "completion": 75,
+        "cached": 0,
+        "nanodollars": 758050,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00075805,
+        "inr": 0.0699907565,
+        "upper_usd": 0.00075805,
+        "written": 5762
+      }
+    },
+    {
+      "case": 33,
+      "turn": 2,
+      "query_errors": [
+        "alternatives",
+        "amount.0",
+        "channel.0",
+        "direction.0",
+        "fact",
+        "family",
+        "operation",
+        "ref.0",
+        "retain.0"
+      ],
+      "observed": [
+        {
+          "rows": [],
+          "clarification": "channel",
+          "conclusion": ""
+        }
+      ],
+      "resolved": null,
+      "language": "en",
+      "correct": false,
+      "kind": "clarify",
+      "opening": false,
+      "ms": 2905,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 3759,
+        "completion": 248,
+        "cached": 0,
+        "nanodollars": 593800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0005938,
+        "inr": 0.054825554,
+        "upper_usd": 0.0005938,
+        "written": 3756
+      }
+    },
+    {
+      "case": 34,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [],
+          "clarification": "channel",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "transfer_1",
+        "fact": "fee",
+        "members": [
+          {
+            "amount": 200000,
+            "direction": "outward"
+          }
+        ]
+      },
+      "language": "hi",
+      "correct": true,
+      "kind": "clarify",
+      "opening": false,
+      "ms": 1472,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5666,
+        "completion": 64,
+        "cached": 0,
+        "nanodollars": 740175,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000740175,
+        "inr": 0.06834035775,
+        "upper_usd": 0.000740175,
+        "written": 5663
+      }
+    },
+    {
+      "case": 35,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-7-0-7:2"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "transfer_1",
+        "fact": "fee",
+        "members": [
+          {
+            "channel": "rtgs",
+            "direction": "outward",
+            "amount": 500000
+          }
+        ]
+      },
+      "language": "hinglish",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1723,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5410,
+        "completion": 106,
+        "cached": 0,
+        "nanodollars": 729175,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000729175,
+        "inr": 0.06732472775,
+        "upper_usd": 0.000729175,
+        "written": 5407
+      }
+    },
+    {
+      "case": 36,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-7-0-6:4",
+            "rates-7-0-6:3"
+          ],
+          "clarification": "",
+          "conclusion": "The difference is \u20b910."
+        }
+      ],
+      "resolved": {
+        "id": "transfer_1",
+        "fact": "difference",
+        "members": [
+          {
+            "channel": "imps",
+            "direction": "outward",
+            "amount": 120000
+          },
+          {
+            "channel": "imps",
+            "direction": "outward",
+            "amount": 80000
+          }
+        ]
+      },
+      "language": "en",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1450,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5535,
+        "completion": 104,
+        "cached": 0,
+        "nanodollars": 743800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0007438,
+        "inr": 0.068675054,
+        "upper_usd": 0.0007438,
+        "written": 5532
+      }
+    },
+    {
+      "case": 37,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-7-0-5:2"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "transfer_1",
+        "fact": "fee",
+        "members": [
+          {
+            "channel": "neft",
+            "direction": "outward",
+            "amount": 10000
+          }
+        ]
+      },
+      "language": "hi",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1683,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5594,
+        "completion": 110,
+        "cached": 0,
+        "nanodollars": 754175,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000754175,
+        "inr": 0.06963297775,
+        "upper_usd": 0.000754175,
+        "written": 5591
+      }
+    },
+    {
+      "case": 38,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-7-0-5:3"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "transfer_1",
+        "fact": "fee",
+        "members": [
+          {
+            "channel": "neft",
+            "direction": "outward",
+            "amount": 100001
+          }
+        ]
+      },
+      "language": "hinglish",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1559,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5414,
+        "completion": 139,
+        "cached": 0,
+        "nanodollars": 746175,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000746175,
+        "inr": 0.06889433774999999,
+        "upper_usd": 0.000746175,
+        "written": 5411
+      }
+    },
+    {
+      "case": 39,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-7-0-6:3"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "transfer_1",
+        "fact": "fee",
+        "members": [
+          {
+            "channel": "imps",
+            "direction": "outward",
+            "amount": 99999
+          }
+        ]
+      },
+      "language": "en",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1336,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5739,
+        "completion": 88,
+        "cached": 5713,
+        "nanodollars": 104305,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.9954695940059244,
+        "usd": 0.000104305,
+        "inr": 0.00963048065,
+        "upper_usd": 0.000104305,
+        "written": 23
+      }
+    },
+    {
+      "case": 40,
+      "turn": 1,
+      "query_errors": [
+        "operation"
+      ],
+      "observed": [
+        {
+          "rows": [
+            "rates-7-0-6:3",
+            "rates-7-0-6:1"
+          ],
+          "clarification": "",
+          "conclusion": "\u0905\u0902\u0924\u0930 \u20b95 \u0939\u0948\u0964"
+        }
+      ],
+      "resolved": {
+        "id": "transfer_1",
+        "fact": "difference",
+        "members": [
+          {
+            "channel": "imps",
+            "amount": 100000,
+            "direction": "outward"
+          },
+          {
+            "channel": "imps",
+            "amount": 100000,
+            "direction": "inward"
+          }
+        ]
+      },
+      "language": "hi",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 3497,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5386,
+        "completion": 180,
+        "cached": 0,
+        "nanodollars": 763175,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000763175,
+        "inr": 0.07046394775,
+        "upper_usd": 0.000763175,
+        "written": 5383
+      }
+    },
+    {
+      "case": 41,
+      "turn": 1,
+      "query_errors": [
+        "operation"
+      ],
+      "observed": [
+        {
+          "rows": [
+            "rates-4-1-6:3",
+            "rates-4-1-8:3"
+          ],
+          "clarification": "",
+          "conclusion": "The difference is \u20b91400."
+        }
+      ],
+      "resolved": {
+        "id": "locker_1",
+        "fact": "difference",
+        "members": [
+          {
+            "attribute": "rent",
+            "location_category": "c",
+            "size": "small"
+          },
+          {
+            "attribute": "rent",
+            "location_category": "c",
+            "size": "file"
+          }
+        ]
+      },
+      "language": "en",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 2179,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5215,
+        "completion": 141,
+        "cached": 0,
+        "nanodollars": 722300,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0007223,
+        "inr": 0.06668995900000001,
+        "upper_usd": 0.0007223,
+        "written": 5212
+      }
+    },
+    {
+      "case": 41,
+      "turn": 2,
+      "query_errors": [
+        "alternatives",
+        "attribute.0",
+        "fact",
+        "family",
+        "location_category.0",
+        "operation",
+        "ref.0",
+        "retain.0",
+        "size.0"
+      ],
+      "observed": [
+        {
+          "rows": [],
+          "clarification": "reference",
+          "conclusion": ""
+        }
+      ],
+      "resolved": null,
+      "language": "en",
+      "correct": false,
+      "kind": "clarify",
+      "opening": false,
+      "ms": 2427,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 4356,
+        "completion": 178,
+        "cached": 0,
+        "nanodollars": 633425,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000633425,
+        "inr": 0.058484130249999995,
+        "upper_usd": 0.000633425,
+        "written": 4353
+      }
+    },
+    {
+      "case": 41,
+      "turn": 3,
+      "query_errors": [
+        "alternatives",
+        "attribute.0",
+        "fact",
+        "family",
+        "location_category.0",
+        "operation",
+        "ref.0",
+        "retain.0",
+        "size.0"
+      ],
+      "observed": [
+        {
+          "rows": [],
+          "clarification": "reference",
+          "conclusion": ""
+        }
+      ],
+      "resolved": null,
+      "language": "en",
+      "correct": false,
+      "kind": "clarify",
+      "opening": false,
+      "ms": 2382,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5621,
+        "completion": 156,
+        "cached": 0,
+        "nanodollars": 780550,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00078055,
+        "inr": 0.0720681815,
+        "upper_usd": 0.00078055,
+        "written": 5618
+      }
+    },
+    {
+      "case": 42,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-4-1-7:2"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "locker_1",
+        "fact": "rent",
+        "members": [
+          {
+            "location_category": "b",
+            "size": "medium",
+            "attribute": "rent"
+          }
+        ]
+      },
+      "language": "hi",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1300,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5282,
+        "completion": 100,
+        "cached": 0,
+        "nanodollars": 710175,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000710175,
+        "inr": 0.06557045774999999,
+        "upper_usd": 0.000710175,
+        "written": 5279
+      }
+    },
+    {
+      "case": 42,
+      "turn": 2,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-4-1-7:4"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "locker_2",
+        "fact": "rent",
+        "members": [
+          {
+            "size": "medium",
+            "location_category": "d",
+            "attribute": "rent"
+          }
+        ]
+      },
+      "language": "hi",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1454,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 4954,
+        "completion": 69,
+        "cached": 0,
+        "nanodollars": 653675,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000653675,
+        "inr": 0.060353812750000006,
+        "upper_usd": 0.000653675,
+        "written": 4951
+      }
+    },
+    {
+      "case": 43,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-4-1-9:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "locker_1",
+        "fact": "rent",
+        "members": [
+          {
+            "attribute": "rent",
+            "location_category": "a",
+            "size": "large"
+          }
+        ]
+      },
+      "language": "hinglish",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1565,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5036,
+        "completion": 124,
+        "cached": 0,
+        "nanodollars": 691425,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000691425,
+        "inr": 0.06383927025,
+        "upper_usd": 0.000691425,
+        "written": 5033
+      }
+    },
+    {
+      "case": 43,
+      "turn": 2,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-4-1-10:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "locker_2",
+        "fact": "rent",
+        "members": [
+          {
+            "location_category": "a",
+            "size": "extra large",
+            "attribute": "rent"
+          }
+        ]
+      },
+      "language": "hinglish",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1705,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 4947,
+        "completion": 133,
+        "cached": 0,
+        "nanodollars": 684800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0006848,
+        "inr": 0.06322758399999999,
+        "upper_usd": 0.0006848,
+        "written": 4944
+      }
+    },
+    {
+      "case": 44,
+      "turn": 1,
+      "query_errors": [
+        "operation"
+      ],
+      "observed": [
+        {
+          "rows": [
+            "rates-4-1-7:2",
+            "rates-4-1-9:2",
+            "rates-4-1-10:2"
+          ],
+          "clarification": "",
+          "conclusion": "The lowest charge is for option 1."
+        }
+      ],
+      "resolved": {
+        "id": "locker_1",
+        "fact": "cheapest",
+        "members": [
+          {
+            "location_category": "b",
+            "size": "medium",
+            "attribute": "rent"
+          },
+          {
+            "location_category": "b",
+            "size": "large",
+            "attribute": "rent"
+          },
+          {
+            "location_category": "b",
+            "size": "extra large",
+            "attribute": "rent"
+          }
+        ]
+      },
+      "language": "en",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1489,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5085,
+        "completion": 97,
+        "cached": 0,
+        "nanodollars": 684050,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00068405,
+        "inr": 0.0631583365,
+        "upper_usd": 0.00068405,
+        "written": 5082
+      }
+    },
+    {
+      "case": 44,
+      "turn": 2,
+      "query_errors": [
+        "alternatives",
+        "attribute.0",
+        "attribute.1",
+        "fact",
+        "family",
+        "location_category.0",
+        "location_category.1",
+        "operation",
+        "ref.0",
+        "ref.1",
+        "retain.0",
+        "retain.1",
+        "size.0",
+        "size.1"
+      ],
+      "observed": [
+        {
+          "rows": [],
+          "clarification": "reference",
+          "conclusion": ""
+        }
+      ],
+      "resolved": null,
+      "language": "en",
+      "correct": false,
+      "kind": "clarify",
+      "opening": false,
+      "ms": 3471,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5401,
+        "completion": 303,
+        "cached": 0,
+        "nanodollars": 826550,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00082655,
+        "inr": 0.0763153615,
+        "upper_usd": 0.00082655,
+        "written": 5398
+      }
+    },
+    {
+      "case": 45,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-4-1-9:3"
+          ],
+          "clarification": "",
+          "conclusion": "\u0915\u0941\u0932 \u0936\u0941\u0932\u094d\u0915 \u20b98000 \u0939\u0948\u0964"
+        }
+      ],
+      "resolved": {
+        "id": "locker_1",
+        "fact": "total",
+        "members": [
+          {
+            "attribute": "rent",
+            "location_category": "c",
+            "size": "large",
+            "quantity": 2
+          }
+        ]
+      },
+      "language": "hi",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1904,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5251,
+        "completion": 129,
+        "cached": 0,
+        "nanodollars": 720800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0007208,
+        "inr": 0.06655146399999999,
+        "upper_usd": 0.0007208,
+        "written": 5248
+      }
+    },
+    {
+      "case": 46,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-4-1-8:4"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "locker_1",
+        "fact": "rent",
+        "members": [
+          {
+            "attribute": "rent",
+            "location_category": "d",
+            "size": "file"
+          }
+        ]
+      },
+      "language": "hinglish",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1569,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5267,
+        "completion": 100,
+        "cached": 0,
+        "nanodollars": 708300,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0007083,
+        "inr": 0.065397339,
+        "upper_usd": 0.0007083,
+        "written": 5264
+      }
+    },
+    {
+      "case": 47,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [],
+          "clarification": "location_category",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "locker_1",
+        "fact": "rent",
+        "members": [
+          {
+            "size": "extra large",
+            "attribute": "rent"
+          }
+        ]
+      },
+      "language": "en",
+      "correct": true,
+      "kind": "clarify",
+      "opening": false,
+      "ms": 1166,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5120,
+        "completion": 56,
+        "cached": 0,
+        "nanodollars": 667925,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000667925,
+        "inr": 0.06166951525,
+        "upper_usd": 0.000667925,
+        "written": 5117
+      }
+    },
+    {
+      "case": 47,
+      "turn": 2,
+      "query_errors": [
+        "alternatives",
+        "attribute.0",
+        "fact",
+        "family",
+        "location_category.0",
+        "operation",
+        "ref.0",
+        "retain.0",
+        "size.0"
+      ],
+      "observed": [
+        {
+          "rows": [],
+          "clarification": "reference",
+          "conclusion": ""
+        }
+      ],
+      "resolved": null,
+      "language": "en",
+      "correct": false,
+      "kind": "clarify",
+      "opening": false,
+      "ms": 1723,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 4924,
+        "completion": 136,
+        "cached": 0,
+        "nanodollars": 683425,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000683425,
+        "inr": 0.06310063025,
+        "upper_usd": 0.000683425,
+        "written": 4921
+      }
+    },
+    {
+      "case": 48,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [],
+          "clarification": "size",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "locker_1",
+        "fact": "rent",
+        "members": [
+          {
+            "location_category": "a",
+            "attribute": "rent"
+          }
+        ]
+      },
+      "language": "hi",
+      "correct": true,
+      "kind": "clarify",
+      "opening": false,
+      "ms": 1216,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 4093,
+        "completion": 81,
+        "cached": 0,
+        "nanodollars": 552050,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00055205,
+        "inr": 0.0509707765,
+        "upper_usd": 0.00055205,
+        "written": 4090
+      }
+    },
+    {
+      "case": 49,
+      "turn": 1,
+      "query_errors": [
+        "operation"
+      ],
+      "observed": [
+        {
+          "rows": [
+            "rates-4-1-6:2",
+            "rates-4-1-6:4"
+          ],
+          "clarification": "",
+          "conclusion": "Farak \u20b91000 hai."
+        }
+      ],
+      "resolved": {
+        "id": "locker_1",
+        "fact": "difference",
+        "members": [
+          {
+            "attribute": "rent",
+            "size": "small",
+            "location_category": "b"
+          },
+          {
+            "attribute": "rent",
+            "size": "small",
+            "location_category": "d"
+          }
+        ]
+      },
+      "language": "hinglish",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 2618,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 4996,
+        "completion": 152,
+        "cached": 0,
+        "nanodollars": 700425,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000700425,
+        "inr": 0.06467024025,
+        "upper_usd": 0.000700425,
+        "written": 4993
+      }
+    },
+    {
+      "case": 50,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-4-1-7:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "locker_1",
+        "fact": "rent",
+        "members": [
+          {
+            "attribute": "rent",
+            "location_category": "a",
+            "size": "medium"
+          }
+        ]
+      },
+      "language": "en",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 2228,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5215,
+        "completion": 169,
+        "cached": 0,
+        "nanodollars": 736300,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0007363,
+        "inr": 0.067982579,
+        "upper_usd": 0.0007363,
+        "written": 5212
+      }
+    },
+    {
+      "case": 51,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-4-1-10:4"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "locker_1",
+        "fact": "rent",
+        "members": [
+          {
+            "location_category": "d",
+            "size": "extra large",
+            "attribute": "rent"
+          }
+        ]
+      },
+      "language": "hi",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1965,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 4618,
+        "completion": 113,
+        "cached": 0,
+        "nanodollars": 633675,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000633675,
+        "inr": 0.058507212749999996,
+        "upper_usd": 0.000633675,
+        "written": 4615
+      }
+    },
+    {
+      "case": 52,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-4-1-7:3"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "locker_1",
+        "fact": "rent",
+        "members": [
+          {
+            "location_category": "c",
+            "size": "medium",
+            "attribute": "rent"
+          }
+        ]
+      },
+      "language": "hinglish",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1386,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 4611,
+        "completion": 70,
+        "cached": 0,
+        "nanodollars": 611300,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0006113,
+        "inr": 0.05644132899999999,
+        "upper_usd": 0.0006113,
+        "written": 4608
+      }
+    },
+    {
+      "case": 53,
+      "turn": 1,
+      "query_errors": [
+        "operation",
+        "quantity.0",
+        "quantity.1"
+      ],
+      "observed": [
+        {
+          "rows": [
+            "rates-4-1-8:1",
+            "rates-4-1-10:1"
+          ],
+          "clarification": "",
+          "conclusion": "The total is \u20b914000."
+        }
+      ],
+      "resolved": {
+        "id": "locker_1",
+        "fact": "total",
+        "members": [
+          {
+            "location_category": "a",
+            "size": "file",
+            "quantity": 1,
+            "attribute": "rent"
+          },
+          {
+            "location_category": "a",
+            "size": "extra large",
+            "quantity": 1,
+            "attribute": "rent"
+          }
+        ]
+      },
+      "language": "en",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 2057,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5249,
+        "completion": 101,
+        "cached": 0,
+        "nanodollars": 706550,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00070655,
+        "inr": 0.0652357615,
+        "upper_usd": 0.00070655,
+        "written": 5246
+      }
+    },
+    {
+      "case": 54,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-4-1-8:2"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "locker_1",
+        "fact": "rent",
+        "members": [
+          {
+            "location_category": "b",
+            "size": "file",
+            "attribute": "rent"
+          }
+        ]
+      },
+      "language": "hi",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1378,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5012,
+        "completion": 96,
+        "cached": 0,
+        "nanodollars": 674425,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000674425,
+        "inr": 0.06226966025,
+        "upper_usd": 0.000674425,
+        "written": 5009
+      }
+    },
+    {
+      "case": 55,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-4-1-9:4"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "locker_1",
+        "fact": "rent",
+        "members": [
+          {
+            "location_category": "d",
+            "size": "large",
+            "attribute": "rent"
+          }
+        ]
+      },
+      "language": "hinglish",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 2035,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5194,
+        "completion": 97,
+        "cached": 0,
+        "nanodollars": 697675,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000697675,
+        "inr": 0.06441633275,
+        "upper_usd": 0.000697675,
+        "written": 5191
+      }
+    },
+    {
+      "case": 56,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-4-1-6:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "locker_1",
+        "fact": "rent",
+        "members": [
+          {
+            "attribute": "rent",
+            "location_category": "a",
+            "size": "small"
+          }
+        ]
+      },
+      "language": "en",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1578,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5351,
+        "completion": 116,
+        "cached": 0,
+        "nanodollars": 726800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0007268,
+        "inr": 0.067105444,
+        "upper_usd": 0.0007268,
+        "written": 5348
+      }
+    },
+    {
+      "case": 57,
+      "turn": 1,
+      "query_errors": [
+        "operation",
+        "quantity.0",
+        "quantity.1"
+      ],
+      "observed": [
+        {
+          "rows": [
+            "rates-4-1-6:3",
+            "rates-4-1-7:3"
+          ],
+          "clarification": "",
+          "conclusion": "\u0915\u0941\u0932 \u0936\u0941\u0932\u094d\u0915 \u20b93400 \u0939\u0948\u0964"
+        }
+      ],
+      "resolved": {
+        "id": "locker_1",
+        "fact": "total",
+        "members": [
+          {
+            "location_category": "c",
+            "size": "small",
+            "quantity": 1,
+            "attribute": "rent"
+          },
+          {
+            "location_category": "c",
+            "size": "medium",
+            "quantity": 1,
+            "attribute": "rent"
+          }
+        ]
+      },
+      "language": "hi",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 2238,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5008,
+        "completion": 169,
+        "cached": 0,
+        "nanodollars": 710425,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000710425,
+        "inr": 0.06559354025,
+        "upper_usd": 0.000710425,
+        "written": 5005
+      }
+    },
+    {
+      "case": 58,
+      "turn": 1,
+      "query_errors": [
+        "quantity.0"
+      ],
+      "observed": [
+        {
+          "rows": [
+            "rates-4-1-9:2"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "locker_1",
+        "fact": "rent",
+        "members": [
+          {
+            "location_category": "b",
+            "size": "large",
+            "quantity": 1,
+            "attribute": "rent"
+          }
+        ]
+      },
+      "language": "hinglish",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 2110,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5040,
+        "completion": 106,
+        "cached": 5019,
+        "nanodollars": 105740,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.9958333333333333,
+        "usd": 0.00010574,
+        "inr": 0.0097629742,
+        "upper_usd": 0.00010574,
+        "written": 18
+      }
+    },
+    {
+      "case": 59,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-4-1-8:3"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "resolved": {
+        "id": "locker_1",
+        "fact": "rent",
+        "members": [
+          {
+            "size": "file",
+            "location_category": "c",
+            "attribute": "rent"
+          }
+        ]
+      },
+      "language": "en",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1602,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 4995,
+        "completion": 117,
+        "cached": 0,
+        "nanodollars": 682800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0006828,
+        "inr": 0.063042924,
+        "upper_usd": 0.0006828,
+        "written": 4992
+      }
+    },
+    {
+      "case": 60,
+      "turn": 1,
+      "query_errors": [],
+      "observed": [
+        {
+          "rows": [
+            "rates-4-1-6:4"
+          ],
+          "clarification": "",
+          "conclusion": "Total \u20b92400 hai."
+        }
+      ],
+      "resolved": {
+        "id": "locker_1",
+        "fact": "total",
+        "members": [
+          {
+            "location_category": "d",
+            "size": "small",
+            "quantity": 3,
+            "attribute": "rent"
+          }
+        ]
+      },
+      "language": "hinglish",
+      "correct": true,
+      "kind": "answer",
+      "opening": true,
+      "ms": 1443,
+      "provider": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "recovery": null,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5354,
+        "completion": 71,
+        "cached": 0,
+        "nanodollars": 704675,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000704675,
+        "inr": 0.06506264275,
+        "upper_usd": 0.000704675,
+        "written": 5351
+      }
+    }
+  ]
+}

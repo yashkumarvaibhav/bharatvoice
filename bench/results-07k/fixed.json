@@ -88,8 +88,8 @@
   "openings": 70,
   "latency_ms": {
     "n": 78,
-    "p50": 44,
-    "p95": 73
+    "p50": 46,
+    "p95": 75
   },
   "usage": {},
   "pilot_plus_30_usd": null,
@@ -131,7 +131,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 900,
+      "ms": 1026,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -162,13 +162,13 @@
         "fact": "rate",
         "members": [
           {
-            "residency": "domestic",
-            "amount": 200000,
-            "callable": true,
             "tenure": {
               "months": 14,
               "days": 0
             },
+            "residency": "domestic",
+            "amount": 200000,
+            "callable": true,
             "customer_category": "senior"
           }
         ]
@@ -177,7 +177,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 52,
+      "ms": 51,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -223,7 +223,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 88,
+      "ms": 83,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -254,9 +254,9 @@
         "fact": "rate",
         "members": [
           {
-            "customer_category": "regular",
             "residency": "domestic",
             "amount": 300000,
+            "customer_category": "regular",
             "callable": true,
             "tenure": {
               "months": 12,
@@ -269,7 +269,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 46,
+      "ms": 47,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -315,7 +315,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 73,
+      "ms": 69,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -346,12 +346,12 @@
         "fact": "rate",
         "members": [
           {
-            "customer_category": "regular",
-            "amount": 12000000,
             "tenure": {
               "months": 16,
               "days": 0
             },
+            "amount": 12000000,
+            "customer_category": "regular",
             "residency": "nre",
             "callable": false
           }
@@ -361,7 +361,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 55,
+      "ms": 51,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -392,14 +392,14 @@
         "fact": "rate",
         "members": [
           {
-            "customer_category": "regular",
-            "residency": "nro",
-            "amount": 12000000,
-            "callable": true,
             "tenure": {
               "months": 16,
               "days": 0
-            }
+            },
+            "residency": "nro",
+            "amount": 12000000,
+            "customer_category": "regular",
+            "callable": true
           }
         ]
       },
@@ -407,7 +407,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 45,
+      "ms": 56,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -453,7 +453,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 56,
+      "ms": 74,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -499,7 +499,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 53,
+      "ms": 54,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -543,7 +543,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 48,
+      "ms": 49,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -587,7 +587,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 54,
+      "ms": 56,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -644,7 +644,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 82,
+      "ms": 75,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -719,11 +719,11 @@
         "members": [
           {
             "customer_category": "regular",
-            "residency": "domestic",
             "tenure": {
               "months": 15,
               "days": 0
             },
+            "residency": "domestic",
             "callable": true,
             "amount": 700000
           }
@@ -733,7 +733,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 41,
+      "ms": 39,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -825,7 +825,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 53,
+      "ms": 52,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -871,7 +871,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 54,
+      "ms": 58,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -916,7 +916,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 51,
+      "ms": 53,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -961,7 +961,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 41,
+      "ms": 42,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -1051,7 +1051,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 45,
+      "ms": 46,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -1106,7 +1106,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 53,
+      "ms": 56,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -1148,7 +1148,7 @@
       "correct": true,
       "kind": "clarify",
       "opening": false,
-      "ms": 46,
+      "ms": 44,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -1191,7 +1191,7 @@
       "correct": true,
       "kind": "clarify",
       "opening": false,
-      "ms": 61,
+      "ms": 54,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -1237,7 +1237,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 49,
+      "ms": 53,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -1281,7 +1281,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 47,
+      "ms": 48,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -1322,7 +1322,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 41,
+      "ms": 42,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -1363,7 +1363,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 39,
+      "ms": 40,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -1395,8 +1395,8 @@
         "members": [
           {
             "channel": "imps",
-            "amount": 10000,
-            "direction": "outward"
+            "direction": "outward",
+            "amount": 10000
           }
         ]
       },
@@ -1404,7 +1404,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 41,
+      "ms": 50,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -1486,7 +1486,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 40,
+      "ms": 44,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -1527,7 +1527,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 41,
+      "ms": 46,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -1568,7 +1568,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 40,
+      "ms": 67,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -1615,7 +1615,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 48,
+      "ms": 81,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -1655,7 +1655,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 41,
+      "ms": 66,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -1695,7 +1695,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 44,
+      "ms": 62,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -1735,7 +1735,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 41,
+      "ms": 68,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -1777,7 +1777,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 41,
+      "ms": 64,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -1819,7 +1819,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 45,
+      "ms": 48,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -1987,7 +1987,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 38,
+      "ms": 37,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -2025,7 +2025,7 @@
       "correct": true,
       "kind": "clarify",
       "opening": false,
-      "ms": 43,
+      "ms": 45,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -2104,7 +2104,7 @@
       "correct": true,
       "kind": "clarify",
       "opening": false,
-      "ms": 40,
+      "ms": 39,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -2145,7 +2145,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 41,
+      "ms": 40,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -2192,7 +2192,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 47,
+      "ms": 49,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -2233,7 +2233,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 48,
+      "ms": 42,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -2274,7 +2274,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 46,
+      "ms": 49,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -2315,7 +2315,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 47,
+      "ms": 51,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -2362,7 +2362,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 46,
+      "ms": 48,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -2409,7 +2409,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 47,
+      "ms": 48,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -2450,7 +2450,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 36,
+      "ms": 38,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -2532,7 +2532,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 37,
+      "ms": 39,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -2573,7 +2573,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 45,
+      "ms": 39,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -2614,7 +2614,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 34,
+      "ms": 35,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -2708,7 +2708,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 42,
+      "ms": 41,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -2755,7 +2755,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 45,
+      "ms": 41,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -2797,7 +2797,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 37,
+      "ms": 39,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -2838,7 +2838,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 45,
+      "ms": 36,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -2876,7 +2876,7 @@
       "correct": true,
       "kind": "clarify",
       "opening": false,
-      "ms": 37,
+      "ms": 35,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -2917,7 +2917,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 37,
+      "ms": 39,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -2955,7 +2955,7 @@
       "correct": true,
       "kind": "clarify",
       "opening": false,
-      "ms": 41,
+      "ms": 43,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -3002,7 +3002,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 42,
+      "ms": 41,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -3125,7 +3125,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 40,
+      "ms": 42,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -3172,7 +3172,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 45,
+      "ms": 48,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -3254,7 +3254,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 39,
+      "ms": 40,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -3295,7 +3295,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 41,
+      "ms": 43,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -3383,7 +3383,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 36,
+      "ms": 38,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -3424,7 +3424,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 47,
+      "ms": 40,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
@@ -3466,7 +3466,7 @@
       "correct": true,
       "kind": "answer",
       "opening": true,
-      "ms": 44,
+      "ms": 46,
       "provider": {
         "provider": "openai",
         "model": "gpt-6-luna",
