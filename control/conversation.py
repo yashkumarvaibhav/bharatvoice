@@ -371,6 +371,10 @@ class Conversation:
             span = part.question.casefold().strip(" ?।.")
             if len(clauses) == 1:
                 span = caller
+            elif span == caller.strip(" ?।.") and len(split(caller)) > 1:
+                # A single writer gap for a mixed request cannot stand in
+                # for a private read. Resolve the individual clauses below.
+                span = ""
             elif not span or span not in caller:
                 span = ""
             field = capability(span, self.holding, self.last_read) if span else None
@@ -715,6 +719,13 @@ class Conversation:
             prompt = self.clarifications[0]
             return replace(
                 prompt,
+                # Keep a completed read on the protected speech path even
+                # when the writer also failed to resolve a separate clause.
+                kind="read"
+                if private
+                and not self.unresolved
+                and prompt.reason == "Service unavailable"
+                else prompt.kind,
                 text=unique([*lines, prompt.text]),
                 citations=tuple(sources.values()),
             )
@@ -819,12 +830,11 @@ class Conversation:
             }[self.session.language]
         )
         for item in self.unresolved:
-            if item.team and item.team != target and target != "General":
-                item.outcome = "failed"
-                item.failure = "team_not_selected"
-            else:
-                item.outcome = "transfer_pending"
-                item.team = target
+            # All unresolved topics are in the durable summary. Preserve
+            # each topic's specialist separately from the recipient.
+            item.specialist = item.team
+            item.outcome = "transfer_pending"
+            item.team = target
         return Reply(
             self.session.language,
             "handoff",

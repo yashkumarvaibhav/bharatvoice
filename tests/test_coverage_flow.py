@@ -99,3 +99,21 @@ def test_mixed_read_public_order(call, caller):
             x["state"] == "answered" for x in last["outcomes"]
         )
         mock.assert_called_once()
+
+
+def test_acknowledgement_records_chosen_team_and_each_specialist(call):
+    q = "What is the loan rescheduling deadline and how many reward points are earned on fuel?"
+    parts = [
+        {"type": "not_in_kb", "question": v, "team": "General"}
+        for v in q.split(" and ")
+    ]
+    with patch("dialogue.generation.completion", return_value={"parts": parts}):
+        view = call.step(call.cursor, "turn", q)
+        assert view["kind"] == "clarify" and "Which team" in view["text"]
+        receipt = call.step(call.cursor, "turn", "Cards")
+    assert receipt["team"] == "Cards" and len(receipt["summary"]) == 2
+    assert {e["specialist"] for e in receipt["outcomes"]} == {"Loans", "Cards"}
+    assert all(
+        e["team"] == "Cards" and e["state"] == "transferred"
+        for e in receipt["outcomes"]
+    )

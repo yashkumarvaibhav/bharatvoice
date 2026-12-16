@@ -34,6 +34,7 @@ class Question:
     field: str = ""
     failure: str = ""
     origin: int = 0
+    specialist: str | None = None
 
     @property
     def state(self):
@@ -53,6 +54,7 @@ class Question:
             "outcome": self.outcome,
             "state": self.state,
             "team": self.team,
+            **({"specialist": self.specialist} if self.specialist else {}),
         }
 
 
@@ -211,6 +213,11 @@ def split(raw):
             parts.append(fragment)
             continue
         left = parts[-1]
+        if re.fullmatch(
+            r"(?:for|on|about|regarding) (?:an? |the )?[\w -]{2,45}", left
+        ) and not re.search(r"fee|rate|charge|cost|amount|balance", left):
+            parts[-1] += " " + fragment
+            continue
         change = personal(left) != personal(fragment)
         before, after = domain(left), domain(fragment)
         ask = re.search(

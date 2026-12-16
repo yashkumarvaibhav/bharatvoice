@@ -286,7 +286,9 @@ class Stream:
     ):
         mark("tts_start")
         engine = self.tts
-        if private_read and getattr(engine, "local_reads", False):
+        if private_read and (
+            getattr(engine, "local_reads", False) or os.getenv("SPEECH") == "openai"
+        ):
             # Verified amounts stay local. No prefetch or shared prompt cache.
             mark("stock")
             engine = Stock()
@@ -346,7 +348,7 @@ class Stream:
                 view["language"],
                 ended,
                 deferred=deferred,
-                private_read=view.get("kind") == "read" and "₹" in view["text"],
+                private_read=view.get("protected_speech", view.get("kind") == "read"),
             )
         )
 
@@ -398,7 +400,11 @@ class Stream:
                 await self.ws.send_json({"type": "reply", "view": view})
                 if tail:
                     await self.speak(
-                        tail, view["language"], private_read=view["kind"] == "read"
+                        tail,
+                        view["language"],
+                        private_read=view.get(
+                            "protected_speech", view["kind"] == "read"
+                        ),
                     )
                 else:
                     await self.ws.send_json({"type": "done"})
@@ -691,10 +697,15 @@ def open_call(key):
         customer = demo_customer(conn)
         call = LocalCall(Control(conn, key), customer, "en")
         name = os.getenv(
-            "DIALOGUE", "cascade" if os.getenv("SPEECH") == "openai" else "rules"
+            "DIALOGUE",
+            "cascade" if os.getenv("SPEECH") in {"openai", "gnani"} else "rules",
         )
         if name in ("openai", "cascade"):
-            call.session.provider = Model("openai", "live")
+            provider = Model("openai", "live")
+            provider.knowledge_mode = "compact"
+            provider.kb_dsn = os.getenv("BV_KB_DSN") or os.environ["DATABASE_URL"]
+            provider.writer_deadline = 6.8
+            call.session.provider = provider
             call.session.cascade = True
         elif name != "rules":
             raise ValueError("Unknown dialogue provider")

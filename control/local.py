@@ -334,12 +334,10 @@ class LocalCall:
                 self.plan.direct = False
             if reply.kind == "acknowledged":
                 for item in self.plan.unresolved:
-                    if item.failure != "team_not_selected":
-                        item.outcome = "transfer"
+                    item.outcome = "transfer"
         if action in ("accept", "retry") and reply.kind == "acknowledged":
             for item in self.plan.unresolved:
-                if item.failure != "team_not_selected":
-                    item.outcome = "transfer"
+                item.outcome = "transfer"
         return self.view(reply)
 
     def view(self, reply, *, include_plan=True, unavailable=None):
@@ -369,6 +367,8 @@ class LocalCall:
         ]
         return {
             "bank": reply.bank,
+            "protected_speech": reply.kind in {"read", "confirm", "applied"}
+            or any(i.private and i.state == "answered" for i in self.plan.items),
             "outcomes": events,
             "summary": self.plan.summary() if include_plan else [],
             "cursor": self.cursor,

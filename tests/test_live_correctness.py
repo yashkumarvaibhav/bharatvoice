@@ -1,0 +1,198 @@
+"""Exercise the actual SIMULATED app entrypoint, provider wire and policy. Offline."""
+
+import json
+from time import monotonic
+from unittest.mock import patch
+
+import httpx
+import pytest
+
+from app.live import open_call
+from dialogue import cache_writer
+from dialogue.grounding import Rejected
+from dialogue.probe import COMPACT_SYSTEM
+from kb import compact
+from tests.test_binding import draft, raw
+from tests.test_cache_stream import QUESTION, VALID, fake
+from voice.early import current_claim
+
+
+@pytest.fixture
+def live(simulation, monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", simulation[0])
+    monkeypatch.setenv("SPEECH", "openai")
+    monkeypatch.delenv("DIALOGUE", raising=False)
+    monkeypatch.delenv("BV_KB_DSN", raising=False)
+    call = open_call(bytes(32))
+    try:
+        assert call.session.provider.kb_dsn == simulation[0]
+        assert call.session.provider.knowledge_mode == "compact"
+        with patch.object(
+            compact, "retrieve_compact", return_value=compact.pack([["assets-p9"]])
+        ):
+            yield call
+    finally:
+        call.session.provider.close()
+        call.close()
+        call.control.conn.close()
+
+
+@pytest.mark.parametrize(
+    "failure,reason",
+    [
+        (None, None),
+        (429, "provider_unavailable"),
+        (httpx.ReadTimeout("timeout"), "timeout"),
+        ("{", "invalid_response"),
+    ],
+)
+def test_real_default_and_fallback(live, monkeypatch, failure, reason):
+    requests = fake(monkeypatch, [failure, VALID] if failure else [VALID])
+    heard = []
+    token = current_claim.set(lambda text, *_: heard.append(text))
+    try:
+        view = live.step(live.cursor, "turn", QUESTION)
+    finally:
+        current_claim.reset(token)
+    assert view["kind"] == "answer" and heard == [view["text"]]
+    assert len(requests) == 1 + int(bool(failure))
+    first = requests[0][1]
+    assert first["model"] == "gpt-6-luna" and first["reasoning_effort"] == "low"
+    assert (
+        first["messages"][0]["content"] == COMPACT_SYSTEM
+        and first["prompt_cache_retention"] == "24h"
+    )
+    last = requests[-1][1]
+    if failure:
+        assert (
+            last["model"] == "muse-ember-1.1" and last["messages"] == first["messages"]
+        )
+        assert "prompt_cache_retention" not in last
+    diag = live.session.provider.samples[-1]
+    assert (
+        diag["answered_by"]["model"] == last["model"]
+        and diag["fallback_reason"] == reason
+    )
+
+
+def test_published_or_expired_cannot_retry(live, monkeypatch):
+    class Progress:
+        published = False
+
+    progress = Progress()
+
+    def fail(*args):
+        progress.published = True
+        raise TimeoutError
+
+    fake(monkeypatch, [])
+    with patch.object(cache_writer, "receive", side_effect=fail) as wire:
+        data = {
+            "caller": QUESTION,
+            "reply_language": "English",
+            "compact": "test",
+            "progress": progress,
+        }
+        with pytest.raises(Rejected):
+            cache_writer.answer(live.session.provider, COMPACT_SYSTEM, data, 100)
+        assert wire.call_count == 1
+        progress.published = False
+        with pytest.raises(Rejected):
+            cache_writer.answer(
+                live.session.provider,
+                COMPACT_SYSTEM,
+                data | {"deadline": monotonic() - 1},
+                100,
+            )
+        assert wire.call_count == 1
+
+
+def test_missing_public_fact_only(live, monkeypatch):
+    q = "What is the minimum balance for Swadesh savings?"
+    gap = raw({"type": "not_in_kb", "team": "Accounts & Deposits", "question": q})
+    requests = fake(monkeypatch, [gap, raw(draft(q, "rates-1-1-12:1"))])
+    with patch.object(
+        compact, "recover_compact", return_value=compact.pack([["rates-1-1-12"]])
+    ) as recovery:
+        view = live.step(live.cursor, "turn", q)
+    recovery.assert_called_once()
+    assert "swadesh" in recovery.call_args.args[1]
+    assert len(requests) == 2 and all(r["model"] == "gpt-6-luna" for _, r in requests)
+    assert view["kind"] == "answer" and "5,000 AMB" in view["text"]
+
+
+@pytest.mark.parametrize(
+    "q,rid,required",
+    [
+        ("IMPS outward two thousand", "rates-7-0-6:3", "₹ 2.5"),
+        ("Compare RTGS sender and recipient fees", "rates-7-0-7:1", "₹ 10"),
+        ("Total for two physical duplicate statements", "rates-5-0-37:1", "₹200"),
+    ],
+)
+def test_local_repair_no_second_model(live, monkeypatch, q, rid, required):
+    requests = fake(monkeypatch, [raw(draft(q, rid))])
+    with patch.object(compact, "recover_compact", side_effect=AssertionError):
+        view = live.step(live.cursor, "turn", q)
+    assert required in view["text"] and len(requests) == 1
+
+
+def test_human_bypasses_writer(live, monkeypatch):
+    requests = fake(monkeypatch, [])
+    view = live.step(live.cursor, "turn", "I want a human agent for my loan")
+    assert not requests and view["kind"] == "acknowledged" and view["team"] == "Loans"
+
+
+def test_unsupported_after_evidence(live, monkeypatch):
+    q = "Can you guarantee the loan tenure?"
+    gap = json.dumps({"parts": [{"type": "not_in_kb", "team": "Loans", "question": q}]})
+    requests = fake(monkeypatch, [gap, gap])
+    with patch.object(
+        compact, "recover_compact", return_value=compact.pack([["assets-p14"]])
+    ):
+        view = live.step(live.cursor, "turn", q)
+    assert (
+        1 <= len(requests) <= 2
+        and view["kind"] == "acknowledged"
+        and view["team"] == "Loans"
+    )
+
+
+def test_empty_evidence_does_not_transfer(live, monkeypatch):
+    requests = fake(monkeypatch, [])
+    with patch.object(compact, "retrieve_compact", return_value=("", [])):
+        view = live.step(live.cursor, "turn", QUESTION)
+    assert not requests and view["kind"] == "clarify" and not view["team"]
+
+
+def test_query_vector_only_for_recovery(live):
+    from contextlib import nullcontext
+    from unittest.mock import MagicMock
+
+    import numpy as np
+
+    vector = np.ones(512)
+    db = MagicMock()
+    with (
+        patch("dialogue.cache_writer.client_for", return_value=nullcontext(object())),
+        patch("kb.hybrid.embed", return_value=[vector]) as embed,
+        patch("kb.compact.psycopg.connect", return_value=nullcontext(db)),
+        patch("kb.compact.check_index"),
+        patch("kb.compact.rank", return_value=["assets-p9", "assets-p14"]) as rank,
+    ):
+        _, ids = compact.recover_compact(
+            live.session.provider,
+            "personal loan tenure",
+            ["assets-p14"],
+            monotonic() + 5,
+        )
+        assert "assets-p9" in ids and rank.call_args.args[2] is vector
+        embed.assert_called_once()
+
+
+def test_failed_retrieval_cannot_schedule_handoff(live, monkeypatch):
+    q = "Minimum balance for Swadesh savings?"
+    gap = raw({"type": "not_in_kb", "question": q, "team": "Accounts & Deposits"})
+    requests = fake(monkeypatch, [gap])
+    with patch.object(compact, "recover_compact", side_effect=TimeoutError):
+        view = live.step(live.cursor, "turn", q)
+    assert view["kind"] == "clarify" and not view["team"] and len(requests) == 1

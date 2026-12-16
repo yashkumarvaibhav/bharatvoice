@@ -1,4 +1,4 @@
-"""Single whole-KB proposal. Deterministic evidence rendering before any speech."""
+"""Public proposal over compact or historical whole evidence. Deterministic evidence rendering before any speech."""
 
 import re
 from functools import cache
@@ -183,6 +183,7 @@ def propose(model, q, lang, history, complete, schema, make_part):
         "planning": True,
         "followup": followup,
         "conditions": frame,
+        "request": state.request.projection(),
         "caller": caller,
         "history": prior,
         "reply_language": LANG[lang],
@@ -227,11 +228,16 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 evidence_ids=ids,
                 evidence_bytes=len(evidence.encode()),
             )
+            if not evidence or not ids:
+                raise Rejected("missing evidence")
             data["compact"] = evidence
             instruction = COMPACT_SYSTEM
         else:
             instruction = prefix()
         parts = complete(model, "writer", instruction, data, schema, 1800)["parts"]
+        from dialogue.recovery import recover
+
+        parts = recover(model, parts, data, diag, complete, instruction, schema)
         mark("checker")
         # Split writer parts sometimes contain one tariff each. Join only
         # homogeneous financial comparisons, preserving the original origins.
@@ -593,7 +599,7 @@ def propose(model, q, lang, history, complete, schema, make_part):
             "spoken": len(covered),
             "conclusion_requested": bool(requested(caller) and scoped),
             "conclusion_spoken": bool(
-                conclusions and all(c in ready for c in conclusions)
+                scoped and conclusions and all(c in ready for c in conclusions)
             ),
         }
         if (
@@ -643,4 +649,6 @@ def propose(model, q, lang, history, complete, schema, make_part):
         return [make_part(q, "public", reply)]
     finally:
         mark("grounding_end")
+        diag["answered_by"] = data.get("answered_by")
+        diag["fallback_reason"] = data.get("fallback_reason")
         model.samples.append(diag)

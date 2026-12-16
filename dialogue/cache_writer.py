@@ -118,6 +118,12 @@ def messages(instruction, data):
                 else ""
             )
             + (
+                " Ordered alternatives and confirmed conditions: "
+                + json.dumps(data["request"], ensure_ascii=False)
+                if data.get("request") and "compact" in data
+                else ""
+            )
+            + (
                 " Latest explicit conditions: " + json.dumps(data["conditions"])
                 if data.get("conditions")
                 else ""
@@ -156,6 +162,8 @@ def client_for(model, provider):
                 model.client = httpx.Client(
                     trust_env=False, headers=model.evaluation_headers()
                 )
+            elif getattr(model, "knowledge_mode", None) == "compact":
+                model.connect()
             elif os.getenv("BV_HOSTED") != "1" and os.getenv("OPENAI_API_KEY"):
                 model.client = httpx.Client(
                     trust_env=False,
@@ -325,7 +333,13 @@ def answer(model, instruction, data, cap):
     if model.name != "openai":
         raise Rejected("provider")
     preset = getattr(model, "comparison_writer", None)
-    if preset:
+    live = "compact" in data and not preset
+    if live:
+        reasoning = "low"
+        routes = [LUNA, WRITERS["ember"][0]]
+        if data.get("recovery"):
+            routes = [LUNA]
+    elif preset:
         writer, reasoning = WRITERS[preset]
         routes = [writer, writer]
     else:
@@ -336,10 +350,15 @@ def answer(model, instruction, data, cap):
     turns = messages(instruction, data)
     publication = instruction if "compact" in data else None
     retry = False
+    fallback_reason = None
     for attempt, (provider, name, url, a, cached_rate, b) in enumerate(routes, 1):
         if preset and attempt > 1 and not retry:
             break
         start = monotonic()
+        if getattr(data.get("progress"), "published", False):
+            raise Rejected("published")
+        if live and attempt > 1 and deadline - start < 1.0:
+            break
         if data.get("correction_started"):
             break
         if (
@@ -350,7 +369,9 @@ def answer(model, instruction, data, cap):
             continue
         sample = {
             "stage": "writer",
-            "attempt": attempt if preset else 1,
+            "attempt": attempt,
+            "fallback_reason": fallback_reason,
+            "recovery": bool(data.get("recovery")),
             "reasoning": reasoning or "default",
             "model": name,
             "provider": provider,
@@ -382,7 +403,9 @@ def answer(model, instruction, data, cap):
             + len(json.dumps(turns[1:], ensure_ascii=False).encode())
             + 1024
         )
-        cold = (a * 5 // 4 if preset and provider == "openai" else a) * bound + b * cap
+        cold = (
+            a * 5 // 4 if (live or preset) and provider == "openai" else a
+        ) * bound + b * cap
         try:
             ticket = budget.reserve(provider, "writer-" + name, cold)
         except RuntimeError:
@@ -390,6 +413,8 @@ def answer(model, instruction, data, cap):
                 model.samples.append(sample | {"status": "budget", "ms": 0})
                 raise Rejected("budget") from None
             if provider == "openai" and os.getenv("META_MODEL_API_KEY"):
+                fallback_reason = "budget"
+                model.samples.append(sample | {"status": "budget", "ms": 0})
                 continue
             if budget.DEMO_CAPS is not None:
                 raise
@@ -398,11 +423,29 @@ def answer(model, instruction, data, cap):
             data["correction_started"] = True
         try:
             # A comparison never reuses uncertain spend, even on cancellation.
-            if preset:
+            if preset or live:
                 sample["unreceipted_bound"] = cold
-            with nullcontext() if preset else budget.provider_attempt(ticket, sample):
+            attempt_deadline = deadline
+            if (
+                live
+                and attempt == 1
+                and len(routes) > 1
+                and os.getenv("META_MODEL_API_KEY")
+                and deadline - start > 3
+            ):
+                attempt_deadline -= min(2.0, (deadline - start) * 0.35)
+            with (
+                nullcontext()
+                if preset or live
+                else budget.provider_attempt(ticket, sample)
+            ):
                 content, usage = receive(
-                    model, provider, url, request, deadline, data.get("progress")
+                    model,
+                    provider,
+                    url,
+                    request,
+                    attempt_deadline,
+                    data.get("progress"),
                 )
                 sample["reported_model"] = getattr(model, "reported_model", None)
                 if tape := getattr(model, "tape", None):
@@ -416,7 +459,7 @@ def answer(model, instruction, data, cap):
                     )
                     # Hold the maximum write premium when a comparison
                     # receipt does not distinguish written and ordinary input.
-                    premium = preset and provider == "openai"
+                    premium = (live or preset) and provider == "openai"
                     unknown = (n - cached) if premium and written is None else 0
                     cost = budget.settle(
                         ticket,
@@ -443,14 +486,22 @@ def answer(model, instruction, data, cap):
                     )
                     if provider == "openai":
                         prompt_cache.window.record(sample, n, cached)
-                elif not content and not preset:
+                elif not content and not preset and not live:
                     raise Rejected("empty")
             try:
                 draft = parse(content)
             except (ValueError, TypeError, KeyError, AttributeError):
-                if not usage and not preset:
+                if not usage and not preset and not live:
                     sample["released"] = budget.release(ticket)
                 retry = True
+                fallback_reason = "invalid_response"
+                if (
+                    live
+                    and attempt == 1
+                    and len(routes) > 1
+                    and not os.getenv("META_MODEL_API_KEY")
+                ):
+                    routes[1] = LUNA
                 sample["status"] = "invalid" if content.strip() else "empty"
                 if getattr(data.get("progress"), "published", False):
                     raise Rejected("published") from None
@@ -468,6 +519,18 @@ def answer(model, instruction, data, cap):
             sample["status"] = getattr(
                 getattr(exc, "response", None), "status_code", type(exc).__name__
             )
+            fallback_reason = (
+                "timeout"
+                if isinstance(exc, (TimeoutError, httpx.TimeoutException))
+                else "provider_unavailable"
+            )
+            if (
+                live
+                and isinstance(exc, httpx.HTTPStatusError)
+                and exc.response.status_code in {400, 401, 403, 404, 429}
+            ):
+                sample["released"] = budget.release(ticket)
+                sample.pop("unreceipted_bound", None)
             if getattr(data.get("progress"), "published", False):
                 raise Rejected("unavailable") from None
             continue
@@ -479,6 +542,17 @@ def answer(model, instruction, data, cap):
                 "RemoteProtocolError",
             }:
                 sample["unreceipted_bound"] = a * bound + b * cap
+            if live:
+                data["attempts"] = attempt
+                data["fallback_reason"] = sample["fallback_reason"]
+                if sample["status"] == "ok":
+                    data["answered_by"] = {
+                        "provider": provider,
+                        "model": sample.get("reported_model") or name,
+                        "model_source": "receipt"
+                        if sample.get("reported_model")
+                        else "request",
+                    }
             sample["ms"] = round(1000 * (monotonic() - start))
             model.samples.append(sample)
             logging.getLogger(__name__).info(

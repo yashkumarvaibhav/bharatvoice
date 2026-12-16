@@ -175,3 +175,103 @@ def retrieve_compact(dsn, data):
             return search(db, data)
     except psycopg.Error:
         raise ValueError("Compact index unavailable") from None
+
+
+def missing_fact(span, ids, frame):
+    """Only search for a specific absent topic. An unsupported combination
+    in a visible tariff or a local arithmetic question is not a search miss.
+    """
+    from dialogue.cache_writer import public_only
+    from dialogue.calculation import requested
+    from dialogue.questions import ACTION, PRIVATE, URGENT
+    from dialogue.refusals import forbidden
+    from dialogue.routing import ACCOUNT_DATA
+    from kb.retrieve import canonical
+
+    if (
+        not public_only(span, planning=True)
+        or forbidden(span)
+        or any(r.search(span) for r in (ACTION, PRIVATE, URGENT, ACCOUNT_DATA))
+        or requested(span)
+    ):
+        return None
+    if not ids:
+        return None
+    context = " ".join(
+        str(v)
+        for k in (
+            "products",
+            "variants",
+            "channel",
+            "currency",
+            "residency",
+            "direction",
+            "size",
+            "customer_category",
+        )
+        for v in frame.get(k, [])
+    )
+    query = canonical(context + " " + span)
+    targets = set(tariffs(query, frame))
+    if targets and targets.intersection(ids):
+        return None
+    terms_requested = (
+        terms(span)
+        - terms(context)
+        - {
+            "please",
+            "exact",
+            "know",
+            "tell",
+            "want",
+            "get",
+            "give",
+            "about",
+            "detail",
+            "could",
+            "would",
+            "also",
+            "that",
+            "this",
+            "then",
+            "does",
+            "charge",
+            "fee",
+            "rate",
+            "information",
+            "any",
+        }
+    )
+    vocabulary = set().union(
+        *(
+            terms(" ".join(p["section"]) + " " + p["text"])
+            for pid in ids
+            if (p := approved_passages().get(pid))
+        )
+    )
+    if not (terms_requested - vocabulary or targets):
+        return None
+    if not (context.strip() or len(terms_requested) > 1):
+        return None
+    return query
+
+
+def recover_compact(model, query, seen, deadline):
+    """One query vector and a bounded read of unseen approved sections."""
+    from time import monotonic
+
+    from dialogue.cache_writer import client_for
+    from kb.hybrid import embed
+
+    if deadline - monotonic() < 3:
+        raise TimeoutError
+    with client_for(model, "openai") as client:
+        vector = embed(client, [query])[0]
+    if deadline - monotonic() < 1.5:
+        raise TimeoutError
+    with psycopg.connect(
+        model.kb_dsn, connect_timeout=1, options="-c statement_timeout=350"
+    ) as db:
+        check_index(db)
+        ranked = rank(db, " ".join(sorted(terms(query))), vector, include_rates=True)
+    return pack([[p for p in ranked if p not in seen]], limit=8000)
