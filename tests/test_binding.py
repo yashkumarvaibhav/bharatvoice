@@ -433,3 +433,26 @@ def test_distinct_price_options_require_a_choice(monkeypatch):
         and "category B" in item.reply.text
         and "₹" not in item.reply.text
     )
+
+
+def test_referencing_a_benefit_does_not_silently_change_residency(monkeypatch):
+    questions = [
+        "NRO regular FD for six months",
+        "Would the extra domestic senior benefit apply at age 65?",
+        "Switch to domestic instead",
+    ]
+    ids = ["rates-2-0-25:1", "rates-2-0-8:2", "rates-2-0-8:2"]
+    fake(monkeypatch, [raw(draft(q, r)) for q, r in zip(questions, ids, strict=True)])
+    state = CallState()
+    m = Model("openai")
+    first, second, third = [
+        propose(m, q, "en", history=state)[0].reply for q in questions
+    ]
+    assert first.kind == "answer"
+    assert (
+        second.kind == "clarify"
+        and "NRO" in second.text
+        and "Domestic" in second.text
+        and "%" not in second.text
+    )
+    assert third.kind == "answer" and "senior" in third.text

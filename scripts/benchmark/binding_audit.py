@@ -115,7 +115,7 @@ def compare():
     for name, file in validation.FILES.items():
         cases = rubrics.read(Path("../logs") / file)
         old = rubrics.read(validation.PRIVATE / (name + ".jsonl"))
-        new = rubrics.read(validation.PRIVATE / (name + "-fixed.jsonl"))
+        new = rubrics.read(validation.PRIVATE / (name + "-final.jsonl"))
         start = len(before)
         for case, a, b in zip(cases, old, new, strict=True):
             assert case["id"] == a["id"] == b["id"]

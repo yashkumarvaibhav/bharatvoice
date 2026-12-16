@@ -740,3 +740,25 @@ def missing_dimension(rows, frame, question, lang):
         if name not in frame and None not in choices and len(choices) > 1:
             return clarify(rows, lang)
     return None
+
+
+def conflicting_basis(last_rows, rows, question, lang):
+    """A benefit mentioned for a different residency need not change the deposit."""
+    if len(last_rows) != 1 or len(rows) != 1:
+        return None
+    previous = index()[0][last_rows[0]]
+    current = rows[0]
+    if not all(
+        r["product"] == "fd" and r["attribute"] == "rate" for r in (previous, current)
+    ):
+        return None
+    if previous["conditions"]["residency"] == current["conditions"]["residency"]:
+        return None
+    q = canonical(question)
+    if re.search(
+        r"\b(?:extra|additional|bonus|uplift)\b|अतिरिक्त|अधिक ब्याज", q
+    ) and not re.search(
+        r"\b(?:switch|replace|instead|make|change|shift|assume)\b|बदल|की जगह", q
+    ):
+        return clarify([previous, current], lang)
+    return None

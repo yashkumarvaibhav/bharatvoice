@@ -233,15 +233,13 @@ def propose(model, q, lang, history, complete, schema, part):
                 sources.update({pid: approved_passages()[pid] for pid in pids})
                 lines.extend(statements)
                 traces.update({b["row"]: b for b in bindings})
-            if (
-                traces
-                and not lost
-                and (
-                    options := bound.missing_dimension(
-                        [bound.index()[0][rid] for rid in traces], context, focus, lang
-                    )
-                )
-            ):
+            bound_rows = [bound.index()[0][rid] for rid in traces]
+            options = None
+            if traces and not lost:
+                options = bound.conflicting_basis(
+                    state.last_rows, bound_rows, focus, lang
+                ) or bound.missing_dimension(bound_rows, context, focus, lang)
+            if options:
                 prompt = prompt or options
                 lines = [
                     s for s in lines if s not in {b["text"] for b in traces.values()}
@@ -254,7 +252,7 @@ def propose(model, q, lang, history, complete, schema, part):
             corrected = sum(b["corrected"] for b in traces.values())
             diag["mismatches"] += corrected
             if traces:
-                rows = [bound.index()[0][rid] for rid in traces]
+                rows = bound_rows
                 short = bound.compact(rows, context, focus, lang)
                 if (
                     short
