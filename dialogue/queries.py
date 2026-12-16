@@ -1,5 +1,6 @@
 """Call-local public tariff language. Code verifies all numerical evidence."""
 
+import re
 from dataclasses import dataclass, field
 from functools import cache
 from typing import Literal
@@ -234,14 +235,28 @@ class Entry:
     def ref(self, index):
         return self.name if len(self.members) == 1 else f"{self.name}.{index + 1}"
 
-    def effective(self, index):
-        return self.offers[index] | self.members[index]
+    def confirmed(self, index):
+        return {k: v for k, v in self.members[index].items() if v not in UNKNOWN}
+
+    def uncertain(self, index):
+        return sorted(k for k, v in self.members[index].items() if v == "uncertain")
+
+    def inferred(self, index):
+        age = self.members[index].get("age")
+        return {"customer_category": age_category("", age)} if type(age) == int else {}
 
     def projection(self):
         return {
             "id": self.name,
             "fact": self.query.fact,
+            "family": self.query.family,
             "inherited": list(self.inherited),
+            "uncertain": [self.uncertain(i) for i in range(len(self.members))],
+            "inferred": [self.inferred(i) for i in range(len(self.members))],
+            "stated": [
+                sorted(self.confirmed(i).keys() - self.inherited[i].keys())
+                for i in range(len(self.members))
+            ],
             "offer": list(self.offers),
             "members": [
                 {
@@ -271,10 +286,10 @@ class Book:
         if not entry or entry.query.family != family:
             raise Invalid()
         if not index and "." not in ref and len(entry.members) == 1:
-            return entry.effective(0)
+            return entry.confirmed(0)
         if index not in {str(i + 1) for i in range(len(entry.members))}:
             raise Invalid()
-        return entry.effective(int(index) - 1)
+        return entry.confirmed(int(index) - 1)
 
     def prompt_state(self):
         """Name every selectable member. Never serialize evidence or private state."""
@@ -308,7 +323,7 @@ class Book:
         if not latest:
             return {}
         choices = {
-            latest.ref(i): latest.effective(i) for i in range(len(latest.members))
+            latest.ref(i): latest.confirmed(i) for i in range(len(latest.members))
         }
         for ref in latest.peers:
             if ref.partition(".")[0] in self.entries:
@@ -408,6 +423,24 @@ class Book:
         ):
             raise Invalid()
         members, inherited, offers = [], [], []
+        allow_offer = not reset
+        residence = (
+            published_residencies(caller)
+            if q.family in ("deposit", "savings")
+            else set()
+        )
+        if (
+            wire
+            and choices
+            and reset & {"*", "residency"}
+            and not residence
+            and not re.search(
+                r"reset|start over|unrelated|forget|ignore|नए सिरे|भूल|naya|bhool",
+                caller,
+                re.IGNORECASE,
+            )
+        ):
+            raise Conflict("residency")
         peers = ()
         for index, m in enumerate(q.alternatives or [Member()]):
 
@@ -429,6 +462,8 @@ class Book:
                 raise Invalid()
             # Missing is an omission. Uncertainty explicitly supersedes history.
             changes = {k: v for k, v in changes.items() if v != "missing"}
+            if len(residence) == 1 and "residency" not in changes:
+                changes["residency"] = [next(iter(residence)), caller]
             if not ref and len(choices) > 1:
                 # Resolve absolute fields before selecting a member. Relative
                 # expressions require an explicit base when several are live.
@@ -458,6 +493,49 @@ class Book:
                 raise Invalid()
             if "*" in reset:
                 old = {}
+            if ref:
+                prior, _, ordinal = ref.partition(".")
+                source = self.entries[prior]
+                allow_offer &= source.first
+                # Carry a block on defaults, never an uncertain value as evidence.
+                if "*" not in reset:
+                    for key in source.uncertain(int(ordinal or 1) - 1):
+                        if key not in reset:
+                            changes.setdefault(key, "uncertain")
+            if (
+                "residency" in changes
+                and residence
+                and changes["residency"] != "uncertain"
+            ):
+                stated = checked(
+                    q.family, "residency", changes["residency"], caller, None
+                )
+                if stated not in residence:
+                    raise Conflict("residency")
+                if old.get("residency") != stated and "fcnr" in (
+                    stated,
+                    old.get("residency"),
+                ):
+                    old = {
+                        k: v
+                        for k, v in old.items()
+                        if k
+                        not in (
+                            "currency",
+                            "age",
+                            "customer_category",
+                            "callable",
+                            "amount",
+                        )
+                    }
+            elif (
+                wire
+                and "residency" in old
+                and "residency" in changes
+                and changes["residency"] != "uncertain"
+            ):
+                # An unsupported domestic default cannot displace the caller's product.
+                changes.pop("residency")
             copied = old.keys() - changes.keys() - reset
             # Age and customer category are alternative representations of
             # one condition. Check contradictions stated together below.
@@ -519,16 +597,10 @@ class Book:
                 raise Conflict("currency")
             if q.family == "locker" and "attribute" not in values:
                 values["attribute"] = "rent"
-            if ref:
-                name, _, index = ref.partition(".")
-                prior_offer = self.entries[name].offers[int(index or 1) - 1]
-                offer = {k: values.pop(k) for k in prior_offer.keys() & copied}
-            else:
-                offer = {}
             members.append(values)
-            offers.append(offer)
+            offers.append({})
         if (
-            not choices
+            allow_offer
             and q.family == "deposit"
             and q.fact not in ("minimum", "tenure")
         ):
@@ -539,7 +611,7 @@ class Book:
             f"{q.family}_{self.serial + 1}",
             q,
             tuple(members),
-            not choices,
+            allow_offer,
             tuple(inherited),
             tuple(offers),
             peers,
@@ -642,7 +714,6 @@ When selecting an earlier member unchanged, use retain for the current selection
 
 def age_category(text, age):
     """Check independently stated category even when omitted from a proposal."""
-    import re
 
     expected = "senior" if age >= senior_rule()[0] else "regular"
     regular = re.search(
@@ -658,3 +729,17 @@ def age_category(text, age):
     if regular and expected == "senior" or senior and expected == "regular":
         raise Conflict("customer_category")
     return expected
+
+
+def published_residencies(text):
+    names = {
+        "fcnr": r"\bfcnr\b|एफसीएनआर",
+        "nre": r"\bnre\b|एनआरई",
+        "nro": r"\bnro\b|एनआरओ",
+        "domestic": r"\bdomestic\b|घरेलू",
+    }
+    return {
+        name
+        for name, pattern in names.items()
+        if re.search(pattern, text, re.IGNORECASE)
+    }

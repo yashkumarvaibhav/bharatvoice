@@ -142,8 +142,6 @@ def execute(entry, lang):
     operands = []
     amounts = []
     for i, m in enumerate(entry.members, 1):
-        if not entry.first:
-            m = entry.effective(i - 1)
         try:
             match = lookup(q.family, q.fact, m, first=entry.first)
         except Invalid as e:

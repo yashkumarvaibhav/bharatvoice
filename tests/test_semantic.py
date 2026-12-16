@@ -247,3 +247,66 @@ def test_published_age_rule(lang, age, regular, senior, term, offset):
         )
         assert result.field == "customer_category" and result.reply.text.count("?") == 1
         assert "%" not in result.reply.text and b.serial == 0
+
+
+@pytest.mark.parametrize("product", ["FCNR", "NRE", "NRO"])
+@pytest.mark.parametrize(
+    "lang,next_term", [("en", "two years"), ("hi", "दो साल"), ("hinglish", "do saal")]
+)
+def test_retain_product_not_defaults(product, lang, next_term):
+    book = Book()
+    start = (
+        f"{product} one year ₹15,000"
+        if product != "FCNR"
+        else "FCNR one year USD 15,000"
+    )
+    q = {
+        "family": "deposit",
+        "operation": "new",
+        "fact": "rate",
+        "shared": {
+            "tenure": [{"unit": "year", "value": 1}, "one year"],
+            "amount": "AMOUNT_1",
+        },
+        "amount_roles": {"AMOUNT_1": "principal"},
+    }
+    if product == "FCNR":
+        q["shared"]["currency"] = ["usd", "USD"]
+    assert run(book, q, start, lang, wire=True).rows
+    q = {
+        "family": "deposit",
+        "operation": "new",
+        "fact": "rate",
+        "shared": {
+            "tenure": [{"value": 2, "unit": "year"}, next_term],
+            "residency": ["domestic", next_term],
+        },
+    }
+    out = run(book, q, next_term, lang, wire=True)
+    assert out.rows and product in out.reply.text
+    entry = book.entries["deposit_2"]
+    assert entry.members[0]["residency"] == product.lower()
+    assert entry.inherited[0].keys() == (
+        {"residency", "amount", "currency"}
+        if product == "FCNR"
+        else {"residency", "amount"}
+    )
+    assert not (entry.offers[0].keys() & entry.inherited[0].keys())
+
+
+def test_uncertain_is_a_block_and_age_is_recomputed():
+    b = Book()
+    q = {
+        "family": "deposit",
+        "fact": "rate",
+        "operation": "new",
+        "shared": {"callable": "uncertain"},
+    }
+    b.save(b.resolve(q, "age 64"))
+    proj = b.projection()[0]
+    assert proj["inferred"] == [{"customer_category": "senior"}] and proj[
+        "uncertain"
+    ] == [["callable"]]
+    q["shared"] = {"tenure": [{"unit": "month", "value": 15}, "15 months"]}
+    e = b.resolve(q, "15 months")
+    assert e.inherited == ({"age": "deposit_1"},) and e.uncertain(0) == ["callable"]
