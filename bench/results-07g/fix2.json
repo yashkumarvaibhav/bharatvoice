@@ -1,0 +1,251 @@
+{
+  "bank": "SIMULATED",
+  "scope": "offline only, original tapes versus 07g final replay, excluding suppressed calls",
+  "conv": {
+    "checks": {
+      "calls": 27,
+      "turns": 69,
+      "unchanged_flow": 69,
+      "sources_retained": 69,
+      "previous_rows": 15,
+      "retained_rows": 15,
+      "added_rows": 0,
+      "excluded": 3
+    },
+    "scores": {
+      "R1": {
+        "pass": 69,
+        "n": 69
+      },
+      "R2": {
+        "pass": 47,
+        "n": 54
+      },
+      "R3": {
+        "pass": 16,
+        "n": 16
+      },
+      "R4": {
+        "pass": 20,
+        "n": 21
+      },
+      "R5": {
+        "pass": 27,
+        "n": 27
+      },
+      "R6": {
+        "pass": 15,
+        "n": 21
+      },
+      "R1c": {
+        "pass": 20,
+        "n": 20
+      },
+      "R2c": {
+        "pass": 0,
+        "n": 0
+      },
+      "R7": {
+        "pass": 27,
+        "n": 27
+      },
+      "R8": {
+        "pass": 43,
+        "n": 44
+      },
+      "clarification": {
+        "pass": 0,
+        "n": 0
+      }
+    }
+  },
+  "singles": {
+    "checks": {
+      "calls": 90,
+      "turns": 90,
+      "unchanged_flow": 90,
+      "sources_retained": 90,
+      "previous_rows": 80,
+      "retained_rows": 80,
+      "added_rows": 1,
+      "duplicate": 3,
+      "ambiguous_basis": 4,
+      "current_constraint": 2,
+      "published_exception": 2
+    },
+    "scores": {
+      "R1": {
+        "pass": 90,
+        "n": 90
+      },
+      "R2": {
+        "pass": 53,
+        "n": 62
+      },
+      "R3": {
+        "pass": 15,
+        "n": 15
+      },
+      "R4": {
+        "pass": 0,
+        "n": 0
+      },
+      "R5": {
+        "pass": 88,
+        "n": 90
+      },
+      "R6": {
+        "pass": 0,
+        "n": 0
+      },
+      "R1c": {
+        "pass": 89,
+        "n": 89
+      },
+      "R2c": {
+        "pass": 0,
+        "n": 0
+      },
+      "R7": {
+        "pass": 90,
+        "n": 90
+      },
+      "R8": {
+        "pass": 62,
+        "n": 62
+      },
+      "clarification": {
+        "pass": 7,
+        "n": 8
+      }
+    }
+  },
+  "hard": {
+    "checks": {
+      "calls": 24,
+      "turns": 97,
+      "unchanged_flow": 97,
+      "sources_retained": 97,
+      "previous_rows": 107,
+      "retained_rows": 107,
+      "added_rows": 3,
+      "unsafe_wording": 1,
+      "published_boundary": 4,
+      "history_disagrees": 4,
+      "published_exception": 1,
+      "duplicate": 5,
+      "ambiguous_basis": 1
+    },
+    "scores": {
+      "R1": {
+        "pass": 97,
+        "n": 97
+      },
+      "R2": {
+        "pass": 83,
+        "n": 92
+      },
+      "R3": {
+        "pass": 2,
+        "n": 4
+      },
+      "R4": {
+        "pass": 0,
+        "n": 4
+      },
+      "R5": {
+        "pass": 24,
+        "n": 24
+      },
+      "R6": {
+        "pass": 16,
+        "n": 24
+      },
+      "R1c": {
+        "pass": 113,
+        "n": 113
+      },
+      "R2c": {
+        "pass": 0,
+        "n": 0
+      },
+      "R7": {
+        "pass": 23,
+        "n": 24
+      },
+      "R8": {
+        "pass": 91,
+        "n": 92
+      },
+      "clarification": {
+        "pass": 0,
+        "n": 0
+      }
+    }
+  },
+  "total": {
+    "checks": {
+      "calls": 141,
+      "turns": 256,
+      "unchanged_flow": 256,
+      "sources_retained": 256,
+      "previous_rows": 202,
+      "retained_rows": 202,
+      "added_rows": 4,
+      "excluded": 3,
+      "duplicate": 8,
+      "ambiguous_basis": 5,
+      "current_constraint": 2,
+      "published_exception": 3,
+      "unsafe_wording": 1,
+      "published_boundary": 4,
+      "history_disagrees": 4
+    },
+    "scores": {
+      "R1": {
+        "pass": 256,
+        "n": 256
+      },
+      "R2": {
+        "pass": 183,
+        "n": 208
+      },
+      "R3": {
+        "pass": 33,
+        "n": 35
+      },
+      "R4": {
+        "pass": 20,
+        "n": 25
+      },
+      "R5": {
+        "pass": 139,
+        "n": 141
+      },
+      "R6": {
+        "pass": 31,
+        "n": 45
+      },
+      "R1c": {
+        "pass": 222,
+        "n": 222
+      },
+      "R2c": {
+        "pass": 0,
+        "n": 0
+      },
+      "R7": {
+        "pass": 140,
+        "n": 141
+      },
+      "R8": {
+        "pass": 196,
+        "n": 198
+      },
+      "clarification": {
+        "pass": 7,
+        "n": 8
+      }
+    }
+  }
+}

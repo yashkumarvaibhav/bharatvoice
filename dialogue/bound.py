@@ -15,7 +15,7 @@ from dialogue.call_state import BOTH, DIMENSIONS, explicit
 from dialogue.conditions import CARDS, DANGER
 from dialogue.grounding import Rejected
 from dialogue.quantities import number_words, supported
-from dialogue.row_speech import checked_sentence, sentence
+from dialogue.row_speech import checked_sentence, exception_pair, sentence
 from dialogue.tariffs import clarify, labels, number
 from kb.rate_slots import digits
 from kb.rate_table import key, matches, publication
@@ -237,14 +237,16 @@ def direct(row, current, frame, q, lang, multiple, events):
         and re.search(r"\bsame\b|वही|बराबर", q, re.IGNORECASE)
     ):
         variants = frame["partners"]
+    if multiple and frame.get("comparison") and variants:
+        variants = list(dict.fromkeys([*variants, *frame["comparison"]]))
     if variants and row["variant"] and row not in variant_options(pool, variants):
         # A base name may introduce its own exceptions. It does not
         # explicitly negate a more specific variant named by the writer.
         broad = any(key(row["variant"]).startswith(v + " ") for v in variants)
         general = multiple and any(
-            v.startswith(key(row["variant"]) + " ") for v in variants
+            exception_pair(row, other) for other in variant_options(pool, variants)
         )
-        if not broad and not general and not (multiple and BOTH.search(canonical(q))):
+        if not broad and not general:
             fields.add("variant")
     if product == "fd" and attr == "rate" and current.get("amount"):
         minimum = max(
@@ -608,6 +610,13 @@ def derived(rows, q, frame, lang, op=""):
                 f"The sum of those fees is {total}.",
                 f"कुल शुल्क {total} है।",
                 f"Total fees {total} hai.",
+            )
+        if x == y:
+            return local(
+                lang,
+                "The two values are the same.",
+                "दोनों में कोई अंतर नहीं है।",
+                "Dono mein koi farak nahi hai.",
             )
         diff = number(abs(x - y))
         value = (

@@ -2,6 +2,8 @@
 
 ## Progress
 
+The [second fix](#fix-2--current-conditions-and-spoken-answers) preserves compatible writer rows and checks the full reply before streaming.
+
 The offline [cache follow-up](#cache-follow-up--offline-only) isolates the publication and adds a ten-call warning.
 
 Branched from `1b64bef`. Reproduced four false acceptances with the independent offline
@@ -22,6 +24,86 @@ proposals through the live binding path. CI reuses the redacted claim projection
 runs synthetic mixed calls, condition switches and a raw proposal replay. The two
 original known-good file checksums match. The first integrated CI reached the HTTPS
 demo and timed out waiting for the landing iframe. No UI changes were made.
+
+## Fix 2 · current conditions and spoken answers
+
+The owner reported that a previously correct selection could be replaced by a
+different price on a follow-up. The earlier structural R1c score did not detect
+that failure reliably. A sentence can faithfully quote the wrong row. No sealed
+inputs or paid services were used for this follow-up.
+
+### What changed
+
+- [Call state](../../dialogue/call_state.py) distinguishes current evidence from
+  inherited context. A short reference can select a professional, salary or
+  nonresident sub-variant, an EMI program or the base or Plus card. Relative
+  amounts use the preceding principal. A one-rupee increment on ₹10,000 resolves
+  to ₹10,001. An explicit new amount replaces the previous one.
+- [Binding](../../dialogue/bound.py) keeps a direct row if only history disagrees.
+  Only a contradiction in the current turn can authorize a change. Unchanged
+  applicable dimensions and the proposed comparison column constrain the search.
+  A single compatible row supplies a correction. Multiple candidates prompt
+  for a distinguishing option. Each conflict includes the reason, decision,
+  relevant dimensions and public row IDs. The comparison operation can carry
+  previously named partners. An out-of-range term can cite a clearly labeled
+  published boundary, never an interpolated rate.
+- The [whole reply](../../dialogue/probe.py) is checked before streaming. Rows
+  with the same product, variant, attribute and conditions are reconciled across
+  parts. Repeated values appear once. The publication contains five sets of
+  incompatible terms for the same identity. For example, the Royale Savings
+  debit-card annual fees disagree. Even if the writer selects only one side,
+  both prices are withheld and the caller gets one question. A documented
+  exception in the same tariff instead becomes one sentence with the rule.
+- The [writer](../../dialogue/planner.py) supplies a sentence in the selected
+  language with exactly one each of `{product}`, `{attribute}` and `{value}`.
+  [Speech rendering](../../dialogue/row_speech.py) permits conversational linking
+  words around these slots. The slots supply product scope, billing basis, units
+  and figures. Code preserves conditions and computes differences. A sentence
+  that inserts another figure, an affirmation, frequency, label, negation or
+  unknown field cannot reach playback. The original language, keypad, Control,
+  confirmation and cache boundaries remain in place.
+
+### Offline evidence
+
+[Switch and speech tests](../../tests/test_binding_switches.py) include six serial
+scripts that require the requested ID and the spoken ID to match at every step.
+They cover variant switches, one-rupee edges, direction, term rights, EMI,
+conflicting publications, duplicate proposals, comparison partners, safe slot
+substitution, unsafe wording and pre-stream exception handling. The [original
+suites](../../bench/results-07g/offline.json) still have zero false rejections
+on 142 original and five added controls, and 72/72 corruptions corrected. The
+independent paired reviewer passed 8/8. CI now requires zero known-good rejections.
+The final local `DATABASE_URL=postgresql:///postgres make test` run passed lint,
+formatting and 723 tests with one skip, including 36 switch and speech tests.
+
+Run `CI=true uv run --frozen python -m scripts.benchmark.binding_regression`
+with the original private tapes and the saved pre-fix replay. The [offline
+comparison](../../bench/results-07g/fix2.json) checks the call kind, team,
+part outcomes, verification, acceptance, every cited source and the previous
+bound IDs per turn. It also checks that every changed direct ID has a recorded
+current constraint. All 256 comparable turns across 141 calls kept their flow
+and sources. All 202 prior row bindings survived. Four additional bindings
+restored comparison partners and exceptions. The two changed writer selections
+were the two comparison columns of a single explicitly changed tenure.
+No structural rubric lost a pass. R1c was 222/222 including financial excerpts.
+R2 was unchanged at 183/208 and R7 at 140/141. The earlier gaps in evidence,
+routing and completion remain. These replays cannot determine sealed accuracy.
+
+### Deviations and limits
+
+1. Writer wording is constrained to linking words and three slots. Code adds
+   verified applicability wording and joins exceptions. This limits phrasing
+   freedom to protect the meaning of the bound price. Invalid or absent slots
+   use a localized, row-backed sentence so that a malformed proposal or an old
+   recording does not prevent an answer. Some source terms remain in English.
+2. For an actual source contradiction there is no safe price option to name.
+   The question names the affected product and offers checking another variant
+   or asking a specialist. An ordinary ambiguity instead names the applicable
+   choices. No check failure automatically authorizes a transfer.
+3. The offline replay excludes the same three calls with privacy-suppressed
+   proposals. The older responses predate the new slot contract, so they test
+   the fallback and flow. Synthetic writer responses test the new wording path.
+   No fresh writer or listener evaluation was authorized. This round cost USD 0.
 
 ## Cache follow-up · offline only
 

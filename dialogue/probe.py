@@ -254,6 +254,12 @@ def propose(model, q, lang, history, complete, schema, part):
                 ):
                     if name in frame and len(frame.get("products", [])) <= 1:
                         context.setdefault(name, frame[name])
+            if (
+                p.get("operation") in ("difference", "sum")
+                and len(p.get("claims", [])) > 1
+            ):
+                # Comparison partners may be named only in a preceding turn.
+                context = context | {"comparison": frame.get("recent_variants", [])}
             selection = focus
             if (
                 len(parts) > 1

@@ -261,3 +261,54 @@ def test_negative_and_relative_conditions():
         ("Actually I want to withdraw early", True),
     ]:
         assert state.apply(q)["callable"] == [expected]
+
+
+def test_same_tenure_distinct_columns_survive_sentence_dedup():
+    from dialogue.bound import index, render
+
+    reply, diag = turn(
+        CallState(),
+        "Compare regular and senior domestic callable FD rates for 3 years",
+        "rates-2-0-14:1",
+        "rates-2-0-14:2",
+    )
+    assert len(diag["bindings"]) == 2
+    for b in diag["bindings"]:
+        assert render(index()[0][b["row"]], "en") in reply.text
+    assert "0.5 percentage points" in reply.text
+
+
+def test_comparison_does_not_overwrite_previous_product():
+    state = CallState()
+    turn(state, "Gold debit card annual charge?", "rates-6-0-7:1")
+    q = "If I switch to RuPay Platinum how much more is that?"
+    claim = {
+        "question": q,
+        "type": "public",
+        "operation": "difference",
+        "claims": [{"row_id": rid} for rid in ("rates-6-0-7:1", "rates-6-0-9:1")],
+    }
+    with patch("dialogue.generation.completion", return_value={"parts": [claim]}):
+        reply = propose(Model("openai"), q, "en", history=state)[0].reply
+    assert (
+        "Gold" in reply.text and "RuPay Platinum" in reply.text and "₹150" in reply.text
+    )
+
+
+@pytest.mark.parametrize(
+    "rid,required",
+    [
+        ("casa-p359:1", ("debit card", "per day", "2,00,000")),
+        ("assets-t9-3:1", ("within 90 days", "1.5%")),
+        (
+            "rates-3-0-17:1",
+            ("at least 1 year but less than 2 years", "GBP", "per annum"),
+        ),
+        ("rates-3-1-6:1", ("floating-rate", "22%")),
+    ],
+)
+def test_slots_keep_full_basis(rid, required):
+    from dialogue.bound import index, render
+
+    text = render(index()[0][rid], "en", "For {product}, the {attribute} is {value}.")
+    assert all(v in text for v in required), text

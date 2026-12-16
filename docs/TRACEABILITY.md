@@ -60,6 +60,8 @@ D-054 adds [public retrieval](../kb/retrieve.py), [grounded generation](../dialo
 [private routing and citation tests](../tests/test_grounded.py) and a [local product speech harness](../scripts/benchmark/product_voice.py).
 See [updated evaluation](EVALUATION.md) and [fix receipts](../bench/results-07b/fix/). Independent after-fix scoring and human listening remain open.
 
+[07g Fix 2](reports/07g-binding.md#fix-2--current-conditions-and-spoken-answers) covers T2, T3, M2, TC1, TC2, TC4, TC8 and E2 in part. See [current conditions](../dialogue/call_state.py), [spoken slots](../dialogue/row_speech.py), [multilingual changes of mind](../tests/test_binding_switches.py) and [paired replay](../bench/results-07g/fix2.json). Fresh semantic and listener evaluations remain open.
+
 [07g cache follow-up](reports/07g-binding.md#cache-follow-up--offline-only) covers T2, T3, G2 and E2 in part. [Wire tests](../tests/test_prompt_cache.py) verify the shared publication, cache key and numeric-only hosted logs. [Offline measurements](../bench/results-07g/cache.json) include cost scenarios. Provider cache reuse remains unmeasured after the change.
 
 [07g bound evidence and outcomes](reports/07g-binding.md) covers T2–T6, M2–M6, TC1–TC5, TC8, G2–G5 and E2 in part. See the [call state](../dialogue/call_state.py), [row and prose rendering](../dialogue/bound.py), [SIMULATED regressions](../tests/test_binding.py), [offline receipts](../bench/results-07g/offline.json) and [rubrics](../scripts/benchmark/rubrics.py). Sealed accuracy and speech remain separate evaluations.

@@ -20,7 +20,7 @@ from tests.test_cache_stream import fake
 def test_paired():
     result = measure(fixtures())
     assert result["original"] == 142 and result["added"] >= 5
-    assert len(result["false_rejections"]) <= 2, result
+    assert not result["false_rejections"], result
     assert result["wrong"] >= 60 and not result["uncorrected"], result
 
 

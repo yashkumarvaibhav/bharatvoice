@@ -36,6 +36,17 @@ def choose(lang, en, hi, mix):
 
 
 def period(text, lang):
+    text = text.lower()
+    if match := re.fullmatch(r"for (\d+ years?) \(maximum\)", text):
+        text = match[1]
+    if match := re.fullmatch(r"(.+?)(?: & above but < | to less than )(.+)", text):
+        lo, hi = (period(endpoint, lang) for endpoint in match.groups())
+        return choose(
+            lang,
+            f"at least {lo} but less than {hi}",
+            f"{lo} या उससे अधिक लेकिन {hi} से कम",
+            f"{lo} ya usse zyada lekin {hi} se kam",
+        )
     if lang == "en":
         return text
     replacements = {
@@ -45,11 +56,10 @@ def period(text, lang):
         "day": ("दिन", "din"),
         "years": ("साल", "saal"),
         "year": ("साल", "saal"),
-        "to less than": ("से लेकर इससे कम तक", "se lekar isse kam tak"),
         "to": ("से", "se"),
     }
     return re.sub(
-        r"\b(to less than|months?|days?|years?|to)\b",
+        r"\b(months?|days?|years?|to)\b",
         lambda m: replacements[m[0].lower()][lang == "hinglish"],
         text,
         flags=re.IGNORECASE,
@@ -117,6 +127,22 @@ def values(r, lang):
         elif re.fullmatch(r"[\d,]+(?: A[MQ]B)?", price):
             price = "₹" + price
     price = re.sub(r"^Annual Card Membership Fee - ", "", price)
+    if attr in ("monthly fee", "annual fee"):
+        price = re.sub(
+            r"^Rs\.\s*([\d,]+)(?: monthly fee| per annum)$",
+            r"₹\1",
+            price,
+            flags=re.IGNORECASE,
+        )
+        if price.lower() in {"lifetime free card", "lifetime free"}:
+            price = choose(lang, "waived for life", "आजीवन शून्य", "lifetime zero")
+    if "period" in facts and facts["period"].rstrip(".").lower() not in price.lower():
+        if facts["period"] == "Daily":
+            price += choose(lang, " per day", " प्रतिदिन", " har din")
+        else:
+            price += " (" + facts["period"] + ")"
+    if "rate_type" in facts:
+        product = facts["rate_type"].lower() + "-rate " + product
     if r["display_text"].casefold() in {"no fee", "free", "₹ 0"}:
         price = choose(lang, "zero", "शून्य", "zero")
     if r["family"] in {"credit", "debit"}:
@@ -131,7 +157,19 @@ def values(r, lang):
                     "Min ", choose(lang, "", "कम से कम ", "minimum ")
                 )
         elif variant:
-            product = variant if "card" in variant.lower() else variant + " " + product
+            if variant.lower() == "other":
+                product = choose(
+                    lang,
+                    "other " + product + "s",
+                    "बाकी " + product,
+                    "baaki " + product + "s",
+                )
+            elif variant.lower().endswith(" account"):
+                product = variant
+            else:
+                product = (
+                    variant if "card" in variant.lower() else variant + " " + product
+                )
         if "occurrence" in facts:
             product += " (" + facts["occurrence"] + ")"
     elif r["product"] == "transfer":
@@ -172,10 +210,6 @@ def values(r, lang):
             )
             product = f"{category} {residence} {facts['callable']} FD"
         price += choose(lang, " per annum", " सालाना", " saalana")
-        term = period(facts["tenure"], lang)
-        amount = band(r, lang)
-        if lang == "en":
-            product += f" for {term}" + (f" on deposits {amount}" if amount else "")
 
     elif attr == "rent":
         product = (
@@ -189,6 +223,8 @@ def values(r, lang):
     else:
         if variant:
             product = variant + " " + product
+        if "channel" in facts:
+            product += " " + facts["channel"].lower()
         if "vehicle" in facts:
             product = facts["vehicle"] + " " + product
         if "residency" in facts:
@@ -254,15 +290,24 @@ def values(r, lang):
 
 def sentence(r, lang, proposed=None):
     line = main_clause(r, lang, proposed)
-    if r["family"] == "deposit" and r["attribute"] == "rate" and lang != "en":
+    if r["family"] == "deposit" and r["attribute"] == "rate":
         term = period(labels(r)["tenure"], lang)
         amount = band(r, lang)
+        if lang == "en":
+            size = f" on deposits {amount}" if amount else ""
+            return line.rstrip(".।") + f" for terms of {term}{size}."
         condition = choose(
-            lang, "", f"यह दर {term} की अवधि के लिए है", f"Yeh rate {term} ke liye hai"
+            lang,
+            "",
+            f"यह दर {term} की अवधि के लिए है",
+            f"Yeh rate {term} ke liye hai",
         )
         if amount:
             condition += choose(
-                lang, "", f", जब जमा राशि {amount} हो", f", jab rakam {amount} ho"
+                lang,
+                "",
+                f", जब जमा राशि {amount} हो",
+                f", jab rakam {amount} ho",
             )
         line += " " + condition + ("।" if lang == "hi" else ".")
     return line
@@ -293,13 +338,6 @@ def main_clause(r, lang, proposed=None):
         )
     if r["attribute"] == "rent":
         attr = "annual rent"
-    if r["product"] == "transfer" and not r["value"]:
-        return choose(
-            lang,
-            f"The fee for {product} is Nil.",
-            f"{product} पर कोई शुल्क नहीं लगता।",
-            f"{product} par koi charge nahi lagta.",
-        )
     if r["display_text"].casefold() in {"no fee", "free", "₹ 0"}:
         return choose(
             lang,
@@ -354,11 +392,24 @@ def exception_pair(first, second):
         return False
     base = first["variant"].casefold()
     specific = second["variant"].casefold()
-    return bool(
-        base
-        and specific
-        and (specific.startswith(base + " ") or base.startswith(("other", "all other")))
-    )
+    if not base or not specific:
+        return False
+    if (
+        first["attribute"] == "annual fee"
+        and first["family"] == "debit"
+        and specific.endswith(" account")
+    ):
+        from dialogue.answers import approved_passages
+
+        # The left-hand cell is the card, not necessarily the account name.
+        heading = (
+            approved_passages()[first["source_passages"][0]]["text"]
+            .split("|")[0]
+            .casefold()
+        )
+        if base in heading and specific not in heading:
+            return True
+    return specific.startswith(base + " ") or base.startswith(("other", "all other"))
 
 
 def exception_sentence(base, exceptions, lang, template=None):
