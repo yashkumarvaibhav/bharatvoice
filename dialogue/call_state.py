@@ -13,7 +13,7 @@ from kb.retrieve import canonical
 
 PRODUCT = re.compile(
     r"\b(fcnr|fd|rd|locker|cheque return|neft|imps|rtgs|debit card|credit card|"
-    r"(?:personal|gold|car|home|education|business) loan|savings?|current account|mutual fund|insurance)\b"
+    r"(?:personal|gold|car|home|education|consumer durable|two wheeler|three wheeler|business) loan|savings?|current account|mutual fund|insurance)\b"
 )
 VARIANTS = CARDS | SAVINGS | {"chartered accountant", "instant emi", "xpress emi"}
 BOTH = re.compile(
@@ -261,18 +261,42 @@ def update(previous, text, operations=None, *, numbers=None, quoted=()):
         and previous.get("products") not in (["debit card"], ["credit card"])
     ):
         products = ["savings"]
+    loans = [v.removesuffix(" loan") for v in PRODUCT.findall(q) if v.endswith(" loan")]
+    if previous.get("products") == ["loan"] and not loans:
+        loans = ordered({"two wheeler", "three wheeler", "car", "consumer durable"}, q)
     frame = dict(previous)
+    if loans and previous.get("loan_product") != loans:
+        frame.clear()
+        products = ["loan"]
+        if previous.get("loan_product"):
+            frame["loan_partners"] = [previous["loan_product"][-1], *loans]
+    elif not loans and frame.get("loan_partners") and words(r"both|two|dono|दोनों", q):
+        frame["loan_product"] = frame["loan_partners"]
+    compare_previous = words(
+        r"(?:same|wahi|वही) (?:annual )?(?:charges?|fees?|waiver|exemption|rate|शुल्क|छूट)",
+        q,
+    )
     if products:
-        if set(products).isdisjoint(frame.get("products", [])):
+        if set(products).isdisjoint(previous.get("products", [])):
             frame.clear()
+            if compare_previous and previous.get("variants") and variants:
+                frame["variants"] = previous["variants"]
+                if "occurrence" in previous:
+                    frame["occurrence"] = previous["occurrence"]
         frame["products"] = products
+    if loans:
+        frame["loan_product"] = loans
     if variants:
         old = frame.get("variants", [])
         if len(variants) == 1 and old and variants != old:
             frame["partners"] = list(dict.fromkeys([old[-1], *variants]))
         if len(variants) > 1:
             frame["partners"] = variants
-        frame["variants"] = variants
+        frame["variants"] = (
+            frame["partners"]
+            if compare_previous and frame.get("partners")
+            else variants
+        )
         frame["recent_variants"] = list(
             dict.fromkeys([*frame.get("recent_variants", []), *variants])
         )[-8:]
@@ -295,6 +319,8 @@ def update(previous, text, operations=None, *, numbers=None, quoted=()):
     ):
         frame["variants"] = frame["recent_variants"]
     for name, vocabulary in DIMENSIONS.items():
+        if name == "vehicle" and frame.get("products") not in (None, ["loan"]):
+            continue
         if values := ordered(vocabulary, q):
             frame[name] = values
             if name == "customer_category":
@@ -402,6 +428,16 @@ def update(previous, text, operations=None, *, numbers=None, quoted=()):
         lambda m: f"{12 * int(m[1]) + int(m[2])} month",
         spoken,
     )
+    spoken = re.sub(
+        r"(\d+ (?:year|month)) (?:के बाद|के ऊपर|ke baad|and another|plus another) (?:(\d+) )?day",
+        lambda m: f"{m[1]} plus {m[2] or 1} day",
+        spoken,
+    )
+    spoken = re.sub(
+        r"\b(\d+) (and|aur|और|vs|versus|or) (\d+ (month|year|day))\b",
+        r"\1 \4 \2 \3",
+        spoken,
+    )
     spoken = re.sub(r"\brupaya\b", "rupees", spoken)
     spoken = re.sub(r"(\d+) (more|और|aur) (rupees?|rupaye)", r"\1 \3 \2", spoken)
     spoken = re.sub(
@@ -478,9 +514,15 @@ def update(previous, text, operations=None, *, numbers=None, quoted=()):
     if (
         len(spans) == 1
         and not frame.get("tenure")
-        and re.search(
-            r"^(?:and |aur |और )?(?:plus |add |minus )?\d+ (?:day|month|year) (?:more|less|extra|longer|और|aur|zyada|कम)\b",
-            spoken,
+        and (
+            re.search(
+                r"(?:plus|add|subtract|minus|extend by) \d+ (?:day|month|year)", spoken
+            )
+            and len([n for n in roles if n.role == "tenure"]) == 1
+            or re.search(
+                r"^(?:and |aur |और )?\d+ (?:day|month|year) (?:more|less|extra|longer|और|aur|zyada|कम)(?![\wऀ-ॣ])",
+                spoken,
+            )
         )
     ):
         spans.clear()
@@ -606,6 +648,15 @@ class CallState(list):
                 ):
                     frame["variants"] = names
         uncertain = set()
+        if "tenure" not in frame and any(n.role == "tenure" for n in self.numbers):
+            frame["tenure"] = []
+            uncertain.add("tenure")
+        if (
+            "amount" in frame
+            and any(n.role == "unassigned" for n in self.numbers)
+            and not any(n.role == "principal" for n in self.numbers)
+        ):
+            uncertain.add("amount")
         # A projection from a stale or guessed parse has no caller evidence.
         for k in frame.keys() & self.frame.keys() - current.keys():
             if (

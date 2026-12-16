@@ -102,7 +102,7 @@ def test_current_age_is_authoritative_but_ambiguity_never_substitutes():
     reply, diag = turn(
         state, "Domestic callable FD 14 months, depositor is 68", "rates-2-0-10:1"
     )
-    assert "7.60%" in reply.text and diag["conflicts"][0]["decision"] == "corrected"
+    assert "7.60%" in reply.text and diag["conflicts"][0]["decision"] == "resolved"
     reply, diag = turn(CallState(), "senior FD rate?", "rates-2-0-10:1")
     assert (
         reply.kind == "clarify" and reply.text.count("?") == 1 and " or " in reply.text

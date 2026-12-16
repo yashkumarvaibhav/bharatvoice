@@ -161,6 +161,7 @@ def propose(model, q, lang, history, complete, schema, make_part):
     diag = {
         "stage": "grounding",
         "request": state.request.projection(),
+        "number_roles": [n.role for n in state.numbers],
         "kb_hash": DIGEST,
         "tier": "probe",
         "writer_gaps": [],
@@ -182,7 +183,11 @@ def propose(model, q, lang, history, complete, schema, make_part):
         "deadline": monotonic() + getattr(model, "writer_deadline", 6.8),
         "planning": True,
         "followup": followup,
-        "conditions": frame,
+        "conditions": {
+            k: v
+            for k, v in frame.items()
+            if state.request.alternatives[0].status.get(k) != "uncertain"
+        },
         "request": state.request.projection(),
         "caller": caller,
         "history": prior,
@@ -350,6 +355,7 @@ def propose(model, q, lang, history, complete, schema, make_part):
             ):
                 # Comparison partners may be named only in a preceding turn.
                 context = context | {"comparison": frame.get("recent_variants", [])}
+            context = bound.checked_context(state.request, context)
             selection = focus
             if (
                 len(parts) > 1
@@ -544,7 +550,9 @@ def propose(model, q, lang, history, complete, schema, make_part):
             if lost or prompt or status == "clarify":
                 # Focus the next turn on the unresolved public span, not a
                 # different product mentioned only in a mixed-turn leftover.
-                state.frame = context
+                state.frame = {
+                    k: v for k, v in context.items() if not k.startswith("_")
+                }
             if lost:
                 diag["outcomes"].append("failed")
                 ask(question, failed())

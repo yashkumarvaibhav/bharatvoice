@@ -1,7 +1,6 @@
 """Evidence selection and speech for the pinned SIMULATED publication.
 
-A row ID selects a cell directly. Only a contradiction broadens the search to
-siblings. Neither prices nor labels are extracted from proposed speech.
+A row ID proposes a cell. Resolve caller evidence against the published siblings first. Neither prices nor labels are extracted from proposed speech.
 """
 
 import re
@@ -12,7 +11,7 @@ from dialogue.answers import approved_passages
 from dialogue.binding import attributes
 from dialogue.cache_checks import literal
 from dialogue.calculation import compare, eligibility, quantity, threshold
-from dialogue.call_state import BOTH, DIMENSIONS, explicit
+from dialogue.call_state import BOTH, DIMENSIONS
 from dialogue.conditions import CARDS, DANGER
 from dialogue.grounding import Rejected
 from dialogue.quantities import number_words, supported
@@ -234,6 +233,58 @@ def unavailable(row, lang, events, fields, edge=None):
     )
 
 
+def uncertain_question(rows, field, lang):
+    """One material distinction. Do not read transfer amounts or slab endpoints as prices."""
+    from dialogue.answers import say
+
+    label = "variant" if field == "variants" else field
+    choices = list(dict.fromkeys(labels(r).get(label) for r in rows))
+    choices = [c for c in choices if c]
+    if len(choices) < 2 or field in {"amount", "tenure"}:
+        if field == "amount":
+            choices = ["the same amount", "a different amount"]
+        elif field == "tenure":
+            choices = ["the same tenure", "a different tenure"]
+        else:
+            return options(rows, lang)
+    first, last = ", ".join(choices[:-1]), choices[-1]
+    return say(
+        lang,
+        "clarify",
+        f"Which applies, {first} or {last}?",
+        f"कौन सा लागू है, {first} या {last}?",
+        f"Kaunsa hai, {first} ya {last}?",
+    )
+
+
+def uncertain_scope(rows, frame, lang, events):
+    for field in frame.get("_uncertain", ()):
+        if field == "age":
+            continue  # category carries the same evidence
+        label = "variant" if field == "variants" else field
+        if not any(label in labels(r) for r in rows):
+            continue
+        choices = scope(rows, frame)
+        issue(events, "uncertain_condition", "clarify", choices, [field])
+        return uncertain_question(choices or rows, field, lang)
+    return None
+
+
+def fd_scope(pool, current):
+    """The standard offer is a labelled conditional quote. Never use a default
+    to override a condition or to prove absence. A special deposit minimum
+    needs evidence of the amount or an explicit request for that offer.
+    """
+    allowed = scope(pool, current)
+    if len(allowed) <= 1:
+        return allowed
+    if "residency" not in current:
+        allowed = [r for r in allowed if r["conditions"].get("residency") == "domestic"]
+    if "amount" not in current and "callable" not in current:
+        allowed = [r for r in allowed if "amount_min" not in r["conditions"]]
+    return allowed
+
+
 def direct(row, current, frame, q, lang, multiple, events):
     """Only caller-confirmed dimensions and published defaults constrain a cell."""
     family, product, attr = (row[k] for k in ("family", "product", "attribute"))
@@ -263,19 +314,19 @@ def direct(row, current, frame, q, lang, multiple, events):
     else:
         attrs = {attr}
     pool = [r for r in siblings if r["attribute"] in attrs]
+    if prompt := uncertain_scope(pool, current, lang, events):
+        return [], False, prompt
     variants = current.get("variants", [])
-    if (
-        multiple
-        and frame.get("partners")
-        and re.search(r"\bsame\b|वही|बराबर", q, re.IGNORECASE)
-    ):
-        variants = frame["partners"]
     if multiple and frame.get("comparison") and variants:
         variants = list(dict.fromkeys([*variants, *frame["comparison"]]))
     if variants and row["variant"] and row not in variant_options(pool, variants):
         # A base name may introduce its own exceptions. It does not
         # explicitly negate a more specific variant named by the writer.
-        broad = any(key(row["variant"]).startswith(v + " ") for v in variants)
+        broad = (
+            (multiple or re.search(r"waiver|exemption|छूट", q))
+            and not frame.get("_member")
+            and any(key(row["variant"]).startswith(v + " ") for v in variants)
+        )
         general = multiple and any(
             exception_pair(row, other) for other in variant_options(pool, variants)
         )
@@ -319,11 +370,11 @@ def direct(row, current, frame, q, lang, multiple, events):
         return [], False, options(pool, lang)
     if fields:
         case = dict(current)
-        if product == "fd" and attr == "rate":
-            case.setdefault("residency", ["domestic"])
-            case.setdefault("customer_category", ["regular"])
-            case.setdefault("callable", [True])
-        allowed = scope(pool, case)
+        allowed = (
+            fd_scope(pool, case)
+            if product == "fd" and attr == "rate"
+            else scope(pool, case)
+        )
         if case.get("residency") and any("residency" in r["conditions"] for r in pool):
             # A generic domestic tariff cannot fill an overseas column.
             allowed = [
@@ -358,15 +409,21 @@ def direct(row, current, frame, q, lang, multiple, events):
                 issue(
                     events,
                     "uniform_branch_tariff",
-                    "corrected",
+                    "resolved",
                     [row, *allowed],
                     fields,
                 )
                 return allowed, True, None
         if len(allowed) == 1:
-            issue(events, "current_constraint", "corrected", [row, *allowed], fields)
+            issue(events, "independent_resolution", "resolved", [row, *allowed], fields)
             return allowed, True, None
-        if not allowed and product in ("fd", "fcnr") and attr == "rate":
+        if (
+            not allowed
+            and product in ("fd", "fcnr")
+            and attr == "rate"
+            and not scope(pool, current)
+            and len(current.get("tenure", [])) == 1
+        ):
             edge = boundary(pool, case)
             if (
                 edge
@@ -385,20 +442,8 @@ def direct(row, current, frame, q, lang, multiple, events):
                 return unavailable(edge or row, lang, events, fields, edge)
         issue(events, "current_constraint", "clarify", [row, *allowed], fields)
         return [], False, options(allowed or [row, *pool], lang)
-    inherited = {
-        k
-        for k in (*DIMENSIONS, "amount", "tenure", "callable", "occurrence", "variants")
-        if k not in current and k in frame and row not in scope(pool, {k: frame[k]})
-    }
-    if (
-        "products" not in current
-        and frame.get("products")
-        and product not in frame["products"]
-        and family not in frame["products"]
-    ):
-        inherited.add("products")
-    if inherited:
-        issue(events, "history_disagrees", "kept", [row], inherited)
+    if "variants" in frame.get("_obsolete", ()):
+        issue(events, "superseded_variant", "kept", [row], ["variants"])
     if not multiple or frame.get("_member"):
         missing = (
             product == "locker"
@@ -418,9 +463,7 @@ def direct(row, current, frame, q, lang, multiple, events):
             and attr == "rate"
         )
         if missing:
-            allowed = scope(
-                pool, {k: v for k, v in frame.items() if k not in inherited}
-            )
+            allowed = scope(pool, current)
             if len(allowed) > 1 and (prompt := clarify(allowed, lang)):
                 issue(events, "missing_dimension", "clarify", allowed)
                 return [], False, prompt
@@ -442,9 +485,9 @@ def select(c, frame, question, lang, multiple, events):
         cited = by_source.get(c["passage_id"], [])
     if not cited:
         return [], False, None
-    current = explicit(frame, question) if rid and not frame.get("_member") else frame
-    if rid and frame.get("_confirmed"):
-        current = current | frame["_confirmed"]
+    current = frame
+    if not rid and (prompt := uncertain_scope(cited, frame, lang, events)):
+        return [], False, prompt
     # Only quote-only proposals need implicit column selection.
     frame = dict(frame)
     if not rid and cited[0]["product"] == "fd" and cited[0]["attribute"] == "rate":
@@ -477,6 +520,7 @@ def select(c, frame, question, lang, multiple, events):
     if rid and products and len(products) == 1:
         expected = {
             "loan": "loan",
+            "mutual fund": "investment",
             "fd": "deposit",
             "fcnr": "deposit",
             "rd": "deposit",
@@ -489,6 +533,14 @@ def select(c, frame, question, lang, multiple, events):
         if products[0] in expected and family != expected[products[0]]:
             raise Rejected("product")
     if family == "loan" and products == ["loan"]:
+        if (
+            current.get("loan_product")
+            and key(product) not in current["loan_product"]
+            and not (
+                key(product) == "educational" and "education" in current["loan_product"]
+            )
+        ):
+            raise Rejected("product")
         named = {
             key(r["product"])
             for r in by_id.values()
@@ -544,18 +596,9 @@ def select(c, frame, question, lang, multiple, events):
     picked = [r for r in cited if r["id"] in ids]
     corrected = False
     if not picked:
-        # A verbatim passage constrains even historical recordings. Try
-        # present evidence alone before crossing a passage boundary.
-        fresh = scope(cited, explicit(frame, question))
-        confirmed = frame.get("_confirmed", {})
-        if product in ("fd", "fcnr", "transfer", "locker") and confirmed:
-            fresh = scope(fresh, confirmed)
         edge = boundary(pool, frame) if not allowed else None
         if edge and edge in cited:
             return unavailable(edge, lang, events, ["tenure"], edge)
-        elif fresh:
-            picked = fresh
-            issue(events, "history_disagrees", "kept", picked)
         else:
             corrected = True
             picked = allowed if len(allowed) == 1 else []
@@ -846,7 +889,12 @@ def bind(c, frame, q, lang, history, multiple=False, events=None):
         traces.append(
             {
                 "row": r["id"],
-                "requested": c.get("row_id"),
+                "requested": None if c.get("_omitted") else c.get("row_id"),
+                "decision": "completed"
+                if c.get("_omitted")
+                else "resolved"
+                if corrected
+                else "accepted",
                 "template": template,
                 "corrected": corrected,
                 "text": line,
@@ -1012,21 +1060,21 @@ def conflicting_basis(last_rows, rows, question, lang):
     return None
 
 
+def checked_context(request, context):
+    status = request.alternatives[0].status
+    weak = [k for k, v in status.items() if v == "uncertain"]
+    obsolete = [k for k, v in status.items() if v == "obsolete"]
+    return {k: v for k, v in context.items() if k not in weak} | {
+        "_uncertain": weak,
+        "_obsolete": obsolete,
+    }
+
+
 def operands(claims, request, context):
     """Assign by applicability, independent of proposal order. Recover omitted
     members only from a unique published cell of the requested tariff.
     """
-    if not request.axes:
-        confirmed = request.alternatives[0].confirmed()
-        # The current frame can include incidental product references. Carry
-        # only dimensional constraints into the active financial question.
-        confirmed = {
-            k: v
-            for k, v in confirmed.items()
-            if k not in ("products", "age")
-            and (k != "variants" or len(claims) == 1 and not context.get("comparison"))
-        }
-        context = context | {"_confirmed": confirmed}
+    context = checked_context(request, context)
     plain = [(c, context, None) for c in claims]
     if not request.axes or not claims:
         return plain
@@ -1051,7 +1099,7 @@ def operands(claims, request, context):
     assigned = {}
     cases = []
     for a in request.alternatives:
-        case = a.confirmed()
+        case = checked_context(request, a.confirmed())
         allowed = scope(pool, case)
         cases.append((a, case, allowed))
         for i in pending:
@@ -1066,10 +1114,10 @@ def operands(claims, request, context):
             if pending:
                 c = claims[pending.pop(0)]
             elif len(allowed) == 1:
-                c = {"row_id": allowed[0]["id"]}
+                c = {"row_id": allowed[0]["id"], "_omitted": True}
             else:
                 # Let the normal local resolver ask for the missing qualifier.
-                c = {"row_id": first["id"]}
+                c = {"row_id": first["id"], "_omitted": True}
         result.append((c, case | {"_member": True}, a.position))
     # Other genuine exceptions and additional clauses retain their own evidence.
     result.extend(

@@ -17,7 +17,7 @@ PAST = re.compile(
 DEDUCT = re.compile(
     r"\b(?:deduct\w*|charged|cut|debit(?:ed)?|kat(?:e\w*|ta|na)|kateg\w*|lagenge|lagega)\b|कट[ेैता]|लगे|वसूल"
 )
-PRINCIPAL = r"(?:send(?:ing)?|receiv(?:e|ing)|deposit(?:ing)?|invest(?:ing)?|transfer(?:ring)?|principal|amount|balance|rakam|bhej\w*|jama|रकम|राशि|जमा|भेज\w*)"
+PRINCIPAL = r"(?:send(?:ing)?|receiv(?:e|ing)|deposit(?:ing)?|invest(?:ing)?|transfer(?:ring)?|principal|amount|balance|rakam|bhej\w*|jama|रकम|राशि|जमा|भेज[ऀ-ॣ]*)"
 PRODUCT = r"(?:fd|rd|fcnr|imps|neft|rtgs|outward|inward|loan|investment|payment|एफडी)"
 COUNT = re.compile(
     r"(?:duplicate |physical |successful |डुप्लिकेट )*(?:transactions?|statements?|payments?|redemptions?|visits?|times|copies|cards?|बार|लेनदेन|स्टेटमेंट)"

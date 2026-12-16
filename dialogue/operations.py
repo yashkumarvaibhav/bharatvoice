@@ -82,6 +82,7 @@ AXES = (
     "customer_category",
     "callable",
     "vehicle",
+    "loan_product",
     "occurrence",
     "amount",
     "tenure",
@@ -106,6 +107,8 @@ def reference(q, saved, previous):
         ]
         if len(different) == 1:
             indices = different
+    elif re.search(r"\ball three\b|\bteeno\b|तीनों", q) and len(saved.alternatives) != 3:
+        return {}
     elif re.search(r"\b(?:both|all three|dono|teeno)\b|दोनों|तीनों", q):
         indices = list(range(len(saved.alternatives)))
     else:
@@ -186,7 +189,7 @@ def resolve(
         }
         if relative and old:
             evidence[k]["base_turn"] = old["turn"]
-        if retained_field:
+        if retained_field and not changed:
             evidence[k]["retained_turn"] = turn
     axes = tuple(k for k in AXES if len(values.get(k, [])) > 1)
     n = max((len(values[k]) for k in axes), default=1)
@@ -206,10 +209,8 @@ def resolve(
             operation = Operation.COMPARE
         elif not previous:
             operation = Operation.SET
-        elif (
-            not current
-            or retained
-            and all(previous.get(k) == v for k, v in values.items())
+        elif (not current or retained) and all(
+            previous.get(k) == v for k, v in values.items()
         ):
             operation = Operation.RETAIN
         else:
