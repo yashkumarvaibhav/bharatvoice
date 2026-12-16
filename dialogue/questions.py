@@ -216,8 +216,9 @@ def split(raw):
     ):
         return [Question(1, q, True, topic(q))]
     segmented = q
-    for name in compound_names():
-        segmented = segmented.replace(name, name.replace(" and ", " & "))
+    if " and " in q and not ACTION.search(q):
+        for name in compound_names():
+            segmented = segmented.replace(name, name.replace(" and ", " & "))
     pieces = re.split(
         r"(?:[?？;।]+|(?<!\d)\.(?=\s)|,(?!\d)|\b(?:and then|and also|also|and|then|aur|phir)\b|और|फिर)",
         segmented,

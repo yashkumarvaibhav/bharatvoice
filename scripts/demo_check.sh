@@ -21,6 +21,8 @@ done
 docker compose exec -T app python - <<'PY'
 from urllib.request import urlopen
 from dialogue.answers import answer
+from kb.rate_table import publication
+assert publication()["rows"]
 assert answer("compare savings and FD", "en").citations
 assert b"Agent console" in urlopen("http://localhost:8011/").read()
 assert b"SIMULATED" in urlopen("http://localhost:8011/queue").read()

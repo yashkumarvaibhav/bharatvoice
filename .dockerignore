@@ -14,6 +14,7 @@
 !scripts/index_kb.py
 !data/organiser/Inbound_Voice_Agent_Dummy_Data.xlsx
 !data/kb/passages.jsonl
+!data/kb/rate_table.json
 !web/*.html
 !web/*.js
 !web/*.css
