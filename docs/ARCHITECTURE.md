@@ -1,8 +1,36 @@
-# BharatVoice call planning · 07j
+# BharatVoice call planning · 07k
 
 All banking, identity verification, card changes, audit events and queues are SIMULATED. The public product corpus is independent of the customer workbook.
 
-## 07j condition evidence and call flow
+## 07k public financial queries
+
+The [compact live writer](../app/live.py) and [evaluation writer](../scripts/benchmark/compare_writers.py) use [structured queries](../dialogue/queries.py) for ordinary domestic, NRE, NRO and FCNR deposit tariffs, NEFT, RTGS and IMPS fees and annual locker rents. Set `BV_STRUCTURED_QUERIES=0` at startup to roll back. This changes the public writer contract. No bank capability, customer data, confirmation or verification lives in this language.
+
+The normal call still sends one JSON request to Luna low. Both providers see the same schema, redacted public exchange and a bounded projection of typed queries. The [wire adapter](../dialogue/cache_writer.py) removes migrated price cells from the evidence. Other public parts retain the existing directory or prose contract. The model supplies the caller's exact words for each new field. No caller condition parser runs to construct the query or to select, check or correct its row. The legacy frame is deferred to the other parts after planning. Retrieval can rank sections using the question and public history. The query executor always has the full approved table.
+
+For example, a request to compare inward and outward RTGS charges can produce this public query.
+
+```json
+{
+  "family": "transfer",
+  "operation": "compare",
+  "fact": "difference",
+  "shared": {"channel": ["rtgs", "RTGS"]},
+  "alternatives": [
+    {"fields": {"direction": ["inward", "receive"]}},
+    {"fields": {"direction": ["outward", "send"]}}
+  ]
+}
+```
+
+- Each field has a typed value and literal evidence span, or `missing` or `uncertain`. Omission denotes missing information. Fields, categories, products and supported operations are closed. The [pinned table](../kb/rate_table.py) supplies the vocabularies. A span check establishes that the words occurred. Their interpretation still depends on the writer.
+- `new` starts independently. `compare` preserves caller order. `revise` changes values. `retain` and `return_to_previous` can select earlier members. A top-level or alternative-level `ref` such as `transfer_1.2` selects the second member. A bare ID works only for a single member. `retain` lists copied fields or uses `["*"]` to copy all unchanged fields. The last 12 typed queries, including partial clarifications, are available in this call. A stale, foreign or ambiguous reference cannot select a price.
+- Durations use integer day, month or year units. Code combines base and increment before converting whole years to 365 days and remaining months to 30 days under the publication convention. An `add` expression can adjust a referenced amount or term. Age uses the published senior threshold. Contradictions and uncertain material dimensions get one question.
+- The [executor](../dialogue/query_executor.py) checks deposit minima, inclusive slab bounds and column applicability. Where confirmed fields already rule out every row, it reports publication absence. It withholds all prices in an ambiguous comparison. Code renders the row, conditions, unit and period, multiplies quantities, and computes totals, extrema and percentage-point or rupee differences. It never computes maturity proceeds. Only checked speech reaches the opening callback. Control retains the existing authority for personal work and actions.
+
+See [validation and deviations](reports/07k-structured-query.md).
+
+## Historical 07j condition evidence and call flow
 
 [CallState](../dialogue/call_state.py) records the public turn that set each condition, its confidence and any retained or relative reference. The [operation](../dialogue/operations.py) carries the same evidence to each comparison member. Uncertain values stay out of the compact request and tariff filters. A material uncertainty asks for one distinction before any price is released. [Number roles](../dialogue/number_roles.py) keep quoted charges, counts, rates, ages and terms separate from a new principal. The duration key still uses the 07i publication convention.
 

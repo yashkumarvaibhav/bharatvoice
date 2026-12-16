@@ -218,13 +218,39 @@ def additional(row, turns, test):
             else row.get("route", "answer" if row.get("supported") else "decline_offer")
             == "answer"
         )
-        if t.get("question"):
-            frame = update(frame, t["question"])
         diagnostics = t.get("diagnostics", [])
+        labels = expected.get("expected_rows")
+        queries = [q for d in diagnostics for q in d.get("queries", [])]
+        query_rows = {rid for q in queries for rid in q["rows"]}
+        if queries:
+            from dialogue.row_speech import sentence
+
+            for rid in query_rows:
+                tariff = index()[0].get(rid)
+                test(
+                    "R1c",
+                    bool(
+                        tariff
+                        and set(tariff["source_passages"]) <= set(t["sources"])
+                        and (not labels or rid in labels)
+                        and any(
+                            unique([sentence(tariff, lang)]) in t["reply"]
+                            for lang in ("en", "hi", "hinglish")
+                        )
+                    ),
+                    "missing query row, qualifier or citation",
+                )
+            for q in queries:
+                if q["conclusion"]:
+                    test(
+                        "R1c", q["conclusion"] in t["reply"], "missing query arithmetic"
+                    )
+            frame = {}
+        elif t.get("question"):
+            frame = update(frame, t["question"])
         failed = any(d.get("blocked") for d in diagnostics)
         if answerable:
             test("R8", not failed, "provider or processing failure blocked an answer")
-        labels = expected.get("expected_rows")
         if expected.get("proposal_correct"):
             test(
                 "R2c",
@@ -234,7 +260,8 @@ def additional(row, turns, test):
                 and (
                     not labels
                     or set(labels)
-                    <= {b["row"] for d in diagnostics for b in d.get("bindings", [])}
+                    <= query_rows
+                    | {b["row"] for d in diagnostics for b in d.get("bindings", [])}
                 ),
                 "graded proposal declined",
             )

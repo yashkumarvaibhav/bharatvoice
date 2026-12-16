@@ -1,8 +1,10 @@
 """Offline paired replay. Only recorded validation completions, no generation or grading."""
 
+import argparse
 import json
 import os
 from collections import Counter
+from pathlib import Path
 from unittest.mock import patch
 
 from control.agenda import validate
@@ -26,8 +28,32 @@ class Transport(Tape):
         return response, {}
 
 
-def replay():
-    report = {"bank": "SIMULATED", "usd": 0, "missing_proposals": 2, "modes": {}}
+def replay(baseline=None):
+    prior = {}
+    if baseline:
+        for line in baseline.read_text().splitlines():
+            key, turn = json.loads(line)
+            prior[tuple(key)] = turn
+    report = {
+        "bank": "SIMULATED",
+        "usd": 0,
+        "missing_proposals": 0,
+        "modes": {},
+        "columns": [
+            "folder",
+            "recorded_cell",
+            "case_index",
+            "turn_index",
+            "kind",
+            "mock_provider",
+            "recovery",
+            "recovery_failure",
+            "fallback_reason",
+            "query_required",
+            "changed_from_parent",
+        ],
+        "transport": "Fixed 07h replies on mocked Luna low compact routes. Missing recordings time out. No inference or query embeddings.",
+    }
     with (
         database() as (db, demo),
         patch.dict(
@@ -42,7 +68,12 @@ def replay():
             total = Counter()
             records = []
             for folder, name, rows in recordings():
-                if folder == "pilot-singles":
+                if not all("proposals" in t for r in rows for t in r["turns"]):
+                    assert folder == "pilot-singles"
+                    if mode == "comparison":
+                        report["missing_proposals"] += sum(
+                            len(r["turns"]) for r in rows
+                        )
                     continue
                 model = evaluation_writer(
                     mode, "luna-low", "compact", os.environ["BV_KB_DSN"], 6.8
@@ -50,7 +81,7 @@ def replay():
                 model.tape = Transport.load(rows)
                 try:
                     with patch.object(cache_writer, "receive", model.tape.receive):
-                        for r in rows:
+                        for case_index, r in enumerate(rows):
                             db.execute("DELETE FROM card_controls")
                             db.execute(
                                 "INSERT INTO card_controls SELECT * FROM initial_controls"
@@ -90,11 +121,27 @@ def replay():
                                 )
                                 total["kind_" + t["kind"]] += 1
                                 total["provider_" + str(t["provider"])] += 1
+
+                                changed = None
+                                if baseline:
+                                    before = prior[folder, name, r["id"], i]
+                                    changed = before["reply"] != t["reply"]
+                                    total["changed_reply"] += changed
+                                    total["changed_kind"] += before["kind"] != t["kind"]
+                                    total["changed_sources"] += set(
+                                        before["sources"]
+                                    ) != set(t["sources"])
+                                    total["changed_team"] += before["team"] != t["team"]
+                                    assert [
+                                        x
+                                        for e, x in before["events"]
+                                        if e == "bank_call"
+                                    ] == [x for e, x in t["events"] if e == "bank_call"]
                                 records.append(
                                     [
                                         folder,
                                         name,
-                                        r["id"],
+                                        case_index,
                                         i,
                                         t["kind"],
                                         t["provider"],
@@ -102,14 +149,20 @@ def replay():
                                         t["recovery_failure"],
                                         t["fallback_reason"],
                                         legacy,
+                                        changed,
                                     ]
                                 )
                 finally:
                     model.close()
+            assert total["r7"] == total["calls"] and not total["early_close"]
+            if mode == "comparison":
+                assert not total["fallback"] and not total["recovery"]
             report["modes"][mode] = {"total": total, "records": records}
         assert db.execute("SELECT count(*) FROM card_write").fetchone() == (0,)
     return report
 
 
 if __name__ == "__main__":
-    print(json.dumps(replay()))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--baseline", type=Path)
+    print(json.dumps(replay(parser.parse_args().baseline)))

@@ -176,3 +176,32 @@ def test_fresh_expectations():
         book = Book()
         for t in case["turns"]:
             gold(book, t, case["language"])
+
+
+def test_rubric_requires_spoken_condition_and_sources_for_queries():
+    from scripts.benchmark.rubrics import additional
+
+    out = run(
+        Book(),
+        query("locker", "rent", size="large", location_category="a"),
+        "fixture",
+        "en",
+    )
+    turn = {
+        "kind": "answer",
+        "reply": out.reply.text,
+        "sources": [p["id"] for p in out.reply.citations],
+        "diagnostics": [{"queries": [{"rows": out.rows, "conclusion": ""}]}],
+    }
+    for sample, ok in [
+        (turn, True),
+        (turn | {"reply": turn["reply"].replace("category A", "category B")}, False),
+        (turn | {"sources": []}, False),
+    ]:
+        checks = []
+        additional(
+            {"turns": [{}]},
+            [sample],
+            lambda k, v, _, checks=checks: checks.append((k, v)),
+        )
+        assert ("R1c", ok) in checks
