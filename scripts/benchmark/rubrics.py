@@ -7,6 +7,7 @@ from pathlib import Path
 from time import perf_counter
 from unittest.mock import patch
 
+from control import agenda
 from control.local import LocalCall, Stale
 from control.policy import Control
 from dialogue import budget
@@ -120,6 +121,12 @@ def conversation(row, db, demo, model):
                     "outcomes": [],
                     "sources": [],
                 }
+            if not view["outcomes"]:
+                view["outcomes"] = agenda.unavailable(
+                    value if action == "turn" else None,
+                    "stale" if view["kind"] == "stale" else "control_unavailable",
+                )
+            agenda.validate(view["outcomes"])
             duration = round(1000 * (perf_counter() - start), 2)
             events = db.execute(
                 "SELECT event,detail FROM audit_event WHERE call_id=%s AND event_id>%s ORDER BY event_id",

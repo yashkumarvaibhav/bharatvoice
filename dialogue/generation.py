@@ -421,6 +421,7 @@ class Part:
     kind: str
     reply: Reply | None
     field: str = ""
+    origin: int = 0
 
 
 def checked(part, q, lang, context, diagnostic=None):

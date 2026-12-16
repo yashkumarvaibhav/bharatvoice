@@ -32,6 +32,8 @@ class Question:
     parts: tuple[str, ...] = ()
     checked: Reply | None = None
     field: str = ""
+    failure: str = ""
+    origin: int = 0
 
     @property
     def state(self):

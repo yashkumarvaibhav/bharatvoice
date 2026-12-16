@@ -413,6 +413,7 @@ class CallState(list):
         super().__init__(history)
         self.frame = {}
         self.items = []
+        self.requests = {}
         self.held = []
         self.last_rows = ()
         self.prices = {}

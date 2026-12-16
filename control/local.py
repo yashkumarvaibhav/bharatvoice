@@ -8,7 +8,7 @@ from threading import Lock
 from uuid import uuid4
 
 from app.contracts import Confirmation, Keypad, Proposal
-from control import verifier
+from control import agenda, verifier
 from control.conversation import Conversation
 from control.queue import Handoff
 from dialogue.answers import say
@@ -144,7 +144,7 @@ class LocalCall:
             ):
                 raise Stale
             if self.phase == "acknowledged":
-                return self._step(cursor, "turn", None)
+                return self._step(cursor, "turn", text)
             value, clarification = self.numbers.hear(
                 text, self.session.language, confidence
             )
@@ -169,6 +169,7 @@ class LocalCall:
                     "Transfer ke baad call khatam ho gayi hai. Agle sawaal ke liye nayi call kijiye.",
                 ),
                 include_plan=False,
+                unavailable=value,
             )
         if self.phase in ("acknowledged", "receipt_pending") and action != "retry":
             if action in {"verify", "confirm", "cancel"}:
@@ -197,14 +198,19 @@ class LocalCall:
                 r"(?:no|nope|nahi[n]?|नहीं|नही|मत)(?: thanks| thank you| ji| जी)?",
                 answer,
             ):
-                self.plan.reset()
+                for item in self.plan.unresolved:
+                    item.outcome = "failed"
+                    item.failure = "declined"
+                self.plan.choices.clear()
                 reply = self.session.say(
                     "clarify",
                     "Okay. How else can I help?",
                     "ठीक है। और क्या मदद कर सकती हूँ?",
                     "Theek hai. Aur kya help kar sakti hoon?",
                 )
-                return self.view(self.handoff.observe(reply))
+                response = self.view(self.handoff.observe(reply))
+                self.plan.reset()
+                return response
         if action in ("accept", "retry"):
             if (
                 not self.handoff.offer
@@ -329,18 +335,30 @@ class LocalCall:
             if reply.kind == "acknowledged":
                 for item in self.plan.unresolved:
                     item.outcome = "transfer"
-            for item in self.plan.events():
-                self.control._audit(
-                    self.ids["call_id"],
-                    "question_outcome",
-                    f"{item['number']} {item['topic']} {item['outcome']}",
-                )
         if action in ("accept", "retry") and reply.kind == "acknowledged":
             for item in self.plan.unresolved:
                 item.outcome = "transfer"
         return self.view(reply)
 
-    def view(self, reply, *, include_plan=True):
+    def view(self, reply, *, include_plan=True, unavailable=None):
+        events = (
+            self.plan.events(reply.kind)
+            if include_plan and self.plan.items
+            else []
+            if unavailable is None and not include_plan
+            else agenda.unavailable(
+                unavailable,
+                "call_closed"
+                if reply.kind == "acknowledged"
+                else "control_unavailable",
+            )
+        )
+        for item in events:
+            self.control._audit(
+                self.ids["call_id"],
+                "question_outcome",
+                f"{item['number']} {item['topic']} {item['state']} {item.get('reason', '')}".rstrip(),
+            )
         self.phase = reply.kind
         self.cursor = token_urlsafe()
         sources = [
@@ -349,7 +367,7 @@ class LocalCall:
         ]
         return {
             "bank": reply.bank,
-            "outcomes": self.plan.events() if include_plan else [],
+            "outcomes": events,
             "summary": self.plan.summary() if include_plan else [],
             "cursor": self.cursor,
             "kind": reply.kind,

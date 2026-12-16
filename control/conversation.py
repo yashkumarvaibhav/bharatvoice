@@ -4,6 +4,7 @@ import re
 from dataclasses import replace
 
 from app.contracts import Entities
+from control import agenda
 from dialogue.actions import NEG, UNSUPPORTED, channel_change
 from dialogue.answers import Reply, say
 from dialogue.holdings import intent
@@ -88,6 +89,7 @@ class Conversation:
         self.slot = None
         self.planned = False
         self.items = []
+        self.expected = ()
         self.current = None
         self.remaining = []
         self.pending_reads = []
@@ -99,6 +101,7 @@ class Conversation:
 
     def reset(self):
         self.items = []
+        self.expected = ()
         self.remaining = []
         self.pending_reads = []
         self.clarifications = []
@@ -207,6 +210,7 @@ class Conversation:
                     s.previous_public or self.holding,
                     s.public_history,
                 )
+                requests = self.state.requests
                 # Recover explicit owned reads omitted from a mixed plan. Never
                 # infer a write or target from generated text.
                 if not forbidden(q):
@@ -219,6 +223,15 @@ class Conversation:
                             and PRIVATE.search(clause)
                             and not any(p.field == req.intent for p in parts)
                         ):
+                            replaced = next(
+                                (
+                                    p.origin
+                                    for p in parts
+                                    if p.kind == "not_in_kb"
+                                    and p.question.strip(" ?।.") == clause.strip(" ?।.")
+                                ),
+                                0,
+                            )
                             parts = [
                                 p
                                 for p in parts
@@ -227,7 +240,9 @@ class Conversation:
                                     and p.question.strip(" ?।.") == clause.strip(" ?।.")
                                 )
                             ]
-                            parts.append(Part(clause, "personal", None, req.intent))
+                            parts.append(
+                                Part(clause, "personal", None, req.intent, replaced)
+                            )
                 s.previous_public = " ".join(
                     p.question for p in parts if p.kind == "public"
                 )
@@ -249,8 +264,24 @@ class Conversation:
                             topic(part.question),
                             checked=part.reply,
                             field=part.field,
+                            origin=part.origin,
                         )
                     )
+                represented = {i.origin for i in self.items}
+                for origin, (span, result) in requests.items():
+                    if origin not in represented:
+                        # Speech may have merged an exception or asked only the
+                        # first clarification. Keep every original outcome.
+                        self.items.append(
+                            Question(
+                                len(self.items) + 1,
+                                span,
+                                False,
+                                topic(span),
+                                result,
+                                origin=origin,
+                            )
+                        )
                 if mixed:
                     target = resolve_team(mixed, s.public_history)
                     self.items.append(
@@ -277,6 +308,7 @@ class Conversation:
                 ):
                     for gap in held:
                         if not any(item.text == gap.text for item in self.items):
+                            gap.origin = 0
                             gap.number = len(self.items) + 1
                             self.items.append(gap)
                 if not self.items:
@@ -298,8 +330,17 @@ class Conversation:
                 ]
         else:
             self.items = split(text)
+        # Freeze the agenda before draining work. Never execute an inferred
+        # omission, even when it looks like an action or a protected read.
+        originals = self.distinct()
+        for missing in agenda.omissions(text, originals):
+            missing.number = len(self.items) + 1
+            missing.outcome = "failed"
+            missing.failure = "unplanned_part"
+            self.items.append(missing)
+        self.expected = tuple(self.distinct())
         self.remaining = sorted(
-            self.items,
+            (i for i in self.items if i.outcome == "pending" or i in held),
             key=lambda i: (
                 i.private,
                 i.field in ACTIONS if self.planned else bool(ACTION.search(i.text)),
@@ -703,14 +744,16 @@ class Conversation:
             tuple(sources.values()),
         )
 
-    def events(self):
-        events = []
+    def distinct(self):
+        # A partial answer and a gap for the same proposed request share one
+        # outcome. The outstanding work takes precedence over partial success.
+        groups = {}
         for item in self.items:
-            parts = item.parts or (item.topic,)
-            for j, part in enumerate(parts):
-                name = item.number if len(parts) == 1 else f"{item.number}.{j + 1}"
-                events.append(item.event() | {"number": name, "topic": part})
-        return events
+            groups[item.origin or -item.number] = item
+        return list(groups.values())
+
+    def events(self, phase):
+        return agenda.snapshot(self.expected or self.distinct(), phase)
 
     def summary(self):
         return [f"{item.number}. {item.topic}" for item in self.unresolved]

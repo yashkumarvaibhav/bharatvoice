@@ -1,0 +1,60 @@
+{
+  "bank": "SIMULATED",
+  "conv": {
+    "calls": 30,
+    "turns": 78,
+    "suppressed": 3,
+    "outcomes": 138,
+    "answered": 61,
+    "waiting_verification": 26,
+    "transferred": 23,
+    "failed": 16,
+    "failure_processing_failure": 8,
+    "failure_unplanned_part": 5,
+    "clarify": 8,
+    "waiting_confirmation": 4,
+    "failure_cancelled": 3
+  },
+  "singles": {
+    "calls": 90,
+    "turns": 90,
+    "suppressed": 0,
+    "outcomes": 127,
+    "answered": 84,
+    "failed": 13,
+    "failure_unplanned_part": 12,
+    "transferred": 18,
+    "clarify": 7,
+    "waiting_verification": 5,
+    "failure_processing_failure": 1
+  },
+  "hard": {
+    "calls": 24,
+    "turns": 97,
+    "suppressed": 0,
+    "outcomes": 107,
+    "answered": 93,
+    "failed": 10,
+    "failure_processing_failure": 1,
+    "failure_unplanned_part": 8,
+    "transferred": 2,
+    "clarify": 2,
+    "failure_call_closed": 1
+  },
+  "total": {
+    "calls": 144,
+    "turns": 265,
+    "suppressed": 3,
+    "outcomes": 372,
+    "answered": 238,
+    "waiting_verification": 31,
+    "transferred": 43,
+    "failed": 39,
+    "failure_processing_failure": 10,
+    "failure_unplanned_part": 25,
+    "clarify": 17,
+    "waiting_confirmation": 4,
+    "failure_cancelled": 3,
+    "failure_call_closed": 1
+  }
+}

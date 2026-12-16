@@ -13,6 +13,7 @@ from dialogue.grounding import Rejected
 from dialogue.holdings import intent
 from dialogue.legacy_checks import check, condition_state, conditions, source_rows  # noqa: F401
 from dialogue.planner import ACTIONS, READS, instructions
+from dialogue.questions import split
 from dialogue.routing import clarify, public_followup, public_scope, resolve_team
 from voice.early import current_claim
 from voice.timing import mark
@@ -71,7 +72,7 @@ def offer(lang, target):
     )
 
 
-def reconcile(result, blocks, diag, lang):
+def reconcile(result, blocks, diag, lang, requests):
     """Resolve repeats and exceptions across parts before streaming any speech."""
     from dataclasses import replace
 
@@ -130,14 +131,16 @@ def reconcile(result, blocks, diag, lang):
                 result[pos], reply=replace(result[pos].reply, text=unique(lines))
             )
         else:
-            del result[pos]
+            removed = result.pop(pos)
+            requests[removed.origin] = (removed.question, "answer")
     diag["bindings"] = [b for _, b, *_ in kept.values()]
 
 
-def propose(model, q, lang, history, complete, schema, part):
+def propose(model, q, lang, history, complete, schema, make_part):
     caller = public_only(q, planning=True)
     prior = list(history or ())
     state = history if isinstance(history, CallState) else CallState(prior)
+    state.requests = {}
     previous = state.frame
     frame = state.apply(caller) if caller else {}
     followup = public_followup(caller, prior)
@@ -193,13 +196,25 @@ def propose(model, q, lang, history, complete, schema, part):
         result = []
         blocks = []
 
+        # Preserve original positions even when claims share one spoken sentence.
+        state.requests = {i: (p["question"], "failed") for i, p in enumerate(parts, 1)}
+
+        def part(*args):
+            return make_part(*args, origin=origin)
+
         def ask(question, reply=None):
+            state.requests[origin] = (
+                question,
+                "failed"
+                if reply and reply.reason == "Service unavailable"
+                else "clarify",
+            )
             if not any(r.reply and r.reply.kind == "clarify" for r in result):
                 result.append(
                     part(question, "public", reply or clarify(lang, followup))
                 )
 
-        for p in parts:
+        for origin, p in enumerate(parts, 1):
             question = p["question"].strip().casefold() or caller
             kind = p.get("type")
             if kind in {"personal", "action"}:
@@ -237,7 +252,11 @@ def propose(model, q, lang, history, complete, schema, part):
             status = p.get("status", p.get("type"))
             focus = caller
             context = frame
-            if len(parts) > 1 and question in caller and question != caller:
+            if (
+                question in caller
+                and question != caller
+                and (len(parts) > 1 or len(split(caller)) > 1)
+            ):
                 focus = question
                 context = update(previous, question)
                 if len(frame.get("variants", [])) > 1 and not set(
@@ -415,7 +434,7 @@ def propose(model, q, lang, history, complete, schema, part):
             elif not lines:
                 ask(question, failed())
         if blocks:
-            reconcile(result, blocks, diag, lang)
+            reconcile(result, blocks, diag, lang, state.requests)
         if not result:
             raise Rejected("empty")
         speech = unique(p.reply.text for p in result if p.kind == "public")
@@ -453,7 +472,8 @@ def propose(model, q, lang, history, complete, schema, part):
         if history is not None and caller:
             history.append((caller, reply.text))
             del history[:-12]
-        return [part(q, "public", reply)]
+        state.requests.clear()
+        return [make_part(q, "public", reply)]
     finally:
         mark("grounding_end")
         model.samples.append(diag)

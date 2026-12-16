@@ -81,7 +81,7 @@ def verify_speech(row):
             r"^\((?:Annual|Monthly) Fee\)\s*[–-]\s*|^Rs\.(?=\d+ (per annum|monthly fee)$)",
             "₹",
             value,
-            flags=re.I,
+            flags=re.IGNORECASE,
         )
         value = re.sub(r" (per annum|monthly fee)$", "", value)
         value = re.sub("/ *transaction", " per transaction", value)
@@ -107,6 +107,7 @@ def verify_speech(row):
 
 def run():
     from unittest.mock import patch
+
     from dialogue.answers import approved
 
     assert approved()
