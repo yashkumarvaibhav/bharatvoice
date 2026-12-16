@@ -1,0 +1,383 @@
+{
+  "bank": "SIMULATED",
+  "paid": true,
+  "turns": [
+    {
+      "turn": 1,
+      "kind": "answer",
+      "ms": 4657,
+      "retrieval_ms": 859,
+      "evidence_count": 63,
+      "matching_validation_sources": true,
+      "opening_equals_reply": true,
+      "rows": [
+        "rates-2-0-9:1"
+      ],
+      "answered_by": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "status": [
+        "ok"
+      ],
+      "usage": {
+        "prompt": 5482,
+        "completion": 165,
+        "cached": 0,
+        "nanodollars": 767675,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000767675,
+        "inr": 0.07087943275,
+        "upper_usd": 0.000767675,
+        "written": 5479,
+        "included": {
+          "ember_fallback": {
+            "attempts": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "nanodollars": 0,
+            "unreceipted_bound": 0,
+            "write_uncertainty": 0,
+            "cache_ratio": null,
+            "usd": 0.0,
+            "inr": 0.0,
+            "upper_usd": 0.0,
+            "written": 0
+          },
+          "recovery_writer": {
+            "attempts": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "nanodollars": 0,
+            "unreceipted_bound": 0,
+            "write_uncertainty": 0,
+            "cache_ratio": null,
+            "usd": 0.0,
+            "inr": 0.0,
+            "upper_usd": 0.0,
+            "written": 0
+          },
+          "recovery_embedding": {
+            "attempts": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "nanodollars": 0,
+            "unreceipted_bound": 0,
+            "write_uncertainty": 0,
+            "cache_ratio": null,
+            "usd": 0.0,
+            "inr": 0.0,
+            "upper_usd": 0.0,
+            "written": 0
+          }
+        }
+      }
+    },
+    {
+      "turn": 2,
+      "kind": "answer",
+      "ms": 2460,
+      "retrieval_ms": 38,
+      "evidence_count": 67,
+      "matching_validation_sources": true,
+      "opening_equals_reply": true,
+      "rows": [
+        "rates-2-0-10:1"
+      ],
+      "answered_by": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "status": [
+        "ok"
+      ],
+      "usage": {
+        "prompt": 5539,
+        "completion": 142,
+        "cached": 0,
+        "nanodollars": 763300,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0007633,
+        "inr": 0.07047548899999999,
+        "upper_usd": 0.0007633,
+        "written": 5536,
+        "included": {
+          "ember_fallback": {
+            "attempts": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "nanodollars": 0,
+            "unreceipted_bound": 0,
+            "write_uncertainty": 0,
+            "cache_ratio": null,
+            "usd": 0.0,
+            "inr": 0.0,
+            "upper_usd": 0.0,
+            "written": 0
+          },
+          "recovery_writer": {
+            "attempts": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "nanodollars": 0,
+            "unreceipted_bound": 0,
+            "write_uncertainty": 0,
+            "cache_ratio": null,
+            "usd": 0.0,
+            "inr": 0.0,
+            "upper_usd": 0.0,
+            "written": 0
+          },
+          "recovery_embedding": {
+            "attempts": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "nanodollars": 0,
+            "unreceipted_bound": 0,
+            "write_uncertainty": 0,
+            "cache_ratio": null,
+            "usd": 0.0,
+            "inr": 0.0,
+            "upper_usd": 0.0,
+            "written": 0
+          }
+        }
+      }
+    },
+    {
+      "turn": 3,
+      "kind": "answer",
+      "ms": 2033,
+      "retrieval_ms": 52,
+      "evidence_count": 78,
+      "matching_validation_sources": true,
+      "opening_equals_reply": true,
+      "rows": [
+        "rates-2-0-10:2"
+      ],
+      "answered_by": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "status": [
+        "ok"
+      ],
+      "usage": {
+        "prompt": 5831,
+        "completion": 162,
+        "cached": 0,
+        "nanodollars": 809800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0008098,
+        "inr": 0.07476883399999999,
+        "upper_usd": 0.0008098,
+        "written": 5828,
+        "included": {
+          "ember_fallback": {
+            "attempts": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "nanodollars": 0,
+            "unreceipted_bound": 0,
+            "write_uncertainty": 0,
+            "cache_ratio": null,
+            "usd": 0.0,
+            "inr": 0.0,
+            "upper_usd": 0.0,
+            "written": 0
+          },
+          "recovery_writer": {
+            "attempts": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "nanodollars": 0,
+            "unreceipted_bound": 0,
+            "write_uncertainty": 0,
+            "cache_ratio": null,
+            "usd": 0.0,
+            "inr": 0.0,
+            "upper_usd": 0.0,
+            "written": 0
+          },
+          "recovery_embedding": {
+            "attempts": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "nanodollars": 0,
+            "unreceipted_bound": 0,
+            "write_uncertainty": 0,
+            "cache_ratio": null,
+            "usd": 0.0,
+            "inr": 0.0,
+            "upper_usd": 0.0,
+            "written": 0
+          }
+        }
+      }
+    },
+    {
+      "turn": 4,
+      "kind": "answer",
+      "ms": 1985,
+      "retrieval_ms": 37,
+      "evidence_count": 140,
+      "matching_validation_sources": true,
+      "opening_equals_reply": true,
+      "rows": [
+        "rates-2-0-11:2"
+      ],
+      "answered_by": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "status": [
+        "ok"
+      ],
+      "usage": {
+        "prompt": 5884,
+        "completion": 138,
+        "cached": 0,
+        "nanodollars": 804425,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000804425,
+        "inr": 0.07427256025,
+        "upper_usd": 0.000804425,
+        "written": 5881,
+        "included": {
+          "ember_fallback": {
+            "attempts": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "nanodollars": 0,
+            "unreceipted_bound": 0,
+            "write_uncertainty": 0,
+            "cache_ratio": null,
+            "usd": 0.0,
+            "inr": 0.0,
+            "upper_usd": 0.0,
+            "written": 0
+          },
+          "recovery_writer": {
+            "attempts": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "nanodollars": 0,
+            "unreceipted_bound": 0,
+            "write_uncertainty": 0,
+            "cache_ratio": null,
+            "usd": 0.0,
+            "inr": 0.0,
+            "upper_usd": 0.0,
+            "written": 0
+          },
+          "recovery_embedding": {
+            "attempts": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "nanodollars": 0,
+            "unreceipted_bound": 0,
+            "write_uncertainty": 0,
+            "cache_ratio": null,
+            "usd": 0.0,
+            "inr": 0.0,
+            "upper_usd": 0.0,
+            "written": 0
+          }
+        }
+      }
+    }
+  ],
+  "latency_ms": {
+    "n": 4,
+    "p50": 2033,
+    "p95": 4657
+  },
+  "usage": {
+    "prompt": 22736,
+    "completion": 607,
+    "cached": 0,
+    "nanodollars": 3145200,
+    "unreceipted_bound": 0,
+    "write_uncertainty": 0,
+    "cache_ratio": 0.0,
+    "usd": 0.0031452,
+    "inr": 0.290396316,
+    "upper_usd": 0.0031452,
+    "written": 22724,
+    "included": {
+      "ember_fallback": {
+        "attempts": 0,
+        "prompt": 0,
+        "completion": 0,
+        "cached": 0,
+        "nanodollars": 0,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": null,
+        "usd": 0.0,
+        "inr": 0.0,
+        "upper_usd": 0.0,
+        "written": 0
+      },
+      "recovery_writer": {
+        "attempts": 0,
+        "prompt": 0,
+        "completion": 0,
+        "cached": 0,
+        "nanodollars": 0,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": null,
+        "usd": 0.0,
+        "inr": 0.0,
+        "upper_usd": 0.0,
+        "written": 0
+      },
+      "recovery_embedding": {
+        "attempts": 0,
+        "prompt": 0,
+        "completion": 0,
+        "cached": 0,
+        "nanodollars": 0,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": null,
+        "usd": 0.0,
+        "inr": 0.0,
+        "upper_usd": 0.0,
+        "written": 0
+      }
+    }
+  },
+  "reserved_upper_usd": 0.0031452,
+  "remaining_usd": 0.0968548,
+  "projected_inr_min": 1.6394331815357144
+}

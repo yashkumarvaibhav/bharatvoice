@@ -1,8 +1,16 @@
-# BharatVoice call planning · 07i
+# BharatVoice call planning · 07j
 
 All banking, identity verification, card changes, audit events and queues are SIMULATED. The public product corpus is independent of the customer workbook.
 
-## 07i live answer path
+## 07j condition evidence and call flow
+
+[CallState](../dialogue/call_state.py) records the public turn that set each condition, its confidence and any retained or relative reference. The [operation](../dialogue/operations.py) carries the same evidence to each comparison member. Uncertain values stay out of the compact request and tariff filters. A material uncertainty asks for one distinction before any price is released. [Number roles](../dialogue/number_roles.py) keep quoted charges, counts, rates, ages and terms separate from a new principal. The duration key still uses the 07i publication convention.
+
+The [binder](../dialogue/bound.py) accepts compatible proposals and resolves conflicts from the published options for each member. A simultaneous change to slab and column is one decision. When the caller asks for a standard offer, the answer states its basis. Publication absence uses the actual caller conditions and the minimum deposit rule. Decisions are recorded before combining repeated sentences. [Validation replay](../scripts/benchmark/correctness_replay.py) compares these checks with the actual text delivered by Control.
+
+A [collapsed gap](../dialogue/recovery.py) returns to independent caller spans. A visible, uniquely applicable tariff can answer a public span. A mixed opening that needs a public prose answer can spend its single recovery on those public spans within the original deadline. Only Control resolves a private request. The agenda keeps the pending gaps through verification and asks the caller to select a team if several remain. See [07j results and limitations](reports/07j-trust-row.md).
+
+## Underlying 07i live answer path
 
 The live [cascade](../app/live.py) uses GPT-6 Luna low with [compact evidence](../kb/compact.py). Set `BV_KB_DSN` to the approved public pgvector index or publish that index in `DATABASE_URL`. A stale or absent index leaves the question open. Rules-only rehearsals still work offline. Earlier whole-publication modes remain available to controlled comparison and fixture runners.
 
