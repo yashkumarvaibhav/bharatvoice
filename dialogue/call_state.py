@@ -88,9 +88,14 @@ def update(previous, text):
     q = re.sub(r"second[- ]hand", "used", q)
     products = list(dict.fromkeys(family(v) for v in PRODUCT.findall(q)))
     variants = ordered(variants_in_table(), q.replace("विद्यार्थी", "student"))
-    variants = [
-        v for v in variants if not any(v != w and v in w.split() for w in variants)
-    ]
+    # Longest-first matching already consumed nested words. Keep a
+    # separately named base product alongside a qualified variant.
+    if not re.search(r"\b(?:compare|and|aur|versus|vs|regular|both)\b|और|दोनों", q):
+        variants = [
+            v for v in variants if not any(v != w and v in w.split() for w in variants)
+        ]
+    if "debit card" not in products:
+        variants = [v.removesuffix(" savings") for v in variants]
     if "debit card" in products and re.search(r"\bgold\b", q):
         variants.append("gold")
     if not products and set(variants) & (CARDS | {"chartered accountant"}):
@@ -115,6 +120,9 @@ def update(previous, text):
         if len(variants) > 1:
             frame["partners"] = variants
         frame["variants"] = variants
+        frame["recent_variants"] = list(
+            dict.fromkeys([*frame.get("recent_variants", []), *variants])
+        )[-8:]
     elif re.search(r"\bplus\b|प्लस", q) and frame.get("variants"):
         old = frame["variants"][-1]
         if old + "plus" in CARDS:
@@ -129,6 +137,10 @@ def update(previous, text):
             ]
         elif BOTH.search(q):
             frame["variants"] = frame["partners"]
+    if frame.get("recent_variants") and re.search(
+        r"\b(all|sabhi|teeno[n]?|chaaro[n]?)\b|सभी|तीनों|चारों", q
+    ):
+        frame["variants"] = frame["recent_variants"]
     for name, vocabulary in DIMENSIONS.items():
         if values := ordered(vocabulary, q):
             frame[name] = values
@@ -229,6 +241,7 @@ class CallState(list):
         self.frame = {}
         self.items = []
         self.held = []
+        self.last_rows = ()
         for caller, _ in history:
             self.apply(caller)
 

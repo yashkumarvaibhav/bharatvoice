@@ -55,8 +55,15 @@ def catalogue(p):
 
 def intent_attributes(q):
     tags = attributes(q)
+    if "foreclosure" in tags:
+        tags.add("pre-closure")
+    if re.search(r"overdue|arrears|past due|बकाया|अतिरिक्त ब्याज", q):
+        tags.add("overdue interest")
     for pattern, attr in [
-        (r"annual|yearly|membership|सालाना|वार्षिक", "annual fee"),
+        (
+            r"(?:(?:annual|yearly|सालाना|वार्षिक) (?:membership |card )?(?:fee|charge|फीस|शुल्क)|membership fee)",
+            "annual fee",
+        ),
         (r"minimum balance|\b[am]qb\b|\bamb\b|न्यूनतम बैलेंस", "minimum balance"),
         (r"revolv", "revolving interest"),
         (r"cash advance|atm cash", "cash advance"),
@@ -70,6 +77,8 @@ def intent_attributes(q):
     ]:
         if re.search(pattern, q):
             tags.add(attr)
+    if "overdue interest" in tags:
+        tags.discard("rate")
     return tags
 
 
@@ -217,7 +226,12 @@ def select(c, frame, question, lang, multiple):
             and not attrs.intersection(r["attribute"] for r in requested)
         )
         and rid
+        and not multiple
         and "gst" not in attrs
+        and not (
+            any("interest" in name for name in attrs)
+            and requested[0]["attribute"] == "rate"
+        )
     ):
         attrs = {r["attribute"] for r in requested}
     if c.get("product") and key(c["product"]) != key(product):
@@ -285,6 +299,14 @@ def select(c, frame, question, lang, multiple):
     if not picked:
         corrected = True
         picked = allowed
+        # Only change the contradicted axis. Where the caller requested both
+        # columns the writer's column still identifies one comparison leg.
+        if rid:
+            for name in (*DIMENSIONS, "callable", "occurrence"):
+                values = frame.get(name, [])
+                value = cited[0]["conditions"].get(name)
+                if len(values) > 1 and value in values:
+                    picked = [r for r in picked if r["conditions"].get(name) == value]
     if not picked and product in ("fd", "fcnr") and len(frame.get("tenure", [])) == 1:
         # State an explicitly labelled publication boundary, never an
         # extrapolated rate for the caller's out-of-range term.
@@ -308,8 +330,7 @@ def select(c, frame, question, lang, multiple):
         picked = exact or picked
         if (not exact or len(exact) > 1) and not (
             len({r["attribute"] for r in picked}) > 1
-            and len(exact) == len(cited)
-            and "and" in question
+            and (multiple or len(exact) == len(cited) and "and" in question)
         ):
             picked = relevant(picked, question) or picked
     if len(picked) > 1:
@@ -323,7 +344,9 @@ def select(c, frame, question, lang, multiple):
             == 1
         )
         compared = BOTH.search(canonical(question)) or any(
-            isinstance(v, list) and len(v) > 1 for v in frame.values()
+            isinstance(v, list) and len(v) > 1
+            for k, v in frame.items()
+            if k not in ("partners", "recent_variants")
         )
         separate = len({r["attribute"] for r in picked}) > 1
         if not same and not (not corrected and (compared or separate)):
@@ -512,6 +535,22 @@ def derived(rows, q, frame, lang, op=""):
             total = (min if label.lower() == "maximum" else max)(
                 total, Decimal(limit.replace(",", ""))
             )
+    if (
+        r["unit"] == "%"
+        and r["attribute"] == "processing fee"
+        and len(frame.get("amount", [])) == 1
+        and "loan amount" in display.lower()
+        and re.search(
+            r"example|calculate|how much|kitna|उदाहरण|कितना", q, re.IGNORECASE
+        )
+    ):
+        amount = "₹" + number(price * frame["amount"][0] / 100)
+        return local(
+            lang,
+            f"At that percentage alone, the amount would be {amount}.",
+            f"केवल उस प्रतिशत पर राशि {amount} होगी।",
+            f"Sirf us percentage par amount {amount} hoga.",
+        )
     if total is None:
         return ""
     value = "₹" + number(total)
@@ -526,8 +565,26 @@ def bind(c, frame, q, lang, history, multiple=False):
     if not c.get("row_id"):
         p = approved_passages().get(c["passage_id"])
         quote = literal(c["quote"])
-        if not p or not quote or quote not in literal(p["text"]):
+        if not p or not quote:
             raise Rejected("quote")
+        if quote not in literal(p["text"]):
+            # A complete verbatim paragraph can identify its own unique
+            # source within the same product. Never infer a table or price.
+            candidates = [
+                v
+                for v in approved_passages().values()
+                if v["source"] == p["source"]
+                and v["section"][:1] == p["section"][:1]
+                and not v["page"]
+                and v["id"] not in index()[1]
+                and len(quote) >= 24
+                and literal(v["text"]) == quote
+                and not FINANCE.search(v["text"])
+            ]
+            if len(candidates) != 1:
+                raise Rejected("quote")
+            p = candidates[0]
+            return [p["text"]], [p["id"]], [], None
     rows, corrected, prompt = select(c, frame, q, lang, multiple)
     if prompt:
         return [], [], [], prompt
@@ -613,3 +670,46 @@ def compact(rows, frame, q, lang):
                 + "."
             )
     return ""
+
+
+def outside_term(last_rows, previous, frame, question):
+    """Use a prior cited rate only to state a verified boundary on a changed term."""
+    if (
+        len(last_rows) != 1
+        or len(frame.get("tenure", [])) != 1
+        or len(question.split()) > 12
+    ):
+        return False
+    r = index()[0][last_rows[0]]
+    if (
+        r["product"] not in ("fd", "fcnr")
+        or r["attribute"] != "rate"
+        or frame.get("products") != previous.get("products")
+    ):
+        return False
+    if not any(
+        frame.get(k) != previous.get(k)
+        for k in ("tenure", "residency", "callable", "currency")
+    ):
+        return False
+    if re.search(
+        r"charge|fee|penalty|tax|renew|insurance|eligib|process|शुल्क|टैक्स",
+        question,
+        re.IGNORECASE,
+    ):
+        return False
+    case = {k: v for k, v in frame.items() if k != "tenure"}
+    if r["product"] == "fd":
+        for name in ("residency", "customer_category", "callable"):
+            case.setdefault(name, [r["conditions"][name]])
+    rows = scope(
+        [
+            v
+            for v in index()[0].values()
+            if v["product"] == r["product"] and v["attribute"] == "rate"
+        ],
+        case,
+    )
+    return bool(rows) and not min(
+        v["conditions"]["tenure_min_days"] for v in rows
+    ) <= frame["tenure"][0] <= max(v["conditions"]["tenure_max_days"] for v in rows)

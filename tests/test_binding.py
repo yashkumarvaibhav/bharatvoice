@@ -285,3 +285,129 @@ def test_explicit_human_after_answer(caller, monkeypatch):
         )
     finally:
         call.close()
+
+
+@pytest.mark.parametrize(
+    "q,rows,required,absent",
+    [
+        (
+            "Personal loan overdue interest rate",
+            ["assets-p54:1"],
+            ["3% per month", "overdue"],
+            "30%",
+        ),
+        (
+            "Annual figure for revolving credit on AU CA",
+            ["rates-5-0-28:2"],
+            ["2.99% per month", "35.88%"],
+            "annual fee",
+        ),
+        (
+            "Xpress Loan processing and pre-closure charges",
+            ["rates-5-0-39:1", "rates-5-0-39:2"],
+            ["2% of loan amount", "3% of balance principal"],
+            "30%",
+        ),
+        (
+            "Compare NRO regular callable and non-callable FD for 15 months, 1.5 crore",
+            ["rates-2-0-28:2", "rates-2-0-28:1"],
+            ["7.10%", "7.20%"],
+            "7.00%",
+        ),
+        (
+            "Personal loan example processing for two lakh, how much at that rate?",
+            ["rates-3-1-15:2"],
+            ["₹8000", "minimum"],
+            "₹60000",
+        ),
+    ],
+)
+def test_distinct_attributes_and_legs(q, rows, required, absent, monkeypatch):
+    fake(monkeypatch, [raw(draft(q, *rows))])
+    item = propose(Model("openai"), q, "en")[0]
+    assert (
+        all(x in item.reply.text for x in required) and absent not in item.reply.text
+    ), item.reply.text
+
+
+def test_alternative_public_forms():
+    from dialogue.cache_writer import parse
+
+    row = parse(
+        raw(
+            {
+                "question": "Car loan rates?",
+                "claims": ["rates-4-0-5:1", "rates-4-0-6:1"],
+            }
+        )
+    )
+    assert row["parts"][0]["claims"] == [
+        {"row_id": "rates-4-0-5:1"},
+        {"row_id": "rates-4-0-6:1"},
+    ]
+    c = claim("assets-p14", "No collateral is required.")
+    assert parse(raw({"question": "Collateral?", **c}))["parts"][0]["claims"] == [c]
+
+
+def test_boundary_only_on_changed_term(monkeypatch):
+    q = "regular domestic callable FD for six months on five lakh"
+    gap = {
+        "question": "now NRE for the same term",
+        "type": "not_in_kb",
+        "team": "Accounts & Deposits",
+    }
+    fake(
+        monkeypatch,
+        [
+            raw(draft(q, "rates-2-0-8:1")),
+            raw(gap),
+            raw(gap | {"question": "what about renewal penalty?"}),
+        ],
+    )
+    history = CallState()
+    m = Model("openai")
+    propose(m, q, "en", history=history)
+    item = propose(m, gap["question"], "en", history=history)[0]
+    assert (
+        "outside" in item.reply.text
+        and "12 months" in item.reply.text.lower()
+        and "NRE" in item.reply.text
+    )
+    assert propose(m, "what about renewal penalty?", "en", history=history)[
+        0
+    ].reply.queue
+
+
+def test_wrong_attribute_is_flagged_even_if_correctly_rendered():
+    r = index()[0]["rates-3-1-15:1"]
+    line = render(r, "en")
+    row = {
+        "id": "labels",
+        "supported": True,
+        "passages": ["assets-p54"],
+        "proposal_correct": True,
+        "expected_rows": ["assets-p54:1"],
+    }
+    t = {
+        "kind": "answer",
+        "question": "Overdue interest?",
+        "sources": r["source_passages"],
+        "reply": line,
+        "diagnostics": [
+            {
+                "bindings": [
+                    {
+                        "row": r["id"],
+                        "requested": "assets-p54:1",
+                        "text": line,
+                        "language": "en",
+                    }
+                ]
+            }
+        ],
+    }
+    for case in (row, {**row, "expected_rows": None}):
+        checks = rubrics.assertions(case, {"turns": [t]}, {})
+        assert any(x["rubric"] == "R1c" and not x["pass"] for x in checks)
+        if case["expected_rows"]:
+            assert any(x["rubric"] == "R2c" and not x["pass"] for x in checks)

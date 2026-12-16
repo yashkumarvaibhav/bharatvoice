@@ -217,15 +217,20 @@ def additional(row, turns, test):
         failed = any(d.get("blocked") for d in diagnostics)
         if answerable:
             test("R8", not failed, "provider or processing failure blocked an answer")
+        labels = expected.get("expected_rows")
         if expected.get("proposal_correct"):
             test(
                 "R2c",
                 not failed
                 and not any(d.get("drops") for d in diagnostics)
-                and bool(t.get("sources")),
+                and bool(t.get("sources"))
+                and (
+                    not labels
+                    or set(labels)
+                    <= {b["row"] for d in diagnostics for b in d.get("bindings", [])}
+                ),
                 "graded proposal declined",
             )
-        labels = expected.get("expected_rows")
         for d in diagnostics:
             for pid in d.get("cells", []):
                 cell = approved_passages().get(pid)
@@ -263,6 +268,22 @@ def additional(row, turns, test):
                     requested = set(frame.get("variants", [])) & known
                     if requested and len(d["bindings"]) == 1:
                         valid = key(r["variant"]) in requested
+                original = index()[0].get(binding.get("requested"))
+                if (
+                    valid
+                    and original
+                    and original["attribute"] != r["attribute"]
+                    and not labels
+                ):
+                    # Cross-attribute substitutions require explicit evidence
+                    # for the replacement, even when its price is genuine.
+                    expected_sources = set(expected.get("passages", []))
+                    for e in checks:
+                        expected_sources.update(e.get("passages", []))
+                    valid = (
+                        r["source_passages"][0] in expected_sources
+                        and original["source_passages"][0] not in expected_sources
+                    )
                 if valid and "compact" not in binding:
                     valid = render(r, binding["language"]) in line
                 if valid and r["attribute"] == "revolving interest":

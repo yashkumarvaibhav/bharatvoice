@@ -53,7 +53,7 @@ def prefix():
 
 def unique(lines):
     sentences = {}
-    for line in lines:
+    for line in dict.fromkeys(lines):
         for sentence in re.split(r"(?<!Rs\.)(?<!p\.a\.)(?<=[.!?।])\s+", line.strip()):
             if sentence:
                 sentences.setdefault(sentence.casefold(), sentence)
@@ -175,6 +175,10 @@ def propose(model, q, lang, history, complete, schema, part):
             if len(parts) > 1 and question in caller and question != caller:
                 focus = question
                 context = update(previous, question)
+                if len(frame.get("variants", [])) > 1 and not set(
+                    context.get("variants", [])
+                ) - set(previous.get("variants", [])):
+                    context["variants"] = frame["variants"]
                 for name in (
                     "age",
                     "customer_category",
@@ -185,6 +189,23 @@ def propose(model, q, lang, history, complete, schema, part):
                 ):
                     if name in frame and len(frame.get("products", [])) <= 1:
                         context.setdefault(name, frame[name])
+            selection = focus
+            if (
+                len(parts) > 1
+                and question not in caller
+                and not any(c.get("row_id") for c in p.get("claims", []))
+            ):
+                # Older quote recordings may paraphrase their subquestion.
+                # Use its attribute labels only, never its conditions or amounts.
+                selection = question
+            if (
+                status == "not_in_kb"
+                and len(parts) == 1
+                and not p.get("claims")
+                and bound.outside_term(state.last_rows, previous, frame, caller)
+            ):
+                p = p | {"claims": [{"row_id": state.last_rows[0]}]}
+                status = "answered"
             sources = {}
             lines = []
             traces = {}
@@ -193,7 +214,7 @@ def propose(model, q, lang, history, complete, schema, part):
             for c in p.get("claims", []):
                 try:
                     statements, pids, bindings, request = bound.bind(
-                        c, context, focus, lang, prior, len(p["claims"]) > 1
+                        c, context, selection, lang, prior, len(p["claims"]) > 1
                     )
                 except Rejected as exc:
                     lost = True
@@ -295,6 +316,7 @@ def propose(model, q, lang, history, complete, schema, part):
         ):
             mark("first_claim")
             publish(ready, lang, result[0].reply.citations[0])
+        state.last_rows = tuple(dict.fromkeys(b["row"] for b in diag["bindings"]))
         diag["status"] = "checked"
         return result
     except (

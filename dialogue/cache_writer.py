@@ -246,6 +246,20 @@ def parse(content):
             p["type"] = kind
             p["claims"] = []
             continue
+        # Normalize lossless public-only shorthand before schema validation.
+        if (
+            kind == "public"
+            and "claims" not in p
+            and {"passage_id", "quote", "say"} <= p.keys()
+        ):
+            p["claims"] = [{k: p[k] for k in ("passage_id", "quote", "say")}]
+        if isinstance(p.get("claims"), list):
+            p["claims"] = [
+                {"row_id": c}
+                if isinstance(c, str) and re.fullmatch(r"[a-z][a-z0-9-]+:\d+", c)
+                else c
+                for c in p["claims"]
+            ]
         # Ignore arbitrary extra fields such as private routing or a slot prompt.
         for key in set(p) - {
             "type",
