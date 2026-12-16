@@ -12,7 +12,7 @@ from kb.facets import slab
 from kb.facts import PATH, VERSION, fact, validate
 from kb.pack import evidence
 from kb.retrieve import UNSAFE, body
-from scripts.benchmark.compare_writers import client
+from scripts.benchmark.compare_drafts import client
 from scripts.benchmark.d060 import OUT, SCRATCH, configure, usage
 from scripts.benchmark.multilingual import development_headers
 

@@ -404,6 +404,10 @@ def answer(model, instruction, data, cap):
                     written = details.get(
                         "cache_write_tokens", details.get("cache_creation_tokens")
                     )
+                    # Hold the maximum write premium when a comparison
+                    # receipt does not distinguish written and ordinary input.
+                    premium = preset and provider == "openai"
+                    unknown = (n - cached) if premium and written is None else 0
                     cost = budget.settle(
                         ticket,
                         n,
@@ -411,9 +415,7 @@ def answer(model, instruction, data, cap):
                         rates=(a, b),
                         cached=cached,
                         cache_rate=cached_rate,
-                        written=(written or 0)
-                        if preset and provider == "openai"
-                        else 0,
+                        written=(written or unknown) if premium else 0,
                     )
                     sample.pop("unreceipted_bound", None)
                     sample.update(
@@ -421,7 +423,10 @@ def answer(model, instruction, data, cap):
                         completion=m,
                         cached=cached,
                         written=written,
-                        nanodollars=cost,
+                        nanodollars=(cost - unknown * a // 4)
+                        if cost is not None
+                        else None,
+                        write_uncertainty=unknown * a // 4,
                         reasoning_tokens=(
                             usage.get("completion_tokens_details") or {}
                         ).get("reasoning_tokens"),
@@ -440,7 +445,10 @@ def answer(model, instruction, data, cap):
                 if getattr(data.get("progress"), "published", False):
                     raise Rejected("published") from None
                 continue
-            sample["blank_reply"] = not str(draft.get("reply") or "").strip()
+            sample["blank_reply"] = (
+                "reply" in draft and not str(draft.get("reply") or "").strip()
+            )
+            sample["reply_omitted"] = "reply" not in draft
             sample["status"] = "ok"
             return draft
         except budget.Limit:

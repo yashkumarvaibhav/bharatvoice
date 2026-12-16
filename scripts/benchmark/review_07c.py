@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
 
 from dialogue.writer import PRICES, closed, completion
-from scripts.benchmark.compare_writers import client, development_headers
+from scripts.benchmark.compare_drafts import client, development_headers
 from scripts.benchmark.fix1 import SCRATCH, cases, configure, usage
 
 JUDGE = "gpt-6-luna"

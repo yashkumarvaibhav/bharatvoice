@@ -105,3 +105,58 @@ def test_compact_wire_has_fixed_prefix_and_complete_groups(monkeypatch):
     assert "rates-2-0-10" not in str(b) and "rates-6-0-6" not in str(a)
     assert "Platinum Business Current Account" in str(b)
     assert "rates-6-0-6 #" in str(b)
+
+
+def test_pricing_and_no_zero_cost_on_timeout():
+    from scripts.benchmark.compare_writers import measurements, projection
+
+    assert projection((6000 * 0.07 + 550 * 0.35) / 1e6) == pytest.approx(1.81112543)
+    usage = measurements(
+        [
+            {"nanodollars": 150, "prompt": 10, "cached": 2, "completion": 2},
+            {"unreceipted_bound": 500},
+        ]
+    )
+    assert usage["upper_usd"] == 650 / 1e9 and usage["cache_ratio"] == 0.2
+
+
+def test_simulated_matrix(monkeypatch, tmp_path, simulation, db):
+    from contextlib import nullcontext
+
+    from kb import compact
+    from scripts.benchmark import compare_writers as compare
+
+    monkeypatch.setattr(
+        compare.rubrics, "database", lambda: nullcontext((db, simulation[1][0]))
+    )
+    monkeypatch.setattr(
+        compact, "retrieve_compact", lambda *_: compact.pack([["assets-p9"]])
+    )
+    cases = [
+        {
+            "id": "public",
+            "question": QUESTION,
+            "language": "en",
+            "supported": True,
+            "passages": ["assets-p9"],
+        }
+    ]
+    requests = fake(monkeypatch, [VALID] * 8)
+    for preset in cache_writer.WRITERS:
+        for mode in ("compact", "whole"):
+            result = compare.run_cell(
+                cases, {}, tmp_path, preset, mode, "test", True, 30
+            )
+            assert result["structural"]["R2"] == {"pass": 1, "n": 1}
+            assert result["turns"] == result["writer_turns"] == 1
+            assert result["attempts"] == {"ok": 1}
+            path = tmp_path / f"{preset}-{mode}.jsonl"
+            turn = compare.rubrics.read(path)[0]["turns"][0]
+            assert (
+                turn["proposals"] == [VALID]
+                and turn["model"] == cache_writer.WRITERS[preset][0][1]
+            )
+            assert turn["reply"] == CLAIM["say"]
+            assert path.stat().st_mode & 0o077 == 0
+            db.execute("DROP TABLE initial_controls")
+    assert len(requests) == 8
