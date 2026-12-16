@@ -40,7 +40,9 @@ def public_only(q, *, planning=False):
     if (
         not redact(q)
         or UNSAFE.search(q)
-        or IDENTIFIER.search(q)
+        or IDENTIFIER.search(
+            re.sub(r"(?:last four|आखिरी चार)(?!\s*\d)", "", q) if planning else q
+        )
         or re.search(
             r"(?<![₹\d])\b\d{4}\b(?!\s*(?:rupees?|inr|rs|रुपये))", re.sub(r"₹\s+", "₹", q)
         )

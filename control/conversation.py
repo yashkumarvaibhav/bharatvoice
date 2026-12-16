@@ -3,9 +3,11 @@
 import re
 from dataclasses import replace
 
-from dialogue.actions import channel_change
+from app.contracts import Entities
+from dialogue.actions import NEG, UNSUPPORTED, channel_change
 from dialogue.answers import Reply, say
 from dialogue.holdings import intent
+from dialogue.planner import ACTIONS, READS
 from dialogue.probe import unique
 from dialogue.questions import (
     ACTION,
@@ -33,7 +35,26 @@ def waiting(item, lang):
         "cc_available": ("credit limit", "क्रेडिट सीमा", "credit limit"),
         "loan_outstanding": ("loan balance", "बकाया लोन", "loan balance"),
     }
-    if ACTION.search(item.text):
+    fields.update(
+        {
+            "emi_counts": ("loan EMIs", "लोन की किस्तें", "loan EMIs"),
+            "fd_rate": ("FD rate", "एफडी की दर", "FD rate"),
+            "fd_maturity": ("FD maturity date", "एफडी की तारीख", "FD maturity date"),
+            "account_type": ("account type", "खाते का प्रकार", "account type"),
+            "cc_payment": (
+                "credit card dues",
+                "क्रेडिट कार्ड का बकाया",
+                "credit card dues",
+            ),
+            "statement": ("credit card bill", "क्रेडिट कार्ड का बिल", "credit card bill"),
+            "due_first": ("card due date", "कार्ड की अंतिम तारीख", "card due date"),
+            "transactions": ("transactions", "लेनदेन", "transactions"),
+            "last_debit": ("latest debit", "आखिरी डेबिट", "latest debit"),
+            "switches": ("card settings", "कार्ड की सेटिंग", "card settings"),
+            "debit_status": ("debit card", "डेबिट कार्ड", "debit card"),
+        }
+    )
+    if item.field in ACTIONS or ACTION.search(item.text):
         labels = ("debit card change", "डेबिट कार्ड में बदलाव", "debit card change")
     else:
         request = intent(item.text)
@@ -67,30 +88,55 @@ class Conversation:
         self.choices = []
 
     def start(self, text):
-        self.reset()
         s = self.session
         q = redact(text)
+        if (
+            self.planned
+            and s.pending
+            and self.current
+            and self.current.field == "block"
+            and re.fullmatch(
+                r"(?:permanent(?:ly)?|स्थायी|hamesha)(?: block| कर दीजिए| please| instead| wala| ke liye|[.,! ])*",
+                q,
+            )
+        ):
+            cancelled = s.cancel()
+            if cancelled.kind != "cancelled":
+                return cancelled
+            self.current.field = "permanent_block"
+            return self.advance(
+                s.send(Request(intent="debit_action", action="permanent_block"))
+            )
+        self.reset()
         self.planned = False
         if s.product_model:
             from dialogue.cache_writer import CLAUSES, public_only
-            from dialogue.generation import READ_FIELDS, Part, propose
+            from dialogue.evidence import turn_language
+            from dialogue.generation import Part, propose
 
-            # Keep pending state, safety gates, single deterministic reads and
-            # actions on the trusted session path. Never split an action by model.
-            multi = bool(re.search(r"[?।;].*\w|\b(and|also|aur|then)\b|और|,(?!\d)", q))
-            if ACTION.search(q) and not re.search(
-                r"[?।;].*\w|\b(and|also|aur|then)\b|और", q
+            if (
+                q
+                and not forbidden(q)
+                and not s.uncertain
+                and re.search(
+                    r"\b(?:(?:get|connect|transfer|put|give) me (?:to |through to )?(?:someone|somebody|a person|an? agent|the |a human|[a-z]+ team)|(?:talk|speak) (?:to|with) (?:someone|a person|a human|an? agent|the )|human agent|agent please|team se (?:baat|connect))|विभाग से बात|प्रतिनिधि से",
+                    q,
+                )
+                and not re.search(r"don't|do not|नहीं|mat ", q)
             ):
-                multi = False
+                if s.pending or s.awaiting:
+                    s.cancel()
+                target = team(q)
+                self.items = [Question(1, q, False, topic(q), team=target)]
+                self.unresolved = self.items.copy()
+                return self.transfer(target, [], {})
             protected = (
                 not q
-                or (
-                    forbidden(q)
-                    and not (
-                        forbidden(q) == "owner"
-                        and product_terms(q)
-                        and not ACTION.search(q)
-                    )
+                or forbidden(q)
+                and not (
+                    forbidden(q) == "owner"
+                    and product_terms(q)
+                    and not ACTION.search(q)
                 )
                 or URGENT.search(q)
                 or s.pending
@@ -100,31 +146,18 @@ class Conversation:
                 or s.uncertain
                 or s.asking
                 or s.return_offered
-                or channel_change(q, None)
-                and not multi
                 or ACTION.search(q)
-                and re.search(
-                    r"\b(not|except|never|mat|nahi|instead|cancel|stop)\b|नहीं|मत ", q
-                )
+                and re.search(NEG, q)
                 or len(ACTION.findall(q)) > 1
                 or re.search(
-                    r"\d{4}|\b(human|agent|executive|talk to a person|dispute|english|hindi|hinglish|repeat|stop|cancel)\b|हिंदी|अंग्रेजी|रद्द",
+                    r"\b(human|agent|executive|english|hindi|hinglish|stop|cancel)\b|हिंदी|अंग्रेजी|रद्द",
                     q,
                 )
             )
-            if (
-                not protected
-                and not (
-                    self.holding
-                    and intent(q, self.holding, self.slot)
-                    and not PRIVATE.search(q)
-                )
-                and public_only(q)
-            ):
-                from dialogue.evidence import turn_language
-
+            if not protected and public_only(q, planning=True):
                 s.language = turn_language(q, s.language)
                 self.planned = True
+                self.caller = q
                 s.route = "writer"
                 s.last_result = s.last_public = None
                 parts = propose(
@@ -134,18 +167,24 @@ class Conversation:
                     s.previous_public or self.holding,
                     s.public_history,
                 )
-                # Reconstruct protected parts only from the redacted caller.
-                for clause in CLAUSES.split(q):
-                    clause = clause.strip()
-                    if not clause:
-                        continue
-                    request = intent(clause)
-                    if ACTION.search(clause):
-                        parts.append(Part(clause, "action", None))
-                    elif request and request.intent in READ_FIELDS:
-                        parts.append(Part(clause, "personal", None, request.intent))
-                    elif not public_only(clause):
-                        parts.append(Part(clause, "personal", None, "unavailable"))
+                # Recover explicit owned reads omitted from a mixed plan. Never
+                # infer a write or target from generated text.
+                if len(CLAUSES.split(q)) > 1 and not forbidden(q):
+                    for clause in CLAUSES.split(q):
+                        clause = clause.strip()
+                        req = intent(clause)
+                        if (
+                            req
+                            and req.intent in READS.values()
+                            and PRIVATE.search(clause)
+                            and not any(
+                                p.field == req.intent
+                                or p.kind == "personal"
+                                and clause in p.question
+                                for p in parts
+                            )
+                        ):
+                            parts.append(Part(clause, "personal", None, req.intent))
                 s.previous_public = " ".join(
                     p.question for p in parts if p.kind == "public"
                 )
@@ -166,9 +205,7 @@ class Conversation:
                             part.reply is None,
                             topic(part.question),
                             checked=part.reply,
-                            field=(part.field or "unavailable")
-                            if part.kind == "personal"
-                            else "",
+                            field=part.field,
                         )
                     )
                 if not self.items:
@@ -177,23 +214,6 @@ class Conversation:
                             1, q, False, topic(q), checked=s.decline("unknown", team(q))
                         )
                     ]
-            elif (
-                not protected
-                and multi
-                and len(
-                    [
-                        c
-                        for c in CLAUSES.split(q)
-                        if intent(c.strip()) or ACTION.search(c)
-                    ]
-                )
-                > 1
-            ):
-                self.items = [
-                    Question(i, c.strip(), True, topic(c))
-                    for i, c in enumerate(CLAUSES.split(q), 1)
-                    if c.strip()
-                ]
             else:
                 self.items = [
                     Question(
@@ -208,7 +228,11 @@ class Conversation:
         else:
             self.items = split(text)
         self.remaining = sorted(
-            self.items, key=lambda i: (i.private, bool(ACTION.search(i.text)))
+            self.items,
+            key=lambda i: (
+                i.private,
+                i.field in ACTIONS if self.planned else bool(ACTION.search(i.text)),
+            ),
         )
         result = self.advance(original=text)
         if self.planned:
@@ -223,22 +247,29 @@ class Conversation:
         if item.checked:
             return item.checked
         if self.planned:
-            from dialogue.generation import READ_FIELDS
-
-            # No model-provided parameters, account labels or actions.
-            if item.field in READ_FIELDS and not forbidden(q) and not ACTION.search(q):
-                req = intent(q, self.holding, self.slot)
-                if not req or req.intent != item.field:
-                    req = Request(intent=item.field)
-                return self.read(req, q, item)
-            if item.field == "unavailable":
-                return self.read(Request(intent="personal_gap"), q, item)
-            if ACTION.search(q) and not forbidden(q):
-                provider, s.provider = s.provider, None
-                try:
-                    return s.turn(q)
-                finally:
-                    s.provider = provider
+            if forbidden(self.caller) or forbidden(q):
+                return s.decline("owner")
+            if item.field in READS.values():
+                # Bind account selection only to the caller, never a model entity.
+                slot = self.slot
+                if item.field in {
+                    "balance",
+                    "account_type",
+                    "transactions",
+                    "last_debit",
+                }:
+                    span = q if q in self.caller else self.caller
+                    if re.search(r"primary|main|first|मुख्य|पहला|pehla", span):
+                        slot = 1
+                    elif re.search(r"secondary|second|दूसर|dusra", span):
+                        slot = 2
+                else:
+                    slot = None
+                return self.read(
+                    Request(intent=item.field, entities=Entities(slot=slot)), q, item
+                )
+            if item.field in ACTIONS:
+                return self.change(item)
             return s.offer(team(q))
         if (
             forbidden(q)
@@ -295,6 +326,37 @@ class Conversation:
             else original
         )
 
+    def change(self, item):
+        """Validate the action against caller words before preparing any binding."""
+        q, s = self.caller, self.session
+        if re.search(NEG + "|" + UNSUPPORTED, q) or forbidden(q):
+            return s.offer("Cards")
+        change = channel_change(q, None)
+        if change and change[0] == item.field:
+            action = item.field
+        elif re.search(r"\bunblock\b", q) and item.field == "unblock":
+            action = "unblock"
+        elif re.search(r"\b(?:block|freeze)\b|ब्लॉक|बंद कर", q) and item.field in {
+            "block",
+            "temporary_block",
+            "permanent_block",
+        }:
+            if not re.search(r"debit|डेबिट", q) and self.holding != "debit":
+                return s.block(q, None)
+            permanent = re.search("permanent|(?<!अ)स्थायी|hamesha", q)
+            temporary = re.search("temporar|अस्थायी|कुछ समय", q)
+            if permanent and temporary:
+                return s.offer("Cards")
+            action = "permanent_block" if permanent else "temporary_block"
+            if not permanent and not temporary:
+                item.field = "block"
+            else:
+                item.field = action
+        else:
+            return s.offer("Cards")
+        self.holding = "debit"
+        return s.send(Request(intent="debit_action", action=action))
+
     def read(self, request, q, item):
         s = self.session
         s.timed_out = False
@@ -318,6 +380,8 @@ class Conversation:
             self.slot = request.entities.slot
         elif request.intent != "personal_gap":
             self.holding = "loan"
+        if self.planned:
+            return s.send(request)
         s.planned_read = request
         try:
             return s.turn(q)
@@ -380,13 +444,26 @@ class Conversation:
                 topics = ", ".join(
                     dict.fromkeys(waiting(i, s.language) for i, _ in self.pending_reads)
                 )
-                lines.append(
-                    {
-                        "en": f"For {topics},",
-                        "hi": f"{topics} के लिए,",
-                        "hinglish": f"{topics} ke liye,",
-                    }[s.language]
+                reply = s.say(
+                    "verify",
+                    f"Sure, I’ll need to verify you first for your {topics}. Please enter your code on the secure keypad.",
+                    f"आपके {topics} के लिए पहले पहचान की पुष्टि कर लूँ। कृपया सुरक्षित कीपैड पर अपना कोड डालें।",
+                    f"Aapke {topics} ke liye pehle aapko verify karna hoga. Please secure keypad par apna code daaliye.",
                 )
+                if (
+                    self.planned
+                    and s.public_history
+                    and s.public_history[-1][0] == self.caller
+                ):
+                    caller, public = s.public_history[-1]
+                    s.public_history[-1] = (caller, unique([public, reply.text]))
+            if reply.kind == "confirm" and item.field == "block":
+                alternative = {
+                    "en": "If you want a permanent block instead, say so before confirming.",
+                    "hi": "अगर स्थायी रोक चाहिए तो पुष्टि से पहले बताइए।",
+                    "hinglish": "Permanent block chahiye toh confirm karne se pehle bataiye.",
+                }[s.language]
+                reply = replace(reply, text=reply.text + " " + alternative)
             lines.append(reply.text)
             if (
                 reply.kind in {"verify", "confirm"}
@@ -403,6 +480,8 @@ class Conversation:
             if len(self.choices) > 1:
                 return self.choice(lines, sources)
             target = self.choices.pop()
+            if self.planned:
+                return self.transfer(target, lines, sources)
             topics = ", ".join(dict.fromkeys(i.topic for i in self.unresolved))
             gap = say(
                 s.language,
@@ -445,6 +524,8 @@ class Conversation:
         q = redact(text)
         if not q or forbidden(q):
             return self.start(text)
+        if team(q) in self.choices and not re.search(r"[?？]", q):
+            return self.transfer(team(q), [], {})
         if re.search(
             r"[?？]|\b(what|how|when|why|where|which|can|tell|is|does|kya|kitna|kaise|fees?|rates?|balance|tenure|minimum|charges?|interest|limits?|batao)\b|क्या|कितन|कैसे|शुल्क|ब्याज|सीमा|बताइ",
             q,
@@ -491,7 +572,7 @@ class Conversation:
         return Reply(
             self.session.language,
             "handoff",
-            " ".join(lines),
+            unique(lines),
             target,
             tuple(sources.values()),
         )

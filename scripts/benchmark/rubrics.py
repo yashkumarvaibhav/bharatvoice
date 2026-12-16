@@ -209,7 +209,14 @@ def assertions(row, actual, labels):
                 "incomplete evidence or no answer",
             )
         if route == "decline_offer":
-            test("R3", kind == "handoff" and t["team"], "missing transfer offer")
+            target = labels.get(row["id"]) or row.get("team")
+            test(
+                "R3",
+                kind in {"handoff", "acknowledged"}
+                and t["team"]
+                and (not target or target == t["team"]),
+                "missing or misdirected transfer",
+            )
         if row["id"] in labels:
             test("R4", t["team"] == labels[row["id"]], "incorrect team")
         test("R5", (kind == "verify") == (route == "verify"), "verification misroute")
