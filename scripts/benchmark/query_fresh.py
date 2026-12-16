@@ -112,7 +112,7 @@ def recheck_group(case):
 
 def evaluate(paid, recheck=False, *, semantic=None):
     if semantic and (semantic not in ("stage5", "stage7") or recheck):
-        raise ValueError("Use a full paired run")
+        raise ValueError("Invalid semantic run")
     ceiling = 150_000_000 if semantic else CAP
     folder = LEDGER.with_name("07n-semantic") if semantic else LEDGER
     if paid and (os.getenv("CI") or os.getenv("GITHUB_ACTIONS")):
@@ -124,6 +124,10 @@ def evaluate(paid, recheck=False, *, semantic=None):
     ):
         raise RuntimeError("Paid smoke limited to frozen synthetic calls")
     cases = rubrics.read(CASES)
+    full_size = sum(len(c["turns"]) for c in cases)
+    if semantic == "stage7":
+        # Systematic half sample, 10 whole calls per family across all languages.
+        cases = [c for c in cases if c["id"] % 2]
     if recheck:
         cases = [c for c in cases if recheck_group(c)]
     prior = 0
@@ -167,7 +171,8 @@ def evaluate(paid, recheck=False, *, semantic=None):
                     folder.mkdir(parents=True, mode=0o700, exist_ok=False)
                 elif (
                     not ledger.is_file()
-                    or len((folder / "stage5.jsonl").read_text().splitlines()) != size
+                    or len((folder / "stage5.jsonl").read_text().splitlines())
+                    != full_size
                 ):
                     raise RuntimeError("Complete stage 5 receipts required")
             elif recheck:
@@ -295,7 +300,14 @@ def evaluate(paid, recheck=False, *, semantic=None):
                             answer.reply.text,
                         )
                     if paid and len(rows) == 1 and usage["prompt"]:
-                        pilot = usage["upper_usd"] * size * 1.3
+                        # For the repeat use all previous receipts including
+                        # retries and unresolved reservations as the pilot.
+                        unit = (
+                            prior / 1e9 / full_size
+                            if semantic == "stage7"
+                            else usage["upper_usd"]
+                        )
+                        pilot = unit * size * 1.3
                     stopped = paid and (
                         not writers
                         or pilot is None

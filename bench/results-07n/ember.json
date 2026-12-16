@@ -1,0 +1,52 @@
+{
+  "bank": "SIMULATED",
+  "attempts": [
+    {
+      "case": 4,
+      "verified": true,
+      "openings": 1,
+      "elapsed_ms": 7420,
+      "attempt": {
+        "stage": "writer",
+        "attempt": 2,
+        "fallback_reason": "timeout",
+        "retry_reason": null,
+        "recovery": false,
+        "reasoning": "low",
+        "model": "muse-ember-1.1",
+        "provider": "meta",
+        "status": "ok",
+        "available_ms": 3791,
+        "reported_model": "muse-ember-1.1",
+        "prompt": 7317,
+        "completion": 620,
+        "cached": 0,
+        "written": null,
+        "nanodollars": 729190,
+        "write_uncertainty": 0,
+        "reasoning_tokens": 474,
+        "blank_reply": false,
+        "reply_omitted": true,
+        "remaining_ms": 622,
+        "ms": 3188
+      }
+    }
+  ],
+  "verified": 1,
+  "latency_ms": {
+    "n": 1,
+    "p50": 7420,
+    "p95": 7420
+  },
+  "usage": [
+    [
+      "meta",
+      "writer-muse-ember-1.1",
+      1,
+      729190,
+      7317,
+      620
+    ]
+  ],
+  "upper_usd": 0.00072919
+}

@@ -359,6 +359,48 @@ def parse(content, *, caller=None):
     return draft
 
 
+def provider_failure(exc):
+    """Never retain error messages, request bodies, URLs or arbitrary strings."""
+    response = getattr(exc, "response", None)
+    error = getattr(exc, "provider_error", None)
+    if response is not None:
+        try:
+            error = response.json().get("error")
+        except (ValueError, TypeError, AttributeError, RuntimeError):
+            error = None
+    if not isinstance(error, dict):
+        error = {}
+    kind = error.get("type")
+    param = error.get("param", error.get("parameter"))
+    types = (
+        "invalid_request_error",
+        "invalid_request",
+        "authentication_error",
+        "rate_limit_error",
+        "server_error",
+        "invalid_schema",
+        "unsupported_parameter",
+        "validation_error",
+        "api_error",
+    )
+    if kind not in types:
+        kind = (
+            "timeout"
+            if isinstance(exc, (TimeoutError, httpx.TimeoutException))
+            else "provider_error"
+        )
+    if not isinstance(param, str) or not re.fullmatch(
+        r"(?:response_format(?:\.json_schema(?:\.(?:schema|strict|name))?)?|max_tokens|max_completion_tokens|model|messages|reasoning_effort|stream(?:_options)?(?:\.include_usage)?)",
+        param,
+    ):
+        param = None
+    return {
+        "http_status": getattr(response, "status_code", None),
+        "error_type": kind,
+        "parameter": param,
+    }
+
+
 def answer(model, instruction, data, cap):
     if model.name != "openai":
         raise Rejected("provider")
@@ -474,7 +516,12 @@ def answer(model, instruction, data, cap):
                 and os.getenv("META_MODEL_API_KEY")
                 and deadline - start > 3
             ):
-                attempt_deadline -= min(2.8, (deadline - start) * 0.35)
+                # Historical compact Ember p95 was 3.31–4.18 s. Keep one
+                # shared deadline even if retrieval used part of the turn.
+                attempt_deadline -= min(4.2, (deadline - start) * 0.53)
+            sample["available_ms"] = max(
+                0, round((attempt_deadline - monotonic()) * 1000)
+            )
             with (
                 nullcontext()
                 if preset or live
@@ -584,7 +631,10 @@ def answer(model, instruction, data, cap):
         except budget.Limit:
             raise
         except Exception as exc:  # noqa: BLE001 - never retain provider payloads
-            sample["error_code"] = budget.error_code(exc)
+            sample.update(provider_failure(exc))
+            sample["error_code"] = (
+                budget.error_code(exc) if not live else sample["error_type"]
+            )
             sample["status"] = getattr(
                 getattr(exc, "response", None), "status_code", type(exc).__name__
             )
@@ -622,6 +672,7 @@ def answer(model, instruction, data, cap):
                         if sample.get("reported_model")
                         else "request",
                     }
+            sample["remaining_ms"] = max(0, round((deadline - monotonic()) * 1000))
             sample["ms"] = round(1000 * (monotonic() - start))
             model.samples.append(sample)
             logging.getLogger(__name__).info(

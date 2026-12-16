@@ -1,0 +1,16 @@
+{
+  "bank": "SIMULATED",
+  "recording": "07h permitted validation, compact writer turns (ms), not fallback-only",
+  "summary": {
+    "conv-ember": {
+      "n": 16,
+      "p50": 2646.26,
+      "p95": 4183.74
+    },
+    "hard-ember": {
+      "n": 32,
+      "p50": 2531.77,
+      "p95": 3306.09
+    }
+  }
+}

@@ -349,3 +349,91 @@ def test_typed_directory(words, monkeypatch):
     monkeypatch.setattr(answers, "DIGEST", "stale")
     with pytest.raises(Invalid):
         select(first, "row_id", a)
+
+
+@pytest.mark.parametrize(
+    "lang,words",
+    [("en", "fifteen months"), ("hi", "पंद्रह महीने"), ("hinglish", "pandrah mahine")],
+)
+@pytest.mark.parametrize("failure", ["timeout", "bad_json", "400"])
+def test_real_writer_fallback(lang, words, failure, monkeypatch):
+    import json
+    from time import monotonic
+    from unittest.mock import patch
+
+    import httpx
+
+    from app.live import product_writer
+    from dialogue.generation import propose
+    from dialogue.probe import COMPACT_SYSTEM
+    from kb.compact import pack
+    from tests.test_cache_stream import fake
+    from voice.early import current_claim
+
+    reply = json.dumps(
+        {
+            "query": {
+                "family": "deposit",
+                "operation": "new",
+                "fact": "rate",
+                "shared": {"tenure": [{"unit": "month", "value": 14}, words]},
+            }
+        }
+    )
+    problem = {"timeout": httpx.ReadTimeout("timeout"), "bad_json": "{", "400": 400}[
+        failure
+    ]
+    requests = fake(monkeypatch, [problem, reply])
+    model = product_writer("mock")
+    heard = []
+    marker = current_claim.set(lambda s, *_: heard.append(s))
+    try:
+        start = monotonic()
+        with patch("kb.compact.retrieve_compact", return_value=pack([["assets-p9"]])):
+            (part,) = propose(model, "FD " + words, lang)
+        assert monotonic() - start <= model.writer_deadline
+        assert "7.10%" in part.reply.text and heard == [part.reply.text]
+        assert [r["model"] for _, r in requests] == ["gpt-6-luna", "muse-ember-1.1"]
+        for _, r in requests:
+            # No response schema or tool schemas. Both providers allow 10 levels.
+            assert r["response_format"] == {"type": "json_object"} and "tools" not in r
+            assert r["messages"][0]["content"] == COMPACT_SYSTEM
+        primary, ember = [d for d in model.samples if d["stage"] == "writer"]
+        assert primary["available_ms"] <= 3801
+        assert ember["status"] == "ok" and ember["remaining_ms"] > 0
+        assert ember["available_ms"] <= primary["remaining_ms"] + 1
+        if failure == "400":
+            assert primary["http_status"] == 400
+    finally:
+        model.close()
+        current_claim.reset(marker)
+
+
+def test_error_allowlist():
+    import httpx
+
+    from dialogue.cache_writer import provider_failure
+
+    for param in ("response_format", "secret-stub"):
+        r = httpx.Response(
+            400,
+            json={
+                "error": {
+                    "type": "invalid_request_error",
+                    "message": "secret-stub",
+                    "param": param,
+                }
+            },
+        )
+        details = provider_failure(
+            httpx.HTTPStatusError(
+                "secret-stub",
+                request=httpx.Request("POST", "https://example.invalid"),
+                response=r,
+            )
+        )
+        assert details == {
+            "http_status": 400,
+            "error_type": "invalid_request_error",
+            "parameter": param if param == "response_format" else None,
+        }
