@@ -27,6 +27,9 @@ IDENTIFIER = re.compile(
 )
 
 
+CLAUSES = re.compile(r"[?।;]|,(?!\d)|\b(?:and|aur|then|also)\b|और")
+
+
 def public_only(q):
     from dialogue.holdings import intent
     from dialogue.questions import ACTION, URGENT
@@ -43,7 +46,7 @@ def public_only(q):
         )
     ):
         return ""
-    clauses = re.split(r"[?।;]|,(?!\d)|\b(?:and|aur|then)\b|और", q)
+    clauses = CLAUSES.split(q)
     keep = [
         s.strip()
         for s in clauses
@@ -276,7 +279,9 @@ def answer(model, instruction, data, cap):
         except RuntimeError:
             if provider == "openai" and os.getenv("META_MODEL_API_KEY"):
                 continue
-            raise
+            if budget.DEMO_CAPS is not None:
+                raise
+            raise Rejected("budget") from None
         try:
             content, usage = receive(
                 model, provider, url, request, deadline, data.get("progress")

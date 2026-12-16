@@ -14,7 +14,7 @@ from dialogue.evidence import LANG
 from dialogue.grounding import Rejected
 from dialogue.tariffs import slots
 from dialogue.teams import team
-from kb.facets import age
+from kb.facets import age, numeric
 from kb.rate_table import key, matches, publication
 from kb.retrieve import canonical
 from voice.early import current_claim
@@ -67,6 +67,17 @@ def requested_attribute(rows, text):
     return [r for r in rows if any(r["attribute"].startswith(t) for t in tags)]
 
 
+def caller_age(text):
+    explicit = age(text)
+    if explicit is not None:
+        return explicit
+    match = re.search(
+        r"(?:dad|father|mother|mom|papa|mummy|पापा|पिता|माँ|माता)\s*(?:is |are |ki |की )?(\d{2,3})\b",
+        numeric(text),
+    )
+    return int(match[1]) if match else None
+
+
 def conditions(rows, question, history, spoken):
     """Infer the lookup identity from the cited cell and conditions from public turns."""
     scoped = requested_attribute(rows, question) or rows
@@ -83,7 +94,7 @@ def conditions(rows, question, history, spoken):
     case = {}
     years = None
     for q in [*(q for q, _ in history), question]:
-        if (n := age(q)) is not None:
+        if (n := caller_age(q)) is not None:
             years = n
         try:
             case = slots(
@@ -124,6 +135,12 @@ def conditions(rows, question, history, spoken):
     )
     if senior:
         case["customer_category"] = "senior"
+    elif product == "fd" and {"senior", "regular"} <= set(canonical(question).split()):
+        case.pop("customer_category", None)
+        for category in ("senior", "regular"):
+            if category in set(canonical(spoken).split()):
+                case["customer_category"] = category
+                break
 
     def eligible(r):
         return (not case.get("variant") or r["variant"] == case["variant"]) and matches(
@@ -143,8 +160,11 @@ def check(claim, question, history):
     if not row or not quote or quote not in literal(row["text"]):
         return "quote", []
     words = normalize(spoken)
-    values = quantities(words)
-    cited = quantities(normalize(quote))
+    try:
+        values = quantities(words)
+        cited = quantities(normalize(quote))
+    except Rejected:
+        return "number", []
     prices = {(v, u) for v, u in values if u in ("money", "%")}
     if re.search(FREE, words):
         prices.add((Decimal(0), "money"))
@@ -226,12 +246,14 @@ def propose(model, q, lang, history, complete, schema, part):
         if not caller or not approved():
             raise Rejected("unsafe")
         parts = request()
+        # Bind ages to the caller, including a shared age outside a subquestion.
+        context = prior + [(caller, "")] if len(parts) > 1 else prior
         repairs = {}
         valid = {}
         for i, p in enumerate(parts):
             for j, c in enumerate(p.get("claims", [])):
                 reason, rows = check(
-                    c, caller if len(parts) == 1 else p["question"], prior
+                    c, caller if len(parts) == 1 else p["question"], context
                 )
                 if reason:
                     diag["rejections"].append(reason)
@@ -264,13 +286,15 @@ def propose(model, q, lang, history, complete, schema, part):
                 retry = request()
             except Rejected:
                 retry = []
-            for i, j in repairs:
+            for (i, j), allowed in repairs.items():
                 if i < len(retry) and j < len(retry[i].get("claims", [])):
                     c = retry[i]["claims"][j]
                     reason, _ = check(
-                        c, caller if len(parts) == 1 else parts[i]["question"], prior
+                        c, caller if len(parts) == 1 else parts[i]["question"], context
                     )
-                    if not reason:
+                    if not reason and any(
+                        r["passage_id"] == c["passage_id"] for r in allowed
+                    ):
                         parts[i]["claims"][j] = c
                         valid[i, j] = True
                 diag["drops"] += int(not valid[i, j])

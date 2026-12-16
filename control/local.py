@@ -33,6 +33,7 @@ class LocalCall:
         self.numbers = Readback()
         self.expired = False
         self.offline = queue_offline_once
+        self.accepted = False
         self.phase = "ready"
         self.cursor = token_urlsafe()
 
@@ -211,6 +212,7 @@ class LocalCall:
                 or (action == "retry") != (self.phase == "receipt_pending")
             ):
                 raise Stale
+            self.accepted = True
             reply = self.handoff.accept(available=not self.offline)
             self.offline = False
             if self.handoff.summary:
@@ -315,6 +317,7 @@ class LocalCall:
             reply = self.handoff.observe(reply)
             self.handoff.summary = self.plan.summary()
             if self.plan.direct and reply.queue:
+                self.accepted = True
                 ack = self.handoff.accept(available=not self.offline)
                 self.offline = False
                 reply = replace(

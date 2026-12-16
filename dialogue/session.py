@@ -291,6 +291,7 @@ class Session:
     def understand(self, q, *, retrieval=False):
         if (
             self.model_used
+            or self.product_model
             or not self.provider
             or not q
             or self.uncertain
@@ -676,6 +677,17 @@ class Session:
             return self.send(Request(intent=personal))
         if public:
             return self.product(q)
+        if (
+            self.product_model
+            and re.search(r"\bboth balances\b|दोनों बैलेंस", q)
+            and not self.fast_request(q)
+        ):
+            return self.ask(
+                "balance_scope",
+                "Which two accounts do you mean?",
+                "आप किन दो खातों की बात कर रहे हैं?",
+                "Aap kaun se do accounts ki baat kar rahe hain?",
+            )
         if clear_route(q, self.context) == "balance":
             parsed = None
         elif (

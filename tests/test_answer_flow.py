@@ -297,3 +297,25 @@ def test_wrong_fee_corrected_from_allowed_rows(call, monkeypatch):
     assert view["text"] == "The fee is ₹2."
     assert "[rates-7-0-5]" in requests[0][1]["messages"][0]["content"]
     assert len(requests) == 2 and call.session.provider.samples[-1]["mismatches"] == 1
+
+
+def test_multiple_protected_parts_share_verification(call, caller, monkeypatch):
+    requests = fake(monkeypatch, [])
+    first = call.step(call.cursor, "turn", "My EMI and my FD balance?")
+    assert (
+        first["kind"] == "verify" and "EMI" in first["text"] and "FD" in first["text"]
+    )
+    read = call.step(call.cursor, "verify", caller.entry.code)
+    assert read["text"].count("₹") == 2 and not requests
+
+
+def test_action_waits_for_keypad_and_confirmation(call, caller, monkeypatch):
+    q = "personal loan tenure?"
+    requests = fake(
+        monkeypatch, [draft(q, claim("assets-p9", "The tenure is 12 to 60 months."))]
+    )
+    first = call.step(call.cursor, "turn", q + " Temporarily block my debit card.")
+    assert first["kind"] == "verify" and first["text"].startswith("The tenure")
+    assert "block" not in requests[0][1]["messages"][-1]["content"]
+    assert call.step(call.cursor, "verify", caller.entry.code)["kind"] == "confirm"
+    assert call.step(call.cursor, "cancel")["kind"] == "cancelled" and not call.accepted

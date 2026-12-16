@@ -24,6 +24,23 @@ from dialogue.session import Request, redact
 from dialogue.teams import canonical_team, team
 
 
+def waiting(item, lang):
+    """Closed, localised verification labels. No personal values."""
+    fields = {
+        "emi_due": ("EMI", "ईएमआई", "EMI"),
+        "fd_summary": ("FD balance", "एफडी बैलेंस", "FD balance"),
+        "balance": ("account balance", "खाते का बैलेंस", "account balance"),
+        "cc_available": ("credit limit", "क्रेडिट सीमा", "credit limit"),
+        "loan_outstanding": ("loan balance", "बकाया लोन", "loan balance"),
+    }
+    if ACTION.search(item.text):
+        labels = ("debit card change", "डेबिट कार्ड में बदलाव", "debit card change")
+    else:
+        request = intent(item.text)
+        labels = fields.get(item.field or (request.intent if request else ""))
+    return labels[{"en": 0, "hi": 1, "hinglish": 2}[lang]] if labels else item.topic
+
+
 class Conversation:
     def __init__(self, session):
         self.session = session
@@ -55,7 +72,7 @@ class Conversation:
         q = redact(text)
         self.planned = False
         if s.product_model:
-            from dialogue.cache_writer import public_only
+            from dialogue.cache_writer import CLAUSES, public_only
             from dialogue.generation import READ_FIELDS, Part, propose
 
             # Keep pending state, safety gates, single deterministic reads and
@@ -118,9 +135,7 @@ class Conversation:
                     s.public_history,
                 )
                 # Reconstruct protected parts only from the redacted caller.
-                for clause in re.split(
-                    r"[?।;]|,(?!\d)|\b(?:and|aur|then|also)\b|और", q
-                ):
+                for clause in CLAUSES.split(q):
                     clause = clause.strip()
                     if not clause:
                         continue
@@ -134,7 +149,15 @@ class Conversation:
                 s.previous_public = " ".join(
                     p.question for p in parts if p.kind == "public"
                 )
-                parts.sort(key=lambda p: q.find(p.question.casefold()))
+                # Preserve the writer's public order even when its question paraphrases the caller.
+                if any(p.reply is None for p in parts):
+                    parts.sort(
+                        key=lambda p: (
+                            q.find(p.question.casefold())
+                            if p.question.casefold() in q
+                            else len(q)
+                        )
+                    )
                 for n, part in enumerate(parts, 1):
                     self.items.append(
                         Question(
@@ -154,6 +177,23 @@ class Conversation:
                             1, q, False, topic(q), checked=s.decline("unknown", team(q))
                         )
                     ]
+            elif (
+                not protected
+                and multi
+                and len(
+                    [
+                        c
+                        for c in CLAUSES.split(q)
+                        if intent(c.strip()) or ACTION.search(c)
+                    ]
+                )
+                > 1
+            ):
+                self.items = [
+                    Question(i, c.strip(), True, topic(c))
+                    for i, c in enumerate(CLAUSES.split(q), 1)
+                    if c.strip()
+                ]
             else:
                 self.items = [
                     Question(
@@ -323,11 +363,13 @@ class Conversation:
                     item.team = team(item.text)
                 if reply.kind == "handoff":
                     self.unresolved.append(item)
-                    item.outcome = "offered"
+                    if s.product_model:
+                        item.outcome = "offered"
                     if len(self.items) == 1 and not item.checked:
                         return reply
                     continue
             if reply.kind == "verify" and s.awaiting and s.active:
+                self.clarifications.clear()
                 self.pending_reads = [
                     (item, s.active),
                     *((other, None) for other in self.remaining),
@@ -336,7 +378,7 @@ class Conversation:
                 for other, _ in self.pending_reads:
                     other.outcome = "verify"
                 topics = ", ".join(
-                    dict.fromkeys(i.topic for i, _ in self.pending_reads)
+                    dict.fromkeys(waiting(i, s.language) for i, _ in self.pending_reads)
                 )
                 lines.append(
                     {
@@ -404,7 +446,7 @@ class Conversation:
         if not q or forbidden(q):
             return self.start(text)
         if re.search(
-            r"[?？]|\b(what|how|when|why|where|which|can|tell|is|does|kya|kitna|kaise)\b|क्या|कितन|कैसे",
+            r"[?？]|\b(what|how|when|why|where|which|can|tell|is|does|kya|kitna|kaise|fees?|rates?|balance|tenure|minimum|charges?|interest|limits?|batao)\b|क्या|कितन|कैसे|शुल्क|ब्याज|सीमा|बताइ",
             q,
         ):
             return self.start(text)

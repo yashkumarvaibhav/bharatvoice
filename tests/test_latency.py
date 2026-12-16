@@ -12,7 +12,7 @@ from voice.playback import sentences
 from voice.providers import Transcript
 
 
-def test_fast_or_deadline(monkeypatch):
+def test_protected_turn_skips_planner(monkeypatch):
     calls = []
     released = Event()
     model = llm.Model("openai", "live")
@@ -37,7 +37,7 @@ def test_fast_or_deadline(monkeypatch):
     finally:
         released.set()
         model.close()
-    assert calls == ["debit_action", "model"] and not s.active
+    assert calls == ["debit_action"] and not s.active
 
 
 def test_ordered_overlap_and_cancel():
