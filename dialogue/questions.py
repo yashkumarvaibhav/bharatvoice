@@ -2,6 +2,7 @@
 
 import re
 from dataclasses import dataclass
+from functools import cache
 
 from dialogue.answers import Reply
 from dialogue.conditions import CARDS, SAVINGS
@@ -192,6 +193,20 @@ def domain(q):
     return ""
 
 
+@cache
+def compound_names():
+    """An 'and' inside a published product name is not a clause boundary."""
+    from kb.rate_table import publication
+
+    names = {
+        r[k].casefold()
+        for r in publication()["rows"]
+        for k in ("product", "variant")
+        if "&" in r[k]
+    }
+    return tuple(re.sub(r"\s*&\s*", " and ", name) for name in names)
+
+
 def split(raw):
     q = redact(raw)
     if not q or forbidden(q) or URGENT.search(q):
@@ -200,9 +215,12 @@ def split(raw):
         q
     ):
         return [Question(1, q, True, topic(q))]
+    segmented = q
+    for name in compound_names():
+        segmented = segmented.replace(name, name.replace(" and ", " & "))
     pieces = re.split(
         r"(?:[?？;।]+|(?<!\d)\.(?=\s)|,(?!\d)|\b(?:and then|and also|also|and|then|aur|phir)\b|और|फिर)",
-        q,
+        segmented,
     )
     parts = []
     for piece in pieces:

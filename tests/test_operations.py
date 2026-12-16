@@ -356,3 +356,16 @@ def test_new_dimensions_and_minimum():
     ]
     text, _ = spoken("FCNR USD 499 for one year", "rates-3-0-15:1")
     assert "not available" in text and "%" not in text
+
+
+@pytest.mark.parametrize(
+    "source,target,expected", [(1, "NRO", (4, 5)), (4, "NRE", (1, 2))]
+)
+def test_uniform_tariff_keeps_both_branch_labels(source, target, expected):
+    text, diag = spoken(
+        f"{target} current account minimum balance", f"rates-1-2-5:{source}"
+    )
+    assert target in text and "urban" in text and "core" in text and "5,000" in text
+    assert [b["row"] for b in diag["bindings"]] == [
+        f"rates-1-2-5:{i}" for i in expected
+    ]

@@ -297,7 +297,9 @@ def direct(row, current, frame, q, lang, multiple, events):
         and multiple
         and not frame.get("_member")
         and re.search(
-            r"\b(?:compare|versus|vs|difference|cheaper)\b|तुलना|अंतर", q, re.IGNORECASE
+            r"\b(?:compare|versus|vs|difference|cheaper|and|aur)\b|तुलना|अंतर|और",
+            q,
+            re.IGNORECASE,
         )
         and fields
         & {
@@ -322,6 +324,45 @@ def direct(row, current, frame, q, lang, multiple, events):
             case.setdefault("customer_category", ["regular"])
             case.setdefault("callable", [True])
         allowed = scope(pool, case)
+        if case.get("residency") and any("residency" in r["conditions"] for r in pool):
+            # A generic domestic tariff cannot fill an overseas column.
+            allowed = [
+                r
+                for r in allowed
+                if r["conditions"].get("residency") in case["residency"]
+            ]
+        if (
+            fields == {"residency"}
+            and len(allowed) > 1
+            and all("location_category" in r["conditions"] for r in allowed)
+        ):
+            # A branch-independent tariff is unambiguous only when all
+            # locations have the identical published terms. Keep both labels.
+            signatures = {
+                (
+                    r["variant"],
+                    r["display_text"],
+                    r["unit"],
+                    r["effective_date"],
+                    tuple(
+                        sorted(
+                            (k, v)
+                            for k, v in r["conditions"].items()
+                            if k != "location_category"
+                        )
+                    ),
+                )
+                for r in allowed
+            }
+            if len(signatures) == 1:
+                issue(
+                    events,
+                    "uniform_branch_tariff",
+                    "corrected",
+                    [row, *allowed],
+                    fields,
+                )
+                return allowed, True, None
         if len(allowed) == 1:
             issue(events, "current_constraint", "corrected", [row, *allowed], fields)
             return allowed, True, None

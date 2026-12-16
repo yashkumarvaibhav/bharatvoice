@@ -334,7 +334,33 @@ class Conversation:
         # Freeze the agenda before draining work. Never execute an inferred
         # omission, even when it looks like an action or a protected read.
         originals = self.distinct()
-        for missing in agenda.omissions(text, originals):
+        absent = agenda.omissions(text, originals)
+        if (
+            absent
+            and self.planned
+            and len(originals) == 1
+            and originals[0].checked
+            and originals[0].checked.kind == "answer"
+        ):
+            # A single checked reply may cover several independent attributes.
+            # Require separate rendered bindings, not merely a long writer span.
+            from dialogue.bound import index, intent_attributes
+            from kb.retrieve import canonical
+
+            sample = s.provider.samples[-1] if s.provider.samples else {}
+            attrs = {
+                index()[0][b["row"]]["attribute"]
+                for b in sample.get("bindings", [])
+                if b["text"] in originals[0].checked.text
+            }
+            spans = split(text)
+            if len(attrs) >= len(spans) and all(
+                not part.private and intent_attributes(canonical(part.text)) & attrs
+                for part in absent
+            ):
+                originals[0].parts = tuple(part.topic for part in spans)
+                absent = []
+        for missing in absent:
             missing.number = len(self.items) + 1
             missing.outcome = "failed"
             missing.failure = "unplanned_part"
@@ -362,6 +388,16 @@ class Conversation:
             return parts
         clauses = [v.strip() for v in CLAUSES.split(caller) if v.strip()]
         reviewed = []
+        spans = split(caller)
+        if (
+            len(spans) > 1
+            and len(parts) == 1
+            and parts[0].reply
+            and parts[0].reply.reason == "Service unavailable"
+        ):
+            # No usable plan. Classify each independent caller span locally.
+            # A gap in a different clause must survive a successful read.
+            parts = [replace(parts[0], question=s.text, origin=0) for s in spans]
         for part in parts:
             gap = part.kind == "not_in_kb"
             if not gap and not (part.reply and part.reply.kind == "clarify"):

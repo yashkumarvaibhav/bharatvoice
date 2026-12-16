@@ -117,3 +117,22 @@ def test_acknowledgement_records_chosen_team_and_each_specialist(call):
         e["team"] == "Cards" and e["state"] == "transferred"
         for e in receipt["outcomes"]
     )
+
+
+def test_mixed_outage_keeps_both_public_failures_and_verified_read(call, caller):
+    from dialogue.grounding import Rejected
+
+    q = "How much is the Vetta annual fee, check my primary savings balance and what is the home loan rate?"
+    with patch(
+        "dialogue.generation.completion", side_effect=Rejected("no usable response")
+    ) as writer:
+        view = call.step(call.cursor, "turn", q)
+        assert view["kind"] == "verify" and not view["team"]
+        result = call.step(call.cursor, "verify", caller.entry.code)
+        assert result["protected_speech"] and "₹" in result["text"]
+        assert [e["state"] for e in result["outcomes"]].count("answered") == 1
+        assert [e.get("reason") for e in result["outcomes"]].count(
+            "processing_failure"
+        ) == 2
+        assert result["text"].count("?") == 1
+        writer.assert_called_once()
