@@ -60,6 +60,8 @@ D-054 adds [public retrieval](../kb/retrieve.py), [grounded generation](../dialo
 [private routing and citation tests](../tests/test_grounded.py) and a [local product speech harness](../scripts/benchmark/product_voice.py).
 See [updated evaluation](EVALUATION.md) and [fix receipts](../bench/results-07b/fix/). Independent after-fix scoring and human listening remain open.
 
+[07e whole-KB answer path](reports/07e-probe-path.md) covers T2–T6, M2–M6, TC1–TC5, TC8, G2–G5 and E2 in part. See the [D-075 writer and checks](../dialogue/probe.py), [protected work queue](../control/conversation.py), [offer acceptance](../control/local.py), [offline scripts](../tests/test_answer_flow.py), [variant regressions](../tests/test_rate_table.py) and [SIMULATED replay](../scripts/benchmark/probe_validation.py). Independent accuracy grading belongs to the orchestrator.
+
 [07c public product answers](reports/07c-answers.md) covers T1–T3, T5, M2–M5, J1, TC1–TC5, TC8, G2–G5, E2 and D5.
 D-074 covers T2–T3, M2, TC1–TC2, TC8 and E2 with the [SIMULATED publication](../bench/results-07d/coverage.md), [selection and readback](../dialogue/tariffs.py), [source and boundary tests](../tests/test_rate_table.py) and [report](reports/07d-rate-table.md).
 D-073 covers T2–T3, T6, M2, G5 and TC2 with [public flow checks](../dialogue/completeness.py) and [multi-turn regressions](../tests/test_answer_flow.py).

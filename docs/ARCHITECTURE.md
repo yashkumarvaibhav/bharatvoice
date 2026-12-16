@@ -1,8 +1,19 @@
-# BharatVoice public answers · D-074
+# BharatVoice public answers · D-075
 
 All banking, identity verification, card changes, audit events and queues are SIMULATED. The public product corpus is independent of the customer workbook.
 
-## Public prices and conditions
+## Whole-KB writer
+
+D-075 supersedes the historical routing and rendering designs below. [The probe](../dialogue/probe.py) serializes all approved passages in source order, including prices. The JSON contract carries the caller question, status, claims and clarification for each part, plus a top-level reply. A claim contains one passage ID, quote and spoken sentence. The unchecked top-level reply never goes to speech. The caller language and instruction to omit unsolicited effective dates follow the stable prefix. The [writer](../dialogue/cache_writer.py) sends alternating public caller and assistant messages from this call. It attempts GPT-6.2 Sol low, then Muse Ember 1.1 low on failure or an unavailable reservation. The normal app deadline is eight seconds per writer request including fallback. The whole-KB path is independent of the historical retrieval token threshold and frozen menu.
+
+1. Resolve the ID against the approved publication and require a contiguous quote, allowing whitespace, quotation marks, rupee notation and grouping separators.
+2. Compare spoken quantities with quote quantities. Retain effective-date metadata on the citations.
+3. Use the cited cell to identify candidate product and attribute rows. Normalize the public conditions with [slots](../dialogue/tariffs.py) and compare prices against matching [published values](../data/kb/rate_table.json). A changed condition can point the correction to a different cell.
+4. Apply the [published age threshold](../dialogue/conditions.py) to deposit rates. Batch table and senior mismatches into one correction with the allowed rows. Preserve the initial successful claims. Only the failed positions can be repaired. A persistent mismatch leaves a gap.
+
+The checker releases the surviving sentences together after the correction decision. The [call plan](../control/conversation.py) separates protected clauses from the public turn and executes only caller-derived requests. It delivers public sentences first, holds the remaining work across keypad verification, then resumes with the call's proof. A card change still requires its own bound confirmation. One team gets a single offer. Several teams get a choice. The [adapter](../control/local.py) accepts a positive answer to a pending offer, an explicit team choice or the accept control. Rejection clears the offer. A fresh question starts another plan. Only a queue receipt closes the AI conversation. The summary uses closed topic labels.
+
+## Historical D-074 prices and conditions
 
 D-074 supersedes the historical sheet and claim descriptions below. In the integrated product planner the model receives a value-free catalogue for tariff lookups, plus non-tariff passages for ordinary product questions. It identifies a product, variant, attribute and caller conditions. It cannot authorize a read or a change. [Streaming parsing](../dialogue/cache_writer.py) removes generated answers from table parts. The same final and preview checks refuse tariff passages and money or percentage claims on the free-text path. Frozen tariff menu responses cannot bypass the product planner. Personal balances and card controls remain in Control.
 
