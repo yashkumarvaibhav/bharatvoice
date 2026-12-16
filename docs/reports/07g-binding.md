@@ -14,3 +14,9 @@ The first offline pass now renders pinned row labels and prices in one request, 
 full restricted source sentences and keeps a clarification ahead of a deferred transfer.
 The independent reviewer returns zero changes requiring review on its eight inputs.
 The old sentence checker is isolated for historical tests. Its output no longer decides speech.
+
+Offline runs now exercise 142 original proposals, five new controls and 72 wrong
+proposals through the live binding path. CI reuses the redacted claim projection and
+runs synthetic mixed calls, condition switches and a raw proposal replay. The two
+original known-good file checksums match. The first integrated CI reached the HTTPS
+demo and timed out waiting for the landing iframe. No UI changes were made.

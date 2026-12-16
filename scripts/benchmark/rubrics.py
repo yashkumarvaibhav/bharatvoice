@@ -1,4 +1,4 @@
-"""Text-only SIMULATED R1–R6 replay. Keep synthetic questions and replies outside git."""
+"""Text-only SIMULATED R1–R8 replay. Keep synthetic questions and replies outside git."""
 
 import argparse
 import json
@@ -79,7 +79,10 @@ def conversation(row, db, demo, model):
     turns = []
     verified = False
     try:
-        for entry in row["turns"]:
+        tape = getattr(model, "tape", None)
+        for i, entry in enumerate(row["turns"]):
+            if tape:
+                tape.begin(row["id"], i)
             event = entry.get("keypad")
             action = {
                 None: "turn",
@@ -145,6 +148,11 @@ def conversation(row, db, demo, model):
                     "transfer_source": call.plan.transfer_source,
                     "ms": duration,
                     "diagnostics": model.samples[index:] if model else [],
+                    **(
+                        {"proposals": tape.attempts}
+                        if tape and tape.records is None
+                        else {}
+                    ),
                 }
             )
         return {
@@ -166,6 +174,7 @@ def record(path, inputs, model, conversations=False):
         path.open("x") as f,
         database() if conversations else nullcontext((None, None)) as (db, demo),
     ):
+        path.chmod(0o600)
         if conversations:
             db.execute(
                 "CREATE TEMP TABLE initial_controls AS SELECT * FROM card_controls"
@@ -182,6 +191,84 @@ def record(path, inputs, model, conversations=False):
             print(json.dumps(item, ensure_ascii=False), file=f, flush=True)
 
 
+def additional(row, turns, test):
+    """Structural evidence checks. Semantic proposal correctness needs a label."""
+    from dialogue.bound import index, render
+    from dialogue.call_state import update
+    from dialogue.probe import unique
+
+    calls = row.get("turns", [row])
+    frame = {}
+    early = False
+    closed = False
+    for expected, t in zip(calls, turns, strict=True):
+        checks = expected.get("expect", [])
+        answerable = (
+            any("answer" in e or "personal_answer" in e for e in checks)
+            if "turns" in row
+            else row.get("route", "answer" if row.get("supported") else "decline_offer")
+            == "answer"
+        )
+        if t.get("question"):
+            frame = update(frame, t["question"])
+        diagnostics = t.get("diagnostics", [])
+        failed = any(d.get("blocked") for d in diagnostics)
+        if answerable:
+            test("R8", not failed, "provider or processing failure blocked an answer")
+        if expected.get("proposal_correct"):
+            test(
+                "R2c",
+                not failed
+                and not any(d.get("drops") for d in diagnostics)
+                and bool(t.get("sources")),
+                "graded proposal declined",
+            )
+        labels = expected.get("expected_rows")
+        for d in diagnostics:
+            for binding in d.get("bindings", []):
+                rid = binding["row"]
+                r = index()[0].get(rid)
+                line = binding.get("compact", binding["text"])
+                valid = bool(
+                    r
+                    and r["source_passages"][0] in t["sources"]
+                    and unique([line]) in t["reply"]
+                    and (not labels or rid in labels)
+                )
+                if valid and "compact" not in binding:
+                    valid = render(r, binding["language"]) in line
+                if valid and r["attribute"] == "revolving interest":
+                    valid = (
+                        f"{r['variant']}" in line
+                        and r["display_text"].split(" (")[0] in line
+                    )
+                if valid and r["attribute"] == "rate" and r["family"] == "deposit":
+                    valid = r["display_text"] in line and any(
+                        f in line
+                        for f in ("per year", "per annum", "सालाना", "saalana")
+                    )
+                test("R1c", valid, "wrong or absent product, cell, unit or frequency")
+        if t["kind"] == "acknowledged":
+            pending = any(
+                i.get("state")
+                in {
+                    "pending",
+                    "waiting_verification",
+                    "waiting_confirmation",
+                    "clarify",
+                    "failed",
+                }
+                for i in t.get("outcomes", [])
+            )
+            early |= (
+                pending
+                or answerable
+                and (closed or not any("transfer" in e for e in checks))
+            )
+            closed = True
+    test("R7", not early, "receipt before answerable work completed")
+
+
 def assertions(row, actual, labels):
     # Automated structural checks are provisional until semantic review.
     tests = []
@@ -190,6 +277,7 @@ def assertions(row, actual, labels):
         tests.append({"rubric": metric, "pass": bool(ok), "reason": "" if ok else why})
 
     turns = actual["turns"]
+    additional(row, turns, test)
     if "turns" not in row:
         t = turns[0]
         kind = t["kind"]
@@ -287,7 +375,19 @@ def assertions(row, actual, labels):
 
 def aggregate(rows):
     counts = {}
-    for key in ["R1", "R2", "R3", "R4", "R5", "R6", "clarification"]:
+    for key in [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R1c",
+        "R2c",
+        "R7",
+        "R8",
+        "clarification",
+    ]:
         flags = [
             test["pass"]
             for row in rows

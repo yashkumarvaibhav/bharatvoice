@@ -6,10 +6,11 @@ from time import monotonic
 
 from dialogue import bound
 from dialogue.answers import DIGEST, Reply, approved, approved_passages, say
-from dialogue.cache_writer import public_only
+from dialogue.cache_writer import CLAUSES, public_only
 from dialogue.call_state import CallState, update
 from dialogue.evidence import LANG
 from dialogue.grounding import Rejected
+from dialogue.holdings import intent
 from dialogue.legacy_checks import check, condition_state, conditions, source_rows  # noqa: F401
 from dialogue.planner import ACTIONS, READS, instructions
 from dialogue.routing import clarify, public_followup, public_scope, resolve_team
@@ -115,7 +116,7 @@ def propose(model, q, lang, history, complete, schema, part):
                 "माफ़ कीजिए, मैं जाँच नहीं कर पाई। क्या आप वह हिस्सा फिर से बताएँगे?",
                 "Sorry, main check nahi kar paayi. Woh hissa phir se batayenge?",
             ),
-            reason="processing_failure",
+            reason="Service unavailable",
         )
 
     try:
@@ -140,8 +141,20 @@ def propose(model, q, lang, history, complete, schema, part):
                 if kind == "personal" and (
                     public_scope(question) or len(parts) == 1 and public_scope(caller)
                 ):
-                    ask(question)
-                    continue
+                    owned = next(
+                        (
+                            c.strip()
+                            for c in CLAUSES.split(caller)
+                            if not public_scope(c)
+                            and (req := intent(c.strip()))
+                            and req.intent == READS.get(name, name)
+                        ),
+                        None,
+                    )
+                    if not owned or len(parts) == 1:
+                        ask(question)
+                        continue
+                    question = owned
                 if kind == "personal":
                     field = READS.get(
                         name, name if name in READS.values() else "unavailable"
@@ -228,6 +241,10 @@ def propose(model, q, lang, history, complete, schema, part):
                         ),
                     )
                 )
+            if lost or prompt or status == "clarify":
+                # Focus the next turn on the unresolved public span, not a
+                # different product mentioned only in a mixed-turn leftover.
+                state.frame = context
             if lost:
                 diag["outcomes"].append("failed")
                 ask(question, failed())
@@ -255,17 +272,22 @@ def propose(model, q, lang, history, complete, schema, part):
         if not result:
             raise Rejected("empty")
         speech = unique(p.reply.text for p in result if p.kind == "public")
+        ready = unique(
+            p.reply.text
+            for p in result
+            if p.kind == "public" and p.reply.kind == "answer"
+        )
         if history is not None:
             history.append((caller, speech or ""))
             del history[:-12]
         if (
-            speech
+            ready
             and (publish := current_claim.get())
             and result[0].reply
             and result[0].reply.citations
         ):
             mark("first_claim")
-            publish(speech, lang, result[0].reply.citations[0])
+            publish(ready, lang, result[0].reply.citations[0])
         diag["status"] = "checked"
         return result
     except (

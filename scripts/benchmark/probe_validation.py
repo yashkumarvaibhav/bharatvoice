@@ -9,6 +9,7 @@ from pathlib import Path
 from dialogue import budget, cache_writer
 from dialogue.llm import Model
 from scripts.benchmark import rubrics
+from scripts.benchmark.proposals import Tape, as_calls
 from scripts.speech_scores import stats
 
 FILES = {
@@ -16,8 +17,8 @@ FILES = {
     "singles": "eval-v5/val/val-90.jsonl",
     "hard": "eval-hard/val/hard-val-as-conv.jsonl",
 }
-PRIVATE = budget.PATH.parent / "07f-followups"
-OUTPUT = Path("bench/results-07f/followups.json")
+PRIVATE = budget.PATH.parent / "07g-binding"
+OUTPUT = Path("bench/results-07g/validation.json")
 
 
 def closure_metrics(case, row):
@@ -135,11 +136,12 @@ def main():
 
     PRIVATE.mkdir(mode=0o700, parents=True, exist_ok=False)
     budget.PATH = PRIVATE / "ledger.sqlite3"
-    budget.CAPS.update(openai=2_000_000_000, meta=200_000_000)
+    budget.CAPS.update(openai=2_500_000_000, meta=200_000_000)
     cache_writer.LIMIT = 6.8
     model = Model("openai", "live")
     model.evaluation_headers = rubrics.development_headers
     model.samples = EvaluationSamples()
+    model.tape = Tape()
     results = {"bank": "SIMULATED", "deadline_seconds": cache_writer.LIMIT}
     all_rows = []
     try:
@@ -148,17 +150,7 @@ def main():
             path = PRIVATE / (name + ".jsonl")
             # Exercise LocalCall for singles too so actual delivery, summary
             # and receipt are observable to the existing singles assertions.
-            inputs = cases
-            if name == "singles":
-                inputs = [
-                    {
-                        "id": case["id"],
-                        "language": case["language"],
-                        "type": "single",
-                        "turns": [{"say": case["question"]}],
-                    }
-                    for case in cases
-                ]
+            inputs = as_calls(cases)
             rubrics.record(path, inputs, model, True)
             rows = rubrics.read(path)
             for case, row in zip(cases, rows, strict=True):

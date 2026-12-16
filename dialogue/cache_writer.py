@@ -345,6 +345,8 @@ def answer(model, instruction, data, cap):
                 content, usage = receive(
                     model, provider, url, request, deadline, data.get("progress")
                 )
+                if tape := getattr(model, "tape", None):
+                    tape.capture(content)
                 if usage:
                     n, m = usage["prompt_tokens"], usage["completion_tokens"]
                     cached = (usage.get("prompt_tokens_details") or {}).get(

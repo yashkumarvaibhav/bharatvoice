@@ -260,7 +260,11 @@ class Conversation:
                             False,
                             topic(mixed),
                             checked=Reply(
-                                s.language, "handoff", "", target, reason="human"
+                                s.language,
+                                "handoff",
+                                "",
+                                target,
+                                reason="Human requested",
                             ),
                         )
                     )
@@ -500,7 +504,9 @@ class Conversation:
             item = self.current
             last = reply
             item.outcome = (
-                "failed" if reply.reason == "processing_failure" else status(reply.kind)
+                "failed"
+                if reply.reason == "Service unavailable"
+                else status(reply.kind)
             )
             if not self.planned and item.topic != "restricted enquiry":
                 item.parts = tuple(outcomes(item.text, reply.kind))
@@ -595,7 +601,9 @@ class Conversation:
             if self.planned and all(i.checked for i in self.unresolved):
                 self.transfer_source = (
                     "human"
-                    if any(i.checked.reason == "human" for i in self.unresolved)
+                    if any(
+                        i.checked.reason == "Human requested" for i in self.unresolved
+                    )
                     else "writer"
                 )
                 return self.transfer(target, lines, sources)
