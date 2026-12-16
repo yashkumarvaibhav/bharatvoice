@@ -130,6 +130,16 @@ def messages(instruction, data):
             ),
         }
     )
+    if "query_state" in data:
+        from dialogue.queries import instructions, without_cells
+
+        for message in result[:-1]:
+            message["content"] = without_cells(message["content"])
+        result[-1]["content"] += (
+            instructions()
+            + "Public query state: "
+            + json.dumps(data["query_state"], ensure_ascii=False)
+        )
     for question, reply in data.get("history", ()):
         if (
             question
@@ -297,6 +307,7 @@ def parse(content):
         for key in set(p) - {
             "type",
             "question",
+            "query",
             "claims",
             "clarify",
             "status",
@@ -314,9 +325,13 @@ def parse(content):
             or not isinstance(p.get("clarify", ""), str)
         ):
             raise Rejected("part")
-        if p["status"] == "answered" and not any(
-            c.get("row_id") or isinstance(c.get("say"), str) and c["say"].strip()
-            for c in p["claims"]
+        if (
+            p["status"] == "answered"
+            and "query" not in p
+            and not any(
+                c.get("row_id") or isinstance(c.get("say"), str) and c["say"].strip()
+                for c in p["claims"]
+            )
         ):
             raise Rejected("empty")
         for c in p["claims"]:
@@ -542,7 +557,7 @@ def answer(model, instruction, data, cap):
                 "RemoteProtocolError",
             }:
                 sample["unreceipted_bound"] = a * bound + b * cap
-            if live:
+            if live or preset:
                 data["attempts"] = attempt
                 data["fallback_reason"] = sample["fallback_reason"]
                 if sample["status"] == "ok":

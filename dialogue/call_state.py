@@ -575,7 +575,10 @@ class CallState(list):
     last_lookup = None
 
     def __init__(self, history=()):
+        from dialogue.queries import Book
+
         super().__init__(history)
+        self.queries = Book()
         self.frame = {}
         self.saved = None
         self.turn = 0

@@ -130,6 +130,8 @@ def test_missing_public_fact_only(live, monkeypatch):
     ],
 )
 def test_local_repair_no_second_model(live, monkeypatch, q, rid, required):
+    # Historical IDs are supported only in rollback mode.
+    monkeypatch.setenv("BV_STRUCTURED_QUERIES", "0")
     requests = fake(monkeypatch, [raw(draft(q, rid))])
     with patch.object(compact, "recover_compact", side_effect=AssertionError):
         view = live.step(live.cursor, "turn", q)
@@ -196,3 +198,113 @@ def test_failed_retrieval_cannot_schedule_handoff(live, monkeypatch):
     with patch.object(compact, "recover_compact", side_effect=TimeoutError):
         view = live.step(live.cursor, "turn", q)
     assert view["kind"] == "clarify" and not view["team"] and len(requests) == 1
+
+
+def test_query_only_live_wire(live, monkeypatch):
+    q = "Compare a medium locker in category B and a large one in the same category"
+    query = {
+        "operation": "compare",
+        "family": "locker",
+        "fact": "difference",
+        "shared": {"location_category": ["b", "B"]},
+        "alternatives": [{"fields": {"size": [s, s]}} for s in ["medium", "large"]],
+    }
+    second = {
+        "operation": "revise",
+        "family": "locker",
+        "fact": "rent",
+        "ref": "locker_1.2",
+        "retain": ["size"],
+        "shared": {"location_category": ["c", "C"]},
+    }
+    follow = "The second in C?"
+    requests = fake(
+        monkeypatch,
+        [
+            429,
+            raw({"type": "public", "question": q, "query": query}),
+            raw({"type": "public", "question": follow, "query": second}),
+        ],
+    )
+    heard = []
+    marker = current_claim.set(lambda text, *_: heard.append(text))
+    try:
+        with (
+            patch("dialogue.call_state.update", side_effect=AssertionError),
+            patch("dialogue.probe.update", side_effect=AssertionError),
+            patch("dialogue.bound.bind", side_effect=AssertionError),
+        ):
+            first = live.step(live.cursor, "turn", q)
+            last = live.step(live.cursor, "turn", follow)
+    finally:
+        current_claim.reset(marker)
+    assert heard == [first["text"], last["text"]]
+    assert all(
+        x in first["text"]
+        for x in [
+            "Medium",
+            "Large",
+            "category B",
+            "₹2400",
+            "₹5000",
+            "₹2600",
+            "annual rent",
+        ]
+    )
+    assert "category C" in last["text"] and "₹4000" in last["text"]
+    assert len(requests) == 3 and requests[1][1]["model"] == "muse-ember-1.1"
+    assert "locker_1" in str(
+        requests[2]
+    ) and "Ordered alternatives and confirmed conditions" not in str(requests[2])
+    assert {s["id"] for s in last["sources"]} == {"rates-4-1-9", "rates-4-1-5"}
+
+
+def test_legacy_cell_cannot_supply_structured_price(live, monkeypatch):
+    q = "IMPS outward two thousand"
+    fake(monkeypatch, [raw(draft(q, "rates-7-0-6:3"))])
+    with patch("dialogue.call_state.update", side_effect=AssertionError):
+        view = live.step(live.cursor, "turn", q)
+    assert view["kind"] == "clarify" and "₹" not in view["text"]
+
+
+def test_query_missing_then_unavailable(live, monkeypatch):
+    q = "Regular callable NRE FD for six months"
+    first = {
+        "operation": "new",
+        "family": "deposit",
+        "fact": "rate",
+        "shared": {
+            "residency": ["nre", "NRE"],
+            "tenure": [{"unit": "month", "value": 6}, "six months"],
+            "customer_category": ["regular", "regular"],
+            "callable": [True, "callable"],
+            "amount": "uncertain",
+        },
+    }
+    second = {
+        "operation": "revise",
+        "family": "deposit",
+        "fact": "availability",
+        "ref": "deposit_1",
+        "retain": ["*"],
+        "shared": {"amount": [200000, "two lakh"]},
+    }
+    fake(
+        monkeypatch,
+        [
+            raw({"type": "public", "question": caller, "query": obj})
+            for caller, obj in [(q, first), ("two lakh", second)]
+        ],
+    )
+    start = live.step(live.cursor, "turn", q)
+    assert (
+        start["kind"] == "clarify"
+        and start["text"].count("?") == 1
+        and "amount" in start["text"]
+    )
+    view = live.step(live.cursor, "turn", "two lakh")
+    assert (
+        "no matching offer" in view["text"]
+        and "%" not in view["text"]
+        and view["sources"]
+    )

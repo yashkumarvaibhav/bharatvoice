@@ -110,7 +110,7 @@ def test_compact_wire_has_fixed_prefix_and_complete_groups(monkeypatch):
     )
     assert c["messages"][0]["content"] == probe.prefix()
     assert len(json.dumps(a)) < len(json.dumps(c)) / 8
-    assert "rates-2-0-10 #" in str(a) and "[rates-2-0-2]" in str(a)
+    assert "rates-2-0-10 #" not in str(a) and "[rates-2-0-2]" in str(a)
     assert "rates-2-0-10" not in str(b) and "rates-6-0-6" not in str(a)
     assert "Platinum Business Current Account" in str(b)
     assert "rates-6-0-6 #" in str(b)

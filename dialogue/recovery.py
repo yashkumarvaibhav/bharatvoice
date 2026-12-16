@@ -91,7 +91,7 @@ def partition_gap(parts, data, diag, previous):
             or spans[0].private
             or any(
                 "uncertain" in a["status"].values()
-                for a in data["request"]["alternatives"]
+                for a in data.get("request", {}).get("alternatives", [])
             )
         ):
             return parts
@@ -149,6 +149,7 @@ def replan_public(model, parts, data, diag, complete, instruction, schema):
     diag.update(retries=1, recovery="public_spans")
     try:
         answers = complete(model, "writer", instruction, retry, schema, 1200)["parts"]
+        diag["recovery_provider"] = retry.get("answered_by")
         for i, text in positions.items():
             match = [
                 p for p in answers if p["question"].strip(" ?।.").casefold() == text

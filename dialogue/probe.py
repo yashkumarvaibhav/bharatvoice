@@ -1,10 +1,11 @@
 """Public proposal over compact or historical whole evidence. Deterministic evidence rendering before any speech."""
 
+import os
 import re
 from functools import cache
 from time import monotonic
 
-from dialogue import bound
+from dialogue import bound, queries, query_executor
 from dialogue.answers import DIGEST, Reply, approved, approved_passages, say
 from dialogue.cache_writer import CLAUSES, public_only
 from dialogue.calculation import quantity, requested
@@ -173,7 +174,17 @@ def propose(model, q, lang, history, complete, schema, make_part):
     state = history if isinstance(history, CallState) else CallState(prior)
     state.requests = {}
     previous = state.frame
-    frame = state.apply(caller) if caller else {}
+    structured = (
+        getattr(
+            model,
+            "structured_queries",
+            getattr(model, "knowledge_mode", "whole") == "compact",
+        )
+        and os.getenv("BV_STRUCTURED_QUERIES", "1") != "0"
+    )
+    # For a query the model sees public history and typed state only. Defer
+    # legacy extraction until we have independent non-query spans.
+    frame = previous if structured else state.apply(caller) if caller else {}
     followup = public_followup(caller, prior) or bool(
         previous
         and previous.get("products") == frame.get("products")
@@ -217,6 +228,11 @@ def propose(model, q, lang, history, complete, schema, make_part):
         "reply_language": LANG[lang],
     }
 
+    if structured:
+        data.update(query_state=state.queries.projection(), conditions={})
+        data.pop("request")
+        diag.update(number_roles=[], queries=[])
+
     def failed():
         diag["blocked"] = True
         return Reply(
@@ -234,7 +250,7 @@ def propose(model, q, lang, history, complete, schema, make_part):
     try:
         if not caller or not approved():
             raise Rejected("unsafe")
-        reference = public_reference(caller, previous)
+        reference = not structured and public_reference(caller, previous)
         if (
             reference
             and len(frame.get("variants", [])) > 1
@@ -265,6 +281,45 @@ def propose(model, q, lang, history, complete, schema, make_part):
         parts = complete(model, "writer", instruction, data, schema, 1800)["parts"]
         from dialogue.recovery import partition_gap, recover
 
+        if structured:
+            ordinary = [
+                p for p in parts if "query" not in p and not queries.legacy_claim(p)
+            ]
+            if ordinary:
+                scope = (
+                    caller
+                    if len(ordinary) == len(parts)
+                    else "? ".join(
+                        p["question"]
+                        for p in ordinary
+                        if p["question"].casefold() in caller
+                    )
+                )
+                if scope:
+                    frame = state.apply(scope)
+                    reference = public_reference(scope, previous)
+                    data.update(conditions=frame, request=state.request.projection())
+                    diag.update(
+                        request=data["request"],
+                        number_roles=[n.role for n in state.numbers],
+                    )
+            else:
+                frame = {}
+                state.frame = {}
+                state.saved = None
+                state.last_rows = ()
+                state.previous = {}
+                state.quoted.clear()
+                state.prices.clear()
+            if (
+                reference
+                and len(frame.get("variants", [])) > 1
+                and not bound.BOTH.search(caller)
+                and len(split(caller)) == 1
+            ):
+                state.requests[1] = (caller, "clarify")
+                diag.update(status="checked", outcomes=["clarify"])
+                return [make_part(caller, "public", reference_question(lang), origin=1)]
         parts = partition_gap(parts, data, diag, state.last_rows)
         parts = recover(model, parts, data, diag, complete, instruction, schema)
         proposed = [
@@ -355,6 +410,33 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 else:
                     ask(question)
                 continue
+            if structured and ("query" in p or queries.legacy_claim(p)):
+                if (
+                    "query" not in p
+                    or p.get("claims")
+                    or p.get("status", "answered") != "answered"
+                ):
+                    outcome = query_executor.clarify(lang, "reference")
+                    diag["rejections"].append("query_required")
+                else:
+                    outcome = query_executor.run(
+                        state.queries, p["query"], caller, lang
+                    )
+                diag["queries"].append(
+                    {
+                        "rows": list(outcome.rows),
+                        "clarification": outcome.field,
+                        "conclusion": outcome.conclusion,
+                    }
+                )
+                diag["outcomes"].append(outcome.reply.kind)
+                if outcome.reply.kind == "clarify":
+                    ask(question, outcome.reply)
+                else:
+                    result.append(part(question, "public", outcome.reply))
+                    if outcome.conclusion:
+                        diag.setdefault("conclusions", []).append(outcome.conclusion)
+                continue
             status = p.get("status", p.get("type"))
             focus = caller
             context = frame
@@ -438,6 +520,10 @@ def propose(model, q, lang, history, complete, schema, make_part):
                     lost = True
                     diag["rejections"].append(str(exc))
                     diag["drops"] += 1
+                    continue
+                if structured and set(pids) & queries.source_ids():
+                    lost = True
+                    diag["rejections"].append("query_required")
                     continue
                 if any(c is original for original in proposed):
                     diag["row_checks"].append(
@@ -647,7 +733,7 @@ def propose(model, q, lang, history, complete, schema, make_part):
         diag["coverage"] = {
             "expected": len(state.request.alternatives) if scoped else 0,
             "spoken": len(covered),
-            "conclusion_requested": bool(requested(caller) and scoped),
+            "conclusion_requested": bool(scoped and requested(caller)),
             "conclusion_spoken": bool(
                 scoped and conclusions and all(c in ready for c in conclusions)
             ),

@@ -85,7 +85,9 @@ def test_one_gap_two_specialists(call, q):
         ("wahi FD 37 mahine ke liye?", "tenure", 1125),
     ],
 )
-def test_resolved_evidence_before_followup_gap(call, follow, field, value):
+def test_resolved_evidence_before_followup_gap(call, follow, field, value, monkeypatch):
+    # This historical wire fixture exercises the explicit rollback.
+    monkeypatch.setenv("BV_STRUCTURED_QUERIES", "0")
     first = "regular domestic callable FD for 15 months on 1.5 crore"
     model = call.session.provider
     model.knowledge_mode = "compact"

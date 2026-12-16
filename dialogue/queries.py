@@ -263,3 +263,55 @@ class Book:
         self.entries[entry.name] = entry
         if len(self.entries) > 12:
             self.entries.pop(next(iter(self.entries)))
+
+
+@cache
+def source_ids():
+    return {r["source_passages"][0] for family in PRODUCTS for r in rows(family)}
+
+
+def without_cells(evidence):
+    """Hide query-only price rows in the compact and comparison directories."""
+    return "\n".join(
+        line
+        for line in evidence.split("\n")
+        if line.partition(" ")[0].strip("[]") not in source_ids()
+    )
+
+
+def legacy_claim(part):
+    return any(
+        (c.get("passage_id") or c.get("row_id", "").partition(":")[0]) in source_ids()
+        for c in part.get("claims", [])
+    )
+
+
+@cache
+def instructions():
+    schema = []
+    for family in PRODUCTS:
+        choices = domains(family)
+        names = [
+            k
+            + (
+                "=" + "/".join(str(v).lower() for v in sorted(choices[k]))
+                if k in choices
+                else ""
+            )
+            for k in sorted(fields(family))
+        ]
+        schema.append(
+            f"{family}: facts {'/'.join(sorted(FACTS[family]))}. Fields {', '.join(names)}."
+        )
+    return (
+        """
+MANDATORY exception to directory, default and claims rules. The full tariff for fixed deposits (FD, NRE, NRO, FCNR), NEFT/RTGS/IMPS charges and locker annual rent is available to code even when absent here. For these public lookups ONLY, including follow-ups, output one public part per calculation with query instead of claims. Never supply their row IDs, prices, assumptions or prose. Do not use this for personal reads, other products or general policies.
+{"question":"exact caller span","type":"public","query":{"family":"transfer","operation":"new","fact":"fee","shared":{"channel":["neft","NEFT"],"direction":["outward","send"],"amount":[80000,"80 thousand"]}}}
+"""
+        + "\n".join(schema)
+        + """
+Every shared or alternative field is [typed_value,"exact contiguous words copied from current caller"] or the string "uncertain" or "missing". Omit absent fields. No defaults. Speak no secrets. Use lower-case enums, JSON boolean callable (true allows early withdrawal, false waives it), integer age OR customer_category, amounts as whole units per transaction/deposit (lakh=100000, crore=10000000), integer quantity for repeats. FCNR needs residency fcnr and currency, no category/callable. Tenure value is {"value":2,"unit":"year"} (day/month/year singular), or {"base":{"value":6,"unit":"month"},"increment":{"value":2,"unit":"day"}}. Never calculate.
+Use operation new for independent requests. For compare put common fields in shared and all members in order in alternatives e.g. [{"fields":{"direction":["inward","receive"]}},{"fields":{"direction":["outward","send"]}}]. Do not repeat shared keys. Use fact difference for differences, total for combined or repeated charges, cheapest for lowest cost.
+For revise (including clarifications) set ref to prior public query ID, retain:["*"] for unchanged fields or list specific names, put only changes in shared. Relative amount value {"add":-500}, relative tenure value {"add":{"value":1,"unit":"month"}}. Use retain or return_to_previous operations for unchanged references. Select one member with .1, .2 etc e.g. "deposit_1.2". Each alternative can have its own ref and retain instead. Resolve 'other' or ordinals from the ordered state. Ask if ambiguous. Never invent a reference or copy old evidence.
+"""
+    )
