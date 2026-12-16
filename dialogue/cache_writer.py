@@ -30,7 +30,7 @@ IDENTIFIER = re.compile(
 CLAUSES = re.compile(r"[?।;]|,(?!\d)|\b(?:and|aur|then|also)\b|और")
 
 
-def public_only(q):
+def public_only(q, *, planning=False):
     from dialogue.holdings import intent
     from dialogue.questions import ACTION, URGENT
     from dialogue.rewrite import existing_read, private_query, product_terms
@@ -46,6 +46,14 @@ def public_only(q):
         )
     ):
         return ""
+    if planning:
+        # Allow requests for fields, never volunteered private values.
+        if re.search(
+            r"(?:my|mera|meri|mere|मेर[ीेा]).{0,32}(?:balance|emi|outstanding|limit|बैलेंस|किस्त)\s*(?:is|hai|है|of|=|:)?\s*(?:₹|\d|one |two |three |four |five |six |seven |eight |nine |एक |दो )",
+            q,
+        ):
+            return ""
+        return q
     clauses = CLAUSES.split(q)
     keep = [
         s.strip()
@@ -63,7 +71,8 @@ def public_only(q):
 
 
 def messages(instruction, data):
-    caller = public_only(data["caller"])
+    planning = data.get("planning", False)
+    caller = public_only(data["caller"], planning=planning)
     if not caller:
         raise Rejected("private")
     result = [
@@ -76,7 +85,11 @@ def messages(instruction, data):
         }
     ]
     for question, reply in data.get("history", ()):
-        if question and question == public_only(question) and not UNSAFE.search(reply):
+        if (
+            question
+            and question == public_only(question, planning=planning)
+            and not UNSAFE.search(reply)
+        ):
             result.extend(
                 [
                     {"role": "user", "content": question},
@@ -189,6 +202,10 @@ def parse(content):
     if not 1 <= len(draft["parts"]) <= 12:
         raise Rejected("parts")
     for p in draft["parts"]:
+        kind = p.get("type", "public")
+        p.setdefault("status", kind if kind in ("not_in_kb", "clarify") else "answered")
+        if kind == "clarify":
+            p["type"] = "public"
         if not isinstance(p.get("question"), str) or p["status"] not in (
             "answered",
             "not_in_kb",
@@ -200,8 +217,7 @@ def parse(content):
             raise Rejected("type")
         p["type"] = "not_in_kb" if p["status"] == "not_in_kb" else kind
         if kind in {"personal", "action"}:
-            # No model-provided field or action is executable.
-            p["personal_field"] = ""
+            p["type"] = kind
             p["claims"] = []
             continue
         # Ignore arbitrary extra fields such as private routing or a slot prompt.
@@ -214,6 +230,7 @@ def parse(content):
             "attribute",
             "follow_up",
             "options",
+            "team",
         }:
             del p[key]
         p.setdefault("claims", [])

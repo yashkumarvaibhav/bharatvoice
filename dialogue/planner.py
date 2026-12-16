@@ -1,0 +1,54 @@
+"""Closed SIMULATED proposals. No identifiers or bank results in planner context."""
+
+from typing import get_args
+
+from app.contracts import Action, Intent
+from app.projections import PERSONAL, SWITCHES
+from dialogue.teams import TEAMS
+
+# Expose only projections with a checked renderer, including multi-field reads.
+READS = {
+    "account.balance": "balance",
+    "account.type": "account_type",
+    "account.latest_transaction": "transactions",
+    "account.last_debit": "last_debit",
+    "card.block_state": "debit_status",
+    "card.last_four": "debit_status",
+    **{f"card.{k}": "switches" for k in SWITCHES},
+}
+for operation, group in {
+    "emi_due": "loan",
+    "emi_counts": "loan",
+    "loan_outstanding": "loan",
+    "fd_summary": "fd",
+    "fd_rate": "fd",
+    "fd_maturity": "fd",
+    "cc_available": "card",
+    "cc_payment": "card",
+    "statement": "card",
+    "due_first": "card",
+}.items():
+    for field in PERSONAL[operation]:
+        name = field.removeprefix("cc_").removeprefix("fd_")
+        name = {
+            "emis_left": "emis_remaining",
+            "emi_due": "next_due_date",
+            "loan_balance": "outstanding",
+            "maturity": "maturity_date",
+            "rate_pct": "rate",
+            "bill": "bill_date",
+            "due": "due_date",
+        }.get(name, name)
+        READS[f"{group}.{name}"] = operation
+assert set(READS.values()) <= set(get_args(Intent))
+ACTIONS = (*get_args(Action), "block")
+
+
+def instructions():
+    return f"""Plan every part of ONLY the latest caller turn in order. Return one JSON object {{"parts":[...]}}. Each part must have question (exact caller span) and type:
+public: include status answered and claims as above. Split independent facts. No offers, greetings, repetition or full reply.
+personal: include intent from {", ".join(READS)}. For existing holdings and follow-ups, including implicit ones, resolve against history. Paid instalment count differs from settlement status. Card switches are debit, outstanding/limit/dates credit. Never supply data or ask for verification.
+action: include intent from {", ".join(ACTIONS)} for explicit debit changes only. Use block if duration unspecified.
+not_in_kb: include team from {", ".join(TEAMS)}. Include unavailable personal fields here too. Never silently omit a gap.
+clarify: include clarify (one short question) and options (array of choices).
+Use no claims outside public. Retain other conditions but replace changed ones, including customer category, product and withdrawal rights (giving up early withdrawal means non-callable). Brand names are products. Never affirm a presumption with yes/haan; state the actual values separately."""

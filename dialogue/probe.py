@@ -12,8 +12,9 @@ from dialogue.cache_writer import public_only
 from dialogue.conditions import senior_rule
 from dialogue.evidence import LANG
 from dialogue.grounding import Rejected
+from dialogue.planner import ACTIONS, READS, instructions
 from dialogue.tariffs import slots
-from dialogue.teams import team
+from dialogue.teams import canonical_team, team
 from kb.facets import age, numeric
 from kb.rate_table import key, matches, publication
 from kb.retrieve import canonical
@@ -217,7 +218,7 @@ def offer(lang, target):
 
 
 def propose(model, q, lang, history, complete, schema, part):
-    caller = public_only(q)
+    caller = public_only(q, planning=True)
     prior = list(history or ())
     diag = {
         "stage": "grounding",
@@ -231,6 +232,7 @@ def propose(model, q, lang, history, complete, schema, part):
     }
     data = {
         "mode": "CACHE",
+        "planning": True,
         "caller": caller,
         "history": prior,
         "reply_language": LANG[lang],
@@ -238,7 +240,11 @@ def propose(model, q, lang, history, complete, schema, part):
 
     def request():
         mark("writer_start")
-        draft = complete(model, "writer", prefix(), data, schema, 1800)
+        prompt = prefix().replace(
+            SYSTEM[SYSTEM.index("If a part") : SYSTEM.index("KNOWLEDGE BASE")],
+            instructions() + "\n\n",
+        )
+        draft = complete(model, "writer", prompt, data, schema, 1800)
         mark("checker")
         return draft["parts"]
 
@@ -301,7 +307,18 @@ def propose(model, q, lang, history, complete, schema, part):
         result = []
         for i, p in enumerate(parts):
             question = p["question"].strip().casefold() or caller
-            if p.get("type") in {"personal", "action"}:
+            kind = p.get("type")
+            if kind in {"personal", "action"}:
+                name = p.get("intent", p.get("personal_field", ""))
+                if kind == "personal":
+                    field = READS.get(
+                        name, name if name in READS.values() else "unavailable"
+                    )
+                    result.append(part(question, kind, None, field))
+                elif name in ACTIONS:
+                    result.append(part(question, kind, None, name))
+                else:
+                    result.append(part(question, "not_in_kb", offer(lang, "Cards")))
                 continue
             sources = {}
             lines = []
@@ -331,13 +348,23 @@ def propose(model, q, lang, history, complete, schema, part):
                 or status == "not_in_kb"
                 or any(k == i and not valid[k, j] for k, j in repairs)
             ):
-                result.append(part(question, "not_in_kb", offer(lang, team(question))))
+                target = team(question)
+                proposed = canonical_team(p.get("team"))
+                if target == "General" or proposed in {"Disputes", "Fraud"}:
+                    target = proposed
+                result.append(part(question, "not_in_kb", offer(lang, target)))
         if not result:
             raise Rejected("empty")
         speech = unique(p.reply.text for p in result if p.kind == "public")
         if history is not None:
-            history.append((caller, speech or result[0].reply.text))
-        if speech and (publish := current_claim.get()) and result[0].reply.citations:
+            history.append((caller, speech or ""))
+            del history[:-12]
+        if (
+            speech
+            and (publish := current_claim.get())
+            and result[0].reply
+            and result[0].reply.citations
+        ):
             mark("first_claim")
             publish(speech, lang, result[0].reply.citations[0])
         diag["status"] = "checked"

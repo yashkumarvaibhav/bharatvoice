@@ -3,6 +3,7 @@
 from psycopg.rows import dict_row
 
 from app.contracts import facts, result
+from app.projections import PERSONAL, SWITCHES
 
 SAVINGS = {
     "balance",
@@ -83,22 +84,6 @@ GAPS = {
     "sender": "sender",
     "inactive": "inactive_inventory",
 }
-PERSONAL = {
-    "fd_summary": ("fd_balance", "fd_rate_pct", "fd_maturity"),
-    "fd_maturity": ("fd_maturity",),
-    "fd_list": ("fd_balance", "fd_maturity"),
-    "fd_rate": ("fd_rate_pct",),
-    "loan_outstanding": ("loan_balance",),
-    "emi_due": ("emi_due", "emi_amount"),
-    "emi_funding": ("emi_due", "emi_amount"),
-    "emi_counts": ("emis_paid", "emis_left"),
-    "cc_summary": ("cc_type", "cc_outstanding", "cc_limit", "cc_due", "cc_bill"),
-    "cc_payment": ("cc_outstanding", "cc_due"),
-    "cc_dues": ("cc_due",),
-    "cc_available": ("cc_limit", "cc_outstanding"),
-    "statement": ("cc_bill",),
-    "due_first": ("cc_due",),
-}
 LIMITS = {
     "fd_list": ("itemised_deposits",),
     "emi_funding": ("funding_guarantee",),
@@ -137,7 +122,7 @@ def _debit(cur, cif, intent, label):
         )
     keys = {
         "pos_status": ["pos"],
-        "switches": ["ecom", "pos", "atm"],
+        "switches": SWITCHES,
         "debit_status": ["block_state"],
         "debit_action": [],
     }[intent]

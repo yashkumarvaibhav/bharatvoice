@@ -40,6 +40,11 @@ def forbidden(q):
             "its ",
             owner_text,
         )
+    from dialogue.conditions import CARDS, SAVINGS
+
+    owner_text = re.sub(
+        r"\b(?:" + "|".join(SAVINGS | CARDS) + r")[’']s\b", "product", owner_text
+    )
     if OWNER.search(owner_text):
         return "owner"
     return None
