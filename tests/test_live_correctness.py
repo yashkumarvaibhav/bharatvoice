@@ -308,3 +308,103 @@ def test_query_single_slab_then_unavailable(live, monkeypatch):
         and "%" not in view["text"]
         and view["sources"]
     )
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "",
+        '{"parts":[]}',
+        '{"query":{"family":"deposit"}}',
+        '{"query":{"family":"deposit","operation":"new","fact":"rate","shared":{"tenure":[{"unit":"nonsense","value":4},"four months"]}}}',
+    ],
+)
+def test_bad_structured_response_uses_one_clean_fallback(live, monkeypatch, bad):
+    q = "FD for four months"
+    good = json.dumps(
+        {
+            "query": {
+                "family": "deposit",
+                "operation": "new",
+                "fact": "rate",
+                "shared": {"tenure": [{"unit": "months", "value": 4}, "four months"]},
+            }
+        }
+    )
+    requests = fake(monkeypatch, [bad, good])
+    view = live.step(live.cursor, "turn", q)
+    assert view["kind"] == "answer" and "5.25%" in view["text"]
+    assert [r["model"] for _, r in requests] == ["gpt-6-luna", "muse-ember-1.1"]
+    assert live.session.public_history.queries.serial == 1
+    assert live.session.provider.samples[-1]["fallback_reason"] in {
+        "invalid_response",
+        "invalid_query",
+    }
+
+
+def test_timeout_leaves_room_for_fallback_and_never_reasks(live, monkeypatch):
+    monkeypatch.setenv("META_MODEL_API_KEY", "mock")
+    deadlines = []
+
+    def send(model, provider, url, request, deadline, progress):
+        deadlines.append(deadline)
+        if provider == "openai":
+            raise TimeoutError
+        return VALID, {}
+
+    with (
+        patch.object(cache_writer, "receive", send),
+        patch.object(cache_writer.budget, "reserve", return_value=1),
+    ):
+        start = monotonic()
+        view = live.step(live.cursor, "turn", QUESTION)
+    assert view["kind"] == "answer" and len(deadlines) == 2
+    assert deadlines[1] - deadlines[0] > 2 and deadlines[1] - start <= 8.1
+
+
+def test_exhausted_invalid_preserves_one_concrete_question(live, monkeypatch):
+    q = "A locker in category C"
+    bad = json.dumps(
+        {
+            "query": {
+                "family": "locker",
+                "operation": "new",
+                "fact": "rent",
+                "shared": {"location_category": ["c", "C"], "size": ["huge", "locker"]},
+            }
+        }
+    )
+    requests = fake(monkeypatch, [bad, bad])
+    view = live.step(live.cursor, "turn", q)
+    assert view["kind"] == "clarify" and view["text"].count("?") == 1
+    assert (
+        "small" in view["text"]
+        and "extra large" in view["text"]
+        and "₹" not in view["text"]
+    )
+    assert len(requests) == 2 and live.session.public_history.queries.serial == 0
+
+
+def test_inconsistent_category_is_not_a_transport_failure(live, monkeypatch):
+    q = "Regular domestic FD, age 74"
+    bad = json.dumps(
+        {
+            "query": {
+                "family": "deposit",
+                "operation": "new",
+                "fact": "rate",
+                "shared": {
+                    "customer_category": ["regular", "Regular"],
+                    "age": [74, "74"],
+                },
+            }
+        }
+    )
+    requests = fake(monkeypatch, [bad])
+    view = live.step(live.cursor, "turn", q)
+    assert len(requests) == 1 and view["kind"] == "clarify"
+    assert (
+        "regular" in view["text"]
+        and "senior" in view["text"]
+        and "%" not in view["text"]
+    )

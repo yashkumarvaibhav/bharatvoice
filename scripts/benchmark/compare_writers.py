@@ -12,7 +12,7 @@ import psycopg
 from app.live import product_writer
 from dialogue import budget
 from dialogue.answers import DIGEST
-from dialogue.cache_writer import WRITERS
+from dialogue.cache_writer import LIMIT, WRITERS
 from dialogue.llm import Model
 from kb.compact import check_index
 from scripts.benchmark import rubrics
@@ -260,7 +260,7 @@ def main():
             ["compact"],
         ):
             parser.error("Product mode fixes writer and evidence")
-        args.writers, args.modes, args.deadline = ["luna-low"], ["compact"], 6.8
+        args.writers, args.modes, args.deadline = ["luna-low"], ["compact"], LIMIT
     elif not args.writers:
         parser.error("Select comparison writers")
     args.modes = args.modes or ["whole", "compact"]

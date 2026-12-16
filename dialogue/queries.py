@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from functools import cache
 from typing import Literal
 
-from pydantic import Field, StrictInt
+from pydantic import Field, StrictInt, field_validator
 
 from app.contracts import Closed
 from dialogue.conditions import senior_rule
@@ -53,6 +53,13 @@ class Period(Closed):
     value: StrictInt = Field(ge=-100000, le=100000)
     unit: Literal["day", "month", "year"]
 
+    @field_validator("unit", mode="before")
+    @classmethod
+    def singular(cls, unit):
+        if isinstance(unit, str):
+            return unit.lower().removesuffix("s")
+        return unit
+
     def vector(self):
         return {
             "day": (0, self.value),
@@ -62,6 +69,11 @@ class Period(Closed):
 
 
 class Scope(Closed):
+    @field_validator("retain", mode="before")
+    @classmethod
+    def wildcard(cls, retain):
+        return ["*"] if retain == "*" else retain
+
     ref: str = Field(default="", max_length=40)
     retain: list[str] = Field(default_factory=list, max_length=10)
 
@@ -84,6 +96,10 @@ class Invalid(ValueError):
     def __init__(self, key="reference"):
         self.key = key
         super().__init__("invalid public query")
+
+
+class Conflict(Invalid):
+    """Inconsistent business conditions must go back to the caller."""
 
 
 @dataclass(frozen=True)
@@ -120,6 +136,8 @@ def duration(value, old):
 def checked(family, key, pair, caller, old):
     if pair in UNKNOWN:
         return pair
+    if isinstance(pair, dict) and set(pair) == {"value", "evidence"}:
+        pair = [pair["value"], pair["evidence"]]
     if not isinstance(pair, list) or len(pair) != 2:
         raise Invalid(key)
     value, words = pair
@@ -129,6 +147,8 @@ def checked(family, key, pair, caller, old):
         or words.casefold() not in caller.casefold()
     ):
         raise Invalid(key)
+    if isinstance(value, str) and key in domains(family):
+        value = value.lower()
     if key == "tenure":
         try:
             return duration(value, old)
@@ -200,6 +220,32 @@ class Book:
             raise Invalid()
         return entry.members[int(index) - 1]
 
+    def prompt_state(self):
+        """Name every selectable member. Never serialize evidence or private state."""
+        state = []
+        for entry in self.entries.values():
+            obj = entry.projection()
+            for i, m in enumerate(obj["members"], 1):
+                m["ref"] = (
+                    entry.name if len(entry.members) == 1 else f"{entry.name}.{i}"
+                )
+            state.append(obj)
+        return state
+
+    def validate_parts(self, parts, caller):
+        # Validate before transport accepts a reply. Failed attempts cannot
+        # create references, consume IDs or change the next prompt.
+        trial = Book(self.entries.copy(), self.serial)
+        for part in parts:
+            if part.get("type") != "public" or "query" not in part:
+                continue
+            if part.get("claims"):
+                raise Invalid("fact")
+            try:
+                trial.save(trial.resolve(part["query"], caller))
+            except Conflict:
+                continue
+
     def resolve(self, raw, caller):
         q = Query.model_validate(raw)
         if q.fact not in FACTS[q.family]:
@@ -239,7 +285,15 @@ class Book:
                 raise Invalid()
             if not changes.keys() <= fields(q.family) or (keep and not ref):
                 raise Invalid()
-            if ref and not keep and q.operation in ("retain", "return_to_previous"):
+            if (
+                ref
+                and not keep
+                and (
+                    q.operation in ("retain", "return_to_previous")
+                    or "retain" not in q.model_fields_set
+                    and "retain" not in m.model_fields_set
+                )
+            ):
                 keep = ["*"]
             if len(set(keep)) != len(keep):
                 raise Invalid()
@@ -257,7 +311,7 @@ class Book:
                 and category not in (None, "missing")
                 and category != ("senior" if age >= senior_rule()[0] else "regular")
             ):
-                raise Invalid("customer_category")
+                raise Conflict("customer_category")
             currency = values.get("currency")
             residency = values.get("residency")
             if (
@@ -267,7 +321,7 @@ class Book:
                 and residency not in UNKNOWN
                 and (currency == "inr") == (residency == "fcnr")
             ):
-                raise Invalid("currency")
+                raise Conflict("currency")
             if q.family == "locker" and "attribute" not in values:
                 values["attribute"] = "rent"
             members.append(values)
@@ -325,8 +379,15 @@ MANDATORY exception to directory, default and claims rules. The full tariff for 
 """
         + "\n".join(schema)
         + """
-Every shared or alternative field is [typed_value,"exact contiguous words copied from current caller"] or the string "uncertain" or "missing". Omit absent fields. No defaults. Always emit a query with partial fields even if clarification is needed. Never infer quantity from the number of alternatives. Speak no secrets. Use lower-case enums, JSON boolean callable (true allows early withdrawal, false waives it), integer age OR customer_category, amounts as whole units per transaction/deposit (lakh=100000, crore=10000000), integer quantity for repeats. FCNR needs residency fcnr and currency, no category/callable. Tenure value is {"value":2,"unit":"year"} (day/month/year singular), or {"base":{"value":6,"unit":"month"},"increment":{"value":2,"unit":"day"}}. Never calculate.
+Use exactly one of these operation strings: new, compare, revise, retain, return_to_previous. Put operation INSIDE query, not on the part. A comparison is ONE query, even if requesting a total. Include the exact part question.
+Every shared or alternative field is [typed_value,"exact contiguous words copied from current caller"] or the string "uncertain" or "missing". Omit absent fields entirely. Do not fill defaults yourself. Always emit the partial query even if fields are missing. Code alone decides which fields need clarification. Never infer quantity from the number of alternatives. Speak no secrets. Use lower-case enums, JSON boolean callable (true allows early withdrawal, false waives it), integer age OR customer_category, amounts as whole units per transaction/deposit (lakh=100000, crore=10000000), integer quantity for repeats. FCNR needs residency fcnr and currency, no category/callable. Tenure value is {"value":2,"unit":"year"} (day/month/year singular), or {"base":{"value":6,"unit":"month"},"increment":{"value":2,"unit":"day"}}. Never calculate.
 Use operation new for independent requests. For compare put common fields in shared and all members in order in alternatives e.g. [{"fields":{"direction":["inward","receive"]}},{"fields":{"direction":["outward","send"]}}]. Do not repeat shared keys. Use fact difference for differences, total for combined or repeated charges, cheapest for lowest cost.
-For revise (including clarifications) set ref to prior public query ID, retain:["*"] for unchanged fields or list specific names, put only changes in shared. Within-turn amounts can use {"base":500,"increment":1}. Relative amount value {"add":-500}, relative tenure value {"add":{"value":1,"unit":"month"}}. Use retain or return_to_previous operations for unchanged references. Select one member with .1, .2 etc e.g. "deposit_1.2". Each alternative can have its own ref and retain instead. Resolve 'other' or ordinals from the ordered state. Ask if ambiguous. Never invent a reference or copy old evidence.
+For revise (including clarifications) set ref to prior public query ID, retain:["*"] for unchanged fields or list specific names, put only changes in shared. Within-turn amounts can use {"base":500,"increment":1}. Relative amount value {"add":-500}, relative tenure value {"add":{"value":1,"unit":"month"}}. Use retain or return_to_previous operations for unchanged references. Select one member with .1, .2 etc e.g. "deposit_1.2". Use the exact ref printed beside the selected member. No new evidence is required for retained fields. Never copy previous values into changes. Relative changes use the prior ref. All tenure objects are INSIDE the value/evidence pair. If a phrase spans multiple fields, a single continuous caller quote covering the phrase is valid for each. Never invent a ref.
+Example queries (illustrative only):
+{"family":"deposit","operation":"new","fact":"rate","shared":{"tenure":[{"value":8,"unit":"month"},"eight months"]}}
+{"family":"deposit","operation":"revise","fact":"rate","ref":"deposit_2","retain":["*"],"shared":{"tenure":[{"add":{"value":2,"unit":"day"}},"two more days"]}}
+{"family":"transfer","operation":"retain","ref":"transfer_4.2","fact":"fee"}
+{"family":"transfer","operation":"compare","fact":"total","alternatives":[{"ref":"transfer_4.1","retain":["*"]},{"ref":"transfer_4.3","retain":["*"]}]}
+When selecting an earlier member unchanged, use retain for the current selection, return_to_previous to go back. Never issue a price claim for these queries.
 """
     )

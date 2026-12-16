@@ -266,8 +266,19 @@ def receive(model, provider, url, request, deadline, progress):
     return content, usage
 
 
-def parse(content):
+def parse(content, *, caller=None):
     draft = json.loads(content)
+    # A single public lookup can omit the redundant question envelope. Do
+    # not infer personal intents, actions or positions in a mixed response.
+    if caller and isinstance(draft, dict):
+        if set(draft) == {"query"}:
+            draft = {"parts": [draft]}
+        parts = draft.get("parts")
+        if isinstance(parts, list) and len(parts) == 1 and isinstance(parts[0], dict):
+            part = parts[0]
+            if "query" in part and part.get("type", "public") in ("public", "query"):
+                part["type"] = "public"
+                part.setdefault("question", caller)
     if not 1 <= len(draft["parts"]) <= 12:
         raise Rejected("parts")
     for p in draft["parts"]:
@@ -365,6 +376,7 @@ def answer(model, instruction, data, cap):
     turns = messages(instruction, data)
     publication = instruction if "compact" in data else None
     retry = False
+    rejected_query = None
     fallback_reason = None
     for attempt, (provider, name, url, a, cached_rate, b) in enumerate(routes, 1):
         if preset and attempt > 1 and not retry:
@@ -448,7 +460,7 @@ def answer(model, instruction, data, cap):
                 and os.getenv("META_MODEL_API_KEY")
                 and deadline - start > 3
             ):
-                attempt_deadline -= min(2.0, (deadline - start) * 0.35)
+                attempt_deadline -= min(2.8, (deadline - start) * 0.35)
             with (
                 nullcontext()
                 if preset or live
@@ -504,12 +516,26 @@ def answer(model, instruction, data, cap):
                 elif not content and not preset and not live:
                     raise Rejected("empty")
             try:
-                draft = parse(content)
+                draft = parse(
+                    content, caller=data["caller"] if "query_state" in data else None
+                )
+                if validate := data.get("validate_queries"):
+                    try:
+                        validate(draft["parts"], data["caller"])
+                    except ValueError as exc:
+                        sample["query_error"] = getattr(exc, "key", "schema")
+                        if len(draft["parts"]) == 1 and not draft["parts"][0].get(
+                            "claims"
+                        ):
+                            rejected_query = draft
+                        raise
             except (ValueError, TypeError, KeyError, AttributeError):
                 if not usage and not preset and not live:
                     sample["released"] = budget.release(ticket)
                 retry = True
-                fallback_reason = "invalid_response"
+                fallback_reason = (
+                    "invalid_query" if sample.get("query_error") else "invalid_response"
+                )
                 if (
                     live
                     and attempt == 1
@@ -573,4 +599,8 @@ def answer(model, instruction, data, cap):
             logging.getLogger(__name__).info(
                 "public writer %s %s", provider, sample["status"]
             )
+    if rejected_query and not getattr(data.get("progress"), "published", False):
+        # Only a single failed lookup can reach this branch. The executor
+        # sees the same immutable state and returns a focused clarification.
+        return rejected_query
     raise Rejected("unavailable")

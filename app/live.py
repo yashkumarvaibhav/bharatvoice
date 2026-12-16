@@ -22,6 +22,7 @@ from app.demo import AccessDenied, Demo
 from control.local import LocalCall
 from control.policy import Control, demo_customer
 from dialogue.budget import Limit
+from dialogue.cache_writer import LIMIT as WRITER_LIMIT
 from dialogue.llm import Model
 from dialogue.session import redact
 from voice.cloud import StreamFailure, Transcribe
@@ -693,7 +694,7 @@ def product_writer(dsn):
     provider = Model("openai", "live")
     provider.knowledge_mode = "compact"
     provider.kb_dsn = dsn
-    provider.writer_deadline = 6.8
+    provider.writer_deadline = WRITER_LIMIT
     return provider
 
 

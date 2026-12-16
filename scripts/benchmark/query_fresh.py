@@ -1,6 +1,7 @@
-"""SIMULATED 07k fixed-query replay or one capped, synthetic-only Luna run."""
+"""SIMULATED 07l fixed-query replay or one capped, synthetic-only Luna run."""
 
 import argparse
+import hashlib
 import json
 import os
 from collections import Counter
@@ -25,8 +26,8 @@ from scripts.speech_scores import stats
 from voice.early import current_claim
 
 CASES = Path("tests/fixtures/query-cases.jsonl")
-CAP = 200_000_000
-LEDGER = Path.home() / ".local/state/bharatvoice/07k-validation"
+CAP = 100_000_000
+LEDGER = Path.home() / ".local/state/bharatvoice/07l-validation"
 
 
 def gold(book, t, lang):
@@ -91,6 +92,12 @@ def grade(t, expected, actual, language):
 def evaluate(paid):
     if paid and (os.getenv("CI") or os.getenv("GITHUB_ACTIONS")):
         raise RuntimeError("No paid CI")
+    if (
+        paid
+        and hashlib.sha256(CASES.read_bytes()).hexdigest()
+        != "d6b33a41f34b665d0350a0fb9db74b8c9d78f97d2d40ebd4c7ef732320f89982"
+    ):
+        raise RuntimeError("Paid smoke limited to frozen synthetic calls")
     cases = rubrics.read(CASES)
     size = sum(len(c["turns"]) for c in cases)
     model = product_writer(os.environ["BV_KB_DSN"])
@@ -125,7 +132,7 @@ def evaluate(paid):
             rubrics.development_headers()
             model.evaluation_headers = rubrics.development_headers
             LEDGER.mkdir(parents=True, mode=0o700, exist_ok=False)
-            budget.configure_demo(LEDGER / "charges.sqlite3", 20, 20)
+            budget.configure_demo(LEDGER / "charges.sqlite3", 10, 10)
             checkpoint = stack.enter_context((LEDGER / "receipts.jsonl").open("x"))
         else:
             stack.enter_context(patch.object(budget, "reserve", return_value=1))
@@ -204,6 +211,12 @@ def evaluate(paid):
                         "turn": expected.serial,
                         "query_errors": errors,
                         "observed": diag.get("queries", []),
+                        "expected_question": answer.field,
+                        "expected_rows": answer.rows,
+                        "validation_errors": [
+                            w["query_error"] for w in writers if "query_error" in w
+                        ],
+                        "fallback_reason": diag.get("fallback_reason"),
                         "resolved": actual.projection()[-1]
                         if actual.serial > serial
                         else None,
@@ -261,6 +274,19 @@ def evaluate(paid):
             "fields": {k: [v - misses[k], v] for k, v in sorted(field_n.items())},
             "final_correct": sum(r["correct"] for r in rows),
             "clarifications": sum(r["kind"] == "clarify" for r in rows),
+            "necessary": sum(
+                r["kind"] == "clarify" and bool(r["expected_question"]) and r["correct"]
+                for r in rows
+            ),
+            "wrong_question": sum(
+                r["kind"] == "clarify"
+                and bool(r["expected_question"])
+                and not r["correct"]
+                for r in rows
+            ),
+            "unnecessary": sum(
+                r["kind"] == "clarify" and not r["expected_question"] for r in rows
+            ),
             "openings": sum(r["opening"] for r in rows),
             "latency_ms": stats([r["ms"] for r in rows]),
             "usage": totals(attempts) if paid else {},

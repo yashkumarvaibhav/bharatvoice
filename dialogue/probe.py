@@ -229,7 +229,11 @@ def propose(model, q, lang, history, complete, schema, make_part):
     }
 
     if structured:
-        data.update(query_state=state.queries.projection(), conditions={})
+        data.update(
+            query_state=state.queries.prompt_state(),
+            validate_queries=state.queries.validate_parts,
+            conditions={},
+        )
         data.pop("request")
         diag.update(number_roles=[], queries=[])
 
@@ -240,9 +244,9 @@ def propose(model, q, lang, history, complete, schema, make_part):
             "clarify",
             bound.local(
                 lang,
-                "Sorry, I couldn't check that. Could you repeat that part?",
-                "माफ़ कीजिए, मैं जाँच नहीं कर पाई। क्या आप वह हिस्सा फिर से बताएँगे?",
-                "Sorry, main check nahi kar paayi. Woh hissa phir se batayenge?",
+                "I can’t verify that information right now. You can ask for a banking specialist.",
+                "अभी मैं इस जानकारी की पुष्टि नहीं कर पा रही हूँ। आप बैंक के प्रतिनिधि से बात करने के लिए कह सकते हैं।",
+                "Abhi main is jaankari ko verify nahi kar paa rahi hoon. Aap bank representative se baat karne ko keh sakte hain.",
             ),
             reason="Service unavailable",
         )
@@ -414,7 +418,7 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 if (
                     "query" not in p
                     or p.get("claims")
-                    or p.get("status", "answered") != "answered"
+                    or p.get("status", "answered") not in ("answered", "clarify")
                 ):
                     outcome = query_executor.clarify(lang, "reference")
                     diag["rejections"].append("query_required")
