@@ -80,8 +80,9 @@ SUBTYPES = (
     "savings",
 )
 RELATIVE = re.compile(
-    r"\b(more|extra|add|additional|increase|plus|less|subtract|minus|reduce|kam|zyada|badha)\b|ज़्यादा|ज्यादा|अधिक|बढ़|घटा|कम"
+    r"(?<![\wऀ-ॣ])(?:more|extra|add|additional|increase|plus|less|subtract|minus|reduce|kam|zyada|badha(?:o|na)?|ghata(?:o|na)?|jod(?:o)?|ज़्यादा|ज्यादा|अधिक|बढ़(?:ा|ाएँ|ाएं)?|घटा(?:एँ|एं)?|जोड़(?:ें|ना)?|कम)(?![\wऀ-ॣ])"
 )
+MINUS = re.compile("less|minus|subtract|reduce|kam|ghata|घटा|कम")
 REVERSE = re.compile(r"\b(?:reverse|flip|opposite|other way|ulta)\b|उलट|विपरीत")
 
 
@@ -121,7 +122,7 @@ def card_variants(q, previous):
     return names
 
 
-def relative_amount(spoken, amounts, previous):
+def relative_amount(spoken, amounts, previous, operations):
     if not amounts:
         return None
     anchor = amounts[:-1] or previous.get("amount", [])
@@ -135,19 +136,28 @@ def relative_amount(spoken, amounts, previous):
     )
     # Avoid reading a tier name ("Platinum Plus") or a tenure increment
     # as arithmetic on a separately stated transfer amount.
-    change = RELATIVE.search(
-        re.sub(r"\b(?:more|less|extra) (?:year|day|month)\b", "", spoken)
+    money_text = re.sub(
+        r"\b(?:zenith|altura|platinum|royale) plus\b|(?:extra|plus|additional|more|less) (?:\d+ )?(?:large|year|day|month)\b|(?:year|day|month) (?:more|less|extra)\b",
+        "",
+        spoken,
     )
-    if change and re.search(r"\b(?:more|less) than\b|कम से कम|से कम", spoken):
-        change = None
+    change = RELATIVE.search(money_text)
+    if re.search(
+        r"\b(?:more|less) than\b|कम से कम|से कम|\b(?:compare|versus|vs|difference|cheaper|total)\b|तुलना|अंतर",
+        spoken,
+    ):
+        return None
     if change or increment:
-        minus = change and re.search("less|minus|subtract|reduce|kam|घटा|कम", change[0])
+        minus = change and MINUS.search(change[0])
+        operations.append(Operation.SUBTRACT if minus else Operation.ADD)
         return anchor[0] + (-delta if minus else delta)
     return None
 
 
-def update(previous, text):
+def update(previous, text, operations=None):
     """Unmentioned dimensions survive a follow-up. A topic switch starts a clean frame."""
+    if operations is None:
+        operations = []
     # Corrections such as "not regular, senior" replace a dimension.
     # Do not treat a negated withdrawal right as a negated value.
     text = re.sub(
@@ -156,12 +166,26 @@ def update(previous, text):
         text,
         flags=re.IGNORECASE,
     )
+    original = text
+    text = re.sub(
+        r"(?<![\wऀ-ॣ])(?:भेजने|भेजना|भेजें|भेजूँ|भेज|bhejne|bhejna|bhejo|प्रेषक)(?![\wऀ-ॣ])",
+        "outward",
+        text,
+    )
+    text = re.sub(
+        r"(?<![\wऀ-ॣ])(?:प्राप्तकर्ता|पाने|लेने|paane|lene|aane|प्राप्त|रिसीवर)(?![\wऀ-ॣ])",
+        "inward",
+        text,
+    )
+    text = re.sub(r"एक्स्ट्रा|एक्सट्रा", "extra", text)
+    text = re.sub(r"लार्ज|बड़ी", "large", text)
+    text = re.sub(r"मीडियम|मध्यम", "medium", text)
     q = canonical(number_words(text))
     q = re.sub(r"\blockers\b", "locker", q)
     q = re.sub(
         r"\b(?:incoming|recipient[s]?|beneficiar(?:y|ies)|receiv\w*)\b|आवक", "inward", q
     )
-    q = re.sub(r"\b(?:outgoing|send\w*)\b|जावक|भेज", "outward", q)
+    q = re.sub(r"\b(?:outgoing|send(?:er|ers|ing|s)?)\b|जावक", "outward", q)
     q = re.sub(r"\bpounds?\b|पाउंड", "gbp", q)
     q = re.sub(r"\beuros?\b|यूरो", "eur", q)
     q = re.sub(r"second[- ]hand", "used", q)
@@ -169,11 +193,6 @@ def update(previous, text):
         q = q.replace(word + " category", letter + " category").replace(
             "category " + word, "category " + letter
         )
-    if (
-        re.search(r"भेज|bhej|sending|outgoing", text, re.IGNORECASE)
-        and "outward" not in q
-    ):
-        q += " outward"
     products = list(dict.fromkeys(family(v) for v in PRODUCT.findall(q)))
     variants = card_variants(q, previous)
     if (
@@ -285,7 +304,15 @@ def update(previous, text):
             and not BOTH.search(q)
         ):
             frame["callable"] = frame["callable"][-1:]
-    elif re.search(r"withdrawal early|बीच में (?:तोड़|तुड़)|पहले (?:तोड़|तुड़)", q):
+    elif re.search(
+        r"give up|giving up|forgo|waive|without|no (?:right|option)|not allowed|cannot|can.t|नहीं|nahi",
+        q,
+    ) and re.search(r"withdrawal|break|निकाल|निकासी|तोड़|nikal|todna", q):
+        frame["callable"] = [False]
+    elif re.search(
+        r"withdrawal early|early access|can break|can exit early|निकाल सक|nikal sak|बीच में (?:तोड़|तुड़)|पहले (?:तोड़|तुड़)",
+        q,
+    ):
         frame["callable"] = [
             not bool(re.search(r"cannot|can.t|no longer|नहीं|नही|nahi", q))
         ]
@@ -313,9 +340,22 @@ def update(previous, text):
         frame["occurrence"] = ["first"]
     if re.search(r"\b(?:later|second|next|renew\w*|year two|subsequent)\b|अगली", q):
         frame["occurrence"] = ["later"]
-    spoken = digits(number_words(text))
+    spoken = digits(number_words(original))
     spoken = re.sub(
-        r"(\d+) year (?:and |aur |और )?(\d+) month",
+        r"\b(?<!\d )(?:an? |1 )?(?:extra|additional|more) (?:one |1 )?(day|month|year)\b",
+        r"1 \1 more",
+        spoken,
+    )
+    spoken = re.sub(
+        r"(\d+) (?:more|extra|additional) (day|month|year)", r"\1 \2 more", spoken
+    )
+    spoken = re.sub(
+        r"(year|month) (?:and |plus |और |aur )?(\d+) day more",
+        r"\1 plus \2 day",
+        spoken,
+    )
+    spoken = re.sub(
+        r"(\d+) year (?:and |plus |aur |और )?(\d+) month",
         lambda m: f"{12 * int(m[1]) + int(m[2])} month",
         spoken,
     )
@@ -347,7 +387,7 @@ def update(previous, text):
     ):
         amounts = [int(m[1])]
     if amounts:
-        changed = relative_amount(spoken, amounts, frame)
+        changed = relative_amount(spoken, amounts, frame, operations)
         if changed is not None:
             frame["amount"] = [changed] if changed > 0 else []
         else:
@@ -362,12 +402,29 @@ def update(previous, text):
             d = duration(f"{m[1]} {m[2]}") + int(m[3] or 0)
         except ValueError:
             continue
-        if m[2] == "day" and frame.get("tenure"):
-            if re.search(r"add|more|extra|longer|बढ़|badha|plus", q):
-                d += frame["tenure"][-1]
-            elif re.search("remove|subtract|less|हटा|घटा", q):
-                d = frame["tenure"][-1] - d
+        # Only a stand-alone increment uses the old term. A newly
+        # specified base and increment always form a new absolute term.
+        if not m[3] and len(frame.get("tenure", [])) == 1 and not spans:
+            before = spoken[: m.start()].strip()
+            after = spoken[m.end() :].strip()
+            plus = re.search(
+                r"\b(?:add|plus|increase|extend|badhao?)(?: just| by)?$|बढ़ा$", before
+            ) or re.match(r"(?:more|extra|longer|बढ़ा|और|aur|jodo|जोड़)(?![\wऀ-ॣ])", after)
+            minus = re.search(
+                r"\b(?:remove|subtract|minus|reduce)(?: by)?$", before
+            ) or re.match(r"(?:less|shorter|हटा|घटा|कम|kam)(?![\wऀ-ॣ])", after)
+            if (
+                (plus or minus)
+                and not BOTH.search(q)
+                and not re.match(r"(?:और|aur) \d", after)
+            ):
+                d = frame["tenure"][0] + (-d if minus else d)
+                operations.append(Operation.SUBTRACT if minus else Operation.ADD)
         spans.append(d)
+    if re.search(
+        r"first available|earliest available|shortest available|minimum term", q
+    ):
+        frame.pop("tenure", None)
     if spans:
         frame["tenure"] = spans[-1:] if correction and not BOTH.search(q) else spans
     return frame
@@ -439,8 +496,9 @@ class CallState(list):
 
     def apply(self, caller):
         q = canonical(number_words(caller))
-        op = None
-        frame = update(self.frame, caller)
+        operations = []
+        frame = update(self.frame, caller, operations)
+        op = operations[-1] if operations else None
         current = explicit(frame, caller)
         if CLEAR.fullmatch(q):
             frame = {}

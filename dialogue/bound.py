@@ -201,8 +201,40 @@ def options(rows, lang):
     )
 
 
+def unavailable(row, lang, events, fields, edge=None):
+    from dialogue.answers import Reply
+
+    issue(events, "publication_exclusion", "unavailable", [row], fields)
+    text = local(
+        lang,
+        "That combination is not available in the published table.",
+        "यह संयोजन प्रकाशित तालिका में उपलब्ध नहीं है।",
+        "Yeh combination published table mein available nahi hai.",
+    )
+    if edge:
+        facts = labels(edge)
+        name = facts.get("currency") or facts.get("residency", "")
+        term = facts["tenure"]
+        text += " " + local(
+            lang,
+            f"That term is outside the listed range. The nearest {name} term is {term}.",
+            f"यह अवधि सीमा से बाहर है। निकटतम {name} अवधि {term} है।",
+            f"Yeh term range ke bahar hai. Sabse paas ka {name} term {term} hai.",
+        )
+    return (
+        [],
+        False,
+        Reply(
+            lang,
+            "answer",
+            text,
+            citations=tuple(approved_passages()[pid] for pid in row["source_passages"]),
+        ),
+    )
+
+
 def direct(row, current, frame, q, lang, multiple, events):
-    """A remembered condition alone never invalidates an explicit writer choice."""
+    """Only caller-confirmed dimensions and published defaults constrain a cell."""
     family, product, attr = (row[k] for k in ("family", "product", "attribute"))
     siblings = [
         r
@@ -253,53 +285,39 @@ def direct(row, current, frame, q, lang, multiple, events):
             r["value"] for r in siblings if r["attribute"] == "minimum deposit"
         )
         if any(v < minimum for v in current["amount"]):
-            issue(events, "below_minimum", "clarify", [row], ["amount"])
-            return [], False, options([], lang)
+            minimum_row = next(
+                r
+                for r in siblings
+                if r["attribute"] == "minimum deposit" and r["value"] == minimum
+            )
+            return unavailable(minimum_row, lang, events, ["amount"])
     if fields:
-        # Retain only compatible history as context for a current contradiction.
-        # A stale dimension that also disagrees with the proposal has no vote.
         case = dict(current)
-        for k in (
-            *DIMENSIONS,
-            "tenure",
-            "amount",
-            "callable",
-            "occurrence",
-            "variants",
-        ):
-            if k not in case and k in frame and row in scope(siblings, {k: frame[k]}):
-                case[k] = frame[k]
-        for name in (*DIMENSIONS, "callable", "occurrence"):
-            values = case.get(name, [])
-            value = row["conditions"].get(name)
-            if len(values) > 1 and value in values:
-                case[name] = [value]
-        # Stay in the selected tariff column for a changed slab and vice versa.
-        if product == "fd":
-            for name in ("residency", "customer_category", "callable"):
-                if name in row["conditions"]:
-                    case.setdefault(name, [row["conditions"][name]])
-        if product == "fcnr":
-            case.setdefault("currency", [row["conditions"]["currency"]])
-        if product == "transfer":
-            if "channel" not in case:
-                case["channel"] = [row["conditions"]["channel"]]
-            if "direction" not in case:
-                case["direction"] = [row["conditions"].get("direction", "outward")]
+        if product == "fd" and attr == "rate":
+            case.setdefault("residency", ["domestic"])
+            case.setdefault("customer_category", ["regular"])
+            case.setdefault("callable", [True])
         allowed = scope(pool, case)
         if len(allowed) == 1:
             issue(events, "current_constraint", "corrected", [row, *allowed], fields)
             return allowed, True, None
-        if (
-            not allowed
-            and product in ("fd", "fcnr")
-            and fields == {"tenure"}
-            and boundary(pool, case) == row
-        ):
-            # A writer may cite the actual published endpoint as a contrast.
-            # This is never permission to change to a different term.
-            issue(events, "published_boundary", "kept", [row], fields)
-            return [row], False, None
+        if not allowed and product in ("fd", "fcnr") and attr == "rate":
+            edge = boundary(pool, case)
+            if (
+                edge
+                or case.get("tenure")
+                and any(
+                    k in fields
+                    for k in (
+                        "customer_category",
+                        "amount",
+                        "callable",
+                        "residency",
+                        "tenure",
+                    )
+                )
+            ):
+                return unavailable(edge or row, lang, events, fields, edge)
         issue(events, "current_constraint", "clarify", [row, *allowed], fields)
         return [], False, options(allowed or [row, *pool], lang)
     inherited = {
@@ -316,7 +334,7 @@ def direct(row, current, frame, q, lang, multiple, events):
         inherited.add("products")
     if inherited:
         issue(events, "history_disagrees", "kept", [row], inherited)
-    if not multiple:
+    if not multiple or frame.get("_member"):
         missing = (
             product == "locker"
             and not {"size", "location_category"} <= frame.keys()
@@ -328,6 +346,12 @@ def direct(row, current, frame, q, lang, multiple, events):
             or product == "fd"
             and attr == "rate"
             and not frame.get("tenure")
+            and not re.search(
+                "first available|earliest available|shortest available", q
+            )
+            or product == "fcnr"
+            and attr == "rate"
+            and (not frame.get("currency") or not frame.get("tenure"))
         )
         if missing:
             allowed = scope(
@@ -355,6 +379,8 @@ def select(c, frame, question, lang, multiple, events):
     if not cited:
         return [], False, None
     current = explicit(frame, question) if rid and not frame.get("_member") else frame
+    if rid and frame.get("_confirmed"):
+        current = current | frame["_confirmed"]
     # Only quote-only proposals need implicit column selection.
     frame = dict(frame)
     if not rid and cited[0]["product"] == "fd" and cited[0]["attribute"] == "rate":
@@ -737,6 +763,8 @@ def bind(c, frame, q, lang, history, multiple=False, events=None):
             return [], [], [], options([], lang)
         raise
     if prompt:
+        if prompt.kind == "answer":
+            return [prompt.text], [p["id"] for p in prompt.citations], [], None
         if not c.get("row_id"):
             issue(
                 events, "quote_options", "clarify", index()[1].get(c["passage_id"], [])
@@ -952,6 +980,16 @@ def operands(claims, request, context):
     """Assign by applicability, independent of proposal order. Recover omitted
     members only from a unique published cell of the requested tariff.
     """
+    if not request.axes and not context.get("comparison"):
+        confirmed = request.alternatives[0].confirmed()
+        # The current frame can include incidental product references. Carry
+        # only dimensional constraints into the active financial question.
+        confirmed = {
+            k: v
+            for k, v in confirmed.items()
+            if k not in ("products", "age") and (k != "variants" or len(claims) == 1)
+        }
+        context = context | {"_confirmed": confirmed}
     plain = [(c, context, None) for c in claims]
     if not request.axes or not claims:
         return plain

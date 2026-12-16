@@ -367,6 +367,27 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 if bindings:
                     for b in bindings:
                         b["member"] = member
+                        if (
+                            (previous.get("amount") or member)
+                            and len(case.get("amount", [])) == 1
+                            and bound.index()[0][b["row"]]["product"] == "transfer"
+                        ):
+                            amount = case["amount"][0]
+                            head, tail = divmod(amount, 100000)
+                            label = (
+                                f"{head},{tail // 1000:02},{tail % 1000:03}"
+                                if head
+                                else f"{amount:,}"
+                            )
+                            b["text"] = (
+                                bound.local(
+                                    lang,
+                                    f"For ₹{label}, ",
+                                    f"₹{label} पर, ",
+                                    f"₹{label} par, ",
+                                )
+                                + b["text"]
+                            )
                         if (member, b["row"]) in traces:
                             bound.issue(
                                 diag["conflicts"],
