@@ -248,7 +248,7 @@ def direct(row, current, frame, q, lang, multiple, events):
         )
         if not broad and not general:
             fields.add("variant")
-    if product == "fd" and attr == "rate" and current.get("amount"):
+    if product in {"fd", "fcnr"} and attr == "rate" and current.get("amount"):
         minimum = max(
             r["value"] for r in siblings if r["attribute"] == "minimum deposit"
         )
@@ -279,6 +279,8 @@ def direct(row, current, frame, q, lang, multiple, events):
             for name in ("residency", "customer_category", "callable"):
                 if name in row["conditions"]:
                     case.setdefault(name, [row["conditions"][name]])
+        if product == "fcnr":
+            case.setdefault("currency", [row["conditions"]["currency"]])
         if product == "transfer":
             if "channel" not in case:
                 case["channel"] = [row["conditions"]["channel"]]

@@ -404,11 +404,11 @@ def select(case):
                     in {"other", "other variants", "all other retail", ""}
                 ]
         candidates = specific
-    if case.get("product") == "fd" and attr == "rate" and "amount" in case:
+    if product in {"fd", "fcnr"} and attr == "rate" and "amount" in case:
         minima = [
             r["value"]
             for r in rows
-            if r["product"] == "fd" and r["attribute"] == "minimum deposit"
+            if r["product"] == product and r["attribute"] == "minimum deposit"
         ]
         if not minima or case["amount"] < max(minima):
             return []

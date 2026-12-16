@@ -119,6 +119,8 @@ def values(r, lang):
         product = product.upper()
     if r["family"] == "loan":
         product += " loan"
+        if "tenure" in facts:
+            product += " (" + facts["tenure"] + ")"
     if r["unit"] == "INR":
         if re.fullmatch(
             r"\((?:Annual|Monthly) fee\)\s*[-–]\s*[\d,]+", price, re.IGNORECASE
