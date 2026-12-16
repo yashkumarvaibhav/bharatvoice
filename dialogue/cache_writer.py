@@ -131,12 +131,15 @@ def messages(instruction, data):
         }
     )
     if "query_state" in data:
+        from dialogue.operands import prompt
         from dialogue.queries import instructions, without_cells
 
         for message in result[:-1]:
             message["content"] = without_cells(message["content"])
         result[-1]["content"] += (
             instructions()
+            + prompt(caller)
+            + "\n"
             + "Public query state: "
             + json.dumps(data["query_state"], ensure_ascii=False)
         )

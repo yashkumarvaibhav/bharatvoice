@@ -97,6 +97,7 @@ class Member(Scope):
 
 class Query(Scope):
     family: Literal["deposit", "transfer", "locker", "savings"]
+    amount_roles: dict[str, str] = Field(default_factory=dict, max_length=16)
     proposed_percentage: list[object] | None = None
     operation: Literal["new", "compare", "revise", "retain", "return_to_previous"]
     fact: str
@@ -337,6 +338,12 @@ class Book:
 
     def resolve(self, raw, caller, *, wire=False):
         q = Query.model_validate(raw)
+        from dialogue.operands import resolve_amounts
+
+        try:
+            resolve_amounts(q, caller)
+        except ValueError:
+            raise Invalid("amount") from None
         if q.proposed_percentage is not None:
             # Caller suggestions are checked but cannot enter a tariff lookup.
             rate = checked(q.family, "percentage", q.proposed_percentage, caller, None)

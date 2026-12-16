@@ -71,19 +71,24 @@ def redact(raw):
     q = scoped_digits(q)
     # Explicitly grouped public prices would otherwise be discarded as
     # identifier runs. Keep the earlier secret veto and never transform IDs.
+    public = q
     if (
         not private_query(q)
         and not forbidden(q)
         and not re.search(r"ending|digits?|number|last four|आखिरी|नंबर|अंक", q)
         and re.search(r"neft|imps|rtgs|\bfd\b|fee|charge|rate|शुल्क|दर|₹", q)
     ):
-        from kb.rate_slots import public_amount
-
+        # Test the remaining text for identifier runs. Never replace the
+        # caller's price with a different numerical expression on the wire.
         q = re.sub(
-            r"₹\s*(?:\d{1,2},(?:\d{2},){0,2}\d{3}|\d{3},\d{3}|[1-9]\d{4,6})(?![\d,]|\.\d|[ -]+\d)",
-            public_amount,
+            r"₹\s*(?:\d{1,2},(?:\d{2},){0,2}\d{3}|\d{3},\d{3}|[1-9]\d{4,6})(?!\d|,\d|\.\d|[ -]+\d)",
+            " public price ",
             q,
         )
+        if re.search(r"₹\s*\d[\d, ]{4,}\d", q):
+            return ""
+    else:
+        public = None
     if re.search(r"₹\s*\d{1,3},\d{2},\d{2},\d{3}", q):
         q = re.sub(r"₹\s*\d{1,3},\d{2},\d{2},\d{3}", " crore amount ", q)
     q = re.sub(r"₹\s*\d{2,3}(?:,\d{2})*,\d{3}(?!\d)", " amount ", q)
@@ -97,7 +102,7 @@ def redact(raw):
         q,
     ):
         return ""
-    return q.strip()
+    return (public if public is not None else q).strip()
 
 
 LABEL = re.compile(r"[0-9]{4}")
