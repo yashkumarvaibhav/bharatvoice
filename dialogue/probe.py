@@ -244,9 +244,9 @@ def propose(model, q, lang, history, complete, schema, make_part):
             "clarify",
             bound.local(
                 lang,
-                "I can’t verify that information right now. You can ask for a banking specialist.",
-                "अभी मैं इस जानकारी की पुष्टि नहीं कर पा रही हूँ। आप बैंक के प्रतिनिधि से बात करने के लिए कह सकते हैं।",
-                "Abhi main is jaankari ko verify nahi kar paa rahi hoon. Aap bank representative se baat karne ko keh sakte hain.",
+                "Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist?",
+                "माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे?",
+                "Sorry, abhi main iski pushti nahi kar paa rahi hoon. Aap doosra sawaal poochna chahenge ya bank representative se baat karna chahenge?",
             ),
             reason="Service unavailable",
         )
