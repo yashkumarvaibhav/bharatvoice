@@ -91,6 +91,11 @@ def messages(instruction, data):
             + data["reply_language"]
             + ". Omit effective dates unless asked."
             + (
+                " Continue the previous public exchange. Resolve references using history, or ask one clarifying question."
+                if data.get("followup")
+                else ""
+            )
+            + (
                 " Latest explicit conditions: " + json.dumps(data["conditions"])
                 if data.get("conditions")
                 else ""

@@ -129,7 +129,7 @@ def test_one_call_drops_only_failed_claims(monkeypatch, survivor):
     assert len(calls) == 2 and "correction" in calls[-1]
     assert model.samples[-1]["kb_hash"] == DIGEST
     assert model.samples[-1]["rejections"] == ["table", "table"]
-    assert parts[-1].reply.queue == "Loans"
+    assert parts[-1].reply.kind == "clarify" and not parts[-1].reply.queue
     assert len(parts) == 1 + int(survivor)
     if survivor:
         assert parts[0].reply.text == "Up to 4%."

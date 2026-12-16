@@ -22,6 +22,7 @@ from dialogue.questions import (
 )
 from dialogue.refusals import forbidden
 from dialogue.rewrite import product_terms
+from dialogue.routing import clarify, public_scope, resolve_team
 from dialogue.session import Request, redact
 from dialogue.teams import canonical_team, team
 
@@ -132,7 +133,7 @@ class Conversation:
             ):
                 if s.pending or s.awaiting:
                     s.cancel()
-                target = team(q)
+                target = resolve_team(q, s.public_history)
                 self.items = [Question(1, q, False, topic(q), team=target)]
                 self.unresolved = self.items.copy()
                 return self.transfer(target, [], {})
@@ -141,7 +142,7 @@ class Conversation:
                 or forbidden(q)
                 and not (
                     forbidden(q) == "owner"
-                    and product_terms(q)
+                    and (product_terms(q) or public_scope(q))
                     and not ACTION.search(q)
                 )
                 or URGENT.search(q)
@@ -175,21 +176,24 @@ class Conversation:
                 )
                 # Recover explicit owned reads omitted from a mixed plan. Never
                 # infer a write or target from generated text.
-                if len(CLAUSES.split(q)) > 1 and not forbidden(q):
+                if not forbidden(q):
                     for clause in CLAUSES.split(q):
                         clause = clause.strip()
-                        req = intent(clause)
+                        req = None if public_scope(clause) else intent(clause)
                         if (
                             req
                             and req.intent in READS.values()
                             and PRIVATE.search(clause)
-                            and not any(
-                                p.field == req.intent
-                                or p.kind == "personal"
-                                and clause in p.question
-                                for p in parts
-                            )
+                            and not any(p.field == req.intent for p in parts)
                         ):
+                            parts = [
+                                p
+                                for p in parts
+                                if not (
+                                    p.kind == "not_in_kb"
+                                    and p.question.strip(" ?।.") == clause.strip(" ?।.")
+                                )
+                            ]
                             parts.append(Part(clause, "personal", None, req.intent))
                 s.previous_public = " ".join(
                     p.question for p in parts if p.kind == "public"
@@ -276,7 +280,7 @@ class Conversation:
                 )
             if item.field in ACTIONS:
                 return self.change(item)
-            return s.offer(team(q))
+            return clarify(s.language)
         if (
             forbidden(q)
             or not q
@@ -438,6 +442,8 @@ class Conversation:
                     self.unresolved.append(item)
                     if s.product_model:
                         item.outcome = "offered"
+                    if s.product_model and not self.planned and reply.citations:
+                        self.planned = True
                     if len(self.items) == 1 and not item.checked and not self.planned:
                         return reply
                     continue

@@ -119,7 +119,7 @@ def test_senior_retry_is_atomic(call, monkeypatch, fix):
     assert "slab" in view["text"] and "Effective" not in view["text"]
     assert ("7.60%" in view["text"]) == fix
     assert "Would you" not in view["text"]
-    assert (view["kind"] == "acknowledged") == (not fix)
+    assert view["kind"] == ("answer" if fix else "clarify")
     assert call.session.provider.samples[-1]["drops"] == int(not fix)
 
 
@@ -345,3 +345,71 @@ def test_action_waits_for_keypad_and_confirmation(call, caller, monkeypatch):
     assert "block" in requests[0][1]["messages"][-1]["content"]
     assert call.step(call.cursor, "verify", caller.entry.code)["kind"] == "confirm"
     assert call.step(call.cursor, "cancel")["kind"] == "cancelled" and not call.accepted
+
+
+@pytest.mark.parametrize(
+    "fragment",
+    [
+        "and for eighty thousand?",
+        "same amount but the other way",
+        "both for the plus variant",
+        "किन श्रेणियों में मुफ्त है?",
+        "अड़तीस महीने कर दें तो?",
+    ],
+)
+def test_public_followup_cannot_close(call, monkeypatch, fragment):
+    first = "What is the personal loan term?"
+    good = claim("assets-p9", "It runs for 12 to 60 months.")
+    requests = fake(
+        monkeypatch,
+        [
+            draft(first, good),
+            draft(fragment, status="not_in_kb", team="General"),
+            draft(first, good),
+        ],
+    )
+    assert call.step(call.cursor, "turn", first)["kind"] == "answer"
+    view = call.step(call.cursor, "turn", fragment)
+    assert (
+        view["kind"] == "clarify" and not view["team"] and view["text"].count("?") == 1
+    )
+    assert requests[1][1]["messages"][2]["content"] == good["say"]
+    assert call.step(call.cursor, "turn", first)["kind"] == "answer"
+
+
+def test_read_omitted_from_mixed_turn(call, caller, monkeypatch):
+    fake(monkeypatch, [draft("dispute deadline", status="not_in_kb", team="General")])
+    first = call.step(
+        call.cursor,
+        "turn",
+        "Please check my card payment due date, and tell me the dispute deadline.",
+    )
+    assert first["kind"] == "verify" and not first["team"]
+    last = call.step(call.cursor, "verify", caller.entry.code)
+    assert last["kind"] == "acknowledged" and last["team"] == "Disputes"
+    assert last["text"].index("Credit card due") < last["text"].index("Disputes")
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "What is the RD penalty per ₹100?",
+        "Cheque return charges?",
+        "Can my son get a Kids account card?",
+    ],
+)
+def test_general_policy_cannot_become_read(call, monkeypatch, q):
+    requests = fake(monkeypatch, [draft(q, type="personal", intent="card.outstanding")])
+    view = call.step(call.cursor, "turn", q)
+    assert (
+        len(requests) == 1 and view["kind"] == "clarify" and not call.plan.pending_reads
+    )
+
+
+def test_explicit_dispute_request(call):
+    result = call.step(
+        call.cursor,
+        "turn",
+        "Please get me someone about challenging an international charge.",
+    )
+    assert result["kind"] == "acknowledged" and result["team"] == "Disputes"

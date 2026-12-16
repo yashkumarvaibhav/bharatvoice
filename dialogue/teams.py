@@ -35,7 +35,8 @@ def team(q):
     if words & {"fraud", "scam", "phishing", "धोखा", "ठगी", "फ्रॉड"}:
         return "Fraud"
     if re.search(
-        r"did not make|didn.t make|don.t recogni|नहीं किया|nahi kiya|अनधिकृत|अज्ञात", q
+        r"challeng(?:e|ing|ed) .{0,38}(?:charge|payment|purchase|transaction)|contest(?:ing)? .{0,38}(?:charge|debit|payment|purchase)|did not make|didn.t make|don.t recogni|नहीं किया|nahi kiya|अनधिकृत|अज्ञात",
+        q,
     ) or words & {
         "dispute",
         "disputed",
@@ -47,6 +48,8 @@ def team(q):
         "विवाद",
     }:
         return "Disputes"
+    if re.search(r"\b(?:reward[s]?|loyalty) points?\b|रिवॉर्ड|रिवार्ड", q):
+        return "Cards"
     if re.search(
         r"standing instructions?|स्थायी निर्देश|यूपीआई|आईएमपीएस|एनईएफटी|आरटीजीएस", q
     ) or words & {

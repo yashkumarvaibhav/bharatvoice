@@ -65,6 +65,15 @@ def intent(q, context="", slot=None):
             return Request(intent="fd_summary")
         if keys & {"interest", "rate"} or re.search("दर|ब्याज", q):
             return Request(intent="fd_rate")
+    if (
+        ("card" in keys or context == "credit")
+        and re.search(
+            r"\b(?:due (?:date|on|kab)|payment deadline|when.{0,30}(?:due|pay))\b|देय तारीख|भुगतान की तारीख|कब.{0,15}भुगतान",
+            q,
+        )
+        and not re.search(r"debit|डेबिट|penalty|charges?|fees?|शुल्क|जुर्माना", q)
+    ):
+        return Request(intent="due_first")
     if keys & {"credit", "card"} and ("credit" in keys or context == "credit"):
         if re.search(r"\bowe\b", q):
             return Request(intent="cc_payment")

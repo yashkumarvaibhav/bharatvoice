@@ -15,8 +15,8 @@ from dialogue.evidence import LANG
 from dialogue.grounding import Rejected
 from dialogue.planner import ACTIONS, READS, instructions
 from dialogue.quantities import supported
+from dialogue.routing import clarify, public_followup, public_scope, resolve_team
 from dialogue.tariffs import slots
-from dialogue.teams import canonical_team, team
 from kb.facets import age, numeric
 from kb.rate_table import key, matches, publication
 from kb.retrieve import canonical
@@ -28,7 +28,7 @@ SYSTEM = (
 Each line is: [passage_id] section path :: text.
 This is a phone conversation: use earlier turns for context (follow-ups, corrections, changed conditions — the latest condition the caller gives wins).
 Rules: answer every part of the caller's latest turn in the caller's language (English, Hindi in Devanagari, or Hinglish in Roman script), briefly, for speech.
-Respect every condition the caller has stated (age/senior citizen, customer category, product variant, account type, tenure, amount, inward/outward, callable/non-callable). If the KB distinguishes a condition the caller has not given, ask one short clarifying question for that part.
+Respect every condition the caller has stated (age/senior citizen, customer category, product variant, account type, tenure, amount, inward/outward, callable/non-callable). Use the stated standard defaults when applicable.
 For each fact you state, give a claim with: passage_id, a VERBATIM quote copied exactly from that passage's text that contains the fact's numbers, and the spoken wording.
 """
     + instructions()
@@ -277,10 +277,13 @@ def offer(lang, target):
 def propose(model, q, lang, history, complete, schema, part):
     caller = public_only(q, planning=True)
     prior = list(history or ())
+    followup = public_followup(caller, prior)
     diag = {
         "stage": "grounding",
         "kb_hash": DIGEST,
         "tier": "probe",
+        "writer_gaps": [],
+        "public_followup": followup,
         "status": "error",
         "rejections": [],
         "rejected_claims": [],
@@ -292,6 +295,7 @@ def propose(model, q, lang, history, complete, schema, part):
         "mode": "CACHE",
         "deadline": monotonic() + 6.8,
         "planning": True,
+        "followup": followup,
         "conditions": condition_state([q for q, _ in prior] + [caller]),
         "caller": caller,
         "history": prior,
@@ -374,20 +378,33 @@ def propose(model, q, lang, history, complete, schema, part):
                         valid[i, j] = True
                 diag["drops"] += int(not valid[i, j])
         result = []
+
+        def ask(question):
+            if not any(r.reply and r.reply.kind == "clarify" for r in result):
+                result.append(part(question, "public", clarify(lang, followup)))
+
         for i, p in enumerate(parts):
             question = p["question"].strip().casefold() or caller
             kind = p.get("type")
             if kind in {"personal", "action"}:
                 name = p.get("intent", p.get("personal_field", ""))
+                if kind == "personal" and (
+                    public_scope(question) or len(parts) == 1 and public_scope(caller)
+                ):
+                    ask(question)
+                    continue
                 if kind == "personal":
                     field = READS.get(
                         name, name if name in READS.values() else "unavailable"
                     )
-                    result.append(part(question, kind, None, field))
+                    if field == "unavailable":
+                        ask(question)
+                    else:
+                        result.append(part(question, kind, None, field))
                 elif name in ACTIONS:
                     result.append(part(question, kind, None, name))
                 else:
-                    result.append(part(question, "not_in_kb", offer(lang, "Cards")))
+                    ask(question)
                 continue
             sources = {}
             lines = []
@@ -405,7 +422,9 @@ def propose(model, q, lang, history, complete, schema, part):
                         lines.append(line)
             status = p.get("status", p.get("type"))
             if status == "clarify" and p.get("clarify"):
-                lines.append(p["clarify"])
+                if any(r.reply and r.reply.kind == "clarify" for r in result):
+                    continue
+                lines.append(re.split(r"(?<=[?？])", p["clarify"], maxsplit=1)[0])
             if text := unique(lines):
                 result.append(
                     part(
@@ -419,16 +438,16 @@ def propose(model, q, lang, history, complete, schema, part):
                         ),
                     )
                 )
-            if (
-                not text
-                or status == "not_in_kb"
-                or any(k == i and not valid[k, j] for k, j in repairs)
-            ):
-                target = team(question)
-                proposed = canonical_team(p.get("team"))
-                if target == "General" or proposed in {"Disputes", "Fraud"}:
-                    target = proposed
-                result.append(part(question, "not_in_kb", offer(lang, target)))
+            if status == "not_in_kb":
+                target = resolve_team(question, prior, p.get("team"))
+                if followup or target == "General":
+                    ask(question)
+                else:
+                    diag["writer_gaps"].append(target)
+                    result.append(part(question, "not_in_kb", offer(lang, target)))
+            elif not text or any(k == i and not valid[k, j] for k, j in repairs):
+                # A transport or checking failure is not evidence of a KB gap.
+                ask(question)
         if not result:
             raise Rejected("empty")
         speech = unique(p.reply.text for p in result if p.kind == "public")
@@ -447,7 +466,11 @@ def propose(model, q, lang, history, complete, schema, part):
         return result
     except (Rejected, ValueError, KeyError, TypeError, AttributeError) as exc:
         diag["rejections"].append(type(exc).__name__)
-        return [part(q, "not_in_kb", offer(lang, team(q)))]
+        reply = clarify(lang, followup)
+        if history is not None and caller:
+            history.append((caller, reply.text))
+            del history[:-12]
+        return [part(q, "public", reply)]
     finally:
         mark("grounding_end")
         model.samples.append(diag)

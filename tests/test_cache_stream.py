@@ -96,11 +96,11 @@ def test_request_local_fallback(monkeypatch, failure):
 @pytest.mark.parametrize(
     "invalid", ["", "{", "{}", '{"parts":[]}', VALID.replace(CLAIM["say"], "")]
 )
-def test_empty_retry_both_then_handoff(monkeypatch, invalid):
+def test_empty_retry_both_then_clarify(monkeypatch, invalid):
     requests = fake(monkeypatch, [invalid] * 4)
     (p,) = propose(Model("openai"), QUESTION, "en")
     assert [host for host, _ in requests] == ["api.openai.com", "api.meta.ai"]
-    assert p.reply.text and p.reply.queue == "Loans"
+    assert p.reply.text and p.reply.kind == "clarify" and not p.reply.queue
 
 
 def test_empty_then_valid(monkeypatch):
@@ -116,7 +116,7 @@ def test_wall_deadline(monkeypatch):
     start = time.monotonic()
     (part,) = propose(Model("openai"), QUESTION, "en")
     assert time.monotonic() - start < 0.5
-    assert part.reply.queue == "Loans"
+    assert part.reply.kind == "clarify" and not part.reply.queue
 
 
 def test_limited_public_context():

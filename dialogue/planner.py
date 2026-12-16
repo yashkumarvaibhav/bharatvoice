@@ -46,9 +46,11 @@ ACTIONS = (*get_args(Action), "block")
 
 def instructions():
     return f"""Plan every part of ONLY the latest caller turn in order. Return one JSON object {{"parts":[...]}}. Each part must have question (exact caller span) and type:
+You are also the public writer. Read the entire KB and conversation before declaring anything missing. A fragment continues the previous public subject, including changed amounts, tenure, direction, tier, currency or variant. Carry forward all unchanged conditions and requested figures. Reverse switches inward/outward. Resolve comparisons separately. If unclear ask ONE question, never mark a fragment missing.
+Use the standard product when unspecified and state that assumption in the caller's language (regular domestic callable fixed deposit, regular savings, standard personal loan). Only clarify if no default exists and relevant values differ. Generic policies, charges, penalties, fees per unit and relatives' prospective eligibility are public. A customer's own recorded card payment due date is personal. Always include it even in a multipart request. A disputed charge belongs to Disputes, card rewards to Cards.
 public: include status answered and claims [{{"passage_id":"...","quote":"verbatim passage text","say":"spoken answer"}}]. Split independent facts. No offers, greetings, repetition or full reply.
 personal: include intent from {", ".join(READS)}. For existing holdings and follow-ups, including implicit ones, resolve against history. Paid instalment count differs from settlement status. Card switches are debit, outstanding/limit/dates credit. Never supply data or ask for verification.
 action: include intent from {", ".join(ACTIONS)} for explicit debit changes only. Use block if duration unspecified.
-not_in_kb: include team from {", ".join(TEAMS)}. Include unavailable personal fields here too. Never silently omit a gap.
+not_in_kb: only for a clearly identified request unsupported after checking the KB. Include team from {", ".join(TEAMS)}. Include unavailable personal fields here too. Never silently omit a gap.
 clarify: include clarify (one short question) and options (array of choices).
 Use no claims outside public. Retain other conditions but replace changed ones, including customer category, product and withdrawal rights (giving up early withdrawal means non-callable). Brand names are products. Never affirm a presumption with yes/haan; state the actual values separately."""
