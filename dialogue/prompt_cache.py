@@ -33,10 +33,10 @@ def leading_messages(instruction):
     return result
 
 
-def key():
+def key(publication=None):
     from dialogue.probe import prefix
 
-    return _key(answers.DIGEST, prefix())
+    return _key(answers.DIGEST, publication or prefix())
 
 
 class CacheWindow:

@@ -75,3 +75,33 @@ def test_cache_usage_and_returned_model(tmp_path, monkeypatch):
         assert sample["nanodollars"] == budget.totals()[0][3] == 147500
     finally:
         model.close()
+
+
+def test_compact_wire_has_fixed_prefix_and_complete_groups(monkeypatch):
+    from dialogue import probe
+    from kb import compact
+
+    requests = fake(monkeypatch, [VALID, VALID, VALID])
+    query = iter([["assets-p9", "rates-2-0-10"], ["assets-p9", "rates-6-0-6"]])
+    monkeypatch.setattr(
+        compact, "retrieve_compact", lambda *_: compact.pack([next(query)])
+    )
+    model = Model("openai")
+    model.comparison_writer = "luna-low"
+    for mode in ["compact", "compact", "whole"]:
+        model.knowledge_mode = mode
+        model.kb_dsn = "test"
+        assert propose(model, QUESTION, "en")[0].reply.text == CLAIM["say"]
+    a, b, c = [body for _, body in requests]
+    assert a["prompt_cache_key"] == b["prompt_cache_key"] != c["prompt_cache_key"]
+    assert (
+        a["messages"][0]
+        == b["messages"][0]
+        == {"role": "system", "content": probe.COMPACT_SYSTEM}
+    )
+    assert c["messages"][0]["content"] == probe.prefix()
+    assert len(json.dumps(a)) < len(json.dumps(c)) / 8
+    assert "rates-2-0-10 #" in str(a) and "[rates-2-0-2]" in str(a)
+    assert "rates-2-0-10" not in str(b) and "rates-6-0-6" not in str(a)
+    assert "Platinum Business Current Account" in str(b)
+    assert "rates-6-0-6 #" in str(b)

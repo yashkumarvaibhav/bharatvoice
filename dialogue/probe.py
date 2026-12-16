@@ -34,6 +34,12 @@ ROW DIRECTORY:
 )
 
 
+COMPACT_SYSTEM = SYSTEM.replace(
+    "Each line is: [passage_id] section path :: text.",
+    "The next system message contains a row directory and relevant sections. Each # heading applies to all following [passage_id] text lines until the next heading.",
+).replace("Read the entire KB", "Read all supplied sections")
+
+
 @cache
 def prefix():
     directory = "\n".join(
@@ -191,7 +197,22 @@ def propose(model, q, lang, history, complete, schema, make_part):
         if not caller or not approved():
             raise Rejected("unsafe")
         mark("writer_start")
-        parts = complete(model, "writer", prefix(), data, schema, 1800)["parts"]
+        if getattr(model, "knowledge_mode", "whole") == "compact":
+            from kb.compact import retrieve_compact
+
+            diag["tier"] = "compact"
+            start = monotonic()
+            evidence, ids = retrieve_compact(model.kb_dsn, data)
+            diag.update(
+                retrieval_ms=round(1000 * (monotonic() - start)),
+                evidence_ids=ids,
+                evidence_bytes=len(evidence.encode()),
+            )
+            data["compact"] = evidence
+            instruction = COMPACT_SYSTEM
+        else:
+            instruction = prefix()
+        parts = complete(model, "writer", instruction, data, schema, 1800)["parts"]
         mark("checker")
         result = []
         blocks = []

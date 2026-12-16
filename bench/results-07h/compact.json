@@ -1,0 +1,31 @@
+{
+  "bank": "SIMULATED",
+  "encoding": "o200k_base",
+  "history": "prior caller only",
+  "singles": {
+    "applicable": 62,
+    "covered": 62,
+    "all_ids": 62,
+    "misses": [],
+    "serialized_tokens": {
+      "n": 90,
+      "p50": 4956,
+      "p95": 5470,
+      "max": 5947,
+      "over_6000": 0
+    }
+  },
+  "hard": {
+    "applicable": 92,
+    "covered": 92,
+    "all_ids": 90,
+    "misses": [],
+    "serialized_tokens": {
+      "n": 97,
+      "p50": 5149,
+      "p95": 5616,
+      "max": 5883,
+      "over_6000": 0
+    }
+  }
+}

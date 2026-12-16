@@ -30,15 +30,33 @@ def fuse(*lists):
     return [key for key, _ in scores.most_common()]
 
 
-def rank(db, query, vector):
+def rank(db, query, vector, *, include_rates=False, feedback=()):
+    # Legacy packing carries the sheet in its own prefix. Compact packing
+    # searches both publications and never issues a paid embedding request.
+    lexical_sql, semantic_sql = LEXICAL, SEMANTIC
+    if include_rates:
+        lexical_sql = LEXICAL.replace(" AND effective_date IS NULL", "")
+        semantic_sql = SEMANTIC.replace(" AND effective_date IS NULL", "")
     words = dict.fromkeys(re.findall("[a-z0-9]+", query.lower()))
     lexical = (
-        [r[0] for r in db.execute(LEXICAL, (" | ".join(words), DIGEST))]
+        [r[0] for r in db.execute(lexical_sql, (" | ".join(words), DIGEST))]
         if words
         else []
     )
+    if feedback:
+        # Pseudo-relevance feedback in the existing 512-dimensional space.
+        vector = db.execute(
+            "SELECT avg(embedding)::text FROM kb_chunk WHERE kb_hash=%s AND passage_id=ANY(%s)",
+            (DIGEST, list(dict.fromkeys([*feedback, *lexical[:3]]))),
+        ).fetchone()[0]
     semantic = (
-        [r[0] for r in db.execute(SEMANTIC, (DIGEST, str(vector.tolist())))]
+        [
+            r[0]
+            for r in db.execute(
+                semantic_sql,
+                (DIGEST, vector if isinstance(vector, str) else str(vector.tolist())),
+            )
+        ]
         if vector is not None
         else []
     )

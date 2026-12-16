@@ -5,7 +5,7 @@ import psycopg
 import pytest
 
 from dialogue.answers import DIGEST, approved_passages
-from kb import chunks
+from kb import chunks, compact
 from kb.postgres import fetch_selected, fuse, pack, rank
 
 
@@ -45,7 +45,20 @@ def test_pg_index(monkeypatch):
         assert selected == [["assets-p8"]]
         _, ids = pack([["assets-p0", "assets-p9"]], selected=selected)
         assert ids[:2] == ["assets-p8", "assets-p9"] and ids.count("assets-p9") == 1
+        compact.check_index(db)
+        evidence, shown = compact.search(
+            db,
+            {
+                "conditions": {"products": ["fd"], "tenure": [455]},
+                "history": [],
+                "caller": "Domestic callable FD interest for 15 months?",
+            },
+        )
+        assert {"rates-2-0-10", "rates-2-0-2"} <= set(shown)
+        assert "rates-2-0-10 #" in evidence
         db.execute("UPDATE kb_chunk SET kb_hash='stale'")
+        with pytest.raises(ValueError, match="stale"):
+            compact.check_index(db)
         assert fetch_selected(db, selected) == [[]]
         assert not rank(db, "loan", None)
         assert chunks.build(db, None) == n

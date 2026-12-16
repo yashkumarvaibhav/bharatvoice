@@ -89,7 +89,17 @@ def messages(instruction, data):
     caller = public_only(data["caller"], planning=planning)
     if not caller:
         raise Rejected("private")
-    result = prompt_cache.leading_messages(instruction)
+    if "compact" in data:
+        from dialogue.probe import COMPACT_SYSTEM
+
+        if instruction != COMPACT_SYSTEM:
+            raise Rejected("compact instruction")
+        result = [
+            {"role": "system", "content": instruction},
+            {"role": "system", "content": data["compact"]},
+        ]
+    else:
+        result = prompt_cache.leading_messages(instruction)
     result.append(
         {
             "role": "system",
@@ -318,7 +328,7 @@ def answer(model, instruction, data, cap):
     deadline = monotonic() + (min(3.0, limit) if data.get("correction") else limit)
     deadline = min(deadline, data.get("deadline", deadline))
     turns = messages(instruction, data)
-    key = prompt_cache.key()
+    key = prompt_cache.key(instruction) if "compact" in data else prompt_cache.key()
     retry = False
     for attempt, (provider, name, url, a, cached_rate, b) in enumerate(routes, 1):
         if preset and attempt > 1 and not retry:
@@ -354,7 +364,11 @@ def answer(model, instruction, data, cap):
             request.update(max_tokens=cap)
         # Published OpenAI token count plus instruction/framing headroom.
         bound = (
-            (84000 if provider == "openai" else len(turns[0]["content"].encode()))
+            (
+                84000
+                if provider == "openai" and "compact" not in data
+                else len(turns[0]["content"].encode())
+            )
             + len(json.dumps(turns[1:], ensure_ascii=False).encode())
             + 1024
         )
