@@ -14,10 +14,9 @@ from dialogue.conditions import senior_rule
 from dialogue.evidence import LANG
 from dialogue.grounding import Rejected
 from dialogue.planner import ACTIONS, READS, instructions
-from dialogue.quantities import supported
+from dialogue.quantities import caller_age, supported
 from dialogue.routing import clarify, public_followup, public_scope, resolve_team
 from dialogue.tariffs import slots
-from kb.facets import age, numeric
 from kb.rate_table import key, matches, publication
 from kb.retrieve import canonical
 from voice.early import current_claim
@@ -73,15 +72,48 @@ def requested_attribute(rows, text):
     return [r for r in rows if any(r["attribute"].startswith(t) for t in tags)]
 
 
-def caller_age(text):
-    explicit = age(text)
-    if explicit is not None:
-        return explicit
-    match = re.search(
-        r"(?:dad|father|mother|mom|papa|mummy|पापा|पिता|माँ|माता)\s*(?:is |are |ki |की )?(\d{2,3})\b",
-        numeric(text),
-    )
-    return int(match[1]) if match else None
+def selection_text(text):
+    return re.sub(r"\bpounds?\b|पाउंड|स्टर्लिंग", "gbp", canonical(text))
+
+
+def comparison_rows(pool, scoped, case, question, spoken):
+    """Bind only dimensions being compared. Never override a single caller selection."""
+    from dialogue.conditions import CARDS
+
+    asked, said = selection_text(question), selection_text(spoken)
+
+    def named(value, text):
+        return bool(value and re.search(r"\b" + re.escape(value) + r"\b", text))
+
+    for dim in ("size", "currency", "direction", "customer_category"):
+        choices = {r["conditions"].get(dim) for r in pool} - {None}
+        targets = {v for v in choices if named(v, asked)}
+        if len(targets) < 2:
+            continue
+        case.pop(dim, None)
+        matches = {v for v in targets if named(v, said)}
+        if not matches:
+            matches = {r["conditions"].get(dim) for r in scoped} & targets
+        if len(matches) == 1:
+            case[dim] = matches.pop()
+    variants = {r["variant"] for r in pool if r["variant"]}
+    named_variants = {v for v in variants if named(key(v), asked)}
+    if (
+        len(named_variants) > 1
+        or "compare" in asked
+        or len(CARDS & set(asked.split())) > 1
+    ):
+        case.pop("variant", None)
+        spoken_variants = {v for v in variants if named(key(v), said)}
+        cited = {r["variant"] for r in scoped if r["variant"]}
+        if len(cited) == 1:
+            case["variant"] = cited.pop()
+        elif len(spoken_variants) == 1:
+            case["variant"] = spoken_variants.pop()
+        elif CARDS & set(said.split()):
+            others = {v for v in variants if v.lower().startswith("all other")}
+            if len(others) == 1:
+                case["variant"] = others.pop()
 
 
 def condition_state(questions):
@@ -181,6 +213,7 @@ def conditions(rows, question, history, spoken):
             ]
             if len(hits) == 1:
                 case[name] = hits[0]
+    comparison_rows(pool, scoped, case, question, spoken)
     state = condition_state([q for q, _ in history] + [question])
     if product == "fd" and "callable" in state:
         case["callable"] = state["callable"]
@@ -205,9 +238,7 @@ def conditions(rows, question, history, spoken):
         )
 
     selected = [r for r in pool if eligible(r)]
-    if senior and not any(
-        r["conditions"].get("customer_category") == "senior" for r in selected
-    ):
+    if senior and not selected:
         selected = [
             r for r in scoped if r["conditions"].get("customer_category") == "senior"
         ]
@@ -243,7 +274,14 @@ def check(claim, question, history, *, caller=None):
         prices = {(v, "money") for v, u in values if not u}
     if rows and prices:
         allowed, senior = conditions(rows, question, history, words)
-        if senior and (not allowed or re.search(r"\bregular\b|सामान्य|नियमित", words)):
+        if senior and (
+            not allowed
+            or re.search(
+                r"\bregular (?:customer|rate|citizen|depositor)\b|सामान्य ग्राहक|नियमित ग्राहक",
+                words,
+            )
+            and not re.search(r"senior|वरिष्ठ", words)
+        ):
             return "senior", allowed
         if len(allowed) == 1:
             r = allowed[0]

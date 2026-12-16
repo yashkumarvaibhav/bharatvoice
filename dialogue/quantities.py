@@ -9,6 +9,46 @@ from kb.facets import age
 from kb.rate_slots import digits
 
 
+def age_text(text):
+    """Use the same multilingual number normalization on both sides of an age limit."""
+    return digits(re.sub(r"सत्तर|\bsattar\b", "70", text, flags=re.IGNORECASE))
+
+
+def caller_age(text):
+    value = age_text(text)
+    explicit = age(value)
+    if explicit is not None:
+        return explicit
+    match = re.search(
+        r"(?:dad|father|mother|mom|papa|mummy|daughter|son|child|kid|पापा|पिता|माँ|माता|बेटी|बेटा)\s*(?:is |are |ki |की |का )?(\d{1,3})\b",
+        value,
+    )
+    return int(match[1]) if match else None
+
+
+def ages(text):
+    value = age_text(text)
+    result = set()
+    if (years := caller_age(text)) is not None:
+        result.add(years)
+    if re.search(
+        r"\bage[ds]?\b|\bold\b|child|children|minor|senior|उम्र|आयु|साल के|साल की|umar|saal ke",
+        text,
+        re.IGNORECASE,
+    ):
+        for m in re.finditer(
+            r"(?<![\d.])(\d{1,3})\s*(?:year\b|years\b)|(?:age[ds]?|above|below|under|over|उम्र|आयु|umar) (?:of )?(\d{1,3})\b",
+            value,
+        ):
+            result.add(int(m[1] or m[2]))
+    return {
+        (Decimal(n * factor), unit)
+        for n in result
+        if n <= 120
+        for factor, unit in [(1, ""), (12, "month")]
+    }
+
+
 def quantities(text):
     text = re.sub(
         r"(\d+(?:\.\d+)?) million\b",
@@ -37,6 +77,11 @@ def quantities(text):
         lambda m: digits(m[1]) + " ",
         text,
     )
+    text = re.sub(
+        r"\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[ -](one|two|three|four|five|six|seven|eight|nine))?(?= (?:thousand|hundred|lakh|crore|saal|years?|months?))",
+        lambda m: digits(m[0]),
+        text,
+    )
     result = set()
     text = re.sub(
         r"(\d+)\s*(?:to|se|से|-)\s*(\d+) (month|year|day)\b",
@@ -53,11 +98,10 @@ def quantities(text):
 
 def supported(spoken, quote, caller):
     values = quantities(spoken)
-    cited = quantities(quote)
+    cited = quantities(quote) | ages(quote)
     inputs = set().union(*(quantities(q) for q in caller))
     for q in caller:
-        if (years := age(q)) is not None:
-            inputs.update({(Decimal(years), ""), (Decimal(years * 12), "month")})
+        inputs.update(ages(q))
     # Percentages are outputs, never licensed by a caller's suggestion.
     inputs = {pair for pair in inputs if pair[1] != "%"}
     rates = {v for v, u in cited if u == "%"}

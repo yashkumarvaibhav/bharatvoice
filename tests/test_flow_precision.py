@@ -310,3 +310,116 @@ def test_explicit_person_or_team(q):
     from control.conversation import HUMAN_REQUEST
 
     assert HUMAN_REQUEST.search(q)
+
+
+@pytest.mark.parametrize(
+    "q,pid,spoken",
+    [
+        ("मेरे पापा सत्तर साल के हैं।", "casa-p649", "70 की उम्र 60 साल से ज़्यादा है।"),
+        (
+            "papa 70 ke hain",
+            "casa-p649",
+            "70 saal ki umar mein 60 saal ki shart poori hai.",
+        ),
+        (
+            "My daughter is eleven, could she qualify?",
+            "casa-p409",
+            "At 11 years old she is above 10.",
+        ),
+        ("बेटा ग्यारह साल का है", "casa-p431", "11 की उम्र 18 साल से कम है।"),
+        (
+            "चार लाख रुपये, चौदह महीने, घरेलू एफडी",
+            "rates-2-0-10",
+            "₹4,00,000 पर 7.10 प्रतिशत।",
+        ),
+        ("₹3,00,000 से ऊपर", "rates-2-0-10", "तीन लाख से ऊपर दर 7.10 प्रतिशत है।"),
+        (
+            "Four lakh for 14 months, papa 70 ke hain",
+            "rates-2-0-10",
+            "Regular FD par senior citizen rate 7.60 percent hai.",
+        ),
+        (
+            "For a regular domestic FD of forty thousand",
+            "rates-2-0-10",
+            "For ₹40,000 the listed rate is 7.1 percent.",
+        ),
+    ],
+)
+def test_multilingual_restatement(q, pid, spoken):
+    claim = {
+        "passage_id": pid,
+        "say": spoken,
+        "quote": approved_passages()[pid]["text"],
+    }
+    assert not check(claim, q, [])[0]
+
+
+@pytest.mark.parametrize(
+    "q,claims",
+    [
+        (
+            "Compare large and medium lockers in category B",
+            [("rates-4-1-7", "Medium ₹2400"), ("rates-4-1-9", "Large ₹5000")],
+        ),
+        (
+            "Compare RuPay Classic and Platinum fees",
+            [("rates-6-0-10", "Classic ₹349"), ("rates-6-0-9", "Platinum ₹499")],
+        ),
+        (
+            "Rate for euro and pounds in FCNR for three years",
+            [("rates-3-0-18", "EUR 2%"), ("rates-3-0-17", "GBP 4.25%")],
+        ),
+        (
+            "Compare AU CA and Altura revolving interest",
+            [
+                ("rates-5-0-28", "AU CA 2.99% monthly"),
+                ("rates-5-0-28", "Altura 3.75% monthly"),
+            ],
+        ),
+    ],
+)
+def test_independent_rows(q, claims):
+    for pid, spoken in claims:
+        claim = {
+            "passage_id": pid,
+            "say": spoken,
+            "quote": approved_passages()[pid]["text"],
+        }
+        assert not check(claim, q, [])[0]
+
+
+def test_wrong_scope_still_rejected():
+    for q, pid, spoken, rule in [
+        (
+            "My father is seventy, domestic 14 month FD",
+            "rates-2-0-10",
+            "7.1 percent",
+            "senior",
+        ),
+        (
+            "Medium and large lockers in category B",
+            "rates-4-1-7",
+            "Medium ₹2800",
+            "table",
+        ),
+        ("FCNR, pounds and euros, three years", "rates-3-0-17", "GBP 4.80%", "table"),
+        ("Compare AU CA vs Altura interest", "rates-5-0-28", "AU CA 3.75%", "table"),
+        (
+            "My daughter is eleven",
+            "casa-p409",
+            "The threshold is 14 years old.",
+            "number",
+        ),
+    ]:
+        assert (
+            check(
+                {
+                    "passage_id": pid,
+                    "say": spoken,
+                    "quote": approved_passages()[pid]["text"],
+                },
+                q,
+                [],
+            )[0]
+            == rule
+        )
