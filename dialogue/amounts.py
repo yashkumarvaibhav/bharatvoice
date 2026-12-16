@@ -73,3 +73,53 @@ def mention(q):
         if re.search(r"₹|rupee|रुप|paid|pay|salary|कटे|lakh|हज़?ार|hazaar|thousand", q):
             return "context", amounts[0]
     return None
+
+
+# Currency syntax only. Never parse caller intent or choose a tariff here.
+_MONEY = r"(?:[1-9]\d{0,2}(?:,\d{3}){1,2}|[1-9]\d?(?:,\d{2}){1,2},\d{3}|[1-9]\d{3,6})"
+_CURRENCY = r"(?:usd|cad|eur|gbp|inr|rs\.?|dollars?|euros?|pounds?|rupees?|us dollars?|अमेरिकी डॉलर|डॉलर|रुपए|रुपये|यूरो|पाउंड)"
+_PUBLIC_AMOUNT = re.compile(
+    rf"(?<![\w.,])(?:(?P<prefix>[$£€₹]|{_CURRENCY})\s*(?P<value>{_MONEY})|(?P<suffix_value>{_MONEY})\s*(?P<suffix>{_CURRENCY}))(?!\w|[.,]\d|[ -]+\d)"
+)
+
+
+def public_currencies(text):
+    """Split explicitly denominated principals into short scale groups."""
+
+    def scaled(raw):
+        n = int(raw.replace(",", ""))
+        if n >= 100_000_000:
+            return raw
+        words = []
+        for scale, name in (
+            (10_000_000, "crore"),
+            (100_000, "lakh"),
+            (1000, "thousand"),
+            (100, "hundred"),
+            (1, ""),
+        ):
+            part, n = divmod(n, scale)
+            if part:
+                words.append(f"{part} {name}".strip())
+        return " ".join(words)
+
+    def units(match):
+        value = scaled(match["value"] or match["suffix_value"])
+        if match["prefix"]:
+            unit = match["prefix"]
+            return unit + ("" if unit in "$€£₹" else " ") + value
+        return value + " " + match["suffix"]
+
+    normalized = _PUBLIC_AMOUNT.sub(units, text)
+    # A separately stated denomination can modify a grouped principal.
+    # Never exempt an unmarked, ungrouped sequence or normalize a second
+    # number on the strength of the first number's currency sign.
+    if (
+        normalized == text
+        and re.search(r"\b(?:usd|eur|gbp|cad|inr)\b|डॉलर", text)
+        and re.search(r"\b(?:fcnr|fd|deposit)\b|जमा|एफसीएनआर", text)
+    ):
+        normalized = re.sub(
+            r"(?<![\w.,])\d{1,3},\d{3}(?![\w,]|[.]\d)", lambda m: scaled(m[0]), text
+        )
+    return normalized

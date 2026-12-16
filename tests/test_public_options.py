@@ -18,6 +18,16 @@ from tests.test_cache_stream import fake
     [
         (
             [
+                "Value Salary debit card renewal charges?",
+                "वैल्यू सैलरी डेबिट कार्ड के नवीनीकरण का शुल्क?",
+                "Value Salary debit card ka renewal charge?",
+            ],
+            "specific",
+            ["rates-6-0-8:3"],
+            ["349"],
+        ),
+        (
+            [
                 "Value Salary debit card free forever or initially?",
                 "वैल्यू सैलरी डेबिट कार्ड हमेशा मुफ्त है या शुरू में?",
                 "Value Salary debit card hamesha free hai ya shuru mein?",
@@ -110,3 +120,20 @@ def test_three_and_four_choices():
     assert not choices(
         [{"row_id": "rates-7-0-9:2"}, {"row_id": "rates-7-0-10:1"}], {}, "variant"
     )
+
+
+@pytest.mark.parametrize("lang", ["en", "hi", "hinglish"])
+def test_two_prices_do_not_authorize_an_unrequested_delta(lang):
+    q = {
+        "family": "locker",
+        "operation": "compare",
+        "fact": "rent",
+        "shared": {"location_category": ["a", "A"]},
+        "alternatives": [
+            {"fields": {"size": [size, size]}} for size in ("large", "medium")
+        ],
+    }
+    out = run(Book(), q, "A large medium", lang)
+    assert len(out.rows) == 2 and not out.conclusion
+    total = run(Book(), q | {"fact": "total"}, "A large medium", lang)
+    assert "₹8800" in total.conclusion

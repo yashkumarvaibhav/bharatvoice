@@ -273,9 +273,10 @@ class Book:
             strict = part.get("_strict", False)
             if "query" not in part:
                 if strict:
-                    from dialogue.repair import check_claims
+                    from dialogue.repair import check_claims, requested_facts
 
                     check_claims(part.get("claims", []))
+                    requested_facts(part["question"], part["claims"])
                 continue
             if part.get("claims"):
                 raise Invalid("fact")
@@ -581,13 +582,13 @@ def legacy_claim(part):
 
 @cache
 def instructions():
-    return """Use Lookup for FD/FCNR rates and terms, transfer charges, locker rent and incremental savings interest even without directory rows. Omit unstated conditions. Use empty lists and empty ref where inapplicable. Use exact caller evidence per field. Reset only on explicit instruction (* clears a topic). For revise name the prior ref and only changed fields. Alternatives share common fields. Use integer amounts per item, age or customer_category, boolean callable, tenure {value,unit} or {base,increment}. For relative changes use {add:delta}. Use quantity {identical:N} only for identical repeats. Include count for a single priced total. For savings give the full hypothetical amount and stated schedule.
+    return """Use Lookup for FD/FCNR rates and terms, transfer charges, locker rent and incremental savings interest even without directory rows. Emit a partial Lookup even when details are missing. Code will ask. Omit unstated conditions. When public query state is empty use request {"new":[conditions]} or {"compare":[{"new":[conditions]},{"new":[conditions]}]}. No references on a first query. Use exact caller evidence per field. Reset only on explicit instruction (* clears a topic). For a revision use {"revise":"exact prior ref","changes":[changed conditions]}. Copy common conditions into each new alternative. Never infer a count from the number of alternatives. Use integer amounts per item, age or customer_category, boolean callable, tenure {value,unit} or {base,increment}. For relative changes use {add:delta}. Use quantity {identical:N} only for identical repeats. Use fact total for combined charges, difference for subtraction. Include count for a single priced total. For savings give the full hypothetical amount and stated schedule.
 deposit: residency domestic/nre/nro/fcnr, currency inr/usd/eur/gbp/cad, customer_category regular/senior. transfer: channel imps/rtgs/neft, direction outward/inward. locker: size small/medium/large/extra large/file, location_category a/b/c/d.
-For broad options use scope naming the varying field and all requested row IDs. In a Lookup use value "all" for that field only when the caller requests every option.
+Directory notation P # 1 ... / 2 ... means row_id P:1 or P:2. For broad options use scope naming the varying field and all requested row IDs. In a Lookup use value "all" for that field only when the caller requests every option.
 EN “NRE for a year” → new deposit rate, residency nre, tenure 1 year.
 HI “अब अठारह महीने?” → revise deposit_1, tenure 18 months.
 Mix “Ab ek din aur” → revise deposit_2, tenure add 1 day.
-EN “Send 9000 and 12000 via IMPS” → compare transfer total, shared outward imps, two alternatives with amount 9000 and 12000.
+EN “Send 9000 and 12000 via IMPS” → compare transfer total, outward imps for both, two alternatives with amount 9000 and 12000.
 HI “तीन बार बीस हज़ार भेजूँ” → transfer total, outward, amount 20000, quantity {identical:3}.
-Mix “B mein medium aur large ka farak?” → compare locker difference, shared location_category b, sizes medium and large.
+Mix “B mein medium aur large ka farak?” → compare locker difference, location_category b on both, sizes medium and large.
 """

@@ -9,5 +9,15 @@
     "fake_socket": "passed",
     "probes": 8,
     "reviewer": 8
+  },
+  "stage6": {
+    "tests_passed": 1093,
+    "ruff_check": true,
+    "ruff_format": true,
+    "browser_tests": 7,
+    "integration": 11,
+    "fake_socket": "passed",
+    "probes": 8,
+    "reviewer": 8
   }
 }

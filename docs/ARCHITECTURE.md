@@ -2,6 +2,14 @@
 
 All banking, identity verification, card changes, audit events and queues are SIMULATED. The public product corpus is independent of the customer workbook.
 
+## 07m+ · Planning and delivery
+
+The compact path sends one fixed [role and planner prompt](../dialogue/probe.py) and one versioned schema before the variable public evidence and conversation. [Strict plans](../dialogue/plan_schema.py) contain ordered public evidence or lookup parts, personal projections, explicit actions, topic-labelled gaps and questions with options. A lookup uses records such as `{"name":"quantity","value":{"identical":3},"evidence":"three times"}`. The adapter converts these to internal value/evidence pairs before validation. The earlier examples below illustrate that internal form.
+
+The [validator](../dialogue/repair.py) checks a temporary query book. A parsable invalid proposal can use the remaining writer attempt with a closed diagnostic. An invalid repair cannot change a non-callable offer to a callable one. A checked comparison across a single dimension can return [two or three options](../dialogue/options.py) together. Missing information still follows the materiality rule.
+
+The [public boundary](../dialogue/session.py) rejects secret markers and identifiers before converting clearly denominated hypothetical amounts to short scale groups. The [call plan](../control/conversation.py) puts checked public answers before verification. It resolves a gap using caller product evidence and the [local topic table](../dialogue/teams.py), and renders [spoken topics](../dialogue/spoken.py) separately from the closed audit labels. Neither provider can select a bank capability outside Control or authorize a confirmed operation.
+
 ## 07m · Call history, repeated items and savings interest
 
 [Query history](../dialogue/queries.py) resolves every member before [material selection](../dialogue/material.py). The first query in a family may use published defaults. If that yields an answer, the history records its quoted offer separately from the caller's conditions. A follow-up can continue that offer but cannot introduce new defaults. If a reset or an earlier unanswered question leaves a material field open, code asks about it.

@@ -40,6 +40,8 @@ def check_selection(entry):
 def detail(exc):
     if isinstance(exc, Violation):
         return exc.detail
+    if isinstance(exc, Invalid) and exc.key == "reference":
+        return "Invalid prior reference or comparison. With empty history use new for one item or compare with at least two new items. Otherwise select a printed member reference."
     if isinstance(exc, Invalid):
         return f"Invalid or inconsistent query field: {exc.key}. Check the enum, reference and exact caller evidence."
     if isinstance(exc, ValidationError):
@@ -61,6 +63,13 @@ def detail(exc):
             "row_id",
             "operation",
             "scope",
+            "request",
+            "new",
+            "changes",
+            "compare",
+            "revise",
+            "retain",
+            "return_to_previous",
             "family",
             "fact",
             "ref",
@@ -143,3 +152,66 @@ def preserves(old, new):
                     ):
                         return False
     return True
+
+
+def check_agenda(parts, caller):
+    """Require a public disposition for each part of a mixed information turn."""
+    from dialogue.questions import split
+    from dialogue.routing import general_charge
+
+    personal = [p for p in parts if p["type"] == "personal"]
+    if not personal:
+        return
+    spans = split(caller)
+    if len(spans) == 1 and general_charge(caller) and len(parts) == 1:
+        raise Violation(
+            "coverage",
+            "General product charges are public. Use a query, cited evidence or an unsupported topic.",
+        )
+    if len(spans) > 1 and any(s.private and not general_charge(s.text) for s in spans):
+        for s in spans:
+            if s.private and not general_charge(s.text):
+                continue
+            words = set(s.text.casefold().split())
+            if not any(
+                words & set(p["question"].casefold().split())
+                for p in parts
+                if p["type"] == "not_in_kb"
+                or p["type"] == "public"
+                and (p.get("query") or p.get("claims"))
+            ):
+                raise Violation(
+                    "coverage",
+                    "A public part is missing or unresolved. Include its evidence or a partial Lookup alongside the personal intent. Do not ask for verification.",
+                )
+
+
+def requested_facts(question, claims):
+    """Look for material units in cited evidence, never in model prices."""
+    import re
+
+    from dialogue.answers import approved_passages
+    from dialogue.bound import index
+
+    texts = []
+    for claim in claims:
+        if "row_id" in claim:
+            r = index()[0].get(claim["row_id"])
+            if r:
+                texts.append(r["display_text"])
+        else:
+            texts.append(approved_passages()[claim["passage_id"]]["text"])
+    source = " ".join(texts).lower()
+    for name, asked, required in [
+        ("percentage", r"percent(?:age)?|प्रतिशत|फ़?ीसदी|%", r"%|percent"),
+        (
+            "cap",
+            r"\b(?:cap|capped|ceiling|upper limit)\b|अधिकतम|ऊपरी सीमा",
+            r"max(?:imum)?|up to|cap|ceiling|limit",
+        ),
+    ]:
+        if re.search(asked, question.lower()) and not re.search(required, source):
+            raise Violation(
+                "coverage",
+                f"Evidence is missing the requested {name}. Supply all applicable claims or identify the missing part.",
+            )

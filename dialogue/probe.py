@@ -511,6 +511,12 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 p.get("claims", []), context, focus, diag["conflicts"]
             )
             scope = p.get("scope", "specific")
+            # An initial waiver and the continuing tariff form a single
+            # schedule. Even an isolated row must state the later condition.
+            if p.get("_strict") and len(claims) == 1 and not p.get("operation"):
+                anchor = bound.index()[0].get(claims[0].get("row_id"))
+                if anchor and "occurrence" in anchor["conditions"]:
+                    scope = "occurrence"
             if (
                 structured
                 and scope != "specific"
@@ -779,7 +785,7 @@ def propose(model, q, lang, history, complete, schema, make_part):
                     followup
                     and len(parts) == 1
                     and (
-                        not p.get("team")
+                        not (p.get("topic") or p.get("team"))
                         or p.get("team") == "General"
                         or question.strip(" ?।.") not in caller
                         or resolve_team(caller, state) == "General"
@@ -791,10 +797,16 @@ def propose(model, q, lang, history, complete, schema, make_part):
                     ask(question)
                     diag["outcomes"].append("clarify")
                 else:
-                    target = resolve_team(question, prior, p.get("team"))
+                    topic = p.get("topic", "")
+                    target = resolve_team(question, prior, topic=topic)
                     diag["writer_gaps"].append(target)
                     diag["outcomes"].append("not_in_kb")
-                    result.append(part(question, "not_in_kb", offer(lang, target)))
+                    result.append(
+                        replace(
+                            part(question, "not_in_kb", offer(lang, target)),
+                            topic=topic,
+                        )
+                    )
             elif not lines:
                 ask(question, failed())
         if blocks:
@@ -847,14 +859,17 @@ def propose(model, q, lang, history, complete, schema, make_part):
         if history is not None:
             history.append((caller, speech or ""))
             del history[:-12]
-        if (
-            ready
-            and (publish := current_claim.get())
-            and result[0].reply
-            and result[0].reply.citations
-        ):
+        first = next(
+            (
+                p.reply
+                for p in result
+                if p.kind == "public" and p.reply.kind == "answer" and p.reply.citations
+            ),
+            None,
+        )
+        if ready and first and (publish := current_claim.get()):
             mark("first_claim")
-            publish(ready, lang, result[0].reply.citations[0])
+            publish(ready, lang, first.citations[0])
         state.remember([b["row"] for b in diag["bindings"]])
         diag["status"] = "checked"
         return result

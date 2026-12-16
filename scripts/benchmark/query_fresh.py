@@ -26,17 +26,35 @@ from scripts.speech_scores import stats
 from voice.early import current_claim
 
 CASES = Path("tests/fixtures/query-cases.jsonl")
-CAP = 100_000_000
+CAP = 150_000_000
+EXTRA = Path("tests/fixtures/expanded-calls.jsonl")
 LEDGER = Path.home() / ".local/state/bharatvoice/07m-validation"
 
 
 def fixed_wire(query):
-    """Encode the frozen oracle's identical repeats in the new writer format."""
-    shared = query.get("shared", {})
-    if "quantity" not in shared:
-        return query
-    count, span = shared["quantity"]
-    return query | {"shared": shared | {"quantity": [{"identical": count}, span]}}
+    """Translate the unchanged 07k fixtures into the strict provider contract."""
+
+    def item(m):
+        conditions = []
+        for k, (v, span) in (query["shared"] | m.get("fields", {})).items():
+            value = {"identical": v} if k == "quantity" else v
+            conditions.append({"name": k, "value": value, "evidence": span})
+        if ref := m.get("ref") or query.get("ref"):
+            if conditions:
+                return {"revise": ref, "changes": conditions}
+            return {
+                "return_to_previous"
+                if query["operation"] == "return_to_previous"
+                else "retain": ref
+            }
+        return {"new": conditions}
+
+    request = (
+        {"compare": [item(m) for m in query["alternatives"]]}
+        if query.get("alternatives")
+        else item({})
+    )
+    return {"family": query["family"], "fact": query["fact"], "request": request}
 
 
 def gold(book, t, lang):
@@ -98,19 +116,69 @@ def grade(t, expected, actual, language):
     return answer, errors, sorted(a.keys() | b.keys())
 
 
-def recheck_group(case):
-    """Entire classes, including their follow-ups. No selection by outcome or ID."""
-    first = case["turns"][0]
-    q = first["query"]
-    return bool(
-        q.get("alternatives")
-        or "quantity" in q.get("shared", {})
-        or isinstance(first["expected"], str)
-        and first["expected"] != "absent"
+def expanded_match(turn, view, heard, lang):
+    import re
+
+    from dialogue.spoken import local_sentence
+
+    text = view["text"]
+    required = turn["required"]
+    if view["kind"] != turn["kind"] or not all(
+        re.search(pattern, text, re.IGNORECASE) for pattern in required
+    ):
+        return False
+    if turn["team"] and view["team"] != turn["team"]:
+        return False
+    if not set(turn["sources"]) <= {p["id"] for p in view["sources"]}:
+        return False
+    if heard and (len(heard) > 1 or not text.startswith(heard[0])):
+        return False
+    if view["kind"] == "verify" and (
+        not heard or text.lower().find(required[0]) > text.lower().find(required[-1])
+    ):
+        return False
+    if turn["category"] == "unavailable" and "%" in text:
+        return False
+    return (
+        view["language"] == lang
+        and local_sentence(text, lang)
+        and "enquiry" not in text
     )
 
 
-def evaluate(paid, recheck=False):
+def resume_calls(cases, rows, prior, spent, field_n, misses):
+    """Restore an immutable prefix, counting the entire cost of timed-out requests."""
+    upper = sum(
+        r["usage"]["nanodollars"]
+        + r["usage"]["unreceipted_bound"]
+        + r["usage"]["write_uncertainty"]
+        for r in rows
+    )
+    if spent != prior + upper:
+        raise RuntimeError("Unreconciled 07m checkpoint")
+    completed = 0
+    for i, case in enumerate(cases):
+        if completed == len(rows):
+            return cases[i:]
+        book = Book()
+        for n, t in enumerate(case["turns"], 1):
+            if completed >= len(rows):
+                raise RuntimeError("Checkpoint splits a call")
+            r = rows[completed]
+            if (r["case"], r["turn"]) != (case["id"], n):
+                raise RuntimeError("Unexpected checkpoint order")
+            if "query" in t:
+                expected, _ = gold(book, t, case["language"])
+                errors = r["query_errors"]
+                # Every unexpected key is necessarily in the error list.
+                keys = flatten(expected).keys() | set(errors)
+                field_n.update(k.split(".")[0] for k in keys)
+                misses.update(k.split(".")[0] for k in errors)
+            completed += 1
+    raise RuntimeError("Pass already complete")
+
+
+def evaluate(paid, expanded=False):
     if paid and (os.getenv("CI") or os.getenv("GITHUB_ACTIONS")):
         raise RuntimeError("No paid CI")
     if (
@@ -120,8 +188,15 @@ def evaluate(paid, recheck=False):
     ):
         raise RuntimeError("Paid smoke limited to frozen synthetic calls")
     cases = rubrics.read(CASES)
-    if recheck:
-        cases = [c for c in cases if recheck_group(c)]
+    if expanded:
+        if (
+            hashlib.sha256(EXTRA.read_bytes()).hexdigest()
+            != "d13a8f0c03592040a05961f154a45ff0a5c44f5783e566c096be6f311701f6f8"
+        ):
+            raise RuntimeError("Expanded fixtures must be frozen")
+        cases += rubrics.read(EXTRA)
+    if paid and not expanded:
+        raise RuntimeError("Only the final expanded pass remains")
     prior = 0
     size = sum(len(c["turns"]) for c in cases)
     model = product_writer(os.environ["BV_KB_DSN"])
@@ -156,22 +231,38 @@ def evaluate(paid, recheck=False):
             rubrics.development_headers()
             model.evaluation_headers = rubrics.development_headers
             ledger = LEDGER / "charges.sqlite3"
-            filename = "receipts.jsonl"
-            if recheck:
-                if (
-                    not ledger.is_file()
-                    or len((LEDGER / filename).read_text().splitlines()) != 78
-                ):
-                    raise RuntimeError("Full run ledger and receipts required")
-                filename = "recheck.jsonl"
+            if (
+                not ledger.is_file()
+                or len((LEDGER / "receipts.jsonl").read_text().splitlines()) != 78
+            ):
+                raise RuntimeError("The prior 07m ledger and receipts are required")
+            filename = "expanded.jsonl"
+            budget.configure_demo(ledger, 15, 15)
+            spent = sum(r[3] for r in budget.totals())
+            prior = 60_284_015
+            path = LEDGER / filename
+            if path.exists():
+                # Only recognized, complete call boundaries may be continued.
+                digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                if digest not in {
+                    "be6978f83d848eb3dcaf945d83a45b3ff2457379ae917081b9bf6321f75fa757",
+                    "fdbca382c59c249b8067c6e4f1bb3ec00168858b8495ad5d1d12ea7f61d95f1f",
+                }:
+                    raise RuntimeError("Unexpected or complete checkpoint")
+                rows.extend(json.loads(line) for line in path.read_text().splitlines())
+                cases = resume_calls(cases, rows, prior, spent, field_n, misses)
+                attempts.extend(r["usage"] for r in rows)
+                (LEDGER / f"expanded-resume-{digest}").touch(exist_ok=False)
+                checkpoint = stack.enter_context(path.open("a"))
+                pilot = totals(attempts)["upper_usd"] * size * 1.3 / len(rows)
             else:
-                LEDGER.mkdir(parents=True, mode=0o700, exist_ok=False)
-            budget.configure_demo(ledger, 10, 10)
-            prior = sum(r[3] for r in budget.totals())
-            checkpoint = stack.enter_context((LEDGER / filename).open("x"))
+                if spent != prior:
+                    raise RuntimeError("Unexpected cumulative 07m ledger")
+                checkpoint = stack.enter_context(path.open("x"))
         else:
             stack.enter_context(patch.object(budget, "reserve", return_value=1))
             stack.enter_context(patch.object(budget, "settle", return_value=0))
+        prefix_size = len(attempts)
         real = cache_writer.receive
 
         def receive(model, provider, url, request, *args):
@@ -183,13 +274,15 @@ def evaluate(paid, recheck=False):
             )
             if paid:
                 return real(model, provider, url, request, *args)
+            if "parts" in turn:
+                return json.dumps({"parts": turn["parts"]}), {}
             return json.dumps(
                 {
                     "parts": [
                         {
                             "question": turn["say"],
                             "type": "public",
-                            "query": fixed_wire(turn["query"]),
+                            "answer": fixed_wire(turn["query"]),
                         }
                     ]
                 }
@@ -225,29 +318,34 @@ def evaluate(paid, recheck=False):
                     assert not any(
                         s["stage"] == "embedding" and s.get("prompt") for s in samples
                     )
-                    answer, errors, keys = grade(
-                        turn,
-                        expected,
-                        actual if actual.serial > serial else Book(),
-                        view.get("language", call.session.language),
-                    )
-                    field_n.update(k.split(".")[0] for k in keys)
-                    misses.update(k.split(".")[0] for k in errors)
-                    correct = (
-                        view["kind"] == answer.reply.kind
-                        and view["text"] == answer.reply.text
-                        and {p["id"] for p in view["sources"]}
-                        == {p["id"] for p in answer.reply.citations}
-                        and (not heard or heard == [view["text"]])
-                    )
+                    extra = "parts" in turn
+                    if extra:
+                        correct = expanded_match(turn, view, heard, case["language"])
+                        errors = []
+                    else:
+                        answer, errors, keys = grade(
+                            turn,
+                            expected,
+                            actual if actual.serial > serial else Book(),
+                            view.get("language", call.session.language),
+                        )
+                        field_n.update(k.split(".")[0] for k in keys)
+                        misses.update(k.split(".")[0] for k in errors)
+                        correct = (
+                            view["kind"] == answer.reply.kind
+                            and view["text"] == answer.reply.text
+                            and {p["id"] for p in view["sources"]}
+                            == {p["id"] for p in answer.reply.citations}
+                            and (not heard or heard == [view["text"]])
+                        )
                     usage = totals(writers) if paid else {}
                     row = {
                         "case": case["id"],
-                        "turn": expected.serial,
+                        "turn": 1 if extra else expected.serial,
                         "query_errors": errors,
                         "observed": diag.get("queries", []),
-                        "expected_question": answer.field,
-                        "expected_rows": answer.rows,
+                        "expected_question": "" if extra else answer.field,
+                        "expected_rows": [] if extra else answer.rows,
                         "validation_errors": [
                             w["query_error"] for w in writers if "query_error" in w
                         ],
@@ -268,27 +366,31 @@ def evaluate(paid, recheck=False):
                         ],
                         "usage": usage,
                     }
+                    if extra:
+                        row["category"] = turn["category"]
+                        row["sources"] = [p["id"] for p in view["sources"]]
+                        row["team"] = view["team"]
+                        row["query_errors"] = None
+                    # Only public, validated openings for synthetic requests.
+                    # No bank reply, verification prompt or raw model body.
+                    row["public_openings"] = heard
                     rows.append(row)
                     if checkpoint:
                         print(json.dumps(row), file=checkpoint, flush=True)
                     if not paid:
-                        assert len(writers) == 1 and correct and not errors, (
-                            row,
-                            view["text"],
-                            answer.reply.text,
-                        )
-                    if paid and len(rows) == 1 and usage["prompt"]:
-                        pilot = usage["upper_usd"] * size * 1.3
+                        assert correct and not errors and 1 <= len(writers) <= 2, row
+                    if paid and len(rows) <= 5:
+                        pilot = totals(attempts)["upper_usd"] * size * 1.3 / len(rows)
+                    # Forecast includes retries. The ledger independently
+                    # reserves cold input, schema and maximum output every time.
                     stopped = paid and (
-                        not writers
-                        or pilot is None
-                        or pilot > (CAP - prior) / 1e9
+                        pilot is None
                         or any(
                             w["status"]
                             in (400, 401, 403, 404, 429, "budget", "ConnectError")
                             for w in writers
                         )
-                        or sum(not w.get("prompt") for w in attempts) >= 3
+                        or sum(not w.get("prompt") for w in attempts[prefix_size:]) >= 3
                     )
                     if stopped:
                         break
@@ -305,7 +407,7 @@ def evaluate(paid, recheck=False):
             "cases": len({r["case"] for r in rows}),
             "turns": n,
             "planned": size,
-            "query_correct": sum(not r["query_errors"] for r in rows),
+            "query_correct": sum(r["query_errors"] == [] for r in rows),
             "fields": {k: [v - misses[k], v] for k, v in sorted(field_n.items())},
             "final_correct": sum(r["correct"] for r in rows),
             "clarifications": sum(r["kind"] == "clarify" for r in rows),
@@ -341,6 +443,6 @@ def evaluate(paid, recheck=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--paid", action="store_true")
-    parser.add_argument("--recheck", action="store_true")
+    parser.add_argument("--expanded", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(evaluate(args.paid, args.recheck), indent=2))
+    print(json.dumps(evaluate(args.paid, args.expanded), indent=2))

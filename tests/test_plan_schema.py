@@ -42,18 +42,16 @@ def test_all_schema_objects_closed_and_required():
 def test_closed_queries(lang, words):
     lookup = {
         "family": "deposit",
-        "operation": "new",
         "fact": "rate",
-        "ref": "",
-        "alternatives": [],
-        "reset": [],
-        "shared": [
-            {
-                "name": "tenure",
-                "value": {"value": 6, "unit": "month"},
-                "evidence": words,
-            }
-        ],
+        "request": {
+            "new": [
+                {
+                    "name": "tenure",
+                    "value": {"value": 6, "unit": "month"},
+                    "evidence": words,
+                }
+            ]
+        },
     }
     parts = [
         {"type": "public", "question": words, "answer": lookup},
@@ -121,20 +119,18 @@ def strict_price(words, amount=12000000, months=37, callable_=False):
         "answer": {
             "family": "deposit",
             "fact": "rate",
-            "operation": "new",
-            "ref": "",
-            "reset": [],
-            "alternatives": [],
-            "shared": [
-                {"name": k, "value": v, "evidence": words}
-                for k, v in {
-                    "residency": "domestic",
-                    "amount": amount,
-                    "tenure": {"value": months, "unit": "month"},
-                    "callable": callable_,
-                    "customer_category": "regular",
-                }.items()
-            ],
+            "request": {
+                "new": [
+                    {"name": k, "value": v, "evidence": words}
+                    for k, v in {
+                        "residency": "domestic",
+                        "amount": amount,
+                        "tenure": {"value": months, "unit": "month"},
+                        "callable": callable_,
+                        "customer_category": "regular",
+                    }.items()
+                ]
+            },
         },
     }
 
@@ -181,3 +177,32 @@ def test_schema_repair_uses_field_without_echoing_payload(monkeypatch):
     assert len(requests) == 2 and "7.20%" in reply.text
     hint = requests[-1][1]["messages"][-1]["content"]
     assert "Schema error" in hint and "untrusted" not in hint
+
+
+def test_fresh_member_has_no_reference_or_reset_slots():
+    from dialogue.plan_schema import New
+
+    assert set(New.model_fields) == {"new"}
+    q = strict_price("fourteen months", months=14)
+    q["answer"]["request"]["ref"] = "deposit_1"
+    with pytest.raises(ValidationError):
+        Plan(parts=[q])
+
+
+def test_checkpoint_preserves_field_counts():
+    from scripts.benchmark.query_fresh import CASES, fixed_wire, flatten, gold, rubrics
+
+    for case in rubrics.read(CASES):
+        book = Book()
+        actual = Book()
+        for t in case["turns"]:
+            part = {
+                "type": "public",
+                "question": t["say"],
+                "answer": fixed_wire(t["query"]),
+            }
+            wire = parse(json.dumps({"parts": [part]}), caller=t["say"])
+            got = actual.resolve(wire["parts"][0]["query"], t["say"], wire=True)
+            actual.save(got)
+            expected, _ = gold(book, t, case["language"])
+            assert flatten(expected) == flatten(got)

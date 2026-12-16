@@ -7,7 +7,7 @@ from dialogue.answers import Reply, approved, approved_passages
 from dialogue.material import lookup
 from dialogue.queries import UNKNOWN, Invalid, Term
 from dialogue.query_questions import question
-from dialogue.row_speech import choose, period, sentence
+from dialogue.row_speech import choose, period, query_sentence
 from dialogue.tariffs import number
 
 
@@ -110,7 +110,7 @@ def calculate(fact, amounts, lang, rates):
                 f"Option {winners} mein sabse {'kam charge' if low else 'zyada rate'} hai.",
             )
         )
-    if len(amounts) == 2 or fact == "difference":
+    if fact == "difference" or (len(amounts) == 2 and fact in ("cheapest", "highest")):
         delta = max(amounts) - min(amounts)
         label = (
             number(delta)
@@ -179,7 +179,7 @@ def execute(entry, lang):
             continue
         # A common price across several slabs still has just one multiplier.
         operands.extend(r["id"] for r in match.applicable)
-        text = " ".join(sentence(r, lang) for r in match.applicable)
+        text = " ".join(query_sentence(r, lang) for r in match.applicable)
         text += alternative(lang, row, match.alternative)
         if row["unit"] in ("INR", "%") and q.fact != "minimum":
             count = m["quantity"] if type(m.get("quantity")) == int else 1

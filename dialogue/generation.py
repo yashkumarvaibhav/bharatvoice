@@ -422,6 +422,7 @@ class Part:
     reply: Reply | None
     field: str = ""
     origin: int = 0
+    topic: str = ""
 
 
 def checked(part, q, lang, context, diagnostic=None):

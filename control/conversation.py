@@ -375,6 +375,8 @@ class Conversation:
         self.remaining = sorted(
             (i for i in self.items if i.outcome == "pending" or i in held),
             key=lambda i: (
+                # Drain checked public speech before any verification pause.
+                0 if i.checked and i.checked.kind == "answer" else 1,
                 i.private,
                 i.field in ACTIONS if self.planned else bool(ACTION.search(i.text)),
             ),
@@ -434,7 +436,10 @@ class Conversation:
                 )
             elif gap:
                 target = resolve_team(
-                    span or part.question, self.state, holding=self.holding
+                    span or part.question,
+                    self.state,
+                    holding=self.holding,
+                    topic=part.topic,
                 )
                 reviewed.append(replace(part, reply=replace(part.reply, queue=target)))
             else:

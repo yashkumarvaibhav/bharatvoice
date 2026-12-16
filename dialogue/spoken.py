@@ -12,7 +12,20 @@ from kb.retrieve import UNSAFE
 
 def local_sentence(text, lang):
     lines = re.split(r"(?<=[?!।])\s+|(?<!Rs)(?<!p\.a)\.\s+", text.strip())
-    return all(language_ok(line, lang) for line in lines if line)
+    return all(
+        language_ok(line, lang)
+        or (
+            lang == "hinglish"
+            and not re.search("[अ-ह]", line)
+            and re.search(
+                r"\b(?:karegi|karega|karo|karenge|kariye|sakti|bataiye|kijiye|jodti|milega)\b",
+                line,
+                re.IGNORECASE,
+            )
+        )
+        for line in lines
+        if line
+    )
 
 
 # Presence of a restriction is material in either language. Never convert a
@@ -36,6 +49,45 @@ GUARDS = (
 
 def translation(source, spoken, lang):
     """The original contiguous passage is checked by bound.bind first."""
+    amount = re.fullmatch(
+        r"(Minimum|Maximum) (deposit|loan|investment|balance)(?: amount)?:\s*(?:Rs\.?|INR|₹)\s*([\d,]+)[.]?",
+        source,
+        re.IGNORECASE,
+    )
+    if amount:
+        limit, product, price = amount.groups()
+        minimum = limit.lower() == "minimum"
+        label = choose(lang, limit, "न्यूनतम" if minimum else "अधिकतम", limit)
+        noun = {"deposit": "जमा", "loan": "ऋण", "investment": "निवेश", "balance": "बैलेंस"}[
+            product.lower()
+        ]
+        return choose(
+            lang,
+            source,
+            f"{label} {noun} राशि ₹{price} है।",
+            f"{label} {product} amount ₹{price} hai.",
+        )
+    # Complete a published two-part tariff from the original body even
+    # when the proposed translation omitted the ceiling. No caller parsing.
+    capped = re.fullmatch(
+        r"(Thereafter )?([\d.]+%) of (AMB|AQB) shortfall, maximum (?:Rs\.?|₹)\s*([\d,]+)( per month)?[.]?",
+        source,
+        re.IGNORECASE,
+    )
+    if capped and lang != "en":
+        after, rate, basis, cap, monthly = capped.groups()
+        return choose(
+            lang,
+            source,
+            ("उसके बाद " if after else "")
+            + f"{basis} में कमी पर {rate} शुल्क है, "
+            + ("हर महीने " if monthly else "")
+            + f"अधिकतम ₹{cap}।",
+            ("Uske baad " if after else "")
+            + f"{basis} ki kami par {rate} charge hai, "
+            + ("har mahine " if monthly else "")
+            + f"maximum ₹{cap}.",
+        )
     if (
         not spoken
         or not local_sentence(spoken, lang)

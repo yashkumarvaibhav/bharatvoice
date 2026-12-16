@@ -1199,6 +1199,15 @@ def prefer_sheet(claims, frame, q, events):
             source = approved_passages()[row["source_passages"][0]]
         else:
             heading = key(source["section"][0]) if source["section"] else ""
+            # The balance on which a penalty is based is not itself a
+            # required balance. A dated minimum cannot replace a charge.
+            if re.search(
+                r"shortfall|non.maintenance|penalt|charges?|%",
+                source["text"],
+                re.IGNORECASE,
+            ):
+                output.append(c)
+                continue
             if not (
                 "savings" in heading
                 and re.search(

@@ -9,6 +9,17 @@ from dialogue.query_executor import run
 from scripts.benchmark.query_edges import query
 
 
+def readback_labels(labels, lang):
+    hindi = {
+        "Medium": "मीडियम",
+        "Large": "बड़े",
+        "category C": "श्रेणी C",
+        "Outward": "भेजने",
+        "non-callable": "नॉन-कॉलेबल",
+    }
+    return [hindi.get(label, label) for label in labels] if lang == "hi" else labels
+
+
 def months(n):
     return {"value": n, "unit": "month"}
 
@@ -98,7 +109,7 @@ def test_change_one_field(script, index, op):
     )
     assert set(e.inherited[0].values()) == {family + "_1"}
     assert out.reply.citations and all(
-        fragment in out.reply.text for fragment in spoken
+        fragment in out.reply.text for fragment in readback_labels(spoken, LANGS[index])
     )
 
 
@@ -244,7 +255,9 @@ def test_independent_alternatives(
         alternatives=[{"fields": {dimension: [v, "fixture"]}} for v in values],
     )
     result = run(Book(), q, "fixture", lang, wire=True)
-    assert len(result.rows) == 2 and all(label in result.reply.text for label in labels)
+    assert len(result.rows) == 2 and all(
+        label in result.reply.text for label in readback_labels(labels, lang)
+    )
     if family != "deposit":
         q["shared"]["quantity"] = [{"identical": 2}, "fixture"]
         assert run(Book(), q, "fixture", lang, wire=True).field == "repeat"

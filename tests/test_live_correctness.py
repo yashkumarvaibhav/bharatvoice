@@ -14,7 +14,7 @@ from dialogue.probe import COMPACT_SYSTEM
 from kb import compact
 from tests.test_binding import draft, raw
 from tests.test_cache_stream import QUESTION, VALID, fake
-from tests.test_inherit import LANGS, SCRIPTS
+from tests.test_inherit import LANGS, SCRIPTS, readback_labels
 from voice.early import current_claim
 
 
@@ -522,7 +522,7 @@ def test_implicit_revision_on_product_wire(live, monkeypatch, script, lang):
         current_claim.reset(token)
     assert len(requests) == 2 and heard == [one["text"], two["text"]]
     assert two["sources"] and two["kind"] == "answer"
-    assert all(x in two["text"] for x in spoken)
+    assert all(x in two["text"] for x in readback_labels(spoken, lang))
     assert live.session.public_history.queries.serial == 2
 
 
@@ -556,3 +556,47 @@ def test_total_cannot_silently_price_one_unit(live, monkeypatch, family, fields)
     assert len(requests) == 2 and not heard and view["kind"] == "clarify"
     assert "quantity" in requests[-1][1]["messages"][-1]["content"]
     assert "₹" not in view["text"] and not view["sources"]
+
+
+@pytest.mark.parametrize(
+    "lang,personal,public",
+    [
+        ("en", "Check my savings balance", "What is the domestic FD minimum?"),
+        ("hi", "मेरे बचत खाते का बैलेंस बताएं", "घरेलू एफडी की न्यूनतम राशि क्या है?"),
+        (
+            "hinglish",
+            "Mera savings balance batao",
+            "Domestic FD ki minimum rakam kya hai?",
+        ),
+    ],
+)
+def test_repair_public_before_verification(live, monkeypatch, lang, personal, public):
+    live.session.language = lang
+    owned = {"type": "personal", "question": personal, "intent": "account.balance"}
+    unresolved = {
+        "type": "clarify",
+        "question": public,
+        "clarify": "Which product?",
+        "options": [],
+    }
+    resolved = {
+        "type": "public",
+        "question": public,
+        "answer": {
+            "family": "deposit",
+            "fact": "minimum",
+            "request": {
+                "new": [{"name": "residency", "value": "domestic", "evidence": public}]
+            },
+        },
+    }
+    requests = fake(monkeypatch, [raw(owned, unresolved), raw(owned, resolved)])
+    heard = []
+    token = current_claim.set(lambda text, *_: heard.append(text))
+    try:
+        view = live.step(live.cursor, "turn", personal + "? " + public)
+    finally:
+        current_claim.reset(token)
+    assert len(requests) == 2 and view["kind"] == "verify"
+    assert len(heard) == 1 and "1,000" in heard[0] and view["text"].startswith(heard[0])
+    assert view["sources"] and live.proof is None

@@ -12,6 +12,10 @@ def dimensions(row):
 
 def choices(claims, frame, axis):
     """Return one axis only. No cross-product of unconfirmed dimensions."""
+    # On an explicit comparison the varying field is the question,
+    # not a filter selecting just the first member mentioned.
+    if axis not in ("variant", "options"):
+        frame = {k: v for k, v in frame.items() if k != axis}
     table = bound.index()[0]
     selected = [table.get(c.get("row_id")) for c in claims]
     if not all(selected) or not selected:
@@ -79,7 +83,28 @@ def choices(claims, frame, axis):
 def sentence(rows, lang):
     """All labels and complete values come from the checked cells."""
     slots = [values(r, lang) for r in rows]
-    for slot in slots:
+    for row, slot in zip(rows, slots, strict=True):
+        if row["product"] == "cheque return" and lang != "en":
+            outward = row["conditions"]["direction"] == "outward"
+            savings = row["variant"] == "Savings Accounts"
+            account = choose(
+                lang,
+                "",
+                "बचत खाते" if savings else "चालू या ओवरड्राफ्ट खाते",
+                "savings account" if savings else "current ya overdraft account",
+            )
+            direction = choose(
+                lang,
+                "",
+                "जावक" if outward else "आवक",
+                "outward" if outward else "inward",
+            )
+            slot["product"] = choose(
+                lang,
+                "",
+                f"{account} में {direction} चेक वापसी",
+                f"{account} mein {direction} cheque return",
+            )
         slot["value"] = tariff_text(slot["value"], lang)
     attr = slots[0]["attribute"]
     if all("occurrence" in r["conditions"] for r in rows):

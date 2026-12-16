@@ -60,7 +60,7 @@ D-054 adds [public retrieval](../kb/retrieve.py), [grounded generation](../dialo
 [private routing and citation tests](../tests/test_grounded.py) and a [local product speech harness](../scripts/benchmark/product_voice.py).
 See [updated evaluation](EVALUATION.md) and [fix receipts](../bench/results-07b/fix/). Independent after-fix scoring and human listening remain open.
 
-[07m inheritance](reports/07m-inherit.md) covers T2, T3, M2 and TC2. See [call history](../dialogue/queries.py) and [generated scripts](../tests/test_inherit.py).
+[07m+ planning and speech](reports/07m-inherit.md) covers T2, T3, M2, TC1, TC2, TC8 and parts of E2, G2 and G5. See [history](../dialogue/queries.py), [schema](../dialogue/plan_schema.py), [small choices](../dialogue/options.py), [spoken claims](../dialogue/spoken.py), [repair](../dialogue/repair.py), [routing](../dialogue/routing.py), [multilingual scripts](../tests/test_inherit.py), [new calls](../tests/fixtures/expanded-calls.jsonl) and [results](../bench/results-07m/final/).
 
 [07l material conditions](reports/07l-material-clarify.md) covers T2, T3, M2, TC2 and E2 in part. See [candidate selection](../dialogue/material.py), [clarifications](../dialogue/query_questions.py) and [omission oracle](../scripts/benchmark/material_edges.py).
 

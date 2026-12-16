@@ -225,11 +225,13 @@ def additional(row, turns, test):
         if queries:
             from dialogue.incremental import rate_label
             from dialogue.queries import incremental_ids
-            from dialogue.row_speech import sentence
+            from dialogue.row_speech import query_sentence
 
             for rid in query_rows:
                 tariff = index()[0].get(rid)
-                render_query = rate_label if rid in incremental_ids() else sentence
+                render_query = (
+                    rate_label if rid in incremental_ids() else query_sentence
+                )
                 test(
                     "R1c",
                     bool(

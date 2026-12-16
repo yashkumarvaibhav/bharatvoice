@@ -1,0 +1,15 @@
+{
+  "method": "Whitespace tokens excluding schema, KB and variable state",
+  "b79f292": 1170,
+  "bca4f1e": 1411,
+  "before_checkpoint": 581,
+  "before_checkpoint_sha256": "759ece6976456ad107bf86afa6d60d0c80e4f3ca5b4a88f3c7293d4ebfdb7e38",
+  "before_checkpoint_schema_bytes": 5350,
+  "before_checkpoint_schema_sha256": "24641799e9d9b6625da0436e6770a334ce3daa2f657a2bb4624f274cb9e6c41e",
+  "final": 637,
+  "prefix_sha256": "08e384f97fcdd2790d26dcd648ca0ffdce86213dd6d37cbcdf002f368d6ca19d",
+  "schema_bytes": 6298,
+  "schema_sha256": "447555ca2580c0a8019b7d410cc2292d3cd19cd9dfc7c2f1ba3a465287c2709b",
+  "continuation_words": 602,
+  "continuation_sha256": "c4ade1bd9c99d4635d89fe962ab1944d2ec6590e279b7573e904acba8495e5c1"
+}

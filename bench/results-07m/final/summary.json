@@ -1,0 +1,138 @@
+{
+  "bank": "SIMULATED",
+  "old": {
+    "calls": 60,
+    "complete_calls": 47,
+    "turns": 78,
+    "final": 57,
+    "necessary": 3,
+    "wrong_question": 3,
+    "unnecessary": 16,
+    "openings": 56,
+    "requests": 99,
+    "ms": {
+      "n": 78,
+      "p50": 2847,
+      "p95": 7607
+    }
+  },
+  "new": {
+    "calls": 30,
+    "complete_calls": 19,
+    "turns": 30,
+    "final": 19,
+    "necessary": 0,
+    "wrong_question": 0,
+    "unnecessary": 5,
+    "openings": 19,
+    "requests": 34,
+    "ms": {
+      "n": 30,
+      "p50": 2415,
+      "p95": 5140
+    }
+  },
+  "all": {
+    "calls": 90,
+    "complete_calls": 66,
+    "turns": 108,
+    "final": 76,
+    "necessary": 3,
+    "wrong_question": 3,
+    "unnecessary": 21,
+    "openings": 75,
+    "requests": 133,
+    "ms": {
+      "n": 108,
+      "p50": 2714,
+      "p95": 7482
+    }
+  },
+  "ledger_columns": [
+    "provider",
+    "stage",
+    "requests",
+    "nanodollars",
+    "receipted",
+    "input",
+    "output"
+  ],
+  "ledger": [
+    [
+      "openai",
+      "writer-gpt-6-luna",
+      215,
+      134284630,
+      212,
+      968773,
+      36475
+    ]
+  ],
+  "after_schema_change": {
+    "calls": 86,
+    "complete_calls": 66,
+    "turns": 100,
+    "final": 76,
+    "necessary": 3,
+    "wrong_question": 3,
+    "unnecessary": 13,
+    "openings": 75,
+    "requests": 117,
+    "ms": {
+      "n": 100,
+      "p50": 2603,
+      "p95": 6572
+    }
+  },
+  "confirmed_nanodollars": 124751380,
+  "unreceipted_nanodollars": 9533250,
+  "remaining_nanodollars": 15715370,
+  "en": {
+    "calls": 31,
+    "complete_calls": 20,
+    "turns": 40,
+    "final": 24,
+    "necessary": 0,
+    "wrong_question": 2,
+    "unnecessary": 11,
+    "openings": 25,
+    "requests": 51,
+    "ms": {
+      "n": 40,
+      "p50": 2906,
+      "p95": 7607
+    }
+  },
+  "hi": {
+    "calls": 30,
+    "complete_calls": 22,
+    "turns": 33,
+    "final": 24,
+    "necessary": 2,
+    "wrong_question": 1,
+    "unnecessary": 5,
+    "openings": 23,
+    "requests": 39,
+    "ms": {
+      "n": 33,
+      "p50": 2714,
+      "p95": 7340
+    }
+  },
+  "hinglish": {
+    "calls": 29,
+    "complete_calls": 24,
+    "turns": 35,
+    "final": 28,
+    "necessary": 1,
+    "wrong_question": 0,
+    "unnecessary": 5,
+    "openings": 27,
+    "requests": 43,
+    "ms": {
+      "n": 35,
+      "p50": 2545,
+      "p95": 7551
+    }
+  }
+}

@@ -143,6 +143,14 @@ def search(db, data):
     for span in split(data["caller"])[:12]:
         query = (span.text + " " + context).strip()
         extra = {
+            "वीडियो": "video",
+            "केवाईसी": "kyc",
+            "डिजिटल": "digital",
+            "सेविंग्स": "savings",
+            "चालू": "current",
+            "चेक": "cheque",
+            "जावक": "outward",
+            "आवक": "inward",
             "परिवार": "family",
             "सदस्य": "member",
             "औसत": "average",
@@ -167,6 +175,13 @@ def search(db, data):
             rankings.extend([local, hybrid, seeds[:8]])
     if recent:
         rankings.append([p["id"] for p in retrieve(recent, limit=4)])
+    # The strict plan travels alongside the public evidence. Preserve
+    # complete sections and use a larger window for independent requests.
+    if "query_state" in data:
+        try:
+            return pack(rankings, limit=6200 if len(rankings) <= 4 else 10000)
+        except ValueError:
+            pass
     return pack(rankings)
 
 

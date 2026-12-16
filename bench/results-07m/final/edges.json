@@ -1,0 +1,16 @@
+{
+  "bank": "SIMULATED",
+  "counts": {
+    "fd_edges": 1020,
+    "fd_columns": 648,
+    "other_fd": 3,
+    "rent": 60,
+    "transfer": 192,
+    "comparisons": 114,
+    "revisions": 114,
+    "return_to_previous": 114,
+    "retain": 114
+  },
+  "total": 2379,
+  "distinct_rows": 117
+}

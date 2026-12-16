@@ -74,16 +74,18 @@ def redact(raw):
     if (
         not private_query(q)
         and not forbidden(q)
-        and not re.search(r"ending|digits?|number|last four|आखिरी|नंबर|अंक", q)
-        and re.search(r"neft|imps|rtgs|\bfd\b|fee|charge|rate|शुल्क|दर|₹", q)
-    ):
-        from kb.rate_slots import public_amount
-
-        q = re.sub(
-            r"₹\s*(?:\d{1,2},(?:\d{2},){0,2}\d{3}|\d{3},\d{3}|[1-9]\d{4,6})(?![\d,]|\.\d|[ -]+\d)",
-            public_amount,
+        and not re.search(
+            r"ending|digits?|number|last four|code|customer id|mobile|phone|email|आखिरी|नंबर|अंक|कोड",
             q,
         )
+        and re.search(
+            r"neft|imps|rtgs|\bfd\b|fcnr|deposit|fee|charge|rate|interest|byaaj|शुल्क|दर|ब्याज|जमा|एफडी|एफसीएनआर|₹",
+            q,
+        )
+    ):
+        from dialogue.amounts import public_currencies
+
+        q = public_currencies(q)
     if re.search(r"₹\s*\d{1,3},\d{2},\d{2},\d{3}", q):
         q = re.sub(r"₹\s*\d{1,3},\d{2},\d{2},\d{3}", " crore amount ", q)
     q = re.sub(r"₹\s*\d{2,3}(?:,\d{2})*,\d{3}(?!\d)", " amount ", q)

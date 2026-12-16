@@ -57,7 +57,8 @@ def public_only(q, *, planning=False):
             else q
         )
         or re.search(
-            r"(?<![₹\d])\b\d{4}\b(?!\s*(?:rupees?|inr|rs|रुपये))", re.sub(r"₹\s+", "₹", q)
+            r"(?<![₹\d])\b\d{4}\b(?!\s*(?:rupees?|inr|rs|रुपये))",
+            re.sub(r"₹\s+", "₹", safe),
         )
     ):
         return ""
@@ -539,7 +540,7 @@ def answer(model, instruction, data, cap):
                 elif not content and not preset and not live:
                     raise Rejected("empty")
             from dialogue.queries import Conflict, Invalid
-            from dialogue.repair import Violation, detail, preserves
+            from dialogue.repair import Violation, check_agenda, detail, preserves
 
             draft = None
             try:
@@ -552,6 +553,13 @@ def answer(model, instruction, data, cap):
                             "changed", "Repair changed the original request."
                         )
                     validate(draft["parts"], data["caller"])
+                    if any(
+                        p.get("_strict")
+                        or p.get("topic")
+                        or p.get("type") == "personal"
+                        for p in draft["parts"]
+                    ):
+                        check_agenda(draft["parts"], data["caller"])
             except (ValueError, TypeError, KeyError, AttributeError) as exc:
                 if (
                     "query_state" in data
@@ -572,7 +580,7 @@ def answer(model, instruction, data, cap):
                     if draft and not original_plan:
                         if isinstance(exc, (Violation, Conflict)) and getattr(
                             exc, "key", ""
-                        ) not in ("quote", "row", "changed"):
+                        ) not in ("quote", "row", "changed", "coverage"):
                             original_plan = draft
                         if (
                             isinstance(exc, Invalid)
@@ -581,7 +589,7 @@ def answer(model, instruction, data, cap):
                                 not p.get("claims") or p.get("_strict")
                                 for p in draft["parts"]
                             )
-                            and exc.key not in ("row", "quote", "changed")
+                            and exc.key not in ("row", "quote", "changed", "coverage")
                         ):
                             rejected_query = draft
                 if not usage and not preset and not live:

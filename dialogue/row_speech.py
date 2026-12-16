@@ -442,3 +442,40 @@ def exception_sentence(base, exceptions, lang, template=None):
         + choose(lang, ", and ", ", और ", ", aur ").join(suffix)
         + ("।" if lang == "hi" else ".")
     )
+
+
+def query_sentence(r, lang):
+    """Use local spoken units in executed tariffs, leaving legacy tapes intact."""
+    if lang == "en":
+        return sentence(r, lang)
+    c = r["conditions"]
+    if r["product"] == "locker":
+        size = c["size"]
+        category = c["location_category"].upper()
+        price = values(r, lang)["value"]
+        hindi = {
+            "small": "छोटे",
+            "medium": "मीडियम",
+            "large": "बड़े",
+            "extra large": "एक्स्ट्रा लार्ज",
+            "file": "फ़ाइल",
+        }[size]
+        return choose(
+            lang,
+            "",
+            f"श्रेणी {category} की शाखा में {hindi} लॉकर का सालाना किराया {price} है।",
+            f"Branch category {category} mein {size.title()} locker ka saalana kiraya {price} hai.",
+        )
+    if r["product"] == "transfer" and lang == "hi":
+        direction = "भेजने" if c.get("direction", "outward") == "outward" else "प्राप्त करने"
+        price = values(r, lang)["value"].replace("ट्रांज़ैक्शन", "लेनदेन")
+        slab = band(r, lang)
+        return f"{c['channel'].upper()} से {slab + ' ' if slab else ''}पैसे {direction} का शुल्क {price} है।"
+    line = sentence(r, lang)
+    if lang == "hi":
+        line = (
+            line.replace("non-callable", "नॉन-कॉलेबल")
+            .replace("callable", "कॉलेबल")
+            .replace("units of currency", "मुद्रा इकाइयाँ")
+        )
+    return line

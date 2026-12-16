@@ -7,7 +7,7 @@ from pydantic import StrictBool, StrictInt
 
 from app.contracts import Closed
 from dialogue.planner import ACTIONS, READS
-from dialogue.queries import FACTS, PRODUCTS, Invalid, Period, fields
+from dialogue.queries import FACTS, PRODUCTS, Invalid, Period, domains, fields
 from dialogue.teams import TOPICS
 
 Keys = Literal[*sorted(set().union(*(fields(f) for f in PRODUCTS)))]
@@ -26,9 +26,25 @@ class Repeat(Closed):
     identical: StrictInt
 
 
+Labels = Literal[
+    "all",
+    "uncertain",
+    "missing",
+    *sorted(
+        {
+            v
+            for f in PRODUCTS
+            for vals in domains(f).values()
+            for v in vals
+            if isinstance(v, str)
+        }
+    ),
+]
+
+
 class Condition(Closed):
     name: Keys
-    value: StrictInt | StrictBool | str | Period | Change | Combined | Repeat
+    value: StrictInt | StrictBool | Labels | Period | Change | Combined | Repeat
     evidence: str
 
 
@@ -37,19 +53,36 @@ class Reset(Closed):
     evidence: str
 
 
-class Option(Closed):
-    ref: str
+class New(Closed):
+    new: list[Condition]
+
+
+class Revise(Closed):
+    revise: str
+    changes: list[Condition]
+
+
+class Retain(Closed):
+    retain: str
+
+
+class Previous(Closed):
+    return_to_previous: str
+
+
+class Restart(Closed):
+    reset: list[Reset]
     fields: list[Condition]
+
+
+class Compare(Closed):
+    compare: list[New | Revise | Retain | Previous]
 
 
 class Lookup(Closed):
     family: Literal[*PRODUCTS]
     fact: Literal[*sorted(set.union(*FACTS.values()))]
-    operation: Literal["new", "compare", "revise", "retain", "return_to_previous"]
-    ref: str
-    shared: list[Condition]
-    alternatives: list[Option]
-    reset: list[Reset]
+    request: New | Revise | Retain | Previous | Restart | Compare
 
 
 class Cell(Closed):
@@ -147,14 +180,38 @@ def pairs(items, reset=False):
     return result
 
 
+def operand(request):
+    if "new" in request:
+        return {"fields": pairs(request["new"])}
+    if "reset" in request:
+        return {"fields": pairs(request["fields"])}
+    op = next(k for k in ("revise", "retain", "return_to_previous") if k in request)
+    if not request[op]:
+        raise Invalid("reference")
+    return {
+        "ref": request[op],
+        "retain": ["*"],
+        "fields": pairs(request.get("changes", [])),
+    }
+
+
 def normalize(part):
-    """Lower a strict public part to the same interpreter as recorded proposals."""
+    """Each shape carries only its own fields. New items cannot name a prior query."""
     p = Public.model_validate(part).model_dump()
     a = p.pop("answer")
     if "claims" in a:
         return p | a
-    a["shared"] = pairs(a["shared"])
-    a["reset"] = pairs(a["reset"], True)
-    for m in a["alternatives"]:
-        m["fields"] = pairs(m["fields"])
+    request = a.pop("request")
+    if "compare" in request:
+        a.update(
+            operation="compare", alternatives=[operand(m) for m in request["compare"]]
+        )
+    else:
+        item = operand(request)
+        a["shared"] = item.pop("fields")
+        a.update(item)
+        if "reset" in request:
+            a.update(operation="new", reset=pairs(request["reset"], True))
+        else:
+            a["operation"] = next(iter(request))
     return p | {"query": a}

@@ -3,7 +3,7 @@
 import re
 
 from dialogue.answers import say
-from dialogue.teams import ACCOUNTS, team
+from dialogue.teams import ACCOUNTS, TOPICS, team
 
 POLICY = re.compile(
     r"\b(?:penalt(?:y|ies)|charges?|fees?|tariffs?|polic(?:y|ies)|waivers?|eligib\w*|criteria|minimum balance|cheque returns?)\b|शुल्क|जुर्माना|पेनल्टी|फीस|पात्रता"
@@ -19,7 +19,24 @@ REFERENCE = re.compile(
 )
 
 
+def general_charge(q):
+    # Policy amounts are public even when expressed per transaction or
+    # against an outstanding balance. Actual postings remain protected.
+    return bool(
+        re.search(
+            r"\b(?:fees?|charges?|penalt(?:y|ies)|tariffs?|shulk|jurmana|waiver)\b|जुर्माना|शुल्क|फ़?ीस|पेनल्टी",
+            q,
+        )
+        and not re.search(
+            r"\b(?:debited|deducted|billed|charged|last|yesterday|paid|posted|history|statement date|my actual|did i|was i|how much do i owe)\b|मेरे खाते से|लगा था|कट[ेा]|पिछल|कब लगा|aaya tha|kata|laga tha",
+            q,
+        )
+    )
+
+
 def public_scope(q):
+    if general_charge(q):
+        return True
     return bool(
         (POLICY.search(q) or ELIGIBILITY.search(q)) and not ACCOUNT_DATA.search(q)
     )
@@ -43,7 +60,7 @@ def public_followup(q, history):
     return len(q.split()) <= 12
 
 
-def resolve_team(question, history=(), suggestion=None, *, holding=""):
+def resolve_team(question, history=(), suggestion=None, *, holding="", topic=""):
     """Only local topic evidence and caller context can select a destination."""
     direct = team(question)
     if direct in {"Fraud", "Disputes"}:
@@ -56,6 +73,8 @@ def resolve_team(question, history=(), suggestion=None, *, holding=""):
         return ACCOUNTS
     if direct != "General":
         return direct
+    if topic in TOPICS and topic != "unknown":
+        return TOPICS[topic]
     if holding and re.search(
         r"\b(?:that|its?|same|this|us[ie]|woh|those)\b|उसी|उस|इस", question
     ):
