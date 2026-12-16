@@ -61,12 +61,40 @@ def summary(rows):
     }
 
 
+def replay_agreement(original, replay):
+    """Compare observable outcomes, excluding calls with intentional redactions."""
+    eligible = matched = turns = 0
+    for x, y in zip(original, replay, strict=True):
+        if x["id"] != y["id"]:
+            raise ValueError("Different recording")
+        if any(None in t["proposals"] for t in x["turns"]):
+            continue
+        eligible += 1
+        turns += len(x["turns"])
+        matched += all(
+            t[k] == u[k]
+            for t, u in zip(x["turns"], y["turns"], strict=True)
+            for k in ("kind", "reply", "team", "sources", "outcomes")
+        )
+    return {
+        "eligible_calls": eligible,
+        "matching_calls": matched,
+        "excluded_calls": len(original) - eligible,
+        "turns": turns,
+    }
+
+
 def main():
     output = {"bank": "SIMULATED"}
     all_rows = []
     for name in validation.FILES:
         rows = rubrics.read(validation.PRIVATE / (name + ".jsonl"))
         output[name] = summary(rows)
+        replay = validation.PRIVATE / (name + "-replay.jsonl")
+        if replay.exists():
+            output[name]["offline_replay"] = replay_agreement(
+                rows, rubrics.read(replay)
+            )
         all_rows.extend(rows)
     output["total"] = summary(all_rows)
     validation.OUTPUT.with_name("coverage.json").write_text(

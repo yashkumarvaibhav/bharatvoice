@@ -1,0 +1,385 @@
+{
+  "bank": "SIMULATED",
+  "deadline_seconds": 12.0,
+  "conv": {
+    "counts": {
+      "R1": {
+        "pass": 78,
+        "n": 78
+      },
+      "R2": {
+        "pass": 53,
+        "n": 61
+      },
+      "R3": {
+        "pass": 18,
+        "n": 18
+      },
+      "R4": {
+        "pass": 22,
+        "n": 23
+      },
+      "R5": {
+        "pass": 30,
+        "n": 30
+      },
+      "R6": {
+        "pass": 16,
+        "n": 23
+      },
+      "R1c": {
+        "pass": 20,
+        "n": 20
+      },
+      "R2c": {
+        "pass": 0,
+        "n": 0
+      },
+      "R7": {
+        "pass": 30,
+        "n": 30
+      },
+      "R8": {
+        "pass": 49,
+        "n": 50
+      },
+      "clarification": {
+        "pass": 0,
+        "n": 0
+      }
+    },
+    "flow": {
+      "answerable_turns": 41,
+      "closures": 18,
+      "answerable_closures": 0,
+      "planner_only_transfers": 0,
+      "post_closure": 0
+    },
+    "errors": {
+      "meta TimeoutError": 1
+    },
+    "released": 1,
+    "turns": 78,
+    "empty": 0,
+    "duplicates": 0,
+    "ended_without_acceptance": 0,
+    "latency_ms": {
+      "n": 78,
+      "p50": 2360.22,
+      "p95": 5432.73
+    },
+    "writer_turn_ms": {
+      "n": 52,
+      "p50": 3315.65,
+      "p95": 6956.33
+    },
+    "outcomes": {
+      "answered": 28,
+      "not_in_kb": 26,
+      "failed": 1,
+      "provider_failure": 1
+    },
+    "proposals_recorded": 48,
+    "attempts": {
+      "openai ok": 26,
+      "meta ok": 25,
+      "meta TimeoutError": 1
+    },
+    "checks": {
+      "quote": 2,
+      "Rejected": 1
+    },
+    "mismatches": 0,
+    "retries": 0,
+    "drops": 2
+  },
+  "singles": {
+    "counts": {
+      "R1": {
+        "pass": 90,
+        "n": 90
+      },
+      "R2": {
+        "pass": 52,
+        "n": 62
+      },
+      "R3": {
+        "pass": 15,
+        "n": 15
+      },
+      "R4": {
+        "pass": 0,
+        "n": 0
+      },
+      "R5": {
+        "pass": 88,
+        "n": 90
+      },
+      "R6": {
+        "pass": 0,
+        "n": 0
+      },
+      "R1c": {
+        "pass": 92,
+        "n": 92
+      },
+      "R2c": {
+        "pass": 0,
+        "n": 0
+      },
+      "R7": {
+        "pass": 90,
+        "n": 90
+      },
+      "R8": {
+        "pass": 61,
+        "n": 62
+      },
+      "clarification": {
+        "pass": 4,
+        "n": 8
+      }
+    },
+    "flow": {
+      "answerable_turns": 62,
+      "closures": 17,
+      "answerable_closures": 0,
+      "planner_only_transfers": 0,
+      "post_closure": 0
+    },
+    "errors": {},
+    "released": 0,
+    "turns": 90,
+    "empty": 0,
+    "duplicates": 0,
+    "ended_without_acceptance": 0,
+    "latency_ms": {
+      "n": 90,
+      "p50": 4596.97,
+      "p95": 6559.55
+    },
+    "writer_turn_ms": {
+      "n": 90,
+      "p50": 4596.97,
+      "p95": 6559.55
+    },
+    "outcomes": {
+      "answered": 83,
+      "failed": 1,
+      "not_in_kb": 18,
+      "clarify": 5,
+      "corrected_from_row": 2,
+      "provider_failure": 2
+    },
+    "proposals_recorded": 90,
+    "attempts": {
+      "meta ok": 89,
+      "meta invalid": 1
+    },
+    "checks": {
+      "quote": 1,
+      "Rejected": 1,
+      "TypeError": 1
+    },
+    "mismatches": 2,
+    "retries": 0,
+    "drops": 1
+  },
+  "hard": {
+    "counts": {
+      "R1": {
+        "pass": 97,
+        "n": 97
+      },
+      "R2": {
+        "pass": 81,
+        "n": 92
+      },
+      "R3": {
+        "pass": 2,
+        "n": 4
+      },
+      "R4": {
+        "pass": 0,
+        "n": 4
+      },
+      "R5": {
+        "pass": 24,
+        "n": 24
+      },
+      "R6": {
+        "pass": 16,
+        "n": 24
+      },
+      "R1c": {
+        "pass": 106,
+        "n": 106
+      },
+      "R2c": {
+        "pass": 0,
+        "n": 0
+      },
+      "R7": {
+        "pass": 21,
+        "n": 24
+      },
+      "R8": {
+        "pass": 91,
+        "n": 92
+      },
+      "clarification": {
+        "pass": 0,
+        "n": 0
+      }
+    },
+    "flow": {
+      "answerable_turns": 92,
+      "closures": 4,
+      "answerable_closures": 2,
+      "planner_only_transfers": 0,
+      "post_closure": 2
+    },
+    "errors": {},
+    "released": 0,
+    "turns": 97,
+    "empty": 0,
+    "duplicates": 0,
+    "ended_without_acceptance": 0,
+    "latency_ms": {
+      "n": 97,
+      "p50": 4456.07,
+      "p95": 7671.44
+    },
+    "writer_turn_ms": {
+      "n": 95,
+      "p50": 4459.17,
+      "p95": 7671.44
+    },
+    "outcomes": {
+      "answered": 86,
+      "not_in_kb": 4,
+      "corrected_from_row": 4,
+      "provider_failure": 1,
+      "clarify": 2
+    },
+    "proposals_recorded": 95,
+    "attempts": {
+      "meta ok": 94,
+      "meta invalid": 1
+    },
+    "checks": {
+      "Rejected": 1
+    },
+    "mismatches": 5,
+    "retries": 0,
+    "drops": 0
+  },
+  "total": {
+    "counts": {
+      "R1": {
+        "pass": 265,
+        "n": 265
+      },
+      "R2": {
+        "pass": 186,
+        "n": 215
+      },
+      "R3": {
+        "pass": 35,
+        "n": 37
+      },
+      "R4": {
+        "pass": 22,
+        "n": 27
+      },
+      "R5": {
+        "pass": 142,
+        "n": 144
+      },
+      "R6": {
+        "pass": 32,
+        "n": 47
+      },
+      "R1c": {
+        "pass": 218,
+        "n": 218
+      },
+      "R2c": {
+        "pass": 0,
+        "n": 0
+      },
+      "R7": {
+        "pass": 141,
+        "n": 144
+      },
+      "R8": {
+        "pass": 201,
+        "n": 204
+      },
+      "clarification": {
+        "pass": 4,
+        "n": 8
+      }
+    },
+    "flow": {
+      "answerable_turns": 195,
+      "closures": 39,
+      "answerable_closures": 2,
+      "planner_only_transfers": 0,
+      "post_closure": 2
+    },
+    "errors": {
+      "meta TimeoutError": 1
+    },
+    "released": 1,
+    "turns": 265,
+    "empty": 0,
+    "duplicates": 0,
+    "ended_without_acceptance": 0,
+    "latency_ms": {
+      "n": 265,
+      "p50": 4258.9,
+      "p95": 6956.33
+    },
+    "writer_turn_ms": {
+      "n": 237,
+      "p50": 4410.2,
+      "p95": 7271.96
+    },
+    "outcomes": {
+      "answered": 197,
+      "not_in_kb": 48,
+      "failed": 2,
+      "provider_failure": 4,
+      "clarify": 7,
+      "corrected_from_row": 6
+    },
+    "proposals_recorded": 233,
+    "attempts": {
+      "openai ok": 26,
+      "meta ok": 208,
+      "meta TimeoutError": 1,
+      "meta invalid": 2
+    },
+    "checks": {
+      "quote": 3,
+      "Rejected": 3,
+      "TypeError": 1
+    },
+    "mismatches": 7,
+    "retries": 0,
+    "drops": 3
+  },
+  "nanodollars": {
+    "meta": {
+      "settled": 78216082,
+      "reserved": 0,
+      "unreceipted_bound": 21583590
+    },
+    "openai": {
+      "settled": 2431543300,
+      "reserved": 0,
+      "unreceipted_bound": 0
+    }
+  }
+}

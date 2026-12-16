@@ -1,0 +1,200 @@
+{
+  "bank": "SIMULATED",
+  "conv": {
+    "providers": {
+      "openai": {
+        "attempts": 26,
+        "received_usage": 26,
+        "zero_cached_tokens": 16,
+        "cached_tokens": 729093,
+        "prompt_tokens": 1896420,
+        "output_tokens": 2398,
+        "attempt_ms": {
+          "n": 26,
+          "p50": 2343,
+          "p95": 3785
+        }
+      },
+      "meta": {
+        "attempts": 26,
+        "received_usage": 25,
+        "zero_cached_tokens": 1,
+        "cached_tokens": 1750880,
+        "prompt_tokens": 1827599,
+        "output_tokens": 11884,
+        "attempt_ms": {
+          "n": 26,
+          "p50": 4325,
+          "p95": 7811
+        }
+      }
+    },
+    "turns_with_parsed_proposal": 51,
+    "turns_with_retained_proposal": 48,
+    "suppressed_attempts": 3,
+    "blocked_after_parse": 1,
+    "blocked_without_writer_attempt": 0,
+    "cells": 5,
+    "rows": 15,
+    "rejected_claims": {
+      "quote": 2,
+      "Rejected": 1
+    },
+    "receipt_sources": {
+      "writer": 14,
+      "choice": 4
+    },
+    "offline_replay": {
+      "eligible_calls": 27,
+      "matching_calls": 27,
+      "excluded_calls": 3,
+      "turns": 69
+    }
+  },
+  "singles": {
+    "providers": {
+      "openai": {
+        "attempts": 0,
+        "received_usage": 0,
+        "zero_cached_tokens": 0,
+        "cached_tokens": 0,
+        "prompt_tokens": 0,
+        "output_tokens": 0,
+        "attempt_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null
+        }
+      },
+      "meta": {
+        "attempts": 90,
+        "received_usage": 90,
+        "zero_cached_tokens": 0,
+        "cached_tokens": 6565320,
+        "prompt_tokens": 6577488,
+        "output_tokens": 48169,
+        "attempt_ms": {
+          "n": 90,
+          "p50": 4573,
+          "p95": 6539
+        }
+      }
+    },
+    "turns_with_parsed_proposal": 89,
+    "turns_with_retained_proposal": 90,
+    "suppressed_attempts": 0,
+    "blocked_after_parse": 1,
+    "blocked_without_writer_attempt": 0,
+    "cells": 8,
+    "rows": 84,
+    "rejected_claims": {
+      "quote": 1,
+      "Rejected": 1,
+      "TypeError": 1
+    },
+    "receipt_sources": {
+      "writer": 17
+    },
+    "offline_replay": {
+      "eligible_calls": 90,
+      "matching_calls": 90,
+      "excluded_calls": 0,
+      "turns": 90
+    }
+  },
+  "hard": {
+    "providers": {
+      "openai": {
+        "attempts": 0,
+        "received_usage": 0,
+        "zero_cached_tokens": 0,
+        "cached_tokens": 0,
+        "prompt_tokens": 0,
+        "output_tokens": 0,
+        "attempt_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null
+        }
+      },
+      "meta": {
+        "attempts": 95,
+        "received_usage": 95,
+        "zero_cached_tokens": 0,
+        "cached_tokens": 6932236,
+        "prompt_tokens": 6951912,
+        "output_tokens": 54575,
+        "attempt_ms": {
+          "n": 95,
+          "p50": 4433,
+          "p95": 7660
+        }
+      }
+    },
+    "turns_with_parsed_proposal": 94,
+    "turns_with_retained_proposal": 95,
+    "suppressed_attempts": 0,
+    "blocked_after_parse": 0,
+    "blocked_without_writer_attempt": 0,
+    "cells": 3,
+    "rows": 103,
+    "rejected_claims": {
+      "Rejected": 1
+    },
+    "receipt_sources": {
+      "writer": 6
+    },
+    "offline_replay": {
+      "eligible_calls": 24,
+      "matching_calls": 24,
+      "excluded_calls": 0,
+      "turns": 97
+    }
+  },
+  "total": {
+    "providers": {
+      "openai": {
+        "attempts": 26,
+        "received_usage": 26,
+        "zero_cached_tokens": 16,
+        "cached_tokens": 729093,
+        "prompt_tokens": 1896420,
+        "output_tokens": 2398,
+        "attempt_ms": {
+          "n": 26,
+          "p50": 2343,
+          "p95": 3785
+        }
+      },
+      "meta": {
+        "attempts": 211,
+        "received_usage": 210,
+        "zero_cached_tokens": 1,
+        "cached_tokens": 15248436,
+        "prompt_tokens": 15356999,
+        "output_tokens": 114628,
+        "attempt_ms": {
+          "n": 211,
+          "p50": 4491,
+          "p95": 7453
+        }
+      }
+    },
+    "turns_with_parsed_proposal": 234,
+    "turns_with_retained_proposal": 233,
+    "suppressed_attempts": 3,
+    "blocked_after_parse": 2,
+    "blocked_without_writer_attempt": 0,
+    "cells": 16,
+    "rows": 202,
+    "rejected_claims": {
+      "quote": 3,
+      "Rejected": 3,
+      "TypeError": 1
+    },
+    "receipt_sources": {
+      "writer": 37,
+      "choice": 4
+    }
+  }
+}
