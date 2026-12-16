@@ -1,6 +1,14 @@
-# BharatVoice call planning · 07k
+# BharatVoice call planning · 07l
 
 All banking, identity verification, card changes, audit events and queues are SIMULATED. The public product corpus is independent of the customer workbook.
+
+## 07l applicability, questions and transport
+
+[Material selection](../dialogue/material.py) first restricts the approved table by the confirmed fields in each structured member. It checks minimum deposits and exclusions before considering any default. For unstated FD dimensions it narrows the offer to domestic, regular and callable when those columns exist. An age selects the published category. A specified foreign currency selects the FCNR family. The defaults describe what is quoted and remain outside caller evidence. Explicit uncertainty cannot silently select a default.
+
+If compatible rows agree on the unit and price, the [executor](../dialogue/query_executor.py) reads back the qualifying terms and counts their common value once in arithmetic. Where published prices still differ, the [question](../dialogue/query_questions.py) uses a distinguishing dimension and the available options. An unresolved member holds back the comparison. An alternative senior or non-callable uplift is calculated only from eligible published peers, with both sources attached.
+
+Before accepting a completion the [writer](../dialogue/cache_writer.py) checks nested queries against a temporary copy of the [call state](../dialogue/queries.py). A malformed attempt cannot consume a reference. Business conflicts such as incompatible age and category require clarification. A transport failure, empty completion or invalid query can consume the remaining attempt as in 07k. Luna low compact remains primary and Ember compact is the configured fallback. The eight-second live deadline includes retrieval and reserves up to 2.8 seconds for Ember. No new attempt follows publication. The comparison writer still disables cross-provider fallback and recovery. See [evidence and limitations](reports/07l-material-clarify.md).
 
 ## 07k public financial queries
 

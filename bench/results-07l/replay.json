@@ -1,0 +1,72 @@
+{
+  "bank": "SIMULATED",
+  "usd": 0,
+  "missing_proposals": 2,
+  "modes": {
+    "comparison": {
+      "total": {
+        "calls": 97,
+        "r7": 97,
+        "turns": 308,
+        "legacy_rejected": 68,
+        "early_close": 0,
+        "fallback": 0,
+        "recovery": 0,
+        "recovery_failures": 0,
+        "kind_verify": 25,
+        "provider_openai": 237,
+        "changed_reply": 99,
+        "changed_kind": 72,
+        "changed_sources": 72,
+        "changed_team": 0,
+        "kind_acknowledged": 27,
+        "provider_None": 71,
+        "kind_read": 26,
+        "kind_clarify": 104,
+        "kind_answer": 116,
+        "kind_confirm": 5,
+        "kind_cancelled": 5
+      }
+    },
+    "product": {
+      "total": {
+        "calls": 97,
+        "r7": 97,
+        "turns": 308,
+        "legacy_rejected": 68,
+        "early_close": 0,
+        "fallback": 31,
+        "recovery": 9,
+        "recovery_failures": 9,
+        "kind_verify": 25,
+        "provider_openai": 237,
+        "changed_reply": 102,
+        "changed_kind": 75,
+        "changed_sources": 72,
+        "changed_team": 3,
+        "kind_acknowledged": 24,
+        "provider_None": 70,
+        "kind_read": 26,
+        "kind_clarify": 107,
+        "kind_answer": 116,
+        "kind_confirm": 5,
+        "kind_cancelled": 5,
+        "provider_meta": 1
+      }
+    }
+  },
+  "columns": [
+    "folder",
+    "recorded_cell",
+    "case_index",
+    "turn_index",
+    "kind",
+    "mock_provider",
+    "recovery",
+    "recovery_failure",
+    "fallback_reason",
+    "query_required",
+    "changed_from_parent"
+  ],
+  "transport": "Fixed 07h replies on mocked Luna low compact routes. Missing recordings time out. No inference or query embeddings."
+}

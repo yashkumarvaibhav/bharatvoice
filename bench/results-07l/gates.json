@@ -1,0 +1,18 @@
+{
+  "bank": "SIMULATED",
+  "runtime": "ed60cc04857921d9eb1aec0fa737dd25fc019e0d",
+  "python_tests_passed": 961,
+  "ruff_check": "passed",
+  "ruff_format": "passed",
+  "browser_tests_passed": 7,
+  "integration_scenarios_passed": 11,
+  "fake_socket": "passed",
+  "synthetic_probes_passed": 8,
+  "synthetic_probes_total": 8,
+  "reviewer_cases_passed": 8,
+  "reviewer_cases_total": 8,
+  "calls_unchanged": 60,
+  "queries_unchanged": 78,
+  "changed_expected_answers": [[9, 1, "amount", [7.1]], [18, 1, "customer_category", [7]]],
+  "rollback_reply_changes": {"blocked_clarifications": 21, "read_with_deferred_failure": 6}
+}
