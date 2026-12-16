@@ -256,7 +256,7 @@ def compile_rows(passages):
                         add(
                             "account",
                             "savings",
-                            "",
+                            variant,
                             "rate",
                             clause.strip(),
                             residency=residence,

@@ -365,3 +365,20 @@ def test_transaction_channel_and_limit_conflict():
         {},
     )
     assert "can't confirm" in gap.text and not gap.citations
+
+
+def test_savings_rate_cell_binds_variant():
+    rates = [
+        r
+        for r in publication()["rows"]
+        if r["product"] == "savings"
+        and r["attribute"] == "rate"
+        and "NA" != r["display_text"]
+    ]
+    assert len(rates) == 21
+    for row in rates:
+        assert row["variant"] == (
+            "Ivy" if row["conditions"]["residency"] == "domestic" else "Savings"
+        )
+    assert len(find("savings", "rate", variant="Ivy", residency="domestic")) == 7
+    assert not find("savings", "rate", variant="Royale", residency="domestic")

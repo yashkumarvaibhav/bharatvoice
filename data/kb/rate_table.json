@@ -1313,7 +1313,7 @@
       "id": "rates-1-1-6:3",
       "family": "account",
       "product": "savings",
-      "variant": "",
+      "variant": "Ivy",
       "attribute": "rate",
       "conditions": {
         "residency": "domestic",
@@ -1335,7 +1335,7 @@
       "id": "rates-1-1-6:4",
       "family": "account",
       "product": "savings",
-      "variant": "",
+      "variant": "Ivy",
       "attribute": "rate",
       "conditions": {
         "residency": "domestic",
@@ -1359,7 +1359,7 @@
       "id": "rates-1-1-6:5",
       "family": "account",
       "product": "savings",
-      "variant": "",
+      "variant": "Ivy",
       "attribute": "rate",
       "conditions": {
         "residency": "domestic",
@@ -1383,7 +1383,7 @@
       "id": "rates-1-1-6:6",
       "family": "account",
       "product": "savings",
-      "variant": "",
+      "variant": "Ivy",
       "attribute": "rate",
       "conditions": {
         "residency": "domestic",
@@ -1407,7 +1407,7 @@
       "id": "rates-1-1-6:7",
       "family": "account",
       "product": "savings",
-      "variant": "",
+      "variant": "Ivy",
       "attribute": "rate",
       "conditions": {
         "residency": "domestic",
@@ -1431,7 +1431,7 @@
       "id": "rates-1-1-6:8",
       "family": "account",
       "product": "savings",
-      "variant": "",
+      "variant": "Ivy",
       "attribute": "rate",
       "conditions": {
         "residency": "domestic",
@@ -1455,7 +1455,7 @@
       "id": "rates-1-1-6:9",
       "family": "account",
       "product": "savings",
-      "variant": "",
+      "variant": "Ivy",
       "attribute": "rate",
       "conditions": {
         "residency": "domestic",
@@ -2225,7 +2225,7 @@
       "id": "rates-1-2-2:3",
       "family": "account",
       "product": "savings",
-      "variant": "",
+      "variant": "Savings",
       "attribute": "rate",
       "conditions": {
         "residency": "nre",
@@ -2247,7 +2247,7 @@
       "id": "rates-1-2-2:4",
       "family": "account",
       "product": "savings",
-      "variant": "",
+      "variant": "Savings",
       "attribute": "rate",
       "conditions": {
         "residency": "nre",
@@ -2271,7 +2271,7 @@
       "id": "rates-1-2-2:5",
       "family": "account",
       "product": "savings",
-      "variant": "",
+      "variant": "Savings",
       "attribute": "rate",
       "conditions": {
         "residency": "nre",
@@ -2295,7 +2295,7 @@
       "id": "rates-1-2-2:6",
       "family": "account",
       "product": "savings",
-      "variant": "",
+      "variant": "Savings",
       "attribute": "rate",
       "conditions": {
         "residency": "nre",
@@ -2319,7 +2319,7 @@
       "id": "rates-1-2-2:7",
       "family": "account",
       "product": "savings",
-      "variant": "",
+      "variant": "Savings",
       "attribute": "rate",
       "conditions": {
         "residency": "nre",
@@ -2343,7 +2343,7 @@
       "id": "rates-1-2-2:8",
       "family": "account",
       "product": "savings",
-      "variant": "",
+      "variant": "Savings",
       "attribute": "rate",
       "conditions": {
         "residency": "nre",
@@ -2367,7 +2367,7 @@
       "id": "rates-1-2-2:9",
       "family": "account",
       "product": "savings",
-      "variant": "",
+      "variant": "Savings",
       "attribute": "rate",
       "conditions": {
         "residency": "nre",
@@ -2433,7 +2433,7 @@
       "id": "rates-1-2-2:12",
       "family": "account",
       "product": "savings",
-      "variant": "",
+      "variant": "Savings",
       "attribute": "rate",
       "conditions": {
         "residency": "nro",
@@ -2455,7 +2455,7 @@
       "id": "rates-1-2-2:13",
       "family": "account",
       "product": "savings",
-      "variant": "",
+      "variant": "Savings",
       "attribute": "rate",
       "conditions": {
         "residency": "nro",
@@ -2479,7 +2479,7 @@
       "id": "rates-1-2-2:14",
       "family": "account",
       "product": "savings",
-      "variant": "",
+      "variant": "Savings",
       "attribute": "rate",
       "conditions": {
         "residency": "nro",
@@ -2503,7 +2503,7 @@
       "id": "rates-1-2-2:15",
       "family": "account",
       "product": "savings",
-      "variant": "",
+      "variant": "Savings",
       "attribute": "rate",
       "conditions": {
         "residency": "nro",
@@ -2527,7 +2527,7 @@
       "id": "rates-1-2-2:16",
       "family": "account",
       "product": "savings",
-      "variant": "",
+      "variant": "Savings",
       "attribute": "rate",
       "conditions": {
         "residency": "nro",
@@ -2551,7 +2551,7 @@
       "id": "rates-1-2-2:17",
       "family": "account",
       "product": "savings",
-      "variant": "",
+      "variant": "Savings",
       "attribute": "rate",
       "conditions": {
         "residency": "nro",
@@ -2575,7 +2575,7 @@
       "id": "rates-1-2-2:18",
       "family": "account",
       "product": "savings",
-      "variant": "",
+      "variant": "Savings",
       "attribute": "rate",
       "conditions": {
         "residency": "nro",

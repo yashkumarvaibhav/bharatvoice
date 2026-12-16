@@ -10,7 +10,7 @@ from kb.phrasing import normalise
 from kb.rate_slots import amount, callable_mode, category, direction, duration
 from kb.retrieve import canonical
 
-PIN = "4537ab4a090109780daa59ad6e0c2282bdd31fd51df6d2dc8b10607f6637c00a"
+PIN = "cd8281da4198c6e2027b101feb2c3e87cbee18a523d7dc345de1a786b108106b"
 
 
 @cache
@@ -391,13 +391,6 @@ def select(case):
         attrs = {attr}
     candidates = [r for r in candidates if r["attribute"] in attrs and matches(r, case)]
     variant = case.get("variant", "")
-    if (
-        variant
-        and product == "savings"
-        and attr == "rate"
-        and any(key(r["variant"]) == variant and r["product"] == product for r in rows)
-    ):
-        variant = ""
     if variant:
         specific = [r for r in candidates if key(r["variant"]) == variant]
         if not specific and product in {"credit", "debit"}:
