@@ -354,7 +354,7 @@ def select(c, frame, question, lang, multiple, events):
         cited = by_source.get(c["passage_id"], [])
     if not cited:
         return [], False, None
-    current = explicit(frame, question) if rid else frame
+    current = explicit(frame, question) if rid and not frame.get("_member") else frame
     # Only quote-only proposals need implicit column selection.
     frame = dict(frame)
     if not rid and cited[0]["product"] == "fd" and cited[0]["attribute"] == "rate":
@@ -946,3 +946,60 @@ def conflicting_basis(last_rows, rows, question, lang):
     ):
         return clarify([previous, current], lang)
     return None
+
+
+def operands(claims, request, context):
+    """Assign by applicability, independent of proposal order. Recover omitted
+    members only from a unique published cell of the requested tariff.
+    """
+    plain = [(c, context, None) for c in claims]
+    if not request.axes or not claims:
+        return plain
+    rows = index()[0]
+    cited = [rows.get(c.get("row_id")) for c in claims]
+    if not all(cited) or len({(r["product"], r["attribute"]) for r in cited}) != 1:
+        return plain
+    first = cited[0]
+    pool = [
+        r
+        for r in rows.values()
+        if (r["product"], r["attribute"]) == (first["product"], first["attribute"])
+    ]
+    if not all(
+        k in ("variants", "tenure", "amount") or any(k in r["conditions"] for r in pool)
+        for k in request.axes
+    ):
+        return plain
+    if "variants" in request.axes and not any(r["variant"] for r in pool):
+        return plain
+    pending = list(range(len(cited)))
+    assigned = {}
+    cases = []
+    for a in request.alternatives:
+        case = a.confirmed()
+        allowed = scope(pool, case)
+        cases.append((a, case, allowed))
+        for i in pending:
+            if cited[i] in allowed:
+                assigned[a.position] = claims[i]
+                pending.remove(i)
+                break
+    result = []
+    for a, case, allowed in cases:
+        c = assigned.get(a.position)
+        if c is None:
+            if pending:
+                c = claims[pending.pop(0)]
+            elif len(allowed) == 1:
+                c = {"row_id": allowed[0]["id"]}
+            else:
+                # Let the normal local resolver ask for the missing qualifier.
+                c = {"row_id": first["id"]}
+        result.append((c, case | {"_member": True}, a.position))
+    # Other genuine exceptions and additional clauses retain their own evidence.
+    result.extend(
+        plain[i]
+        for i in pending
+        if cited[i] not in [rows.get(c.get("row_id")) for c, _, _ in result]
+    )
+    return result

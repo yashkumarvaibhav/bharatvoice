@@ -3,6 +3,7 @@
 import re
 from functools import cache
 
+from dialogue.operations import BACK, CLEAR, Operation, reference, resolve
 from dialogue.conditions import CARDS, SAVINGS, senior_rule
 from dialogue.quantities import caller_age, number_words
 from kb.rate_slots import amount, callable_mode, digits, duration
@@ -31,7 +32,7 @@ DIMENSIONS = {
     "customer_category": {"regular", "senior"},
     "direction": {"inward", "outward"},
     "vehicle": {"new", "used"},
-    "size": {"small", "medium", "large", "file"},
+    "size": {"small", "medium", "large", "extra large", "file"},
     "location_category": {"urban", "core"},
     "channel": {"neft", "imps", "rtgs"},
 }
@@ -156,7 +157,10 @@ def update(previous, text):
         flags=re.IGNORECASE,
     )
     q = canonical(number_words(text))
-    q = re.sub(r"\b(?:incoming|receiv\w*)\b|आवक", "inward", q)
+    q = re.sub(r"\blockers\b", "locker", q)
+    q = re.sub(
+        r"\b(?:incoming|recipient[s]?|beneficiar(?:y|ies)|receiv\w*)\b|आवक", "inward", q
+    )
     q = re.sub(r"\b(?:outgoing|send\w*)\b|जावक|भेज", "outward", q)
     q = re.sub(r"\bpounds?\b|पाउंड", "gbp", q)
     q = re.sub(r"\beuros?\b|यूरो", "eur", q)
@@ -412,6 +416,9 @@ class CallState(list):
     def __init__(self, history=()):
         super().__init__(history)
         self.frame = {}
+        self.saved = None
+        self.previous = {}
+        self.request = resolve({}, {}, {}, "")
         self.items = []
         self.requests = {}
         self.held = []
@@ -431,9 +438,28 @@ class CallState(list):
             self.prices = {key(r["variant"]): r["value"] for r in rows}
 
     def apply(self, caller):
+        q = canonical(number_words(caller))
+        op = None
         frame = update(self.frame, caller)
+        current = explicit(frame, caller)
+        if CLEAR.fullmatch(q):
+            frame = {}
+            self.saved = None
+            self.last_rows = ()
+            op = Operation.CLEAR
+        elif BACK.search(q) and self.previous:
+            frame = update(self.previous, caller)
+            op = Operation.RETURN
+        elif self.saved and frame.get("products") == self.frame.get("products"):
+            ref = reference(q, self.saved, self.frame)
+            if ref and not set(ref).intersection(current):
+                frame.update(ref)
+                if "occurrence" not in self.frame:
+                    frame.pop("occurrence", None)
+                op = Operation.RETURN
         if frame.get("products") != self.frame.get("products"):
             self.prices = {}
+            self.saved = None
         # An intervening request for clarification does not erase the
         # comparison. Resolve a relative reference from confirmed values.
         if len(self.prices) > 1 and set(frame.get("variants", [])) == set(self.prices):
@@ -452,5 +478,9 @@ class CallState(list):
                     r"which|compare|दोनों|किसका|किसकी|dono", caller, re.IGNORECASE
                 ):
                     frame["variants"] = names
+        self.request = resolve(self.frame, frame, current, q, op)
+        if self.request.axes and op != Operation.RETURN:
+            self.saved = self.request
+        self.previous = {} if op == Operation.CLEAR else self.frame
         self.frame = frame
         return self.frame

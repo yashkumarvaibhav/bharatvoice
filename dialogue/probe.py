@@ -89,7 +89,7 @@ def reconcile(result, blocks, diag, lang, requests):
     for pos, lines, traces, extra in blocks:
         for b in traces:
             row = by_id[b["row"]]
-            signature = bound.identity(row)
+            signature = (b.get("member"), bound.identity(row))
             if signature in kept:
                 first = kept[signature][0]
                 bound.issue(diag["conflicts"], "duplicate", "merged", [first, row])
@@ -152,6 +152,7 @@ def propose(model, q, lang, history, complete, schema, make_part):
     followup = public_followup(caller, prior)
     diag = {
         "stage": "grounding",
+        "request": state.request.projection(),
         "kb_hash": DIGEST,
         "tier": "probe",
         "writer_gaps": [],
@@ -332,15 +333,20 @@ def propose(model, q, lang, history, complete, schema, make_part):
             traces = {}
             prompt = None
             lost = False
-            for c in p.get("claims", []):
+            work = (
+                bound.operands(p.get("claims", []), state.request, context)
+                if focus == caller
+                else [(c, context, None) for c in p.get("claims", [])]
+            )
+            for c, case, member in work:
                 try:
                     statements, pids, bindings, request = bound.bind(
                         c,
-                        context,
+                        case,
                         selection,
                         lang,
                         prior,
-                        len(p["claims"]) > 1,
+                        len(work) > 1,
                         diag["conflicts"],
                     )
                 except Rejected as exc:
@@ -360,7 +366,8 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 sources.update({pid: approved_passages()[pid] for pid in pids})
                 if bindings:
                     for b in bindings:
-                        if b["row"] in traces:
+                        b["member"] = member
+                        if (member, b["row"]) in traces:
                             bound.issue(
                                 diag["conflicts"],
                                 "duplicate",
@@ -368,11 +375,11 @@ def propose(model, q, lang, history, complete, schema, make_part):
                                 [bound.index()[0][b["row"]]],
                             )
                         else:
-                            traces[b["row"]] = b
+                            traces[member, b["row"]] = b
                             lines.append(b["text"])
                 else:
                     lines.extend(statements)
-            bound_rows = [bound.index()[0][rid] for rid in traces]
+            bound_rows = [bound.index()[0][rid] for _, rid in traces]
             options = None
             if traces and not lost:
                 options = bound.conflicting_basis(
