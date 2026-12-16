@@ -86,6 +86,7 @@ class Conversation:
         self.unresolved = []
         self.choices = []
         self.direct = False
+        self.transfer_source = None
 
     def reset(self):
         self.items = []
@@ -95,6 +96,7 @@ class Conversation:
         self.unresolved = []
         self.current = None
         self.direct = False
+        self.transfer_source = None
         self.choices = []
 
     def start(self, text):
@@ -136,6 +138,7 @@ class Conversation:
                 target = resolve_team(q, s.public_history)
                 self.items = [Question(1, q, False, topic(q), team=target)]
                 self.unresolved = self.items.copy()
+                self.transfer_source = "human"
                 return self.transfer(target, [], {})
             protected = (
                 not q
@@ -340,7 +343,7 @@ class Conversation:
         """Validate the action against caller words before preparing any binding."""
         q, s = self.caller, self.session
         if re.search(NEG + "|" + UNSUPPORTED, q) or forbidden(q):
-            return s.offer("Cards")
+            return clarify(s.language)
         change = channel_change(q, None)
         if change and change[0] == item.field:
             action = item.field
@@ -356,14 +359,14 @@ class Conversation:
             permanent = re.search("permanent|(?<!अ)स्थायी|hamesha", q)
             temporary = re.search("temporar|अस्थायी|कुछ समय", q)
             if permanent and temporary:
-                return s.offer("Cards")
+                return clarify(s.language)
             action = "permanent_block" if permanent else "temporary_block"
             if not permanent and not temporary:
                 item.field = "block"
             else:
                 item.field = action
         else:
-            return s.offer("Cards")
+            return clarify(s.language)
         self.holding = "debit"
         return s.send(Request(intent="debit_action", action=action))
 
@@ -419,14 +422,27 @@ class Conversation:
         last = resume
         private = False
         self.direct = False
+        self.transfer_source = None
         while resume or self.remaining:
             if resume:
                 reply, resume = resume, None
             else:
                 self.current = self.remaining.pop(0)
+                before = len(s.provider.samples) if s.product_model else 0
                 reply = self.execute(
                     self.current, original if len(self.items) == 1 else None
                 )
+                if (
+                    s.product_model
+                    and not self.planned
+                    and reply.kind == "handoff"
+                    and any(
+                        reply.queue in d.get("writer_gaps", [])
+                        for d in s.provider.samples[before:]
+                    )
+                ):
+                    self.current.checked = reply
+                    self.planned = True
             item = self.current
             last = reply
             item.outcome = status(reply.kind)
@@ -442,8 +458,6 @@ class Conversation:
                     self.unresolved.append(item)
                     if s.product_model:
                         item.outcome = "offered"
-                    if s.product_model and not self.planned and reply.citations:
-                        self.planned = True
                     if len(self.items) == 1 and not item.checked and not self.planned:
                         return reply
                     continue
@@ -513,6 +527,9 @@ class Conversation:
                 return self.choice(lines, sources)
             target = self.choices.pop()
             if self.planned:
+                self.transfer_source = (
+                    "writer" if any(i.checked for i in self.unresolved) else "control"
+                )
                 return self.transfer(target, lines, sources)
             topics = ", ".join(dict.fromkeys(i.topic for i in self.unresolved))
             gap = say(
@@ -553,6 +570,7 @@ class Conversation:
         )
 
     def choose(self, text):
+        self.transfer_source = "choice"
         q = redact(text)
         if not q or forbidden(q):
             return self.start(text)

@@ -14,7 +14,7 @@ from dialogue.conditions import senior_rule
 from dialogue.evidence import LANG
 from dialogue.grounding import Rejected
 from dialogue.planner import ACTIONS, READS, instructions
-from dialogue.quantities import caller_age, supported
+from dialogue.quantities import caller_age, number_words, supported
 from dialogue.routing import clarify, public_followup, public_scope, resolve_team
 from dialogue.tariffs import slots
 from kb.rate_table import key, matches, publication
@@ -123,10 +123,23 @@ def condition_state(questions):
 
     state = {}
     for question in questions:
-        q = canonical(question)
+        q = canonical(number_words(question))
+        directions = set(q.split()) & {"inward", "outward"}
+        if len(directions) == 1:
+            state["direction"] = directions.pop()
+        elif "direction" in state and re.search(
+            r"\b(?:reverse|opposite|other way|ulta)\b|उलट|विपरीत", q
+        ):
+            state["direction"] = (
+                "inward" if state["direction"] == "outward" else "outward"
+            )
         products = set(q.split()) & (SAVINGS | CARDS)
         if products:
             state["products"] = sorted(products)
+        elif "plus" in q.split() and state.get("products"):
+            state["products"] = [
+                v + "plus" if v + "plus" in CARDS else v for v in state["products"]
+            ]
         categories = set(q.split()) & {"regular", "senior"}
         if categories:
             state["categories"] = sorted(categories)
@@ -169,7 +182,7 @@ def conditions(rows, question, history, spoken):
                     "family": family,
                     "attribute": scoped[0]["attribute"],
                 },
-                q,
+                number_words(q),
                 case,
             )
         except ValueError:
@@ -215,6 +228,16 @@ def conditions(rows, question, history, spoken):
                 case[name] = hits[0]
     comparison_rows(pool, scoped, case, question, spoken)
     state = condition_state([q for q, _ in history] + [question])
+    if product in {"transfer", "cheque return"} and "direction" in state:
+        case["direction"] = state["direction"]
+    if "plus" in canonical(question).split() and case.get("variant"):
+        plus = [
+            r["variant"]
+            for r in pool
+            if key(r["variant"]) == key(case["variant"]) + "plus"
+        ]
+        if plus:
+            case["variant"] = plus[0]
     if product == "fd" and "callable" in state:
         case["callable"] = state["callable"]
     senior = (
@@ -357,7 +380,18 @@ def propose(model, q, lang, history, complete, schema, part):
 
     def request():
         mark("writer_start")
-        draft = complete(model, "writer", prefix(), data, schema, 1800)
+        instruction = prefix()
+        if "correction" in data:
+            # Corrections may only replace rejected claims from these cells.
+            # Avoid retransmitting the entire corpus within the short repair budget.
+            allowed_ids = dict.fromkeys(
+                r["passage_id"] for group in repairs.values() for r in group
+            )
+            instruction = SYSTEM + "\n".join(
+                f"[{pid}] {' > '.join(approved_passages()[pid].get('section') or [])} :: {approved_passages()[pid]['text']}"
+                for pid in allowed_ids
+            )
+        draft = complete(model, "writer", instruction, data, schema, 1800)
         mark("checker")
         return draft["parts"]
 
@@ -393,7 +427,13 @@ def propose(model, q, lang, history, complete, schema, part):
                 "correction": "Retry the same turn. For each listed part and claim (1-based), only these rows are allowed. Keep the same order. "
                 + json.dumps(
                     [
-                        {"part": i + 1, "claim": j + 1, "rows": rows}
+                        {
+                            "part": i + 1,
+                            "claim": j + 1,
+                            "rows": rows,
+                            "question": parts[i]["question"],
+                            "rejected": parts[i]["claims"][j]["say"],
+                        }
                         for (i, j), rows in repairs.items()
                     ],
                     ensure_ascii=False,

@@ -8,10 +8,29 @@ from dialogue.conditions import numbers
 from kb.facets import age
 from kb.rate_slots import digits
 
+# Hindi number words are not compositional in the same way as English tens.
+_HINDI = """
+दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस
+बीस इक्कीस बाईस तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस
+तीस इकतीस बत्तीस तैंतीस चौंतीस पैंतीस छत्तीस सैंतीस अड़तीस उनतालीस
+चालीस इकतालीस बयालीस तैंतालीस चवालीस पैंतालीस छियालीस सैंतालीस अड़तालीस उनचास
+पचास इक्यावन बावन तिरपन चौवन पचपन छप्पन सत्तावन अट्ठावन उनसठ
+साठ इकसठ बासठ तिरसठ चौंसठ पैंसठ छियासठ सड़सठ अड़सठ उनहत्तर
+सत्तर इकहत्तर बहत्तर तिहत्तर चौहत्तर पचहत्तर छिहत्तर सतहत्तर अठहत्तर उन्नासी
+अस्सी इक्यासी बयासी तिरासी चौरासी पचासी छियासी सतासी अट्ठासी नवासी
+नब्बे इक्यानवे बानवे तिरानवे चौरानवे पचानवे छियानवे सत्तानवे अट्ठानवे निन्यानवे
+"""
+_WORDS = {word: str(n) for n, word in enumerate(_HINDI.split(), 10)}
+_WORDS.update(sattar="70", assi="80", nabbe="90")
+
+
+def number_words(text):
+    return re.sub(r"[ऀ-ॿ]+|[a-zA-Z]+", lambda m: _WORDS.get(m[0].lower(), m[0]), text)
+
 
 def age_text(text):
     """Use the same multilingual number normalization on both sides of an age limit."""
-    return digits(re.sub(r"सत्तर|\bsattar\b", "70", text, flags=re.IGNORECASE))
+    return digits(number_words(text))
 
 
 def caller_age(text):
@@ -50,6 +69,7 @@ def ages(text):
 
 
 def quantities(text):
+    text = number_words(text)
     text = re.sub(
         r"(\d+(?:\.\d+)?) million\b",
         lambda m: str(Decimal(m[1]) * 10) + " lakh",

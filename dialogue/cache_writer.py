@@ -316,7 +316,11 @@ def answer(model, instruction, data, cap):
             request.update(max_tokens=cap)
         # Published OpenAI token count plus instruction/framing headroom.
         bound = (
-            (68000 if provider == "openai" else len(instruction.encode()))
+            (
+                68000
+                if provider == "openai" and not data.get("correction")
+                else len(instruction.encode())
+            )
             + len(json.dumps(turns[1:], ensure_ascii=False).encode())
             + 1024
         )
@@ -372,6 +376,13 @@ def answer(model, instruction, data, cap):
                 raise Rejected("unavailable") from None
             continue
         finally:
+            if sample.get("released") and sample.get("status") in {
+                "TimeoutError",
+                "ReadTimeout",
+                "ReadError",
+                "RemoteProtocolError",
+            }:
+                sample["unreceipted_bound"] = a * bound + b * cap
             sample["ms"] = round(1000 * (monotonic() - start))
             model.samples.append(sample)
             logging.getLogger(__name__).info(

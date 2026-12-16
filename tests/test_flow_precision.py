@@ -423,3 +423,44 @@ def test_wrong_scope_still_rejected():
             )[0]
             == rule
         )
+
+
+def test_followup_rebinds_direction_tier_and_tenure():
+    from dialogue.probe import conditions, source_rows
+
+    for pid, prior, fragment, value in [
+        ("rates-5-0-3", "Altura annual membership fee", "And the plus version?", 499),
+        ("rates-7-0-5", "outward NEFT fee on ₹200", "now reverse direction", 0),
+        (
+            "rates-2-0-10",
+            "regular domestic callable FD rate for 12 months",
+            "चौदह महीने कर दें",
+            7.1,
+        ),
+    ]:
+        rows, _ = conditions(
+            source_rows()[pid], fragment, [(prior, "Earlier answer.")], ""
+        )
+        assert [r["value"] for r in rows] == [value]
+
+
+def test_closure_detector_distinguishes_receipt_from_notice():
+    from scripts.benchmark.probe_validation import closure_metrics
+
+    case = {"turns": [{"expect": [{"answer": True}]}] * 2}
+    receipt = {
+        "kind": "acknowledged",
+        "diagnostics": [],
+        "team": "Cards",
+        "transfer_source": "writer",
+    }
+    actual = {"turns": [receipt, receipt]}
+    metrics = closure_metrics(case, actual)
+    assert (
+        metrics["answerable_closures"]
+        == metrics["planner_only_transfers"]
+        == metrics["post_closure"]
+        == 1
+    )
+    receipt["diagnostics"] = [{"writer_gaps": ["Cards"]}]
+    assert closure_metrics(case, actual)["planner_only_transfers"] == 0

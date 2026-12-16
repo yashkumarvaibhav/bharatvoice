@@ -8,6 +8,8 @@ All banking, identity verification, card changes, audit events and queues are SI
 
 [Quantity checks](../dialogue/quantities.py) account for caller conditions. A unique matching tariff row can trigger a correction. A single batch correction has at most three seconds within a 6.8-second writer deadline. See the [report](reports/07f-flow-precision.md).
 
+The [follow-up gate](../dialogue/routing.py) keeps ambiguous public references open. Only the whole-KB writer can mark a public gap for transfer. Failed checks or requests yield a clarification. Confirmed human requests and Control outcomes have separate paths. Corrections see only the allowed passages. The shared ledger releases failed reservations while preserving any settled usage. Provider diagnostics store status and error codes without response bodies.
+
 ## Historical D-075 writer
 
 D-075 supersedes the historical routing and rendering designs below. [The probe](../dialogue/probe.py) serializes all approved passages in source order, including prices. The JSON contract carries the caller question, status, claims and clarification for each part, plus a top-level reply. A claim contains one passage ID, quote and spoken sentence. The unchecked top-level reply never goes to speech. The caller language and instruction to omit unsolicited effective dates follow the stable prefix. The [writer](../dialogue/cache_writer.py) sends alternating public caller and assistant messages from this call. It attempts GPT-6.2 Sol low, then Muse Ember 1.1 low on failure or an unavailable reservation. The normal app deadline is eight seconds per writer request including fallback. The whole-KB path is independent of the historical retrieval token threshold and frozen menu.

@@ -1,0 +1,10 @@
+{
+  "bank": "SIMULATED",
+  "answers": 142,
+  "claims": 220,
+  "false_rejections": 2,
+  "rules": {
+    "table": 1,
+    "number": 1
+  }
+}

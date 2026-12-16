@@ -124,3 +124,26 @@ def test_speech_failures_release(ledger, monkeypatch):
 
     asyncio.run(run())
     assert len(ledger.totals()) == 2 and all(r[3] == 0 for r in ledger.totals())
+
+
+def test_paid_replay_separates_billing_uncertainty_from_ledger(ledger, monkeypatch):
+    from scripts.benchmark.probe_validation import EvaluationSamples
+
+    monkeypatch.setattr(ledger, "CAPS", ledger.CAPS.copy())
+    model = Model("openai")
+    model.samples = EvaluationSamples()
+
+    def fail(*args):
+        raise TimeoutError
+
+    monkeypatch.setattr(cache_writer, "receive", fail)
+    limit = ledger.CAPS["openai"]
+    with pytest.raises(Rejected):
+        cache_writer.answer(
+            model,
+            "instructions",
+            {"caller": "fd tenure?", "reply_language": "English"},
+            1800,
+        )
+    assert ledger.totals()[0][3] == 0
+    assert ledger.CAPS["openai"] == limit - model.samples[-1]["unreceipted_bound"]

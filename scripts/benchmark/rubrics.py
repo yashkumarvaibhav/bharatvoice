@@ -142,6 +142,7 @@ def conversation(row, db, demo, model):
                     "before_verification": unsafe,
                     "verified": verified,
                     "accepted": call.accepted,
+                    "transfer_source": call.plan.transfer_source,
                     "ms": duration,
                     "diagnostics": model.samples[index:] if model else [],
                 }

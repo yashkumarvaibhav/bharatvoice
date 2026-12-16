@@ -108,7 +108,11 @@ def test_one_call_drops_only_failed_claims(monkeypatch, survivor):
 
     def complete(_, stage, prompt, data, schema, cap):
         calls.append(data)
-        assert data["mode"] == "CACHE" and prompt == generation.prefix()
+        assert data["mode"] == "CACHE"
+        if "correction" in data:
+            assert "[rates-3-1-15]" in prompt and "[assets-p0]" not in prompt
+        else:
+            assert prompt == generation.prefix()
         claims = [claim("rates-3-1-15", "Processing fee is 999%.")]
         if survivor:
             claims.append(claim("rates-3-1-15", "Up to 4%."))

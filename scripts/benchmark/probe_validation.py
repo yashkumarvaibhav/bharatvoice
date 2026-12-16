@@ -16,8 +16,52 @@ FILES = {
     "singles": "eval-v5/val/val-90.jsonl",
     "hard": "eval-hard/val/hard-val-as-conv.jsonl",
 }
-PRIVATE = budget.PATH.parent / "07f-validation"
-OUTPUT = Path("bench/results-07f/validation.json")
+PRIVATE = budget.PATH.parent / "07f-followups"
+OUTPUT = Path("bench/results-07f/followups.json")
+
+
+def closure_metrics(case, row):
+    """Count only the first durable receipt. Never count a later closure notice."""
+    answerable = closures = unexpected = planner = post = 0
+    gaps = set()
+    for index, turn in enumerate(row["turns"]):
+        if "turns" in case:
+            expectations = case["turns"][index]["expect"]
+            wanted = any("transfer" in e for e in expectations)
+            answer = (
+                any("answer" in e or "personal_answer" in e for e in expectations)
+                and not wanted
+            )
+        else:
+            answer = (
+                case.get("route", "answer" if case["supported"] else "decline_offer")
+                == "answer"
+            )
+        answerable += int(answer)
+        if closures:
+            post += 1
+            continue
+        for d in turn["diagnostics"]:
+            gaps.update(d.get("writer_gaps", []))
+        if turn["kind"] == "acknowledged":
+            closures = 1
+            unexpected = int(answer)
+            planner = int(
+                turn.get("transfer_source") not in {"human", "choice", "control"}
+                and turn["team"] not in gaps
+            )
+    return {
+        "answerable_turns": answerable,
+        "closures": closures,
+        "answerable_closures": unexpected,
+        "planner_only_transfers": planner,
+        "post_closure": post,
+    }
+
+
+def score(case, row):
+    row["tests"] = rubrics.assertions(case, row, {})
+    row["flow"] = closure_metrics(case, row)
 
 
 def summarize(rows):
@@ -34,6 +78,17 @@ def summarize(rows):
         repeated += len(sentences) - len(set(sentences))
     return {
         "counts": rubrics.aggregate(rows),
+        "flow": {k: sum(row["flow"][k] for row in rows) for k in rows[0]["flow"]}
+        if rows
+        else {},
+        "errors": dict(
+            Counter(
+                f"{d['provider']} {d['error_code']}"
+                for d in writers
+                if "error_code" in d
+            )
+        ),
+        "released": sum(bool(d.get("released")) for d in writers),
         "turns": len(turns),
         "empty": sum(not t["reply"].strip() for t in turns),
         "duplicates": repeated,
@@ -63,15 +118,28 @@ def summarize(rows):
     }
 
 
+class EvaluationSamples(list):
+    """Account for possible remote billing after a local read timeout in this paid run only."""
+
+    def append(self, sample):
+        if exposure := sample.get("unreceipted_bound"):
+            budget.CAPS[sample["provider"]] -= exposure
+        super().append(sample)
+
+
 def main():
-    if not all(os.getenv(k) for k in ("OPENAI_API_KEY_DEMO", "META_MODEL_API_KEY")):
+    if os.getenv("BV_EVAL_KEY", "demo") != "demo" or not all(
+        os.getenv(k) for k in ("OPENAI_API_KEY_DEMO", "META_MODEL_API_KEY")
+    ):
         raise RuntimeError("Supply demo and fallback credentials")
-    os.environ["OPENAI_API_KEY"] = os.environ["OPENAI_API_KEY_DEMO"]
+
     PRIVATE.mkdir(mode=0o700, parents=True, exist_ok=False)
     budget.PATH = PRIVATE / "ledger.sqlite3"
     budget.CAPS.update(openai=2_000_000_000, meta=200_000_000)
     cache_writer.LIMIT = 6.8
     model = Model("openai", "live")
+    model.evaluation_headers = rubrics.development_headers
+    model.samples = EvaluationSamples()
     results = {"bank": "SIMULATED", "deadline_seconds": cache_writer.LIMIT}
     all_rows = []
     try:
@@ -95,7 +163,7 @@ def main():
             rows = rubrics.read(path)
             for case, row in zip(cases, rows, strict=True):
                 assert case["id"] == row["id"]
-                row["tests"] = rubrics.assertions(case, row, {})
+                score(case, row)
             results[name] = summarize(rows)
             all_rows.extend(rows)
             print(name, results[name], flush=True)
@@ -104,7 +172,15 @@ def main():
         results["total"] = summarize(all_rows)
         with budget.ledger() as db:
             results["nanodollars"] = {
-                p: {"settled": s, "reserved": r}
+                p: {
+                    "settled": s,
+                    "reserved": r,
+                    "unreceipted_bound": sum(
+                        d.get("unreceipted_bound", 0)
+                        for d in model.samples
+                        if d.get("provider") == p
+                    ),
+                }
                 for p, s, r in db.execute(
                     "SELECT provider,sum(CASE WHEN prompt IS NOT NULL THEN cost ELSE 0 END),sum(CASE WHEN prompt IS NULL THEN cost ELSE 0 END) FROM charges GROUP BY provider"
                 )
