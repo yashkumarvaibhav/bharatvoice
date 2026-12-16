@@ -1,0 +1,174 @@
+"""One call-local agenda and public frame. Only the public projection goes to the writer."""
+
+import re
+
+from dialogue.conditions import CARDS, SAVINGS, senior_rule
+from dialogue.quantities import caller_age, number_words
+from kb.rate_slots import amount, callable_mode, digits, duration
+from kb.retrieve import canonical
+
+PRODUCT = re.compile(
+    r"\b(fcnr|fd|rd|locker|cheque return|neft|imps|rtgs|debit card|credit card|"
+    r"(?:personal|gold|car|home|education|business) loan|savings?|current account|mutual fund|insurance)\b"
+)
+VARIANTS = CARDS | SAVINGS | {"chartered accountant", "instant emi", "xpress emi"}
+BOTH = re.compile(
+    r"\b(?:both|compare|versus|vs|difference|either|dono|donon|all|each)\b|दोनों|तुलना|अंतर"
+)
+OTHER = re.compile(r"\b(?:other (?:one|card|product)|dusra|doosra)\b|दूसर[ेाी]")
+MONEY = re.compile(
+    r"(?:₹\s*|rs\.? |inr )?\d+(?:\.\d+)?\s*(?:crore|lakh|thousand|hundred)(?:\s+(?:and |aur |और )?\d+(?: (?:thousand|hundred))?(?![\d.]| (?:month|year|day)))*"
+    r"|(?:₹\s*|rs\.? |inr )\d+|\d+ (?:rupees?|rupaye|रुपये|रुपए)"
+)
+TERM = re.compile(
+    r"(\d+(?:\.\d+)?) (year|month|day)(?: (?:and |aur |और |से |plus )?(\d+) day)?"
+)
+DIMENSIONS = {
+    "residency": {"domestic", "nre", "nro"},
+    "currency": {"usd", "eur", "gbp", "cad"},
+    "customer_category": {"regular", "senior"},
+    "direction": {"inward", "outward"},
+    "vehicle": {"new", "used"},
+    "size": {"small", "medium", "large", "file"},
+    "location_category": {"urban", "core"},
+    "channel": {"neft", "imps", "rtgs"},
+}
+
+
+def ordered(names, q):
+    return list(
+        dict.fromkeys(
+            m[0]
+            for m in re.finditer(
+                r"\b(?:" + "|".join(sorted(names, key=len, reverse=True)) + r")\b", q
+            )
+        )
+    )
+
+
+def family(product):
+    if product in {"neft", "rtgs", "imps"}:
+        return "transfer"
+    if product.endswith(" loan"):
+        return "loan"
+    if product in {"saving", "savings"}:
+        return "savings"
+    return product
+
+
+def update(previous, text):
+    """Unmentioned dimensions survive a follow-up. A topic switch starts a clean frame."""
+    q = canonical(number_words(text))
+    q = re.sub(r"\b(?:incoming|receiv\w*)\b|आवक", "inward", q)
+    q = re.sub(r"\b(?:outgoing|send\w*)\b|जावक|भेज", "outward", q)
+    q = re.sub(r"\bpounds?\b|पाउंड", "gbp", q)
+    q = re.sub(r"\beuros?\b|यूरो", "eur", q)
+    q = re.sub(r"second[- ]hand", "used", q)
+    products = list(dict.fromkeys(family(v) for v in PRODUCT.findall(q)))
+    variants = ordered(VARIANTS, q)
+    if not products and set(variants) & CARDS:
+        products = ["credit card"]
+    if not products and set(variants) & SAVINGS and not previous.get("products"):
+        products = ["savings"]
+    frame = dict(previous)
+    if products:
+        if set(products).isdisjoint(frame.get("products", [])):
+            frame.clear()
+        frame["products"] = products
+    if variants:
+        old = frame.get("variants", [])
+        if len(variants) == 1 and old and variants != old:
+            frame["partners"] = list(dict.fromkeys([old[-1], *variants]))
+        if len(variants) > 1:
+            frame["partners"] = variants
+        frame["variants"] = variants
+    elif re.search(r"\bplus\b|प्लस", q) and frame.get("variants"):
+        old = frame["variants"][-1]
+        if old + "plus" in CARDS:
+            frame.update(variants=[old + "plus"], partners=[old, old + "plus"])
+    elif frame.get("partners"):
+        if OTHER.search(q):
+            frame["variants"] = [
+                next(
+                    (x for x in frame["partners"] if x != frame["variants"][-1]),
+                    frame["variants"][0],
+                )
+            ]
+        elif BOTH.search(q):
+            frame["variants"] = frame["partners"]
+    for name, vocabulary in DIMENSIONS.items():
+        if values := ordered(vocabulary, q):
+            frame[name] = values
+            if name == "customer_category":
+                frame.pop("age", None)
+    if (age := caller_age(text)) is not None:
+        frame.update(
+            age=age,
+            customer_category=["senior" if age >= senior_rule()[0] else "regular"],
+        )
+    if re.search("callable|premature withdrawal|early withdrawal|समय से पहले", q):
+        frame["callable"] = [callable_mode(q)]
+        if "non" in q and re.search(r"(?<!non )(?<!non-)\bcallable", q):
+            frame["callable"] = [True, False]
+    if (
+        re.search(r"\b(?:reverse|flip|opposite|other way|ulta)\b|उलट|विपरीत", q)
+        and not ordered(DIMENSIONS["direction"], q)
+        and len(frame.get("direction", [])) == 1
+    ):
+        frame["direction"] = [
+            "inward" if frame["direction"] == ["outward"] else "outward"
+        ]
+    if m := re.search(
+        r"(?:category|class|श्रेणी) ([a-d])\b|\b([a-d]) (?:category|श्रेणी)", q
+    ):
+        frame["location_category"] = [m[1] or m[2]]
+    if re.search(r"\b(?:first|year one|pehl\w*)\b|पहल", q):
+        frame["occurrence"] = ["first"]
+    if re.search(r"\b(?:later|second|next|renew\w*|year two|subsequent)\b|अगली", q):
+        frame["occurrence"] = ["later"]
+    spoken = digits(number_words(text))
+    amounts = []
+    for match in MONEY.finditer(spoken):
+        try:
+            amounts.append(amount(match[0].strip()))
+        except ValueError:
+            continue
+    if amounts:
+        frame["amount"] = amounts
+    spans = []
+    for m in TERM.finditer(spoken.replace(" more day", " day")):
+        if m[2] == "year" and float(m[1]) >= 16:
+            continue
+        try:
+            d = duration(f"{m[1]} {m[2]}") + int(m[3] or 0)
+        except ValueError:
+            continue
+        if m[2] == "day" and frame.get("tenure"):
+            if re.search(r"add|more|extra|longer|बढ़|badha|plus", q):
+                d += frame["tenure"][-1]
+            elif re.search("remove|subtract|less|हटा|घटा", q):
+                d = frame["tenure"][-1] - d
+        spans.append(d)
+    if spans:
+        frame["tenure"] = spans
+    return frame
+
+
+class CallState(list):
+    """List interface for the existing bounded public exchange history.
+    The agenda is never serialized to a prompt or appended to the history.
+    """
+
+    last_lookup = None
+
+    def __init__(self, history=()):
+        super().__init__(history)
+        self.frame = {}
+        self.items = []
+        self.held = []
+        for caller, _ in history:
+            self.apply(caller)
+
+    def apply(self, caller):
+        self.frame = update(self.frame, caller)
+        return self.frame

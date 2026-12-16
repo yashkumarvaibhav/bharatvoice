@@ -4,18 +4,13 @@ import re
 from decimal import Decimal
 
 from dialogue.answers import Reply, approved_passages, say
+from dialogue.call_state import CallState as PublicHistory  # noqa: F401
 from dialogue.conditions import senior_rule
 from dialogue.teams import team
 from kb.facets import age
 from kb.rate_slots import amount, callable_mode, category, digits, direction, duration
 from kb.rate_table import key, normalize, publication, select
 from kb.retrieve import canonical
-
-
-class PublicHistory(list):
-    """Only normalized public selection state. Never a bank result or keypad event."""
-
-    last_lookup = None
 
 
 def slots(raw, question, prior=None, comparison=False):
