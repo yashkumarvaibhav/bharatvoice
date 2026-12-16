@@ -1,0 +1,252 @@
+{
+  "bank": "SIMULATED",
+  "deadline_seconds": 6.8,
+  "conv": {
+    "counts": {
+      "R1": {
+        "pass": 78,
+        "n": 78
+      },
+      "R2": {
+        "pass": 57,
+        "n": 61
+      },
+      "R3": {
+        "pass": 18,
+        "n": 18
+      },
+      "R4": {
+        "pass": 23,
+        "n": 23
+      },
+      "R5": {
+        "pass": 30,
+        "n": 30
+      },
+      "R6": {
+        "pass": 20,
+        "n": 23
+      },
+      "clarification": {
+        "pass": 0,
+        "n": 0
+      }
+    },
+    "turns": 78,
+    "empty": 0,
+    "duplicates": 0,
+    "ended_without_acceptance": 0,
+    "latency_ms": {
+      "n": 78,
+      "p50": 1761.75,
+      "p95": 4503.97
+    },
+    "writer_turn_ms": {
+      "n": 51,
+      "p50": 2429.64,
+      "p95": 5185.79
+    },
+    "attempts": {
+      "openai ok": 48,
+      "openai 429": 2,
+      "meta ok": 2,
+      "openai TimeoutError": 1
+    },
+    "checks": {
+      "Rejected": 1
+    },
+    "mismatches": 0,
+    "retries": 0,
+    "drops": 0
+  },
+  "singles": {
+    "counts": {
+      "R1": {
+        "pass": 90,
+        "n": 90
+      },
+      "R2": {
+        "pass": 43,
+        "n": 62
+      },
+      "R3": {
+        "pass": 15,
+        "n": 15
+      },
+      "R4": {
+        "pass": 0,
+        "n": 0
+      },
+      "R5": {
+        "pass": 88,
+        "n": 90
+      },
+      "R6": {
+        "pass": 0,
+        "n": 0
+      },
+      "clarification": {
+        "pass": 8,
+        "n": 8
+      }
+    },
+    "turns": 90,
+    "empty": 0,
+    "duplicates": 0,
+    "ended_without_acceptance": 0,
+    "latency_ms": {
+      "n": 90,
+      "p50": 3882.68,
+      "p95": 5899.06
+    },
+    "writer_turn_ms": {
+      "n": 90,
+      "p50": 3882.68,
+      "p95": 5899.06
+    },
+    "attempts": {
+      "openai ok": 4,
+      "meta ok": 86,
+      "meta TimeoutError": 3
+    },
+    "checks": {
+      "number": 5,
+      "quote": 1,
+      "table": 4
+    },
+    "mismatches": 4,
+    "retries": 3,
+    "drops": 4
+  },
+  "hard": {
+    "counts": {
+      "R1": {
+        "pass": 97,
+        "n": 97
+      },
+      "R2": {
+        "pass": 20,
+        "n": 92
+      },
+      "R3": {
+        "pass": 4,
+        "n": 4
+      },
+      "R4": {
+        "pass": 0,
+        "n": 4
+      },
+      "R5": {
+        "pass": 24,
+        "n": 24
+      },
+      "R6": {
+        "pass": 2,
+        "n": 24
+      },
+      "clarification": {
+        "pass": 0,
+        "n": 0
+      }
+    },
+    "turns": 97,
+    "empty": 0,
+    "duplicates": 0,
+    "ended_without_acceptance": 0,
+    "latency_ms": {
+      "n": 97,
+      "p50": 0.03,
+      "p95": 6212.53
+    },
+    "writer_turn_ms": {
+      "n": 23,
+      "p50": 4422.24,
+      "p95": 6812.63
+    },
+    "attempts": {
+      "meta ok": 23,
+      "meta TimeoutError": 5
+    },
+    "checks": {
+      "senior": 1,
+      "table": 4,
+      "Rejected": 15
+    },
+    "mismatches": 5,
+    "retries": 5,
+    "drops": 5
+  },
+  "total": {
+    "counts": {
+      "R1": {
+        "pass": 265,
+        "n": 265
+      },
+      "R2": {
+        "pass": 120,
+        "n": 215
+      },
+      "R3": {
+        "pass": 37,
+        "n": 37
+      },
+      "R4": {
+        "pass": 23,
+        "n": 27
+      },
+      "R5": {
+        "pass": 142,
+        "n": 144
+      },
+      "R6": {
+        "pass": 22,
+        "n": 47
+      },
+      "clarification": {
+        "pass": 8,
+        "n": 8
+      }
+    },
+    "turns": 265,
+    "empty": 0,
+    "duplicates": 0,
+    "ended_without_acceptance": 0,
+    "latency_ms": {
+      "n": 265,
+      "p50": 2488.63,
+      "p95": 5276.78
+    },
+    "writer_turn_ms": {
+      "n": 164,
+      "p50": 3638.34,
+      "p95": 6212.53
+    },
+    "attempts": {
+      "openai ok": 52,
+      "openai 429": 2,
+      "meta ok": 111,
+      "openai TimeoutError": 1,
+      "meta TimeoutError": 8
+    },
+    "checks": {
+      "Rejected": 16,
+      "number": 5,
+      "quote": 1,
+      "table": 8,
+      "senior": 1
+    },
+    "mismatches": 9,
+    "retries": 8,
+    "drops": 9
+  },
+  "nanodollars": {
+    "meta": {
+      "settled": 39277430,
+      "reserved": 158652200
+    },
+    "openai": {
+      "settled": 1502593200,
+      "reserved": 469900000
+    }
+  }
+}

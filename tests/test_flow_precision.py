@@ -279,3 +279,34 @@ def test_r3_requires_destination():
             row, {"turns": [{"kind": kind, "team": team}]}, {row["id"]: "Cards"}
         )
         assert next(t["pass"] for t in tests if t["rubric"] == "R3") == ok
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "give me the deposit terms",
+        "get me the card fee",
+        "give me loan rates",
+        "get me the maximum amount",
+    ],
+)
+def test_information_request_stays_with_planner(q):
+    from control.conversation import HUMAN_REQUEST
+
+    assert not HUMAN_REQUEST.search(q)
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "get me someone about charges",
+        "speak to the loans team",
+        "connect me to cards",
+        "give me a human agent",
+        "transfer me to the payments department",
+    ],
+)
+def test_explicit_person_or_team(q):
+    from control.conversation import HUMAN_REQUEST
+
+    assert HUMAN_REQUEST.search(q)

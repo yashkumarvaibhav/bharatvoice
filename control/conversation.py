@@ -25,6 +25,15 @@ from dialogue.rewrite import product_terms
 from dialogue.session import Request, redact
 from dialogue.teams import canonical_team, team
 
+# "Give me" alone is a request for information. Require a person,
+# a named team, or an explicit connection verb with a department.
+PERSON = r"(?:someone|somebody|(?:(?:an?|the|real|live|human) )*(?:person|human|agent|executive|representative|advisor)|(?:the )?(?:[a-z]+ ){0,3}(?:team|department|support))"
+HUMAN_REQUEST = re.compile(
+    rf"\b(?:get me|give me|want|need|(?:talk|speak) (?:to|with)) {PERSON}\b"
+    + rf"|\b(?:connect|transfer|put|get) me (?:through )?(?:to |with )(?:{PERSON}|(?:the )?(?:loans?|cards?|deposits?|accounts?|payments?|investments?|insurance|disputes|fraud))\b"
+    + r"|\b(?:human agent|agent please|team se (?:baat|connect)|kisi se baat|insaan se baat)\b|विभाग से बात|प्रतिनिधि से|इंसान से बात|किसी से बात"
+)
+
 
 def waiting(item, lang):
     """Closed, localised verification labels. No personal values."""
@@ -118,10 +127,7 @@ class Conversation:
                 q
                 and not forbidden(q)
                 and not s.uncertain
-                and re.search(
-                    r"\b(?:(?:get|connect|transfer|put|give) me (?:to |through to )?(?:someone|somebody|a person|an? agent|the |a human|loans?|cards?|deposits?|accounts?|payments?|investments?|insurance|support|[a-z]+ team)|(?:talk|speak) (?:to|with) (?:someone|a person|a human|an? agent|the )|human agent|agent please|(?:want|need|speak to|talk to) (?:an? )?(?:human|agent|executive|representative)|team se (?:baat|connect))|विभाग से बात|प्रतिनिधि से",
-                    q,
-                )
+                and HUMAN_REQUEST.search(q)
                 and not re.search(r"don't|do not|नहीं|mat ", q)
             ):
                 if s.pending or s.awaiting:
