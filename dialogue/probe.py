@@ -7,6 +7,7 @@ from functools import cache
 from time import monotonic
 
 from dialogue import bound, queries, query_executor
+from dialogue import options as public_options
 from dialogue.answers import DIGEST, Reply, approved, approved_passages, say
 from dialogue.cache_writer import CLAUSES, public_only
 from dialogue.calculation import quantity, requested
@@ -508,6 +509,51 @@ def propose(model, q, lang, history, complete, schema, make_part):
             claims = bound.prefer_sheet(
                 p.get("claims", []), context, focus, diag["conflicts"]
             )
+            scope = p.get("scope", "specific")
+            if (
+                structured
+                and scope != "specific"
+                and not p.get("operation")
+                and claims
+                and all(c.get("row_id") for c in claims)
+            ):
+                group = public_options.choices(claims, context, scope)
+                if len(group) > 3 or not group:
+                    ask(question, bound.options(group, lang))
+                    diag["outcomes"].append("clarify")
+                    continue
+                if group:
+                    text = public_options.sentence(group, lang)
+                    cites = {
+                        pid: approved_passages()[pid]
+                        for r in group
+                        for pid in r["source_passages"]
+                    }
+                    rows = [r["id"] for r in group]
+                    records = [
+                        {
+                            "row": rid,
+                            "text": text,
+                            "compact": text,
+                            "option_rows": rows,
+                            "language": lang,
+                            "corrected": False,
+                            "decision": "options",
+                        }
+                        for rid in rows
+                    ]
+                    blocks.append((len(result), [text], records, None))
+                    result.append(
+                        part(
+                            question,
+                            "public",
+                            Reply(
+                                lang, "answer", text, citations=tuple(cites.values())
+                            ),
+                        )
+                    )
+                    diag["outcomes"].append("answer")
+                    continue
             work = (
                 bound.operands(claims, state.request, context)
                 if focus == caller

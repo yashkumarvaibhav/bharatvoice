@@ -321,7 +321,16 @@ def additional(row, turns, test):
                         r["source_passages"][0] in expected_sources
                         and original["source_passages"][0] not in expected_sources
                     )
-                if valid and "exception_rows" in binding:
+                if valid and "option_rows" in binding:
+                    from dialogue.options import sentence as option_sentence
+
+                    options = [index()[0][rid] for rid in binding["option_rows"]]
+                    valid = (
+                        2 <= len(options) <= 3
+                        and r in options
+                        and option_sentence(options, binding["language"]) == line
+                    )
+                elif valid and "exception_rows" in binding:
                     from dialogue.row_speech import exception_pair, exception_sentence
 
                     base, *others = [index()[0][k] for k in binding["exception_rows"]]

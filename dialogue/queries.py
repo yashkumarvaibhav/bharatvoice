@@ -206,6 +206,7 @@ class Entry:
     inherited: tuple[dict[str, str], ...]
     offers: tuple[dict, ...]
     peers: tuple[str, ...] = ()
+    broad: bool = False
 
     def ref(self, index):
         return self.name if len(self.members) == 1 else f"{self.name}.{index + 1}"
@@ -314,6 +315,33 @@ class Book:
 
     def resolve(self, raw, caller, *, wire=False):
         q = Query.model_validate(raw)
+        # An explicit all-values request differs from a missing field.
+        axes = [
+            k
+            for k, v in q.shared.items()
+            if isinstance(v, list) and len(v) == 2 and v[0] == "all"
+        ]
+        if axes:
+            if (
+                len(axes) != 1
+                or q.alternatives
+                or q.fact in ("total", "minimum", "tenure")
+            ):
+                raise Invalid()
+            axis = axes[0]
+            domain = domains(q.family).get(axis, ())
+            if not 2 <= len(domain) <= 3:
+                raise Conflict(axis if domain else "fact")
+            shared = q.shared.copy()
+            _, words = shared.pop(axis)
+            q = q.model_copy(
+                update={
+                    "shared": shared,
+                    "alternatives": [
+                        Member(fields={axis: [v, words]}) for v in sorted(domain)
+                    ],
+                }
+            )
         if q.fact not in FACTS[q.family]:
             raise Invalid("fact")
         if (
@@ -488,6 +516,7 @@ class Book:
             tuple(inherited),
             tuple(offers),
             peers,
+            bool(axes),
         )
 
     def save(self, entry):
@@ -539,6 +568,7 @@ def legacy_claim(part):
 def instructions():
     return """Use Lookup for FD/FCNR rates and terms, transfer charges, locker rent and incremental savings interest even without directory rows. Omit unstated conditions. Use empty lists and empty ref where inapplicable. Use exact caller evidence per field. Reset only on explicit instruction (* clears a topic). For revise name the prior ref and only changed fields. Alternatives share common fields. Use integer amounts per item, age or customer_category, boolean callable, tenure {value,unit} or {base,increment}. For relative changes use {add:delta}. Use quantity {identical:N} only for identical repeats. Include count for a single priced total. For savings give the full hypothetical amount and stated schedule.
 deposit: residency domestic/nre/nro/fcnr, currency inr/usd/eur/gbp/cad, customer_category regular/senior. transfer: channel imps/rtgs/neft, direction outward/inward. locker: size small/medium/large/extra large/file, location_category a/b/c/d.
+For broad options use scope naming the varying field and all requested row IDs. In a Lookup use value "all" for that field only when the caller requests every option.
 EN “NRE for a year” → new deposit rate, residency nre, tenure 1 year.
 HI “अब अठारह महीने?” → revise deposit_1, tenure 18 months.
 Mix “Ab ek din aur” → revise deposit_2, tenure add 1 day.

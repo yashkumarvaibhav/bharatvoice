@@ -65,7 +65,17 @@ class Passage(Closed):
 class Evidence(Closed):
     claims: list[Cell | Passage]
     operation: Literal["", "sum", "difference"]
-    scope: Literal["specific", "options"]
+    scope: Literal[
+        "specific",
+        "options",
+        "occurrence",
+        "variant",
+        "direction",
+        "location_category",
+        "vehicle",
+        "period",
+        "rate_type",
+    ]
 
 
 class Public(Closed):

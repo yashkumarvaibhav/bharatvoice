@@ -192,7 +192,21 @@ def execute(entry, lang):
                 )
         lines.append(label + text)
     extra = ""
-    if len(amounts) == len(entry.members):
+    if (
+        entry.broad
+        and q.fact in ("fee", "rate")
+        and len(operands) == len(lines)
+        and all(v.get("quantity", 1) == 1 for v in entry.members)
+    ):
+        # Keep each option's published conditions, without an unrequested delta.
+        clauses = [line.rstrip(".।") for line in lines]
+        lines = [
+            ", ".join(clauses[:-1])
+            + choose(lang, ", and ", " और ", " aur ")
+            + clauses[-1]
+            + ("।" if lang == "hi" else ".")
+        ]
+    elif len(amounts) == len(entry.members):
         extra = calculate(q.fact, amounts, lang, q.family == "deposit")
         if extra:
             lines.append(extra)

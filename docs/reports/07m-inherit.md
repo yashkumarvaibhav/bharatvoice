@@ -35,3 +35,9 @@ The [compact prompt](../../dialogue/probe.py) puts the role, ten principles, que
 The [closed schema](../../dialogue/plan_schema.py) uses OpenAI [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs) for the structured product and comparison paths. Every object requires every field and forbids extras. Conditions are lists of name/value/evidence records because a dynamic dictionary would violate that contract. The adapter lowers these to the existing typed executor, rejecting duplicate fields. Code tables own private projections and team destinations. The historical rollback and old recording reader retain their wire shape for comparability. The fallback transport was mocked. No paid pass here.
 
 Gate passed 102 tests across strict serialization, cache bytes, answer flow, writer comparison and the product adapter. Ruff passed. Stage 1 runtime [CI 49807552194](https://github.com/yashkumarvaibhav/bharatvoice/actions/runs/49807552194) also passed.
+
+## Stage 3 · Small option sets
+
+The [option selector](../../dialogue/options.py) checks product, attribute, effective date and fixed conditions, then varies one named dimension. It reads two or three compatible published rows together with their sources. Conflicts and larger sets ask for a distinction. An explicit all-values field in a structured lookup expands against that field's finite domain. Ordinary omissions still use the material-field rules. The feature has no action path.
+
+The [option cases](../../tests/test_public_options.py), strict plan, material selection, executor, inheritance, agenda and live adapter suites passed 150 tests. Ruff passed. The new tests cover first and later fees, two account variants, unspecified versus both directions and larger or mixed sets.
