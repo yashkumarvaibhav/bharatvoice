@@ -12,7 +12,7 @@ from app.live import Stream
 from dialogue import cache_writer as writer
 from dialogue.answers import approved_passages
 from dialogue.cache_checks import conflicts, difference, render_band, verify
-from dialogue.generation import cache_scope, propose
+from dialogue.generation import cache_scope, prefix, propose
 from dialogue.grounding import Rejected
 from dialogue.llm import Model
 from voice.early import current_claim
@@ -127,13 +127,14 @@ def test_limited_public_context():
         + [("my balance", "private")]
     )
     turns = writer.messages(
-        "prefix",
+        prefix(),
         {
             "history": history,
             "caller": "my emi? what is the fd tenure?",
             "reply_language": "English",
         },
     )
+    assert turns.pop(0) == {"role": "system", "content": prefix()}
     assert len(turns) == 18 and "discarded" in str(turns)
     assert all(x not in str(turns) for x in ("private", "emi"))
     assert writer.public_only("my account ending 1234") == ""

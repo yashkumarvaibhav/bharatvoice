@@ -11,7 +11,7 @@ from starlette.applications import Starlette
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app import console, main
-from dialogue import budget
+from dialogue import budget, prompt_cache
 from dialogue.answers import approved
 
 
@@ -55,6 +55,18 @@ def application():
 
 class SafeLog(logging.Formatter):
     def format(self, record):
+        # This is the sole numeric exception to the level-only allowlist.
+        # Never interpolate a log message, arbitrary extra field or exception.
+        if record.name == prompt_cache.LOG.name:
+            ratio = getattr(record, "cache_ratio", None)
+            rolling = getattr(record, "cache_ratio_10", None)
+            if type(ratio) is float and 0 <= ratio <= 1:
+                recent = (
+                    f"{rolling:.6f}"
+                    if type(rolling) is float and 0 <= rolling <= 1
+                    else "pending"
+                )
+                return f"SIMULATED service {record.levelname} OpenAI KB cache_ratio={ratio:.6f} cache_ratio_10={recent}"
         # Includes server exceptions, WebSocket handshake errors and HTTP clients.
         return f"SIMULATED service {record.levelname}"
 
@@ -63,6 +75,7 @@ if __name__ == "__main__":
     handler = logging.StreamHandler()
     handler.setFormatter(SafeLog())
     logging.basicConfig(level=logging.WARNING, handlers=[handler], force=True)
+    prompt_cache.LOG.setLevel(logging.INFO)
     config = uvicorn.Config(
         application(),
         log_config=None,

@@ -95,7 +95,7 @@ def test_followup_and_changed_age(call, monkeypatch):
         result = call.step(call.cursor, "turn", q)
         assert value in result["text"] and "per annum" in result["text"]
         messages = requests[i][1]["messages"]
-        assert len(messages) == 2 * i + 2 and messages[-1] == {
+        assert len(messages) == 2 * i + 3 and messages[-1] == {
             "role": "user",
             "content": q,
         }
@@ -378,7 +378,7 @@ def test_public_followup_cannot_close(call, monkeypatch, fragment):
     assert (
         view["kind"] == "clarify" and not view["team"] and view["text"].count("?") == 1
     )
-    assert requests[1][1]["messages"][2]["content"] == good["say"]
+    assert requests[1][1]["messages"][-2]["content"] == good["say"]
     assert call.step(call.cursor, "turn", first)["kind"] == "answer"
 
 

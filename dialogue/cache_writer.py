@@ -5,14 +5,13 @@ import logging
 import os
 import re
 from contextlib import nullcontext
-from hashlib import sha256
 from queue import Empty, Queue
 from threading import Event, Thread
 from time import monotonic
 
 import httpx
 
-from dialogue import budget
+from dialogue import budget, prompt_cache
 from dialogue.grounding import Rejected
 from kb.retrieve import UNSAFE
 
@@ -83,11 +82,11 @@ def messages(instruction, data):
     caller = public_only(data["caller"], planning=planning)
     if not caller:
         raise Rejected("private")
-    result = [
+    result = prompt_cache.leading_messages(instruction)
+    result.append(
         {
             "role": "system",
-            "content": instruction
-            + "\nReply language: "
+            "content": "Reply language: "
             + data["reply_language"]
             + ". Omit effective dates unless asked."
             + (
@@ -101,7 +100,7 @@ def messages(instruction, data):
                 else ""
             ),
         }
-    ]
+    )
     for question, reply in data.get("history", ()):
         if (
             question
@@ -302,9 +301,7 @@ def answer(model, instruction, data, cap):
     deadline = monotonic() + (min(3.0, LIMIT) if data.get("correction") else LIMIT)
     deadline = min(deadline, data.get("deadline", deadline))
     turns = messages(instruction, data)
-    from dialogue.answers import DIGEST
-
-    key = sha256((DIGEST + instruction).encode()).hexdigest()
+    key = prompt_cache.key()
     for provider, name, url, a, cached_rate, b in PROVIDERS:
         start = monotonic()
         if data.get("correction_started"):
@@ -336,11 +333,7 @@ def answer(model, instruction, data, cap):
             request.update(max_tokens=cap)
         # Published OpenAI token count plus instruction/framing headroom.
         bound = (
-            (
-                84000
-                if provider == "openai" and not data.get("correction")
-                else len(instruction.encode())
-            )
+            (84000 if provider == "openai" else len(turns[0]["content"].encode()))
             + len(json.dumps(turns[1:], ensure_ascii=False).encode())
             + 1024
         )
@@ -375,6 +368,8 @@ def answer(model, instruction, data, cap):
                         cache_rate=cached_rate,
                     )
                     sample.update(prompt=n, completion=m, cached=cached)
+                    if provider == "openai":
+                        prompt_cache.window.record(sample, n, cached)
                 elif not content:
                     raise Rejected("empty")
             try:

@@ -2,10 +2,9 @@
 
 import json
 import re
-from hashlib import sha256
 from time import perf_counter, sleep
 
-from dialogue import budget
+from dialogue import budget, prompt_cache
 from dialogue.answers import approved_passages
 from dialogue.grounding import Rejected
 from voice.early import current_opening
@@ -126,7 +125,7 @@ def completion(model, stage, instruction, data, schema, cap):
         from dialogue.cache_writer import answer
 
         return answer(model, instruction, data, cap)
-    structured = stage == "writer" and "parts" in schema["properties"]
+    structured = "parts" in schema["properties"]
     name = DEFAULT if structured else getattr(model, "writer_model", DEFAULT)
 
     if model.name != "openai":
@@ -139,40 +138,35 @@ def completion(model, stage, instruction, data, schema, cap):
             model.connect()
         content = json.dumps(data, ensure_ascii=False) if structured else payload(data)
         a, b = PRICES[name]
+        carries_kb = structured or bool(data.get("rows"))
+        messages = (
+            prompt_cache.leading_messages(instruction)
+            if carries_kb
+            else [{"role": "system", "content": instruction}]
+        )
+        messages.append({"role": "user", "content": content})
+        # The routing key deliberately ignores stage, schema and suffix. Never
+        # reuse a smaller stage's measured bound to admit a larger request.
         bound = (
-            len(content.encode())
-            + len(instruction.encode())
+            sum(len(message["content"].encode()) for message in messages)
             + len(json.dumps(schema).encode())
             + 1024
         )
-        # After one measured request the system message and schema are identical.
-        # Reserve the entire previous prompt plus the new variable input at cold rates.
-        if structured:
-            from dialogue.answers import DIGEST
-
-            key = sha256(
-                (DIGEST + instruction + json.dumps(schema)).encode()
-            ).hexdigest()
-            if getattr(model, "prefix_key", None) == key:
-                bound = model.prefix_bound + len(content.encode()) + 1024
         ticket = budget.reserve("openai", stage + "-" + name, a * bound + b * cap)
         url = "https://api.openai.com/v1/chat/completions"
         request = {
+            "messages": messages,
             "model": name,
             "store": False,
             "reasoning_effort": "none",
             "max_completion_tokens": cap,
-            "messages": [
-                {"role": "system", "content": instruction},
-                {"role": "user", "content": content},
-            ],
             "response_format": {
                 "type": "json_schema",
                 "json_schema": {"name": stage, "strict": True, "schema": schema},
             },
         }
-        if structured:
-            request["prompt_cache_key"] = key
+        if carries_kb:
+            request["prompt_cache_key"] = prompt_cache.key()
         if stage == "writer" and not structured and (opening := current_opening.get()):
             result = stream_response(model.client, url, request, data, opening)
         else:
@@ -200,10 +194,12 @@ def completion(model, stage, instruction, data, schema, cap):
             else 0
         )
         budget.settle(ticket, n, m, rates=(a, b), cached=cached)
-        if structured:
-            model.prefix_bound = n
-            model.prefix_key = key
-            sample.update(cached=cached)
+        if carries_kb:
+            actual_cached = (tokens.get("prompt_tokens_details") or {}).get(
+                "cached_tokens", 0
+            )
+            sample.update(cached=actual_cached)
+            prompt_cache.window.record(sample, n, actual_cached)
         sample.update(prompt=n, completion=m)
         choice = result["choices"][0]
         if choice["finish_reason"] != "stop":
