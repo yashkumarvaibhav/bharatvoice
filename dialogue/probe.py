@@ -414,9 +414,12 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 else:
                     ask(question)
                 continue
-            if structured and any(
-                c.get("row_id") in queries.incremental_ids()
-                for c in p.get("claims", [])
+            if structured and (
+                p.get("_requires_savings")
+                or any(
+                    c.get("row_id") in queries.incremental_ids()
+                    for c in p.get("claims", [])
+                )
             ):
                 # A single legacy price cannot establish a portion calculation.
                 diag["outcomes"].append("clarify")
@@ -425,6 +428,7 @@ def propose(model, q, lang, history, complete, schema, make_part):
             if structured and ("query" in p or queries.legacy_claim(p)):
                 if (
                     "query" not in p
+                    or p.get("_requires_query")
                     or p.get("claims")
                     or p.get("status", "answered") not in ("answered", "clarify")
                 ):

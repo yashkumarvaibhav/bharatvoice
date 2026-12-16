@@ -1,0 +1,103 @@
+{
+  "bank": "SIMULATED",
+  "inference": false,
+  "binding": {
+    "bank": "SIMULATED",
+    "original": 142,
+    "added": 5,
+    "false_rejections": [],
+    "wrong": 72,
+    "uncorrected": []
+  },
+  "executor": {
+    "bank": "SIMULATED",
+    "counts": {
+      "fd_edges": 1020,
+      "fd_columns": 648,
+      "other_fd": 3,
+      "rent": 60,
+      "transfer": 192,
+      "comparisons": 114,
+      "revisions": 114,
+      "return_to_previous": 114,
+      "retain": 114
+    },
+    "total": 2379,
+    "distinct_rows": 117
+  },
+  "omission": {
+    "bank": "SIMULATED",
+    "checks": {
+      "fd_default": 180,
+      "fd_material": 60,
+      "fd_invariant": 60,
+      "fcnr_material": 52,
+      "fcnr_invariant": 48,
+      "locker_material": 40,
+      "locker_invariant": 20,
+      "transfer_invariant": 16,
+      "transfer_material": 20
+    },
+    "total": 496
+  },
+  "boundaries": {
+    "rendered": 449,
+    "withheld": 11,
+    "selection": 6419,
+    "matches": 2371,
+    "outside": 4048,
+    "corrections": 1935,
+    "total": 6879
+  },
+  "probes": "8 of 8 passed",
+  "reviewer": "0 of 8 cases need review",
+  "fixed": {
+    "cases": 60,
+    "turns": 78,
+    "final_correct": 78,
+    "query_correct": 78,
+    "unnecessary": 0,
+    "necessary": 6,
+    "openings": 72
+  },
+  "comparison": {
+    "calls": 97,
+    "r7": 97,
+    "turns": 308,
+    "legacy_rejected": 68,
+    "early_close": 0,
+    "fallback": 0,
+    "recovery": 0,
+    "recovery_failures": 0,
+    "kind_verify": 25,
+    "provider_openai": 233,
+    "kind_acknowledged": 27,
+    "provider_None": 75,
+    "kind_read": 26,
+    "kind_clarify": 107,
+    "kind_answer": 113,
+    "kind_confirm": 5,
+    "kind_cancelled": 5
+  },
+  "product": {
+    "calls": 97,
+    "r7": 97,
+    "turns": 308,
+    "legacy_rejected": 68,
+    "early_close": 0,
+    "fallback": 35,
+    "recovery": 9,
+    "recovery_failures": 9,
+    "kind_verify": 25,
+    "provider_openai": 233,
+    "kind_acknowledged": 24,
+    "provider_None": 74,
+    "kind_read": 26,
+    "kind_clarify": 110,
+    "kind_answer": 113,
+    "kind_confirm": 5,
+    "kind_cancelled": 5,
+    "provider_meta": 1
+  },
+  "counterexamples": "73 passed, 1 warning"
+}

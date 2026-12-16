@@ -656,7 +656,7 @@ def without_cells(evidence):
 
 
 def legacy_claim(part):
-    return any(
+    return part.get("_requires_query", False) or any(
         (c.get("passage_id") or c.get("row_id", "").partition(":")[0]) in source_ids()
         for c in part.get("claims", [])
     )

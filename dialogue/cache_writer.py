@@ -313,7 +313,8 @@ def parse(content, *, caller=None):
         if isinstance(p.get("claims"), list):
             p["claims"] = [
                 {"row_id": c}
-                if isinstance(c, str) and re.fullmatch(r"[a-z][a-z0-9-]+:\d+", c)
+                if isinstance(c, str)
+                and re.fullmatch(r"[a-z][a-z0-9-]+:\d+|F\d+-[a-f0-9]+", c)
                 else c
                 for c in p["claims"]
             ]
@@ -377,6 +378,15 @@ def answer(model, instruction, data, cap):
     deadline = monotonic() + (min(3.0, limit) if data.get("correction") else limit)
     deadline = min(deadline, data.get("deadline", deadline))
     turns = messages(instruction, data)
+    directory = None
+    if "query_state" in data and "compact" in data:
+        from dialogue.handles import Directory
+
+        directory = Directory()
+        turns[1]["content"] = directory.render(turns[1]["content"])
+        turns[2]["content"] += (
+            "\nUse only this request’s exact handles including suffix. For row_id copy the F handle beside the chosen cell. For prose passage_id copy the P handle next to the bracketed source. Never use a passage for a cell or construct an ID."
+        )
     publication = instruction if "compact" in data else None
     retry = False
     rejected_query = None
@@ -400,7 +410,8 @@ def answer(model, instruction, data, cap):
         sample = {
             "stage": "writer",
             "attempt": attempt,
-            "fallback_reason": fallback_reason,
+            "fallback_reason": None if preset else fallback_reason,
+            "retry_reason": fallback_reason if preset else None,
             "recovery": bool(data.get("recovery")),
             "reasoning": reasoning or "default",
             "model": name,
@@ -524,6 +535,8 @@ def answer(model, instruction, data, cap):
                 )
                 if validate := data.get("validate_queries"):
                     try:
+                        if directory:
+                            directory.decode(draft["parts"])
                         validate(draft["parts"], data["caller"])
                     except ValueError as exc:
                         sample["query_error"] = getattr(exc, "key", "schema")

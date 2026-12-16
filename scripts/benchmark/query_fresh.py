@@ -110,7 +110,11 @@ def recheck_group(case):
     )
 
 
-def evaluate(paid, recheck=False):
+def evaluate(paid, recheck=False, *, semantic=None):
+    if semantic and (semantic not in ("stage5", "stage7") or recheck):
+        raise ValueError("Use a full paired run")
+    ceiling = 150_000_000 if semantic else CAP
+    folder = LEDGER.with_name("07n-semantic") if semantic else LEDGER
     if paid and (os.getenv("CI") or os.getenv("GITHUB_ACTIONS")):
         raise RuntimeError("No paid CI")
     if (
@@ -155,9 +159,18 @@ def evaluate(paid, recheck=False):
         if paid:
             rubrics.development_headers()
             model.evaluation_headers = rubrics.development_headers
-            ledger = LEDGER / "charges.sqlite3"
+            ledger = folder / "charges.sqlite3"
             filename = "receipts.jsonl"
-            if recheck:
+            if semantic:
+                filename = semantic + ".jsonl"
+                if semantic == "stage5":
+                    folder.mkdir(parents=True, mode=0o700, exist_ok=False)
+                elif (
+                    not ledger.is_file()
+                    or len((folder / "stage5.jsonl").read_text().splitlines()) != size
+                ):
+                    raise RuntimeError("Complete stage 5 receipts required")
+            elif recheck:
                 if (
                     not ledger.is_file()
                     or len((LEDGER / filename).read_text().splitlines()) != 78
@@ -166,9 +179,9 @@ def evaluate(paid, recheck=False):
                 filename = "recheck.jsonl"
             else:
                 LEDGER.mkdir(parents=True, mode=0o700, exist_ok=False)
-            budget.configure_demo(ledger, 10, 10)
+            budget.configure_demo(ledger, ceiling // 10_000_000, ceiling // 10_000_000)
             prior = sum(r[3] for r in budget.totals())
-            checkpoint = stack.enter_context((LEDGER / filename).open("x"))
+            checkpoint = stack.enter_context((folder / filename).open("x"))
         else:
             stack.enter_context(patch.object(budget, "reserve", return_value=1))
             stack.enter_context(patch.object(budget, "settle", return_value=0))
@@ -257,6 +270,10 @@ def evaluate(paid, recheck=False):
                         else None,
                         "language": view["language"],
                         "correct": correct,
+                        "price_review": view["kind"] == "answer"
+                        and not correct
+                        and any(symbol in view["text"] for symbol in ("₹", "%")),
+                        "expected_calculation": answer.conclusion,
                         "kind": view["kind"],
                         "opening": bool(heard),
                         "ms": ms,
@@ -282,7 +299,7 @@ def evaluate(paid, recheck=False):
                     stopped = paid and (
                         not writers
                         or pilot is None
-                        or pilot > (CAP - prior) / 1e9
+                        or pilot > (ceiling - prior) / 1e9
                         or any(
                             w["status"]
                             in (400, 401, 403, 404, 429, "budget", "ConnectError")
@@ -297,7 +314,7 @@ def evaluate(paid, recheck=False):
             if stopped:
                 break
         reserved = sum(r[3] for r in budget.totals()) if paid else 0
-        assert reserved <= CAP
+        assert reserved <= ceiling
         n = len(rows)
         return {
             "bank": "SIMULATED",
@@ -329,7 +346,7 @@ def evaluate(paid, recheck=False):
             "prior_usd": prior / 1e9,
             "upper_usd": (reserved - prior) / 1e9,
             "cumulative_usd": reserved / 1e9,
-            "remaining_usd": (CAP - reserved) / 1e9,
+            "remaining_usd": (ceiling - reserved) / 1e9,
             "upper_inr_turn": (reserved - prior) / 1e9 * FX / n,
             "projected_inr_min": projection((reserved - prior) / 1e9 / n)
             if reserved
@@ -342,5 +359,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--paid", action="store_true")
     parser.add_argument("--recheck", action="store_true")
+    parser.add_argument("--semantic", choices=["stage5", "stage7"])
     args = parser.parse_args()
-    print(json.dumps(evaluate(args.paid, args.recheck), indent=2))
+    print(
+        json.dumps(evaluate(args.paid, args.recheck, semantic=args.semantic), indent=2)
+    )

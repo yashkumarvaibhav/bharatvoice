@@ -310,3 +310,42 @@ def test_uncertain_is_a_block_and_age_is_recomputed():
     q["shared"] = {"tenure": [{"unit": "month", "value": 15}, "15 months"]}
     e = b.resolve(q, "15 months")
     assert e.inherited == ({"age": "deposit_1"},) and e.uncertain(0) == ["callable"]
+
+
+@pytest.mark.parametrize("words", ["annual fee", "सालाना शुल्क", "saalana fee"])
+def test_typed_directory(words, monkeypatch):
+    from dialogue import answers
+    from dialogue.handles import Directory
+    from kb.compact import pack
+
+    evidence, _ = pack([["rates-6-0-6", "assets-p9"]])
+    first = Directory()
+    second = Directory()
+    rendered = first.render(evidence)
+    second.render(evidence)
+
+    def select(directory, key, handle):
+        c = {key: handle}
+        directory.decode([{"question": words, "claims": [c]}])
+        return c[key]
+
+    a, b = [k for k, v in first.cells.items() if v.startswith("rates-6-0-6:")]
+    passage = next(k for k, v in first.passages.items() if v == "rates-6-0-6")
+    prose = next(k for k, v in first.passages.items() if v == "assets-p9")
+    assert a in rendered and b in rendered and passage in rendered
+    assert select(first, "row_id", b) == "rates-6-0-6:2"
+    assert select(first, "passage_id", prose) == "assets-p9"
+    for directory, key, value in [
+        (first, "row_id", passage),
+        (first, "passage_id", passage),
+        (first, "passage_id", a),
+        (second, "row_id", b),
+        (second, "passage_id", prose),
+        (first, "row_id", "F999"),
+        (first, "row_id", "rates-5-0-37:1"),
+    ]:
+        with pytest.raises(Invalid):
+            select(directory, key, value)
+    monkeypatch.setattr(answers, "DIGEST", "stale")
+    with pytest.raises(Invalid):
+        select(first, "row_id", a)

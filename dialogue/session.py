@@ -71,7 +71,7 @@ def redact(raw):
     q = scoped_digits(q)
     # Explicitly grouped public prices would otherwise be discarded as
     # identifier runs. Keep the earlier secret veto and never transform IDs.
-    public = q
+    public = None
     if (
         not private_query(q)
         and not forbidden(q)
@@ -80,15 +80,21 @@ def redact(raw):
     ):
         # Test the remaining text for identifier runs. Never replace the
         # caller's price with a different numerical expression on the wire.
-        q = re.sub(
-            r"₹\s*(?:\d{1,2},(?:\d{2},){0,2}\d{3}|\d{3},\d{3}|[1-9]\d{4,6})(?!\d|,\d|\.\d|[ -]+\d)",
-            " public price ",
-            q,
+        price = re.compile(
+            r"₹\s*(?:\d{1,2},(?:\d{2},){0,2}\d{3}|\d{3},\d{3}|[1-9]\d{4,6})(?!\d|,\d|\.\d|[ -]+\d)"
         )
+
+        def exact_scale(match):
+            n = int(match[0][1:].replace(",", ""))
+            for scale, label in ((10000000, "crore"), (100000, "lakh")):
+                if n and not n % scale:
+                    return f"₹{n // scale} {label}"
+            return match[0]
+
+        public = price.sub(exact_scale, q)
+        q = price.sub(" public price ", q)
         if re.search(r"₹\s*\d[\d, ]{4,}\d", q):
             return ""
-    else:
-        public = None
     if re.search(r"₹\s*\d{1,3},\d{2},\d{2},\d{3}", q):
         q = re.sub(r"₹\s*\d{1,3},\d{2},\d{2},\d{3}", " crore amount ", q)
     q = re.sub(r"₹\s*\d{2,3}(?:,\d{2})*,\d{3}(?!\d)", " amount ", q)
