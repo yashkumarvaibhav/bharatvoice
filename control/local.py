@@ -221,10 +221,7 @@ class LocalCall:
             self.accepted = True
             reply = self.handoff.accept(available=not self.offline)
             self.offline = False
-            if self.handoff.summary:
-                reply = replace(
-                    reply, text=", ".join(self.handoff.summary) + ". " + reply.text
-                )
+            # The closed summary is for the receiving team, never playback.
         else:
             if action == "readback" and getattr(value, "kind", None) == "clarify":
                 from dialogue.questions import Question

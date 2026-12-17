@@ -14,6 +14,7 @@ The [offline receipts](../../bench/results-07n/) distinguish the frozen 60-call 
 | [5](../../bench/results-07n/5.json) | Request nonce and KB-scoped F and P handles. Reject incompatible cells. Restore exact whole lakh/crore formatting. | 73 counterexamples, 78/78 fixed, 97/97 each mode | 65/78 exact, 12 unnecessary questions, zero wrong prices |
 | [6](../../bench/results-07n/6.json) | Shared deadline, reserve up to 4.2 s, JSON objects with local validation and allowlisted errors | 83 counterexamples, 78/78 fixed, 97/97 each mode | Ember 1/1 exact, zero unnecessary questions or wrong prices |
 | [7a](../../bench/results-07n/7a.json) | Port 735b2f7. One sentence for two or three compatible choices on a single axis. | 83 semantic + 13 option tests, fixed and replay unchanged | Paired pass after selection |
+| [7b](../../bench/results-07n/7b.json) | Port 69756f4. Localize checked statements and keep team summaries out of spoken transfers. | 83 semantic + 20 imported tests, fixed and replay unchanged | Paired pass after selection |
 
 ## Stage checks
 

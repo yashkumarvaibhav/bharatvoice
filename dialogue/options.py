@@ -2,6 +2,7 @@
 
 from dialogue import bound, queries
 from dialogue.row_speech import choose, values
+from dialogue.spoken import tariff_text
 from kb.rate_table import key
 
 
@@ -78,6 +79,8 @@ def choices(claims, frame, axis):
 def sentence(rows, lang):
     """All labels and complete values come from the checked cells."""
     slots = [values(r, lang) for r in rows]
+    for slot in slots:
+        slot["value"] = tariff_text(slot["value"], lang)
     attr = slots[0]["attribute"]
     if all("occurrence" in r["conditions"] for r in rows):
         year = rows[0]["attribute"] == "annual fee"

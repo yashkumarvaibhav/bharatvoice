@@ -26,6 +26,8 @@ from dialogue.refusals import forbidden
 from dialogue.rewrite import product_terms
 from dialogue.routing import clarify, public_reference, public_scope, resolve_team
 from dialogue.session import Request, redact
+from dialogue.spoken import subject as spoken_subject
+from dialogue.spoken import topics as spoken_topics
 from dialogue.teams import canonical_team, team
 
 # "Give me" alone is a request for information. Require a person,
@@ -71,7 +73,11 @@ def waiting(item, lang):
     else:
         request = intent(item.text)
         labels = fields.get(item.field or (request.intent if request else ""))
-    return labels[{"en": 0, "hi": 1, "hinglish": 2}[lang]] if labels else item.topic
+    return (
+        labels[{"en": 0, "hi": 1, "hinglish": 2}[lang]]
+        if labels
+        else spoken_subject(item.topic, lang)
+    )
 
 
 class Conversation:
@@ -779,13 +785,13 @@ class Conversation:
                     else "writer"
                 )
                 return self.transfer(target, lines, sources)
-            topics = ", ".join(dict.fromkeys(i.topic for i in self.unresolved))
+            topics = spoken_topics(self.unresolved, s.language)
             gap = say(
                 s.language,
                 "handoff",
-                f"I can't confirm that part ({topics}).",
-                f"मैं इस हिस्से की पुष्टि नहीं कर सकती ({topics})।",
-                f"Main yeh hissa confirm nahi kar sakti ({topics}).",
+                f"I can’t confirm the details about {topics}.",
+                f"मैं {topics} की जानकारी की पुष्टि नहीं कर सकती।",
+                f"Main {topics} ki details confirm nahi kar sakti.",
                 target,
             )
             return replace(
@@ -854,15 +860,12 @@ class Conversation:
     def transfer(self, target, lines, sources):
         self.direct = True
         self.choices = []
-        topics = list(
-            dict.fromkeys(i.topic for i in self.unresolved if i.team == target)
-        )
-        reason = ", ".join(topics) or "banking enquiry"
+        reason = spoken_topics(self.unresolved, self.session.language, target)
         lines.append(
             {
-                "en": f"I’ll connect you to {target} for {reason}.",
-                "hi": f"{reason} के लिए आपको {target} से जोड़ती हूँ।",
-                "hinglish": f"{reason} ke liye aapko {target} se jodti hoon.",
+                "en": f"I’ll connect you to our {target} team about {reason}.",
+                "hi": f"{reason} के बारे में आपको {target} टीम से जोड़ती हूँ।",
+                "hinglish": f"{reason} ke baare mein aapko {target} team se jodti hoon.",
             }[self.session.language]
         )
         for item in self.unresolved:

@@ -346,14 +346,25 @@ def additional(row, turns, test):
                             binding.get("exception_template"),
                         )
                     )
+                elif valid and binding.get("localized"):
+                    from dialogue.spoken import spoken_claim
+
+                    language = binding["language"]
+                    valid = (
+                        spoken_claim(
+                            r, language, render(r, language, binding.get("template"))
+                        )
+                        in line
+                    )
                 elif valid and "compact" not in binding:
                     valid = (
                         render(r, binding["language"], binding.get("template")) in line
                     )
                 if valid and r["attribute"] == "revolving interest":
-                    valid = (
-                        f"{r['variant']}" in line
-                        and r["display_text"].split(" (")[0] in line
+                    valid = f"{r['variant']}" in line and (
+                        r["display_text"].split(" (")[0] in line
+                        or binding.get("localized")
+                        and f"{r['value']}%" in line
                     )
                 if valid and r["attribute"] == "rate" and r["family"] == "deposit":
                     valid = r["display_text"] in line and any(
