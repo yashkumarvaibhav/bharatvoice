@@ -1,0 +1,3 @@
+{"id":"deposit","language":"en","utterance":"How is a fixed deposit different from a savings account?","cut_in_ms":300,"follow_up":"Can I get an overdraft on a fixed deposit?"}
+{"id":"switch","language":"hi","utterance":"तीन साल की सावधि जमा पर कितना ब्याज मिलेगा?","cut_in_ms":250,"follow_up":"मुझे अंग्रेज़ी में बात करनी है।"}
+{"id":"cancel","language":"en","verified":true,"utterance":"Please temporarily block my debit card.","cut_in_ms":400,"follow_up":"I do not want to block my card."}

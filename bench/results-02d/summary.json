@@ -1,0 +1,172 @@
+{
+  "en": {
+    "gnani": {
+      "words": 404,
+      "chars": 1600,
+      "word_errors": 45,
+      "char_errors": 146,
+      "files": 1,
+      "wer_pct": 11.1386,
+      "cer_pct": 9.125,
+      "final_ms": {
+        "n": 1,
+        "p50": 2069.71,
+        "p95": 2069.71
+      },
+      "first_ms": {
+        "n": 3,
+        "p50": 798.26,
+        "p95": 896.55
+      },
+      "total_ms": {
+        "n": 3,
+        "p50": 1904.98,
+        "p95": 2018.2
+      },
+      "speech_inr": 0.651111,
+      "combined_inr": 2.331111
+    },
+    "openai": {
+      "words": 404,
+      "chars": 1600,
+      "word_errors": 28,
+      "char_errors": 87,
+      "files": 1,
+      "wer_pct": 6.9307,
+      "cer_pct": 5.4375,
+      "final_ms": {
+        "n": 1,
+        "p50": 1900.36,
+        "p95": 1900.36
+      },
+      "first_ms": {
+        "n": 3,
+        "p50": 2175.02,
+        "p95": 2528.81
+      },
+      "total_ms": {
+        "n": 3,
+        "p50": 2536.7,
+        "p95": 2859.45
+      },
+      "speech_inr": 1.215678,
+      "combined_inr": 2.895678
+    },
+    "selected": "openai",
+    "reasons": [
+      "WER"
+    ]
+  },
+  "hi": {
+    "gnani": {
+      "words": 49,
+      "chars": 177,
+      "word_errors": 29,
+      "char_errors": 98,
+      "files": 7,
+      "wer_pct": 59.1837,
+      "cer_pct": 55.3672,
+      "final_ms": {
+        "n": 7,
+        "p50": 1234.59,
+        "p95": 1658.83
+      },
+      "first_ms": {
+        "n": 3,
+        "p50": 754.8,
+        "p95": 937.96
+      },
+      "total_ms": {
+        "n": 3,
+        "p50": 1948.26,
+        "p95": 2034.37
+      },
+      "speech_inr": 0.651111,
+      "combined_inr": 2.331111
+    },
+    "openai": {
+      "words": 49,
+      "chars": 177,
+      "word_errors": 38,
+      "char_errors": 150,
+      "files": 7,
+      "wer_pct": 77.551,
+      "cer_pct": 84.7458,
+      "final_ms": {
+        "n": 7,
+        "p50": 1893.23,
+        "p95": 3410.84
+      },
+      "first_ms": {
+        "n": 3,
+        "p50": 1246.49,
+        "p95": 2340.44
+      },
+      "total_ms": {
+        "n": 3,
+        "p50": 1740.45,
+        "p95": 2960.88
+      },
+      "speech_inr": 1.215678,
+      "combined_inr": 2.895678
+    },
+    "selected": "gnani",
+    "reasons": []
+  },
+  "hinglish": {
+    "gnani": {
+      "words": 697,
+      "chars": 2653,
+      "word_errors": 76,
+      "char_errors": 267,
+      "files": 2,
+      "wer_pct": 10.9039,
+      "cer_pct": 10.0641,
+      "final_ms": {
+        "n": 2,
+        "p50": 1355.52,
+        "p95": 1438.67
+      },
+      "first_ms": {
+        "n": 3,
+        "p50": 949.3,
+        "p95": 1122.19
+      },
+      "total_ms": {
+        "n": 3,
+        "p50": 2179.8,
+        "p95": 2291.21
+      },
+      "speech_inr": 0.651111,
+      "combined_inr": 2.331111
+    },
+    "openai": {
+      "words": 697,
+      "chars": 2653,
+      "word_errors": 122,
+      "char_errors": 422,
+      "files": 2,
+      "wer_pct": 17.5036,
+      "cer_pct": 15.9065,
+      "final_ms": {
+        "n": 2,
+        "p50": 1491.28,
+        "p95": 1998.07
+      },
+      "first_ms": {
+        "n": 3,
+        "p50": 1482.96,
+        "p95": 1695.7
+      },
+      "total_ms": {
+        "n": 3,
+        "p50": 1976.11,
+        "p95": 2202.65
+      },
+      "speech_inr": 1.215678,
+      "combined_inr": 2.895678
+    },
+    "selected": "gnani",
+    "reasons": []
+  }
+}

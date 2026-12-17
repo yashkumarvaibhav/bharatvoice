@@ -1,0 +1,592 @@
+{
+  "nano_totals": {
+    "gnani": 5101444456,
+    "openai": 246732960
+  },
+  "calls": [
+    {
+      "ticket": 1,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 71680,
+      "reserved": 12444445,
+      "cost": 12444445
+    },
+    {
+      "ticket": 2,
+      "provider": "openai",
+      "stage": "asr",
+      "units": 71030,
+      "reserved": 628912,
+      "cost": 628912
+    },
+    {
+      "ticket": 3,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 71680,
+      "reserved": 12444445,
+      "cost": 12444445
+    },
+    {
+      "ticket": 4,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 4112384,
+      "reserved": 713955556,
+      "cost": 713955556
+    },
+    {
+      "ticket": 5,
+      "provider": "openai",
+      "stage": "asr",
+      "units": 4111702,
+      "reserved": 36405695,
+      "cost": 36405695
+    },
+    {
+      "ticket": 6,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 6350848,
+      "reserved": 1102577778,
+      "cost": 1102577778
+    },
+    {
+      "ticket": 7,
+      "provider": "openai",
+      "stage": "asr",
+      "units": 6350166,
+      "reserved": 56225429,
+      "cost": 56225429
+    },
+    {
+      "ticket": 8,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 6120448,
+      "reserved": 1062577778,
+      "cost": 1062577778
+    },
+    {
+      "ticket": 9,
+      "provider": "openai",
+      "stage": "asr",
+      "units": 6120106,
+      "reserved": 54188439,
+      "cost": 54188439
+    },
+    {
+      "ticket": 10,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 25,
+      "reserved": 45000000,
+      "cost": 45000000
+    },
+    {
+      "ticket": 11,
+      "provider": "openai",
+      "stage": "tts",
+      "units": 25,
+      "reserved": 10000000,
+      "cost": 10000000
+    },
+    {
+      "ticket": 12,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 33,
+      "reserved": 59400000,
+      "cost": 59400000
+    },
+    {
+      "ticket": 13,
+      "provider": "openai",
+      "stage": "tts",
+      "units": 33,
+      "reserved": 10000000,
+      "cost": 10000000
+    },
+    {
+      "ticket": 14,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 37,
+      "reserved": 66600000,
+      "cost": 66600000
+    },
+    {
+      "ticket": 15,
+      "provider": "openai",
+      "stage": "tts",
+      "units": 37,
+      "reserved": 10000000,
+      "cost": 10000000
+    },
+    {
+      "ticket": 16,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 34,
+      "reserved": 61200000,
+      "cost": 61200000
+    },
+    {
+      "ticket": 17,
+      "provider": "openai",
+      "stage": "tts",
+      "units": 34,
+      "reserved": 10000000,
+      "cost": 10000000
+    },
+    {
+      "ticket": 18,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 34,
+      "reserved": 61200000,
+      "cost": 61200000
+    },
+    {
+      "ticket": 19,
+      "provider": "openai",
+      "stage": "tts",
+      "units": 34,
+      "reserved": 10000000,
+      "cost": 10000000
+    },
+    {
+      "ticket": 20,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 39,
+      "reserved": 70200000,
+      "cost": 70200000
+    },
+    {
+      "ticket": 21,
+      "provider": "openai",
+      "stage": "tts",
+      "units": 39,
+      "reserved": 10000000,
+      "cost": 10000000
+    },
+    {
+      "ticket": 22,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 34,
+      "reserved": 61200000,
+      "cost": 61200000
+    },
+    {
+      "ticket": 23,
+      "provider": "openai",
+      "stage": "tts",
+      "units": 34,
+      "reserved": 10000000,
+      "cost": 10000000
+    },
+    {
+      "ticket": 24,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 22,
+      "reserved": 39600000,
+      "cost": 39600000
+    },
+    {
+      "ticket": 25,
+      "provider": "openai",
+      "stage": "tts",
+      "units": 22,
+      "reserved": 10000000,
+      "cost": 10000000
+    },
+    {
+      "ticket": 26,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 32,
+      "reserved": 57600000,
+      "cost": 57600000
+    },
+    {
+      "ticket": 27,
+      "provider": "openai",
+      "stage": "tts",
+      "units": 32,
+      "reserved": 10000000,
+      "cost": 10000000
+    },
+    {
+      "ticket": 28,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 71680,
+      "reserved": 12444445,
+      "cost": 12444445
+    },
+    {
+      "ticket": 29,
+      "provider": "openai",
+      "stage": "asr",
+      "units": 71030,
+      "reserved": 628912,
+      "cost": 628912
+    },
+    {
+      "ticket": 30,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 59392,
+      "reserved": 10311112,
+      "cost": 10311112
+    },
+    {
+      "ticket": 31,
+      "provider": "openai",
+      "stage": "asr",
+      "units": 58808,
+      "reserved": 520696,
+      "cost": 520696
+    },
+    {
+      "ticket": 32,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 54272,
+      "reserved": 9422223,
+      "cost": 9422223
+    },
+    {
+      "ticket": 33,
+      "provider": "openai",
+      "stage": "asr",
+      "units": 54268,
+      "reserved": 480498,
+      "cost": 480498
+    },
+    {
+      "ticket": 34,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 116736,
+      "reserved": 20266667,
+      "cost": 20266667
+    },
+    {
+      "ticket": 35,
+      "provider": "openai",
+      "stage": "asr",
+      "units": 116392,
+      "reserved": 1030555,
+      "cost": 1030555
+    },
+    {
+      "ticket": 36,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 76800,
+      "reserved": 13333334,
+      "cost": 13333334
+    },
+    {
+      "ticket": 37,
+      "provider": "openai",
+      "stage": "asr",
+      "units": 76116,
+      "reserved": 673944,
+      "cost": 673944
+    },
+    {
+      "ticket": 38,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 92160,
+      "reserved": 16000000,
+      "cost": 16000000
+    },
+    {
+      "ticket": 39,
+      "provider": "openai",
+      "stage": "asr",
+      "units": 91768,
+      "reserved": 812530,
+      "cost": 812530
+    },
+    {
+      "ticket": 40,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 43008,
+      "reserved": 7466667,
+      "cost": 7466667
+    },
+    {
+      "ticket": 41,
+      "provider": "openai",
+      "stage": "asr",
+      "units": 42938,
+      "reserved": 380181,
+      "cost": 380181
+    },
+    {
+      "ticket": 42,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 56,
+      "reserved": 100800000,
+      "cost": 100800000
+    },
+    {
+      "ticket": 43,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 42,
+      "reserved": 75600000,
+      "cost": 75600000
+    },
+    {
+      "ticket": 44,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 109568,
+      "reserved": 172266667,
+      "cost": 19022223
+    },
+    {
+      "ticket": 45,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 37,
+      "reserved": 66600000,
+      "cost": 66600000
+    },
+    {
+      "ticket": 46,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 140,
+      "reserved": 252000000,
+      "cost": 252000000
+    },
+    {
+      "ticket": 47,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 80896,
+      "reserved": 172266667,
+      "cost": 14044445
+    },
+    {
+      "ticket": 48,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 71,
+      "reserved": 127800000,
+      "cost": 127800000
+    },
+    {
+      "ticket": 49,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 179,
+      "reserved": 322200000,
+      "cost": 322200000
+    },
+    {
+      "ticket": 50,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 43,
+      "reserved": 77400000,
+      "cost": 77400000
+    },
+    {
+      "ticket": 51,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 31,
+      "reserved": 55800000,
+      "cost": 55800000
+    },
+    {
+      "ticket": 52,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 112640,
+      "reserved": 172266667,
+      "cost": 19555556
+    },
+    {
+      "ticket": 53,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 14,
+      "reserved": 25200000,
+      "cost": 25200000
+    },
+    {
+      "ticket": 54,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 73728,
+      "reserved": 172266667,
+      "cost": 12800000
+    },
+    {
+      "ticket": 55,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 44,
+      "reserved": 79200000,
+      "cost": 79200000
+    },
+    {
+      "ticket": 56,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 39,
+      "reserved": 70200000,
+      "cost": 70200000
+    },
+    {
+      "ticket": 57,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 31,
+      "reserved": 55800000,
+      "cost": 55800000
+    },
+    {
+      "ticket": 58,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 76800,
+      "reserved": 172266667,
+      "cost": 13333334
+    },
+    {
+      "ticket": 59,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 26,
+      "reserved": 46800000,
+      "cost": 46800000
+    },
+    {
+      "ticket": 60,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 67584,
+      "reserved": 172266667,
+      "cost": 11733334
+    },
+    {
+      "ticket": 61,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 26,
+      "reserved": 46800000,
+      "cost": 46800000
+    },
+    {
+      "ticket": 62,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 66560,
+      "reserved": 11555556,
+      "cost": 11555556
+    },
+    {
+      "ticket": 63,
+      "provider": "openai",
+      "stage": "asr",
+      "units": 66560,
+      "reserved": 589334,
+      "cost": 589334
+    },
+    {
+      "ticket": 64,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 109568,
+      "reserved": 19022223,
+      "cost": 19022223
+    },
+    {
+      "ticket": 65,
+      "provider": "openai",
+      "stage": "asr",
+      "units": 108800,
+      "reserved": 963334,
+      "cost": 963334
+    },
+    {
+      "ticket": 66,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 87040,
+      "reserved": 15111112,
+      "cost": 15111112
+    },
+    {
+      "ticket": 67,
+      "provider": "openai",
+      "stage": "asr",
+      "units": 87040,
+      "reserved": 770667,
+      "cost": 770667
+    },
+    {
+      "ticket": 68,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 155648,
+      "reserved": 27022223,
+      "cost": 27022223
+    },
+    {
+      "ticket": 69,
+      "provider": "openai",
+      "stage": "asr",
+      "units": 155200,
+      "reserved": 1374167,
+      "cost": 1374167
+    },
+    {
+      "ticket": 70,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 46080,
+      "reserved": 8000000,
+      "cost": 8000000
+    },
+    {
+      "ticket": 71,
+      "provider": "openai",
+      "stage": "asr",
+      "units": 46080,
+      "reserved": 408000,
+      "cost": 408000
+    },
+    {
+      "ticket": 72,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 73728,
+      "reserved": 12800000,
+      "cost": 12800000
+    },
+    {
+      "ticket": 73,
+      "provider": "openai",
+      "stage": "asr",
+      "units": 73600,
+      "reserved": 651667,
+      "cost": 651667
+    }
+  ]
+}

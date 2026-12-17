@@ -1,0 +1,1 @@
+{"id": "deposit", "language": "en", "utterance": "How is a fixed deposit different from a savings account?", "cut_in_ms": 300, "follow_up": "Can I get an overdraft on a fixed deposit?", "additional": [{"follow_up": "What is a zero balance savings account?", "explicit_stop": true, "pause_ms": 50, "cut_in_ms": 250}]}

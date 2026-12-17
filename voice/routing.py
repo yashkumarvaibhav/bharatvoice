@@ -9,7 +9,7 @@ from voice.gnani import GnaniRecogniser, GnaniSynthesiser
 from voice.openai_speech import DemoMiniSpeech, Realtime
 from voice.timing import mark
 
-DEFAULTS = {"en": "gnani", "hi": "gnani", "hinglish": "gnani"}
+DEFAULTS = {"en": "openai", "hi": "gnani", "hinglish": "gnani"}
 MAX_BYTES = 31 * 32000
 
 
