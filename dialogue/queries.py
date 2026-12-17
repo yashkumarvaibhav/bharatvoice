@@ -305,6 +305,9 @@ class Book:
     def validate_parts(self, parts, caller):
         # Validate before transport accepts a reply. Failed attempts cannot
         # create references, consume IDs or change the next prompt.
+        from dialogue.repair import check_agenda
+
+        check_agenda(parts, caller)
         trial = Book(self.entries.copy(), self.serial)
         for part in parts:
             if part.get("type") != "public":

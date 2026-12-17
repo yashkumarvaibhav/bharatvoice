@@ -375,6 +375,7 @@ class Conversation:
         self.remaining = sorted(
             (i for i in self.items if i.outcome == "pending" or i in held),
             key=lambda i: (
+                0 if i.checked and i.checked.kind == "answer" else 1,
                 i.private,
                 i.field in ACTIONS if self.planned else bool(ACTION.search(i.text)),
             ),

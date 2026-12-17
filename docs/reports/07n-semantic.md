@@ -16,6 +16,7 @@ The [offline receipts](../../bench/results-07n/) distinguish the frozen 60-call 
 | [7a](../../bench/results-07n/7a.json) | Port 735b2f7. One sentence for two or three compatible choices on a single axis. | 83 semantic + 13 option tests, fixed and replay unchanged | Paired pass after selection |
 | [7b](../../bench/results-07n/7b.json) | Port 69756f4. Localize checked statements and keep team summaries out of spoken transfers. | 83 semantic + 20 imported tests, fixed and replay unchanged | Paired pass after selection |
 | [7c](../../bench/results-07n/7c.json) | Port cc1402a. One repair with closed diagnostics and condition checks. Normalize redundant reference pairs. | 83 semantic + 25 candidate tests, fixed and replay unchanged | Paired pass after selection |
+| [7d](../../bench/results-07n/7d.json) | Port public-first behavior from b02e084. Require a disposition for public parts and play checked answers before verification. | 83 semantic + 31 candidate tests, fixed and replay unchanged | Paired pass after selection |
 
 ## Stage checks
 

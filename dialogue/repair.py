@@ -127,3 +127,28 @@ def preserves(old, new):
                     ):
                         return False
     return True
+
+
+def check_agenda(parts, caller):
+    """Do not let an unresolved public part disappear behind verification."""
+    from dialogue.questions import split
+
+    if not any(p["type"] == "personal" for p in parts):
+        return
+    spans = split(caller)
+    if len(spans) < 2 or not any(s.private for s in spans):
+        return
+    for span in spans:
+        if span.private:
+            continue
+        if not any(
+            p["type"] in ("public", "not_in_kb")
+            and (p["type"] == "not_in_kb" or p.get("claims") or p.get("query"))
+            and set(span.text.casefold().split())
+            & set(p["question"].casefold().split())
+            for p in parts
+        ):
+            raise Violation(
+                "coverage",
+                "A public part is missing or unresolved. Supply evidence or a partial query alongside the personal intent. Never ask for verification.",
+            )
