@@ -19,12 +19,14 @@ def application():
     os.environ["BV_HOSTED"] = "1"
     from app import live
 
-    speech = os.environ["SPEECH"]
-    if not live.demo or speech not in {"fake", "openai"} or not approved():
+    speech = live.speech_mode()
+    if not live.demo or speech not in {"fake", "gnani"} or not approved():
         raise RuntimeError("Invalid demo configuration")
-    if speech == "openai":
+    if speech == "gnani":
         from voice.openai_speech import headers
 
+        if not os.environ.get("GNANI_API_KEY", "").strip():
+            raise RuntimeError("Gnani credential missing")
         headers()
     os.environ["DIALOGUE"] = "rules" if speech == "fake" else "cascade"
     budget.configure_demo(

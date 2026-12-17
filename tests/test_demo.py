@@ -154,7 +154,8 @@ def test_admission(monkeypatch):
     asyncio.run(run())
 
 
-def test_spend_denied_before_providers(monkeypatch, tmp_path):
+@pytest.mark.parametrize("mode", ["gnani", "openai"])
+def test_spend_denied_before_providers(monkeypatch, tmp_path, mode):
     import asyncio
     import secrets
 
@@ -169,7 +170,7 @@ def test_spend_denied_before_providers(monkeypatch, tmp_path):
     monkeypatch.setenv("DEMO_ORIGINS", "https://demo.localhost")
     monkeypatch.setenv("DEMO_ACCESS_CODE", code)
     monkeypatch.setenv("DEMO_EXPIRES_AT", "2099-01-01T00:00:00Z")
-    monkeypatch.setenv("SPEECH", "openai")
+    monkeypatch.setenv("SPEECH", mode)
     monkeypatch.setenv("BV_HOSTED", "1")
     monkeypatch.delenv("CI", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY_DEMO", raising=False)
@@ -201,3 +202,56 @@ def test_spend_denied_before_providers(monkeypatch, tmp_path):
     asyncio.run(live.call_socket(socket))
     assert socket.status == 4429
     assert budget.totals() == []
+
+
+@pytest.mark.parametrize("mode", ["gnani", "openai"])
+def test_hosted_gnani_launcher(mode, monkeypatch):
+    from app import live, serve
+    from dialogue import budget
+    from voice import routing
+
+    monkeypatch.setenv("SPEECH", mode)
+    monkeypatch.setenv("BV_HOSTED", "1")
+    monkeypatch.setenv("DIALOGUE", "rules")
+    monkeypatch.setenv("DAILY_CENTS", "1")
+    monkeypatch.setenv("TOTAL_CENTS", "1")
+    monkeypatch.setattr(live, "demo", object())
+    monkeypatch.setattr(serve.main, "app", serve.Starlette())
+    monkeypatch.setattr(budget, "configure_demo", lambda *args: None)
+    monkeypatch.delenv("CI", raising=False)
+    monkeypatch.delenv("GNANI_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY_DEMO", raising=False)
+    with pytest.raises(RuntimeError, match="Gnani credential missing"):
+        serve.application()
+    monkeypatch.setenv("GNANI_API_KEY", "synthetic-only")
+    with pytest.raises(RuntimeError, match="Demo credential missing"):
+        serve.application()
+    monkeypatch.setenv("OPENAI_API_KEY_DEMO", "synthetic-only")
+    serve.application()
+    asr, tts = live.providers()
+    assert isinstance(asr, routing.RoutedRecogniser)
+    assert isinstance(tts, routing.RoutedSynthesiser)
+    assert asr.routes == tts.routes == routing.DEFAULTS
+    assert serve.os.environ["DIALOGUE"] == "cascade"
+
+
+def test_fallback_and_writer_share_demo_budget(monkeypatch, tmp_path):
+    from dialogue import budget
+    from voice import speech_usage
+
+    for name in ("CI", "GITHUB_ACTIONS"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(budget, "PATH", tmp_path / "demo.sqlite3")
+    monkeypatch.setattr(budget, "DEMO_CAPS", None)
+    monkeypatch.setattr(speech_usage, "PATH", tmp_path / "credits.sqlite3")
+    budget.configure_demo(budget.PATH, 2, 2)
+    budget.reserve("openai", "writer", 1_000_000)
+    speech_usage.reserve("openai", "tts", 5)
+    ticket = speech_usage.reserve("openai", "asr", 31 * 32000)
+    speech_usage.finish_asr(ticket, 3200)
+    with pytest.raises(budget.Limit):
+        budget.reserve("openai", "writer", 1_000_000)
+    with pytest.raises(budget.Limit):
+        speech_usage.reserve("openai", "tts", 5)
+    assert not speech_usage.PATH.exists()
+    assert sum(row[3] for row in budget.totals()) == 19_783_334

@@ -103,8 +103,16 @@ def spoken_turn(text):
     return redact(text)
 
 
-def providers():
+def speech_mode():
     name = os.getenv("SPEECH", "local")
+    # Older hosted launchers use "openai" to request live speech.
+    if os.getenv("BV_HOSTED") == "1" and name == "openai":
+        return "gnani"
+    return name
+
+
+def providers():
+    name = speech_mode()
     if name == "fake":
         from voice.fake import Rehearsal
 
@@ -186,7 +194,7 @@ def phone():
         .replace("connect-src 'none'", "connect-src 'self' " + connect)
     )
     if demo:
-        mode = "fake" if os.getenv("SPEECH") == "fake" else "openai"
+        mode = speech_mode()
         html = html.replace("<body>", f'<body data-demo="{mode}">')
     return HTMLResponse(
         html.replace('href="phone.css"', 'href="/web/phone.css"')
@@ -762,7 +770,7 @@ async def call_socket(ws: WebSocket):
 async def serve_call(ws):
     call = None
     try:
-        if demo and os.environ["SPEECH"] == "openai":
+        if demo and speech_mode() in {"gnani", "openai"}:
             from dialogue.budget import check_available
             from voice.openai_speech import ASR_COST
 

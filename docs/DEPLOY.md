@@ -6,7 +6,7 @@ The source is public. Keep the runtime checkout, credentials, images and databas
 
 Before deploying this revision, supply a dedicated demo Meta credential as the SSM SecureString `/bharatvoice/meta-model-api-key` in `ap-south-1` through the approved secret-management process. Keep the value out of Git, command arguments, logs and the image. The [boot script](../infra/stack.yaml) decrypts it at start and exports `META_MODEL_API_KEY` to [Compose](../compose.production.yaml). The existing role covers the parameter prefix. An existing instance needs the updated boot script and app image before a restart will deliver this key. The updated boot script requires the parameter. The historical five-parameter provisioning and teardown helpers do not manage this separately supplied SecureString. Include it in the owner's final rotation and cleanup inventory.
 
-The hosted primary still uses `OPENAI_API_KEY_DEMO`. Both writers share the hosted lifetime and daily ledger. Without a Meta key in local Compose, a primary outage goes directly to safe handoff. Keep both keys unset with fake speech. No live credential rotation or host change was performed for this step.
+The hosted primary still uses `OPENAI_API_KEY_DEMO`. Both writers share the hosted lifetime and daily ledger. Without a Meta key in local Compose, a primary outage goes directly to safe handoff. Keep all provider keys unset with fake speech. No live credential rotation or host change was performed for this step.
 
 ## D-063 public KB index
 
@@ -120,7 +120,7 @@ For an interactive local session, use an isolated project and the same shell for
 ```sh
 export COMPOSE_FILE=compose.production.yaml COMPOSE_PROJECT_NAME=bv-local
 export SITE=bharatvoice.localhost ISSUER=internal BIND_IP=127.0.0.1
-export DEMO_ORIGINS="https://$SITE" SPEECH=fake OPENAI_API_KEY_DEMO=
+export DEMO_ORIGINS="https://$SITE" SPEECH=fake OPENAI_API_KEY_DEMO= GNANI_API_KEY=
 export DEMO_EXPIRES_AT="$(date -u -d '+1 hour' +%FT%TZ)"
 export HMAC_KEY="$(openssl rand -hex 32)" KEYPAD_KEY="$(openssl rand -hex 32)"
 docker compose up --build -d --wait
@@ -141,15 +141,18 @@ Inject secrets into the app environment at runtime through the 06b launcher. No 
 | HMAC_KEY, KEYPAD_KEY | Required independent random keys of at least 32 bytes each for private Control |
 | DEMO_ACCESS_CODE | Required high-entropy invitation, e.g. 20 random bytes encoded as hex. Send privately in the submission. Rotate by replacing the app |
 | DEMO_EXPIRES_AT | Required ISO 8601 timestamp with offset or Z. The deadline also terminates open calls |
-| SPEECH | `fake` by default. Set `openai` only after approval for live speech and cascade proposals |
-| LOCAL_MONEY_VOICE | Defaults to 0. In OpenAI mode Nova reads verified amounts in the same voice as other replies. Set to 1 before startup to keep monetary reads on the server with eSpeak NG. This changes the voice and excludes those reads from remote synthesis. Recognition and other replies still use the provider. |
+| SPEECH | Compose defaults to `fake`. For approved live operation set `gnani`. With `BV_HOSTED=1`, the old `openai` launch value also selects the D-101 router. Recognition and synthesis use Gnani for English, Hindi and Hinglish, with per-turn OpenAI fallback on error or timeout. |
+| GNANI_API_KEY | Required in the runtime environment for hosted live speech. Compose passes it to the app only. A missing or blank value prevents startup. Leave unset with fakes. |
+| LOCAL_MONEY_VOICE | Private reads stay on local eSpeak NG in the D-101 router regardless of this legacy setting. |
 | META_MODEL_API_KEY | Demo SSM SecureString for public answer failover. Leave unset with fakes |
-| OPENAI_API_KEY_DEMO | Required only for OpenAI. Leave unset with fakes. No laptop file fallback in the hosted app |
+| OPENAI_API_KEY_DEMO | Required for the hosted product writer and OpenAI speech fallback. Leave unset with fakes. No laptop file fallback in the hosted app |
 | DAILY_CENTS, TOTAL_CENTS | Integer USD cents. Both default to zero. Set approved caps before live use, daily ≤ cumulative. UTC day boundary |
 | DEMO_SECONDS, DEMO_TURNS, DEMO_CONCURRENCY | Positive integers, defaults 300, 24, 2. Each speech onset including interruptions, repeated greeting, keypad submission or handoff action consumes a turn. First greeting is free of the turn count |
 | DEMO_ORIGINS | Comma-separated exact HTTPS origins, no paths or trailing slash. Defaults to the public origin. Host and port must also match |
 | SITE, ISSUER, BIND_IP | Defaults `bharatvoice.yashkumarvaibhav.in`, `acme`, `0.0.0.0`. Override together with DEMO_ORIGINS for local use |
 | DATABASE_URL | Set by Compose for the demo role and shared Unix socket. The database has no network interface for clients |
+
+Before live use, arrange environment delivery of `GNANI_API_KEY` through the approved secrets process. The existing AWS bootstrap has not been updated for Gnani. Never place a value in a file, image or command line. OpenAI fallback reservations and the writer share `/state/demo.sqlite3` and its daily and lifetime USD caps. Gnani credits are separate in `/state/.local/state/bharatvoice/02d.sqlite3` under the existing 500-credit ceiling. Preserve the state volume between restarts.
 
 ## Host internals for a manually configured rehearsal
 

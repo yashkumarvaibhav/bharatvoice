@@ -5,6 +5,7 @@ import sqlite3
 from contextlib import closing, contextmanager
 from pathlib import Path
 
+from dialogue import budget
 from dialogue.budget import Limit
 
 PATH = Path.home() / ".local/state/bharatvoice/02d.sqlite3"
@@ -44,6 +45,11 @@ def reserve(provider, stage, units):
     if stage not in ("asr", "tts") or type(units) is not int or units <= 0:
         raise ValueError("Invalid speech reservation")
     cost = price(provider, stage, units)
+    if provider == "openai" and budget.DEMO_CAPS is not None:
+        # The writer and fallback contend for the same atomic USD allowance.
+        # Keep the full reservation on cancellation or uncertain usage.
+        budget.reserve(provider, stage, cost)
+        return None
     with ledger() as db:
         spent = totals(db)
         if any(spent.get(p, 0) >= cap for p, cap in CAPS.items()) or (
@@ -57,6 +63,8 @@ def reserve(provider, stage, units):
 
 
 def finish_asr(ticket, size):
+    if ticket is None:  # Full duration retained in the demo ledger.
+        return
     # Only successful streams release unused duration.
     with ledger() as db:
         provider, limit = db.execute(
