@@ -54,3 +54,80 @@ def test_public_quantity(words):
 )
 def test_secret_still_vetoes_whole_turn(words):
     assert not redact(words)
+
+
+@pytest.mark.parametrize("lang", ["en", "hi", "hinglish"])
+@pytest.mark.parametrize(
+    "questions,rid,prices",
+    [
+        (
+            [
+                "Value Salary debit card annual fee?",
+                "वैल्यू सैलरी डेबिट कार्ड का सालाना शुल्क?",
+                "Value Salary debit card ki annual fee?",
+            ],
+            "rates-6-0-8:3",
+            ["349"],
+        ),
+        (
+            [
+                "Outward cheque return fee?",
+                "जावक चेक वापसी शुल्क?",
+                "Outward cheque return ka charge?",
+            ],
+            "rates-7-0-9:1",
+            ["200", "100"],
+        ),
+        (
+            [
+                "Inward cheque return fee for savings?",
+                "बचत खाते में आवक चेक वापसी का शुल्क?",
+                "Savings inward cheque return ki fee?",
+            ],
+            "rates-7-0-9:2",
+            ["500", "550"],
+        ),
+        (
+            [
+                "Women savings minimum balance?",
+                "Women बचत खाते में न्यूनतम बैलेंस?",
+                "Women savings ka minimum balance?",
+            ],
+            "rates-1-1-11:1",
+            ["10,000", "5,000"],
+        ),
+    ],
+)
+def test_public_options(monkeypatch, lang, questions, rid, prices):
+    from dialogue.generation import propose
+    from dialogue.llm import Model
+    from kb import compact
+    from tests.test_binding import draft, raw
+    from tests.test_cache_stream import fake
+
+    monkeypatch.setattr(compact, "retrieve_compact", lambda *_: ("KB", ["assets-p9"]))
+    q = questions[["en", "hi", "hinglish"].index(lang)]
+    fake(monkeypatch, [raw(draft(q, rid))])
+    model = Model("openai")
+    model.knowledge_mode = "compact"
+    model.kb_dsn = "test"
+    reply = propose(model, q, lang)[0].reply
+    assert reply.kind == "answer" and reply.citations and "?" not in reply.text
+    assert len(model.samples[-1]["bindings"]) == 2, reply.text
+    assert all(price in reply.text for price in prices)
+
+
+@pytest.mark.parametrize("lang", ["en", "hi", "hinglish"])
+def test_short_transfer_options(lang):
+    from dialogue.queries import Book
+    from dialogue.query_executor import run
+    from scripts.benchmark.query_edges import query
+
+    for fields, n in [
+        ({"channel": "rtgs"}, 2),
+        ({"amount": 200000, "direction": "outward"}, 3),
+        ({"channel": "imps"}, 0),
+    ]:
+        raw = query("transfer", "fee", **fields)
+        result = run(Book(), raw, "fixture", lang, wire=True)
+        assert len(result.rows) == n and bool(result.field) == (not n)

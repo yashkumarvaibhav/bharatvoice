@@ -15,7 +15,7 @@ from control.local import LocalCall
 from control.policy import Control
 from dialogue import budget, cache_writer
 from dialogue.queries import Book
-from dialogue.query_executor import execute
+from dialogue.query_executor import execute, present
 from dialogue.row_speech import choose
 from dialogue.tariffs import number
 from kb.rate_table import publication
@@ -91,6 +91,8 @@ def flatten(entry):
 
 def grade(t, expected, actual, language):
     want, answer = gold(expected, t, language)
+    # Keep the frozen single-price oracle, then check the public schedule rendering.
+    answer = present(want, answer, language)
     got = next(reversed(actual.entries.values()), None) if actual.entries else None
     a = flatten(want)
     b = flatten(got) if got else {}

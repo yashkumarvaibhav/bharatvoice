@@ -203,6 +203,46 @@ def execute(entry, lang):
     )
 
 
+def present(entry, result, lang):
+    """A unit-fee question may have a short schedule instead of one price."""
+    q = entry.query
+    if (
+        q.family != "transfer"
+        or q.fact != "fee"
+        or len(entry.members) != 1
+        or result.field not in ("direction", "channel", "amount")
+    ):
+        return result
+    member = entry.effective(0)
+    if result.field in member or member.get("quantity", 1) != 1:
+        return result
+    match = lookup(q.family, q.fact, member)
+    group = match.applicable
+    from dialogue.material import dimension
+    from dialogue.options import sentence as schedule
+
+    if not 2 <= len(group) <= 3 or len(
+        {dimension(r, result.field) for r in group}
+    ) != len(group):
+        return result
+    if any(
+        k not in member
+        and k != result.field
+        and len({dimension(r, k) for r in group}) > 1
+        for k in ("direction", "channel", "amount")
+    ):
+        return result
+    return Result(
+        Reply(
+            lang,
+            "answer",
+            schedule(group, lang),
+            citations=tuple(approved_passages()[pid] for pid in match.sources),
+        ),
+        tuple(r["id"] for r in group),
+    )
+
+
 def run(book, raw, caller, lang, *, wire=False):
     family = raw.get("family") if isinstance(raw, dict) else None
     try:
@@ -213,4 +253,4 @@ def run(book, raw, caller, lang, *, wire=False):
         return clarify(lang, "reference", family, book=book)
     result = execute(entry, lang)
     book.save(entry)
-    return result
+    return present(entry, result, lang) if wire else result

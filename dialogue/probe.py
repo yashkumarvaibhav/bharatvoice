@@ -512,6 +512,46 @@ def propose(model, q, lang, history, complete, schema, make_part):
             claims = bound.prefer_sheet(
                 p.get("claims", []), context, focus, diag["conflicts"]
             )
+            if structured and not p.get("operation") and not requested(focus):
+                from dialogue import options as schedules
+
+                group = schedules.choices(claims, context, focus, lang)
+                if len(group) > 3:
+                    ask(question, bound.options(group, lang))
+                    diag["outcomes"].append("clarify")
+                    continue
+                if group:
+                    text = schedules.sentence(group, lang)
+                    cites = {
+                        pid: approved_passages()[pid]
+                        for r in group
+                        for pid in r["source_passages"]
+                    }
+                    ids = [r["id"] for r in group]
+                    records = [
+                        {
+                            "row": rid,
+                            "text": text,
+                            "compact": text,
+                            "option_rows": ids,
+                            "language": lang,
+                            "corrected": False,
+                            "decision": "options",
+                        }
+                        for rid in ids
+                    ]
+                    blocks.append((len(result), [text], records, None))
+                    result.append(
+                        part(
+                            question,
+                            "public",
+                            Reply(
+                                lang, "answer", text, citations=tuple(cites.values())
+                            ),
+                        )
+                    )
+                    diag["outcomes"].append("answer")
+                    continue
             work = (
                 bound.operands(claims, state.request, context)
                 if focus == caller
