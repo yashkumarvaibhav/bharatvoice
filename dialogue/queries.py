@@ -152,9 +152,9 @@ def duration(value, old):
 
 def read_number(key, words):
     """Only replace absolute values when the entire span has one reading."""
-    if key == "amount":
-        return rate_slots.amount(number_words(words))
     text = rate_slots.digits(number_words(words))
+    if key == "amount":
+        return amount_value(text)
     if key == "tenure":
         if re.fullmatch(
             "पौने दो|paune do|सवा|sawa|sava|डेढ़|dedh|ढाई|dhai",
@@ -261,12 +261,26 @@ def checked(family, key, pair, caller, old, *, wire=False):
 
 
 # Keep additive scales together. A separately named principal starts a new operand.
-MONEY = re.compile(
-    r"(?:₹\s*|\b(?:rs\.?|inr)\s*)?\d+(?:\.\d+)?"
-    r"(?:\s*(?:crore|lakh|thousand|hundred|k)\b(?:\s+\d+(?:\.\d+)?)?)*"
-    r"(?:\s+(?:and|aur|और)\s+\d{1,2}\b(?!\s*(?:lakh|crore|thousand|hundred|k|rupees?)\b))?"
-    r"(?:\s*rupees?\b)?"
+INCREMENT = (
+    r"(?:\s+(?:and|aur|और|plus|(?:से|se)(?=\s+\d+\s+(?:(?:rupees?|rupaya|rupaye)\s+)?(?:zyada|ज़?्यादा|अधिक)))\s+|\s*\+\s*)"
+    r"(?P<increment>\d{1,2})\b(?!\s*(?:lakh|crore|thousand|hundred|k|year|month|day|times?|baar|बार)\b)"
+    r"(?:\s*(?:rupees?|rupaya|rupaye))?(?:\s+(?:more|zyada|ज़?्यादा|अधिक))?"
 )
+MONEY = re.compile(
+    r"(?P<base>(?:₹\s*|\b(?:rs\.?|inr)\s*)?\d+(?:\.\d+)?"
+    r"(?:\s*(?:crore|lakh|thousand|hundred|k)\b(?:\s+\d+(?:\.\d+)?)?)*"
+    r"(?:\s*rupees?\b)?)"
+    rf"(?:{INCREMENT})?"
+)
+
+
+def amount_value(text):
+    match = MONEY.fullmatch(text)
+    if match and match["increment"]:
+        return rate_slots.amount(match["base"]) + int(match["increment"])
+    return rate_slots.amount(text)
+
+
 REPEAT = re.compile(
     r"\b(?:twice|thrice|\d+\s*(?:times?|baar|bar|बार|(?:outgoing |incoming )?(?:imps |neft |rtgs )?(?:transactions?|transfers?|payments?|लेनदेन)))\b"
 )
@@ -282,12 +296,13 @@ def separate_amounts(q, caller, wire):
     amounts = []
     for match in MONEY.finditer(text):
         token = match[0]
-        if token.isdecimal() and (
-            len(token) < 3 or re.match(r"\s*(?:day|month|year|%)", text[match.end() :])
+        if match["base"].isdecimal() and (
+            len(match["base"]) < 3
+            or re.match(r"\s*(?:day|month|year|%)", text[match.end() :])
         ):
             continue
         try:
-            amounts.append(rate_slots.amount(token))
+            amounts.append(amount_value(token))
         except ValueError:
             continue
     repeated = REPEAT.search(text)

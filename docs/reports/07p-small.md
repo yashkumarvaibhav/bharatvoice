@@ -30,3 +30,7 @@ Counts use the final kind and the presence of at least one rejection in turn dia
 The Hindi fractional-tenure turn asked for tenure after two invalid responses. The receipts do not establish the raw proposal error. After the smoke, an offline reproduction showed that a fractional numeric proposal with a valid unit could fail the integer check before the readable words were used. The final check reads that evidence first while retaining shape and unit validation. Added three multilingual tests. The one-pass limit means this last adjustment has offline coverage only.
 
 Text turn latency including retrieval and Control was 1,648 ms p50 and 6,861 ms p95 (nearest rank, eight turns, including the retry). The USD 0.06 capped ledger settled USD 0.006836245 for 56,232 prompt and 1,117 completion tokens. This is receipt-based spend without dashboard reconciliation. No speech, AWS, deployment or main merge. D-060 remains open.
+
+## FIX1 progress
+
+Started from 2704d6e. Reproduced the spurious amount question when a comparison included a one-rupee increment. Amount evidence and operand counting now share the same increment reader. Five SIMULATED English, Hindi and Hinglish cases cover a structured increment and an incorrect flat proposal.
