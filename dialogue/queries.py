@@ -10,7 +10,7 @@ from pydantic import Field, StrictInt, field_validator
 
 from app.contracts import Closed
 from dialogue.conditions import senior_rule
-from dialogue.quantities import number_words
+from dialogue.quantities import caller_age, number_words
 from kb import rate_slots
 from kb.rate_table import publication
 
@@ -286,6 +286,14 @@ REPEAT = re.compile(
 )
 
 
+# These describe a requested rate, unlike "ordinary domestic FD".
+PUBLIC_RATE = re.compile(
+    r"\b(?:non[ -]?senior|general[ -]?public|(?:regular|general|normal) (?:customer|rate|interest))\b"
+    r"|(?:सामान्य|आम) (?:जनता|ग्राहक|दर)|गैर[ -]?वरिष्ठ|नॉन[ -]?सीनियर",
+    re.IGNORECASE,
+)
+
+
 def separate_amounts(q, caller, wire):
     if q.family == "locker" or not (
         q.operation == "compare"
@@ -522,6 +530,19 @@ class Book:
         ):
             raise Invalid()
         members, inherited, offers = [], [], []
+        stated_age = (
+            # A Hindi "N saal ki FD" states a tenure, not the depositor's age.
+            caller_age(
+                re.sub(
+                    r"(?:saal ki|साल की)\s*(?:fd|एफडी|जमा)",
+                    "",
+                    caller,
+                    flags=re.IGNORECASE,
+                )
+            )
+            if q.family == "deposit" and q.fact == "rate" and len(q.alternatives) <= 1
+            else None
+        )
         peers = ()
         for m in q.alternatives or [Member()]:
             if m.ref and q.ref and m.ref != q.ref or m.fields.keys() & q.shared.keys():
@@ -584,6 +605,16 @@ class Book:
                 if old.get("residency") == "fcnr":
                     # Published FCNR rows have no customer category.
                     changes.pop("customer_category", None)
+            if (
+                stated_age is not None
+                and 0 <= stated_age <= 130
+                and ("age" not in changes or changes["age"] == "uncertain")
+                and not re.search(
+                    r"\b(?:fcnr|usd|eur|cad|gbp)\b|एफसीएनआर", caller, re.IGNORECASE
+                )
+                and old.get("residency") != "fcnr"
+            ):
+                changes["age"] = [stated_age, caller]
             if keep and (
                 not ref
                 or keep != ["*"]
@@ -638,6 +669,12 @@ class Book:
             age = values.get("age")
             if type(age) == int:
                 derived = "senior" if age >= senior_rule()[0] else "regular"
+                if (
+                    stated_age is not None
+                    or "age" in changes
+                    and (wire or str(age) in rate_slots.digits(number_words(caller)))
+                ) and not PUBLIC_RATE.search(caller):
+                    values["customer_category"] = derived
                 if values.setdefault("customer_category", derived) != derived:
                     raise Conflict("customer_category")
             currency = values.get("currency")

@@ -387,7 +387,7 @@ def test_exhausted_invalid_preserves_one_concrete_question(live, monkeypatch):
 
 
 def test_inconsistent_category_is_not_a_transport_failure(live, monkeypatch):
-    q = "Regular domestic FD, age 74"
+    q = "General public rate on a domestic FD, age 74"
     bad = json.dumps(
         {
             "query": {
@@ -395,7 +395,7 @@ def test_inconsistent_category_is_not_a_transport_failure(live, monkeypatch):
                 "operation": "new",
                 "fact": "rate",
                 "shared": {
-                    "customer_category": ["regular", "Regular"],
+                    "customer_category": ["regular", "General public rate"],
                     "age": [74, "74"],
                 },
             }

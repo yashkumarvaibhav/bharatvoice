@@ -34,3 +34,5 @@ Text turn latency including retrieval and Control was 1,648 ms p50 and 6,861 ms 
 ## FIX1 progress
 
 Started from 2704d6e. Reproduced the spurious amount question when a comparison included a one-rupee increment. Amount evidence and operand counting now share the same increment reader. Five SIMULATED English, Hindi and Hinglish cases cover a structured increment and an incorrect flat proposal.
+
+A stated age now takes precedence over product adjectives, including when the planner omitted the age. The existing readback speaks the age and the published row identifies the category. An explicit request for a conflicting general-public or non-senior rate retains the existing conflict question. Updated the live conflict fixture to request that rate explicitly and covered its original wording separately as a missing-tenure case.
