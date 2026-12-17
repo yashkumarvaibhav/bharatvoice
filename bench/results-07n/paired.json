@@ -1,0 +1,86 @@
+{
+  "bank": "SIMULATED",
+  "filter": "All odd call IDs, full conversations",
+  "stage5_all": {
+    "turns": 78,
+    "calls": 60,
+    "complete": 48,
+    "exact": 65,
+    "answers": 60,
+    "unnecessary": 12,
+    "wrong_question": 1,
+    "price_review": [],
+    "latency_ms": {
+      "n": 78,
+      "p50": 2172,
+      "p95": 5848
+    },
+    "attempts": {
+      "invalid": 31,
+      "TimeoutError": 1,
+      "ok": 65
+    },
+    "invalid": {
+      "amount": 29,
+      "reference": 1,
+      "tenure": 1
+    }
+  },
+  "stage5_paired": {
+    "turns": 43,
+    "calls": 30,
+    "complete": 23,
+    "exact": 35,
+    "answers": 33,
+    "unnecessary": 7,
+    "wrong_question": 1,
+    "price_review": [],
+    "latency_ms": {
+      "n": 43,
+      "p50": 2234,
+      "p95": 5834
+    },
+    "attempts": {
+      "invalid": 18,
+      "TimeoutError": 1,
+      "ok": 35
+    },
+    "invalid": {
+      "amount": 16,
+      "reference": 1,
+      "tenure": 1
+    }
+  },
+  "stage7_paired": {
+    "turns": 43,
+    "calls": 30,
+    "complete": 27,
+    "exact": 40,
+    "answers": 37,
+    "unnecessary": 3,
+    "wrong_question": 0,
+    "price_review": [],
+    "latency_ms": {
+      "n": 43,
+      "p50": 1890,
+      "p95": 4628
+    },
+    "attempts": {
+      "ok": 40,
+      "invalid": 9
+    },
+    "invalid": {
+      "tenure": 1,
+      "amount": 5,
+      "direction": 2,
+      "size": 1
+    }
+  },
+  "paired_exact": {
+    "improved": 6,
+    "same": 36,
+    "regressed": 1
+  },
+  "openai_cumulative_upper_usd": 0.128009365,
+  "openai_settled_usd": 0.123613865
+}

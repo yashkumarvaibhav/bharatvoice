@@ -1,0 +1,22 @@
+{
+  "openai": {
+    "requests": 146,
+    "unresolved": 1,
+    "settled_usd": 0.123613865,
+    "reserved_usd": 0.0043955,
+    "upper_usd": 0.128009365,
+    "remaining_usd": 0.021990635,
+    "input": 1050902,
+    "output": 22659
+  },
+  "meta": {
+    "requests": 1,
+    "unresolved": 0,
+    "settled_usd": 0.00072919,
+    "reserved_usd": 0.0,
+    "upper_usd": 0.00072919,
+    "remaining_usd": 0.04927081,
+    "input": 7317,
+    "output": 620
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "bank": "SIMULATED",
+  "base": "bca4f1e",
+  "comparison": "Changed replay record compared with preceding stage, excluding caller text and reply wording. No private records included.",
+  "columns": [
+    "folder",
+    "recorded_cell",
+    "case_index",
+    "turn_index",
+    "kind",
+    "mock_provider",
+    "recovery",
+    "recovery_failure",
+    "fallback_reason",
+    "query_required",
+    "changed_from_parent"
+  ],
+  "stages": [
+    {
+      "stage": "1",
+      "commit": "b704f9de45d1355178b6eac12455a3e740f59391",
+      "comparison": {
+        "changed_records": 0,
+        "changed_kind": 0,
+        "turns": 308
+      },
+      "product": {
+        "changed_records": 0,
+        "changed_kind": 0,
+        "turns": 308
+      }
+    },
+    {
+      "stage": "2",
+      "commit": "be4bd484559cff9eabab8a0401515ccf57411410",
+      "comparison": {
+        "changed_records": 0,
+        "changed_kind": 0,
+        "turns": 308
+      },
+      "product": {
+        "changed_records": 0,
+        "changed_kind": 0,
+        "turns": 308
+      }
+    },
+    {
+      "stage": "3",
+      "commit": "16601a1ceeee7985217b93c450f018683995d700",
+      "comparison": {
+        "changed_records": 0,
+        "changed_kind": 0,
+        "turns": 308
+      },
+      "product": {
+        "changed_records": 0,
+        "changed_kind": 0,
+        "turns": 308
+      }
+    },
+    {
+      "stage": "4",
+      "commit": "9e18a45c0e0a23a2ce62a94ce24c5bf58b82b34a",
+      "comparison": {
+        "changed_records": 0,
+        "changed_kind": 0,
+        "turns": 308
+      },
+      "product": {
+        "changed_records": 0,
+        "changed_kind": 0,
+        "turns": 308
+      }
+    },
+    {
+      "stage": "5",
+      "commit": "ee964346abaf93a4b1c4f2608de3a4d29030c99f",
+      "comparison": {
+        "changed_records": 4,
+        "changed_kind": 3,
+        "turns": 308
+      },
+      "product": {
+        "changed_records": 4,
+        "changed_kind": 3,
+        "turns": 308
+      }
+    },
+    {
+      "stage": "6",
+      "commit": "808db3c49d28ef872bcbc4fa4ca40a46b3c77e6c",
+      "comparison": {
+        "changed_records": 0,
+        "changed_kind": 0,
+        "turns": 308
+      },
+      "product": {
+        "changed_records": 0,
+        "changed_kind": 0,
+        "turns": 308
+      }
+    },
+    {
+      "stage": "7a",
+      "commit": "3e68929dfd3984b96b9663320b70b033590c5eda",
+      "comparison": {
+        "changed_records": 0,
+        "changed_kind": 0,
+        "turns": 308
+      },
+      "product": {
+        "changed_records": 0,
+        "changed_kind": 0,
+        "turns": 308
+      }
+    },
+    {
+      "stage": "7b",
+      "commit": "c31a48c11c3525adc2ccc4cdebb8de07c6263230",
+      "comparison": {
+        "changed_records": 0,
+        "changed_kind": 0,
+        "turns": 308
+      },
+      "product": {
+        "changed_records": 0,
+        "changed_kind": 0,
+        "turns": 308
+      }
+    },
+    {
+      "stage": "7c",
+      "commit": "9699809638fb5c9c3ab0b97c7b61b512194b2f78",
+      "comparison": {
+        "changed_records": 0,
+        "changed_kind": 0,
+        "turns": 308
+      },
+      "product": {
+        "changed_records": 0,
+        "changed_kind": 0,
+        "turns": 308
+      }
+    },
+    {
+      "stage": "7d",
+      "commit": "bf02e501351bc797d0001416b2c0a44d0cb75d8b",
+      "comparison": {
+        "changed_records": 0,
+        "changed_kind": 0,
+        "turns": 308
+      },
+      "product": {
+        "changed_records": 0,
+        "changed_kind": 0,
+        "turns": 308
+      }
+    }
+  ]
+}
