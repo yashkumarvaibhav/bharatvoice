@@ -181,3 +181,140 @@ def test_units(live, monkeypatch, q, unit, total):  # noqa: F811
         and v["sources"]
         and all(f"₹{n}" in v["text"] for n in (unit, total))
     ), v["text"]
+
+
+@pytest.mark.parametrize(
+    "owned,q,expected",
+    [
+        ("My savings balance", "Who operates a kid's account?", "guardian"),
+        ("मेरे बचत खाते का बैलेंस बताओ", "बच्चे का अकाउंट कौन चलाता है?", "guardian"),
+        ("Mera savings balance", "Bachche ka account kaun chalata hai?", "guardian"),
+        ("My savings balance", "Can mutual funds start with ₹100?", "certain schemes"),
+        ("मेरा बैलेंस बताओ", "क्या म्यूचुअल फंड ₹100 से शुरू हो सकता है?", "certain schemes"),
+        (
+            "Mera savings balance",
+            "Mutual fund ₹100 se start kar sakta hoon?",
+            "certain schemes",
+        ),
+        (
+            "My savings balance",
+            "Do I need collateral for a personal loan?",
+            "collateral",
+        ),
+        ("मेरा बैलेंस बताओ", "क्या मुझे व्यक्तिगत ऋण के लिए गिरवी रखनी होगी?", "collateral"),
+        ("Mera savings balance", "Personal loan ke liye girvi chahiye?", "collateral"),
+    ],
+)
+def test_public_policy(live, monkeypatch, owned, q, expected):  # noqa: F811
+    join = " और " if "बैलेंस" in owned else " aur " if "Mera" in owned else " and "
+    private = {"type": "personal", "question": owned, "intent": "account.balance"}
+    wrong = private | {"question": q}
+    fake(monkeypatch, [raw(private, wrong), raw(gap(q))])
+    v = live.step(live.cursor, "turn", owned + join + q)
+    assert (
+        v["kind"] == "verify"
+        and expected in v["text"]
+        and v["sources"]
+        and not live.plan.unresolved
+        and len(live.plan.pending_reads) == 1
+    ), v["text"]
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "Who manages a kid's account?",
+        "क्या म्यूचुअल फंड ₹100 से शुरू हो सकता है?",
+        "Personal loan ke liye girvi chahiye?",
+    ],
+)
+def test_standalone(live, monkeypatch, q):  # noqa: F811
+    fake(
+        monkeypatch,
+        [raw({"type": "personal", "question": q, "intent": "account.balance"})],
+    )
+    v = live.step(live.cursor, "turn", q)
+    assert (
+        v["kind"] == "answer"
+        and v["sources"]
+        and not v["team"]
+        and not live.plan.pending_reads
+    ), v["text"]
+
+
+def test_split_minima(live, monkeypatch):  # noqa: F811
+    first = "What are the minimum starting amounts for an FD, an RD and a mutual fund?"
+    follow = "Which of those three could I start with ₹650?"
+    fd = {
+        "question": "FD",
+        "type": "public",
+        "query": {
+            "family": "deposit",
+            "fact": "minimum",
+            "operation": "new",
+            "shared": {},
+        },
+    }
+    mf = {
+        "question": "mutual fund",
+        "type": "public",
+        "claims": [
+            {
+                "passage_id": "mf-p14",
+                "quote": "Investment can start",
+                "say": "Investment can start",
+            }
+        ],
+    }
+    fake(monkeypatch, [raw(fd, draft("RD", "casa-t28-2:1"), mf), raw(fd, mf)])
+    live.step(live.cursor, "turn", first)
+    v = live.step(live.cursor, "turn", follow)
+    assert (
+        v["kind"] == "answer"
+        and len(v["sources"]) == 3
+        and "RD, certain mutual fund schemes" in v["text"]
+    ), v["text"]
+
+
+def test_three_topics(live, monkeypatch):  # noqa: F811
+    monkeypatch.setattr("kb.compact.missing_fact", lambda *_: None)
+    card = "How much is the annual fee for Altura?"
+    policy = "Who manages a kids account?"
+    missing = "What discount do airline employees get on a personal loan?"
+    fake(monkeypatch, [raw(draft(card, "rates-5-0-2:1"), gap(policy), gap(missing))])
+    v = live.step(live.cursor, "turn", f"{card} {policy} {missing}")
+    assert (
+        v["team"] == "Loans"
+        and "guardian" in v["text"]
+        and "199" in v["text"]
+        and "published terms" in v["text"]
+    ), v["text"]
+
+
+@pytest.mark.parametrize(
+    "follow", ["Send ₹2 lakh", "₹2 लाख भेजने पर?", "₹2 lakh bhejne par?"]
+)
+def test_direction_revision(live, monkeypatch, follow):  # noqa: F811
+    first = "NEFT charges?"
+    fake(monkeypatch, [raw(gap(first)), raw(gap(follow))])
+    v = live.step(live.cursor, "turn", first)
+    assert "Inward" in v["text"] and "Outward" in v["text"]
+    v = live.step(live.cursor, "turn", follow)
+    assert v["kind"] == "answer" and "₹ 10" in v["text"] and "Nil" not in v["text"], v[
+        "text"
+    ]
+
+
+def test_only_sending(live, monkeypatch):  # noqa: F811
+    first = "IMPS and NEFT inward charges for ₹50,000?"
+    follow = "Compare only sending charges"
+    fake(monkeypatch, [raw(gap(first)), raw(gap(follow))])
+    v = live.step(live.cursor, "turn", first)
+    assert v["kind"] == "answer" and "Nil" in v["text"], v["text"]
+    v = live.step(live.cursor, "turn", follow)
+    assert (
+        v["kind"] == "answer"
+        and "₹ 2" in v["text"]
+        and "₹ 5" in v["text"]
+        and "Nil" not in v["text"]
+    ), v["text"]

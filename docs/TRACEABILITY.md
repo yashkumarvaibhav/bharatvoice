@@ -62,6 +62,8 @@ See [updated evaluation](EVALUATION.md) and [fix receipts](../bench/results-07b/
 
 [07s public schedules and follow-ups](reports/07s.md) covers T2, T3, M2, M3 and M6. See [multilingual product tests](../tests/test_public_subject.py), [paired validation](../bench/results-07s/replay.json) and [SIMULATED text receipts](../bench/results-07s/luna.json).
 
+[07t public context and evidence](reports/07t.md) covers T2, T3, M2, M3 and M6. See [product tests](../tests/test_public_context.py), [offline gates](../bench/results-07t/gates.json), [paired validation](../bench/results-07t/replay.json) and [SIMULATED text receipts](../bench/results-07t/luna.json).
+
 [07r public coverage](reports/07r.md) covers T2, T3, M2, M3 and M6. See [public-first tests](../tests/test_public_first.py).
 
 [07q public answers and call continuity](reports/07q.md) covers T2, T3, T5, T6, M2 and M6. See [regressions](../tests/test_07q.py).

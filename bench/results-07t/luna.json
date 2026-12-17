@@ -1,0 +1,1129 @@
+{
+  "bank": "SIMULATED",
+  "mode": "Luna low compact",
+  "rows": [
+    {
+      "call": 1,
+      "language": "en",
+      "say": "Is there a special personal loan discount for employees of a shipping company?",
+      "expect": [
+        "published terms"
+      ],
+      "kind": "acknowledged",
+      "reply": "That detail isn't in the published terms. I’ll connect you to Loans for loan eligibility. Loans received your request. The team will check your identity before helping. You can ask another question while you wait.",
+      "sources": [],
+      "ms": 5830,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 0,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 3255
+        }
+      ],
+      "usage": {
+        "prompt": 6016,
+        "completion": 92,
+        "cached": 0,
+        "nanodollars": 797925,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000797925,
+        "inr": 0.07367241525,
+        "upper_usd": 0.000797925,
+        "written": 6013
+      },
+      "r1c_checks": 0,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 2,
+      "language": "hinglish",
+      "say": "Health insurance mein surgery ka exact waiting period kitna hai?",
+      "expect": [
+        "published terms"
+      ],
+      "kind": "acknowledged",
+      "reply": "Yeh detail published terms mein nahi hai. insurance coverage ke liye aapko Investments & Insurance se jodti hoon. Investments & Insurance queue ko aapki request mil gayi hai. Team aapki pehchaan verify karegi. Tab tak aap aur sawaal pooch sakte hain.",
+      "sources": [],
+      "ms": 2443,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 0,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2229
+        }
+      ],
+      "usage": {
+        "prompt": 5795,
+        "completion": 144,
+        "cached": 0,
+        "nanodollars": 796300,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0007963,
+        "inr": 0.073522379,
+        "upper_usd": 0.0007963,
+        "written": 5792
+      },
+      "r1c_checks": 0,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 3,
+      "language": "en",
+      "say": "What would NEFT cost if I send ₹1,25,000?",
+      "expect": [
+        "₹ 10"
+      ],
+      "kind": "answer",
+      "reply": "₹125,000 — The fee for Outward NEFT transfers above ₹1 Lakh is ₹ 10 per transaction.",
+      "sources": [
+        "rates-7-0-5"
+      ],
+      "ms": 1775,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1666
+        }
+      ],
+      "usage": {
+        "prompt": 6663,
+        "completion": 80,
+        "cached": 0,
+        "nanodollars": 872800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0008728,
+        "inr": 0.080585624,
+        "upper_usd": 0.0008728,
+        "written": 6660
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "rows": [
+            "rates-7-0-5:3"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 3,
+      "language": "en",
+      "say": "And for sixty thousand?",
+      "expect": [
+        "₹ 2"
+      ],
+      "kind": "answer",
+      "reply": "₹60,000 — The fee for Outward NEFT transfers up to ₹1 Lakh is ₹ 2 per transaction.",
+      "sources": [
+        "rates-7-0-5"
+      ],
+      "ms": 1352,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1261
+        }
+      ],
+      "usage": {
+        "prompt": 4332,
+        "completion": 62,
+        "cached": 0,
+        "nanodollars": 572425,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000572425,
+        "inr": 0.052852000249999996,
+        "upper_usd": 0.000572425,
+        "written": 4329
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "rows": [
+            "rates-7-0-5:2"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 3,
+      "language": "en",
+      "say": "Now IMPS?",
+      "expect": [
+        "₹ 5"
+      ],
+      "kind": "answer",
+      "reply": "₹60,000 — The fee for Outward IMPS transfers above ₹10,000 and up to ₹1,00,000 is ₹ 5 per transaction.",
+      "sources": [
+        "rates-7-0-6"
+      ],
+      "ms": 2172,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2104
+        }
+      ],
+      "usage": {
+        "prompt": 5749,
+        "completion": 110,
+        "cached": 0,
+        "nanodollars": 773550,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00077355,
+        "inr": 0.0714218715,
+        "upper_usd": 0.00077355,
+        "written": 5746
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "rows": [
+            "rates-7-0-6:3"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 4,
+      "language": "hi",
+      "say": "NEFT और IMPS से सिर्फ भेजने का शुल्क कितना है?",
+      "expect": [
+        "NEFT",
+        "IMPS",
+        "₹ 15"
+      ],
+      "kind": "answer",
+      "reply": "शुल्क NEFT से ₹1 लाख तक भेजने ₹ 2 प्रति ट्रांज़ैक्शन और NEFT से ₹1 लाख से ज़्यादा भेजने ₹ 10 प्रति ट्रांज़ैक्शन है। शुल्क IMPS से ₹10,000 तक भेजने ₹ 2.5 प्रति ट्रांज़ैक्शन, IMPS से ₹10,000 से ज़्यादा और ₹1,00,000 तक भेजने ₹ 5 प्रति ट्रांज़ैक्शन और IMPS से ₹1,00,000 से ज़्यादा भेजने ₹ 15 प्रति ट्रांज़ैक्शन है।",
+      "sources": [
+        "rates-7-0-5",
+        "rates-7-0-6"
+      ],
+      "ms": 1976,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1883
+        }
+      ],
+      "usage": {
+        "prompt": 6860,
+        "completion": 87,
+        "cached": 0,
+        "nanodollars": 900925,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000900925,
+        "inr": 0.08318240525,
+        "upper_usd": 0.000900925,
+        "written": 6857
+      },
+      "r1c_checks": 2,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "rows": [
+            "rates-7-0-5:2",
+            "rates-7-0-5:3"
+          ],
+          "clarification": "",
+          "conclusion": "",
+          "schedule": "rows",
+          "language": "hi",
+          "text": "शुल्क NEFT से ₹1 लाख तक भेजने ₹ 2 प्रति ट्रांज़ैक्शन और NEFT से ₹1 लाख से ज़्यादा भेजने ₹ 10 प्रति ट्रांज़ैक्शन है।",
+          "passages": [
+            "rates-7-0-5"
+          ]
+        },
+        {
+          "rows": [
+            "rates-7-0-6:2",
+            "rates-7-0-6:3",
+            "rates-7-0-6:4"
+          ],
+          "clarification": "",
+          "conclusion": "",
+          "schedule": "rows",
+          "language": "hi",
+          "text": "शुल्क IMPS से ₹10,000 तक भेजने ₹ 2.5 प्रति ट्रांज़ैक्शन, IMPS से ₹10,000 से ज़्यादा और ₹1,00,000 तक भेजने ₹ 5 प्रति ट्रांज़ैक्शन और IMPS से ₹1,00,000 से ज़्यादा भेजने ₹ 15 प्रति ट्रांज़ैक्शन है।",
+          "passages": [
+            "rates-7-0-6"
+          ]
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 5,
+      "language": "en",
+      "say": "What forex markup is charged on NOMO?",
+      "expect": [
+        "0.99"
+      ],
+      "kind": "answer",
+      "reply": "The foreign currency markup for NOMO credit card is 0.99%.",
+      "sources": [
+        "rates-5-0-32"
+      ],
+      "ms": 2064,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1985
+        }
+      ],
+      "usage": {
+        "prompt": 6896,
+        "completion": 126,
+        "cached": 0,
+        "nanodollars": 924925,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000924925,
+        "inr": 0.08539832525,
+        "upper_usd": 0.000924925,
+        "written": 6893
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 5,
+      "language": "en",
+      "say": "And SPONT?",
+      "expect": [
+        "3.49"
+      ],
+      "kind": "answer",
+      "reply": "The AU SPONT credit card carries a 3.49% foreign currency markup.",
+      "sources": [
+        "rates-5-0-32"
+      ],
+      "ms": 2181,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2105
+        }
+      ],
+      "usage": {
+        "prompt": 6926,
+        "completion": 106,
+        "cached": 0,
+        "nanodollars": 918675,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000918675,
+        "inr": 0.08482126275,
+        "upper_usd": 0.000918675,
+        "written": 6923
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 5,
+      "language": "en",
+      "say": "Which of those two costs less on forex, and by how many percentage points?",
+      "expect": [
+        "2.50",
+        "NOMO"
+      ],
+      "kind": "answer",
+      "reply": "The foreign currency markup is 0.99% for NOMO credit card and 3.49% for AU SPONT credit card. NOMO credit card is 2.50 percentage points less than AU SPONT credit card.",
+      "sources": [
+        "rates-5-0-32"
+      ],
+      "ms": 2287,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2141
+        }
+      ],
+      "usage": {
+        "prompt": 7165,
+        "completion": 153,
+        "cached": 0,
+        "nanodollars": 972050,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00097205,
+        "inr": 0.0897493765,
+        "upper_usd": 0.00097205,
+        "written": 7162
+      },
+      "r1c_checks": 4,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "schedule": "rows",
+          "language": "en",
+          "rows": [
+            "rates-5-0-32:13",
+            "rates-5-0-32:6"
+          ],
+          "passages": [
+            "rates-5-0-32"
+          ],
+          "text": "The foreign currency markup is 0.99% for NOMO credit card and 3.49% for AU SPONT credit card. NOMO credit card is 2.50 percentage points less than AU SPONT credit card.",
+          "conclusion": "NOMO credit card is 2.50 percentage points less than AU SPONT credit card.",
+          "clarification": ""
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 6,
+      "language": "en",
+      "say": "What are the minimum starting amounts for an FD, an RD and a mutual fund?",
+      "expect": [
+        "1,000",
+        "100"
+      ],
+      "kind": "answer",
+      "reply": "The minimum deposit for the FD is Rs 1,000. The minimum monthly installment for the RD is Rs 100. Investment can start from as low as Rs 100 in certain schemes.",
+      "sources": [
+        "casa-t28-1",
+        "casa-t28-2",
+        "mf-p14"
+      ],
+      "ms": 3646,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 3521
+        }
+      ],
+      "usage": {
+        "prompt": 4683,
+        "completion": 266,
+        "cached": 0,
+        "nanodollars": 718300,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0007183,
+        "inr": 0.066320639,
+        "upper_usd": 0.0007183,
+        "written": 4680
+      },
+      "r1c_checks": 3,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "rows": [
+            "casa-t28-1:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 6,
+      "language": "en",
+      "say": "Which of those three could I start with ₹650?",
+      "expect": [
+        "RD",
+        "schemes"
+      ],
+      "kind": "answer",
+      "reply": "The minimum deposit for the FD is Rs 1,000. Investment can start from as low as Rs 100 in certain schemes.",
+      "sources": [
+        "casa-t28-1",
+        "mf-p14"
+      ],
+      "ms": 3630,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 3531
+        }
+      ],
+      "usage": {
+        "prompt": 6320,
+        "completion": 444,
+        "cached": 0,
+        "nanodollars": 1011925,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.001011925,
+        "inr": 0.09343103525,
+        "upper_usd": 0.001011925,
+        "written": 6317
+      },
+      "r1c_checks": 2,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "rows": [
+            "casa-t28-1:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": false
+    },
+    {
+      "call": 7,
+      "language": "hinglish",
+      "say": "Credit card ke do purane statements ki fees bataiye.",
+      "expect": [
+        "₹100",
+        "₹200"
+      ],
+      "kind": "answer",
+      "reply": "credit card ke liye statement duplication ₹100 per duplicated physical statement hai. Total 2 × ₹100 = ₹200 hai.",
+      "sources": [
+        "rates-5-0-37"
+      ],
+      "ms": 2749,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2645
+        }
+      ],
+      "usage": {
+        "prompt": 7461,
+        "completion": 246,
+        "cached": 0,
+        "nanodollars": 1055550,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00105555,
+        "inr": 0.0974589315,
+        "upper_usd": 0.00105555,
+        "written": 7458
+      },
+      "r1c_checks": 2,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": [
+        {
+          "rows": [
+            "rates-5-0-37:1"
+          ],
+          "conclusion": "Total 2 × ₹100 = ₹200 hai."
+        }
+      ],
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 8,
+      "language": "hi",
+      "say": "क्रेडिट कार्ड स्टेटमेंट की तीन कॉपी का कुल शुल्क बताएं।",
+      "expect": [
+        "₹100",
+        "₹300"
+      ],
+      "kind": "answer",
+      "reply": "credit card के लिए statement duplication ₹100 per duplicated physical statement है। कुल 3 × ₹100 = ₹300 है।",
+      "sources": [
+        "rates-5-0-37"
+      ],
+      "ms": 2941,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2838
+        }
+      ],
+      "usage": {
+        "prompt": 7081,
+        "completion": 152,
+        "cached": 0,
+        "nanodollars": 961050,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00096105,
+        "inr": 0.0887337465,
+        "upper_usd": 0.00096105,
+        "written": 7078
+      },
+      "r1c_checks": 2,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": [
+        {
+          "rows": [
+            "rates-5-0-37:1"
+          ],
+          "conclusion": "कुल 3 × ₹100 = ₹300 है।"
+        }
+      ],
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 9,
+      "language": "hinglish",
+      "say": "Credit card pe teen baar reward redemption ka total kya hai?",
+      "expect": [
+        "₹99",
+        "₹297"
+      ],
+      "kind": "answer",
+      "reply": "credit card ke liye reward redemption fee ₹99 + GST per successful redemption hai. Total 3 × ₹99 = ₹297 + GST hai.",
+      "sources": [
+        "rates-5-0-35"
+      ],
+      "ms": 2276,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2204
+        }
+      ],
+      "usage": {
+        "prompt": 6978,
+        "completion": 178,
+        "cached": 0,
+        "nanodollars": 961175,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000961175,
+        "inr": 0.08874528775,
+        "upper_usd": 0.000961175,
+        "written": 6975
+      },
+      "r1c_checks": 2,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": [
+        {
+          "rows": [
+            "rates-5-0-35:1"
+          ],
+          "conclusion": "Total 3 × ₹99 = ₹297 + GST hai."
+        }
+      ],
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 10,
+      "language": "hi",
+      "say": "बच्चे का सेविंग्स अकाउंट कौन चलाता है और मेरे बचत खाते का बैलेंस बताओ?",
+      "expect": [
+        "guardian",
+        "कीपैड"
+      ],
+      "kind": "verify",
+      "reply": "इसे माता-पिता या कानूनी अभिभावक संभाल सकते हैं। आपके खाते का बैलेंस के लिए पहले पहचान की पुष्टि कर लूँ। कृपया सुरक्षित कीपैड पर अपना कोड डालें।",
+      "sources": [
+        "casa-p439"
+      ],
+      "ms": 2148,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1969
+        }
+      ],
+      "usage": {
+        "prompt": 6670,
+        "completion": 139,
+        "cached": 0,
+        "nanodollars": 903175,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000903175,
+        "inr": 0.08339014774999999,
+        "upper_usd": 0.000903175,
+        "written": 6667
+      },
+      "r1c_checks": 0,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": false
+    },
+    {
+      "call": 11,
+      "language": "hinglish",
+      "say": "Mera savings balance bataiye aur mutual fund ₹100 se start ho sakta hai?",
+      "expect": [
+        "100",
+        "keypad"
+      ],
+      "kind": "verify",
+      "reply": "mutual funds ke liye minimum investment Rs 100 in certain schemes hai. Aapke account balance ke liye pehle aapko verify karna hoga. Please secure keypad par apna code daaliye.",
+      "sources": [
+        "mf-p14"
+      ],
+      "ms": 2551,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2388
+        }
+      ],
+      "usage": {
+        "prompt": 6788,
+        "completion": 178,
+        "cached": 0,
+        "nanodollars": 937425,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000937425,
+        "inr": 0.08655245025,
+        "upper_usd": 0.000937425,
+        "written": 6785
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 12,
+      "language": "hi",
+      "say": "क्या व्यक्तिगत ऋण के लिए गिरवी चाहिए और मेरा सेविंग्स बैलेंस कितना है?",
+      "expect": [
+        "collateral",
+        "कीपैड"
+      ],
+      "kind": "verify",
+      "reply": "No security or collateral required. आपके खाते का बैलेंस के लिए पहले पहचान की पुष्टि कर लूँ। कृपया सुरक्षित कीपैड पर अपना कोड डालें।",
+      "sources": [
+        "assets-p14"
+      ],
+      "ms": 2150,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2000
+        }
+      ],
+      "usage": {
+        "prompt": 6787,
+        "completion": 153,
+        "cached": 0,
+        "nanodollars": 924800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0009248,
+        "inr": 0.08538678400000001,
+        "upper_usd": 0.0009248,
+        "written": 6784
+      },
+      "r1c_checks": 0,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 13,
+      "language": "en",
+      "say": "How much is the annual fee for Altura? Who manages a kids account? What discount do airline employees get on a personal loan?",
+      "expect": [
+        "guardian",
+        "published terms"
+      ],
+      "kind": "clarify",
+      "reply": "The annual fee for Altura credit card is ₹199. Which team should I connect you to for the remaining questions, Accounts & Deposits, Loans?",
+      "sources": [
+        "rates-5-0-2"
+      ],
+      "ms": 1855,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1616
+        }
+      ],
+      "usage": {
+        "prompt": 6949,
+        "completion": 112,
+        "cached": 0,
+        "nanodollars": 924550,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00092455,
+        "inr": 0.0853637015,
+        "upper_usd": 0.00092455,
+        "written": 6946
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": false
+    }
+  ],
+  "latency_ms": {
+    "n": 18,
+    "p50": 2181,
+    "p95": 5830
+  },
+  "ledger": [
+    [
+      "openai",
+      "writer-gpt-6-luna",
+      18,
+      15927525,
+      116119,
+      2828
+    ]
+  ]
+}

@@ -345,3 +345,57 @@ def missing_condition(q):
         q,
     )
     return bool(concession and employment or duration)
+
+
+def public_policy(span):
+    """A routing label cannot override a unique published policy sentence."""
+    from dialogue.answers import approved_passages
+    from dialogue.questions import ACTION, PRIVATE, URGENT
+    from dialogue.rewrite import private_query
+    from kb.retrieve import canonical
+
+    if (
+        PRIVATE.search(span)
+        or ACTION.search(span)
+        or URGENT.search(span)
+        or private_query(span)
+        or missing_condition(span)
+    ):
+        return
+    q = canonical(span)
+    if re.search(r"status|outstanding|history|deduct|balance|बकाया|कटे", q):
+        return
+    # Match the subject in the publication heading and the attribute in the body.
+    subject = {w.rstrip("s") for w in words(q)}
+
+    def same_product(title):
+        names = {w.rstrip("s") for w in words(title)} - {"au"}
+        if len(names) > 2:
+            names.discard("saving")
+        return len(names) >= 2 and names <= subject
+
+    facets = [
+        pattern
+        for cue, pattern in [
+            (r"manag|operat|chalata|chalati|चलात|संचाल|संभाल|guardian", r"managed by"),
+            (r"collateral|security|girvi|गिरवी|कोलैटरल", r"collateral required"),
+            (r"minimum|start|begin|shuru|शुरू|न्यूनतम", r"start from as low as Rs"),
+        ]
+        if re.search(cue, q)
+    ]
+    if len(facets) != 1:
+        return
+    matches = [
+        p
+        for p in approved_passages().values()
+        if p["text"].endswith(".")
+        and re.search(facets[0], p["text"], re.IGNORECASE)
+        and same_product(p["section"][0])
+    ]
+    if len(matches) == 1:
+        p = matches[0]
+        return {
+            "question": span,
+            "type": "public",
+            "claims": [{"passage_id": p["id"], "quote": p["text"], "say": p["text"]}],
+        }

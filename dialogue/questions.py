@@ -249,7 +249,7 @@ def split(raw):
         change = personal(left) != personal(fragment)
         before, after = domain(left), domain(fragment)
         ask = re.search(
-            r"\b(?:what|how|can|need|amount|fee|charge|price|cost|when|date|tenure|status|annual|apply|tell|last|kyc|charges|quota|policy|suspend|earns|earned|covered|eligible|renewal|interest|discount|is there|exact|limit|maximum|minimum|rate|points|kitn\w*|bata\w*|kya|check|owe|payout|nominee|renewal|kyc)\b|कितन|क्या|शुल्क|तारीख|दर |मिलता|राशि|ब्याज|पैसे|देख|सुविधा|जोड़|लगते|महीन",
+            r"\b(?:what|who|kaun|how|can|need|amount|fee|charge|price|cost|when|date|tenure|status|annual|apply|tell|last|kyc|charges|quota|policy|suspend|earns|earned|covered|eligible|renewal|interest|discount|is there|exact|limit|maximum|minimum|rate|points|kitn\w*|bata\w*|kya|check|owe|payout|nominee|renewal|kyc)\b|कौन|कितन|क्या|शुल्क|तारीख|दर |मिलता|राशि|ब्याज|पैसे|देख|सुविधा|जोड़|लगते|महीन",
             fragment,
         )
         complete = re.search(
@@ -267,7 +267,7 @@ def split(raw):
                 PRIVATE.search(owned)
                 and len(public.split()) >= 3
                 and re.search(
-                    r"\b(?:minimum|discount|collateral|security|girvi|zaroori|chahiye|kaun|kon|manages?|eligibility)\b|न्यूनतम|छूट|गिरवी|गारंटी|ज़रूरी|जरूरी|कौन|पात्रता",
+                    r"\b(?:minimum|start|shuru|discount|collateral|security|girvi|zaroori|chahiye|kaun|kon|operates?|manages?|eligibility)\b|न्यूनतम|शुरू|छूट|गिरवी|गारंटी|ज़रूरी|जरूरी|कौन|पात्रता",
                     public,
                 )
             ):

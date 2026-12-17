@@ -381,6 +381,42 @@ def channel_followup(caller, book):
     changes = update({}, caller)
     channels = changes.get("channel", [])
     if (
+        not channels
+        and len(changes.get("direction", [])) == 1
+        and not set(changes) - {"amount", "direction"}
+        and not requested(q)
+        and len(changes.get("amount", [])) <= 1
+        and not re.search(r"times|baar|बार|each|हर|sends? me|mujhe bhej|मुझे भेज", q)
+    ):
+        entry = latest[0]
+        shared = {k: [v[0], caller] for k, v in changes.items()}
+        if (
+            len(entry.members) == 1
+            and "amount" in shared
+            and entry.effective(0).get("channel")
+        ):
+            return {
+                "family": "transfer",
+                "operation": "revise",
+                "ref": entry.ref(0),
+                "fact": "fee",
+                "shared": shared,
+            }
+        if (
+            len(entry.members) > 1
+            and all(entry.effective(i).get("amount") for i in range(len(entry.members)))
+            and re.search(r"compare|both|dono|दोनों|तुलना", q)
+        ):
+            return {
+                "family": "transfer",
+                "operation": "compare",
+                "fact": "fee",
+                "shared": shared,
+                "alternatives": [
+                    {"ref": entry.ref(i)} for i in range(len(entry.members))
+                ],
+            }
+    if (
         len(changes.get("amount", [])) == 1
         and not channels
         and len(latest[0].members) == 1

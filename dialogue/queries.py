@@ -432,20 +432,31 @@ class Book:
         # Validate before transport accepts a reply. Failed attempts cannot
         # create references, consume IDs or change the next prompt.
         if any(p.get("type") == "personal" for p in parts):
+            from dialogue.coverage import public_policy
             from dialogue.questions import split
 
             spans = split(caller)
             if any(s.private for s in spans):
                 for span in spans:
-                    if not span.private and not any(
-                        (
-                            p.get("type") == "not_in_kb"
-                            or p.get("claims")
-                            or p.get("query")
+                    if (
+                        not span.private
+                        and not any(
+                            (
+                                p.get("type") == "not_in_kb"
+                                or p.get("claims")
+                                or p.get("query")
+                            )
+                            and set(span.text.casefold().strip(" ?।.").split())
+                            & set(p["question"].casefold().strip(" ?।.").split())
+                            for p in parts
                         )
-                        and set(span.text.casefold().strip(" ?।.").split())
-                        & set(p["question"].casefold().strip(" ?।.").split())
-                        for p in parts
+                        and not any(
+                            p.get("type") == "personal"
+                            and p["question"].casefold().strip(" ?।.")
+                            == span.text.strip(" ?।.")
+                            and public_policy(span.text)
+                            for p in parts
+                        )
                     ):
                         raise Invalid("coverage")
         trial = Book(self.entries.copy(), self.serial)

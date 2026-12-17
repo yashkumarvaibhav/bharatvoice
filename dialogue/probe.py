@@ -418,11 +418,10 @@ def propose(model, q, lang, history, complete, schema, make_part):
         start = None
         if (
             structured
-            and len(parts) == 1
+            and all(p.get("type") in ("public", "not_in_kb") for p in parts)
             and prior
             and len(split(caller)) == 1
             and not coverage.missing_condition(caller)
-            and parts[0].get("type") != "action"
         ):
             from dialogue.rewrite import private_query
 
@@ -434,6 +433,7 @@ def propose(model, q, lang, history, complete, schema, make_part):
             structured
             and len(parts) == 1
             and len(split(caller)) == 1
+            and not start
             and not parts[0].get("query")
         ):
             from dialogue.rewrite import private_query
@@ -548,6 +548,14 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 or private_query(span)
                 or len(split(span)) > 1
             ]
+        if structured and any(
+            p.get("type") in ("personal", "not_in_kb") for p in parts
+        ):
+            spans = {s.text.strip(" ?।.") for s in split(caller) if not s.private}
+            for i, p in enumerate(parts):
+                span = p["question"].casefold().strip(" ?।.")
+                if span in spans and p.get("type") in ("personal", "not_in_kb"):
+                    parts[i] = coverage.public_policy(span) or p
         parts = partition_gap(parts, data, diag, state.last_rows)
         if structured and len(parts) > 1:
             from dialogue.recovery import visible_tariff
