@@ -126,36 +126,59 @@ Resources:
             plugin compose/releases/download/v2.39.4/docker-compose-linux-aarch64 49082844b87f03cdcd5f5bbef1ba8c9c897b7a2dfb80cea18d61ec8ca6117e0c docker-compose
           fi
           systemctl start docker
-          if ! test -f /opt/bharatvoice/compose.production.yaml; then
+          revision=${Revision}
+          root=/opt/bharatvoice
+          if ! test -d "$root/.git"; then
+            install -d -m700 "$root"
+            git init -q "$root"
+          fi
+          cd "$root"
+          if [ "$(git rev-parse --verify HEAD 2>/dev/null || true)" != "$revision" ]; then
             (
-              eval "$(ssh-agent -s)" >/dev/null
-              trap 'ssh-agent -k >/dev/null' EXIT
-              get deploy-key | ssh-add -q -
-              echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' >/run/bv-hosts
-              export GIT_SSH_COMMAND="ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/run/bv-hosts"
-              stage=$(mktemp -d /opt/bv.XXXXXX)
-              umask 022  # Private staging directory, readable image and init SQL.
-              git clone --no-checkout --single-branch --branch task/06b-aws-deploy --filter=blob:none git@github.com:yashkumarvaibhav/bharatvoice.git "$stage"
-              cd "$stage"
-              # Never fetch the organiser recordings or historical sample assets.
-              git sparse-checkout set --no-cone /.dockerignore /Dockerfile /Caddyfile /compose.production.yaml /pyproject.toml /uv.lock /app /bank /control /db /dialogue /kb /voice /web /data/kb/passages.jsonl /data/organiser/Inbound_Voice_Agent_Dummy_Data.xlsx
-              git checkout --detach --force ${Revision}
-              echo '${Revision}' >REVISION
-              mv "$stage" /opt/bharatvoice
+              umask 022
+              # Public source. Fetch only the reviewed commit and runtime blobs.
+              repo=https://github.com/yashkumarvaibhav/bharatvoice.git
+              git remote get-url origin >/dev/null 2>&1 || git remote add origin "$repo"
+              git remote set-url origin "$repo"
+              git config remote.origin.promisor true
+              git config remote.origin.partialclonefilter blob:none
+              git fetch -q --no-tags --depth=1 --filter=blob:none origin "$revision"
+              test "$(git rev-parse FETCH_HEAD)" = "$revision"
+              git sparse-checkout set --no-cone /.dockerignore /Dockerfile /Caddyfile /compose.production.yaml /pyproject.toml /uv.lock /app /bank /control /db /dialogue /kb /voice /web /scripts/index_kb.py /bench/eval-07c/public-manifest.json /data/kb/passages.jsonl /data/kb/rate_table.json /data/organiser/Inbound_Voice_Agent_Dummy_Data.xlsx
+              git -c core.filemode=false checkout -q --detach FETCH_HEAD
+              echo "$revision" >REVISION
             )
           fi
-          cd /opt/bharatvoice
+          test "$(git rev-parse HEAD)" = "$revision"
+          git -c core.filemode=false diff --quiet HEAD --
           export COMPOSE_PROJECT_NAME=bharatvoice COMPOSE_FILE=compose.production.yaml
+          docker build -q -t bharatvoice-app . >/dev/null
+          DAILY_CENTS=0 TOTAL_CENTS=0 index=no
+          if test -f /run/bv-window; then
+            read -r DAILY_CENTS TOTAL_CENTS index </run/bv-window
+            rm /run/bv-window
+          fi
+          (( 0 <= DAILY_CENTS && DAILY_CENTS <= TOTAL_CENTS && TOTAL_CENTS <= 100000 ))
           HMAC_KEY=$(get hmac-key)
           KEYPAD_KEY=$(get keypad-key)
           DEMO_ACCESS_CODE=$(get demo-access-code)
           OPENAI_API_KEY_DEMO=$(get openai-api-key-demo)
+          GNANI_API_KEY=$(get gnani-api-key)
           META_MODEL_API_KEY=$(get meta-model-api-key)
-          export META_MODEL_API_KEY
-          export HMAC_KEY KEYPAD_KEY DEMO_ACCESS_CODE OPENAI_API_KEY_DEMO
+          test -n "$META_MODEL_API_KEY"
           export DEMO_EXPIRES_AT="$(date -u -d '+2 hours' +%FT%TZ)"
-          export SPEECH=openai DAILY_CENTS=50 TOTAL_CENTS=50
-          docker compose up -d --wait --wait-timeout 240
+          export HMAC_KEY KEYPAD_KEY DEMO_ACCESS_CODE OPENAI_API_KEY_DEMO GNANI_API_KEY META_MODEL_API_KEY
+          export SPEECH=gnani DAILY_CENTS TOTAL_CENTS
+          docker compose up --no-build -d --wait --wait-timeout 240 db
+          docker compose exec -T db psql -v ON_ERROR_STOP=1 -U postgres -d demo -c 'CREATE EXTENSION IF NOT EXISTS vector'
+          docker compose up --no-build -d --wait --wait-timeout 240 app
+          if (( DAILY_CENTS > 0 )); then
+            if [ "$index" = yes ]; then
+              docker compose exec -T app python -m scripts.index_kb --hosted >/dev/null 2>&1
+            fi
+            docker compose exec -T app python -c 'import os,psycopg; from kb.compact import check_index; check_index(psycopg.connect(os.environ["DATABASE_URL"]))'
+          fi
+          docker compose up --no-build -d --wait --wait-timeout 240 caddy
           BOOT
           chmod 700 /usr/local/sbin/bv-boot
           cat >/etc/systemd/system/bharatvoice.service <<'UNIT'

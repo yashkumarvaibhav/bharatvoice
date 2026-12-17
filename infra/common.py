@@ -48,6 +48,8 @@ def aws(*args, interactive=False):
     )
     if result.returncode:
         # Argument parsing errors can contain file contents. Only surface service errors.
+        if args[:2] == ("ssm", "put-parameter"):
+            raise SystemExit("SecureString upload failed")
         error = (result.stderr or "").strip()
         if "An error occurred (" in error and " when calling the " in error:
             raise SystemExit(error)

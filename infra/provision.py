@@ -45,6 +45,41 @@ def access(tmp, rotate):
     os.replace(owner.name, destination)
 
 
+def providers(tmp):
+    # Validate both owner files before the first upload. Preserve existing tags.
+    paths = []
+    for name, variable in (
+        ("gnani-api-key", "GNANI_API_KEY"),
+        ("meta-model-api-key", "META_MODEL_API_KEY"),
+    ):
+        source = CONFIG / (name + ".env")
+        if source.stat().st_mode & 0o077:
+            raise SystemExit("Require private owner file")
+        key, _, value = (
+            source.read_text().strip().removeprefix("export ").partition("=")
+        )
+        value = value.strip().strip("\"'")
+        if key != variable or not value or any(c.isspace() for c in value):
+            raise SystemExit("Unexpected provider key format")
+        path = tmp / name
+        path.write_text(value)
+        paths.append(path)
+    existing = {
+        p["Name"]: p["Type"]
+        for p in aws(
+            "ssm",
+            "describe-parameters",
+            "--parameter-filters",
+            "Key=Name,Option=BeginsWith,Values=/bharatvoice/",
+        )["Parameters"]
+    }
+    for path in paths:
+        parameter = "/bharatvoice/" + path.name
+        if parameter in existing and existing[parameter] != "SecureString":
+            raise SystemExit("Expected SecureString")
+        put(path, path.name, parameter in existing)
+
+
 def provision(tmp):
     if (CONFIG / "demo-access-code.env").exists() or any(
         p["Name"].startswith("/bharatvoice/")
@@ -91,12 +126,14 @@ def provision(tmp):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=("provision", "rotate"))
+    parser.add_argument("action", choices=("provision", "rotate", "providers"))
     args = parser.parse_args()
     os.umask(0o077)
     identity()
     with tempfile.TemporaryDirectory(dir="/dev/shm") as directory:
-        if args.action == "rotate":
+        if args.action == "providers":
+            providers(Path(directory))
+        elif args.action == "rotate":
             access(Path(directory), True)
         else:
             provision(Path(directory))

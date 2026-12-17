@@ -1,6 +1,8 @@
 """Build the approved public index in the application database, never on a call."""
 
+import argparse
 import os
+from pathlib import Path
 
 import httpx
 import psycopg
@@ -11,10 +13,20 @@ from kb.chunks import build
 
 
 def main():
-    key = os.environ.get("OPENAI_API_KEY")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--hosted", action="store_true")
+    if parser.parse_args().hosted:
+        key = os.environ["OPENAI_API_KEY_DEMO"].strip()
+        budget.configure_demo(
+            Path("/state/demo.sqlite3"),
+            int(os.environ["DAILY_CENTS"]),
+            int(os.environ["TOTAL_CENTS"]),
+        )
+    else:
+        key = os.environ.get("OPENAI_API_KEY")
+        budget.configure_demo(budget.PATH.with_name("07c-guided.sqlite3"), 100, 100)
     if not key:
-        raise SystemExit("Set the development OPENAI_API_KEY for indexing")
-    budget.configure_demo(budget.PATH.with_name("07c-guided.sqlite3"), 100, 100)
+        raise SystemExit("Missing indexing credential")
     with (
         psycopg.connect(os.environ["DATABASE_URL"], autocommit=True) as db,
         httpx.Client(
