@@ -376,6 +376,15 @@ def propose(model, q, lang, history, complete, schema, make_part):
         for origin, p in enumerate(parts, 1):
             question = p["question"].strip().casefold() or caller
             kind = p.get("type")
+            if validation := p.get("_validation"):
+                diag["outcomes"].append("clarify")
+                ask(
+                    question,
+                    reference_question(lang)
+                    if validation in ("cell", "evidence")
+                    else clarify(lang, followup),
+                )
+                continue
             if (
                 reference
                 and len(frame.get("variants", [])) == 1
@@ -774,7 +783,7 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 }
             if lost:
                 diag["outcomes"].append("failed")
-                ask(question, failed())
+                ask(question, clarify(lang, followup) if structured else failed())
             elif prompt or status == "clarify":
                 diag["outcomes"].append("clarify")
                 if not prompt:
@@ -804,7 +813,7 @@ def propose(model, q, lang, history, complete, schema, make_part):
                     diag["outcomes"].append("not_in_kb")
                     result.append(part(question, "not_in_kb", offer(lang, target)))
             elif not lines:
-                ask(question, failed())
+                ask(question, clarify(lang, followup) if structured else failed())
         if blocks:
             reconcile(result, blocks, diag, lang, state.requests)
         if not result:

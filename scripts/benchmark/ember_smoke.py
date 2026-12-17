@@ -19,14 +19,26 @@ from scripts.speech_scores import stats
 from voice.early import current_claim
 
 
-def smoke():
+def smoke(*, tolerant=False):
     if os.getenv("CI") or os.getenv("GITHUB_ACTIONS"):
         raise RuntimeError("Offline CI")
     folder = Path.home() / ".local/state/bharatvoice/07n-ember"
+    cases = CASES
+    if tolerant:
+        import hashlib
+
+        folder = folder.with_name("07o-ember")
+        cases = CASES.with_name("tolerant-calls.jsonl")
+        if (
+            hashlib.sha256(cases.read_bytes()).hexdigest()
+            != "4458e9db90df2b2bfdca938aed18c4aca6be9d18c48bcd214ff9eedf7d11995e"
+        ):
+            raise RuntimeError("Only frozen synthetic input")
     if not os.getenv("META_MODEL_API_KEY"):
         raise RuntimeError("Missing Meta credential")
     folder.mkdir(parents=True, mode=0o700, exist_ok=False)
-    budget.configure_demo(folder / "ledger.sqlite3", 5, 5)
+    cents = 2 if tolerant else 5
+    budget.configure_demo(folder / "ledger.sqlite3", cents, cents)
     reserve = budget.reserve
     receive = cache_writer.receive
     results = []
@@ -39,6 +51,8 @@ def smoke():
 
     def transport(model, provider, url, request, deadline, progress):
         if provider == "openai":
+            if tolerant:
+                return '{"parts":[]}', {}
             # Exercise a primary that consumes the entire allotted time.
             sleep(max(0, deadline - monotonic()))
             raise TimeoutError
@@ -58,9 +72,9 @@ def smoke():
     ):
         for c in [
             c
-            for c in read(CASES)
+            for c in read(cases)
             if len(c["turns"]) == 1 and isinstance(c["turns"][0]["expected"], list)
-        ][:10]:
+        ][: 1 if tolerant else 10]:
             turn = c["turns"][0]
             _, expected = gold(Book(), turn, c["language"])
             model = product_writer(os.environ["BV_KB_DSN"])
@@ -82,6 +96,11 @@ def smoke():
             if len(writers) != 2 or writers[1]["provider"] != "meta":
                 raise RuntimeError("No fallback")
             sample = writers[-1]
+            if tolerant:
+                assert (
+                    writers[0]["query_error"] == "schema"
+                    and sample["fallback_reason"] == "invalid_query"
+                )
             valid = (
                 sample["status"] == "ok"
                 and view["kind"] == "answer"
@@ -96,6 +115,11 @@ def smoke():
                 "openings": len(heard),
                 "elapsed_ms": round((monotonic() - start) * 1000),
                 "attempt": sample,
+                "model_read": call.session.public_history.queries.projection()[-1][
+                    "model_read"
+                ]
+                if call.session.public_history.queries.entries
+                else [],
             }
             results.append(row)
             with (folder / "receipts.jsonl").open("a") as f:
@@ -124,5 +148,6 @@ def smoke():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--paid", action="store_true", required=True)
-    parser.parse_args()
-    print(json.dumps(smoke(), indent=2))
+    parser.add_argument("--tolerant", action="store_true")
+    args = parser.parse_args()
+    print(json.dumps(smoke(tolerant=args.tolerant), indent=2))

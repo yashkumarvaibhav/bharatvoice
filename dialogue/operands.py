@@ -5,20 +5,6 @@ import re
 from dialogue.number_roles import FEE
 from dialogue.numerals import integer, relative, scan
 
-ROLES = {
-    "principal",
-    "transaction",
-    "proposed_fee",
-    "base",
-    "increment",
-    "replacement",
-    "comparison",
-    "threshold",
-    "context",
-    "limit",
-    "example",
-}
-
 
 def directory(text):
     items = []
@@ -39,7 +25,7 @@ def is_fee(text, v):
     left = text[: v.start].lower().rstrip()
     right = text[v.end :].lower().lstrip()
     return bool(
-        re.search(rf"{FEE}(?: is| was| of| hai| था| है)?$", left)
+        re.search(rf"{FEE}(?: is| was| of| hai| kya| क्या| था| है)?$", left)
         or re.match(rf"(?:ka |की |का )?{FEE}(?![a-z])", right)
     )
 
@@ -106,6 +92,17 @@ def resolve_amounts(q, text):
         k for k, n in items.items() if context_only(text, n) or roles.get(k) in CONTEXT
     }
     active = {k: v for k, v in items.items() if k not in ignored}
+    if not aggregate and len(slots) == 1 and len(active) == 1 and ignored:
+        # With one principal and context, the principal owns the lookup.
+        # Never treat a proposed fee or a threshold as a second operand.
+        only = next(iter(active))
+        pair = slots[0]["amount"]
+        if isinstance(pair, str) and pair in ignored:
+            slots[0]["amount"] = only
+        elif isinstance(pair, list) and len(pair) == 2 and isinstance(pair[1], str):
+            mentioned = refs_for_span(text, pair[1], items)
+            if pair[1] in ignored or mentioned and all(k in ignored for k in mentioned):
+                slots[0]["amount"] = only
     used = []
 
     def take(ref):

@@ -110,20 +110,48 @@ def recheck_group(case):
     )
 
 
-def evaluate(paid, recheck=False, *, semantic=None):
+def grade_cell(turn, diag, view, heard):
+    from dialogue.answers import Reply, approved_passages
+    from dialogue.bound import index
+    from dialogue.query_executor import Result
+
+    rid = turn["cell"]
+    row = index()[0][rid]
+    assert [row["value"]] == turn["expected"]
+    cited = tuple(approved_passages()[pid] for pid in row["source_passages"])
+    bindings = diag.get("bindings", [])
+    eligible = (
+        [b["row"] for b in bindings] == [rid]
+        and bindings[0]["text"] in view["text"]
+        and str(row["value"]) in view["text"].replace(",", "")
+        and (not heard or heard == [view["text"]])
+    )
+    reply = Reply(
+        view["language"], "answer", view["text"] if eligible else "", citations=cited
+    )
+    return Result(reply, (rid,)), ([] if eligible else ["cell"]), ["cell"]
+
+
+def evaluate(paid, recheck=False, *, semantic=None, tolerant=False):
+    if tolerant and (semantic or recheck):
+        raise ValueError("07o is one complete pass")
     if semantic and (semantic not in ("stage5", "stage7") or recheck):
         raise ValueError("Invalid semantic run")
     ceiling = 150_000_000 if semantic else CAP
     folder = LEDGER.with_name("07n-semantic") if semantic else LEDGER
+    path = CASES
+    expected_hash = "d6b33a41f34b665d0350a0fb9db74b8c9d78f97d2d40ebd4c7ef732320f89982"
+    if tolerant:
+        folder = LEDGER.with_name("07o-tolerant")
+        path = CASES.with_name("tolerant-calls.jsonl")
+        expected_hash = (
+            "4458e9db90df2b2bfdca938aed18c4aca6be9d18c48bcd214ff9eedf7d11995e"
+        )
     if paid and (os.getenv("CI") or os.getenv("GITHUB_ACTIONS")):
         raise RuntimeError("No paid CI")
-    if (
-        paid
-        and hashlib.sha256(CASES.read_bytes()).hexdigest()
-        != "d6b33a41f34b665d0350a0fb9db74b8c9d78f97d2d40ebd4c7ef732320f89982"
-    ):
+    if paid and hashlib.sha256(path.read_bytes()).hexdigest() != expected_hash:
         raise RuntimeError("Paid smoke limited to frozen synthetic calls")
-    cases = rubrics.read(CASES)
+    cases = rubrics.read(path)
     full_size = sum(len(c["turns"]) for c in cases)
     if semantic == "stage7":
         # Systematic half sample, 10 whole calls per family across all languages.
@@ -183,7 +211,7 @@ def evaluate(paid, recheck=False, *, semantic=None):
                     raise RuntimeError("Full run ledger and receipts required")
                 filename = "recheck.jsonl"
             else:
-                LEDGER.mkdir(parents=True, mode=0o700, exist_ok=False)
+                folder.mkdir(parents=True, mode=0o700, exist_ok=False)
             budget.configure_demo(ledger, ceiling // 10_000_000, ceiling // 10_000_000)
             prior = sum(r[3] for r in budget.totals())
             checkpoint = stack.enter_context((folder / filename).open("x"))
@@ -207,7 +235,11 @@ def evaluate(paid, recheck=False, *, semantic=None):
                         {
                             "question": turn["say"],
                             "type": "public",
-                            "query": fixed_wire(turn["query"]),
+                            **(
+                                {"claims": [{"row_id": turn["cell"]}]}
+                                if "cell" in turn
+                                else {"query": fixed_wire(turn["query"])}
+                            ),
                         }
                     ]
                 }
@@ -243,11 +275,15 @@ def evaluate(paid, recheck=False, *, semantic=None):
                     assert not any(
                         s["stage"] == "embedding" and s.get("prompt") for s in samples
                     )
-                    answer, errors, keys = grade(
-                        turn,
-                        expected,
-                        actual if actual.serial > serial else Book(),
-                        view.get("language", call.session.language),
+                    answer, errors, keys = (
+                        grade_cell(turn, diag, view, heard)
+                        if "cell" in turn
+                        else grade(
+                            turn,
+                            expected,
+                            actual if actual.serial > serial else Book(),
+                            view.get("language", call.session.language),
+                        )
                     )
                     field_n.update(k.split(".")[0] for k in keys)
                     misses.update(k.split(".")[0] for k in errors)
@@ -261,7 +297,19 @@ def evaluate(paid, recheck=False, *, semantic=None):
                     usage = totals(writers) if paid else {}
                     row = {
                         "case": case["id"],
-                        "turn": expected.serial,
+                        "turn": expected.serial or 1,
+                        **(
+                            {
+                                "topic": case["topic"],
+                                "cells": [b["row"] for b in diag.get("bindings", [])],
+                                "public_reply": view["text"]
+                                if view["kind"] in ("answer", "clarify")
+                                else None,
+                                "sources": [p["id"] for p in view["sources"]],
+                            }
+                            if tolerant
+                            else {}
+                        ),
                         "query_errors": errors,
                         "observed": diag.get("queries", []),
                         "expected_question": answer.field,
@@ -371,8 +419,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--paid", action="store_true")
     parser.add_argument("--recheck", action="store_true")
+    parser.add_argument("--tolerant", action="store_true")
     parser.add_argument("--semantic", choices=["stage5", "stage7"])
     args = parser.parse_args()
     print(
-        json.dumps(evaluate(args.paid, args.recheck, semantic=args.semantic), indent=2)
+        json.dumps(
+            evaluate(
+                args.paid, args.recheck, semantic=args.semantic, tolerant=args.tolerant
+            ),
+            indent=2,
+        )
     )

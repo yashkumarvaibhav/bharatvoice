@@ -224,13 +224,8 @@ def checked(
             value = old + value["add"]
         else:
             raise Invalid(key)
-    if key == "quantity":
-        if isinstance(value, dict) and set(value) == {"identical"}:
-            value = value["identical"]
-        elif wire and value != 1:
-            # Legacy counts remain valid for trusted, typed offline fixtures.
-            # A writer must explicitly identify one repeated operand.
-            raise Invalid("repeat")
+    if key == "quantity" and isinstance(value, dict) and set(value) == {"identical"}:
+        value = value["identical"]
     if key in ("amount", "age", "quantity"):
         if type(value) != int:
             raise Invalid(key)
@@ -398,8 +393,10 @@ class Book:
 
         try:
             resolve_amounts(q, caller)
-        except ValueError:
-            raise Invalid("amount") from None
+        except ValueError as exc:
+            from dialogue.repair import Violation, amount_hint
+
+            raise Violation("amount", amount_hint(str(exc))) from None
         suggestions = set()
         if q.proposed_percentage is not None:
             # Caller suggestions are checked but cannot enter a tariff lookup.
@@ -516,7 +513,9 @@ class Book:
                 re.IGNORECASE,
             )
         ):
-            raise Conflict("residency")
+            # A short change is not a reset, even if the model proposes one.
+            reset -= {"*", "residency"}
+            allow_offer = not reset
         peers = ()
         for index, m in enumerate(q.alternatives or [Member()]):
 
@@ -538,8 +537,31 @@ class Book:
                 raise Invalid()
             # Missing is an omission. Uncertainty explicitly supersedes history.
             changes = {k: v for k, v in changes.items() if v != "missing"}
-            if len(residence) == 1 and "residency" not in changes:
-                changes["residency"] = [next(iter(residence)), caller]
+            if (
+                len(residence) == 1
+                and "residency" not in m.fields
+                and changes.get("residency") != "uncertain"
+            ):
+                stated = next(iter(residence))
+                changes["residency"] = [stated, caller]
+            if (
+                q.family == "deposit"
+                and not q.alternatives
+                and explicit_noncallable(caller)
+            ):
+                changes["callable"] = [False, caller]
+            if (
+                wire
+                and not residence
+                and choices
+                and not reset
+                and all(
+                    old.get("residency") in ("nro", "nre", "fcnr")
+                    for old in choices.values()
+                )
+                and changes.get("residency") != "uncertain"
+            ):
+                changes.pop("residency", None)
             if not ref and len(choices) > 1:
                 # Resolve absolute fields before selecting a member. Relative
                 # expressions require an explicit base when several are live.
@@ -559,6 +581,29 @@ class Book:
             if not ref and choices and "*" not in reset:
                 ref = next(iter(choices))
             old = self.member(q.family, ref)
+            if wire and old and not residence and not reset:
+                if old.get("residency") == "fcnr":
+                    if changes.get("currency") != "uncertain" and not re.search(
+                        r"\b(?:inr|eur|usd|gbp|cad|rupees?|dollars?|euros?|pounds?)\b|₹|रुप|डॉलर|यूरो",
+                        caller,
+                        re.IGNORECASE,
+                    ):
+                        changes.pop("currency", None)
+                    # FCNR has neither an age column nor a callable column.
+                    for k, pattern in (
+                        ("customer_category", r"regular|senior|सामान्य|वरिष्ठ"),
+                        ("callable", r"callable|withdraw|निकाल|कॉलेबल"),
+                    ):
+                        if not re.search(pattern, caller, re.IGNORECASE):
+                            changes.pop(k, None)
+                if (
+                    old.get("callable") is False
+                    and changes.get("callable") != "uncertain"
+                    and not re.search(
+                        r"callable|withdraw|निकाल|कॉलेबल|निकासी", caller, re.IGNORECASE
+                    )
+                ):
+                    changes.pop("callable", None)
             if keep and (
                 not ref
                 or keep != ["*"]
@@ -578,6 +623,10 @@ class Book:
                     for key in source.uncertain(int(ordinal or 1) - 1):
                         if key not in reset:
                             changes.setdefault(key, "uncertain")
+            if len(residence) > 1 and (
+                "residency" not in changes or not q.alternatives
+            ):
+                raise Conflict("residency")
             if (
                 "residency" in changes
                 and residence
@@ -819,9 +868,9 @@ def age_category(text, age):
 
 def published_residencies(text):
     names = {
-        "fcnr": r"\bfcnr\b|एफसीएनआर",
-        "nre": r"\bnre\b|एनआरई",
-        "nro": r"\bnro\b|एनआरओ",
+        "fcnr": r"\bfcnr\b|एफ\s*सी\s*एन\s*आर",
+        "nre": r"\bnre\b|एन\s*आर\s*ई",
+        "nro": r"\bnro\b|एन\s*आर\s*ओ",
         "domestic": r"\bdomestic\b|घरेलू",
     }
     return {
@@ -829,3 +878,16 @@ def published_residencies(text):
         for name, pattern in names.items()
         if re.search(pattern, text, re.IGNORECASE)
     }
+
+
+def explicit_noncallable(text):
+    """A stated withdrawal restriction cannot become an ordinary callable quote."""
+    pattern = r"\b(?:non[ -]?callable|no early withdrawal|without premature withdrawal)\b|नॉन[ -]?कॉलेबल|गैर[ -]?कॉलेबल"
+    return bool(
+        re.search(pattern, text, re.IGNORECASE)
+        and not re.search(
+            r"\bcallable\b|कॉलेबल",
+            re.sub(pattern, "", text, flags=re.IGNORECASE),
+            re.IGNORECASE,
+        )
+    )

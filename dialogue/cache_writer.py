@@ -314,10 +314,15 @@ def parse(content, *, caller=None):
             p["claims"] = [
                 {"row_id": c}
                 if isinstance(c, str)
-                and re.fullmatch(r"[a-z][a-z0-9-]+:\d+|F\d+-[a-f0-9]+", c)
+                and re.fullmatch(r"[a-z][a-z0-9-]+:\d+|[FP]\d+-[a-f0-9]+(?::\d+)?", c)
                 else c
                 for c in p["claims"]
             ]
+        if caller:
+            for claim in p.get("claims") or []:
+                if isinstance(claim, dict) and set(claim) == {"passage_id"}:
+                    # A bare passage is usable only via a unique tariff cell.
+                    claim["row_id"] = claim.pop("passage_id")
         # Ignore arbitrary extra fields such as private routing or a slot prompt.
         for key in set(p) - {
             "type",
@@ -445,6 +450,7 @@ def answer(model, instruction, data, cap):
     publication = instruction if "compact" in data else None
     retry = False
     rejected_query = None
+    validation_key = None
     original_plan = None
     fallback_reason = None
     for attempt, (provider, name, url, a, cached_rate, b) in enumerate(routes, 1):
@@ -605,12 +611,10 @@ def answer(model, instruction, data, cap):
                         raise Violation("changed", "Repair changed the request.")
                     validate(draft["parts"], data["caller"])
             except (ValueError, TypeError, KeyError, AttributeError) as exc:
-                if (
-                    "query_state" in data
-                    and content.strip()
-                    and not isinstance(exc, json.JSONDecodeError)
-                ):
-                    sample["query_error"] = getattr(exc, "key", "schema")
+                if "query_state" in data:
+                    validation_key = getattr(exc, "key", "schema")
+                    if content.strip() and not isinstance(exc, json.JSONDecodeError):
+                        sample["query_error"] = validation_key
                     if attempt == 1:
                         turns = [
                             *turns,
@@ -706,4 +710,17 @@ def answer(model, instruction, data, cap):
         # Only a single failed lookup can reach this branch. The executor
         # sees the same immutable state and returns a focused clarification.
         return rejected_query
+    if validation_key and not getattr(data.get("progress"), "published", False):
+        # Local-only marker. parse() removes unknown provider-supplied fields.
+        return {
+            "parts": [
+                {
+                    "type": "public",
+                    "question": data["caller"],
+                    "status": "clarify",
+                    "claims": [],
+                    "_validation": validation_key,
+                }
+            ]
+        }
     raise Rejected("unavailable")

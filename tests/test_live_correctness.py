@@ -65,9 +65,12 @@ def test_real_default_and_fallback(live, monkeypatch, failure, reason):
     )
     last = requests[-1][1]
     if failure:
-        assert (
-            last["model"] == "muse-ember-1.1" and last["messages"] == first["messages"]
-        )
+        assert last["model"] == "muse-ember-1.1"
+        if reason == "invalid_response":
+            assert last["messages"][:-1] == first["messages"]
+            assert "malformed JSON" in last["messages"][-1]["content"]
+        else:
+            assert last["messages"] == first["messages"]
         assert "prompt_cache_retention" not in last
     diag = live.session.provider.samples[-1]
     assert (

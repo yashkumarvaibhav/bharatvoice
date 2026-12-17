@@ -147,6 +147,7 @@ def execute(entry, lang):
     citations = {}
     operands = []
     amounts = []
+    unlisted = False
     for i, m in enumerate(entry.members, 1):
         try:
             match = lookup(q.family, q.fact, m, first=entry.first)
@@ -165,6 +166,7 @@ def execute(entry, lang):
         if details and q.fact not in ("minimum", "tenure"):
             label += details + " — "
         if row is None:
+            unlisted = True
             lines.append(
                 label
                 + choose(
@@ -195,6 +197,15 @@ def execute(entry, lang):
                     lang, f"For {count}, ", f"{count} के लिए, ", f"{count} ke liye, "
                 )
         lines.append(label + text)
+    if unlisted and q.family == "deposit":
+        lines.append(
+            choose(
+                lang,
+                "Would you like to speak to a deposits specialist?",
+                "क्या आप जमा विशेषज्ञ से बात करना चाहेंगे?",
+                "Kya aap deposit specialist se baat karna chahenge?",
+            )
+        )
     extra = ""
     if (
         entry.broad

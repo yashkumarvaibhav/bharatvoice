@@ -37,9 +37,64 @@ def check_selection(entry):
         )
 
 
+def amount_hint(reason):
+    issue = {
+        "span": "Copy the literal caller span associated with the reference.",
+        "operand": "Use each available transaction reference once, excluding proposed fees and thresholds.",
+        "incomplete": "Include all transaction operands for a comparison, total or repeat.",
+        "duplicate": "The same occurrence cannot fund two distinct operands.",
+        "duplicates": "A repeated transaction needs explicit identical quantity and count evidence.",
+        "context": "A proposed fee, threshold or limit cannot supply the principal.",
+        "offset": "An increment requires a stated direction and a base.",
+        "ambiguous": "Identify which listed amount is principal and which is context.",
+    }.get(reason, "Use a typed amount or a reference.")
+    return (
+        issue + ' Use "amount":"AMOUNT_1" or {"add":"AMOUNT_1"} for a relative change.'
+    )
+
+
 def detail(exc):
+    import json
+
+    from dialogue.grounding import Rejected
+
+    if isinstance(exc, json.JSONDecodeError):
+        return "Incomplete or malformed JSON. Return one JSON object with a nonempty parts array."
+    if isinstance(exc, Rejected):
+        return {
+            "parts": "Provide one to twelve parts in the parts array.",
+            "type": "Choose a permitted part type for each item.",
+            "scope": "Choose a supported scope or omit it.",
+            "claim": "Each prose claim needs passage_id, quote and say.",
+            "row": "Supply a string row_id using the current F handle.",
+            "empty": "An answered public part needs a query or supported claims.",
+            "part": "Each part needs a literal question and valid status.",
+        }.get(str(exc), "Rebuild the public part and claim structure.")
+    if (
+        isinstance(exc, KeyError)
+        and exc.args
+        and exc.args[0] in ("parts", "question", "quote", "say", "passage_id", "row_id")
+    ):
+        return f"Required field {exc.args[0]} is absent."
+
     if isinstance(exc, Violation):
         return exc.detail
+    if isinstance(exc, Invalid) and exc.key in (
+        "evidence",
+        "cell",
+        "tenure",
+        "residency",
+        "reference",
+        "quantity",
+    ):
+        return {
+            "evidence": "Unknown or stale evidence. Copy the current F cell or P passage handle including its suffix.",
+            "cell": "A tariff cell is ambiguous or incompatible. Select its explicit F handle, never the first cell by default.",
+            "tenure": "Use a typed tenure with day, month or year, and base plus increment for compound terms.",
+            "residency": "Keep the stated deposit product or inherit residency by reference.",
+            "reference": "Use only a printed prior reference of the same family, or new without a reference.",
+            "quantity": "Provide quantity with the caller's count for a single total. Never infer a repeat from distinct amounts.",
+        }[exc.key]
     if isinstance(exc, Invalid) and exc.key == "amount":
         return (
             'Invalid amount. Use query.amount_roles covering every listed reference, e.g. {"AMOUNT_1":"principal"}. '

@@ -75,7 +75,12 @@ def redact(raw):
     if (
         not private_query(q)
         and not forbidden(q)
-        and not re.search(r"ending|digits?|number|last four|आखिरी|नंबर|अंक", q)
+        # "sending" is a transfer verb. Keep the conservative substring
+        # veto for identifier labels, including joined forms like cardending.
+        and not re.search(
+            r"ending|digits?|number|last four|आखिरी|नंबर|अंक",
+            re.sub(r"\bsending\b", "send", q),
+        )
         and re.search(r"neft|imps|rtgs|\bfd\b|fee|charge|rate|शुल्क|दर|₹", q)
     ):
         # Test the remaining text for identifier runs. Never replace the
