@@ -431,6 +431,23 @@ class Book:
     def validate_parts(self, parts, caller):
         # Validate before transport accepts a reply. Failed attempts cannot
         # create references, consume IDs or change the next prompt.
+        if any(p.get("type") == "personal" for p in parts):
+            from dialogue.questions import split
+
+            spans = split(caller)
+            if any(s.private for s in spans):
+                for span in spans:
+                    if not span.private and not any(
+                        (
+                            p.get("type") == "not_in_kb"
+                            or p.get("claims")
+                            or p.get("query")
+                        )
+                        and set(span.text.casefold().split())
+                        & set(p["question"].casefold().split())
+                        for p in parts
+                    ):
+                        raise Invalid("coverage")
         trial = Book(self.entries.copy(), self.serial)
         for part in parts:
             if part.get("type") != "public" or "query" not in part:

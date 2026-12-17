@@ -889,14 +889,17 @@ def propose(model, q, lang, history, complete, schema, make_part):
         if history is not None:
             history.append((caller, speech or ""))
             del history[:-12]
-        if (
-            ready
-            and (publish := current_claim.get())
-            and result[0].reply
-            and result[0].reply.citations
-        ):
+        first = next(
+            (
+                p.reply
+                for p in result
+                if p.kind == "public" and p.reply.kind == "answer" and p.reply.citations
+            ),
+            None,
+        )
+        if ready and first and (publish := current_claim.get()):
             mark("first_claim")
-            publish(ready, lang, result[0].reply.citations[0])
+            publish(ready, lang, first.citations[0])
         state.remember([b["row"] for b in diag["bindings"]])
         diag["status"] = "checked"
         return result
