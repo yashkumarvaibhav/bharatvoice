@@ -229,3 +229,65 @@ def test_product_path_records_recovery_and_fallback(monkeypatch):
                 assert turn["fallback_reason"] == "provider_unavailable"
         finally:
             model.close()
+
+
+def test_hosted_call_matches_product_conversation(monkeypatch, simulation, db):
+    from app import live
+    from scripts.benchmark import rubrics
+    from scripts.benchmark.compare_writers import evaluation_writer
+
+    dsn, customers = simulation
+    monkeypatch.setenv("DATABASE_URL", dsn)
+    monkeypatch.delenv("BV_KB_DSN", raising=False)
+    monkeypatch.setenv("DIALOGUE", "cascade")
+    hosted = live.open_call(b"x" * 32)
+    model = evaluation_writer("product", "luna-low", "compact", dsn, 30)
+    sessions = []
+
+    def capture(*args):
+        call = live.LocalCall(*args)
+        sessions.append(call.session)
+        return call
+
+    def configuration(session):
+        writer = session.provider
+        return (
+            type(session),
+            session.cascade,
+            type(writer),
+            writer.name,
+            writer.stage,
+            writer.semantic,
+            writer.knowledge_mode,
+            writer.kb_dsn,
+            writer.writer_deadline,
+            getattr(writer, "comparison_writer", None),
+        )
+
+    try:
+        monkeypatch.setattr(rubrics, "LocalCall", capture)
+        rubrics.conversation(
+            {"id": "config", "language": "en", "type": "public", "turns": []},
+            db,
+            customers[0],
+            model,
+        )
+        (evaluated,) = sessions
+        assert evaluated.provider is model
+        assert configuration(hosted.session) == configuration(evaluated)
+        assert configuration(evaluated)[1:] == (
+            True,
+            Model,
+            "openai",
+            "live",
+            True,
+            "compact",
+            dsn,
+            cache_writer.LIMIT,
+            None,
+        )
+    finally:
+        model.close()
+        hosted.session.provider.close()
+        hosted.close()
+        hosted.control.conn.close()

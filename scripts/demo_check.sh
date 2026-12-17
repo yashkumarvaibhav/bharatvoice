@@ -4,7 +4,7 @@ set -euo pipefail
 export COMPOSE_FILE=compose.production.yaml COMPOSE_PROJECT_NAME=bv06a-$(openssl rand -hex 6)
 export SITE=bharatvoice.localhost ISSUER=internal BIND_IP=127.0.0.1
 export DEMO_ORIGINS=https://$SITE DEMO_TURNS=3 DEMO_SECONDS=90 DEMO_CONCURRENCY=2
-export SPEECH=fake DAILY_CENTS=0 TOTAL_CENTS=0 OPENAI_API_KEY_DEMO=
+export SPEECH=fake DAILY_CENTS=0 TOTAL_CENTS=0 OPENAI_API_KEY_DEMO= GNANI_API_KEY= META_MODEL_API_KEY=
 export DEMO_EXPIRES_AT=$(date -u -d '+1 hour' +%FT%TZ)
 export DEMO_ACCESS_CODE=$(openssl rand -hex 20) HMAC_KEY=$(openssl rand -hex 32) KEYPAD_KEY=$(openssl rand -hex 32)
 tmp=$(mktemp -d)
