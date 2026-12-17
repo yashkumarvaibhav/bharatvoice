@@ -20,7 +20,7 @@ REFERENCE = re.compile(
 
 
 def public_scope(q):
-    return bool(
+    return prospective_charge(q) or bool(
         (POLICY.search(q) or ELIGIBILITY.search(q)) and not ACCOUNT_DATA.search(q)
     )
 
@@ -127,4 +127,23 @@ def reference_question(lang):
         "Which of those products do you mean?",
         "आप किस उत्पाद की बात कर रहे हैं?",
         "Aap kis product ki baat kar rahe hain?",
+    )
+
+
+def prospective_charge(q):
+    """An advertised fee for hypothetical use, never an account history lookup."""
+    if ACCOUNT_DATA.search(q) or re.search(
+        r"\b(?:last|paid|yesterday|actual|already|dispute|statement|pichhl\w*|kata|lage the|kiya tha|block|enable|disable)\b|पिछल|भुगतान किया|काटा|लगा था|दिया था|ब्लॉक",
+        q,
+    ):
+        return False
+    return bool(
+        re.search(
+            r"\b(?:if i|if we|would i|will i|do i pay|agar|karun|nikalun)\b|अगर|यदि|करूँ|करूं|निकालूँ",
+            q,
+        )
+        and re.search(
+            r"\b(?:fees?|charges?|percentage|percent|markup|cost|pay)\b|%|शुल्क|चार्ज|फीस|प्रतिशत|मार्कअप",
+            q,
+        )
     )

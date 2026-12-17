@@ -210,3 +210,80 @@ def test_pending_receipt_survives_public_question(caller):
         assert delivery["ref"] == first["ref"] and delivery["kind"] == "acknowledged"
     finally:
         call.close()
+
+
+@pytest.mark.parametrize(
+    "lang,prospective,past",
+    [
+        (
+            "en",
+            "If I swipe my Vetta credit card in foreign currency, what percentage do I pay?",
+            "What did I pay last month?",
+        ),
+        (
+            "hi",
+            "अगर मैं Vetta क्रेडिट कार्ड से विदेशी मुद्रा में भुगतान करूँ तो कितना शुल्क लगेगा?",
+            "पिछले महीने मैंने कितना भुगतान किया?",
+        ),
+        (
+            "hinglish",
+            "Agar main Vetta credit card se foreign currency swipe karun toh kitna charge?",
+            "Maine pichhle mahine kitna pay kiya tha?",
+        ),
+        (
+            "hinglish",
+            "Agar main ATM se paise nikalun toh kitna charge?",
+            "ATM ka charge pichhle mahine kya tha?",
+        ),
+    ],
+)
+def test_published_charge_over_personal_proposal(monkeypatch, lang, prospective, past):
+    from dialogue.generation import propose
+    from dialogue.llm import Model
+    from dialogue.rewrite import private_query
+    from dialogue.routing import prospective_charge
+    from kb import compact
+    from tests.test_binding import raw
+    from tests.test_cache_stream import fake
+
+    monkeypatch.setattr(compact, "retrieve_compact", lambda *_: ("KB", ["assets-p9"]))
+    fake(
+        monkeypatch,
+        [
+            raw(
+                {
+                    "type": "personal",
+                    "intent": "account.last_debit",
+                    "question": prospective,
+                }
+            )
+        ],
+    )
+    model = Model("openai")
+    model.knowledge_mode = "compact"
+    model.kb_dsn = "test"
+    reply = propose(model, prospective, lang)[0].reply
+    assert reply and reply.kind == "answer" and reply.citations, reply
+    assert ("2.5%" if "ATM" in prospective else "2.99%") in reply.text
+    assert private_query(past.casefold()) and not prospective_charge(past.casefold())
+
+
+def test_unspecified_forex_gives_cited_range(monkeypatch):
+    from dialogue.generation import propose
+    from dialogue.llm import Model
+    from kb import compact
+    from tests.test_binding import raw
+    from tests.test_cache_stream import fake
+
+    q = "If I swipe in foreign currency, what percentage do I pay?"
+    monkeypatch.setattr(compact, "retrieve_compact", lambda *_: ("KB", ["assets-p9"]))
+    fake(
+        monkeypatch,
+        [raw({"type": "personal", "intent": "card.last_four", "question": q})],
+    )
+    model = Model("openai")
+    model.knowledge_mode = "compact"
+    model.kb_dsn = "test"
+    reply = propose(model, q, "en")[0].reply
+    assert reply.citations and "0%" in reply.text and "3.5%" in reply.text
+    assert reply.text.count("?") == 1

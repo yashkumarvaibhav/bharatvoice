@@ -121,3 +121,30 @@ def sentence(rows, lang):
     return choose(
         lang, f"The {attr} is {joined}.", f"{attr} {joined} है।", f"{attr} {joined} hai."
     )
+
+
+def charge_rows(caller, frame):
+    """Recover a public tariff from its attribute, never from a personal intent."""
+    import re
+
+    from dialogue.routing import prospective_charge
+
+    if not prospective_charge(caller):
+        return []
+    attrs = bound.intent_attributes(caller)
+    if re.search(r"forex|foreign currency|विदेशी मुद्रा|विदेशी करेंसी", caller):
+        attrs.add("markup")
+    if re.search(r"\batm\b|एटीएम", caller) and re.search(
+        r"withdraw|cash|nikal|निकाल", caller
+    ):
+        attrs.add("cash advance")
+    if len(attrs) != 1:
+        return []
+    pool = [
+        r
+        for r in bound.index()[0].values()
+        if r["attribute"] in attrs
+        and r["product"] in ("credit card", "debit card")
+        and (not frame.get("products") or r["product"] in frame["products"])
+    ]
+    return bound.scope(pool, frame)

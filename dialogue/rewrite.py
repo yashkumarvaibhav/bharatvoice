@@ -106,6 +106,10 @@ OWNED = re.compile(
 
 
 def public_question(q, context):
+    from dialogue.routing import prospective_charge
+
+    if prospective_charge(q):
+        return True
     kind = topic(q)
     if re.search(
         r"outstanding|amount due|minimum due|pending charge|इस महीने|मेरी कौन सी|maturing first",
@@ -299,7 +303,7 @@ def private_query(q):
         re.search(
             r"\b(?:my|our|this|existing|mera|mere|meri|apne|apni) (?:existing |own |current |savings |credit |debit |personal |[a-z]+ savings )?(?:card|cards|account|accounts|loan|balance|statement|emi|transaction|transactions|fd|fixed deposit|payment|limit|dues)\b|"
             r"(?:मेरे|मेरी|मेरा|इस) (?:बचत |क्रेडिट |डेबिट |savings |credit |debit )?(?:खात|कार्ड|ऋण|लोन|एफडी|ईएमआई|बैलेंस|account|card|loan|emi|fd)|"
-            r"\b(?:ending|ends in|last four|i paid|i was charged|i was billed|was i charged|do i have left|did i|my last|outstanding|my latest|last week|yesterday|posted|debited|deducted|disable|enable|block|unblock)\b|आखिरी|कटा|कटे|ब्लॉक|बकाया",
+            r"\b(?:last month|pichhl[ae] mahine|ending|ends in|last four|i paid|i was charged|i was billed|was i charged|do i have left|did i|my last|outstanding|my latest|last week|yesterday|posted|debited|deducted|disable|enable|block|unblock)\b|पिछले महीने|आखिरी|कटा|कटे|ब्लॉक|बकाया",
             q,
         )
     )

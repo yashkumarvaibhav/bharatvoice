@@ -7,6 +7,7 @@ from functools import cache
 from time import monotonic
 
 from dialogue import bound, queries, query_executor
+from dialogue import options as schedules
 from dialogue.answers import DIGEST, Reply, approved, approved_passages, say
 from dialogue.cache_writer import CLAUSES, public_only
 from dialogue.calculation import quantity, requested
@@ -320,6 +321,65 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 state.requests[1] = (caller, "clarify")
                 diag.update(status="checked", outcomes=["clarify"])
                 return [make_part(caller, "public", reference_question(lang), origin=1)]
+        if (
+            structured
+            and len(parts) == 1
+            and len(split(caller)) == 1
+            and not parts[0].get("query")
+        ):
+            charges = schedules.charge_rows(caller, frame)
+            if charges and parts[0].get("type") != "action":
+                if len(charges) > 3:
+                    # A variant is material. Do not quote one arbitrary card.
+                    prompt = bound.local(
+                        lang,
+                        "Which card variant should I check the published charge for?",
+                        "किस कार्ड का प्रकाशित शुल्क बताऊँ?",
+                        "Kis card ka published charge bataun?",
+                    )
+                    cites = {}
+                    if all(r["attribute"] == "markup" for r in charges):
+                        percents = [
+                            r["value"]
+                            for r in charges
+                            if r["unit"] == "%" or r["value"] == 0
+                        ]
+                        if len(percents) == len(charges):
+                            low, high = min(percents), max(percents)
+                            prompt = (
+                                bound.local(
+                                    lang,
+                                    f"Published foreign currency markups range from {low:g}% to {high:g}% depending on the card. ",
+                                    f"कार्ड के अनुसार विदेशी मुद्रा पर मार्कअप {low:g}% से {high:g}% तक है। ",
+                                    f"Card ke hisaab se forex markup {low:g}% se {high:g}% tak hai. ",
+                                )
+                                + prompt
+                            )
+                            cites = {
+                                pid: approved_passages()[pid]
+                                for r in charges
+                                for pid in r["source_passages"]
+                            }
+                    state.requests[1] = (caller, "clarify")
+                    diag.update(status="checked", outcomes=["clarify"])
+                    return [
+                        make_part(
+                            caller,
+                            "public",
+                            Reply(
+                                lang, "clarify", prompt, citations=tuple(cites.values())
+                            ),
+                            origin=1,
+                        )
+                    ]
+                parts = [
+                    {
+                        "type": "public",
+                        "question": caller,
+                        "status": "answered",
+                        "claims": [{"row_id": r["id"]} for r in charges],
+                    }
+                ]
         parts = partition_gap(parts, data, diag, state.last_rows)
         parts = recover(model, parts, data, diag, complete, instruction, schema)
         proposed = [
@@ -513,8 +573,6 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 p.get("claims", []), context, focus, diag["conflicts"]
             )
             if structured and not p.get("operation") and not requested(focus):
-                from dialogue import options as schedules
-
                 group = schedules.choices(claims, context, focus, lang)
                 if len(group) > 3:
                     ask(question, bound.options(group, lang))
