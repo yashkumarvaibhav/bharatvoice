@@ -3,6 +3,7 @@
 import os
 import sqlite3
 from contextlib import closing, contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 
 from dialogue import budget
@@ -11,15 +12,26 @@ from dialogue.budget import Limit
 PATH = Path.home() / ".local/state/bharatvoice/02d.sqlite3"
 CAPS = {"gnani": 500_000_000_000, "openai": 300_000_000}
 
+# Optional persistent sublimit inside the shared speech ledger.
+allowance = ContextVar("speech_allowance", default=None)
+
 
 @contextmanager
-def ledger():
+def ledger(shared=False):
     PATH.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(PATH, timeout=10)) as db, db:
+        if shared:
+            # Lock both files before checking either cap. The demo writer uses
+            # the same charges table. Commit or roll back both records together.
+            db.execute("ATTACH DATABASE ? AS demo", (str(budget.PATH),))
         db.execute("BEGIN IMMEDIATE")
         db.execute("""CREATE TABLE IF NOT EXISTS speech(
             ticket INTEGER PRIMARY KEY, provider TEXT, stage TEXT,
             units INTEGER, reserved INTEGER, cost INTEGER)""")
+        columns = {row[1] for row in db.execute("PRAGMA table_info(speech)")}
+        for name in ("scope TEXT", "status TEXT", "demo_ticket INTEGER"):
+            if name.split()[0] not in columns:
+                db.execute(f"ALTER TABLE speech ADD COLUMN {name}")
         yield db
 
 
@@ -45,37 +57,59 @@ def reserve(provider, stage, units):
     if stage not in ("asr", "tts") or type(units) is not int or units <= 0:
         raise ValueError("Invalid speech reservation")
     cost = price(provider, stage, units)
-    if provider == "openai" and budget.DEMO_CAPS is not None:
-        # The writer and fallback contend for the same atomic USD allowance.
-        # Keep the full reservation on cancellation or uncertain usage.
-        budget.reserve(provider, stage, cost)
-        return None
-    with ledger() as db:
+    shared = provider == "openai" and budget.DEMO_CAPS is not None
+    with ledger(shared) as db:
         spent = totals(db)
         if any(spent.get(p, 0) >= cap for p, cap in CAPS.items()) or (
             spent.get(provider, 0) + cost > CAPS[provider]
         ):
             raise Limit("02d speech cap")
-        return db.execute(
-            "INSERT INTO speech(provider,stage,units,reserved,cost) VALUES(?,?,?,?,?)",
-            (provider, stage, units, cost, cost),
+        scope = None
+        if allowance.get():
+            scope, credits = allowance.get()
+            if provider == "gnani":
+                used = db.execute(
+                    "SELECT coalesce(sum(cost),0) FROM speech WHERE scope=? AND provider='gnani'",
+                    (scope,),
+                ).fetchone()[0]
+                if used + cost > credits:
+                    raise Limit("Gnani allowance")
+        demo = budget.reserve_demo(db, provider, stage, cost) if shared else None
+        # On timeout, cancellation or process loss retain the entire bound.
+        ticket = db.execute(
+            """INSERT INTO speech(provider,stage,units,reserved,cost,scope,status,demo_ticket)
+               VALUES(?,?,?,?,?,?,'retained',?)""",
+            (provider, stage, units, cost, cost, scope, demo),
         ).lastrowid
+        return ticket, demo
 
 
-def finish_asr(ticket, size):
-    if ticket is None:  # Full duration retained in the demo ledger.
-        return
-    # Only successful streams release unused duration.
-    with ledger() as db:
+def finish_asr(reservation, size):
+    ticket, demo = reservation
+    with ledger(demo is not None) as db:
         provider, limit = db.execute(
             "SELECT provider,units FROM speech WHERE ticket=? AND stage='asr'",
             (ticket,),
         ).fetchone()
         if not 0 < size <= limit:
             raise Limit("ASR length")
+        cost = price(provider, "asr", size)
         db.execute(
-            "UPDATE speech SET units=?, cost=? WHERE ticket=?",
-            (size, price(provider, "asr", size), ticket),
+            "UPDATE speech SET units=?,cost=?,status='settled' WHERE ticket=?",
+            (size, cost, ticket),
+        )
+        if demo is not None:
+            db.execute("UPDATE demo.charges SET cost=? WHERE ticket=?", (cost, demo))
+
+
+def finish_tts(reservation):
+    # Gnani charges per input character. Mini supplies no token receipt, so
+    # keep its conservative bound even after complete playback.
+    ticket, _ = reservation
+    with ledger() as db:
+        db.execute(
+            "UPDATE speech SET status='settled' WHERE ticket=? AND stage='tts'",
+            (ticket,),
         )
 
 

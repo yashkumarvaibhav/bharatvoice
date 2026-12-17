@@ -185,7 +185,7 @@ class GnaniSynthesiser:
         if not 0 < len(text) <= 2048:
             raise ValueError("Invalid TTS length")
         connection = socket("/api/v1/tts")
-        speech_usage.reserve("gnani", "tts", len(text))
+        ticket = speech_usage.reserve("gnani", "tts", len(text))
         async with connection as ws:
             await ws.send(
                 json.dumps(
@@ -215,6 +215,7 @@ class GnaniSynthesiser:
                         played = True
                         yield data[:size]
                 elif msg["type"] == "complete" and played and not odd:
+                    speech_usage.finish_tts(ticket)
                     return
                 elif msg["type"] not in ("start", "connected"):
                     raise RuntimeError("Gnani synthesis failed")

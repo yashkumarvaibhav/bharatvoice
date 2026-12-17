@@ -1,0 +1,100 @@
+{
+  "speech_nano_totals": {
+    "gnani": 16694888929,
+    "openai": 246732960
+  },
+  "fix2_speech": [
+    {
+      "ticket": 282,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 24,
+      "reserved": 43200000,
+      "cost": 43200000,
+      "scope": "02d-fix2",
+      "status": "settled",
+      "demo_ticket": null
+    },
+    {
+      "ticket": 283,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 28,
+      "reserved": 50400000,
+      "cost": 50400000,
+      "scope": "02d-fix2",
+      "status": "settled",
+      "demo_ticket": null
+    },
+    {
+      "ticket": 284,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 51200,
+      "reserved": 172266667,
+      "cost": 8888889,
+      "scope": "02d-fix2",
+      "status": "settled",
+      "demo_ticket": null
+    },
+    {
+      "ticket": 285,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 77,
+      "reserved": 138600000,
+      "cost": 138600000,
+      "scope": "02d-fix2",
+      "status": "retained",
+      "demo_ticket": null
+    },
+    {
+      "ticket": 286,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 51200,
+      "reserved": 172266667,
+      "cost": 8888889,
+      "scope": "02d-fix2",
+      "status": "settled",
+      "demo_ticket": null
+    },
+    {
+      "ticket": 287,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 52,
+      "reserved": 93600000,
+      "cost": 93600000,
+      "scope": "02d-fix2",
+      "status": "settled",
+      "demo_ticket": null
+    }
+  ],
+  "fix2_demo": [
+    {
+      "ticket": 1,
+      "provider": "openai",
+      "stage": "writer-gpt-6-luna",
+      "cost": 860925,
+      "prompt": 6456,
+      "completion": 108
+    },
+    {
+      "ticket": 2,
+      "provider": "openai",
+      "stage": "writer-gpt-6-luna",
+      "cost": 797675,
+      "prompt": 5982,
+      "completion": 100
+    },
+    {
+      "ticket": 3,
+      "provider": "openai",
+      "stage": "embedding",
+      "cost": 760,
+      "prompt": null,
+      "completion": null
+    }
+  ]
+}

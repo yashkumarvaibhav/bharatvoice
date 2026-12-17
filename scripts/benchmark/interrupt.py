@@ -3,10 +3,13 @@
 import argparse
 import asyncio
 import audioop
+import fcntl
 import json
 import os
 import re
+import sys
 import unicodedata
+from contextlib import contextmanager
 from pathlib import Path
 from secrets import token_bytes
 from time import monotonic
@@ -28,7 +31,8 @@ from voice.offline import Stock
 from voice.providers import Transcript
 
 DEFAULT = Path("bench/eval-02d/interrupt.jsonl")
-STATE = Path.home() / ".local/state/bharatvoice/02d-fix1"
+STATE = Path.home() / ".local/state/bharatvoice/02d-fix2"
+ALLOWANCE = ("02d-fix2", 20_000_000_000)
 
 
 def configure_paid():
@@ -37,12 +41,49 @@ def configure_paid():
     if not os.getenv("GNANI_API_KEY", "").strip():
         raise ValueError("Missing Gnani credential")
     STATE.mkdir(mode=0o700, parents=True, exist_ok=True)
-    speech_usage.PATH = STATE / "gnani.sqlite3"
-    speech_usage.CAPS = {**speech_usage.CAPS, "gnani": 30_000_000_000}
-    total = min(10, int(os.getenv("TOTAL_CENTS", "10")))
-    daily = min(total, int(os.getenv("DAILY_CENTS", "10")))
+    total = min(5, int(os.getenv("TOTAL_CENTS", "5")))
+    daily = min(total, int(os.getenv("DAILY_CENTS", "5")))
     budget.configure_demo(STATE / "demo.sqlite3", daily, total)
     budget.check_available(1)
+
+
+def spend():
+    with speech_usage.ledger() as db:
+        speech = dict(
+            db.execute(
+                "SELECT provider,sum(cost) FROM speech WHERE scope=? GROUP BY provider",
+                (ALLOWANCE[0],),
+            )
+        )
+    charges = budget.totals()
+    return {
+        "gnani_speech_credits": speech.get("gnani", 0),
+        "openai_speech_usd": speech.get("openai", 0),
+        "writer_usd": sum(
+            c for _, stage, _, c, *_ in charges if stage.startswith("writer")
+        ),
+        "other_text_usd": sum(
+            c
+            for _, stage, _, c, *_ in charges
+            if stage not in {"asr", "tts"} and not stage.startswith("writer")
+        ),
+    }
+
+
+@contextmanager
+def paid_run():
+    configure_paid()
+    # Only one invocation may measure deltas in this persistent harness budget.
+    with (STATE / "run.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        before = spend()
+        token = speech_usage.allowance.set(ALLOWANCE)
+        try:
+            yield
+        finally:
+            speech_usage.allowance.reset(token)
+            delta = {k: (v - before[k]) / 1e9 for k, v in spend().items()}
+            print(json.dumps({"run_spend": delta}), file=sys.stderr, flush=True)
 
 
 def scenarios(path):
@@ -311,7 +352,13 @@ async def run(path, paid, dialogue="rules"):
     if dialogue == "product" and not paid:
         raise ValueError("Product dialogue requires --paid")
     if paid:
-        configure_paid()
+        with paid_run():
+            await execute(rows, paid, dialogue)
+    else:
+        await execute(rows, paid, dialogue)
+
+
+async def execute(rows, paid, dialogue):
     settings = {}
     if dialogue == "product":
         # Resolve the public index before sandbox() switches search_path.

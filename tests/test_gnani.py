@@ -191,3 +191,21 @@ def test_caps_and_ci(ledger, monkeypatch):
     with pytest.raises(RuntimeError, match="CI"):
         speech_usage.reserve("gnani", "asr", 1)
     assert len(ledger()["calls"]) == 1
+
+
+def test_openai_fallback_receipts(monkeypatch, ledger):
+    from voice import openai_speech
+
+    async def synth(*args):
+        yield b"pcm"
+
+    monkeypatch.setattr(openai_speech, "headers", dict)
+    monkeypatch.setattr(openai_speech.DemoMiniSpeech, "_synthesize", synth)
+    engine = routing.RoutedSynthesiser({"en": "gnani"})
+    wire = Wire({"type": "error"})
+    monkeypatch.setattr(gnani, "connect", lambda *a, **k: wire)
+    assert asyncio.run(collect(engine.speak("Hello", "en"))) == [b"pcm"]
+    assert [(r["provider"], r["status"], r["cost"]) for r in ledger()["calls"]] == [
+        ("gnani", "retained", 9_000_000),
+        ("openai", "settled", 10_000_000),
+    ]

@@ -246,12 +246,16 @@ def test_fallback_and_writer_share_demo_budget(monkeypatch, tmp_path):
     monkeypatch.setattr(speech_usage, "PATH", tmp_path / "credits.sqlite3")
     budget.configure_demo(budget.PATH, 2, 2)
     budget.reserve("openai", "writer", 1_000_000)
-    speech_usage.reserve("openai", "tts", 5)
+    speech_usage.finish_tts(speech_usage.reserve("openai", "tts", 5))
     ticket = speech_usage.reserve("openai", "asr", 31 * 32000)
-    speech_usage.finish_asr(ticket, 3200)
     with pytest.raises(budget.Limit):
         budget.reserve("openai", "writer", 1_000_000)
     with pytest.raises(budget.Limit):
         speech_usage.reserve("openai", "tts", 5)
-    assert not speech_usage.PATH.exists()
     assert sum(row[3] for row in budget.totals()) == 19_783_334
+    speech_usage.finish_asr(ticket, 3200)
+    bill = speech_usage.usage()
+    assert bill["nano_totals"] == {"openai": 10_028_334}
+    assert [r["status"] for r in bill["calls"]] == ["settled", "settled"]
+    assert sum(row[3] for row in budget.totals()) == 11_028_334
+    budget.reserve("openai", "writer", 1_000_000)

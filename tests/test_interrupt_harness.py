@@ -78,7 +78,7 @@ def test_product_requires_authorized_provider_mode(monkeypatch):
         asyncio.run(interrupt.run(interrupt.DEFAULT, True, "product"))
 
 
-def test_paid_caps_persist(tmp_path, monkeypatch):
+def test_paid_caps_persist(tmp_path, monkeypatch, capsys):
     for name in ("CI", "GITHUB_ACTIONS", "DAILY_CENTS", "TOTAL_CENTS"):
         monkeypatch.delenv(name, raising=False)
     for module, attr in [
@@ -90,14 +90,29 @@ def test_paid_caps_persist(tmp_path, monkeypatch):
         monkeypatch.setattr(module, attr, getattr(module, attr))
     monkeypatch.setattr(interrupt, "STATE", tmp_path)
     monkeypatch.setenv("GNANI_API_KEY", "synthetic-only")
-    interrupt.configure_paid()
-    budget.reserve("openai", "writer", 91_000_000)
-    speech_usage.reserve("gnani", "tts", 16666)
-    interrupt.configure_paid()
-    with pytest.raises(budget.Limit):
-        speech_usage.reserve("openai", "tts", 30)
-    with pytest.raises(budget.Limit):
-        speech_usage.reserve("gnani", "tts", 1)
+    monkeypatch.setattr(speech_usage, "PATH", tmp_path / "02d.sqlite3")
+    speech_usage.reserve("gnani", "tts", 100)
+    with interrupt.paid_run():
+        budget.reserve("openai", "writer-gpt-6-luna", 39_000_000)
+        speech_usage.reserve("gnani", "tts", 11111)
+        speech_usage.finish_tts(speech_usage.reserve("openai", "tts", 30))
+    assert json.loads(capsys.readouterr().err)["run_spend"] == {
+        "gnani_speech_credits": 19.9998,
+        "openai_speech_usd": 0.01,
+        "writer_usd": 0.039,
+        "other_text_usd": 0,
+    }
+    with interrupt.paid_run():
+        with pytest.raises(budget.Limit):
+            speech_usage.reserve("openai", "tts", 30)
+        with pytest.raises(budget.Limit):
+            speech_usage.reserve("gnani", "tts", 1)
+    assert not any(json.loads(capsys.readouterr().err)["run_spend"].values())
+    assert [r["status"] for r in speech_usage.usage()["calls"]] == [
+        "retained",
+        "retained",
+        "settled",
+    ]
 
 
 def test_product_stream_calls_frozen_writer_with_fallback(monkeypatch, simulation, db):

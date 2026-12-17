@@ -152,7 +152,7 @@ Inject secrets into the app environment at runtime through the 06b launcher. No 
 | SITE, ISSUER, BIND_IP | Defaults `bharatvoice.yashkumarvaibhav.in`, `acme`, `0.0.0.0`. Override together with DEMO_ORIGINS for local use |
 | DATABASE_URL | Set by Compose for the demo role and shared Unix socket. The database has no network interface for clients |
 
-Before live use, arrange environment delivery of `GNANI_API_KEY` through the approved secrets process. The existing AWS bootstrap has not been updated for Gnani. Never place a value in a file, image or command line. OpenAI fallback reservations and the writer share `/state/demo.sqlite3` and its daily and lifetime USD caps. Gnani credits are separate in `/state/.local/state/bharatvoice/02d.sqlite3` under the existing 500-credit ceiling. Preserve the state volume between restarts.
+Before live use, arrange environment delivery of `GNANI_API_KEY` through the approved secrets process. The existing AWS bootstrap has not been updated for Gnani. Never place a value in a file, image or command line. OpenAI fallback reservations and the writer share `/state/demo.sqlite3` and its daily and lifetime USD caps. All routed speech, including the same OpenAI charges, is recorded in `/state/.local/state/bharatvoice/02d.sqlite3` with the existing 500-credit Gnani ceiling. Preserve the state volume between restarts.
 
 ## Host internals for a manually configured rehearsal
 

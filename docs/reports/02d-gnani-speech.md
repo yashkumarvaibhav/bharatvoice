@@ -2,6 +2,8 @@
 
 ## Progress
 
+- FIX2 · Product, rules, benchmark and hosted Gnani routes share the [speech ledger](#fix2-speech-accounting). The D-099 paths remain frozen.
+
 - FIX1 · D-101 supersedes the original English benchmark selection. The owner chose Gnani for all three languages after listening to longer samples.
 - Added hosted Gnani credential checks, shared USD reservations and the [product interruption smoke](#fix1-product-interruptions). No AWS action, deployment or answer-path edits.
 - Started from 449a7c3 on task/02d-gnani. The D-099 answer, control and bank paths are frozen.
@@ -115,3 +117,9 @@ Each attempt has a 90-second deadline including caller synthesis. An unhandled p
 The deposit case recovered from a caller synthesis timeout and offered to return. The 1.10 s stop was slow. Stream waits for synthesis cancellation before sending the stop event. The measurement does not isolate the cause or measure speaker drain. The Hindi switch produced an English generic fallback with no writer sample. It did not give a useful language-switch acknowledgement. The card interruption cleared the verified pending block. No private evaluation cases were used.
 
 The FIX1 ledgers persist under `~/.local/state/bharatvoice/02d-fix1/`. Gnani accounted 1.387577780 of 30 credits, including the retry (6 ASR and 16 TTS reservations). The demo cap covers the writer, recovery and any OpenAI speech fallback together. The smoke used USD 0.001868865. A separate keypad setup check used USD 0.000846675 for Luna in the existing local ledger. Before the smoke, that cost was counted once as a carry-in to the FIX1 cap. Total USD 0.002715540 of 0.10. No OpenAI speech fallback was charged. Figures are ledger estimates, excluding taxes. Lower `DAILY_CENTS` and `TOTAL_CENTS` settings are respected.
+
+## FIX2 speech accounting
+
+FIX1 redirected Gnani to its own file and bypassed the speech table for demo OpenAI calls. The [02d ledger](../../voice/speech_usage.py) now preserves historical rows and records both providers in `~/.local/state/bharatvoice/02d.sqlite3` (hosted HOME is `/state`). The paid harness shares a persistent 20-credit sublimit across invocations and a 5-cent writer plus OpenAI cap in `02d-fix2/demo.sqlite3`. Lower environment caps still apply. The hosted launcher retains its existing demo limits. A single SQLite transaction reserves OpenAI fallback in both files. Successful ASR releases unused duration in both. Completed TTS settles to character cost for Gnani and the conservative estimate for OpenAI mini. Incomplete attempts retain the bound. The mirrored OpenAI charge counts once.
+
+The [harness](../../scripts/benchmark/interrupt.py) prints scenario JSONL on stdout and a run spend summary on stderr, including retries, writer and other text costs. [Product scenario](../../bench/eval-02d/fix2/accounting.jsonl) · [result](../../bench/results-02d/fix2/accounting.jsonl) · [summary](../../bench/results-02d/fix2/accounting.spend.json) · [numeric ledger](../../bench/results-02d/fix2/usage.json). The live SIMULATED check raised Gnani from 16.351311151 to 16.694888929 credits (two ASR, four TTS including one interrupted). OpenAI speech stayed at USD 0.246732960. Two Luna writes cost USD 0.001658600 and retrieval cost USD 0.000000760. OpenAI speech fallback was tested offline. Before the stop fix a normal question also took 1104.37 ms to interrupt.

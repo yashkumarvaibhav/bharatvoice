@@ -469,6 +469,7 @@ class DemoMiniSpeech(MiniSpeech):
         prompt = (
             "Read exactly as written, clearly in Indian English, Hindi or Hinglish."
         )
-        speech_usage.reserve("openai", "tts", len(text))
+        ticket = speech_usage.reserve("openai", "tts", len(text))
         async for pcm in self._synthesize(auth, prompt, text):
             yield pcm
+        speech_usage.finish_tts(ticket)
