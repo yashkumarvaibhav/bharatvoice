@@ -338,6 +338,11 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 and (schedule := schedules.transfer_options(caller))
                 and (
                     schedule.get("alternatives")
+                    or schedule.get("shared", {}).get("direction")
+                    and len(parts) == 1
+                    and parts[0].get("query", {}).get("fact", "fee") == "fee"
+                    and not parts[0].get("query", {}).get("alternatives")
+                    and not parts[0].get("query", {}).get("shared", {}).get("quantity")
                     or (
                         len(parts) == 1
                         and not state.queries.choices("transfer")
@@ -346,6 +351,26 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 )
             ):
                 parts = [{"type": "public", "question": caller, "query": schedule}]
+                shared = schedule["shared"]
+                if (
+                    schedule.get("alternatives")
+                    and shared["direction"][0] == "outward"
+                    and "amount" not in shared
+                ):
+                    # Each channel has its own published slabs.
+                    parts = [
+                        {
+                            "type": "public",
+                            "question": caller,
+                            "query": {
+                                "family": "transfer",
+                                "operation": "new",
+                                "fact": "fee",
+                                "shared": shared | alt["fields"],
+                            },
+                        }
+                        for alt in schedule["alternatives"]
+                    ]
         if structured:
             ordinary = [
                 p for p in parts if "query" not in p and not queries.legacy_claim(p)

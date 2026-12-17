@@ -337,10 +337,15 @@ def transfer_options(caller):
     if receiving and not re.search(r"outward|outgoing|sending|जावक", q):
         frame["direction"] = ["inward"]
     query = {"family": "transfer", "operation": "new", "fact": "fee"}
-    if frame.get("direction") == ["inward"] and len(channels) >= 2:
+    if len(frame.get("direction", [])) == 1 and len(frame.get("amount", [])) <= 1:
+        shared = {"direction": [frame["direction"][0], caller]}
+        if amounts := frame.get("amount"):
+            shared["amount"] = [amounts[0], caller]
+        if len(channels) == 1:
+            return query | {"shared": shared | {"channel": [channels[0], caller]}}
         return query | {
             "operation": "compare",
-            "shared": {"direction": ["inward", caller]},
+            "shared": shared,
             "alternatives": [{"fields": {"channel": [ch, caller]}} for ch in channels],
         }
     if (
@@ -373,7 +378,26 @@ def channel_followup(caller, book):
     if not latest or latest[0].query.family != "transfer":
         return
     q = canonical(caller)
-    channels = update({}, caller).get("channel", [])
+    changes = update({}, caller)
+    channels = changes.get("channel", [])
+    if (
+        len(changes.get("amount", [])) == 1
+        and not channels
+        and len(latest[0].members) == 1
+        and latest[0].effective(0).get("direction")
+        and not set(changes) - {"amount"}
+        and re.fullmatch(
+            r"(?:and |aur |और |now |अब |ab )?(?:for |at )?[₹\d, .]+(?:(?:thousand|hundred|lakh|rupees|रुपये|हज़?ार|लाख|hazaar|ke liye|के लिए|पर|par) *)*[?।]?",
+            queries.rate_slots.digits(queries.number_words(caller)).strip(),
+        )
+    ):
+        return {
+            "family": "transfer",
+            "operation": "revise",
+            "ref": latest[0].ref(0),
+            "fact": "fee",
+            "shared": {"amount": [changes["amount"][0], caller]},
+        }
     if len(channels) == 1 and fragment(q, channels[0]) and len(latest[0].members) == 1:
         return {
             "family": "transfer",
