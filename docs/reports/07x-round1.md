@@ -4,6 +4,10 @@
 
 Four changes from ab5f69e, in G, E, F, D order. All banking and queue activity is SIMULATED.
 
+FIX1 scopes evidence checks to each caller clause. The selector and final binder use the same subject even if the proposal repeats a turn, shortens a question or reverses the parts. Twelve multilingual tests pair a supported answer with a separate gap or unsupported rate.
+
+FIX1 also limits specialist wording to wholly general enquiries. The entire turn and plan determine eligibility, including already completed personal work. A missing result describes only the assistant’s available information. Internal topic labels stay in the queue summary for general questions, including after retry. Other transfers preserve the original introduction and identity receipt. Tests cover ten scope cases and five verified reads followed by handover. The wording change does not recover missing KB passages. No paid calls for FIX1.
+
 - Resolve relative transfer amounts before separating operands. Conflicting bases ask for an amount. The IMPS boundary uses rates-7-0-6 cells 2 and 3 from the 23 April 2026 sheet.
 - Check specific service names and employee benefit qualifiers against published passages. Scope mixed requests to the relevant span. This is a narrow vocabulary check and cannot establish general semantic entailment.
 - Mark a reviewed public gap separately from private work. Carry that flag with the offer through receipt retries. Only a verified receipt allows acknowledgement.

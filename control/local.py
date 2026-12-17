@@ -232,7 +232,7 @@ class LocalCall:
             self.accepted = True
             reply = self.handoff.accept(available=not self.offline)
             self.offline = False
-            if self.handoff.summary:
+            if self.handoff.summary and not self.handoff.public_gap:
                 reply = replace(
                     reply, text=", ".join(self.handoff.summary) + ". " + reply.text
                 )

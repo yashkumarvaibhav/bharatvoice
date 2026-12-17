@@ -145,9 +145,15 @@ def test_prose_pair(good, bad, pid):
 @pytest.mark.parametrize(
     "lang,gap,specialist,identity,pending",
     [
-        ("en", "published information", "specialist", "identity", "pending"),
-        ("hi", "प्रकाशित जानकारी", "विशेषज्ञ", "पहचान", "बाकी"),
-        ("hinglish", "Published information", "specialist", "pehchaan", "pending"),
+        ("en", "information I can check here", "specialist", "identity", "pending"),
+        ("hi", "जानकारी देख सकती हूँ", "विशेषज्ञ", "पहचान", "बाकी"),
+        (
+            "hinglish",
+            "information check kar sakti hoon",
+            "specialist",
+            "pehchaan",
+            "pending",
+        ),
     ],
 )
 @pytest.mark.parametrize("public", [True, False])
@@ -166,6 +172,13 @@ def test_receipt(caller, lang, gap, specialist, identity, pending, public):
     queue = Handoff(caller.control, caller.entry.call_id)
     intro = queue.observe(plan.transfer("Loans", [], {}))
     assert (gap in intro.text) == public and (specialist in intro.text) == public
+    if public:
+        assert "(" not in intro.text and "loan" not in intro.text
+        if lang == "en":
+            assert (
+                intro.text
+                == "I don't have that detail in the information I can check here. I'll pass your question to a specialist in Loans."
+            )
     failed = queue.accept(available=False)
     assert (
         failed.kind == "receipt_pending"
@@ -276,3 +289,66 @@ def test_independent_qualifiers(monkeypatch, lang, first, join, second, proposal
     )
     missing = next(x.reply for x in parts if x.kind == "not_in_kb")
     assert missing.kind == "handoff" and not missing.citations
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        "add a nominee to the FD",
+        "replace the locker key",
+        "how long is the UPI cooling period on my account",
+        "whose account did my NEFT reach",
+        "what are the new account rules",
+    ],
+)
+def test_verified_read_keeps_original_transfer(caller, monkeypatch, extra):
+    from control.local import LocalCall
+    from dialogue.llm import Model
+    from tests.test_binding import raw
+    from tests.test_cache_stream import fake
+
+    read = {"question": "my EMI", "type": "personal", "intent": "loan.emi_amount"}
+    gap = {"question": extra, "type": "not_in_kb", "team": "General"}
+    fake(monkeypatch, [raw(read, gap)])
+    call = LocalCall(caller.control, caller.entry.customer_id, "en")
+    call.session.provider = Model("openai")
+    call.session.cascade = True
+    try:
+        first = call.step(call.cursor, "turn", f"My EMI and {extra}?")
+        assert first["kind"] == "verify" and "₹" not in first["text"]
+        last = call.step(call.cursor, "verify", caller.entry.code)
+        team = last["team"]
+        assert last["kind"] == "acknowledged" and "₹" in last["text"]
+        reason = call.plan.unresolved[0].topic
+        assert last["text"].endswith(
+            f"I’ll connect you to {team} for {reason}. {team} received your request. The team will check your identity before helping. You can ask another question while you wait."
+        )
+    finally:
+        call.close()
+
+
+@pytest.mark.parametrize(
+    "q,public",
+    [
+        ("Who manages a Kids Savings account?", True),
+        ("बच्चों का बचत खाता कौन चलाता है?", True),
+        ("Kids account kaun manage karta hai?", True),
+        ("Add a nominee to an FD", False),
+        ("Please replace the locker", False),
+        ("What is the cooling period on my account?", False),
+        ("Whose account did my NEFT reach?", False),
+        ("एफडी में नॉमिनी जोड़ दीजिए", False),
+        ("Locker ki chaabi badal do", False),
+        ("Transfer kiske account mein gaya?", False),
+    ],
+)
+def test_general_scope(q, public):
+    from control.conversation import Conversation
+    from dialogue.generation import Part
+    from dialogue.probe import offer
+    from dialogue.session import Session
+
+    plan = Conversation(Session(None, "en"))
+    part = Part(q, "not_in_kb", offer("en", "General"))
+    result = plan.review_plan(q.lower(), [part])
+    assert result[0].reply.public_gap is public

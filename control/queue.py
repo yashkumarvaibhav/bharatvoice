@@ -45,6 +45,10 @@ class Handoff:
         self.offer = None
         self.summary = []
 
+    @property
+    def public_gap(self):
+        return bool(self.offer and self.offer[3])
+
     def observe(self, reply):
         self.offer = None
         if reply.kind not in KINDS or reply.language not in ("en", "hi", "hinglish"):

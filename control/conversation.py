@@ -24,7 +24,13 @@ from dialogue.questions import (
 )
 from dialogue.refusals import forbidden
 from dialogue.rewrite import private_query, product_terms
-from dialogue.routing import clarify, public_reference, public_scope, resolve_team
+from dialogue.routing import (
+    ACCOUNT_DATA,
+    clarify,
+    public_reference,
+    public_scope,
+    resolve_team,
+)
 from dialogue.session import Request, redact
 from dialogue.teams import canonical_team, team
 
@@ -36,6 +42,47 @@ HUMAN_REQUEST = re.compile(
     + rf"|\b(?:connect|transfer|put|get) me (?:through )?(?:to |with )(?:{PERSON}|(?:the )?(?:loans?|cards?|deposits?|accounts?|payments?|investments?|insurance|disputes|fraud))\b"
     + r"|\b(?:human agent|agent please|team se (?:baat|connect)|kisi se baat|insaan se baat)\b|विभाग से बात|प्रतिनिधि से|इंसान से बात|किसी से बात"
 )
+
+
+# This classification changes wording only. The closed capability and
+# verification checks still own all reads and actions.
+SERVICE_REQUEST = re.compile(
+    r"\b(?:add(?:ing)?|remov(?:e|ing)|replac(?:e|ing)|updat(?:e|ing)|chang(?:e|ing)|"
+    r"issu(?:e|ing)|dispatch|reschedule|renew|close|reset|activate|trace|reverse|"
+    r"refund|track|resend|modify|register|cancel|request a|apply for|"
+    r"kar do|karna hai|kar dijiye|badal\w*|judwa\w*|jod\w*)\b"
+    r"|जोड़|जुड़वा|बदल|हटवा|हटाए|कर दो|कर दें|करना है|कर दीजिए|भेज दीजिए"
+)
+TRANSACTION_DETAIL = re.compile(
+    r"\b(?:whose|recipient|beneficiary name|who received|sent|credited|transfer status|"
+    r"payment status|pending|failed|utr|transaction id|kisko|kiske|bhej[ai]|gaya)\b"
+    r"|किसके|किसको|भेजा|भेजी|पहुँच|पहुंच|जमा हुआ"
+)
+INFORMATION = re.compile(
+    r"\b(?:what|which|when|how|who|where|why|does|do|is|are|can|will|"
+    r"terms?|rules?|coverage|benefits?|offers?|discounts?|rates?|limits?|period|"
+    r"kaise|kya|kaun|kab|kitn\w*|bata\w*)\b|क्या|कैसे|कौन|कब|कितन|छूट|बताइ|बताओ|नियम"
+)
+
+
+def information_only(caller, parts):
+    """A public gap requires an entirely informational caller turn."""
+    text = caller.casefold()
+    if any(p.kind not in {"public", "not_in_kb"} for p in parts):
+        return False
+    if private_query(text) or any(
+        pattern.search(text)
+        for pattern in (
+            PRIVATE,
+            ACTION,
+            URGENT,
+            ACCOUNT_DATA,
+            SERVICE_REQUEST,
+            TRANSACTION_DETAIL,
+        )
+    ):
+        return False
+    return bool(public_scope(text) or INFORMATION.search(text))
 
 
 def waiting(item, lang):
@@ -389,6 +436,7 @@ class Conversation:
             return parts
         clauses = [v.strip() for v in CLAUSES.split(caller) if v.strip()]
         reviewed = []
+        general = information_only(caller, parts)
         spans = split(caller)
         if (
             len(spans) > 1
@@ -437,7 +485,7 @@ class Conversation:
                         reply=replace(
                             part.reply,
                             queue=target,
-                            public_gap=not private_query(span or caller),
+                            public_gap=general,
                         ),
                     )
                 )
@@ -883,15 +931,19 @@ class Conversation:
             dict.fromkeys(i.topic for i in self.unresolved if i.team == target)
         )
         reason = ", ".join(topics) or "banking enquiry"
-        public_gap = bool(self.unresolved) and all(
-            not i.private and i.checked and i.checked.public_gap
-            for i in self.unresolved
+        public_gap = (
+            bool(self.unresolved)
+            and not any(i.private or i.field for i in self.items)
+            and all(
+                not i.private and i.checked and i.checked.public_gap
+                for i in self.unresolved
+            )
         )
         if public_gap:
             message = {
-                "en": f"The published information doesn’t specify that detail ({reason}). I’ll send your question to a specialist in {target}.",
-                "hi": f"प्रकाशित जानकारी में इस बात ({reason}) का ज़िक्र नहीं है। मैं आपका सवाल {target} के विशेषज्ञ को भेजती हूँ।",
-                "hinglish": f"Published information mein yeh detail ({reason}) nahi di gayi hai. Main aapka sawaal {target} ke specialist ko bhejti hoon.",
+                "en": f"I don't have that detail in the information I can check here. I'll pass your question to a specialist in {target}.",
+                "hi": f"यहाँ मैं जो जानकारी देख सकती हूँ, उसमें मुझे यह बात नहीं मिली। मैं आपका सवाल {target} के विशेषज्ञ को भेजती हूँ।",
+                "hinglish": f"Yahaan main jo information check kar sakti hoon, usmein mujhe yeh detail nahi mili. Main aapka sawaal {target} ke specialist ko bhejti hoon.",
             }
         else:
             message = {

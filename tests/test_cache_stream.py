@@ -280,7 +280,9 @@ def test_stream_multiple_teams(caller, monkeypatch):
         assert (
             last["kind"] == "acknowledged"
             and "Cards" in last["text"]
-            and "delivery" in last["text"]
+            and "delivery" in " ".join(last["summary"])
+            and "delivery" not in last["text"]
+            and "specialist in Cards" in last["text"]
         )
         assert len(requests) == 1
     finally:
