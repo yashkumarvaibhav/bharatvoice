@@ -132,3 +132,57 @@ def test_fix2_onset():
     for row in cases + lines(runs / "stop.jsonl"):
         assert row["active_at_cut"] and not row["explicit_stop"]
         assert 0 < row["stop_ms"] <= 200 and row["no_action_ran"]
+
+
+def test_fix2_double_replies():
+    runs = OUT / "fix2"
+    cases = lines(runs / "double-local.jsonl")
+    for rapid in (True, False):
+        assert {
+            r["language"] for r in cases if ("second_onset_ms" in r) == rapid
+        } == set(routing.DEFAULTS)
+    for row in cases + lines(runs / "double.jsonl"):
+        assert row["no_action_ran"] and row["active_at_cut"]
+        final = (row["additional"] or [row])[-1]
+        assert final["active_at_cut"] and final["pcm_chunks"] > 0
+        assert final["next"].strip() and not final["pending_after"]
+        assert 800 <= row.get("second_onset_ms", final["actual_cut_ms"]) < 1050
+
+
+def test_fix2_reconcile_spend():
+    runs = OUT / "fix2"
+    bill = json.loads((runs / "usage.json").read_text())
+    speech = bill["fix2_speech"]
+    demo = bill["fix2_demo"]
+    summaries = [
+        json.loads((runs / f"{name}.spend.json").read_text())["run_spend"]
+        for name in ("accounting", "stop", "double")
+    ]
+
+    def total(key):
+        return sum(round(s[key] * 1e9) for s in summaries)
+
+    for r in speech:
+        assert r["status"] in {"settled", "retained"}
+        assert (
+            speech_usage.price(r["provider"], r["stage"], r["units"])
+            == r["cost"]
+            <= r["reserved"]
+        )
+        if r["provider"] == "openai":
+            (charge,) = (c for c in demo if c["ticket"] == r["demo_ticket"])
+            assert (r["cost"], r["stage"]) == (charge["cost"], charge["stage"])
+    for name, key in (
+        ("gnani", "gnani_speech_credits"),
+        ("openai", "openai_speech_usd"),
+    ):
+        assert sum(r["cost"] for r in speech if r["provider"] == name) == total(key)
+    assert total("gnani_speech_credits") <= 20_000_000_000
+    assert total("writer_usd") == sum(
+        r["cost"] for r in demo if r["stage"].startswith("writer")
+    )
+    assert (
+        sum(r["cost"] for r in demo)
+        == (total("openai_speech_usd") + total("writer_usd") + total("other_text_usd"))
+        <= 50_000_000
+    )

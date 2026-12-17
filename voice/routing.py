@@ -6,6 +6,7 @@ from contextlib import aclosing
 
 from dialogue.budget import Limit
 from voice.gnani import GnaniRecogniser, GnaniSynthesiser
+from voice.offline import Stock
 from voice.openai_speech import DemoMiniSpeech, Realtime
 from voice.timing import mark
 
@@ -25,6 +26,7 @@ def providers():
 
 class RoutedRecogniser:
     early_commit = True
+    cancel_prefix = True
 
     def __init__(self, routes):
         self.routes = routes
@@ -146,6 +148,14 @@ class RoutedSynthesiser:
                 if played:
                     raise
                 mark("tts_fallback")
+        played = False
         async with aclosing(self.openai.speak(text, language)) as stream:
             async for part in stream:
+                if part:
+                    played = True
+                    yield part
+        if not played:
+            # The fallback stream completed without audio. Read the same
+            # checked text locally, never replay after partial playback.
+            async for part in Stock().speak(text, language):
                 yield part

@@ -45,6 +45,11 @@ CAPTION_VOCABULARY = (
 )
 WORDS = frozenset(CAPTION_VOCABULARY.split())
 PAUSED = {"verify", "confirm"}
+REPEAT = {
+    "en": "Could you repeat your last question?",
+    "hi": "क्या आप अपना आखिरी सवाल दोहरा सकते हैं?",
+    "hinglish": "Apna last sawaal repeat karenge?",
+}
 
 
 def caption(text):
@@ -269,6 +274,17 @@ class Stream:
             self.tasks.create_task(self.close_opening(opening, output))
         await self.ws.send_json({"type": "stop"})
 
+    async def produce(self, play, *args, **kwargs):
+        try:
+            await play(*args, **kwargs)
+        except Limit:
+            raise
+        except Exception:
+            # A cancelled provider can raise during socket cleanup. Only
+            # propagate errors belonging to the current playback task.
+            if self.output is asyncio.current_task():
+                raise
+
     async def close_opening(self, opening, output):
         # The output may itself be consuming the opening generator.
         if output:
@@ -349,6 +365,7 @@ class Stream:
             await self.ws.send_json({"type": "done"})
 
     async def reply(self, view, ended=None):
+        generation = self.generation
         self.paused = self.call.phase in PAUSED
         deferred = (
             view
@@ -361,12 +378,17 @@ class Stream:
         self.busy = bool(deferred)
         if not deferred:
             await self.stop()
+            if generation != self.generation:
+                return
             await self.ws.send_json({"type": "reply", "view": view})
+            if generation != self.generation:
+                return
         self.pre.clear()
         self.play_until = 0
         self.public_playback = False
         self.output = self.tasks.create_task(
-            self.speak(
+            self.produce(
+                self.speak,
                 view["text"],
                 view["language"],
                 ended,
@@ -379,16 +401,20 @@ class Stream:
         """Bridge checked worker claims to cancellable, ordered socket playback."""
         loop = asyncio.get_running_loop()
         queue = asyncio.Queue()
-        lines = []
+        queued = False
+        finished = False
 
         def enqueue(text, language):
-            if generation != self.generation:
+            nonlocal queued
+            # A delayed worker callback must never replace the final output
+            # with a new queue that will never receive its closing view.
+            if finished or generation != self.generation or not text.strip():
                 return
-            if not lines:
+            if not queued:
                 self.output = self.tasks.create_task(
-                    self.play_claims(queue, generation)
+                    self.produce(self.play_claims, queue, generation)
                 )
-            lines.append(text)
+                queued = True
             queue.put_nowait((text, language))
 
         def publish(text, language, source):
@@ -397,17 +423,19 @@ class Stream:
         current_claim.set(publish)
 
         def finish(view):
-            if not lines:
+            nonlocal finished
+            finished = True
+            if not queued:
                 return False
             self.paused = self.call.phase in PAUSED
             self.pre.clear()
-            queue.put_nowait((view, tuple(lines)))
+            queue.put_nowait((view, None))
             return True
 
         return finish
 
     async def play_claims(self, queue, generation):
-        started = False
+        spoken = []
         while generation == self.generation:
             item, language = await queue.get()
             if generation != self.generation:
@@ -416,10 +444,13 @@ class Stream:
                 # The trusted adapter owns the final cursor, audit, team and keypad.
                 view = item
                 tail = view["text"]
-                for line in language:
+                # Only subtract claims that actually produced audio.
+                for line in spoken:
                     tail = tail.replace(line, "", 1).strip()
                 self.busy = False
                 self.end_wait()
+                if not spoken:
+                    await self.ws.send_json({"type": "stop"})
                 await self.ws.send_json({"type": "reply", "view": view})
                 if tail:
                     await self.speak(
@@ -432,6 +463,7 @@ class Stream:
                 else:
                     await self.ws.send_json({"type": "done"})
                 return
+            audible = False
             async with aclosing(
                 sentences(self.tts, item, language, public=True)
             ) as pcm:
@@ -441,8 +473,9 @@ class Stream:
                         or self.output is not asyncio.current_task()
                     ):
                         return
-                    if not started:
-                        started = True
+                    if not chunk:
+                        continue
+                    if not spoken and not audible:
                         self.end_wait()
                         self.public_playback = True
                         self.play_until = 0
@@ -457,10 +490,14 @@ class Stream:
                         max(monotonic(), self.play_until) + len(chunk) / 32000
                     )
                     await self.ws.send_bytes(chunk)
+                    audible = True
                     mark("sent")
                     if (timer := current.get()) and "reported" not in timer:
                         self.profiles.append(relative(timer))
                         mark("reported")
+
+            if audible:
+                spoken.append(item)
 
     async def recognise(self, frames, generation, timer, previous=None):
         current.set(timer)
@@ -532,6 +569,13 @@ class Stream:
                             )
                             self.cancel_notice = cancelled["text"]
                         return
+                    if (
+                        not (view.get("text") or "").strip()
+                        and self.call.phase not in PAUSED
+                    ):
+                        # An empty final must neither revive the superseded reply
+                        # nor assert an outcome. Preserve the adapter's cursor.
+                        view = view | {"text": REPEAT[view["language"]]}
                     if self.cancel_notice:
                         view["text"] = self.cancel_notice + " " + view["text"]
                         self.cancel_notice = None
@@ -584,6 +628,12 @@ class Stream:
             previous = None
             if getattr(self.asr, "early_commit", False):
                 previous = self.input if self.guard else self.connecting
+            if self.guard and getattr(self.asr, "cancel_prefix", False):
+                # The guard prevents dispatch to Control. Replay all captured
+                # PCM once and retire the speculative decode before it can
+                # fail the call or start a fallback for the obsolete prefix.
+                self.input.cancel()
+                previous = None
             self.resumed = bool(self.guard)
             self.hesitated = False
             prefix = self.history + list(self.pre)
@@ -695,7 +745,7 @@ class Stream:
                 await self.stop()
                 await self.ws.send_json({"type": "start"})
                 self.output = self.tasks.create_task(
-                    self.speak(PROMPTS[lang][1], chosen)
+                    self.produce(self.speak, PROMPTS[lang][1], chosen)
                 )
             elif action in {"verify", "cancel", "confirm", "accept", "retry"}:
                 self.turn()

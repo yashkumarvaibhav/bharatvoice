@@ -1,0 +1,6 @@
+{"id":"rapid-en","language":"en","utterance":"What is a fixed deposit?","cut_in_ms":200,"follow_up":"Wait","rapid":{"after_ms":900,"follow_up":"Can I get an overdraft against a fixed deposit?"}}
+{"id":"rapid-hi","language":"hi","utterance":"सावधि जमा क्या है?","cut_in_ms":200,"follow_up":"सुनिए","rapid":{"after_ms":900,"follow_up":"मुझे अंग्रेज़ी में बात करनी है।"}}
+{"id":"rapid-mix","language":"hinglish","utterance":"Savings account kya hai?","cut_in_ms":200,"follow_up":"Ek sec","rapid":{"after_ms":900,"follow_up":"English mein baat karo."}}
+{"id":"reply-en","language":"en","utterance":"What is a fixed deposit?","cut_in_ms":200,"follow_up":"How is a savings account different from a fixed deposit?","additional":[{"cut_in_ms":850,"follow_up":"What about a zero balance savings account?"}]}
+{"id":"reply-hi","language":"hi","utterance":"सावधि जमा क्या है?","cut_in_ms":200,"follow_up":"बचत खाता क्या है?","additional":[{"cut_in_ms":900,"follow_up":"मुझे अंग्रेज़ी में बात करनी है।"}]}
+{"id":"reply-mix","language":"hinglish","utterance":"Savings account kya hai?","cut_in_ms":200,"follow_up":"FD ke benefits kya hain?","additional":[{"cut_in_ms":950,"follow_up":"Mera debit card kho gaya."}]}

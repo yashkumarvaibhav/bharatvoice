@@ -121,7 +121,7 @@ def test_product_stream_calls_frozen_writer_with_fallback(monkeypatch, simulatio
     monkeypatch.setattr(
         compact, "retrieve_compact", lambda *_: compact.pack([["assets-p9"]])
     )
-    requests = fake(monkeypatch, [httpx.ReadTimeout("timeout"), VALID, VALID])
+    requests = fake(monkeypatch, [httpx.ReadTimeout("timeout"), VALID, VALID, VALID])
 
     class Audio:
         async def speak(self, *args):
@@ -144,6 +144,7 @@ def test_product_stream_calls_frozen_writer_with_fallback(monkeypatch, simulatio
         "utterance": QUESTION,
         "follow_up": QUESTION,
         "cut_in_ms": 10,
+        "additional": [{"cut_in_ms": 10, "follow_up": QUESTION}],
     }
     result = asyncio.run(interrupt.scenario(db, None, row, False, Audio(), "product"))
     assert result["dialogue"] == "product" and result["no_action_ran"]
@@ -152,3 +153,5 @@ def test_product_stream_calls_frozen_writer_with_fallback(monkeypatch, simulatio
         "muse-ember-1.1",
     ]
     assert result["next"] and result["active_at_cut"]
+    (second,) = result["additional"]
+    assert second["next"] and second["pcm_chunks"] > 0 and second["active_at_cut"]

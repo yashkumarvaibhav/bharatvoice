@@ -209,3 +209,17 @@ def test_openai_fallback_receipts(monkeypatch, ledger):
         ("gnani", "retained", 9_000_000),
         ("openai", "settled", 10_000_000),
     ]
+
+
+def test_empty_fallback_uses_stock_once(monkeypatch):
+    async def empty(*args):
+        yield b""
+
+    async def local(self, text, lang):
+        yield text.encode()
+
+    engine = routing.RoutedSynthesiser({"hi": "gnani"})
+    monkeypatch.setattr(engine.gnani, "speak", empty)
+    monkeypatch.setattr(engine.openai, "speak", empty)
+    monkeypatch.setattr(routing.Stock, "speak", local)
+    assert asyncio.run(collect(engine.speak("checked", "hi"))) == [b"checked"]

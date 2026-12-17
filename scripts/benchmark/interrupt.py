@@ -111,6 +111,12 @@ def scenarios(path):
             ):
                 raise ValueError("Invalid cut")
             texts.append(cut["follow_up"])
+            if "rapid" in cut:
+                rapid = cut["rapid"]
+                gap = rapid["after_ms"]
+                if type(gap) is not int or gap % 100 or not 100 <= gap <= 1200:
+                    raise ValueError("Invalid onset interval")
+                texts.append(rapid["follow_up"])
         for text in texts:
             if (
                 not text.strip()
@@ -183,6 +189,15 @@ async def feed(stream, frames, text, lang):
         await stream.frame(frame)
 
 
+async def feed_rapid(stream, frames, cut, lang, timing):
+    rapid = cut["rapid"]
+    split = rapid["after_ms"] // 100
+    start = monotonic()
+    await feed(stream, frames[:split], cut["follow_up"], lang)
+    timing["second_onset_ms"] = round(1000 * (monotonic() - start), 2)
+    await feed(stream, frames[split:], rapid["follow_up"], lang)
+
+
 def pending(db, call):
     return db.execute(
         "SELECT count(*) FROM pending_action WHERE call_id=%s", (call.ids["call_id"],)
@@ -194,7 +209,17 @@ async def play(db, entry, row, paid, tts, dialogue="rules"):
     caller = GnaniSynthesiser() if paid else Stock()
     initial = await synth(caller, row["utterance"], lang)
     cuts = [row, *row.get("additional", [])]
-    follow = [await synth(caller, cut["follow_up"], lang) for cut in cuts]
+    follow = []
+    for cut in cuts:
+        frames = await synth(caller, cut["follow_up"], lang)
+        if "rapid" in cut:
+            # A second onset during capture, independent of first reply PCM.
+            # Trim only the 15 synthetic silence frames, never caller speech.
+            n = cut["rapid"]["after_ms"] // 100
+            if len(frames) - 15 > n:
+                raise ValueError("Overlapping caller speech")
+            frames = frames[:n] + await synth(caller, cut["rapid"]["follow_up"], lang)
+        follow.append(frames)
     asr = routing.RoutedRecogniser(tts.routes) if paid else Scripted()
     product = dialogue == "product"
     if product:
@@ -219,6 +244,7 @@ async def play(db, entry, row, paid, tts, dialogue="rules"):
                 feed(stream, initial, row["utterance"], lang)
             )
             observations = []
+            start_views = 0
             for cut, audio in zip(cuts, follow, strict=True):
                 await sink.first.wait()
                 await asyncio.sleep(
@@ -226,6 +252,9 @@ async def play(db, entry, row, paid, tts, dialogue="rules"):
                 )
                 sending.cancel()
                 await asyncio.gather(sending, return_exceptions=True)
+                if observations and sink.views[start_views:]:
+                    # Checked claims can start before their final view arrives.
+                    observations[-1]["next"] = sink.views[-1]
                 before = pending(db, call)
                 phase = call.phase
                 sink.cut = monotonic()
@@ -244,14 +273,21 @@ async def play(db, entry, row, paid, tts, dialogue="rules"):
                 sink.first.clear()
                 sink.pcm_replies = 0
                 start_views = len(sink.views)
-                sending = stream.tasks.create_task(
-                    feed(stream, audio, cut["follow_up"], lang)
-                )
+                timing = {}
+                if "rapid" in cut:
+                    sending = stream.tasks.create_task(
+                        feed_rapid(stream, audio, cut, lang, timing)
+                    )
+                else:
+                    sending = stream.tasks.create_task(
+                        feed(stream, audio, cut["follow_up"], lang)
+                    )
                 await sink.first.wait()
                 if sink.stopped is None:
                     raise RuntimeError("Missing stop")
                 observations.append(
                     {
+                        **timing,
                         "phase_at_cut": phase,
                         "cut_in_ms": cut["cut_in_ms"],
                         "actual_cut_ms": round((sink.cut - started) * 1000, 2),
@@ -270,10 +306,15 @@ async def play(db, entry, row, paid, tts, dialogue="rules"):
             await stream.input
             await stream.output
         writes = db.execute("SELECT count(*) FROM card_write").fetchone()[0]
-        if not sink.pcm_replies or not sink.views[start_views:]:
+        if (
+            not sink.pcm_replies
+            or not sink.views[start_views:]
+            or not sink.views[-1].strip()
+        ):
             raise RuntimeError("Missing follow-up audio")
         observations[-1].update(
             next=sink.views[-1],
+            pcm_chunks=sink.pcm_replies,
             pending_after=pending(db, call),
             return_offered=call.session.return_offered,
         )

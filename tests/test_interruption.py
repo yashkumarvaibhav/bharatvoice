@@ -163,3 +163,143 @@ def test_onset_flushes_before_decode_or_provider_shutdown(language, words):
         assert sink.events == ["stop", "reply", "pcm", "stop"]
 
     asyncio.run(run())
+
+
+@pytest.mark.parametrize("lang", ["en", "hi", "hinglish"])
+@pytest.mark.parametrize("empty", [False, True])
+def test_rapid_onset_retires_prefix_and_speaks_latest(lang, empty):
+    from types import SimpleNamespace
+
+    from app.live import REPEAT
+    from scripts.benchmark.pauses import LOUD, SILENCE
+    from voice.providers import Transcript
+    from voice.routing import RoutedRecogniser
+
+    async def run():
+        pending = asyncio.Event()
+        retired = asyncio.Event()
+        submitted = []
+        audio = []
+        asr = RoutedRecogniser({lang: "gnani"})
+
+        async def decode(frames):
+            heard = [frame async for frame in frames]
+            if not pending.is_set():
+                pending.set()
+                try:
+                    await asyncio.Future()
+                finally:
+                    retired.set()
+            assert heard.count(LOUD) == 11
+            yield Transcript("latest", lang, True)
+
+        class Phone(Sink):
+            phase = "ready"
+            cursor = "test"
+            session = SimpleNamespace(language=lang)
+
+            def step(self, cursor, action, text):
+                submitted.append(text)
+                return {"language": lang, "text": " " if empty else "Latest answer"}
+
+            async def speak(self, text, language):
+                yield text.encode()
+
+            async def send_bytes(self, pcm):
+                audio.append(pcm.decode())
+
+        asr.gnani.listen = decode
+        phone = Phone()
+        phone.events = []
+        stream = Stream(phone, phone, asr, phone)
+        async with asyncio.timeout(2), asyncio.TaskGroup() as stream.tasks:
+            await stream.reply({"language": lang, "text": "Old answer"})
+            await stream.output
+            for frame in [LOUD] * 4 + [SILENCE] * 5:
+                await stream.frame(frame)
+            await pending.wait()
+            for frame in [LOUD] * 7 + [SILENCE] * 15:
+                await stream.frame(frame)
+            await retired.wait()
+        assert submitted == ["latest"]
+        assert audio == ["Old answer", REPEAT[lang] if empty else "Latest answer"]
+
+    asyncio.run(run())
+
+
+def test_late_claim_cannot_supersede_final_or_consume_unplayed_text():
+    from types import SimpleNamespace
+
+    from voice.early import current_claim
+
+    class Phone(Sink):
+        async def speak(self, text, language):
+            if text == "First" and not self.tried:
+                self.tried = True
+                return
+            yield text.encode()
+
+        async def send_bytes(self, pcm):
+            self.events.append(pcm.decode())
+
+    async def run():
+        phone = Phone()
+        phone.events = []
+        phone.tried = False
+        stream = Stream(phone, SimpleNamespace(phase="answer"), None, phone)
+        async with asyncio.timeout(2), asyncio.TaskGroup() as stream.tasks:
+            finish = stream.claim_stream(0)
+            publish = current_claim.get()
+            publish("First", "en", None)
+            await asyncio.sleep(0)
+            assert finish({"text": "First", "language": "en", "kind": "answer"})
+            await stream.output
+            finish = stream.claim_stream(0)
+            publish = current_claim.get()
+            view = {"text": "Latest", "language": "en", "kind": "answer"}
+            assert not finish(view)
+            await stream.reply(view)
+            publish("Stale", "en", None)
+        assert phone.events == [
+            "stop",
+            "reply",
+            "First",
+            "done",
+            "stop",
+            "reply",
+            "Latest",
+            "done",
+        ]
+
+    asyncio.run(run())
+
+
+def test_cancelled_output_close_error_does_not_abort_new_reply():
+    from types import SimpleNamespace
+
+    async def run():
+        playing = asyncio.Event()
+
+        class Phone(Sink):
+            async def speak(self, text, lang):
+                yield text.encode()
+                if text == "old":
+                    playing.set()
+                    try:
+                        await asyncio.Future()
+                    finally:
+                        raise TimeoutError
+
+            async def send_bytes(self, pcm):
+                self.events.append(pcm.decode())
+
+        phone = Phone()
+        phone.events = []
+        stream = Stream(phone, SimpleNamespace(phase="answer"), None, phone)
+        async with asyncio.timeout(2), asyncio.TaskGroup() as stream.tasks:
+            await stream.reply({"language": "en", "text": "old"})
+            await playing.wait()
+            await stream.reply({"language": "en", "text": "latest"})
+        assert phone.events[-2:] == ["latest", "done"]
+
+    asyncio.run(run())
