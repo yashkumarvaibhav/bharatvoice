@@ -11,7 +11,7 @@ from dialogue import options as schedules
 from dialogue.answers import DIGEST, Reply, approved, approved_passages, say
 from dialogue.cache_writer import CLAUSES, public_only
 from dialogue.calculation import quantity, requested
-from dialogue.call_state import CallState, update
+from dialogue.call_state import CallState, subjects, update
 from dialogue.evidence import LANG
 from dialogue.grounding import Rejected
 from dialogue.holdings import intent
@@ -21,6 +21,7 @@ from dialogue.planner import ACTIONS, READS, instructions
 from dialogue.questions import split
 from dialogue.routing import (
     clarify,
+    public_attribute,
     public_followup,
     public_reference,
     public_scope,
@@ -242,6 +243,27 @@ def propose(model, q, lang, history, complete, schema, make_part):
         and state.last_rows
         and len(caller.split()) <= 12
     )
+    active = subjects(state.subjects, caller) if structured and caller else {}
+    switched = bool(
+        structured
+        and state.subjects
+        and active
+        and (
+            set(state.subjects.get("products", ())).isdisjoint(
+                active.get("products", ())
+            )
+            or state.subjects.get("partners")
+            and active.get("variants")
+            and not active.get("partners")
+        )
+    )
+    if switched:
+        followup = False
+        prior = []
+        state.queries.entries.clear()
+    elif active and state.subjects and prior:
+        followup = True
+    known = bool(active and prior and not switched and followup)
     diag = {
         "stage": "grounding",
         "request": state.request.projection(),
@@ -283,7 +305,8 @@ def propose(model, q, lang, history, complete, schema, make_part):
         data.update(
             query_state=state.queries.prompt_state(),
             validate_queries=state.queries.validate_parts,
-            conditions={},
+            conditions=active,
+            history=prior,
         )
         data.pop("request")
         diag.update(number_roles=[], queries=[])
@@ -388,6 +411,11 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 )
             ):
                 parts = [{"type": "public", "question": caller, "query": schedule}]
+        if known and public_attribute(caller, active):
+            # Never let a spurious personal proposal trigger verification.
+            parts = [
+                p for p in parts if p.get("type") not in {"personal", "action"}
+            ] or [{"type": "public", "question": caller, "status": "clarify"}]
         if structured:
             ordinary = [
                 p for p in parts if "query" not in p and not queries.legacy_claim(p)
@@ -403,6 +431,11 @@ def propose(model, q, lang, history, complete, schema, make_part):
                     )
                 )
                 if scope:
+                    if switched:
+                        state.clear_legacy()
+                        previous = {}
+                    elif known and not state.frame:
+                        state.frame = dict(state.subjects)
                     frame = state.apply(scope)
                     reference = public_reference(scope, previous)
                     data.update(conditions=frame, request=state.request.projection())
@@ -416,6 +449,7 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 diag["request"] = state.request.projection()
             if (
                 reference
+                and not (known and requested(caller))
                 and len(frame.get("variants", [])) > 1
                 and not bound.BOTH.search(caller)
                 and len(split(caller)) == 1
@@ -594,6 +628,18 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 if reply and reply.reason == "Service unavailable"
                 else "clarify",
             )
+            if known and not reply:
+                reply = (
+                    reference_question(lang)
+                    if len(active.get("variants", [])) > 1
+                    else say(
+                        lang,
+                        "clarify",
+                        "Which product feature would you like me to check?",
+                        "इस उत्पाद की कौन सी जानकारी चाहिए?",
+                        "Is product ka kaunsa feature check karun?",
+                    )
+                )
             if not any(r.reply and r.reply.kind == "clarify" for r in result):
                 result.append(
                     part(question, "public", reply or clarify(lang, followup))
@@ -1161,9 +1207,11 @@ def propose(model, q, lang, history, complete, schema, make_part):
             and not any(p.reply and p.reply.kind == "clarify" for p in result)
         ):
             # Never play an incomplete comparison as a finished answer.
-            ask(caller, clarify(lang, True))
+            ask(caller, reference_question(lang) if known else clarify(lang, True))
             speech = unique(p.reply.text for p in result if p.kind == "public")
         if history is not None:
+            if switched:
+                history.clear()
             history.append((caller, speech or ""))
             del history[:-12]
         first = next(
@@ -1177,6 +1225,8 @@ def propose(model, q, lang, history, complete, schema, make_part):
         if ready and first and (publish := current_claim.get()):
             mark("first_claim")
             publish(ready, lang, first.citations[0])
+        if structured:
+            state.subjects = active
         state.remember([b["row"] for b in diag["bindings"]])
         diag["status"] = "checked"
         return result

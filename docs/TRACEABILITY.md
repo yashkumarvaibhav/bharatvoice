@@ -1,4 +1,5 @@
 # Requirement coverage
+[07y accuracy round 2](reports/07y-round2.md) covers T2, T3, T6, M2, M3, G4 and TC8 with [subject, retrieval and plan checks](../tests/test_round2.py).
 [07x accuracy round 1 and FIX1](reports/07x-round1.md) covers T2, T3, T6, M2, M3, M6, G3 and G5 with [public amount, per-part evidence, mixed-request receipt and condition tests](../tests/test_round1.py).
 
 

@@ -19,7 +19,9 @@ VARIANTS = CARDS | SAVINGS | {"chartered accountant", "instant emi", "xpress emi
 BOTH = re.compile(
     r"\b(?:both|compare|versus|vs|difference|either|dono|donon|all|each)\b|दोनों|तुलना|अंतर"
 )
-OTHER = re.compile(r"\b(?:other (?:one|card|product)|dusra|doosra)\b|दूसर[ेाी]")
+OTHER = re.compile(
+    r"\b(?:other (?:one|(?:partner )?card|product)|dusra|doosra)\b|दूसर[ेाी]"
+)
 TERM = re.compile(
     r"(\d+(?:\.\d+)?) (year|month|day)(?: (?:and |aur |और |से |plus )?(\d+) day)?"
 )
@@ -175,50 +177,8 @@ def withdrawal(q):
     return None
 
 
-def update(previous, text, operations=None, *, numbers=None, quoted=()):
-    """Unmentioned dimensions survive a follow-up. A topic switch starts a clean frame."""
-    if operations is None:
-        operations = []
-    # Corrections such as "not regular, senior" replace a dimension.
-    # Do not treat a negated withdrawal right as a negated value.
-    text = re.sub(
-        r"\bnot (?:an? )?(?:regular|senior|non[ -]?callable|callable|inward|outward|domestic|nre|nro)\b(?=.*(?:senior|regular|callable|inward|outward|domestic|nre|nro))",
-        "",
-        text,
-        flags=re.IGNORECASE,
-    )
-    original = text
-    text = re.sub(
-        r"(?<![\wऀ-ॣ])(?:भेजने|भेजना|भेजें|भेजूँ|भेजूं|भेजा|भेज|bheju|bhejun|bhejne|bhejna|bhejo|प्रेषक)(?![\wऀ-ॣ])",
-        "outward",
-        text,
-    )
-    text = re.sub(
-        r"(?<![\wऀ-ॣ])(?:प्राप्तकर्ता|पाने|लेने|paane|lene|aane|aaye|aayen|aayega|aayegi|आए|आये|आएँ|आएंगे|आएगा|आएगी|आई|प्राप्त|रिसीवर)(?![\wऀ-ॣ])",
-        "inward",
-        text,
-    )
-    for names, label in (
-        ("एक्स्ट्रा|एक्सट्रा", "extra"),
-        ("लार्ज|बड़ी", "large"),
-        ("मीडियम|मध्यम", "medium"),
-    ):
-        text = re.sub(r"(?<![\wऀ-ॣ])(?:" + names + r")(?![\wऀ-ॣ])", label, text)
-    q = canonical(number_words(text))
-    q = re.sub(r"\blockers\b", "locker", q)
-    q = re.sub(
-        r"\b(?:incoming|recipient[s]?|beneficiar(?:y|ies)|receiv(?:e|es|ed|er|ers|ing)|comes? in|coming in)\b|आवक",
-        "inward",
-        q,
-    )
-    q = re.sub(r"\b(?:outgoing|send(?:er|ers|ing|s)?)\b|जावक", "outward", q)
-    q = re.sub(r"\bpounds?\b|पाउंड", "gbp", q)
-    q = re.sub(r"\beuros?\b|यूरो", "eur", q)
-    q = re.sub(r"second[- ]hand", "used", q)
-    for word, letter in zip(("ए", "बी", "सी", "डी"), "abcd", strict=True):
-        q = q.replace(word + " category", letter + " category").replace(
-            "category " + word, "category " + letter
-        )
+def product_frame(previous, q):
+    """Name resolution shared by retrieval and the legacy binder."""
     if words(
         r"(?:new|different|another|fresh) (?:request|question|deposit|fd|transaction|transfer|loan|card|account)|अलग (?:सवाल|जमा|खाता)|नई (?:जमा|एफडी)|naya (?:account|deposit|sawal)",
         q,
@@ -289,7 +249,12 @@ def update(previous, text, operations=None, *, numbers=None, quoted=()):
         frame["loan_product"] = loans
     if variants:
         old = frame.get("variants", [])
-        if len(variants) == 1 and old and variants != old:
+        if (
+            len(variants) == 1
+            and old
+            and variants != old
+            and variants[0] not in frame.get("partners", [])
+        ):
             frame["partners"] = list(dict.fromkeys([old[-1], *variants]))
         if len(variants) > 1:
             frame["partners"] = variants
@@ -319,6 +284,54 @@ def update(previous, text, operations=None, *, numbers=None, quoted=()):
         r"\b(all|sabhi|teeno[n]?|chaaro[n]?)\b|सभी|तीनों|चारों", q
     ):
         frame["variants"] = frame["recent_variants"]
+    return previous, frame
+
+
+def update(previous, text, operations=None, *, numbers=None, quoted=()):
+    """Unmentioned dimensions survive a follow-up. A topic switch starts a clean frame."""
+    if operations is None:
+        operations = []
+    # Corrections such as "not regular, senior" replace a dimension.
+    # Do not treat a negated withdrawal right as a negated value.
+    text = re.sub(
+        r"\bnot (?:an? )?(?:regular|senior|non[ -]?callable|callable|inward|outward|domestic|nre|nro)\b(?=.*(?:senior|regular|callable|inward|outward|domestic|nre|nro))",
+        "",
+        text,
+        flags=re.IGNORECASE,
+    )
+    original = text
+    text = re.sub(
+        r"(?<![\wऀ-ॣ])(?:भेजने|भेजना|भेजें|भेजूँ|भेजूं|भेजा|भेज|bheju|bhejun|bhejne|bhejna|bhejo|प्रेषक)(?![\wऀ-ॣ])",
+        "outward",
+        text,
+    )
+    text = re.sub(
+        r"(?<![\wऀ-ॣ])(?:प्राप्तकर्ता|पाने|लेने|paane|lene|aane|aaye|aayen|aayega|aayegi|आए|आये|आएँ|आएंगे|आएगा|आएगी|आई|प्राप्त|रिसीवर)(?![\wऀ-ॣ])",
+        "inward",
+        text,
+    )
+    for names, label in (
+        ("एक्स्ट्रा|एक्सट्रा", "extra"),
+        ("लार्ज|बड़ी", "large"),
+        ("मीडियम|मध्यम", "medium"),
+    ):
+        text = re.sub(r"(?<![\wऀ-ॣ])(?:" + names + r")(?![\wऀ-ॣ])", label, text)
+    q = canonical(number_words(text))
+    q = re.sub(r"\blockers\b", "locker", q)
+    q = re.sub(
+        r"\b(?:incoming|recipient[s]?|beneficiar(?:y|ies)|receiv(?:e|es|ed|er|ers|ing)|comes? in|coming in)\b|आवक",
+        "inward",
+        q,
+    )
+    q = re.sub(r"\b(?:outgoing|send(?:er|ers|ing|s)?)\b|जावक", "outward", q)
+    q = re.sub(r"\bpounds?\b|पाउंड", "gbp", q)
+    q = re.sub(r"\beuros?\b|यूरो", "eur", q)
+    q = re.sub(r"second[- ]hand", "used", q)
+    for word, letter in zip(("ए", "बी", "सी", "डी"), "abcd", strict=True):
+        q = q.replace(word + " category", letter + " category").replace(
+            "category " + word, "category " + letter
+        )
+    previous, frame = product_frame(previous, q)
     for name, vocabulary in DIMENSIONS.items():
         if name == "vehicle" and frame.get("products") not in (None, ["loan"]):
             continue
@@ -573,6 +586,28 @@ def explicit(frame, text):
     return current
 
 
+SUBJECT_KEYS = ("products", "variants", "partners", "loan_product", "loan_partners")
+EXTRA_PRODUCTS = {"upi", "sip", "demat", "fastag", "atm", "passbook"}
+
+
+def subjects(previous, caller):
+    """Project only closed public names. Do not bind amounts or query slots here."""
+    from dialogue.questions import split
+
+    spans = split(caller)
+    if len(spans) != 1 or spans[0].private or CLEAR.fullmatch(caller):
+        return {}
+    q = canonical(caller)
+    if re.search(
+        r"\b(?:instead|correction|i meant|actually|nahi)\b|की जगह|नहीं", q
+    ) and card_variants(q, {}):
+        previous = {}
+    _, current = product_frame(previous, re.sub(r"\blockers\b", "locker", q))
+    if not PRODUCT.search(q) and (extra := ordered(EXTRA_PRODUCTS, q)):
+        current = {"products": extra}
+    return {k: current[k] for k in SUBJECT_KEYS if current.get(k)}
+
+
 class CallState(list):
     """List interface for the existing bounded public exchange history.
     The agenda is never serialized to a prompt or appended to the history.
@@ -597,8 +632,10 @@ class CallState(list):
         self.held = []
         self.last_rows = ()
         self.prices = {}
+        self.subjects = {}
         for caller, _ in history:
             self.apply(caller)
+            self.subjects = subjects(self.subjects, caller)
 
     def clear_legacy(self):
         """No old comparisons or parsed conditions may cross a query-only turn."""

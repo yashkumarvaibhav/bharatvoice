@@ -147,3 +147,28 @@ def prospective_charge(q):
             q,
         )
     )
+
+
+def public_attribute(q, active):
+    """A product attribute can only resolve to public evidence, never a read."""
+    from dialogue.questions import ACTION, PRIVATE, personal
+    from dialogue.refusals import forbidden
+    from kb.retrieve import canonical
+
+    return bool(
+        active
+        and not (
+            PRIVATE.search(q)
+            or ACTION.search(q)
+            or ACCOUNT_DATA.search(q)
+            or personal(q)
+        )
+        and not forbidden(re.sub(r"\b(?:uska|uske)\b", "", q))
+        and (
+            public_scope(q)
+            or re.search(
+                r"\b(?:free|markup|benefits?|rewards?|waived|percentage|cheaper|discount|gift|sasta)\b|%|प्रतिशत|मुफ्त|छूट|लाभ|सस्ता",
+                canonical(q),
+            )
+        )
+    )

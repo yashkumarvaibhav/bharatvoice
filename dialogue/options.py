@@ -146,14 +146,19 @@ def comparison_rows(caller, frame, previous):
             rows.extend(r for r in pool if key(r["variant"]).startswith("all other"))
         if len(rows) == 2 and len({r["id"] for r in rows}) == 2:
             return rows
+    if (
+        attrs == {"markup"}
+        and frame.get("partners")
+        and not any(name in q.split() for name in names)
+    ):
+        names = frame["partners"]
     if attrs == {"markup"} and 2 <= len(names) <= 3:
         rows = [
             r
             for r in bound.index()[0].values()
-            if r["attribute"] == "markup"
-            and key(r["variant"]) in names
-            and r["product"] in frame.get("products", [])
+            if r["attribute"] == "markup" and r["product"] in frame.get("products", [])
         ]
+        rows = bound.variant_options(rows, names)
         if len(rows) == len(names) == len({key(r["variant"]) for r in rows}):
             return rows
     return []

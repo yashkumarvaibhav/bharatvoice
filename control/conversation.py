@@ -27,6 +27,7 @@ from dialogue.rewrite import private_query, product_terms
 from dialogue.routing import (
     ACCOUNT_DATA,
     clarify,
+    public_attribute,
     public_reference,
     public_scope,
     resolve_team,
@@ -238,6 +239,7 @@ class Conversation:
                         product_terms(q)
                         or public_scope(q)
                         or public_reference(q, self.state.frame)
+                        or public_attribute(q, self.state.subjects)
                     )
                     and not re.search(
                         r"outstanding|dues?|actual balance|balance in|account balance|बकाया|बैलेंस बत",

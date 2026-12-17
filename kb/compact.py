@@ -88,6 +88,7 @@ def group(pid):
 
 
 def pack(rankings, limit=12500):
+    limit -= len(b"KNOWLEDGE BASE:")
     seen = set()
     ids = []
     directory = []
@@ -133,6 +134,8 @@ def search(db, data):
             "channel",
             "currency",
             "partners",
+            "loan_product",
+            "loan_partners",
         )
         for value in frame.get(k, [])
     )
@@ -153,6 +156,19 @@ def search(db, data):
             "वार्षिक": "annual",
         }
         query += " " + " ".join(en for hi, en in extra.items() if hi in query)
+        if frame and any(
+            word in query
+            for word in (
+                "manage",
+                "operate",
+                "संभाल",
+                "चलाता",
+                "संचालन",
+                "sambhal",
+                "chalata",
+            )
+        ):
+            query += " managed operated guardian"
         local = [p["id"] for p in retrieve(query, limit=24)]
         seeds = tariffs(query + " " + recent, frame)
         tokens = " ".join(sorted(terms(query)))
