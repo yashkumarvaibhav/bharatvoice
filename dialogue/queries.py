@@ -1,6 +1,8 @@
-"""Call-local public tariff language. Only the writer interprets caller words."""
+"""Call-local public tariff language. Validate proposed fields against caller evidence."""
 
+import re
 from dataclasses import dataclass, field
+from decimal import Decimal
 from functools import cache
 from typing import Literal
 
@@ -8,6 +10,8 @@ from pydantic import Field, StrictInt, field_validator
 
 from app.contracts import Closed
 from dialogue.conditions import senior_rule
+from dialogue.quantities import number_words
+from kb import rate_slots
 from kb.rate_table import publication
 
 PRODUCTS = {
@@ -146,6 +150,44 @@ def duration(value, old):
     return result
 
 
+def read_number(key, words):
+    """Only replace absolute values when the entire span has one reading."""
+    text = rate_slots.digits(number_words(words))
+    if key == "amount":
+        return rate_slots.amount(number_words(words))
+    if key == "tenure":
+        if re.fullmatch(
+            "पौने दो|paune do|सवा|sawa|sava|डेढ़|dedh|ढाई|dhai",
+            words.strip(),
+            re.IGNORECASE,
+        ):
+            text = rate_slots.digits(
+                words.strip() + " saal" if words.isascii() else words.strip() + " साल"
+            )
+        rate_slots.duration(text)  # Check for leftover words and duplicate units.
+        parts = {
+            u: Decimal(n)
+            for n, u in re.findall(r"(\d+(?:\.\d+)?)\s*(year|month|day)\b", text)
+        }
+        return Term(
+            int(parts.get("year", 0) * 12 + parts.get("month", 0)),
+            int(parts.get("day", 0)),
+        )
+    if key == "age":
+        match = re.fullmatch(
+            r"(?:(?:aged?|उम्र|आयु|umar|umr)\s*)?(\d+)(?:\s*year(?: old| के| की| का| ke| ki| ka)?)?",
+            text,
+        )
+    else:
+        if text == "twice":
+            return 2
+        match = re.fullmatch(
+            r"(\d+)(?:\s*(?:times?|बार|baar|bar|transfers?|lockers?|transactions?))?",
+            text,
+        )
+    return int(match[1]) if match else None
+
+
 def checked(family, key, pair, caller, old, *, wire=False):
     if pair in UNKNOWN:
         return pair
@@ -162,11 +204,19 @@ def checked(family, key, pair, caller, old, *, wire=False):
         raise Invalid(key)
     if isinstance(value, str) and key in domains(family):
         value = value.lower()
+    if key == "tenure" and not (isinstance(value, dict) and "add" in value):
+        try:
+            term = read_number(key, words)
+            if 0 < term.key() <= 100000:
+                return term
+        except ValueError:
+            pass
     if key == "tenure":
         try:
             return duration(value, old)
         except ValueError:
             raise Invalid(key) from None
+    relative = isinstance(value, dict) and "add" in value
     if key == "amount" and isinstance(value, dict):
         if (
             set(value) == {"base", "increment"}
@@ -187,6 +237,13 @@ def checked(family, key, pair, caller, old, *, wire=False):
             raise Invalid("repeat")
     if key in ("amount", "age", "quantity"):
         limit = {"age": 130, "quantity": 100, "amount": 999999999999}[key]
+        if not relative:
+            try:
+                read = read_number(key, words)
+                if read is not None and int(key != "age") <= read <= limit:
+                    value = read
+            except ValueError:
+                pass
         if type(value) != int or not int(key != "age") <= value <= limit:
             raise Invalid(key)
     elif (
@@ -452,6 +509,10 @@ class Book:
                 and category != ("senior" if age >= senior_rule()[0] else "regular")
             ):
                 raise Conflict("customer_category")
+            if type(age) == int and category is None:
+                values["customer_category"] = (
+                    "senior" if age >= senior_rule()[0] else "regular"
+                )
             currency = values.get("currency")
             residency = values.get("residency")
             if (
@@ -566,6 +627,8 @@ For revise (including clarifications) set ref to prior public query ID, retain:[
 Short follow-ups in ANY language change only the stated field. Keep the entire earlier member by ref, even if the caller omits the product name. Only explicit resets use reset:{"amount":"ignore the amount"} or reset:{"*":"unrelated request"} with exact caller words. Never assume a reset. If the choice is unclear omit ref, code asks.
 Different amounts, tenures, locker sizes or categories ALWAYS mean separate alternatives, even in one sentence or the same fee band. Never count them as repetitions. Keep quantity inside its own member, never shared across alternatives. Use savings with amount=full hypothetical balance for incremental or top portion interest, residency domestic for Ivy, nre or nro as stated. Use fact total for actual interest payable. Never give savings interest via a claim.
 Example queries (illustrative only):
+{"family":"deposit","operation":"new","fact":"rate","shared":{"tenure":[{"value":30,"unit":"month"},"ढाई साल"]}}
+{"family":"deposit","operation":"new","fact":"rate","shared":{"age":[67,"67 years old"]}}
 {"family":"deposit","operation":"new","fact":"rate","shared":{"tenure":[{"value":8,"unit":"month"},"eight months"]}}
 {"family":"deposit","operation":"revise","fact":"rate","ref":"deposit_2","retain":["*"],"shared":{"tenure":[{"add":{"value":2,"unit":"day"}},"two more days"]}}
 {"family":"transfer","operation":"retain","ref":"transfer_4.2","fact":"fee"}
