@@ -2,6 +2,8 @@
 
 ## Progress
 
+- FIX1 · D-101 supersedes the original English benchmark selection. The owner chose Gnani for all three languages after listening to longer samples.
+
 - Started from 449a7c3 on task/02d-gnani. The D-099 answer, control and bank paths are frozen.
 - Added per-language speech routing, streaming Prisma and Timbre, a separate local SQLite allowance and mocked failure tests.
 - The first STT upgrade rejected the two-language header. The documented automatic language mode connected with code-mixed output. Reservations retain the failed attempt.
@@ -10,18 +12,18 @@
 
 ## Recommendation
 
-Use this local speech configuration. Each language selects both recognition and synthesis. The current session language chooses recognition at turn start. The checked response language chooses synthesis, including after a language switch.
+**Use Gnani for both recognition and synthesis in English, Hindi and Hinglish.** OpenAI is the per-turn speech fallback on error or timeout. Each language selects both recognition and synthesis. The current session language chooses recognition at turn start. The checked response language chooses synthesis, including after a language switch.
 
 ```sh
 set -a
 . "$HOME/.config/aureka/gnani-api-key.env"
 set +a
-export SPEECH=gnani SPEECH_EN=openai SPEECH_HI=gnani SPEECH_HINGLISH=gnani
+export SPEECH=gnani SPEECH_EN=gnani SPEECH_HI=gnani SPEECH_HINGLISH=gnani
 ```
 
-These overrides equal the defaults inside [the router](../../voice/routing.py). Keep the local demo OpenAI project file available for English and fallback. Existing `SPEECH=openai` still uses its 07b capped TTS-1/Nova path. The new route and comparison use the requested gpt-live-transcribe (low delay) and gpt-4o-mini-tts (Coral). Private reads stay on the local stock voice. The hosted launcher and its admission policy are unchanged. The 02d allowance is local to this worktree's machine and separate from the text path.
+These overrides equal the defaults inside [the router](../../voice/routing.py). Keep the local demo OpenAI project file available for the writer and speech fallback. Existing `SPEECH=openai` still uses its 07b capped TTS-1/Nova path. The new route and comparison use the requested gpt-live-transcribe (low delay) and gpt-4o-mini-tts (Coral). Private reads stay on the local stock voice. The hosted launcher and its admission policy are unchanged. The 02d allowance is local to this worktree's machine and separate from the text path.
 
-**English switches to OpenAI on WER.** Gnani made 17 more errors in 404 words, a 4.21 percentage point gap. Keep Gnani for Hindi and Hinglish. In each language switch if Gnani's strict corpus WER exceeds OpenAI's by more than two percentage points, median first audio exceeds it by more than 300 ms, or projected speech cost is higher. CER is a separate diagnostic. Threshold ties stay with Gnani. [Threshold and reconciliation tests](../../tests/test_speech_02d.py).
+**Historical benchmark rule.** The original comparison selected OpenAI for English because Gnani made 17 more errors in 404 words on one unverified recording, a 4.21 percentage point gap. Recheck English on owner recordings. The saved metrics preserve the original rule, which selected OpenAI if Gnani's strict corpus WER exceeds OpenAI's by more than two percentage points, median first audio exceeds it by more than 300 ms, or projected speech cost is higher. CER is a separate diagnostic. Threshold ties stay with Gnani. [Threshold and reconciliation tests](../../tests/test_speech_02d.py).
 
 ## Paired results
 

@@ -10,15 +10,24 @@ from scripts.benchmark.speech_compare import OUT, aggregate, choose, inputs, lin
 from voice import routing, speech_usage
 
 
-def test_routes_match_paired_results(monkeypatch):
+def test_historical_paired_results():
     asr = lines(OUT / "asr.jsonl")
     tts = lines(OUT / "tts.jsonl")
     summary = aggregate(asr, tts)
     assert summary == json.loads((OUT / "summary.json").read_text())
-    assert {lang: r["selected"] for lang, r in summary.items()} == routing.DEFAULTS
+    assert summary["en"]["selected"] == "openai"
     with pytest.raises(ValueError, match="Unpaired"):
         aggregate(asr[:-1], tts)
+
+
+def test_owner_routes_override_english_benchmark(monkeypatch):
     monkeypatch.setenv("SPEECH", "gnani")
+    for lang in ("EN", "HI", "HINGLISH"):
+        monkeypatch.delenv("SPEECH_" + lang, raising=False)
+    asr, tts = live.providers()
+    assert (
+        asr.routes == tts.routes == {"en": "gnani", "hi": "gnani", "hinglish": "gnani"}
+    )
     monkeypatch.setenv("SPEECH_HI", "openai")
     asr, tts = live.providers()
     assert asr.routes == tts.routes and tts.routes["hi"] == "openai"
