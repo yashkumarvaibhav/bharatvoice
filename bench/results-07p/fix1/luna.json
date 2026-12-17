@@ -1,0 +1,583 @@
+{
+  "bank": "SIMULATED",
+  "model": "gpt-6-luna",
+  "reasoning": "low",
+  "rows": [
+    {
+      "call": 1,
+      "language": "en",
+      "say": "What is the difference in outgoing NEFT fees between exactly one lakh and one lakh plus one rupee?",
+      "expect": [
+        "₹100,000",
+        "₹100,001",
+        "₹8"
+      ],
+      "kind": "answer",
+      "reply": "Option 1, ₹100,000 — The fee for Outward NEFT transfers up to ₹1 Lakh is ₹ 2 per transaction. Option 2, ₹100,001 — The fee for Outward NEFT transfers above ₹1 Lakh is ₹ 10 per transaction. The difference is ₹8.",
+      "sources": [
+        "rates-7-0-5"
+      ],
+      "ms": 4219,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 6591,
+        "completion": 108,
+        "cached": 0,
+        "nanodollars": 877800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0008778,
+        "inr": 0.081047274,
+        "upper_usd": 0.0008778,
+        "written": 6588
+      },
+      "matched": true,
+      "validation_errors": [],
+      "queries": [
+        {
+          "rows": [
+            "rates-7-0-5:2",
+            "rates-7-0-5:3"
+          ],
+          "clarification": "",
+          "conclusion": "The difference is ₹8."
+        }
+      ]
+    },
+    {
+      "call": 2,
+      "language": "hi",
+      "say": "आईएमपीएस से दस हज़ार भेजने और दस हज़ार से एक रुपया ज़्यादा भेजने के शुल्क में कितना अंतर है?",
+      "expect": [
+        "₹10,000",
+        "₹10,001",
+        "₹2.5"
+      ],
+      "kind": "answer",
+      "reply": "विकल्प 1, ₹10,000 — Outward IMPS में ₹10,000 तक भेजने पर हर transaction का शुल्क ₹ 2.5 है। विकल्प 2, ₹10,001 — Outward IMPS में ₹10,000 से ज़्यादा और ₹1,00,000 तक भेजने पर हर transaction का शुल्क ₹ 5 है। अंतर ₹2.5 है।",
+      "sources": [
+        "rates-7-0-6"
+      ],
+      "ms": 2323,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 6558,
+        "completion": 199,
+        "cached": 0,
+        "nanodollars": 919175,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000919175,
+        "inr": 0.08486742775,
+        "upper_usd": 0.000919175,
+        "written": 6555
+      },
+      "matched": true,
+      "validation_errors": [],
+      "queries": [
+        {
+          "rows": [
+            "rates-7-0-6:2",
+            "rates-7-0-6:3"
+          ],
+          "clarification": "",
+          "conclusion": "अंतर ₹2.5 है।"
+        }
+      ]
+    },
+    {
+      "call": 3,
+      "language": "hinglish",
+      "say": "IMPS se exactly ek lakh versus ek lakh aur ek rupaya zyada bhejne mein fee ka difference kya hai?",
+      "expect": [
+        "₹100,000",
+        "₹100,001",
+        "₹10"
+      ],
+      "kind": "answer",
+      "reply": "Option 1, ₹100,000 — Outward IMPS mein ₹10,000 se zyada aur ₹1,00,000 tak bhejne par har transaction ka charge ₹ 5 hai. Option 2, ₹100,001 — Outward IMPS mein ₹1,00,000 se zyada bhejne par har transaction ka charge ₹ 15 hai. Farak ₹10 hai.",
+      "sources": [
+        "rates-7-0-6"
+      ],
+      "ms": 3863,
+      "status": [
+        "invalid",
+        "ok"
+      ],
+      "errors": [
+        null
+      ],
+      "usage": {
+        "prompt": 13259,
+        "completion": 288,
+        "cached": 6604,
+        "nanodollars": 1040640,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.4980767780375594,
+        "usd": 0.00104064,
+        "inr": 0.0960822912,
+        "upper_usd": 0.00104064,
+        "written": 6604
+      },
+      "matched": true,
+      "validation_errors": [
+        "reference"
+      ],
+      "queries": [
+        {
+          "rows": [
+            "rates-7-0-6:3",
+            "rates-7-0-6:4"
+          ],
+          "clarification": "",
+          "conclusion": "Farak ₹10 hai."
+        }
+      ]
+    },
+    {
+      "call": 4,
+      "language": "en",
+      "say": "My dad is 68. For an ordinary domestic fixed deposit of three lakh for eighteen months, what rate can he get?",
+      "expect": [
+        "age 68",
+        "senior citizen",
+        "7.50%"
+      ],
+      "kind": "answer",
+      "reply": "age 68, ₹300,000, 18 months — The rate for a senior citizen domestic callable FD is 7.50% per annum for terms of 15 months 1 day to 18 months on deposits below 3 crore.",
+      "sources": [
+        "casa-p988",
+        "rates-2-0-11",
+        "rates-2-0-2"
+      ],
+      "ms": 1810,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5836,
+        "completion": 116,
+        "cached": 0,
+        "nanodollars": 787425,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000787425,
+        "inr": 0.07270295025,
+        "upper_usd": 0.000787425,
+        "written": 5833
+      },
+      "matched": true,
+      "validation_errors": [],
+      "queries": [
+        {
+          "rows": [
+            "rates-2-0-11:2"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ]
+    },
+    {
+      "call": 5,
+      "language": "hi",
+      "say": "माँ 68 साल की हैं। तीन लाख की सामान्य घरेलू एफडी पंद्रह महीने के लिए करें तो क्या दर मिलेगी?",
+      "expect": [
+        "उम्र 68",
+        "वरिष्ठ नागरिक",
+        "7.60%"
+      ],
+      "kind": "answer",
+      "reply": "उम्र 68, ₹300,000, 15 महीने — वरिष्ठ नागरिक घरेलू callable FD पर आपको 7.60% सालाना ब्याज मिलता है। यह दर 12 महीने 1 दिन से 15 महीने की अवधि के लिए है, जब जमा राशि ₹3 करोड़ से कम हो।",
+      "sources": [
+        "casa-p988",
+        "rates-2-0-10",
+        "rates-2-0-2"
+      ],
+      "ms": 2344,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 6181,
+        "completion": 151,
+        "cached": 0,
+        "nanodollars": 848050,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00084805,
+        "inr": 0.0783004565,
+        "upper_usd": 0.00084805,
+        "written": 6178
+      },
+      "matched": true,
+      "validation_errors": [],
+      "queries": [
+        {
+          "rows": [
+            "rates-2-0-10:2"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ]
+    },
+    {
+      "call": 6,
+      "language": "hinglish",
+      "say": "Papa ki umar 68 hai. Teen lakh ki normal domestic FD do saal ke liye karein toh kya rate milega?",
+      "expect": [
+        "umar 68",
+        "senior citizen",
+        "7.50%"
+      ],
+      "kind": "answer",
+      "reply": "umar 68, ₹300,000, 24 mahine — senior citizen domestic callable FD par aapko 7.50% saalana byaaj milta hai. Yeh rate 18 mahine 1 din se 24 mahine ke liye hai, jab rakam ₹3 crore se kam ho.",
+      "sources": [
+        "casa-p988",
+        "rates-2-0-12",
+        "rates-2-0-2"
+      ],
+      "ms": 2682,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 6085,
+        "completion": 191,
+        "cached": 0,
+        "nanodollars": 856050,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00085605,
+        "inr": 0.0790390965,
+        "upper_usd": 0.00085605,
+        "written": 6082
+      },
+      "matched": true,
+      "validation_errors": [],
+      "queries": [
+        {
+          "rows": [
+            "rates-2-0-12:2"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ]
+    },
+    {
+      "call": 7,
+      "language": "en",
+      "say": "What is the FCNR rate in USD on thirty five thousand dollars for eighteen months?",
+      "expect": [
+        "USD 35,000",
+        "FCNR",
+        "5.30%"
+      ],
+      "kind": "answer",
+      "reply": "USD 35,000, 18 months — The rate for a USD FCNR is 5.30% per annum for terms of at least 1 year but less than 2 years on deposits below 5,00,000.",
+      "sources": [
+        "rates-3-0-15",
+        "rates-3-0-14"
+      ],
+      "ms": 1977,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5100,
+        "completion": 165,
+        "cached": 0,
+        "nanodollars": 719925,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000719925,
+        "inr": 0.06647067525,
+        "upper_usd": 0.000719925,
+        "written": 5097
+      },
+      "matched": true,
+      "validation_errors": [],
+      "queries": [
+        {
+          "rows": [
+            "rates-3-0-15:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ]
+    },
+    {
+      "call": 7,
+      "language": "en",
+      "say": "And for three years instead?",
+      "expect": [
+        "USD 35,000",
+        "FCNR",
+        "4.30%"
+      ],
+      "kind": "answer",
+      "reply": "USD 35,000, 36 months — The rate for a USD FCNR is 4.30% per annum for terms of at least 3 years but less than 4 years on deposits below 5,00,000.",
+      "sources": [
+        "rates-3-0-15",
+        "rates-3-0-14"
+      ],
+      "ms": 1893,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 6692,
+        "completion": 102,
+        "cached": 0,
+        "nanodollars": 887425,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000887425,
+        "inr": 0.08193595025,
+        "upper_usd": 0.000887425,
+        "written": 6689
+      },
+      "matched": true,
+      "validation_errors": [],
+      "queries": [
+        {
+          "rows": [
+            "rates-3-0-15:3"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ]
+    },
+    {
+      "call": 8,
+      "language": "hi",
+      "say": "तीन लाख की एनआरई एफडी में डेढ़ साल के लिए क्या दर है?",
+      "expect": [
+        "NRE",
+        "300,000",
+        "7.00%"
+      ],
+      "kind": "answer",
+      "reply": "₹300,000, 18 महीने — सामान्य NRE callable FD पर आपको 7.00% सालाना ब्याज मिलता है। यह दर 15 महीने 1 दिन से 18 महीने की अवधि के लिए है, जब जमा राशि ₹3 करोड़ से कम हो।",
+      "sources": [
+        "rates-3-0-5",
+        "rates-3-0-0"
+      ],
+      "ms": 1712,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 6064,
+        "completion": 145,
+        "cached": 0,
+        "nanodollars": 830425,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000830425,
+        "inr": 0.07667314025,
+        "upper_usd": 0.000830425,
+        "written": 6061
+      },
+      "matched": true,
+      "validation_errors": [],
+      "queries": [
+        {
+          "rows": [
+            "rates-3-0-5:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ]
+    },
+    {
+      "call": 8,
+      "language": "hi",
+      "say": "और पंद्रह महीने पर?",
+      "expect": [
+        "NRE",
+        "300,000",
+        "7.10%"
+      ],
+      "kind": "answer",
+      "reply": "₹300,000, 15 महीने — सामान्य NRE callable FD पर आपको 7.10% सालाना ब्याज मिलता है। यह दर 12 महीने 1 दिन से 15 महीने की अवधि के लिए है, जब जमा राशि ₹3 करोड़ से कम हो।",
+      "sources": [
+        "rates-3-0-4",
+        "rates-3-0-0"
+      ],
+      "ms": 1720,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5383,
+        "completion": 102,
+        "cached": 0,
+        "nanodollars": 723800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0007238,
+        "inr": 0.066828454,
+        "upper_usd": 0.0007238,
+        "written": 5380
+      },
+      "matched": true,
+      "validation_errors": [],
+      "queries": [
+        {
+          "rows": [
+            "rates-3-0-4:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ]
+    },
+    {
+      "call": 9,
+      "language": "hinglish",
+      "say": "NRO FD mein teen lakh rakhun fifteen months ke liye, rate kya hai?",
+      "expect": [
+        "NRO",
+        "300,000",
+        "7.10%"
+      ],
+      "kind": "answer",
+      "reply": "₹300,000, 15 mahine — regular NRO callable FD par aapko 7.10% saalana byaaj milta hai. Yeh rate 12 mahine 1 din se 15 mahine ke liye hai, jab rakam ₹3 crore se kam ho.",
+      "sources": [
+        "rates-2-0-27",
+        "rates-2-0-20"
+      ],
+      "ms": 1628,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 6205,
+        "completion": 138,
+        "cached": 0,
+        "nanodollars": 844550,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00084455,
+        "inr": 0.0779773015,
+        "upper_usd": 0.00084455,
+        "written": 6202
+      },
+      "matched": true,
+      "validation_errors": [],
+      "queries": [
+        {
+          "rows": [
+            "rates-2-0-27:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ]
+    },
+    {
+      "call": 9,
+      "language": "hinglish",
+      "say": "Ab teen saal kar do toh?",
+      "expect": [
+        "NRO",
+        "300,000",
+        "7.25%"
+      ],
+      "kind": "answer",
+      "reply": "₹300,000, 36 mahine — regular NRO callable FD par aapko 7.25% saalana byaaj milta hai. Yeh rate 30 mahine 1 din se 36 mahine ke liye hai, jab rakam ₹3 crore se kam ho.",
+      "sources": [
+        "rates-2-0-31",
+        "rates-2-0-20"
+      ],
+      "ms": 1438,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 6182,
+        "completion": 110,
+        "cached": 0,
+        "nanodollars": 827675,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000827675,
+        "inr": 0.07641923275,
+        "upper_usd": 0.000827675,
+        "written": 6179
+      },
+      "matched": true,
+      "validation_errors": [],
+      "queries": [
+        {
+          "rows": [
+            "rates-2-0-31:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ]
+    }
+  ],
+  "latency_ms": {
+    "n": 12,
+    "p50": 1893,
+    "p95": 4219
+  },
+  "usage": {
+    "prompt": 80136,
+    "completion": 1815,
+    "cached": 6604,
+    "nanodollars": 10162940,
+    "unreceipted_bound": 0,
+    "write_uncertainty": 0,
+    "cache_ratio": 0.08240990316462014,
+    "usd": 0.01016294,
+    "inr": 0.9383442502,
+    "upper_usd": 0.01016294,
+    "written": 73448
+  },
+  "ledger": [
+    [
+      "openai",
+      "writer-gpt-6-luna",
+      13,
+      10162940,
+      80136,
+      1815
+    ]
+  ]
+}

@@ -60,7 +60,7 @@ D-054 adds [public retrieval](../kb/retrieve.py), [grounded generation](../dialo
 [private routing and citation tests](../tests/test_grounded.py) and a [local product speech harness](../scripts/benchmark/product_voice.py).
 See [updated evaluation](EVALUATION.md) and [fix receipts](../bench/results-07b/fix/). Independent after-fix scoring and human listening remain open.
 
-[07p public query corrections](reports/07p-small.md) covers T2, T3, M2 and TC2. See [multilingual regressions](../tests/test_small.py).
+[07p public query corrections](reports/07p-small.md) covers T2, T3, M2 and TC2. See [multilingual regressions](../tests/test_small.py) and [FIX1 cases](../tests/test_small_fix.py).
 
 [07m inheritance](reports/07m-inherit.md) covers T2, T3, M2 and TC2. See [call history](../dialogue/queries.py) and [generated scripts](../tests/test_inherit.py).
 

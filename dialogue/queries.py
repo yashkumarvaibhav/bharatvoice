@@ -490,6 +490,36 @@ class Book:
             and len(q.alternatives) < 2
         ):
             raise Invalid()
+        choices = self.choices(q.family)
+        if (
+            q.family == "deposit"
+            and q.operation == "new"
+            and choices
+            and not q.alternatives
+            and not q.reset
+            and {k for k, v in q.shared.items() if v != "missing"}
+            <= {"tenure", "amount", "customer_category", "age"}
+            and any(v != "missing" for v in q.shared.values())
+        ):
+            # The latest single deposit precedes any older comparison peers.
+            ref = next(iter(choices))
+            previous = choices[ref].get("residency")
+            if "." not in ref and previous in ("fcnr", "nre", "nro"):
+                text = rate_slots.digits(caller).replace("एफसीएनआर", "fcnr")
+                named = set(re.findall(r"\b(?:domestic|nre|nro|fcnr)\b", text))
+                if not named or named == {previous}:
+                    q = q.model_copy(
+                        update={"operation": "revise", "ref": q.ref or ref}
+                    )
+                elif len(named) == 1:
+                    # A named product switch must not carry a foreign principal
+                    # or foreign currency into a new domestic offer.
+                    product = named.pop()
+                    q = q.model_copy(
+                        update={"shared": q.shared | {"residency": [product, caller]}}
+                    )
+                    if "fcnr" in (product, previous):
+                        choices = {}
         if q.operation == "new" and (
             q.ref or q.retain or any(m.ref or m.retain for m in q.alternatives)
         ):
@@ -518,7 +548,6 @@ class Book:
             )
             if count != 1:
                 raise Invalid("repeat")
-        choices = self.choices(q.family)
         reset = set(q.reset)
         if reset and (
             not choices

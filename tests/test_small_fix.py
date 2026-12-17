@@ -102,3 +102,57 @@ def test_deposit_duration_is_not_an_age():
         "shared": {"tenure": [{"value": 10, "unit": "year"}, "दस साल"]},
     }
     assert "age" not in Book().resolve(raw, "दस साल की एफडी", wire=True).members[0]
+
+
+@pytest.mark.parametrize("product", ["fcnr", "nre", "nro"])
+@pytest.mark.parametrize(
+    "lang,term,amount,category,switch",
+    [
+        ("en", "two years", "thirty thousand", "regular", "domestic"),
+        ("hi", "दो साल", "तीस हज़ार", "सामान्य", "घरेलू"),
+        ("hinglish", "do saal", "tees hazaar", "regular", "domestic"),
+    ],
+)
+def test_new_followup_revises_the_named_deposit(
+    product, lang, term, amount, category, switch
+):
+    book = Book()
+    raw = {"family": "deposit", "operation": "new", "fact": "rate"}
+    start = {
+        "residency": [product, product],
+        "amount": [25000, "25000"],
+        "tenure": [{"value": 18, "unit": "month"}, "18 months"],
+    }
+    if product == "fcnr":
+        start["currency"] = ["usd", "USD"]
+    first = run(
+        book,
+        raw | {"shared": start},
+        f"{product} 25000 18 months USD"
+        if product == "fcnr"
+        else f"{product} 25000 18 months",
+        lang,
+        wire=True,
+    )
+    assert first.rows
+    for i, (field, value, words) in enumerate(
+        [
+            ("tenure", {"value": 24, "unit": "month"}, term),
+            ("amount", 30000, amount),
+            ("customer_category", "regular", category),
+        ],
+        1,
+    ):
+        proposal = raw | {"shared": {field: [value, words]}}
+        book.validate_parts([{"type": "public", "query": proposal}], words)
+        result = run(book, proposal, words, lang, wire=True)
+        entry = book.entries[f"deposit_{i + 1}"]
+        assert entry.query.operation == "revise" and entry.query.ref == f"deposit_{i}"
+        assert entry.inherited[0]["residency"] == entry.query.ref
+        assert result.rows and product.upper() in result.reply.text
+        if product == "fcnr":
+            assert "USD" in result.reply.text
+    proposal = raw | {"shared": {"tenure": [{"value": 24, "unit": "month"}, term]}}
+    switched = run(book, proposal, f"{switch} {term}", lang, wire=True)
+    assert switched.rows and product.upper() not in switched.reply.text
+    assert book.member("deposit", "deposit_5")["residency"] == "domestic"
