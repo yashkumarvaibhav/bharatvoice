@@ -415,6 +415,21 @@ def propose(model, q, lang, history, complete, schema, make_part):
         ) and (endpoints := coverage.day_change(caller, state.queries)):
             parts = [{"type": "public", "question": caller, "query": endpoints}]
         comparison = []
+        start = None
+        if (
+            structured
+            and len(parts) == 1
+            and prior
+            and len(split(caller)) == 1
+            and not coverage.missing_condition(caller)
+            and parts[0].get("type") != "action"
+        ):
+            from dialogue.rewrite import private_query
+
+            if not private_query(caller):
+                start = schedules.starting_amount(caller, prior, lang)
+                if start:
+                    parts = [{"type": "public", "question": caller}]
         if (
             structured
             and len(parts) == 1
@@ -534,6 +549,23 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 or len(split(span)) > 1
             ]
         parts = partition_gap(parts, data, diag, state.last_rows)
+        if structured and len(parts) > 1:
+            from dialogue.recovery import visible_tariff
+
+            for i, p in enumerate(parts):
+                span = p["question"].casefold().strip(" ?।.")
+                if (
+                    p.get("type") == "not_in_kb"
+                    and not p.get("claims")
+                    and span
+                    and span in caller
+                    and not split(span)[0].private
+                    and not coverage.missing_condition(span)
+                ):
+                    parts[i] = (
+                        visible_tariff(span, update({}, span), diag.get("evidence_ids"))
+                        or p
+                    )
         parts = recover(model, parts, data, diag, complete, instruction, schema)
         proposed = [
             c
@@ -587,6 +619,16 @@ def propose(model, q, lang, history, complete, schema, make_part):
         for origin, p in enumerate(parts, 1):
             question = p["question"].strip().casefold() or caller
             kind = p.get("type")
+            if start:
+                text, cites, ids = start
+                diag.setdefault("calculations", []).append(
+                    {"rows": ids, "conclusion": text}
+                )
+                diag["outcomes"].append("answer")
+                result.append(
+                    part(caller, "public", Reply(lang, "answer", text, citations=cites))
+                )
+                continue
             if (
                 reference
                 and len(frame.get("variants", [])) == 1
@@ -849,6 +891,22 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 if focus == caller
                 else [(c, context, None) for c in claims]
             )
+            if (
+                len(comparison) == 1
+                and comparison[0]["id"] in state.last_rows
+                and len(state.last_rows) > 1
+                and len(claims) == 1
+                and comparison[0]["variant"]
+            ):
+                from kb.rate_table import key
+
+                work = [
+                    (
+                        claims[0],
+                        context | {"variants": [key(comparison[0]["variant"])]},
+                        None,
+                    )
+                ]
             for c, case, member in work:
                 try:
                     statements, pids, bindings, request = bound.bind(

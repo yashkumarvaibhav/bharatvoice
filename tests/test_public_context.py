@@ -63,3 +63,99 @@ def test_outgoing(live, monkeypatch, q):  # noqa: F811
         and all(x in v["text"] for x in ["IMPS", "NEFT", "₹ 10", "₹ 15"])
         and "Inward" not in v["text"]
     ), v["text"]
+
+
+@pytest.mark.parametrize(
+    "q,next_q",
+    [
+        (
+            "Which of the two is cheaper on forex?",
+            "How many points less than the other?",
+        ),
+        ("दोनों में विदेशी मुद्रा मार्कअप पर कौन सस्ता है?", "कितने अंक का अंतर है?"),
+        ("Dono mein forex par kaunsa sasta hai?", "Kitne points kam?"),
+    ],
+)
+def test_compare(live, monkeypatch, q, next_q):  # noqa: F811
+    first = "NOMO forex markup?"
+    second = "And SPONT?"
+    fake(
+        monkeypatch,
+        [
+            raw(draft(first, "rates-5-0-32:13")),
+            raw(gap(second)),
+            raw(gap(q)),
+            raw(gap(next_q)),
+        ],
+    )
+    for ask in (first, second, q, next_q):
+        v = live.step(live.cursor, "turn", ask)
+        assert v["kind"] == "answer", v["text"]
+        if ask in (q, next_q):
+            assert all(x in v["text"] for x in ("NOMO", "SPONT", "2.50")), v["text"]
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "Which of these three can start with ₹500?",
+        "इन तीनों में ₹500 से कौन शुरू हो सकता है?",
+        "In teeno mein ₹500 se kaunsa start hoga?",
+    ],
+)
+def test_minimum(live, monkeypatch, q):  # noqa: F811
+    first = "Compare FD, RD and mutual funds"
+    live.session.public_history.append((first, "FD, RD and mutual funds."))
+    fake(monkeypatch, [raw(gap(q))])
+    v = live.step(live.cursor, "turn", q)
+    assert (
+        v["kind"] == "answer"
+        and "RD, " in v["text"]
+        and "FD, " not in v["text"]
+        and "certain schemes" in v["text"]
+        and len(v["sources"]) == 3
+    ), v["text"]
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "The one whose charge was said only once?",
+        "सिर्फ एक बार शुल्क किसका है?",
+        "Ek hi baar fee kiska hai?",
+    ],
+)
+def test_one_time(live, monkeypatch, q):  # noqa: F811
+    first = "NOMO joining fee and SPONT annual fee?"
+    fake(
+        monkeypatch,
+        [raw(draft(first, "rates-5-0-24:1", "rates-5-0-25:1")), raw(gap(q))],
+    )
+    v = live.step(live.cursor, "turn", first)
+    assert "199" in v["text"] and "299" in v["text"], v["text"]
+    v = live.step(live.cursor, "turn", q)
+    assert v["kind"] == "answer" and "199" in v["text"] and "299" not in v["text"], v[
+        "text"
+    ]
+
+
+@pytest.mark.parametrize(
+    "card,unknown",
+    [
+        ("What is the Vetta annual fee?", "What is the health insurance waiting time?"),
+        ("Vetta का वार्षिक शुल्क क्या है?", "बीमा में प्रतीक्षा अवधि कितनी है?"),
+        ("Vetta ka annual fee kya hai?", "Insurance mein waiting period kitna hai?"),
+    ],
+)
+def test_mixed_teams(live, monkeypatch, card, unknown):  # noqa: F811
+    from kb import compact
+
+    monkeypatch.setattr(
+        compact, "retrieve_compact", lambda *_: compact.pack([["rates-5-0-4"]])
+    )
+    monkeypatch.setattr(compact, "missing_fact", lambda *_: None)
+    fake(monkeypatch, [raw(gap(card), gap(unknown))])
+    v = live.step(live.cursor, "turn", card + " " + unknown)
+    assert (
+        v["team"] and "2,999" in v["text"] and v["sources"] and not live.plan.choices
+    ), v["text"]

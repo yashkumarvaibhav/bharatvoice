@@ -168,6 +168,17 @@ def compare(rows, q, lang, op):
             )
         else:
             value = label(diff)
+            if attr == "markup" and len(rows) == 2 and want == "difference":
+                low, high = [
+                    values(r, lang)["product"]
+                    for r in sorted(rows, key=lambda r: r["value"])
+                ]
+                return choose(
+                    lang,
+                    f"{low} is {value} less than {high}.",
+                    f"{low} का मार्कअप {high} से {value} कम है।",
+                    f"{low} ka markup {high} se {value} kam hai.",
+                )
             subject = "highest and lowest " if len(rows) > 2 else ""
             output.append(
                 choose(

@@ -442,14 +442,24 @@ def subject_rows(caller, frame, previous):
         return []
     names = frame.get("variants", [])
     attrs = list(dict.fromkeys(r["attribute"] for r in old))
+    if re.search(r"only once|one[ -]time|एक ही बार|सिर्फ एक बार|ek (?:hi )?baar", q):
+        once = [
+            r
+            for r in old
+            if re.search(r"one[ -]time", r["display_text"], re.IGNORECASE)
+        ]
+        if len(once) == 1:
+            return once
+    explicit = bound.intent_attributes(q)
     if (
         requested(q) in ("lowest", "highest", "difference")
-        and not bound.intent_attributes(q)
-        and len(attrs) == 1
+        and (len(explicit) == 1 or not explicit and len(attrs) == 1)
         and len(frame.get("partners", [])) == 2
         and not any(name in q.split() for name in names)
     ):
         names = frame["partners"]
+        if explicit:
+            attrs = list(explicit)
     elif len(names) != 1 or not fragment(q, names[0]):
         return []
     result = []
@@ -523,3 +533,88 @@ def linked_fees(claims, frame, caller):
     ):
         return []
     return group
+
+
+def starting_amount(caller, history, lang):
+    """Compare only named rupee minima. Keep monthly and scheme qualifications."""
+    from dialogue.call_state import update
+
+    if (
+        not history
+        or not history[-1][1]
+        or not re.search(
+            r"these|those|which|both|इनमें|इन |दोनों|तीनों|dono|teeno|inme", caller
+        )
+        or not re.search(r"start|open|begin|शुरू|खोल|shuru|khol", caller)
+    ):
+        return
+    if not re.search(r"₹|\brs\b|inr|rupees|रुपये|rupaye", caller) or update(
+        {}, caller
+    ).get("products"):
+        return
+    amounts = re.findall(
+        r"(?:₹|rs\.?|inr)\s*\d[\d,]*(?:\.\d+)?(?:\s*(?:lakh|thousand|crore|हजार|लाख))?|\d[\d,]*\s*(?:rupees|रुपये|rupaye)",
+        caller,
+    )
+    if len(amounts) != 1:
+        return
+    amount = queries.read_number("amount", amounts[0])
+    if not amount:
+        return
+    prior = canonical(history[-1][0]).replace("mutual funds", "mutual fund")
+    names = update({}, prior).get("products", [])
+    if (
+        not 2 <= len(names) <= 3
+        or set(names) - {"fd", "rd", "mutual fund"}
+        or re.search(r"planet|shield|overdraft|nre|nro|tax sav", prior)
+    ):
+        return
+    if re.search(r"three|teeno|तीनों", caller) and len(names) != 3:
+        return
+    rows = [
+        r
+        for r in bound.index()[0].values()
+        if r["attribute"] == "minimum deposit"
+        and r["unit"] == "INR"
+        and r["product"] in names
+    ]
+    if len(rows) != len(set(names) - {"mutual fund"}):
+        return
+    from dialogue.row_speech import sentence as row_sentence
+
+    lines = [row_sentence(r, lang) for r in rows]
+    eligible = [values(r, lang)["product"] for r in rows if r["value"] <= amount]
+    sources = {
+        pid: approved_passages()[pid] for r in rows for pid in r["source_passages"]
+    }
+    if "mutual fund" in names:
+        options = [
+            (p, m)
+            for p in approved_passages().values()
+            if p["section"][0] == "AU Mutual Funds"
+            and (m := re.search(r"start from as low as Rs ([\d,]+)", p["text"]))
+        ]
+        if len(options) != 1:
+            return
+        p, m = options[0]
+        sources[p["id"]] = p
+        lines.append(p["text"])
+        if int(m[1].replace(",", "")) <= amount:
+            eligible.append(
+                choose(
+                    lang,
+                    "certain mutual fund schemes",
+                    "कुछ म्यूचुअल फंड योजनाएँ",
+                    "kuch mutual fund schemes",
+                )
+            )
+    winners = ", ".join(eligible) or choose(lang, "none", "कोई नहीं", "koi nahi")
+    lines.append(
+        choose(
+            lang,
+            f"At ₹{amount}, the minimum is met for {winners}.",
+            f"₹{amount} में न्यूनतम राशि पूरी होती है — {winners}।",
+            f"₹{amount} mein minimum poora hota hai — {winners}.",
+        )
+    )
+    return " ".join(lines), tuple(sources.values()), [r["id"] for r in rows]
