@@ -398,7 +398,10 @@ def update(previous, text, operations=None, *, numbers=None, quoted=()):
     if re.search(r"\b(?:later|second|next|renew\w*|year two|subsequent)\b|अगली", q):
         frame["occurrence"] = ["later"]
     if (
-        "cheque return" in frame.get("products", [])
+        (
+            "cheque return" in frame.get("products", [])
+            or re.search(r"cheque (?:return|वापसी|bounce)", q)
+        )
         and re.search("first|पहली|pehli", q)
         and re.search("subsequent|thereafter|later|next|अगली|उसके बाद|uske baad", q)
     ):

@@ -17,6 +17,7 @@ class Result:
     rows: tuple = ()
     conclusion: str = ""
     field: str = ""
+    schedule: bool = False
 
 
 def clarify(lang, key, family=None, candidates=(), book=None):
@@ -249,6 +250,7 @@ def present(entry, result, lang):
             citations=tuple(approved_passages()[pid] for pid in match.sources),
         ),
         tuple(r["id"] for r in group),
+        schedule=True,
     )
 
 

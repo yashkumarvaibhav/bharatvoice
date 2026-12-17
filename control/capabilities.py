@@ -167,7 +167,11 @@ def capability(q, holding="", previous=""):
                     if previous in {"transactions", "last_debit"}
                     else "clarify"
                 )
-        if re.search(r"balance|money|paisa|paise|बैलेंस|पैस|शेष", q):
+        if re.search(
+            r"balance|money|paisa|paise|बैलेंस|पैस|शेष|how much (?:is|do i have) in|"
+            r"(?:खाते|अकाउंट) में कितना है|(?:account|khate) (?:mein|me) kitna hai",
+            q,
+        ):
             return "balance"
         if previous in ACCOUNT_READS and account_slot(q, None):
             return previous

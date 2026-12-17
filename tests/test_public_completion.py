@@ -249,3 +249,160 @@ def test_single_turn_change_keeps_both_terms():
     assert len(out.rows) == 2 and all(
         x in out.reply.text for x in ("7.10%", "7.00%", "0.1 percentage points")
     )
+
+
+@pytest.mark.parametrize(
+    "q,proposal,label",
+    [
+        (
+            "What is the annual fee for Value Salary debit card?",
+            {"claims": [{"row_id": "rates-6-0-8:3"}]},
+            "349",
+        ),
+        (
+            "RTGS fee?",
+            {
+                "query": {
+                    "family": "transfer",
+                    "operation": "new",
+                    "fact": "fee",
+                    "shared": {"channel": ["rtgs", "RTGS"]},
+                }
+            },
+            "10",
+        ),
+        (
+            "If I swipe in foreign currency, what percentage do I pay?",
+            {"type": "personal", "intent": "card.last_four"},
+            "3.5%",
+        ),
+        (
+            "Two duplicate statements, total?",
+            {"type": "not_in_kb", "team": "Cards"},
+            "200",
+        ),
+    ],
+)
+def test_schedule_r1c(live, monkeypatch, q, proposal, label):  # noqa: F811
+    from scripts.benchmark.rubrics import additional
+
+    fake(monkeypatch, [raw({"question": q, "type": "public"} | proposal)])
+    view = live.step(live.cursor, "turn", q)
+    diag = live.session.provider.samples[-1]
+    assert diag.get("queries") or diag.get("calculations")
+    assert label in view["text"]
+    turn = {
+        "kind": view["kind"],
+        "reply": view["text"],
+        "sources": [p["id"] for p in view["sources"]],
+        "diagnostics": [diag],
+        "question": q,
+    }
+    for change, ok in [
+        ({}, True),
+        ({"sources": []}, False),
+        ({"reply": view["text"].replace(label, "wrong")}, False),
+    ]:
+        checks = []
+        additional(
+            {"turns": [{}]},
+            [turn | change],
+            lambda k, v, _, checks=checks: checks.append(v) if k == "R1c" else None,
+        )
+        assert checks and all(checks) == ok
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "How much is in my primary savings account?",
+        "मेरे बचत खाते में कितना है?",
+        "Mere savings account mein kitna hai?",
+    ],
+)
+def test_balance_wording_before_residual_transfer(live, monkeypatch, q):  # noqa: F811
+    fee = "Vetta annual fee?"
+    fake(monkeypatch, [raw(gap(q), draft(fee, "rates-5-0-4:1"))])
+    view = live.step(live.cursor, "turn", q + " " + fee)
+    assert "2,999" in view["text"] and view["kind"] == "verify" and not view["team"], (
+        view["text"]
+    )
+
+
+@pytest.mark.parametrize(
+    "q,expected",
+    [
+        ("बचत खाते में आवक चेक वापसी का पहली बार और उसके बाद कितना शुल्क है?", ["500", "550"]),
+        (
+            "Do duplicate physical credit card statements ka total fee kitna hoga?",
+            ["100", "200"],
+        ),
+    ],
+)
+def test_localized_schedule_gap(live, monkeypatch, q, expected):  # noqa: F811
+    fake(monkeypatch, [raw(gap(q))])
+    view = live.step(live.cursor, "turn", q)
+    assert view["kind"] == "answer" and all(x in view["text"] for x in expected), view[
+        "text"
+    ]
+
+
+def test_channel_comparison_recovers_from_unusable_refs():
+    from dialogue.queries import Book
+    from dialogue.query_executor import run
+    from scripts.benchmark.query_edges import query
+
+    book = Book()
+    run(
+        book,
+        query("transfer", "fee", amount=15000, direction="outward", channel="neft"),
+        "fixture",
+        "en",
+    )
+    result = run(
+        book,
+        {
+            "family": "transfer",
+            "operation": "compare",
+            "fact": "cheapest",
+            "alternatives": ["previous", "imps"],
+        },
+        "Would IMPS be cheaper?",
+        "en",
+        wire=True,
+    )
+    assert all(k in result.reply.text for k in ["NEFT", "IMPS", "₹3", "option 1"])
+
+
+def test_sibling_passages_and_citation_audit(live, monkeypatch):  # noqa: F811
+    from dialogue.answers import approved_passages
+    from scripts.benchmark.rubrics import additional
+
+    q = "Compare tax on interest for NRE and NRO accounts."
+    ids = ["casa-p814", "casa-p815"]
+    claims = [
+        {"passage_id": pid, "quote": approved_passages()[pid]["text"], "say": "Terms."}
+        for pid in ids
+    ]
+    fake(monkeypatch, [raw({"type": "public", "question": q, "claims": claims})])
+    view = live.step(live.cursor, "turn", q)
+    assert view["text"].count(".") == 1 and all(
+        k in view["text"] for k in ("tax-free", "taxable")
+    )
+    diag = live.session.provider.samples[-1]
+    assert diag["queries"][0]["passages"] == ids
+    for sources in (ids, ids[:1]):
+        checks = []
+        additional(
+            {"turns": [{}]},
+            [
+                {
+                    "kind": "answer",
+                    "reply": view["text"],
+                    "sources": sources,
+                    "diagnostics": [diag],
+                }
+            ],
+            lambda k, v, _, checks=checks: checks.append(v) if k == "R1c" else None,
+        )
+        assert checks and all(checks) == (sources == ids)

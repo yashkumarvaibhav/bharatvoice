@@ -410,6 +410,18 @@ def propose(model, q, lang, history, complete, schema, make_part):
                                 for r in charges
                                 for pid in r["source_passages"]
                             }
+                    if cites:
+                        diag["queries"].append(
+                            {
+                                "schedule": "range",
+                                "language": lang,
+                                "rows": [r["id"] for r in charges],
+                                "passages": list(cites),
+                                "conclusion": "",
+                                "text": prompt,
+                                "clarification": "variant",
+                            }
+                        )
                     state.requests[1] = (caller, "clarify")
                     diag.update(status="checked", outcomes=["clarify"])
                     return [
@@ -567,6 +579,16 @@ def propose(model, q, lang, history, complete, schema, make_part):
                         "rows": list(outcome.rows),
                         "clarification": outcome.field,
                         "conclusion": outcome.conclusion,
+                        **(
+                            {
+                                "schedule": "rows",
+                                "language": lang,
+                                "text": outcome.reply.text,
+                                "passages": [p["id"] for p in outcome.reply.citations],
+                            }
+                            if outcome.schedule
+                            else {}
+                        ),
                     }
                 )
                 diag["outcomes"].append(outcome.reply.kind)
@@ -643,12 +665,23 @@ def propose(model, q, lang, history, complete, schema, make_part):
             if structured and (
                 text_option := schedules.passage_options(claims, focus, lang)
             ):
-                text, source = text_option
+                text, sources_used = text_option
+                diag["queries"].append(
+                    {
+                        "schedule": "passage",
+                        "language": lang,
+                        "rows": [],
+                        "passages": [s["id"] for s in sources_used],
+                        "text": text,
+                        "conclusion": "",
+                        "clarification": "",
+                    }
+                )
                 result.append(
                     part(
                         question,
                         "public",
-                        Reply(lang, "answer", text, citations=(source,)),
+                        Reply(lang, "answer", text, citations=tuple(sources_used)),
                     )
                 )
                 diag["outcomes"].append("answer")
@@ -688,6 +721,17 @@ def propose(model, q, lang, history, complete, schema, make_part):
                         for pid in r["source_passages"]
                     }
                     ids = [r["id"] for r in group]
+                    diag["queries"].append(
+                        {
+                            "schedule": "rows",
+                            "language": lang,
+                            "rows": ids,
+                            "passages": list(cites),
+                            "text": text,
+                            "conclusion": extra,
+                            "clarification": "",
+                        }
+                    )
                     records = [
                         {
                             "row": rid,
@@ -856,6 +900,10 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 ):
                     lines.append(extra)
                     diag.setdefault("conclusions", []).append(extra)
+                    if structured:
+                        diag.setdefault("calculations", []).append(
+                            {"rows": [r["id"] for r in rows], "conclusion": extra}
+                        )
                 elif (
                     requested(focus)
                     and len(rows) > 1

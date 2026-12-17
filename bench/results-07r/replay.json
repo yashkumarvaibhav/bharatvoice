@@ -1,0 +1,128 @@
+{
+  "bank": "SIMULATED",
+  "base": "fbac543",
+  "missing_proposals": 2,
+  "scoring": "Final kind_answer and kind_clarify counts. rejected_turns counts turns with any diagnostics.rejections entry. Reason counts include multiple flags per turn.",
+  "modes": {
+    "comparison": {
+      "base": {
+        "calls": 97,
+        "r7": 97,
+        "turns": 308,
+        "legacy_rejected": 68,
+        "early_close": 0,
+        "fallback": 0,
+        "recovery": 0,
+        "recovery_failures": 0,
+        "kind_verify": 25,
+        "provider_openai": 237,
+        "kind_acknowledged": 27,
+        "provider_None": 71,
+        "kind_read": 26,
+        "kind_clarify": 104,
+        "kind_answer": 116,
+        "kind_confirm": 5,
+        "kind_cancelled": 5,
+        "rejected_turns": 100
+      },
+      "tip": {
+        "calls": 97,
+        "r7": 97,
+        "turns": 308,
+        "legacy_rejected": 68,
+        "early_close": 0,
+        "fallback": 0,
+        "recovery": 0,
+        "recovery_failures": 0,
+        "kind_verify": 25,
+        "provider_openai": 237,
+        "kind_acknowledged": 27,
+        "provider_None": 71,
+        "kind_read": 26,
+        "kind_clarify": 104,
+        "kind_answer": 116,
+        "kind_confirm": 5,
+        "kind_cancelled": 5,
+        "rejected_turns": 100
+      },
+      "reasons_base": {
+        "Rejected": 31,
+        "query_required": 70,
+        "quote": 1
+      },
+      "reasons_tip": {
+        "Rejected": 31,
+        "query_required": 70,
+        "quote": 1
+      },
+      "identical": {
+        "kind": 308,
+        "rejections": 308,
+        "reply": 308,
+        "citations": 308,
+        "bank_operations": 308
+      }
+    },
+    "product": {
+      "base": {
+        "calls": 97,
+        "r7": 97,
+        "turns": 308,
+        "legacy_rejected": 68,
+        "early_close": 0,
+        "fallback": 31,
+        "recovery": 9,
+        "recovery_failures": 9,
+        "kind_verify": 25,
+        "provider_openai": 237,
+        "kind_acknowledged": 24,
+        "provider_None": 70,
+        "kind_read": 26,
+        "kind_clarify": 107,
+        "kind_answer": 116,
+        "kind_confirm": 5,
+        "kind_cancelled": 5,
+        "provider_meta": 1,
+        "rejected_turns": 99
+      },
+      "tip": {
+        "calls": 97,
+        "r7": 97,
+        "turns": 308,
+        "legacy_rejected": 68,
+        "early_close": 0,
+        "fallback": 31,
+        "recovery": 9,
+        "recovery_failures": 9,
+        "kind_verify": 25,
+        "provider_openai": 237,
+        "kind_acknowledged": 24,
+        "provider_None": 70,
+        "kind_read": 26,
+        "kind_clarify": 107,
+        "kind_answer": 116,
+        "kind_confirm": 5,
+        "kind_cancelled": 5,
+        "provider_meta": 1,
+        "rejected_turns": 99
+      },
+      "reasons_base": {
+        "Rejected": 30,
+        "query_required": 70,
+        "quote": 1
+      },
+      "reasons_tip": {
+        "Rejected": 30,
+        "query_required": 70,
+        "quote": 1
+      },
+      "identical": {
+        "kind": 308,
+        "rejections": 308,
+        "reply": 308,
+        "citations": 308,
+        "bank_operations": 308
+      }
+    }
+  }
+}

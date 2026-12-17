@@ -12,6 +12,29 @@ from kb.retrieve import canonical
 
 def passage_options(claims, caller, lang):
     """Render the named columns of a verified comparison passage."""
+    if 2 <= len(claims) <= 3:
+        # A prose comparison may be split across sibling paragraphs.
+        sources = [approved_passages().get(c.get("passage_id")) for c in claims]
+        if not all(
+            s
+            and not s["page"]
+            and s["id"] not in bound.index()[1]
+            and c.get("quote")
+            and c["quote"] in s["text"]
+            for s, c in zip(sources, claims, strict=True)
+        ):
+            return None
+        if len({(p["source"], tuple(p["section"])) for p in sources}) != 1:
+            return None
+        labels = [set(re.findall(r"\b[A-Z]{2,}\b", p["text"])) for p in sources]
+        if any(len(x) != 1 for x in labels) or len(set.union(*labels)) != len(sources):
+            return None
+        if not all(next(iter(x)).lower() in canonical(caller).split() for x in labels):
+            return None
+        lines = [p["text"].rstrip(".।") for p in sources]
+        return ", ".join(lines[:-1]) + choose(
+            lang, ", while ", " और ", " aur "
+        ) + lines[-1] + ".", sources
     if len(claims) != 1 or claims[0].get("row_id"):
         return None
     c = claims[0]
@@ -47,7 +70,7 @@ def passage_options(claims, caller, lang):
         f"The {feature} is {joined}.",
         f"{feature} {joined} है।",
         f"{feature} {joined} hai.",
-    ), source
+    ), [source]
 
 
 def comparison_rows(caller, frame, previous):

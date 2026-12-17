@@ -224,10 +224,59 @@ def additional(row, turns, test):
         query_rows = {rid for q in queries for rid in q["rows"]}
         if queries:
             from dialogue.incremental import rate_label
+            from dialogue.options import sentence as schedule_sentence
             from dialogue.queries import incremental_ids
             from dialogue.row_speech import sentence
 
-            for rid in query_rows:
+            for q in queries:
+                if not q.get("schedule"):
+                    continue
+                rows = [index()[0].get(rid) for rid in q["rows"]]
+                passages = set(q.get("passages", []))
+                text = q.get("text", "")
+                valid = bool(
+                    passages
+                    and passages <= set(t["sources"])
+                    and passages <= approved_passages().keys()
+                    and text
+                    and unique([text]) in t["reply"]
+                    and all(rows)
+                )
+                if valid and q["schedule"] == "passage":
+                    originals = [approved_passages()[pid]["text"] for pid in passages]
+                    valid = not rows and (
+                        all(s.rstrip(".।") in text for s in originals)
+                        if len(originals) > 1
+                        else sum(
+                            k in text and v in text
+                            for k, v in (
+                                cell.split(" = ", 1)
+                                for cell in originals[0].split(" | ")[1:]
+                                if " = " in cell
+                            )
+                        )
+                        >= 2
+                    )
+                elif valid:
+                    valid = bool(
+                        rows
+                        and passages
+                        == {pid for r in rows for pid in r["source_passages"]}
+                        and (not labels or set(q["rows"]) <= set(labels))
+                    )
+                    if valid and q["schedule"] == "rows":
+                        valid = schedule_sentence(rows, q["language"]) in text
+                    elif valid and q["schedule"] == "range":
+                        prices = [r["value"] for r in rows]
+                        valid = all(
+                            f"{v:g}%" in text for v in (min(prices), max(prices))
+                        )
+                    else:
+                        valid = False
+                test("R1c", valid, "missing or changed schedule value, row or citation")
+            for rid in {
+                rid for q in queries if not q.get("schedule") for rid in q["rows"]
+            }:
                 tariff = index()[0].get(rid)
                 render_query = rate_label if rid in incremental_ids() else sentence
                 test(
@@ -269,6 +318,21 @@ def additional(row, turns, test):
                 "graded proposal declined",
             )
         for d in diagnostics:
+            for calculation in d.get("calculations", []):
+                test(
+                    "R1c",
+                    bool(
+                        calculation["conclusion"] in t["reply"]
+                        and calculation["rows"]
+                        and all(
+                            rid in index()[0]
+                            and set(index()[0][rid]["source_passages"])
+                            <= set(t["sources"])
+                            for rid in calculation["rows"]
+                        )
+                    ),
+                    "missing calculation or operand citation",
+                )
             for pid in d.get("cells", []):
                 cell = approved_passages().get(pid)
                 test(

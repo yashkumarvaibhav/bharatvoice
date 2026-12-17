@@ -1,0 +1,1217 @@
+{
+  "interrupted_call": 7,
+  "interrupted_reservation_nanodollars": 4400875,
+  "bank": "SIMULATED",
+  "mode": "Luna low compact",
+  "rows": [
+    {
+      "call": 1,
+      "language": "en",
+      "say": "How much is in my primary savings account? Also, what is the minimum domestic FD deposit and the Vetta annual fee?",
+      "expect": [
+        "1,000",
+        "2,999",
+        "keypad"
+      ],
+      "kind": "acknowledged",
+      "reply": "The minimum deposit for the FD is Rs 1,000. The annual fee for Vetta credit card is ₹2,999. I’ll connect you to Accounts & Deposits for saving enquiry. Accounts & Deposits received your request. The team will check your identity before helping. You can ask another question while you wait.",
+      "sources": [
+        "casa-t28-1",
+        "rates-5-0-4"
+      ],
+      "ms": 5350,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 3656
+        }
+      ],
+      "usage": {
+        "prompt": 6881,
+        "completion": 233,
+        "cached": 0,
+        "nanodollars": 976550,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00097655,
+        "inr": 0.0901648615,
+        "upper_usd": 0.00097655,
+        "written": 6878
+      },
+      "r1c_checks": 2,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "rows": [
+            "casa-t28-1:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": false
+    },
+    {
+      "call": 2,
+      "language": "en",
+      "say": "What is the annual fee for an Altura credit card?",
+      "expect": [
+        "199"
+      ],
+      "kind": "answer",
+      "reply": "The annual fee for Altura credit card is ₹199.",
+      "sources": [
+        "rates-5-0-2"
+      ],
+      "ms": 2009,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1944
+        }
+      ],
+      "usage": {
+        "prompt": 6990,
+        "completion": 113,
+        "cached": 0,
+        "nanodollars": 930175,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000930175,
+        "inr": 0.08588305774999999,
+        "upper_usd": 0.000930175,
+        "written": 6987
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 2,
+      "language": "en",
+      "say": "Is Ixigo also free?",
+      "expect": [
+        "Ixigo",
+        "life"
+      ],
+      "kind": "answer",
+      "reply": "The annual fee for the Ixigo credit card is waived for life.",
+      "sources": [
+        "rates-5-0-13"
+      ],
+      "ms": 2001,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1900
+        }
+      ],
+      "usage": {
+        "prompt": 6943,
+        "completion": 60,
+        "cached": 0,
+        "nanodollars": 897800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0008978,
+        "inr": 0.082893874,
+        "upper_usd": 0.0008978,
+        "written": 6940
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 3,
+      "language": "hinglish",
+      "say": "Instant EMI conversion ka fee kya hai?",
+      "expect": [
+        "199"
+      ],
+      "kind": "answer",
+      "reply": "Instant EMI ke liye conversion charge ₹199 + GST har transaction par hai.",
+      "sources": [
+        "rates-5-0-34"
+      ],
+      "ms": 2086,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1940
+        }
+      ],
+      "usage": {
+        "prompt": 6687,
+        "completion": 120,
+        "cached": 0,
+        "nanodollars": 895800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0008958,
+        "inr": 0.082709214,
+        "upper_usd": 0.0008958,
+        "written": 6684
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 3,
+      "language": "hinglish",
+      "say": "Do alag purchases ka total GST se pehle?",
+      "expect": [
+        "199",
+        "398"
+      ],
+      "kind": "answer",
+      "reply": "Instant EMI ke liye conversion charge ₹199 + GST har transaction par hai. Total 2 × ₹199 = ₹398 GST se pehle hai.",
+      "sources": [
+        "rates-5-0-34"
+      ],
+      "ms": 3780,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 3665
+        }
+      ],
+      "usage": {
+        "prompt": 6611,
+        "completion": 321,
+        "cached": 0,
+        "nanodollars": 986800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0009868,
+        "inr": 0.091111244,
+        "upper_usd": 0.0009868,
+        "written": 6608
+      },
+      "r1c_checks": 2,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": [
+        {
+          "rows": [
+            "rates-5-0-34:2"
+          ],
+          "conclusion": "Total 2 × ₹199 = ₹398 GST se pehle hai."
+        }
+      ],
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 4,
+      "language": "hi",
+      "say": "बचत खाते में आवक चेक वापसी का पहली बार और उसके बाद कितना शुल्क है?",
+      "expect": [
+        "500",
+        "550"
+      ],
+      "kind": "clarify",
+      "reply": "Inward Savings Accounts cheque return (1st transaction) में शुल्क ₹ 500 है। कौन सा लागू है, Savings Accounts या Current, Overdraft Cash?",
+      "sources": [
+        "rates-7-0-9"
+      ],
+      "ms": 2420,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2312
+        }
+      ],
+      "usage": {
+        "prompt": 6647,
+        "completion": 206,
+        "cached": 0,
+        "nanodollars": 933800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0009338,
+        "inr": 0.08621775400000001,
+        "upper_usd": 0.0009338,
+        "written": 6644
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": false
+    },
+    {
+      "call": 5,
+      "language": "en",
+      "say": "Compare the annual charges on RuPay Classic and Platinum debit cards.",
+      "expect": [
+        "349",
+        "499",
+        "150"
+      ],
+      "kind": "answer",
+      "reply": "The annual fee is ₹ 499 for RuPay Platinum debit card and ₹ 349 for RuPay Classic debit card. The difference is ₹150.",
+      "sources": [
+        "rates-6-0-9",
+        "rates-6-0-10"
+      ],
+      "ms": 2761,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2684
+        }
+      ],
+      "usage": {
+        "prompt": 6597,
+        "completion": 240,
+        "cached": 0,
+        "nanodollars": 944550,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00094455,
+        "inr": 0.08721030149999999,
+        "upper_usd": 0.00094455,
+        "written": 6594
+      },
+      "r1c_checks": 4,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "schedule": "rows",
+          "language": "en",
+          "rows": [
+            "rates-6-0-9:1",
+            "rates-6-0-10:1"
+          ],
+          "passages": [
+            "rates-6-0-9",
+            "rates-6-0-10"
+          ],
+          "text": "The annual fee is ₹ 499 for RuPay Platinum debit card and ₹ 349 for RuPay Classic debit card. The difference is ₹150.",
+          "conclusion": "The difference is ₹150.",
+          "clarification": ""
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 6,
+      "language": "en",
+      "say": "How much to send ₹15,000 by NEFT?",
+      "expect": [
+        "₹ 2"
+      ],
+      "kind": "answer",
+      "reply": "₹15,000 — The fee for Outward NEFT transfers up to ₹1 Lakh is ₹ 2 per transaction.",
+      "sources": [
+        "rates-7-0-5"
+      ],
+      "ms": 2264,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2185
+        }
+      ],
+      "usage": {
+        "prompt": 6419,
+        "completion": 105,
+        "cached": 0,
+        "nanodollars": 854800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0008548,
+        "inr": 0.078923684,
+        "upper_usd": 0.0008548,
+        "written": 6416
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "rows": [
+            "rates-7-0-5:2"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 6,
+      "language": "en",
+      "say": "Would IMPS be cheaper?",
+      "expect": [
+        "NEFT",
+        "IMPS",
+        "₹3"
+      ],
+      "kind": "clarify",
+      "reply": "Which transfer are you using, IMPS, NEFT or RTGS?",
+      "sources": [],
+      "ms": 8007,
+      "winner": null,
+      "fallback": "invalid_query",
+      "openings": 0,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "invalid",
+          "query_error": "schema",
+          "error_code": null,
+          "ms": 4866
+        },
+        {
+          "provider": "openai",
+          "status": "TimeoutError",
+          "query_error": null,
+          "error_code": "TimeoutError",
+          "ms": 3069
+        }
+      ],
+      "usage": {
+        "prompt": 5474,
+        "completion": 512,
+        "cached": 0,
+        "nanodollars": 940175,
+        "unreceipted_bound": 3903500,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000940175,
+        "inr": 0.08680635775,
+        "upper_usd": 0.004843675,
+        "written": null
+      },
+      "r1c_checks": 0,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "rows": [],
+          "clarification": "reference",
+          "conclusion": ""
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": false
+    },
+    {
+      "call": 8,
+      "language": "en",
+      "say": "What rate would a domestic callable fixed deposit of two lakh earn for 15 months?",
+      "expect": [
+        "7.10%"
+      ],
+      "kind": "answer",
+      "reply": "₹200,000, 15 months — The rate for a regular domestic callable FD is 7.10% per annum for terms of 12 months 1 day to 15 months on deposits below 3 crore. The senior rate is 0.50 percentage points higher.",
+      "sources": [
+        "rates-2-0-10",
+        "rates-2-0-2"
+      ],
+      "ms": 3282,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1817
+        }
+      ],
+      "usage": {
+        "prompt": 6159,
+        "completion": 98,
+        "cached": 0,
+        "nanodollars": 818800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0008188,
+        "inr": 0.07559980399999999,
+        "upper_usd": 0.0008188,
+        "written": 6156
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "rows": [
+            "rates-2-0-10:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 8,
+      "language": "en",
+      "say": "Does adding a day change the rate?",
+      "expect": [
+        "7.10%",
+        "7.00%",
+        "0.1 percentage point"
+      ],
+      "kind": "answer",
+      "reply": "Option 1, ₹200,000, 15 months — The rate for a regular domestic callable FD is 7.10% per annum for terms of 12 months 1 day to 15 months on deposits below 3 crore. Option 2, ₹200,000, 15 months 1 day — The rate for a regular domestic callable FD is 7.00% per annum for terms of 15 months 1 day to 18 months on deposits below 3 crore. The rate changes by 0.1 percentage points.",
+      "sources": [
+        "rates-2-0-10",
+        "rates-2-0-2",
+        "rates-2-0-11"
+      ],
+      "ms": 1985,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1807
+        }
+      ],
+      "usage": {
+        "prompt": 5841,
+        "completion": 138,
+        "cached": 0,
+        "nanodollars": 799050,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00079905,
+        "inr": 0.0737762865,
+        "upper_usd": 0.00079905,
+        "written": 5838
+      },
+      "r1c_checks": 3,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "rows": [
+            "rates-2-0-10:1",
+            "rates-2-0-11:1"
+          ],
+          "clarification": "",
+          "conclusion": "The rate changes by 0.1 percentage points."
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 9,
+      "language": "hinglish",
+      "say": "Do duplicate physical credit card statements ka total fee kitna hoga?",
+      "expect": [
+        "100",
+        "200"
+      ],
+      "kind": "answer",
+      "reply": "credit card ke liye statement duplication ₹100 per duplicated physical statement hai. Published terms mein yeh nahi diya hai — a total for those items.",
+      "sources": [
+        "rates-5-0-37"
+      ],
+      "ms": 2206,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1984
+        }
+      ],
+      "usage": {
+        "prompt": 6636,
+        "completion": 69,
+        "cached": 0,
+        "nanodollars": 863925,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000863925,
+        "inr": 0.07976619524999999,
+        "upper_usd": 0.000863925,
+        "written": 6633
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false,
+        "unpublished": [
+          "a total for those items"
+        ]
+      },
+      "matched": false
+    },
+    {
+      "call": 10,
+      "language": "en",
+      "say": "What minimum balance applies to Women savings for both urban and core branches?",
+      "expect": [
+        "10,000",
+        "5,000"
+      ],
+      "kind": "answer",
+      "reply": "The minimum balance is ₹10,000 AMB for Domestic Women savings (urban) and ₹5,000 AMB for Domestic Women savings (core).",
+      "sources": [
+        "rates-1-1-11"
+      ],
+      "ms": 1919,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1713
+        }
+      ],
+      "usage": {
+        "prompt": 6742,
+        "completion": 104,
+        "cached": 0,
+        "nanodollars": 894675,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000894675,
+        "inr": 0.08260534275,
+        "upper_usd": 0.000894675,
+        "written": 6739
+      },
+      "r1c_checks": 3,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "schedule": "rows",
+          "language": "en",
+          "rows": [
+            "rates-1-1-11:1",
+            "rates-1-1-11:2"
+          ],
+          "passages": [
+            "rates-1-1-11"
+          ],
+          "text": "The minimum balance is ₹10,000 AMB for Domestic Women savings (urban) and ₹5,000 AMB for Domestic Women savings (core).",
+          "conclusion": "",
+          "clarification": ""
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 11,
+      "language": "en",
+      "say": "What is the penalty formula and cap for a monthly balance shortfall in Vikaas savings?",
+      "expect": [
+        "6%",
+        "50"
+      ],
+      "kind": "answer",
+      "reply": "6% of AMB shortfall, maximum Rs 50. No charges if: Monthly credit of Rs 5,000 is received, or PMJJBY/PMSBY/APY is active.",
+      "sources": [
+        "casa-p309",
+        "casa-p310",
+        "casa-p311",
+        "casa-p312"
+      ],
+      "ms": 2121,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1871
+        }
+      ],
+      "usage": {
+        "prompt": 6717,
+        "completion": 88,
+        "cached": 0,
+        "nanodollars": 883550,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00088355,
+        "inr": 0.08157817149999999,
+        "upper_usd": 0.00088355,
+        "written": 6714
+      },
+      "r1c_checks": 2,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 12,
+      "language": "en",
+      "say": "What are the charges for an outward cheque return for savings versus current accounts?",
+      "expect": [
+        "200",
+        "100"
+      ],
+      "kind": "answer",
+      "reply": "The fee is ₹ 200 per cheque for Outward Savings Accounts cheque return and ₹ 100 per cheque for Outward Current, Overdraft Cash cheque return. The difference is ₹100.",
+      "sources": [
+        "rates-7-0-9",
+        "rates-7-0-10"
+      ],
+      "ms": 2157,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1977
+        }
+      ],
+      "usage": {
+        "prompt": 6603,
+        "completion": 171,
+        "cached": 0,
+        "nanodollars": 910800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0009108,
+        "inr": 0.084094164,
+        "upper_usd": 0.0009108,
+        "written": 6600
+      },
+      "r1c_checks": 4,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "schedule": "rows",
+          "language": "en",
+          "rows": [
+            "rates-7-0-9:1",
+            "rates-7-0-10:1"
+          ],
+          "passages": [
+            "rates-7-0-9",
+            "rates-7-0-10"
+          ],
+          "text": "The fee is ₹ 200 per cheque for Outward Savings Accounts cheque return and ₹ 100 per cheque for Outward Current, Overdraft Cash cheque return. The difference is ₹100.",
+          "conclusion": "The difference is ₹100.",
+          "clarification": ""
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 13,
+      "language": "en",
+      "say": "Compare tax on interest for NRE and NRO accounts.",
+      "expect": [
+        "tax free",
+        "taxable"
+      ],
+      "kind": "answer",
+      "reply": "Interest earned on an NRE Account is tax-free. Interest earned on an NRO account is taxable in India.",
+      "sources": [
+        "casa-p814",
+        "casa-p815"
+      ],
+      "ms": 2724,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2533
+        }
+      ],
+      "usage": {
+        "prompt": 5993,
+        "completion": 157,
+        "cached": 0,
+        "nanodollars": 827550,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00082755,
+        "inr": 0.0764076915,
+        "upper_usd": 0.00082755,
+        "written": 5990
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": false
+    }
+  ],
+  "latency_ms": {
+    "n": 16,
+    "p50": 2206,
+    "p95": 8007
+  },
+  "ledger": [
+    [
+      "openai",
+      "writer-gpt-6-luna",
+      18,
+      22663175,
+      103940,
+      2735
+    ]
+  ],
+  "interruption": {
+    "planned": [
+      "en",
+      [
+        [
+          "What are the annual fees on Vetta and Zenith credit cards?",
+          [
+            "2,999",
+            "7,999"
+          ]
+        ],
+        [
+          "Which of the two is cheaper on forex?",
+          [
+            "2.99%",
+            "1.99%",
+            "Zenith"
+          ]
+        ],
+        [
+          "How many percentage points less?",
+          [
+            "1 percentage point"
+          ]
+        ]
+      ]
+    ],
+    "result": "Ledger header damage after the first request of call 7. No turn saved. The remaining two turns of that call were skipped. Resumed at call 8 without repeating a request.",
+    "reservation_basis": "Read-only inspection of a copy with a fresh SQLite header, integrity_check ok. The first ten entries match the saved cumulative receipts. Tickets 10 and 11 retained in full."
+  },
+  "charges": [
+    {
+      "ticket": 1,
+      "provider": "openai",
+      "stage": "writer-gpt-6-luna",
+      "nanodollars": 976550,
+      "prompt": 6881,
+      "completion": 233
+    },
+    {
+      "ticket": 2,
+      "provider": "openai",
+      "stage": "writer-gpt-6-luna",
+      "nanodollars": 930175,
+      "prompt": 6990,
+      "completion": 113
+    },
+    {
+      "ticket": 3,
+      "provider": "openai",
+      "stage": "writer-gpt-6-luna",
+      "nanodollars": 897800,
+      "prompt": 6943,
+      "completion": 60
+    },
+    {
+      "ticket": 4,
+      "provider": "openai",
+      "stage": "writer-gpt-6-luna",
+      "nanodollars": 895800,
+      "prompt": 6687,
+      "completion": 120
+    },
+    {
+      "ticket": 5,
+      "provider": "openai",
+      "stage": "writer-gpt-6-luna",
+      "nanodollars": 986800,
+      "prompt": 6611,
+      "completion": 321
+    },
+    {
+      "ticket": 6,
+      "provider": "openai",
+      "stage": "writer-gpt-6-luna",
+      "nanodollars": 933800,
+      "prompt": 6647,
+      "completion": 206
+    },
+    {
+      "ticket": 7,
+      "provider": "openai",
+      "stage": "writer-gpt-6-luna",
+      "nanodollars": 944550,
+      "prompt": 6597,
+      "completion": 240
+    },
+    {
+      "ticket": 8,
+      "provider": "openai",
+      "stage": "writer-gpt-6-luna",
+      "nanodollars": 854800,
+      "prompt": 6419,
+      "completion": 105
+    },
+    {
+      "ticket": 9,
+      "provider": "openai",
+      "stage": "writer-gpt-6-luna",
+      "nanodollars": 940175,
+      "prompt": 5474,
+      "completion": 512
+    },
+    {
+      "ticket": 10,
+      "provider": "openai",
+      "stage": "writer-gpt-6-luna",
+      "nanodollars": 3903500,
+      "prompt": null,
+      "completion": null
+    },
+    {
+      "ticket": 11,
+      "provider": "openai",
+      "stage": "writer-gpt-6-luna",
+      "nanodollars": 4400875,
+      "prompt": null,
+      "completion": null
+    },
+    {
+      "ticket": 12,
+      "provider": "openai",
+      "stage": "writer-gpt-6-luna",
+      "nanodollars": 818800,
+      "prompt": 6159,
+      "completion": 98
+    },
+    {
+      "ticket": 13,
+      "provider": "openai",
+      "stage": "writer-gpt-6-luna",
+      "nanodollars": 799050,
+      "prompt": 5841,
+      "completion": 138
+    },
+    {
+      "ticket": 14,
+      "provider": "openai",
+      "stage": "writer-gpt-6-luna",
+      "nanodollars": 863925,
+      "prompt": 6636,
+      "completion": 69
+    },
+    {
+      "ticket": 15,
+      "provider": "openai",
+      "stage": "writer-gpt-6-luna",
+      "nanodollars": 894675,
+      "prompt": 6742,
+      "completion": 104
+    },
+    {
+      "ticket": 16,
+      "provider": "openai",
+      "stage": "writer-gpt-6-luna",
+      "nanodollars": 883550,
+      "prompt": 6717,
+      "completion": 88
+    },
+    {
+      "ticket": 17,
+      "provider": "openai",
+      "stage": "writer-gpt-6-luna",
+      "nanodollars": 910800,
+      "prompt": 6603,
+      "completion": 171
+    },
+    {
+      "ticket": 18,
+      "provider": "openai",
+      "stage": "writer-gpt-6-luna",
+      "nanodollars": 827550,
+      "prompt": 5993,
+      "completion": 157
+    }
+  ],
+  "metrics": {
+    "kinds": {
+      "acknowledged": 1,
+      "answer": 13,
+      "clarify": 2
+    },
+    "complete_calls": 12,
+    "literal_matches": 11,
+    "settled_usd": 0.0143588,
+    "unreceipted_bound_usd": 0.008304375,
+    "upper_usd": 0.022663175,
+    "r1c_checks": 28,
+    "r1c_failures": 0,
+    "timeouts": 1
+  }
+}

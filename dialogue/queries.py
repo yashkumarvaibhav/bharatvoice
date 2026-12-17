@@ -496,6 +496,40 @@ class Book:
         return ref
 
     def resolve(self, raw, caller, *, wire=False):
+        if (
+            wire
+            and isinstance(raw, dict)
+            and raw.get("family") == "transfer"
+            and not raw.get("reset")
+        ):
+            from dialogue.calculation import requested
+
+            # A bare comparison names only the new channel. Preserve the single
+            # previous direction and amount even if the proposed refs are invalid.
+            prior = self.choices("transfer")
+            if (
+                len(prior) == 1
+                and requested(caller) == "lowest"
+                and not re.search(
+                    r"\d|inward|outward|send|receiv|भेज|पाने|bhej",
+                    rate_slots.digits(number_words(caller)),
+                )
+            ):
+                named = set(re.findall(r"\b(?:imps|neft|rtgs)\b", caller.casefold()))
+                ref, old = next(iter(prior.items()))
+                if (
+                    len(named) == 1
+                    and old.get("channel") in domains("transfer")["channel"] - named
+                    and old.get("amount")
+                    and old.get("direction")
+                ):
+                    raw = {
+                        "family": "transfer",
+                        "operation": "revise",
+                        "ref": ref,
+                        "fact": "fee",
+                        "shared": {"channel": [named.pop(), caller]},
+                    }
         q = Query.model_validate(raw)
         if (
             wire

@@ -94,7 +94,7 @@ def quantity(r, q):
         ) and not (noun == "transaction" and r["product"] == "transfer"):
             continue
         matches = re.findall(
-            r"(?<![₹\d])\b(\d{1,3}) (?:(?:successful|reward|physical|duplicate[ds]?|paper|extra|separate|alag|सफल|डुप्लीकेट|डुप्लिकेट|फिजिकल|अलग) )*(?:"
+            r"(?<![₹\d])\b(\d{1,3}) (?:(?:successful|reward|physical|credit card|क्रेडिट कार्ड|duplicate[ds]?|paper|extra|separate|alag|सफल|डुप्लीकेट|डुप्लिकेट|फिजिकल|अलग) )*(?:"
             + forms
             + r")(?![\wऀ-ॣ])",
             digits(number_words(q)),
