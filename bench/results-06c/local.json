@@ -1,0 +1,452 @@
+{
+  "bank": "SIMULATED",
+  "runtime": "fbeaff271c74f444d420ea71958828ce1ae375ce",
+  "fake_widths": [
+    360,
+    390,
+    768,
+    1024,
+    1280,
+    1440,
+    1920
+  ],
+  "origin": "https://bharatvoice.localhost",
+  "caller": "Gnani stock TTS via Chrome synthetic microphone",
+  "caps": {
+    "daily_cents": 5,
+    "total_cents": 5,
+    "gnani_credits": 10
+  },
+  "preflight": "Two greeting-only starts. Caller synthesis arguments reversed before any user utterance. All charges included.",
+  "calls": [
+    {
+      "lang": "en",
+      "q": "What is my primary savings account balance?",
+      "turns": [
+        {
+          "kind": "verify",
+          "language": "en",
+          "text": "Sure, to help with your account balance, I need to verify you first. Please enter your code on the secure keypad.",
+          "sources": [],
+          "ms": 14428
+        },
+        {
+          "kind": "read",
+          "language": "en",
+          "text": "Account ending 0001 has ₹946213.",
+          "sources": [],
+          "verify_to_pcm_ms": 1107
+        }
+      ],
+      "mic_paused": true
+    },
+    {
+      "lang": "en",
+      "q": "What is the minimum tenure for a fixed deposit?",
+      "turns": [
+        {
+          "kind": "answer",
+          "language": "en",
+          "text": "The minimum deposit for the FD is Rs 1,000.",
+          "sources": [
+            "casa-t28-1"
+          ],
+          "ms": null
+        }
+      ]
+    },
+    {
+      "lang": "hi",
+      "q": "सावधि जमा की न्यूनतम अवधि कितनी है?",
+      "turns": [
+        {
+          "kind": "answer",
+          "language": "hi",
+          "text": "FD के लिए न्यूनतम जमा राशि Rs 1,000 है।",
+          "sources": [
+            "casa-t28-1"
+          ],
+          "ms": null
+        }
+      ]
+    },
+    {
+      "lang": "hinglish",
+      "q": "फिक्स्ड डिपॉजिट का मैक्सिमम टेन्योर कितना है?",
+      "turns": [
+        {
+          "kind": "answer",
+          "language": "hi",
+          "text": "FD के लिए अवधि 7 दिन से 10 साल है।",
+          "sources": [
+            "casa-p948"
+          ],
+          "ms": null
+        }
+      ]
+    }
+  ],
+  "metrics": {
+    "ms": "Browser end-of-speech-to-reply. Null when claims played before the final view.",
+    "verify_to_pcm_ms": "Browser WSS verification send to first incoming PCM."
+  },
+  "audit": [
+    "1|2026-12-17 10:32:25.337807+00|call_ended|",
+    "2|2026-12-17 10:32:55.185484+00|call_ended|",
+    "3|2026-12-17 10:33:47.354293+00|proposal|",
+    "4|2026-12-17 10:33:47.355669+00|policy_decision|",
+    "5|2026-12-17 10:33:47.38061+00|dialogue|en",
+    "6|2026-12-17 10:33:47.383973+00|question_outcome|",
+    "7|2026-12-17 10:33:50.734343+00|verification_attempt|",
+    "8|2026-12-17 10:33:50.986519+00|verification_result|",
+    "9|2026-12-17 10:33:50.987432+00|policy_decision|",
+    "10|2026-12-17 10:33:50.99936+00|proposal|",
+    "11|2026-12-17 10:33:51.001443+00|bank_call|",
+    "12|2026-12-17 10:33:51.006863+00|bank_result|",
+    "13|2026-12-17 10:33:51.007497+00|policy_decision|",
+    "14|2026-12-17 10:33:51.012024+00|dialogue|en",
+    "15|2026-12-17 10:33:51.014375+00|question_outcome|",
+    "16|2026-12-17 10:33:55.826292+00|call_ended|",
+    "17|2026-12-17 10:34:16.226178+00|kb_version|",
+    "18|2026-12-17 10:34:16.228734+00|dialogue|en",
+    "19|2026-12-17 10:34:16.232406+00|question_outcome|",
+    "20|2026-12-17 10:34:19.83081+00|call_ended|",
+    "21|2026-12-17 10:34:41.279108+00|kb_version|",
+    "22|2026-12-17 10:34:41.283016+00|dialogue|hi",
+    "23|2026-12-17 10:34:41.285305+00|question_outcome|",
+    "24|2026-12-17 10:34:44.241342+00|call_ended|",
+    "25|2026-12-17 10:35:04.393073+00|kb_version|",
+    "26|2026-12-17 10:35:04.398118+00|dialogue|hi",
+    "27|2026-12-17 10:35:04.401224+00|question_outcome|",
+    "28|2026-12-17 10:35:07.265568+00|call_ended|"
+  ],
+  "charges": [
+    {
+      "ticket": 1,
+      "day": "2026-12-17",
+      "provider": "openai",
+      "stage": "writer-gpt-6-luna",
+      "cost": 4435500,
+      "prompt": null,
+      "completion": null
+    },
+    {
+      "ticket": 2,
+      "day": "2026-12-17",
+      "provider": "openai",
+      "stage": "writer-gpt-6-luna",
+      "cost": 884925,
+      "prompt": 6888,
+      "completion": 48
+    },
+    {
+      "ticket": 3,
+      "day": "2026-12-17",
+      "provider": "openai",
+      "stage": "writer-gpt-6-luna",
+      "cost": 104650,
+      "prompt": 6888,
+      "completion": 71
+    },
+    {
+      "ticket": 4,
+      "day": "2026-12-17",
+      "provider": "openai",
+      "stage": "writer-gpt-6-luna",
+      "cost": 918425,
+      "prompt": 6896,
+      "completion": 113
+    },
+    {
+      "ticket": 5,
+      "day": "2026-12-17",
+      "provider": "openai",
+      "stage": "writer-gpt-6-luna",
+      "cost": 792050,
+      "prompt": 5845,
+      "completion": 123
+    }
+  ],
+  "speech": {
+    "nano_totals": {
+      "gnani": 1580422224
+    },
+    "calls": [
+      {
+        "ticket": 1,
+        "provider": "gnani",
+        "stage": "tts",
+        "units": 6,
+        "reserved": 10800000,
+        "cost": 10800000,
+        "scope": null,
+        "status": "settled",
+        "demo_ticket": null
+      },
+      {
+        "ticket": 2,
+        "provider": "gnani",
+        "stage": "tts",
+        "units": 65,
+        "reserved": 117000000,
+        "cost": 117000000,
+        "scope": null,
+        "status": "settled",
+        "demo_ticket": null
+      },
+      {
+        "ticket": 3,
+        "provider": "gnani",
+        "stage": "tts",
+        "units": 6,
+        "reserved": 10800000,
+        "cost": 10800000,
+        "scope": null,
+        "status": "settled",
+        "demo_ticket": null
+      },
+      {
+        "ticket": 4,
+        "provider": "gnani",
+        "stage": "tts",
+        "units": 65,
+        "reserved": 117000000,
+        "cost": 117000000,
+        "scope": null,
+        "status": "settled",
+        "demo_ticket": null
+      },
+      {
+        "ticket": 5,
+        "provider": "gnani",
+        "stage": "tts",
+        "units": 6,
+        "reserved": 10800000,
+        "cost": 10800000,
+        "scope": null,
+        "status": "settled",
+        "demo_ticket": null
+      },
+      {
+        "ticket": 6,
+        "provider": "gnani",
+        "stage": "tts",
+        "units": 65,
+        "reserved": 117000000,
+        "cost": 117000000,
+        "scope": null,
+        "status": "settled",
+        "demo_ticket": null
+      },
+      {
+        "ticket": 7,
+        "provider": "gnani",
+        "stage": "tts",
+        "units": 43,
+        "reserved": 77400000,
+        "cost": 77400000,
+        "scope": null,
+        "status": "settled",
+        "demo_ticket": null
+      },
+      {
+        "ticket": 8,
+        "provider": "gnani",
+        "stage": "asr",
+        "units": 90112,
+        "reserved": 172266667,
+        "cost": 15644445,
+        "scope": null,
+        "status": "settled",
+        "demo_ticket": null
+      },
+      {
+        "ticket": 9,
+        "provider": "gnani",
+        "stage": "tts",
+        "units": 68,
+        "reserved": 122400000,
+        "cost": 122400000,
+        "scope": null,
+        "status": "settled",
+        "demo_ticket": null
+      },
+      {
+        "ticket": 10,
+        "provider": "gnani",
+        "stage": "tts",
+        "units": 44,
+        "reserved": 79200000,
+        "cost": 79200000,
+        "scope": null,
+        "status": "settled",
+        "demo_ticket": null
+      },
+      {
+        "ticket": 11,
+        "provider": "gnani",
+        "stage": "tts",
+        "units": 6,
+        "reserved": 10800000,
+        "cost": 10800000,
+        "scope": null,
+        "status": "settled",
+        "demo_ticket": null
+      },
+      {
+        "ticket": 12,
+        "provider": "gnani",
+        "stage": "tts",
+        "units": 65,
+        "reserved": 117000000,
+        "cost": 117000000,
+        "scope": null,
+        "status": "settled",
+        "demo_ticket": null
+      },
+      {
+        "ticket": 13,
+        "provider": "gnani",
+        "stage": "tts",
+        "units": 47,
+        "reserved": 84600000,
+        "cost": 84600000,
+        "scope": null,
+        "status": "settled",
+        "demo_ticket": null
+      },
+      {
+        "ticket": 14,
+        "provider": "gnani",
+        "stage": "asr",
+        "units": 102400,
+        "reserved": 172266667,
+        "cost": 17777778,
+        "scope": null,
+        "status": "settled",
+        "demo_ticket": null
+      },
+      {
+        "ticket": 15,
+        "provider": "gnani",
+        "stage": "tts",
+        "units": 43,
+        "reserved": 77400000,
+        "cost": 77400000,
+        "scope": null,
+        "status": "settled",
+        "demo_ticket": null
+      },
+      {
+        "ticket": 16,
+        "provider": "gnani",
+        "stage": "tts",
+        "units": 7,
+        "reserved": 12600000,
+        "cost": 12600000,
+        "scope": null,
+        "status": "settled",
+        "demo_ticket": null
+      },
+      {
+        "ticket": 17,
+        "provider": "gnani",
+        "stage": "tts",
+        "units": 67,
+        "reserved": 120600000,
+        "cost": 120600000,
+        "scope": null,
+        "status": "settled",
+        "demo_ticket": null
+      },
+      {
+        "ticket": 18,
+        "provider": "gnani",
+        "stage": "tts",
+        "units": 35,
+        "reserved": 63000000,
+        "cost": 63000000,
+        "scope": null,
+        "status": "settled",
+        "demo_ticket": null
+      },
+      {
+        "ticket": 19,
+        "provider": "gnani",
+        "stage": "asr",
+        "units": 115712,
+        "reserved": 172266667,
+        "cost": 20088889,
+        "scope": null,
+        "status": "settled",
+        "demo_ticket": null
+      },
+      {
+        "ticket": 20,
+        "provider": "gnani",
+        "stage": "tts",
+        "units": 39,
+        "reserved": 70200000,
+        "cost": 70200000,
+        "scope": null,
+        "status": "settled",
+        "demo_ticket": null
+      },
+      {
+        "ticket": 21,
+        "provider": "gnani",
+        "stage": "tts",
+        "units": 7,
+        "reserved": 12600000,
+        "cost": 12600000,
+        "scope": null,
+        "status": "settled",
+        "demo_ticket": null
+      },
+      {
+        "ticket": 22,
+        "provider": "gnani",
+        "stage": "tts",
+        "units": 76,
+        "reserved": 136800000,
+        "cost": 136800000,
+        "scope": null,
+        "status": "settled",
+        "demo_ticket": null
+      },
+      {
+        "ticket": 23,
+        "provider": "gnani",
+        "stage": "tts",
+        "units": 45,
+        "reserved": 81000000,
+        "cost": 81000000,
+        "scope": null,
+        "status": "settled",
+        "demo_ticket": null
+      },
+      {
+        "ticket": 24,
+        "provider": "gnani",
+        "stage": "asr",
+        "units": 96256,
+        "reserved": 172266667,
+        "cost": 16711112,
+        "scope": null,
+        "status": "settled",
+        "demo_ticket": null
+      },
+      {
+        "ticket": 25,
+        "provider": "gnani",
+        "stage": "tts",
+        "units": 34,
+        "reserved": 61200000,
+        "cost": 61200000,
+        "scope": null,
+        "status": "settled",
+        "demo_ticket": null
+      }
+    ]
+  }
+}

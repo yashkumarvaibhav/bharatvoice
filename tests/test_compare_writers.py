@@ -233,6 +233,7 @@ def test_product_path_records_recovery_and_fallback(monkeypatch):
 
 def test_hosted_call_matches_product_conversation(monkeypatch, simulation, db):
     from app import live
+    from dialogue import hedge
     from scripts.benchmark import rubrics
     from scripts.benchmark.compare_writers import evaluation_writer
 
@@ -240,6 +241,8 @@ def test_hosted_call_matches_product_conversation(monkeypatch, simulation, db):
     monkeypatch.setenv("DATABASE_URL", dsn)
     monkeypatch.delenv("BV_KB_DSN", raising=False)
     monkeypatch.setenv("DIALOGUE", "cascade")
+    monkeypatch.setenv("META_MODEL_API_KEY", "synthetic-only")
+    monkeypatch.delenv("BV_HEDGE_SECONDS", raising=False)
     hosted = live.open_call(b"x" * 32)
     model = evaluation_writer("product", "luna-low", "compact", dsn, 30)
     sessions = []
@@ -261,6 +264,8 @@ def test_hosted_call_matches_product_conversation(monkeypatch, simulation, db):
             writer.knowledge_mode,
             writer.kb_dsn,
             writer.writer_deadline,
+            hedge.delay(writer),
+            getattr(writer, "structured_queries", writer.knowledge_mode == "compact"),
             getattr(writer, "comparison_writer", None),
         )
 
@@ -284,6 +289,8 @@ def test_hosted_call_matches_product_conversation(monkeypatch, simulation, db):
             "compact",
             dsn,
             cache_writer.LIMIT,
+            3.5,
+            True,
             None,
         )
     finally:

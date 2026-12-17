@@ -2,11 +2,78 @@
 
 The source is public. Keep the runtime checkout, credentials, images and database private.
 
-## D-071 public answer fallback
+## 06c · Owner and orchestrator redeploy
 
-Before deploying this revision, supply a dedicated demo Meta credential as the SSM SecureString `/bharatvoice/meta-model-api-key` in `ap-south-1` through the approved secret-management process. Keep the value out of Git, command arguments, logs and the image. The [boot script](../infra/stack.yaml) decrypts it at start and exports `META_MODEL_API_KEY` to [Compose](../compose.production.yaml). The existing role covers the parameter prefix. An existing instance needs the updated boot script and app image before a restart will deliver this key. The updated boot script requires the parameter. The historical five-parameter provisioning and teardown helpers do not manage this separately supplied SecureString. Include it in the owner's final rotation and cleanup inventory.
+Use the reviewed, pushed commit on the laptop. No CloudFormation update or new host is needed.
+The existing instance retains its original user data. Starting EC2 directly can still launch the
+legacy build with the old allowance before the first SSM update. Keep invitations private and
+withdraw access during migration. If previously shared, rotate the invitation while stopped
+using the instructions below before starting. Confirm backup and compatibility of the retained
+PostgreSQL 16 volume before the first move from Alpine to pgvector. Preserve all volumes.
 
-The hosted primary still uses `OPENAI_API_KEY_DEMO`. Both writers share the hosted lifetime and daily ledger. Without a Meta key in local Compose, a primary outage goes directly to safe handoff. Keep all provider keys unset with fake speech. No live credential rotation or host change was performed for this step.
+### Install provider keys once or rotate them
+
+Use the existing Mumbai TeamDeveloper SSO profile with CLI history disabled. The two mode-600
+owner files under `~/.config/aureka/` must each contain just the named assignment, on one line.
+Use a private editor or secret manager. Never paste values into a command.
+
+| Owner file | Assignment | Standard SecureString |
+|---|---|---|
+| gnani-api-key.env | GNANI_API_KEY | /bharatvoice/gnani-api-key |
+| meta-model-api-key.env | META_MODEL_API_KEY | /bharatvoice/meta-model-api-key |
+
+```bash
+set +x
+export AWS_PROFILE=aureka AWS_REGION=ap-south-1 AWS_PAGER=''
+aws sso login --profile aureka
+python3 infra/demo.py status
+# With the host stopped and both provider uploads approved
+python3 infra/provision.py providers
+```
+
+This calls `aws ssm put-parameter --type SecureString --tier Standard --name /bharatvoice/<name> --value file:///dev/shm/…/<name>`
+for each raw value using private temporary files, the project tags on create and `--overwrite`
+on an existing SecureString. The temporary directory is removed on exit. Existing OpenAI demo,
+invitation and control parameters stay in place. The instance role decrypts all three provider
+keys after the build. Only the app service receives them. Keep Docker access privileged.
+The original five-parameter teardown leaves these two separately managed keys in place.
+Include both in owner-approved final retirement.
+
+### Start, smoke and stop
+
+From a clean checkout at the approved SHA, check the current lifetime ledger before setting
+the caps. The owner must supply whole USD cents with 0 ≤ daily ≤ total ≤ 100000.
+Total includes all previous windows on this volume. The daily limit uses UTC.
+Plain `python3 infra/demo.py up` uses 0/0, enabling health checks but refusing paid calls.
+For a live window run the following in Bash with the approved shell variables set.
+The first live start on an unindexed volume also needs explicit approval for embedding costs.
+Add `--index-kb` only for that approved build. It uses the same demo key and ledger and skips
+an unchanged index. A missing or stale index blocks positive-cap startup before Caddy.
+
+```bash
+git rev-parse HEAD
+python3 infra/demo.py up --daily-cents "${DAILY_CENTS:?owner approval required}" \
+  --total-cents "${TOTAL_CENTS:?owner approval required}" --index-kb
+# On later windows with a current index use the same up command without --index-kb.
+curl -fsS --resolve bharatvoice.yashkumarvaibhav.in:443:3.109.250.178 \
+  https://bharatvoice.yashkumarvaibhav.in/healthz
+curl -fsS https://bharatvoice.yashkumarvaibhav.in/healthz
+curl -fsS https://bharatvoice.yashkumarvaibhav.in/softphone -o /dev/null
+python3 infra/demo.py status
+# Only during an approved live window, check a synthetic call in /softphone.
+# End the call, check the ledger, then stop even if any check failed.
+python3 infra/demo.py status
+python3 infra/demo.py down
+python3 infra/demo.py status
+```
+
+`up` interrupts active calls. It sends the nonsecret launcher from the committed stack template
+over SSM, fetches the pinned public Git commit over HTTPS, rebuilds before decrypting credentials,
+enables vector in the demo database and recreates the app with Gnani speech and a two-hour
+invitation. It checks the revision, running image, required key presence, caps and public health.
+The root-only window file under /run is consumed once. An ordinary subsequent service start
+defaults to zero. A failed start may leave EC2 running. Always run `down` and verify stopped.
+Do not rerun the initial provisioning command on this host.
 
 ## D-063 public KB index
 
@@ -29,9 +96,9 @@ When the organiser publishes a new corpus, review the passages and the verified 
 
 [Public landing](https://bharatvoice.yashkumarvaibhav.in/) · [Softphone](https://bharatvoice.yashkumarvaibhav.in/softphone) · [Deployment evidence and exceptions](reports/06b-aws-deploy.md)
 
-Use synthetic scenarios only. The instance normally stays **stopped**. Starting it spends AWS credit and reopens the invitation for two hours. Speech spends the remaining allowance of the same 50-cent lifetime ledger. Check approval before any new paid session. Stopping the host preserves the encrypted database, ledger and certificate. EBS and the retained public IPv4 still incur charges.
+Use synthetic scenarios only. The instance normally stays **stopped**. Starting it spends AWS credit. See the 06c window controls above for provider allowances. Check approval before any new paid session. Stopping the host preserves the encrypted database, ledger and certificate. EBS and the retained public IPv4 still incur charges.
 
-### Operate from the laptop
+### Closed start and private console
 
 From the repository root use Python 3.12, curl, AWS CLI v2 with the existing Mumbai TeamDeveloper SSO profile and the [Session Manager plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/install-plugin-debian-and-ubuntu.html). Keep shell tracing and CLI history off. Run each command when needed.
 
@@ -78,7 +145,7 @@ python3 infra/demo.py up
 
 ### Teardown
 
-Preview only with `python3 infra/demo.py teardown`. The default path performs read-only checks. **Irreversible** final cleanup requires separate owner approval. Export evidence first. The execution command removes the stack including the encrypted root volume, waits for deletion, deletes the five named SecureStrings and releases the approved EIP. Then revoke the matching GitHub deploy key, retire the owner's DNS record and invitation, and verify billing again the next day. The commands below document that future operation.
+Preview only with `python3 infra/demo.py teardown`. The default path performs read-only checks. **Irreversible** final cleanup requires separate owner approval. Export evidence first. After the separate 06c provider cleanup, the execution command removes the stack including the encrypted root volume, waits for deletion, deletes the five named SecureStrings and releases the approved EIP. Then revoke the matching GitHub deploy key, retire the owner's DNS record and invitation, and verify billing again the next day. The commands below document that future operation.
 
 ```sh
 python3 infra/demo.py down
@@ -87,9 +154,9 @@ gh api --method DELETE repos/yashkumarvaibhav/bharatvoice/keys/173252017
 aws budgets describe-budget --account-id 232680382413 --budget-name Team-Budget-100USD --query Budget.CalculatedSpend
 ```
 
-### Initial deployment record
+### Historical 06b initial deployment record
 
-Only for the original, empty deployment. Do not reprovision an existing stack. The read-only deploy key was registered with gh. Its private half was uploaded through tmpfs to SecureString. The EC2 role reads the key into a short-lived SSH agent for **outbound Git only** with a [pinned GitHub host key](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints). No inbound SSH. A sparse clone fetches the reviewed runtime files at one revision. On each boot systemd starts Docker and refreshes environment values from SSM. A push alone does not update the checkout. See the report for first-boot fixes and post-create tags.
+Historical commands only. The current bootstrap uses public HTTPS and requires both additional provider keys. Do not reprovision an existing stack. The read-only deploy key was registered with gh. Its private half was uploaded through tmpfs to SecureString. The EC2 role reads the key into a short-lived SSH agent for **outbound Git only** with a [pinned GitHub host key](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints). No inbound SSH. A sparse clone fetches the reviewed runtime files at one revision. On each boot systemd starts Docker and refreshes environment values from SSM. A push alone does not update the checkout. See the report for first-boot fixes and post-create tags.
 
 ```sh
 python3 infra/provision.py provision
@@ -120,7 +187,7 @@ For an interactive local session, use an isolated project and the same shell for
 ```sh
 export COMPOSE_FILE=compose.production.yaml COMPOSE_PROJECT_NAME=bv-local
 export SITE=bharatvoice.localhost ISSUER=internal BIND_IP=127.0.0.1
-export DEMO_ORIGINS="https://$SITE" SPEECH=fake OPENAI_API_KEY_DEMO= GNANI_API_KEY=
+export DEMO_ORIGINS="https://$SITE" SPEECH=fake OPENAI_API_KEY_DEMO= GNANI_API_KEY= META_MODEL_API_KEY=
 export DEMO_EXPIRES_AT="$(date -u -d '+1 hour' +%FT%TZ)"
 export HMAC_KEY="$(openssl rand -hex 32)" KEYPAD_KEY="$(openssl rand -hex 32)"
 docker compose up --build -d --wait
@@ -134,7 +201,7 @@ Use that public CA only in a disposable browser profile. Discard the profile and
 
 Use the laptop commands above for the Mumbai host. Review the organiser manual before any AWS action. The [06b report](reports/06b-aws-deploy.md) maps the deployment to the applicable rules.
 
-Inject secrets into the app environment at runtime through the 06b launcher. No build args, command-line values, shell history, environment dumps or printed Compose configuration. Restrict Docker access as privileged. Persistent state and certificates must remain on the same encrypted disk across replacements.
+Inject secrets into the app environment at runtime through the 06c launcher. No build args, command-line values, shell history, environment dumps or printed Compose configuration. Restrict Docker access as privileged. Persistent state and certificates must remain on the same encrypted disk across replacements.
 
 | Variable | Value or default |
 |---|---|
@@ -152,7 +219,7 @@ Inject secrets into the app environment at runtime through the 06b launcher. No 
 | SITE, ISSUER, BIND_IP | Defaults `bharatvoice.yashkumarvaibhav.in`, `acme`, `0.0.0.0`. Override together with DEMO_ORIGINS for local use |
 | DATABASE_URL | Set by Compose for the demo role and shared Unix socket. The database has no network interface for clients |
 
-Before live use, arrange environment delivery of `GNANI_API_KEY` through the approved secrets process. The existing AWS bootstrap has not been updated for Gnani. Never place a value in a file, image or command line. OpenAI fallback reservations and the writer share `/state/demo.sqlite3` and its daily and lifetime USD caps. All routed speech, including the same OpenAI charges, is recorded in `/state/.local/state/bharatvoice/02d.sqlite3` with the existing 500-credit Gnani ceiling. Preserve the state volume between restarts.
+OpenAI fallback reservations and the writer share `/state/demo.sqlite3` and its daily and lifetime USD caps. All routed speech, including the same OpenAI charges, is recorded in `/state/.local/state/bharatvoice/02d.sqlite3` with the existing 500-credit Gnani ceiling. Preserve the state volume between restarts.
 
 ## Host internals for a manually configured rehearsal
 
@@ -178,4 +245,4 @@ Expect a healthy app, JSON with status ok and bank SIMULATED, and 1742 transacti
 
 Every socket has a fresh SIMULATED identity and private PostgreSQL temporary tables. The verifier digest is copied from the first seed. All debit switches start enabled for the change-of-mind demo. Hang-up discards proofs, pending actions and control changes. Only synthetic bank rows, scoped write receipts, categorical audit and queue events, verifier material, certificates and cost metadata persist. There is no application audio or transcript archive. In paid mode, Gnani receives microphone audio including unsolicited speech and trusted speech text. OpenAI receives redacted product requests and can receive the audio or trusted speech text on a speech fallback. The existing browser disclosure still names only OpenAI. Review that disclosure before a hosted release. For cache-tier fallback, Meta receives the public KB, filtered product question and recent public exchanges. Provider retention is outside this app's control.
 
-The single SQLite ledger reserves before provider requests, in integer nanodollars. It retains failed and uncertain charges. See the [04c rate assumptions](reports/04c-latency-cascade.md#provider-preflight). Model usage settles against a conservative token bound. Recognition reserves 31 seconds per stream and synthesis reserves by character, including prefetch. Caps apply to this app's reservations. Recheck rates before paid operation and keep the provider project exclusive. A quota or session limit ends the call with a friendly message. Other failures offer reconnect. Reconnecting always starts unverified.
+The shared USD ledger reserves before provider requests, in integer nanodollars. It retains failed and uncertain charges. See the [04c rate assumptions](reports/04c-latency-cascade.md#provider-preflight). Model usage settles against a conservative token bound. Recognition reserves 31 seconds per stream and synthesis reserves by character, including prefetch. Caps apply to this app's reservations. Recheck rates before paid operation and keep the provider project exclusive. A quota or session limit ends the call with a friendly message. Other failures offer reconnect. Reconnecting always starts unverified.

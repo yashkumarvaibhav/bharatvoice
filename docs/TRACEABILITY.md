@@ -52,6 +52,12 @@ J1–J6, G1–G4, D1, D3–D5 and E2 in part. See the [stack](../infra/stack.yam
 and [hosted screens](reports/06b-sheet.jpg). Public traffic used the retained EIP with
 hostname verification. See the report for DNS, IAM and CI limitations.
 
+[06c SIMULATED local redeploy rehearsal](reports/06c-redeploy.md) covers T1–T4, M3–M4,
+G2, D3–D5 and E2 in part. See [operator commands](DEPLOY.md), [launcher tests](../tests/test_deploy.py),
+[writer parity](../tests/test_compare_writers.py), [browser evidence](../bench/results-06c/local.json)
+and [fake browser states](reports/06c-sheet.jpg). Two public replies missed the requested attribute.
+Public first-audio timings and AWS validation remain open.
+
 [07 evaluation for judges](EVALUATION.md) covers T1–T6, M2–M7, J1–J6, E1–E2, G1–G5 and D5–D6.
 See [methods and limits](reports/07-benchmark.md), [measured results](../bench/results-07/summary.json),
 [security receipts](../bench/results-07/security.json) and [live handoff](../bench/results-07/d6.json).
