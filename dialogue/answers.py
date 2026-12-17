@@ -23,6 +23,7 @@ class Reply:
     citations: tuple[dict, ...] = ()
     bank: str = "SIMULATED"
     reason: str | None = None
+    public_gap: bool = False
 
 
 def say(lang, kind, en, hi, mix, queue=None, citations=()):

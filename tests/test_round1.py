@@ -140,3 +140,37 @@ def test_prose_pair(good, bad, pid):
     assert bind(claim, {}, f"Discount for {good}?", "en", [])[1] == [pid]
     with pytest.raises(Rejected, match="subject"):
         bind(claim, {}, f"Discount for {bad}?", "en", [])
+
+
+@pytest.mark.parametrize(
+    "lang,gap,specialist,identity,pending",
+    [
+        ("en", "published information", "specialist", "identity", "pending"),
+        ("hi", "प्रकाशित जानकारी", "विशेषज्ञ", "पहचान", "बाकी"),
+        ("hinglish", "Published information", "specialist", "pehchaan", "pending"),
+    ],
+)
+@pytest.mark.parametrize("public", [True, False])
+def test_receipt(caller, lang, gap, specialist, identity, pending, public):
+    from control.conversation import Conversation
+    from control.queue import Handoff
+    from dialogue.generation import Part
+    from dialogue.probe import offer
+    from dialogue.questions import Question
+    from dialogue.session import Session
+
+    plan = Conversation(Session(None, lang))
+    q = "Is a discount published?" if public else "What is my loan status?"
+    item = plan.review_plan(q, [Part(q, "not_in_kb", offer(lang, "Loans"))])[0]
+    plan.unresolved = [Question(1, q, False, "loan", team="Loans", checked=item.reply)]
+    queue = Handoff(caller.control, caller.entry.call_id)
+    intro = queue.observe(plan.transfer("Loans", [], {}))
+    assert (gap in intro.text) == public and (specialist in intro.text) == public
+    failed = queue.accept(available=False)
+    assert (
+        failed.kind == "receipt_pending"
+        and pending in failed.text
+        and identity not in failed.text
+    )
+    receipt = queue.accept()
+    assert receipt.kind == "acknowledged" and (identity in receipt.text) == (not public)

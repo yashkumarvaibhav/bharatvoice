@@ -23,7 +23,7 @@ from dialogue.questions import (
     topic,
 )
 from dialogue.refusals import forbidden
-from dialogue.rewrite import product_terms
+from dialogue.rewrite import private_query, product_terms
 from dialogue.routing import clarify, public_reference, public_scope, resolve_team
 from dialogue.session import Request, redact
 from dialogue.teams import canonical_team, team
@@ -431,7 +431,16 @@ class Conversation:
                 target = resolve_team(
                     span or part.question, self.state, holding=self.holding
                 )
-                reviewed.append(replace(part, reply=replace(part.reply, queue=target)))
+                reviewed.append(
+                    replace(
+                        part,
+                        reply=replace(
+                            part.reply,
+                            queue=target,
+                            public_gap=not private_query(span or caller),
+                        ),
+                    )
+                )
             else:
                 reviewed.append(part)
 
@@ -874,13 +883,23 @@ class Conversation:
             dict.fromkeys(i.topic for i in self.unresolved if i.team == target)
         )
         reason = ", ".join(topics) or "banking enquiry"
-        lines.append(
-            {
+        public_gap = bool(self.unresolved) and all(
+            not i.private and i.checked and i.checked.public_gap
+            for i in self.unresolved
+        )
+        if public_gap:
+            message = {
+                "en": f"The published information doesn’t specify that detail ({reason}). I’ll send your question to a specialist in {target}.",
+                "hi": f"प्रकाशित जानकारी में इस बात ({reason}) का ज़िक्र नहीं है। मैं आपका सवाल {target} के विशेषज्ञ को भेजती हूँ।",
+                "hinglish": f"Published information mein yeh detail ({reason}) nahi di gayi hai. Main aapka sawaal {target} ke specialist ko bhejti hoon.",
+            }
+        else:
+            message = {
                 "en": f"I’ll connect you to {target} for {reason}.",
                 "hi": f"{reason} के लिए आपको {target} से जोड़ती हूँ।",
                 "hinglish": f"{reason} ke liye aapko {target} se jodti hoon.",
-            }[self.session.language]
-        )
+            }
+        lines.append(message[self.session.language])
         for item in self.unresolved:
             # All unresolved topics are in the durable summary. Preserve
             # each topic's specialist separately from the recipient.
@@ -893,6 +912,7 @@ class Conversation:
             unique(lines),
             target,
             tuple(sources.values()),
+            public_gap=public_gap,
         )
 
     def distinct(self):

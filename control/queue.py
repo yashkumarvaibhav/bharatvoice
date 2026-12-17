@@ -83,7 +83,9 @@ class Handoff:
             ).fetchone()[0]
             if reply.queue:
                 self.control._audit(self.call, "transfer_offered", team)
-        self.offer = (event, team, reply.language) if reply.queue else None
+        self.offer = (
+            (event, team, reply.language, reply.public_gap) if reply.queue else None
+        )
         if reply.queue and reply.queue != team:
             return replace(
                 reply, text=team.join(reply.text.rsplit(reply.queue, 1)), queue=team
@@ -99,7 +101,7 @@ class Handoff:
             raise ValueError("Delivery requires independent commit")
         if not self.offer:
             raise ValueError("No active offer")
-        event, team, lang = self.offer
+        event, team, lang, public_gap = self.offer
         try:
             receipt = self._deliver(event, team, available)
             if (
@@ -122,6 +124,14 @@ class Handoff:
                 f"Receipt from {team} is pending. Would you like me to retry?",
                 f"{team} से पुष्टि बाकी है। फिर कोशिश करूँ?",
                 f"{team} ki receipt pending hai. Phir try karoon?",
+            )
+        if public_gap:
+            return say(
+                lang,
+                "acknowledged",
+                f"{team} received your question. You can ask another question while you wait.",
+                f"{team} को आपका सवाल मिल गया है। इस बीच आप और सवाल पूछ सकते हैं।",
+                f"{team} ko aapka sawaal mil gaya hai. Tab tak aap aur sawaal pooch sakte hain.",
             )
         return say(
             lang,
