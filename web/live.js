@@ -147,10 +147,9 @@ const live = {
   paint(current) {
     const active = !!current.endpoint
     const paused = current.state === 'keypad' || current.muted || !current.mic
-    const ended = ['acknowledged','receipt_pending'].includes(localPhone.current()?.kind)
     const chips = document.querySelectorAll('.chips .chip')
     chips[0].textContent = 'Live demo'
-    chips[2].textContent = !active ? 'Ready for speech' : paused || ended ? 'Listening paused' : 'Listening'
+    chips[2].textContent = !active ? 'Ready for speech' : paused ? 'Listening paused' : 'Listening'
     if (!active && current.state !== 'connecting') $('#detail').textContent = 'Use synthetic examples only. Never speak private details.'
     if (demoMode) {
       invitation.hidden = active || current.state === 'connecting'

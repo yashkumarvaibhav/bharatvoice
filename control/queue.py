@@ -1,4 +1,4 @@
-"""Trusted adapter for one terminal SIMULATED transfer per call."""
+"""Trusted adapter for durable SIMULATED transfers."""
 
 from dataclasses import replace
 from uuid import UUID, uuid4
@@ -76,10 +76,6 @@ class Handoff:
                 "confirm": "Confirmation needed",
             }.get(reply.kind, reply.kind)
         with self.control._serial(self.call):
-            if self.db.execute(
-                "SELECT 1 FROM transfer WHERE call_id=%s", (self.call,)
-            ).fetchone():
-                raise ValueError("Call already handed off")
             event = self.db.execute(
                 """INSERT INTO audit_event(call_id,event,detail,language,reason)
                 VALUES (%s,'dialogue',%s,%s,%s) RETURNING event_id""",
@@ -109,7 +105,7 @@ class Handoff:
             if (
                 isinstance(receipt, UUID)
                 and not self.db.execute(
-                    """SELECT 1 FROM transfer WHERE call_id=%s AND offer_id=%s
+                    """SELECT 1 FROM transfer t JOIN audit_event e ON e.event_id=t.offer_id WHERE e.call_id=%s AND offer_id=%s
                 AND team=%s AND receipt=%s""",
                     (self.call, event, team, receipt),
                 ).fetchone()
@@ -130,9 +126,9 @@ class Handoff:
         return say(
             lang,
             "acknowledged",
-            f"{team} received your request. The team will check your identity before helping. This call has ended.",
-            f"{team} को अनुरोध मिल गया है। टीम पहले आपकी पहचान जाँचेगी। यह कॉल समाप्त हो गई है।",
-            f"{team} queue ko aapki request mil gayi hai. Team aapki pehchaan verify karegi. Yeh call khatam ho gayi hai.",
+            f"{team} received your request. The team will check your identity before helping. You can ask another question while you wait.",
+            f"{team} को अनुरोध मिल गया है। टीम पहले आपकी पहचान जाँचेगी। इस बीच आप और सवाल पूछ सकते हैं।",
+            f"{team} queue ko aapki request mil gayi hai. Team aapki pehchaan verify karegi. Tab tak aap aur sawaal pooch sakte hain.",
         )
 
     def _deliver(self, event, team, available):
@@ -143,31 +139,51 @@ class Handoff:
                 WHERE call_id=%s AND event='dialogue' ORDER BY event_id DESC LIMIT 1""",
                 (call,),
             ).fetchone()
-            if latest != (event,):
+            if (
+                latest != (event,)
+                and not self.db.execute(
+                    """SELECT 1 FROM transfer t JOIN audit_event e ON e.event_id=t.offer_id
+                WHERE e.call_id=%s AND t.offer_id=%s AND t.team=%s AND t.receipt IS NULL""",
+                    (call, event, team),
+                ).fetchone()
+            ):
                 raise ValueError("Stale offer")
+            # The legacy table has one primary key per call. Subsequent
+            # tickets use their own key. offer_id links every ticket to
+            # the original call for audit, verification and assignment.
+            storage_key = (
+                uuid4()
+                if self.db.execute(
+                    "SELECT 1 FROM transfer WHERE call_id=%s", (call,)
+                ).fetchone()
+                else call
+            )
             created = self.db.execute(
                 """INSERT INTO transfer(call_id,offer_id,ticket,team,summary,verified)
                 SELECT %s,%s,%s,%s,%s,EXISTS(
                   SELECT 1 FROM verified_call JOIN keypad_credential USING(customer_id)
                   WHERE call_id=%s AND expires_at>clock_timestamp()
                   AND (locked_until IS NULL OR locked_until<=clock_timestamp()))
-                ON CONFLICT(call_id) DO NOTHING RETURNING ticket""",
-                (call, event, uuid4(), team, self.summary, call),
+                ON CONFLICT(offer_id) DO NOTHING RETURNING ticket""",
+                (storage_key, event, uuid4(), team, self.summary, call),
             ).fetchone()
             if created:
                 self.control._consume(call, invalidate=True)
                 self.control._audit(call, "transfer_requested", team, created[0])
-        return deliver(self.control, call, available=available)
+        return deliver(self.control, call, offer_id=event, available=available)
 
 
-def deliver(control, call, *, available=True):
+def deliver(control, call, *, offer_id=None, available=True):
     """Retry from durable state on reconnect. Commit receipt before returning it."""
     if control.conn.info.transaction_status != psycopg.pq.TransactionStatus.IDLE:
         raise ValueError("Delivery requires independent commit")
     with control._serial(call):
         row = control.conn.execute(
-            "SELECT ticket,receipt,team FROM transfer WHERE call_id=%s FOR UPDATE",
-            (call,),
+            """SELECT t.ticket,t.receipt,t.team FROM transfer t
+            JOIN audit_event e ON e.event_id=t.offer_id
+            WHERE e.call_id=%s AND (%s::bigint IS NULL OR t.offer_id=%s)
+            ORDER BY t.offer_id DESC LIMIT 1 FOR UPDATE OF t""",
+            (call, offer_id, offer_id),
         ).fetchone()
         if not row:
             raise ValueError("No transfer")
@@ -177,7 +193,7 @@ def deliver(control, call, *, available=True):
             if available:
                 receipt = uuid4()
                 control.conn.execute(
-                    "UPDATE transfer SET receipt=%s WHERE call_id=%s", (receipt, call)
+                    "UPDATE transfer SET receipt=%s WHERE ticket=%s", (receipt, ticket)
                 )
                 control._audit(call, "queue_acknowledged", team, receipt)
             else:
@@ -188,7 +204,7 @@ def deliver(control, call, *, available=True):
 def assign(conn, ticket, agent, *, release=False):
     with conn.transaction():
         row = conn.execute(
-            """SELECT call_id,agent FROM transfer WHERE ticket=%s
+            """SELECT e.call_id,t.agent FROM transfer t JOIN audit_event e ON e.event_id=t.offer_id WHERE ticket=%s
             AND receipt IS NOT NULL FOR UPDATE""",
             (ticket,),
         ).fetchone()

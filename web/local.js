@@ -32,7 +32,7 @@ const localPhone = (() => {
       session.language = result.language === 'hinglish' ? 'mix' : result.language
       const pause = ['verify','confirm'].includes(result.kind)
       if (window.liveMode) {
-        session.endpoint.capture(!pause && session.mic && !session.muted && !['acknowledged','receipt_pending'].includes(result.kind))
+        session.endpoint.capture(!pause && session.mic && !session.muted)
         session.show(pause ? 'keypad' : 'ready')
       } else if (pause !== (session.state === 'keypad')) session.keypad()
       else session.show(session.state)

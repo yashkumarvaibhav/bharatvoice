@@ -44,7 +44,7 @@ CAPTION_VOCABULARY = (
     "कितना क्रेडिट खाते डेबिट पैसा बचत बताओ बैलेंस ब्लॉक में मेरे हिंदी है"
 )
 WORDS = frozenset(CAPTION_VOCABULARY.split())
-PAUSED = {"verify", "confirm", "receipt_pending", "acknowledged"}
+PAUSED = {"verify", "confirm"}
 
 
 def caption(text):

@@ -125,18 +125,20 @@ def test_senior_binding_is_atomic(call, monkeypatch):
     assert call.session.provider.samples[-1]["outcomes"] == ["corrected_from_row"]
 
 
-def test_terminal_current_cursor_has_explicit_reply(call, monkeypatch):
+def test_queued_current_cursor_accepts_questions(call, monkeypatch):
     q = "is delivery tracking available for cards?"
-    requests = fake(monkeypatch, [draft(q, status="not_in_kb")])
+    from tests.test_cache_stream import QUESTION, VALID
+
+    requests = fake(monkeypatch, [draft(q, status="not_in_kb"), VALID, VALID])
     old = call.cursor
     view = call.step(old, "turn", q)
 
-    assert view["kind"] == "acknowledged" and "ended" in view["text"]
+    assert view["kind"] == "acknowledged" and "ended" not in view["text"]
     with pytest.raises(Stale):
         call.step(old, "turn", q)
-    assert "ended" in call.step(call.cursor, "turn", q)["text"]
-    assert "ended" in call.speech(call.cursor, q)["text"]
-    assert len(requests) == 1
+    assert call.step(call.cursor, "turn", QUESTION)["sources"]
+    assert call.speech(call.cursor, QUESTION)["sources"]
+    assert len(requests) == 3
 
 
 @pytest.mark.parametrize(

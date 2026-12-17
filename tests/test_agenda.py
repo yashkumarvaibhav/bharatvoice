@@ -69,11 +69,14 @@ def test_pending_is_not_a_receipt(caller):
     )
     receipt = call.step(call.cursor, "retry")
     assert receipt["outcomes"][0]["state"] == "transferred"
-    after = call.step(
-        call.cursor, "turn", "What is the FD rate? What is the loan limit?"
-    )
+    parts = [
+        draft("Vetta annual fee?", "rates-5-0-4:1"),
+        draft("Altura annual fee?", "rates-5-0-2:1"),
+    ]
+    with patch("dialogue.generation.completion", return_value={"parts": parts}):
+        after = call.step(call.cursor, "turn", "Vetta annual fee? Altura annual fee?")
     assert len(after["outcomes"]) == 2 and all(
-        e["reason"] == "call_closed" for e in after["outcomes"]
+        e["state"] == "answered" for e in after["outcomes"]
     )
     call.close()
 

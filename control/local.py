@@ -34,6 +34,8 @@ class LocalCall:
         self.expired = False
         self.offline = queue_offline_once
         self.accepted = False
+        self.queued_team = None
+        self.pending_offer = None
         self.phase = "ready"
         self.cursor = token_urlsafe()
 
@@ -140,11 +142,9 @@ class LocalCall:
             if (
                 not self.cursor
                 or cursor != self.cursor
-                or self.phase in {"verify", "confirm", "receipt_pending"}
+                or self.phase in {"verify", "confirm"}
             ):
                 raise Stale
-            if self.phase == "acknowledged":
-                return self._step(cursor, "turn", text)
             value, clarification = self.numbers.hear(
                 text, self.session.language, confidence
             )
@@ -158,19 +158,15 @@ class LocalCall:
             self.plan = Conversation(self.session)
         if not self.cursor or cursor != self.cursor:
             raise Stale
-        if self.phase == "acknowledged" and action == "turn":
-            # The durable transfer closes the call. Never replay a receipt,
-            # consume caller data or resume a private operation after delivery.
-            return self.view(
-                self.session.say(
-                    "acknowledged",
-                    "This call has ended after transfer. Please start a new call for another question.",
-                    "ट्रांसफ़र के बाद कॉल समाप्त हो गई है। अगले सवाल के लिए फिर कॉल करें।",
-                    "Transfer ke baad call khatam ho gayi hai. Agle sawaal ke liye nayi call kijiye.",
-                ),
-                include_plan=False,
-                unavailable=value,
-            )
+        if action in ("turn", "readback") and self.phase in (
+            "acknowledged",
+            "receipt_pending",
+        ):
+            self.handoff.offer = None
+            self.session.clear()
+            self.binding = None
+            self.plan.reset()
+            self.phase = "ready"
         if self.phase in ("acknowledged", "receipt_pending") and action != "retry":
             if action in {"verify", "confirm", "cancel"}:
                 notice = self.session.say(
@@ -211,6 +207,13 @@ class LocalCall:
                 response = self.view(self.handoff.observe(reply))
                 self.plan.reset()
                 return response
+        if action == "retry" and self.phase == "answer" and self.pending_offer:
+            self.handoff.offer = self.pending_offer
+            reply = self.handoff.accept()
+            if reply.kind == "acknowledged":
+                self.queued_team = self.pending_offer[1]
+                self.pending_offer = None
+            return self.view(reply, include_plan=False)
         if action in ("accept", "retry"):
             if (
                 not self.handoff.offer
@@ -265,7 +268,17 @@ class LocalCall:
                 ):
                     reply = self.plan.advance(self.session.turn(value))
                 else:
-                    reply = self.plan.start(value)
+                    if self.queued_team:
+                        # Publish only the final response with the queue notice.
+                        from voice.early import current_claim
+
+                        token = current_claim.set(None)
+                        try:
+                            reply = self.plan.start(value)
+                        finally:
+                            current_claim.reset(token)
+                    else:
+                        reply = self.plan.start(value)
             elif action == "verify" and self.phase == "verify":
                 reply = self.verify(value)
             elif action == "confirm" and self.phase == "confirm" and self.binding:
@@ -338,6 +351,21 @@ class LocalCall:
         if action in ("accept", "retry") and reply.kind == "acknowledged":
             for item in self.plan.unresolved:
                 item.outcome = "transfer"
+        if reply.kind == "receipt_pending":
+            self.pending_offer = self.handoff.offer
+        if reply.kind == "acknowledged":
+            if self.pending_offer == self.handoff.offer:
+                self.pending_offer = None
+            self.queued_team = self.handoff.offer[1]
+        elif self.queued_team and reply.kind == "answer" and reply.citations:
+            team = self.queued_team
+            notice = self.session.say(
+                "answer",
+                f"Your request is with {team}. Meanwhile,",
+                f"आपका अनुरोध {team} के पास है। इस बीच,",
+                f"Aapki request {team} ke paas hai. Tab tak,",
+            )
+            reply = replace(reply, text=notice.text + " " + reply.text)
         return self.view(reply)
 
     def view(self, reply, *, include_plan=True, unavailable=None):

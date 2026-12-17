@@ -131,3 +131,82 @@ def test_short_transfer_options(lang):
         raw = query("transfer", "fee", **fields)
         result = run(Book(), raw, "fixture", lang, wire=True)
         assert len(result.rows) == n and bool(result.field) == (not n)
+
+
+@pytest.mark.parametrize(
+    "lang,human,q",
+    [
+        ("en", "I want a human agent for my loan", "What is the personal loan tenure?"),
+        ("hi", "लोन विभाग से बात करनी है", "पर्सनल लोन की अवधि क्या है?"),
+        ("hinglish", "Loan team se baat karni hai", "Personal loan ka tenure kya hai?"),
+    ],
+)
+def test_public_after_queue(caller, db, lang, human, q):
+    from unittest.mock import patch
+
+    from control.local import LocalCall, Stale
+    from dialogue.llm import Model
+    from tests.test_cache_stream import CLAIM
+
+    call = LocalCall(caller.control, caller.entry.customer_id, lang)
+    call.session.provider = Model("openai")
+    call.session.cascade = True
+    try:
+        first = call.step(call.cursor, "turn", human)
+        assert first["kind"] == "acknowledged"
+        with patch(
+            "dialogue.generation.completion",
+            return_value={
+                "parts": [{"type": "public", "question": q, "claims": [CLAIM]}]
+            },
+        ):
+            view = call.step(call.cursor, "turn", q)
+        assert (
+            view["kind"] == "answer"
+            and first["team"] in view["text"]
+            and view["sources"]
+        ), view
+        second = call.step(call.cursor, "turn", "Connect me to Cards")
+        assert second["kind"] == "acknowledged" and second["ref"] != first["ref"]
+        assert db.execute(
+            "SELECT count(distinct receipt) FROM transfer t JOIN audit_event e ON e.event_id=t.offer_id WHERE e.call_id=%s",
+            (call.ids["call_id"],),
+        ).fetchone() == (2,)
+        call.session.cascade = False
+        assert (
+            call.step(call.cursor, "turn", "My primary savings balance")["kind"]
+            == "verify"
+        )
+    finally:
+        call.close()
+    with pytest.raises(Stale):
+        call.step(call.cursor, "turn", q)
+
+
+def test_pending_receipt_survives_public_question(caller):
+    from unittest.mock import patch
+
+    from control.local import LocalCall
+    from dialogue.llm import Model
+    from tests.test_cache_stream import CLAIM, QUESTION
+
+    call = LocalCall(
+        caller.control, caller.entry.customer_id, "en", queue_offline_once=True
+    )
+    call.session.cascade = True
+    call.session.provider = Model("openai")
+    try:
+        first = call.step(call.cursor, "turn", "I want a human agent for my loan")
+        assert first["kind"] == "receipt_pending"
+        with patch(
+            "dialogue.generation.completion",
+            return_value={
+                "parts": [{"type": "public", "question": QUESTION, "claims": [CLAIM]}]
+            },
+        ):
+            view = call.step(call.cursor, "turn", QUESTION)
+        assert view["sources"] and "request is with" not in view["text"]
+        delivery = call.step(call.cursor, "retry")
+        assert delivery["ref"] == first["ref"] and delivery["kind"] == "acknowledged"
+    finally:
+        call.close()
