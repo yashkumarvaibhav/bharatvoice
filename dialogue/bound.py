@@ -674,7 +674,7 @@ FINANCE = re.compile(
     re.IGNORECASE,
 )
 RESTRICT = re.compile(
-    r"\b(?:eligib\w*|qualif\w*|only|up ?to|min(?:imum)?|max(?:imum)?|at least|at most|less than|more than|above|below|subject to|not|no|never|except\w*|unless|if|without|may|must|cannot|unavailable|select(?:ed)?|certain|depending|required|limited|restricted|excluding|applicable)\b",
+    r"\b(?:eligib\w*|qualif\w*|only|up ?to|min(?:imum)?|max(?:imum)?|at least|at most|less than|more than|above|below|subject to|not|no|never|except\w*|unless|if|without|may|must|cannot|unavailable|select(?:ed)?|certain|depending|required|limited|restricted|excluding|applicable|per|once|provided|conditional|contingent|capped|valid until|upon approval)\b",
     re.IGNORECASE,
 )
 AFFIRM = re.compile(

@@ -81,7 +81,10 @@ def quantity(r, q):
     """Count only published units, independently of how often the writer cited them."""
     text = r["display_text"].lower()
     for noun, forms in [
-        ("statement", "statements?|स्टेटमेंट|विवरण"),
+        (
+            "statement",
+            "statements?|स्टेटमेंट|विवरण|cop(?:y|ies)|कॉपी|कॉपियाँ|कॉपियां|प्रतियाँ|प्रतियां",
+        ),
         (
             "transaction",
             "transactions?|purchases?|kharid(?:ari)?|खरीद(?:ारी)?|times|बार|लेनदेन",

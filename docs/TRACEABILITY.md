@@ -1,4 +1,6 @@
 # Requirement coverage
+[07x accuracy round 1](reports/07x-round1.md) covers T2, T3, T6, M2, M3, M6, G3 and G5 with [public amount, evidence, receipt and condition tests](../tests/test_round1.py).
+
 
 01 bootstrap · 02 voice · 03 bank and controls · 04 dialogue and KB · 05 escalation and audit ·
 05a local integration · 06 deployment · 07 evaluation · 08 package. All integrations are SIMULATED.

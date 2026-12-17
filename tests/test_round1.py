@@ -174,3 +174,47 @@ def test_receipt(caller, lang, gap, specialist, identity, pending, public):
     )
     receipt = queue.accept()
     assert receipt.kind == "acknowledged" and (identity in receipt.text) == (not public)
+
+
+@pytest.mark.parametrize(
+    "lang,q,n",
+    [
+        ("en", "two copies of a physical statement", 2),
+        ("en", "3 copies of a statement", 3),
+        ("en", "four duplicate statements", 4),
+        ("hi", "दो कॉपी", 2),
+        ("hi", "स्टेटमेंट की तीन प्रतियां", 3),
+        ("hi", "चार कॉपी का शुल्क", 4),
+        ("hinglish", "do copies", 2),
+        ("hinglish", "statement ki teen copies ka total", 3),
+        ("hinglish", "chaar physical copies", 4),
+    ],
+)
+def test_copy_total(lang, q, n):
+    from dialogue.bound import derived, index
+
+    row = index()[0]["rates-5-0-37:1"]
+    assert f"{n} × ₹100 = ₹{100 * n}" in derived([row], q, {}, lang)
+
+
+@pytest.mark.parametrize("lang", ["hi", "en", "hinglish"])
+@pytest.mark.parametrize("pid", ["casa-p5", "casa-p908", "casa-p8"])
+def test_attached_condition(lang, pid):
+    from dialogue.bound import approved_passages, bind
+
+    body = approved_passages()[pid]["text"]
+    short = body.split(" (")[0]
+    lines, ids, _, _ = bind(
+        {"passage_id": pid, "quote": short, "say": short}, {}, "Benefits?", lang, []
+    )
+    assert body in lines and ids == [pid]
+
+
+def test_discount_alongside_other_claim():
+    from dialogue.coverage import qualified_discount
+
+    other = {"row_id": "rates-5-0-37:1"}
+    benefit, sibling = qualified_discount(
+        [{"row_id": "casa-t1-3:3"}, other], {"variants": ["Royale"]}
+    )
+    assert "1 locker per family" in benefit["quote"] and sibling == other

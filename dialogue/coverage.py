@@ -292,9 +292,20 @@ def qualified_discount(claims, frame):
     from kb.rate_table import key
     from kb.retrieve import UNSAFE
 
-    if len(claims) != 1 or len(frame.get("variants", [])) != 1:
+    if len(claims) > 1:
+        return [qualified_discount([c], frame)[0] for c in claims]
+    if not claims:
         return claims
     claim = claims[0]
+    variants = frame.get("variants", [])
+    if (
+        not variants
+        and (row := bound.index()[0].get(claim.get("row_id")))
+        and row["variant"]
+    ):
+        variants = [row["variant"]]
+    if len(variants) != 1:
+        return claims
     pid = claim.get("passage_id") or claim.get("row_id", "").partition(":")[0]
     source = approved_passages().get(pid)
     if not source or not source["text"].startswith("Feature = "):
@@ -303,7 +314,7 @@ def qualified_discount(claims, frame):
         not claim.get("quote") or claim["quote"] not in source["text"]
     ):
         return claims
-    variant = key(frame["variants"][0]).removesuffix(" savings")
+    variant = key(variants[0]).removesuffix(" savings")
     for row in bound.index()[1].get(pid, []):
         if (
             row["unit"] != "%"
