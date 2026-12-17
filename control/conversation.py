@@ -874,6 +874,16 @@ class Conversation:
             dict.fromkeys(i.topic for i in self.unresolved if i.team == target)
         )
         reason = ", ".join(topics) or "banking enquiry"
+        from dialogue.coverage import missing_condition
+
+        if any(missing_condition(i.text) for i in self.unresolved):
+            lines.append(
+                {
+                    "en": "That detail isn't in the published terms.",
+                    "hi": "यह जानकारी प्रकाशित शर्तों में नहीं है।",
+                    "hinglish": "Yeh detail published terms mein nahi hai.",
+                }[self.session.language]
+            )
         lines.append(
             {
                 "en": f"I’ll connect you to {target} for {reason}.",

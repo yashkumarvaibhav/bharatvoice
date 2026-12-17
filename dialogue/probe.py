@@ -51,7 +51,7 @@ COMPACT_SYSTEM = (
         "Each line is: [passage_id] section path :: text.",
         "The next system message contains a row directory and relevant sections. Each # heading applies to all following [passage_id] text lines until the next heading.",
     ).replace("Read the entire KB", "Read all supplied sections")
-    + "Separate public and personal clauses joined by and, aur or और, in either order. Always answer the general product terms even when a personal read needs verification. Keep unsupported discounts separate from published benefits. A bare brand or channel continues the last public attributes and amount.\n"
+    + "Separate public and personal clauses joined by and, aur or और, in either order. Always answer the general product terms even when a personal read needs verification. Use not_in_kb for the specific unpublished condition. Never substitute a general price or related benefit. A bare brand or channel continues the last public attributes and amount.\n"
 )
 
 
@@ -601,6 +601,14 @@ def propose(model, q, lang, history, complete, schema, make_part):
                     result.append(part(question, kind, None, name))
                 else:
                     ask(question)
+                continue
+            if structured and coverage.missing_condition(
+                caller if len(split(caller)) == 1 else question
+            ):
+                target = resolve_team(question, prior, p.get("team"))
+                diag["writer_gaps"].append(target)
+                diag["outcomes"].append("not_in_kb")
+                result.append(part(question, "not_in_kb", offer(lang, target)))
                 continue
             if structured and any(
                 c.get("row_id") in queries.incremental_ids()

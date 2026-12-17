@@ -326,3 +326,18 @@ def qualified_discount(claims, frame):
             text, p = next(iter(details.items()))
             return [{"passage_id": p["id"], "quote": text, "say": text}]
     return claims
+
+
+def missing_condition(q):
+    """The approved publication has no employer concessions or waiting durations."""
+    q = q.casefold()
+    concession = re.search(r"discount|concession|waiv|rebate|छूट|रियायत|ch[h]?oot", q)
+    employment = re.search(
+        r"employ|staff|work (?:at|for)|company|कर्मचारी|कंपनी|नियोक्ता|karmchari|नौकरी", q
+    )
+    duration = re.search(
+        r"waiting (?:time|period)|how long .{0,24}wait|wait .{0,12}(?:days|months)|"
+        r"प्रतीक्षा अवधि|इंतज़?ार|वेटिंग (?:पीरियड|टाइम)|intezaar|intazar|kitna wait",
+        q,
+    )
+    return bool(concession and employment or duration)
