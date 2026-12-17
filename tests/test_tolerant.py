@@ -340,3 +340,42 @@ def test_ember_uses_same_model_read_fallback(lang, words, monkeypatch):
     assert "7200" in part.reply.text and requests[-1][1]["model"] == "muse-ember-1.1"
     assert state.queries.entries["locker_1"].model_read == (("quantity",),)
     assert "one to twelve parts" in requests[-1][1]["messages"][-1]["content"]
+
+
+@pytest.mark.parametrize(
+    "lang,yes", [("en", "yes"), ("hi", "हाँ"), ("hinglish", "haan")]
+)
+def test_exclusion_offers_real_simulated_choice(lang, yes, db, simulation, monkeypatch):
+    import json
+
+    from app.live import product_writer
+    from control.local import LocalCall
+    from control.policy import Control
+    from kb import compact
+    from tests.test_cache_stream import fake
+
+    call = LocalCall(Control(db, bytes(32)), simulation[1][0]["customer_id"], lang)
+    model = product_writer("mock")
+    call.session.provider = model
+    call.session.cascade = True
+    text = "non-callable FD 37 months 125 lakh"
+    q = plan(tenure=[period(37), text], amount=[12500000, text], callable=[False, text])
+    monkeypatch.setattr(
+        compact, "retrieve_compact", lambda *_: compact.pack([["assets-p9"]])
+    )
+    requests = fake(monkeypatch, [json.dumps({"query": q})])
+    try:
+        view = call.step(call.cursor, "turn", text)
+        assert (
+            view["kind"] == "answer"
+            and view["team"] == "Accounts & Deposits"
+            and not call.accepted
+        )
+        assert "%" not in view["text"] and view["sources"]
+        accepted = call.step(call.cursor, "turn", yes)
+        assert (
+            accepted["kind"] == "acknowledged" and call.accepted and len(requests) == 1
+        )
+    finally:
+        call.close()
+        model.close()

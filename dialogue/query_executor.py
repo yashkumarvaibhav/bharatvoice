@@ -9,6 +9,7 @@ from dialogue.queries import UNKNOWN, Invalid, Term
 from dialogue.query_questions import question
 from dialogue.row_speech import choose, period, sentence
 from dialogue.tariffs import number
+from dialogue.teams import ACCOUNTS
 
 
 @dataclass(frozen=True)
@@ -226,7 +227,13 @@ def execute(entry, lang):
         if extra:
             lines.append(extra)
     return Result(
-        Reply(lang, "answer", " ".join(lines), citations=tuple(citations.values())),
+        Reply(
+            lang,
+            "answer",
+            " ".join(lines),
+            queue=ACCOUNTS if unlisted and q.family == "deposit" else None,
+            citations=tuple(citations.values()),
+        ),
         tuple(operands),
         extra,
     )
