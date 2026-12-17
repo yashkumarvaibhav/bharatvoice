@@ -1,0 +1,316 @@
+{
+  "bank": "SIMULATED",
+  "model": "gpt-6-luna",
+  "reasoning": "low",
+  "rows": [
+    {
+      "call": 1,
+      "language": "hi",
+      "say": "तीन लाख की घरेलू एफडी ढाई साल के लिए करूँ तो ब्याज दर क्या होगी?",
+      "expect": [
+        "7.10%",
+        "30",
+        "300,000"
+      ],
+      "kind": "clarify",
+      "reply": "जमा की अवधि कितने दिन, महीने या साल है?",
+      "sources": [],
+      "ms": 6861,
+      "status": [
+        "invalid",
+        "invalid"
+      ],
+      "errors": [
+        null,
+        null
+      ],
+      "usage": {
+        "prompt": 13085,
+        "completion": 300,
+        "cached": 6517,
+        "nanodollars": 1034895,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.4980512036683225,
+        "usd": 0.001034895,
+        "inr": 0.09555185535,
+        "upper_usd": 0.001034895,
+        "written": 6517
+      },
+      "matched": false
+    },
+    {
+      "call": 2,
+      "language": "en",
+      "say": "I am 68 years old. What rate would I get on a two lakh domestic fixed deposit for fifteen months?",
+      "expect": [
+        "7.60%",
+        "15",
+        "200,000"
+      ],
+      "kind": "answer",
+      "reply": "age 68, ₹200,000, 15 months — The rate for a senior citizen domestic callable FD is 7.60% per annum for terms of 12 months 1 day to 15 months on deposits below 3 crore.",
+      "sources": [
+        "casa-p988",
+        "rates-2-0-10",
+        "rates-2-0-2"
+      ],
+      "ms": 2543,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 6076,
+        "completion": 176,
+        "cached": 0,
+        "nanodollars": 847425,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000847425,
+        "inr": 0.07824275024999999,
+        "upper_usd": 0.000847425,
+        "written": 6073
+      },
+      "matched": true
+    },
+    {
+      "call": 3,
+      "language": "hinglish",
+      "say": "USD mein twenty five thousand ki FCNR deposit ka two years ka rate batao.",
+      "expect": [
+        "4.65%",
+        "USD",
+        "25,000"
+      ],
+      "kind": "answer",
+      "reply": "USD 25,000, 24 mahine — USD FCNR par aapko 4.65% saalana byaaj milta hai. Yeh rate 2 saal ya usse zyada lekin 3 saal se kam ke liye hai, jab rakam USD 5,00,000 se kam ho.",
+      "sources": [
+        "rates-3-0-15",
+        "rates-3-0-14"
+      ],
+      "ms": 1562,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5835,
+        "completion": 141,
+        "cached": 0,
+        "nanodollars": 799800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0007998,
+        "inr": 0.073845534,
+        "upper_usd": 0.0007998,
+        "written": 5832
+      },
+      "matched": true
+    },
+    {
+      "call": 3,
+      "language": "hinglish",
+      "say": "Aur forty two months ke liye?",
+      "expect": [
+        "4.30%",
+        "USD",
+        "25,000",
+        "42"
+      ],
+      "kind": "answer",
+      "reply": "USD 25,000, 42 mahine — USD FCNR par aapko 4.30% saalana byaaj milta hai. Yeh rate 3 saal ya usse zyada lekin 4 saal se kam ke liye hai, jab rakam USD 5,00,000 se kam ho.",
+      "sources": [
+        "rates-3-0-15",
+        "rates-3-0-14"
+      ],
+      "ms": 1437,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 5684,
+        "completion": 74,
+        "cached": 0,
+        "nanodollars": 747425,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000747425,
+        "inr": 0.06900975025,
+        "upper_usd": 0.000747425,
+        "written": 5681
+      },
+      "matched": true
+    },
+    {
+      "call": 4,
+      "language": "en",
+      "say": "What is the total IMPS charge to send ₹10,000 and then ₹10,001?",
+      "expect": [
+        "₹10,000",
+        "₹10,001",
+        "₹7.5"
+      ],
+      "kind": "answer",
+      "reply": "Option 1, ₹10,000 — The fee for Outward IMPS transfers up to ₹10,000 is ₹ 2.5 per transaction. Option 2, ₹10,001 — The fee for Outward IMPS transfers above ₹10,000 and up to ₹1,00,000 is ₹ 5 per transaction. The total is ₹7.5.",
+      "sources": [
+        "rates-7-0-6"
+      ],
+      "ms": 1587,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 6630,
+        "completion": 104,
+        "cached": 0,
+        "nanodollars": 880675,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000880675,
+        "inr": 0.08131272275,
+        "upper_usd": 0.000880675,
+        "written": 6627
+      },
+      "matched": true
+    },
+    {
+      "call": 5,
+      "language": "hi",
+      "say": "आठ हज़ार रुपये दो बार आईएमपीएस से भेजने पर कुल शुल्क क्या होगा?",
+      "expect": [
+        "₹8,000",
+        "₹5"
+      ],
+      "kind": "answer",
+      "reply": "₹8,000 — 2 के लिए, Outward IMPS में ₹10,000 तक भेजने पर हर transaction का शुल्क ₹ 2.5 है। कुल शुल्क ₹5 है।",
+      "sources": [
+        "rates-7-0-6"
+      ],
+      "ms": 1957,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 6541,
+        "completion": 128,
+        "cached": 0,
+        "nanodollars": 881550,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00088155,
+        "inr": 0.0813935115,
+        "upper_usd": 0.00088155,
+        "written": 6538
+      },
+      "matched": true
+    },
+    {
+      "call": 6,
+      "language": "hinglish",
+      "say": "Chaar lakh ki NRO FD ka eighteen months ke liye kya rate hai?",
+      "expect": [
+        "NRO",
+        "7.00%",
+        "400,000"
+      ],
+      "kind": "answer",
+      "reply": "₹400,000, 18 mahine — regular NRO callable FD par aapko 7.00% saalana byaaj milta hai. Yeh rate 15 mahine 1 din se 18 mahine ke liye hai, jab rakam ₹3 crore se kam ho.",
+      "sources": [
+        "rates-2-0-28",
+        "rates-2-0-20"
+      ],
+      "ms": 1648,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 6202,
+        "completion": 91,
+        "cached": 0,
+        "nanodollars": 820675,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000820675,
+        "inr": 0.07577292275,
+        "upper_usd": 0.000820675,
+        "written": 6199
+      },
+      "matched": true
+    },
+    {
+      "call": 6,
+      "language": "hinglish",
+      "say": "Ab do saal ka batao.",
+      "expect": [
+        "NRO",
+        "7.00%",
+        "400,000",
+        "24"
+      ],
+      "kind": "answer",
+      "reply": "₹400,000, 24 mahine — regular NRO callable FD par aapko 7.00% saalana byaaj milta hai. Yeh rate 18 mahine 1 din se 24 mahine ke liye hai, jab rakam ₹3 crore se kam ho.",
+      "sources": [
+        "rates-2-0-29",
+        "rates-2-0-20"
+      ],
+      "ms": 2048,
+      "status": [
+        "ok"
+      ],
+      "errors": [],
+      "usage": {
+        "prompt": 6179,
+        "completion": 103,
+        "cached": 0,
+        "nanodollars": 823800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0008238,
+        "inr": 0.076061454,
+        "upper_usd": 0.0008238,
+        "written": 6176
+      },
+      "matched": true
+    }
+  ],
+  "latency_ms": {
+    "n": 8,
+    "p50": 1648,
+    "p95": 6861
+  },
+  "usage": {
+    "prompt": 56232,
+    "completion": 1117,
+    "cached": 6517,
+    "nanodollars": 6836245,
+    "unreceipted_bound": 0,
+    "write_uncertainty": 0,
+    "cache_ratio": 0.11589486413430075,
+    "usd": 0.006836245,
+    "inr": 0.6311905008500001,
+    "upper_usd": 0.006836245,
+    "written": 49643
+  },
+  "ledger": [
+    [
+      "openai",
+      "writer-gpt-6-luna",
+      9,
+      6836245,
+      56232,
+      1117
+    ]
+  ]
+}

@@ -54,14 +54,11 @@ def digits(text):
 
 def public_amount(match):
     value = amount(match[0])
-    words = []
-    for name, scale in SCALES.items():
-        n, value = divmod(value, scale)
-        if n:
-            words.append(f"{n} {name}")
-    if value or not words:
-        words.append(str(value))
-    return "₹" + " ".join(words)
+    for name in ("crore", "lakh"):
+        scale = SCALES[name]
+        if value and value % scale == 0:
+            return f"₹{value // scale} {name}"
+    return match[0]
 
 
 def amount(text):

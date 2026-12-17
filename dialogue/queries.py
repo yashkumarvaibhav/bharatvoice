@@ -152,9 +152,9 @@ def duration(value, old):
 
 def read_number(key, words):
     """Only replace absolute values when the entire span has one reading."""
-    text = rate_slots.digits(number_words(words))
     if key == "amount":
         return rate_slots.amount(number_words(words))
+    text = rate_slots.digits(number_words(words))
     if key == "tenure":
         if re.fullmatch(
             "पौने दो|paune do|सवा|sawa|sava|डेढ़|dedh|ढाई|dhai",
@@ -179,8 +179,8 @@ def read_number(key, words):
             text,
         )
     else:
-        if text == "twice":
-            return 2
+        if text in ("twice", "thrice"):
+            return 2 if text == "twice" else 3
         match = re.fullmatch(
             r"(\d+)(?:\s*(?:times?|बार|baar|bar|transfers?|lockers?|transactions?))?",
             text,
@@ -204,14 +204,20 @@ def checked(family, key, pair, caller, old, *, wire=False):
         raise Invalid(key)
     if isinstance(value, str) and key in domains(family):
         value = value.lower()
-    if key == "tenure" and not (isinstance(value, dict) and "add" in value):
-        try:
-            term = read_number(key, words)
-            if 0 < term.key() <= 100000:
-                return term
-        except ValueError:
-            pass
     if key == "tenure":
+        # Normalize a stated fractional period before the integer-only check.
+        # Keep the provider's shape and unit checks, including invalid-unit retries.
+        if isinstance(value, dict) and "add" not in value:
+            try:
+                term = read_number(key, words)
+                if 0 < term.key() <= 100000:
+                    if type(value.get("value")) in (int, float):
+                        Period.model_validate(value | {"value": term.key()})
+                    else:
+                        duration(value, old)
+                    return term
+            except ValueError:
+                pass
         try:
             return duration(value, old)
         except ValueError:
@@ -252,6 +258,86 @@ def checked(family, key, pair, caller, old, *, wire=False):
     ):
         raise Invalid(key)
     return value
+
+
+# Keep additive scales together. A separately named principal starts a new operand.
+MONEY = re.compile(
+    r"(?:₹\s*|\b(?:rs\.?|inr)\s*)?\d+(?:\.\d+)?"
+    r"(?:\s*(?:crore|lakh|thousand|hundred|k)\b(?:\s+\d+(?:\.\d+)?)?)*"
+    r"(?:\s+(?:and|aur|और)\s+\d{1,2}\b(?!\s*(?:lakh|crore|thousand|hundred|k|rupees?)\b))?"
+    r"(?:\s*rupees?\b)?"
+)
+REPEAT = re.compile(
+    r"\b(?:twice|thrice|\d+\s*(?:times?|baar|bar|बार|(?:outgoing |incoming )?(?:imps |neft |rtgs )?(?:transactions?|transfers?|payments?|लेनदेन)))\b"
+)
+
+
+def separate_amounts(q, caller, wire):
+    if q.family == "locker" or not (
+        q.operation == "compare"
+        or q.fact in ("total", "difference", "cheapest", "highest")
+    ):
+        return q
+    text = rate_slots.digits(number_words(caller))
+    amounts = []
+    for match in MONEY.finditer(text):
+        token = match[0]
+        if token.isdecimal() and (
+            len(token) < 3 or re.match(r"\s*(?:day|month|year|%)", text[match.end() :])
+        ):
+            continue
+        try:
+            amounts.append(rate_slots.amount(token))
+        except ValueError:
+            continue
+    repeated = REPEAT.search(text)
+    distinct = set(amounts)
+    if (
+        q.family == "transfer"
+        and not repeated
+        and (wire or amounts)
+        and (len(distinct) < 2 or len(q.alternatives) > 1)
+    ):
+        for member in q.alternatives or [Member()]:
+            count = member.fields.get("quantity", q.shared.get("quantity"))
+            if (
+                count
+                and count not in UNKNOWN
+                and checked(q.family, "quantity", count, caller, None, wire=wire) != 1
+            ):
+                raise Conflict("repeat")
+    if len(distinct) < 2:
+        return q
+    if len(q.alternatives) >= 2:
+        pairs = [m.fields.get("amount") for m in q.alternatives]
+        if (
+            all(pairs)
+            and {checked(q.family, "amount", p, caller, None) for p in pairs}
+            == distinct
+        ):
+            return q
+    if len(amounts) != 2 or len(q.alternatives) > 2:
+        raise Conflict("amount")
+    if (
+        repeated
+        and not re.search(r"transactions?|transfers?|payments?|लेनदेन", repeated[0])
+    ) or any(m.ref or m.fields.keys() - {"amount", "quantity"} for m in q.alternatives):
+        raise Conflict("repeat")
+    if wire and "quantity" in q.shared:
+        checked(q.family, "quantity", q.shared["quantity"], caller, None, wire=True)
+    shared = {k: v for k, v in q.shared.items() if k not in ("amount", "quantity")}
+    spans = re.split(
+        r"\b(?:and|aur|versus|vs|then)\b|और|[+]|,(?!\d)", caller, flags=re.IGNORECASE
+    )
+    if len(spans) != 2 or not all(s.strip() for s in spans):
+        spans = [caller, caller]
+    alternatives = [
+        Member(fields={"amount": [n, span.strip()]})
+        for n, span in zip(amounts, spans, strict=True)
+    ]
+    return q.model_copy(
+        update={"operation": "compare", "shared": shared, "alternatives": alternatives}
+    )
 
 
 @dataclass(frozen=True)
@@ -371,6 +457,7 @@ class Book:
 
     def resolve(self, raw, caller, *, wire=False):
         q = Query.model_validate(raw)
+        q = separate_amounts(q, caller, wire)
         if q.fact not in FACTS[q.family]:
             raise Invalid("fact")
         if (
@@ -459,6 +546,13 @@ class Book:
                     old.get("residency") in ("nre", "nro", "fcnr")
                     or old.get("currency") in ("usd", "eur", "gbp", "cad")
                 )
+                and (
+                    wire
+                    or re.search(
+                        r"\d|senior|regular|वरिष्ठ|सामान्य",
+                        rate_slots.digits(number_words(caller)),
+                    )
+                )
                 and not reset & {"*", "residency", "currency"}
                 and changes.keys() & {"tenure", "amount", "customer_category", "age"}
                 and not re.search(
@@ -467,15 +561,10 @@ class Book:
                 )
             ):
                 for k, default in (("residency", "domestic"), ("currency", "inr")):
-                    pair = changes.get(k)
-                    proposed = (
-                        pair.get("value")
-                        if isinstance(pair, dict)
-                        else pair[0]
-                        if isinstance(pair, list) and pair
-                        else None
-                    )
-                    if proposed == default:
+                    if (
+                        k in changes
+                        and checked(q.family, k, changes[k], caller, None) == default
+                    ):
                         changes.pop(k)
                 if old.get("residency") == "fcnr":
                     # Published FCNR rows have no customer category.
@@ -491,6 +580,8 @@ class Book:
             if "*" in reset:
                 old = {}
             copied = old.keys() - changes.keys() - reset
+            if len(q.alternatives) > 1 and "amount" in m.fields and not m.ref:
+                copied.discard("quantity")
             # Age and customer category are alternative representations of
             # one condition. Check contradictions stated together below.
             if "age" in changes:
@@ -530,17 +621,10 @@ class Book:
             ):
                 peers = tuple(choices)
             age = values.get("age")
-            category = values.get("customer_category")
-            if (
-                type(age) == int
-                and category not in (None, "missing")
-                and category != ("senior" if age >= senior_rule()[0] else "regular")
-            ):
-                raise Conflict("customer_category")
-            if type(age) == int and category is None:
-                values["customer_category"] = (
-                    "senior" if age >= senior_rule()[0] else "regular"
-                )
+            if type(age) == int:
+                derived = "senior" if age >= senior_rule()[0] else "regular"
+                if values.setdefault("customer_category", derived) != derived:
+                    raise Conflict("customer_category")
             currency = values.get("currency")
             residency = values.get("residency")
             if (
@@ -655,6 +739,7 @@ For revise (including clarifications) set ref to prior public query ID, retain:[
 Short follow-ups in ANY language change only the stated field. Keep the entire earlier member by ref, even if the caller omits the product name. Only explicit resets use reset:{"amount":"ignore the amount"} or reset:{"*":"unrelated request"} with exact caller words. Never assume a reset. If the choice is unclear omit ref, code asks.
 Different amounts, tenures, locker sizes or categories ALWAYS mean separate alternatives, even in one sentence or the same fee band. Never count them as repetitions. Keep quantity inside its own member, never shared across alternatives. Use savings with amount=full hypothetical balance for incremental or top portion interest, residency domestic for Ivy, nre or nro as stated. Use fact total for actual interest payable. Never give savings interest via a claim.
 Example queries (illustrative only):
+{"family":"transfer","operation":"compare","fact":"total","shared":{"channel":["imps","IMPS"],"direction":["outward","send"]},"alternatives":[{"fields":{"amount":[8000,"₹8,000"]}},{"fields":{"amount":[10001,"₹10,001"]}}]}
 After USD FCNR deposit_1, "aur teen saal?" → {"family":"deposit","operation":"revise","ref":"deposit_1","retain":["*"],"fact":"rate","shared":{"tenure":[{"value":3,"unit":"year"},"teen saal"]}}
 {"family":"deposit","operation":"new","fact":"rate","shared":{"tenure":[{"value":30,"unit":"month"},"ढाई साल"]}}
 {"family":"deposit","operation":"new","fact":"rate","shared":{"age":[67,"67 years old"]}}

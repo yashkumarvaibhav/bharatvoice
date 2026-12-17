@@ -69,6 +69,10 @@ def redact(raw):
     ) or re.search(r"\bp[\W_]*i[\W_]*n\b|\bpin\d", q):
         return ""
     q = scoped_digits(q)
+    prices = []
+    marker = "\0"
+    while marker in q:
+        marker += "\0"
     # Explicitly grouped public prices would otherwise be discarded as
     # identifier runs. Keep the earlier secret veto and never transform IDs.
     if (
@@ -79,9 +83,13 @@ def redact(raw):
     ):
         from kb.rate_slots import public_amount
 
+        def protect_price(match):
+            prices.append(public_amount(match))
+            return marker
+
         q = re.sub(
             r"₹\s*(?:\d{1,2},(?:\d{2},){0,2}\d{3}|\d{3},\d{3}|[1-9]\d{4,6})(?![\d,]|\.\d|[ -]+\d)",
-            public_amount,
+            protect_price,
             q,
         )
     if re.search(r"₹\s*\d{1,3},\d{2},\d{2},\d{3}", q):
@@ -97,6 +105,11 @@ def redact(raw):
         q,
     ):
         return ""
+    if prices:
+        parts = q.split(marker)
+        q = parts[0] + "".join(
+            price + part for price, part in zip(prices, parts[1:], strict=True)
+        )
     return q.strip()
 
 

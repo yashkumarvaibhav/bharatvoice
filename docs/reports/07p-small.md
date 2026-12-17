@@ -5,3 +5,28 @@
 Started on task/07p-small at bca4f1e. Replayed the permitted SIMULATED validation recordings in comparison and product modes before editing. Added absolute evidence reads and persisted the age category from the same published rule used at lookup. Relative changes keep their original base. The first 84 focused tests passed.
 
 Added inheritance protection against proposed domestic and INR defaults on short non-domestic revisions. FCNR has no category bands. Tests cover all three products, three languages, successive changes and explicit switches.
+
+Public rupee prices now keep their digits and grouping through the existing privacy checks unless they are exact lakh or crore multiples. The query check separates two distinct principals for totals and comparisons. Unclear repeat assignments use the existing single question. Four short examples are the only planner text changes.
+
+[Intermediate CI 49947355095](https://github.com/yashkumarvaibhav/bharatvoice/actions/runs/49947355095) exposed two regressions. The third commit also restores invalid-unit retries and preserves explicit product changes in trusted typed fixtures. The local suite passed 1,060 tests before the final fractional-value check. The delivery message records the final tip and its CI gate.
+
+## Offline evidence
+
+[Gate results](../../bench/results-07p/gates.json) cover 2,379 executor checks, 496 omissions, 6,879 boundaries, 8/8 probes, 8/8 reviewer cases, zero rejected out of 147 known-good proposals and all 72 known-bad proposals blocked or corrected. The fixed writer matched 78/78 turns with six necessary questions. Agenda validation covered 265 turns across 144 calls on the separate 07g tapes. The legacy replay accounted for 308/308 turns.
+
+[Validation comparison](../../bench/results-07p/replay.json) used the named 07h validation recordings from correctness_replay.recordings through query_replay.replay on bca4f1e and the final runtime. Both modes replayed 97 calls and 308 turns per build. Two pilot singles had no proposals. All 97 calls per mode passed R7. Each turn retained its kind, wording, citations, rejection list and bank operations. No premature closure or unverified read occurred.
+
+| Mode | Answers, base → tip | Clarifications | Turns with any rejection | Legacy query rejections |
+| --- | --- | --- | --- | --- |
+| Comparison | 116 → 116 | 104 → 104 | 100 → 100 | 68 → 68 |
+| Product | 116 → 116 | 107 → 107 | 99 → 99 | 68 → 68 |
+
+Counts use the final kind and the presence of at least one rejection in turn diagnostics. They can overlap. Replayed proposals are fixed, so they cannot measure changes to the live planner.
+
+## One paid text smoke
+
+[SIMULATED receipts](../../bench/results-07p/luna.json) cover six fresh calls, eight turns and nine gpt-6-luna low requests including one retry. The compact product writer used the local KB, no paid embeddings and no second provider. Seven turns returned cited answers matching the expected figures. The 68-year-old received the senior rate. FCNR and NRO persisted across revisions. The IMPS total for ₹10,000 and ₹10,001 was ₹7.5, and two ₹8,000 transfers cost ₹5.
+
+The Hindi fractional-tenure turn asked for tenure after two invalid responses. The receipts do not establish the raw proposal error. After the smoke, an offline reproduction showed that a fractional numeric proposal with a valid unit could fail the integer check before the readable words were used. The final check reads that evidence first while retaining shape and unit validation. Added three multilingual tests. The one-pass limit means this last adjustment has offline coverage only.
+
+Text turn latency including retrieval and Control was 1,648 ms p50 and 6,861 ms p95 (nearest rank, eight turns, including the retry). The USD 0.06 capped ledger settled USD 0.006836245 for 56,232 prompt and 1,117 completion tokens. This is receipt-based spend without dashboard reconciliation. No speech, AWS, deployment or main merge. D-060 remains open.

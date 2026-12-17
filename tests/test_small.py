@@ -107,3 +107,68 @@ def test_product_survives_proposed_defaults(product, lang, tenure, amount, categ
         book.resolve(switch, "domestic INR 18 months").members[0]["residency"]
         == "domestic"
     )
+
+
+@pytest.mark.parametrize(
+    "lang,words,repeat",
+    [
+        ("en", "₹10,000 and ₹10,001", "twice"),
+        ("hi", "आठ हज़ार और बीस हज़ार", "दो बार"),
+        ("hinglish", "aath hazaar aur bees hazaar", "do baar"),
+    ],
+)
+@pytest.mark.parametrize("fact", ["total", "difference"])
+def test_merged_amounts(lang, words, repeat, fact):
+    from dialogue.cache_writer import public_only
+    from dialogue.session import redact
+
+    caller = public_only("IMPS send " + words, planning=True)
+    assert words in caller
+    common = {"channel": ["imps", "imps"], "direction": ["outward", "send"]}
+    raw = {
+        "family": "transfer",
+        "operation": "new" if fact == "total" else "compare",
+        "fact": fact,
+        "shared": common
+        | {"amount": [8000, words], "quantity": [{"identical": 2}, words]},
+    }
+    book = Book()
+    out = run(book, raw, caller, lang, wire=True)
+    assert len(out.rows) == 2 and not out.field
+    expected = [10000, 10001] if lang == "en" else [8000, 20000]
+    assert [m["amount"] for m in book.entries["transfer_1"].members] == expected
+    assert "₹7.5" in out.conclusion if fact == "total" else "₹2.5" in out.conclusion
+    assert not redact(caller + " 123456789")
+    assert not redact("OTP " + caller)
+    if fact == "total":
+        simple = "imps send ₹8,000"
+        raw["shared"] = common | {
+            "amount": [8000, "₹8,000"],
+            "quantity": [{"identical": 2}, "send"],
+        }
+        assert run(Book(), raw, simple, lang, wire=True).field == "repeat"
+        raw["shared"]["quantity"] = [{"identical": 3}, repeat]
+        assert (
+            "₹5" in run(Book(), raw, simple + " " + repeat, lang, wire=True).conclusion
+        )
+        uncertain = run(Book(), raw, caller + " " + repeat, lang, wire=True)
+        assert uncertain.field == "repeat" and uncertain.reply.text.count("?") == 1
+
+
+def test_public_price_format():
+    from dialogue.session import redact
+
+    assert redact("fee ₹1,00,000 and ₹2,00,00,000") == "fee ₹1 lakh and ₹2 crore"
+    assert redact("fee ₹10,001 vs ₹10001") == "fee ₹10,001 vs ₹10001"
+    assert not redact("account number 12345678 fee ₹10,001")
+
+
+@pytest.mark.parametrize(
+    "words,years",
+    [("two and a half years", 2.5), ("ढाई साल", 2.5), ("sawa saal", 1.25)],
+)
+def test_fractional_proposal_with_readable_tenure(words, years):
+    pair = [{"value": years, "unit": "year"}, words]
+    assert checked("deposit", "tenure", pair, words, None, wire=True) == Term(
+        int(years * 12), 0
+    )
