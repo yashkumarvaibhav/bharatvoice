@@ -111,3 +111,55 @@ def test_rapid_second_question_supersedes_slow_synthesis(caller):
         asyncio.run(run())
     finally:
         call.close()
+
+
+@pytest.mark.parametrize(
+    ("language", "words"),
+    [("en", "stop"), ("hi", "रुको"), ("hinglish", "bas"), ("en", "new question")],
+)
+def test_onset_flushes_before_decode_or_provider_shutdown(language, words):
+    from types import SimpleNamespace
+
+    from voice.providers import Transcript
+
+    async def run():
+        heard = asyncio.Event()
+        playing = asyncio.Event()
+        release = asyncio.Event()
+
+        class Slow(Sink):
+            async def speak(self, text, lang):
+                yield b"first"
+                playing.set()
+                try:
+                    await asyncio.Future()
+                except asyncio.CancelledError:
+                    await release.wait()
+                    yield b"stale"
+
+            async def listen(self, frames):
+                await anext(frames)
+                heard.set()
+                await release.wait()
+                yield Transcript(words, language, True)
+
+        sink = Slow()
+        sink.events = []
+        call = SimpleNamespace(
+            phase="ready", session=SimpleNamespace(language=language)
+        )
+        stream = Stream(sink, call, sink, sink)
+        async with asyncio.TaskGroup() as stream.tasks:
+            await stream.reply({"text": "SIMULATED", "language": language})
+            await playing.wait()
+            try:
+                async with asyncio.timeout(0.1):
+                    await stream.frame(b"\xff\x1f" * 1600)
+                    assert sink.events[-1] == "stop" and not heard.is_set()
+                    await heard.wait()
+                await stream.event({"action": "mute"})
+            finally:
+                release.set()
+        assert sink.events == ["stop", "reply", "pcm", "stop"]
+
+    asyncio.run(run())

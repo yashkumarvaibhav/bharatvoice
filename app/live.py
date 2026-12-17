@@ -259,15 +259,22 @@ class Stream:
             self.call.session.cut_public()
         self.public_playback = False
         self.end_wait()
-        if self.output:
-            self.output.cancel()
-            with suppress(asyncio.CancelledError):
-                await self.output
-            self.output = None
-        if self.early:
-            await self.early.close()
-            self.early = None
+        # The TaskGroup still owns cancelled producers. A provider's socket
+        # close can take seconds. Never block the stop event or mic on it.
+        output, self.output = self.output, None
+        opening, self.early = self.early, None
+        if output:
+            output.cancel()
+        if opening:
+            self.tasks.create_task(self.close_opening(opening, output))
         await self.ws.send_json({"type": "stop"})
+
+    async def close_opening(self, opening, output):
+        # The output may itself be consuming the opening generator.
+        if output:
+            with suppress(asyncio.CancelledError):
+                await output
+        await opening.close()
 
     async def acknowledge(self, generation):
         end = self.last_voice
@@ -315,6 +322,8 @@ class Stream:
             )
         ) as pcm:
             async for chunk in pcm:
+                if self.output is not asyncio.current_task():
+                    return
                 mark("pcm")
                 if deferred is not None:
                     # Cut any waiting audio as soon as the checked first buffer
@@ -336,7 +345,8 @@ class Stream:
                 if (timer := current.get()) and "reported" not in timer:
                     self.profiles.append(relative(timer))
                     mark("reported")
-        await self.ws.send_json({"type": "done"})
+        if self.output is asyncio.current_task():
+            await self.ws.send_json({"type": "done"})
 
     async def reply(self, view, ended=None):
         self.paused = self.call.phase in PAUSED
@@ -426,7 +436,10 @@ class Stream:
                 sentences(self.tts, item, language, public=True)
             ) as pcm:
                 async for chunk in pcm:
-                    if generation != self.generation:
+                    if (
+                        generation != self.generation
+                        or self.output is not asyncio.current_task()
+                    ):
                         return
                     if not started:
                         started = True
@@ -643,6 +656,7 @@ class Stream:
             if self.paused and self.call.phase in {"verify", "confirm"}:
                 # Capture stays off. Explicit interruption voids the keypad
                 # request through the same trusted cancellation path.
+                await self.stop()
                 view = await asyncio.to_thread(
                     self.call.step, self.call.cursor, "cancel"
                 )

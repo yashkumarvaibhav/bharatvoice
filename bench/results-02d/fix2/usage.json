@@ -1,7 +1,7 @@
 {
   "speech_nano_totals": {
-    "gnani": 16694888929,
-    "openai": 246732960
+    "gnani": 17367200041,
+    "openai": 247044627
   },
   "fix2_speech": [
     {
@@ -69,6 +69,94 @@
       "scope": "02d-fix2",
       "status": "settled",
       "demo_ticket": null
+    },
+    {
+      "ticket": 288,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 43,
+      "reserved": 77400000,
+      "cost": 77400000,
+      "scope": "02d-fix2",
+      "status": "settled",
+      "demo_ticket": null
+    },
+    {
+      "ticket": 289,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 5,
+      "reserved": 9000000,
+      "cost": 9000000,
+      "scope": "02d-fix2",
+      "status": "settled",
+      "demo_ticket": null
+    },
+    {
+      "ticket": 290,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 80896,
+      "reserved": 172266667,
+      "cost": 14044445,
+      "scope": "02d-fix2",
+      "status": "settled",
+      "demo_ticket": null
+    },
+    {
+      "ticket": 291,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 59,
+      "reserved": 106200000,
+      "cost": 106200000,
+      "scope": "02d-fix2",
+      "status": "settled",
+      "demo_ticket": null
+    },
+    {
+      "ticket": 292,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 137,
+      "reserved": 246600000,
+      "cost": 246600000,
+      "scope": "02d-fix2",
+      "status": "retained",
+      "demo_ticket": null
+    },
+    {
+      "ticket": 293,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 992256,
+      "reserved": 172266667,
+      "cost": 172266667,
+      "scope": "02d-fix2",
+      "status": "retained",
+      "demo_ticket": null
+    },
+    {
+      "ticket": 294,
+      "provider": "openai",
+      "stage": "asr",
+      "units": 35200,
+      "reserved": 8783334,
+      "cost": 311667,
+      "scope": "02d-fix2",
+      "status": "settled",
+      "demo_ticket": 5
+    },
+    {
+      "ticket": 295,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 26,
+      "reserved": 46800000,
+      "cost": 46800000,
+      "scope": "02d-fix2",
+      "status": "settled",
+      "demo_ticket": null
     }
   ],
   "fix2_demo": [
@@ -93,6 +181,22 @@
       "provider": "openai",
       "stage": "embedding",
       "cost": 760,
+      "prompt": null,
+      "completion": null
+    },
+    {
+      "ticket": 4,
+      "provider": "openai",
+      "stage": "writer-gpt-6-luna",
+      "cost": 829925,
+      "prompt": 6492,
+      "completion": 37
+    },
+    {
+      "ticket": 5,
+      "provider": "openai",
+      "stage": "asr",
+      "cost": 311667,
       "prompt": null,
       "completion": null
     }

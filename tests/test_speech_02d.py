@@ -123,3 +123,12 @@ def test_fix1_product_receipts():
     assert sum(len(r["writers"]) for r in rows) == sum(
         r["stage"].startswith("writer-") for r in demo["charges"]
     )
+
+
+def test_fix2_onset():
+    runs = OUT / "fix2"
+    cases = lines(runs / "stop-local.jsonl")
+    assert {r["language"] for r in cases} == set(routing.DEFAULTS)
+    for row in cases + lines(runs / "stop.jsonl"):
+        assert row["active_at_cut"] and not row["explicit_stop"]
+        assert 0 < row["stop_ms"] <= 200 and row["no_action_ran"]

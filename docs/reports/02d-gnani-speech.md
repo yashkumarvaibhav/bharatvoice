@@ -2,6 +2,8 @@
 
 ## Progress
 
+- FIX2 · [Speech onset](#fix2-speech-onset) stops playback before provider shutdown.
+
 - FIX2 · Product, rules, benchmark and hosted Gnani routes share the [speech ledger](#fix2-speech-accounting). The D-099 paths remain frozen.
 
 - FIX1 · D-101 supersedes the original English benchmark selection. The owner chose Gnani for all three languages after listening to longer samples.
@@ -123,3 +125,9 @@ The FIX1 ledgers persist under `~/.local/state/bharatvoice/02d-fix1/`. Gnani acc
 FIX1 redirected Gnani to its own file and bypassed the speech table for demo OpenAI calls. The [02d ledger](../../voice/speech_usage.py) now preserves historical rows and records both providers in `~/.local/state/bharatvoice/02d.sqlite3` (hosted HOME is `/state`). The paid harness shares a persistent 20-credit sublimit across invocations and a 5-cent writer plus OpenAI cap in `02d-fix2/demo.sqlite3`. Lower environment caps still apply. The hosted launcher retains its existing demo limits. A single SQLite transaction reserves OpenAI fallback in both files. Successful ASR releases unused duration in both. Completed TTS settles to character cost for Gnani and the conservative estimate for OpenAI mini. Incomplete attempts retain the bound. The mirrored OpenAI charge counts once.
 
 The [harness](../../scripts/benchmark/interrupt.py) prints scenario JSONL on stdout and a run spend summary on stderr, including retries, writer and other text costs. [Product scenario](../../bench/eval-02d/fix2/accounting.jsonl) · [result](../../bench/results-02d/fix2/accounting.jsonl) · [summary](../../bench/results-02d/fix2/accounting.spend.json) · [numeric ledger](../../bench/results-02d/fix2/usage.json). The live SIMULATED check raised Gnani from 16.351311151 to 16.694888929 credits (two ASR, four TTS including one interrupted). OpenAI speech stayed at USD 0.246732960. Two Luna writes cost USD 0.001658600 and retrieval cost USD 0.000000760. OpenAI speech fallback was tested offline. Before the stop fix a normal question also took 1104.37 ms to interrupt.
+
+## FIX2 speech onset
+
+The first voiced 100 ms frame already triggered cancellation. Waiting for a provider socket to close delayed the actual stop. [Stream](../../app/live.py) now detaches the old output, cancels synthesis and immediately flushes playback. Its task group owns cleanup. Stale output cannot resume even if a provider yields after cancellation. The keypad stop also flushes before trusted cancellation. [Blocked cleanup test](../../tests/test_interruption.py) checks microphone progress before ASR finalisation.
+
+[Live English](../../bench/results-02d/fix2/stop.jsonl) measured 101.54 ms on spoken “Stop.” [Cost](../../bench/results-02d/fix2/stop.spend.json) includes a retained Gnani recognition attempt and successful OpenAI fallback, which settled to USD 0.000311667 in both ledgers. [Offline scenarios](../../bench/eval-02d/fix2/stop-local.jsonl) with stock speech and scripted ASR measured [100.73, 101.11 and 102.52 ms](../../bench/results-02d/fix2/stop-local.jsonl) for Stop, रुको and Bas respectively. All measured from onset to server stop, excluding physical device drain. The harness flag `explicit_stop` denotes the keypad control and was false for all spoken stops.

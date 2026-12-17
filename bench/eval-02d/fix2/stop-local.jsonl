@@ -1,0 +1,3 @@
+{"id":"stop-en","language":"en","utterance":"What are the benefits of a savings account?","cut_in_ms":200,"follow_up":"Stop."}
+{"id":"stop-hi","language":"hi","utterance":"सावधि जमा क्या है?","cut_in_ms":200,"follow_up":"रुको।"}
+{"id":"stop-mix","language":"hinglish","utterance":"Savings account ke benefits kya hain?","cut_in_ms":200,"follow_up":"Bas."}
