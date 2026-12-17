@@ -13,6 +13,10 @@ ROLES = {
     "increment",
     "replacement",
     "comparison",
+    "threshold",
+    "context",
+    "limit",
+    "example",
 }
 
 
@@ -48,140 +52,156 @@ def prompt(text):
         "\nPublic amounts in order: "
         + ", ".join(f"{ref}={v.value} ({v.span(text)})" for ref, v in entries.items())
         + """
-For money, set query.amount_roles to a map from every AMOUNT_n to principal, transaction, proposed_fee, base, increment, replacement or comparison. Use the reference string directly as the amount field instead of a pair. Never use a proposed_fee as a principal. For changes use {"base":"AMOUNT_1","increment":"AMOUNT_2"} or {"add":"AMOUNT_1"} relative to history. For two transfers use alternatives [{"fields":{"amount":"AMOUNT_1"}},{"fields":{"amount":"AMOUNT_2"}}] even for equal values. One occurrence repeated N times needs one amount and quantity [{"identical":N},"exact count and unit"]."""
+For money, map AMOUNT_n in query.amount_roles to principal, transaction, proposed_fee, base, increment, replacement, comparison, threshold or context. Limits and examples are context, never operands. Use the reference string directly as the amount field instead of a pair. Never use a proposed_fee as a principal. For base plus increment use {"base":"AMOUNT_1","increment":"AMOUNT_2"}. For a relative change use "amount":{"add":"AMOUNT_1"} with role increment. Never rewrite an existing base. For two transfers use alternatives [{"fields":{"amount":"AMOUNT_1"}},{"fields":{"amount":"AMOUNT_2"}}] even for equal values. One occurrence repeated N times needs one amount and quantity [{"identical":N},"exact count and unit"]."""
     )
 
 
-def resolve_amounts(q, text):
-    """Lower references to verified pairs before the ordinary query checks.
+CONTEXT = {"threshold", "context", "example", "limit", "proposed_fee"}
+BOUNDARY = re.compile(
+    r"(?:\b(?:above|beyond|over|threshold|limit|ceiling|cap|slab|example|e\.g\.|say|maan lo|upar|se upar)|उदाहरण|सीमा|मान लो|ऊपर)\s*(?:of|is|at|है|की|का|:)?\s*$",
+    re.IGNORECASE,
+)
+AFTER = re.compile(
+    r"\s*(?:se (?:upar|oopar)|से (?:ऊपर|अधिक)|की सीमा|ki limit|threshold|slab|ceiling|limit|for example)",
+    re.IGNORECASE,
+)
 
-    Historical literal pairs still have to cover the ordered directory exactly.
-    No model-supplied arithmetic is trusted.
-    """
+
+def context_only(text, item):
+    return (
+        is_fee(text, item)
+        or BOUNDARY.search(text[: item.start])
+        or AFTER.match(text[item.end :])
+    )
+
+
+def refs_for_span(text, words, items):
+    """A truncated literal can still name one occurrence without proving its scale."""
+    spans = [m.span() for m in re.finditer(re.escape(words), text, re.IGNORECASE)]
+    return [
+        k for k, n in items.items() if any(a < n.end and n.start < b for a, b in spans)
+    ]
+
+
+def resolve_amounts(q, text):
+    """Bind only required operands. Context amounts must never enter arithmetic."""
     if q.family == "locker":
         return
     items = directory(text)
     roles = q.amount_roles
-    if roles and (
-        roles.keys() != items.keys() or any(r not in ROLES for r in roles.values())
-    ):
-        raise ValueError("roles")
-    fees = {k for k, v in items.items() if is_fee(text, v)}
-    if roles and fees != {k for k, r in roles.items() if r == "proposed_fee"}:
-        raise ValueError("fee")
-    operands = [k for k in items if k not in fees]
     slots = [
-        m
-        for m in [q.shared, *(x.fields for x in q.alternatives)]
-        if "amount" in m and m["amount"] not in ("missing", "uncertain")
+        s
+        for s in [q.shared, *(m.fields for m in q.alternatives)]
+        if s.get("amount") not in (None, "missing", "uncertain")
     ]
+    aggregate = (
+        q.fact in ("total", "difference", "highest", "cheapest")
+        or q.operation == "compare"
+        or len(q.alternatives) > 1
+        or any("quantity" in m for m in [q.shared, *(a.fields for a in q.alternatives)])
+    )
+    if not slots and not aggregate:
+        return
+    ignored = {
+        k for k, n in items.items() if context_only(text, n) or roles.get(k) in CONTEXT
+    }
+    active = {k: v for k, v in items.items() if k not in ignored}
     used = []
+
+    def take(ref):
+        if not isinstance(ref, str) or ref not in active or ref in used:
+            raise ValueError("operand")
+        used.append(ref)
+        return active[ref]
+
     for fields in slots:
         value = fields["amount"]
-        if (
-            isinstance(value, list)
-            and len(value) == 2
-            and type(value[0]) == int
-            and isinstance(value[1], str)
-            and value[1] in items
-            and roles
-        ):
-            # The reference, not a second model-supplied number, binds the value.
-            value = value[1]
-        # Accept a redundant literal alongside a reference only when
-        # the complete corresponding original span is actually present.
-        if (
-            isinstance(value, list)
-            and len(value) == 2
-            and isinstance(value[0], str)
-            and value[0] in items
-        ):
-            if (
-                not isinstance(value[1], str)
-                or value[1].casefold() not in text.casefold()
-                or items[value[0]].span(text).casefold() not in value[1].casefold()
+        if isinstance(value, dict) and set(value) == {"value", "evidence"}:
+            value = [value["value"], value["evidence"]]
+        if isinstance(value, list) and len(value) == 2 and isinstance(value[1], str):
+            proposed, words = value
+            if words in items:
+                value = words
+            elif isinstance(proposed, str) and proposed.startswith("AMOUNT_"):
+                if (
+                    not words.strip()
+                    or words.casefold() not in text.casefold()
+                    or proposed not in refs_for_span(text, words, items)
+                ):
+                    raise ValueError("span")
+                value = proposed
+            elif isinstance(proposed, dict) and any(
+                isinstance(n, str) and n.startswith("AMOUNT_")
+                for n in proposed.values()
             ):
-                raise ValueError("span")
-            value = value[0]
+                value = proposed
+            else:
+                refs = refs_for_span(text, words, items)
+                matches = [ref for ref in refs if ref in active]
+                if refs and not matches:
+                    raise ValueError("context")
+                if (
+                    len(matches) == 2
+                    and len(slots) == 1
+                    and relative(text)
+                    and re.search(
+                        r"\b(?:by|se|plus|minus)\b|से|\+", words, re.IGNORECASE
+                    )
+                ):
+                    for ref in matches:
+                        take(ref)
+                elif matches:
+                    options = [k for k in matches if k not in used]
+                    if not options:
+                        raise ValueError("duplicate")
+                    if len(options) > 1 and len(slots) == 1:
+                        principals = [
+                            k
+                            for k in options
+                            if roles.get(k)
+                            in ("principal", "transaction", "replacement")
+                        ]
+                        if len(principals) != 1:
+                            raise ValueError("ambiguous")
+                        options = principals
+                    item = take(options[0])
+                    if len(refs) > 1:
+                        fields["amount"] = [proposed, item.span(text)]
+                # Unknown words stay literal for model-read provenance.
+                continue
         if isinstance(value, str):
-            if value not in operands or roles.get(value) not in (
-                "transaction",
-                "principal",
-                "replacement",
-                "comparison",
-            ):
-                raise ValueError("reference")
-            v = items[value]
-            fields["amount"] = [integer(v.value), v.span(text)]
-            used.append(value)
+            item = take(value)
+            n = integer(item.value)
+            if roles.get(value) == "increment" and relative(text):
+                fields["amount"] = [{"add": relative(text) * n}, item.span(text)]
+            else:
+                fields["amount"] = [n, item.span(text)]
         elif isinstance(value, dict) and set(value) in ({"add"}, {"base", "increment"}):
-            delta = value.get("add", value.get("increment"))
-            if (
-                not isinstance(delta, str)
-                or roles.get(delta) != "increment"
-                or not relative(text)
-            ):
-                raise ValueError("increment")
-            n = integer(items[delta].value) * relative(text)
+            direction = relative(text)
+            if not direction:
+                raise ValueError("offset")
             if "base" in value:
-                base = value["base"]
-                if not isinstance(base, str) or roles.get(base) != "base":
-                    raise ValueError("base")
-                used.append(base)
+                base = take(value["base"])
+                delta = take(value["increment"])
                 fields["amount"] = [
-                    {"base": integer(items[base].value), "increment": n},
-                    text,
+                    {
+                        "base": integer(base.value),
+                        "increment": direction * integer(delta.value),
+                    },
+                    text[base.start : delta.end],
                 ]
             else:
-                fields["amount"] = [{"add": n}, items[delta].span(text)]
-            used.append(delta)
+                delta = take(value["add"])
+                fields["amount"] = [
+                    {"add": direction * integer(delta.value)},
+                    delta.span(text),
+                ]
         else:
-            if isinstance(value, dict) and "evidence" in value:
-                value = [value.get("value"), value["evidence"]]
-            if (
-                not isinstance(value, list)
-                or len(value) != 2
-                or not isinstance(value[1], str)
-            ):
-                raise ValueError("amount")
-            if roles and (
-                len(used) >= len(operands)
-                or roles[operands[len(used)]]
-                not in (
-                    "principal",
-                    "transaction",
-                    "comparison",
-                    "replacement",
-                    "increment",
-                    "base",
-                )
-            ):
-                raise ValueError("reference")
-            # Map older ordered pairs by their spans, never by numeric equality.
-            if (
-                len(operands) == 2
-                and len(slots) == 1
-                and relative(text)
-                and re.search(r"\b(?:by|se|plus|minus)\b|से|\+", value[1], re.IGNORECASE)
-            ):
-                if not all(
-                    items[k].span(text).lower() in value[1].lower() for k in operands
-                ):
-                    raise ValueError("partial")
-                used.extend(operands)
-            elif len(used) < len(operands):
-                ref = operands[len(used)]
-                if items[ref].span(text).lower() not in value[1].lower():
-                    raise ValueError("partial")
-                used.append(ref)
-            elif items:
-                raise ValueError("extra")
-    if used != operands:
+            raise ValueError("amount")
+    if aggregate and used != list(active):
         raise ValueError("incomplete")
-    if len(operands) > 1 and len(slots) > 1 and "amount" in q.shared:
-        raise ValueError("shared")
     if (
-        len(operands) == 1
+        len(active) == 1
         and len(q.alternatives) > 1
         and "amount" in q.shared
         and q.family == "transfer"

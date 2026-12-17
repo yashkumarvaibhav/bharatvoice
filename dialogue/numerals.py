@@ -94,7 +94,7 @@ def normal(t):
         if "," in t and not re.fullmatch(
             r"\d{1,3}(?:,\d{2})*,\d{3}(?:\.\d+)?|\d{1,3}(?:,\d{3})+(?:\.\d+)?", t
         ):
-            raise ValueError("grouping")
+            return "unparsed"
         return str(Decimal(t.replace(",", "")))
     return word(t) if t.isalpha() or t[0] >= "ऀ" else t
 
@@ -263,6 +263,30 @@ def integer(n):
     return int(n)
 
 
+class Unreadable(ValueError):
+    """A literal span exists but the local grammar cannot establish a value."""
+
+
+def periods(values, text):
+    """Partition an ordered comparison into terms before selecting a member."""
+    groups = []
+    rank = {"year": 3, "month": 2, "day": 1}
+    for v in values:
+        prior = groups[-1][-1] if groups else None
+        if (
+            not prior
+            or rank[prior.unit] <= rank[v.unit]
+            or not re.fullmatch(
+                r"\s*(?:and|plus|aur|और|जोड़कर|minus|less|[+,-])?\s*",
+                text[prior.end : v.start],
+                re.IGNORECASE,
+            )
+        ):
+            groups.append([])
+        groups[-1].append(v)
+    return groups
+
+
 def bind(key, text, evidence, old=None, position=None, count=1, add=False):
     spans = [m.span() for m in re.finditer(re.escape(evidence), text, re.IGNORECASE)]
     values = [
@@ -277,14 +301,30 @@ def bind(key, text, evidence, old=None, position=None, count=1, add=False):
         v for v in values if any(a <= v.start and v.end <= b for a, b in spans)
     ]
     if not candidates:
-        raise ValueError("incomplete")
-    if position is not None and len(values) == count and count > 1:
+        raise Unreadable("incomplete")
+    if key == "tenure":
+        groups = periods(values, text)
+        if position is not None and len(groups) == count and count > 1:
+            selected = groups[position]
+            if not any(v in candidates for v in selected):
+                raise ValueError("order")
+            candidates = selected
+        elif len(periods(candidates, text)) > 1:
+            raise ValueError("ambiguous")
+    elif position is not None and len(values) == count and count > 1:
         if values[position] not in candidates:
             raise ValueError("order")
         candidates = [values[position]]
-    direction = relative(text) if key in ("tenure", "amount", "quantity") else 0
-    if add and (not direction or old is None):
-        raise ValueError("offset")
+    direction = 0
+    if key in ("tenure", "amount", "quantity"):
+        # Do not treat "more" or "plus" on another comparison member
+        # as an instruction to change this member's prior value.
+        direction = relative(evidence if count > 1 and not add else text)
+    if add:
+        if old is None:
+            raise ValueError("base")
+        if not direction:
+            raise Unreadable("offset")
     if key == "tenure":
         from dialogue.queries import Term
 
@@ -292,14 +332,16 @@ def bind(key, text, evidence, old=None, position=None, count=1, add=False):
             raise ValueError("ambiguous")
         months = days = 0
         for i, v in enumerate(candidates):
-            sign = direction if direction and (len(candidates) == 1 or i) else 1
+            sign = (
+                direction
+                if direction and (len(candidates) == 1 and old is not None or i)
+                else 1
+            )
             if v.unit == "day":
                 days += sign * integer(v.value)
             else:
                 months += sign * integer(v.value * (12 if v.unit == "year" else 1))
-        if direction and len(candidates) == 1:
-            if not isinstance(old, Term):
-                raise ValueError("base")
+        if direction and len(candidates) == 1 and isinstance(old, Term):
             months += old.months
             days += old.days
         term = Term(months, days)

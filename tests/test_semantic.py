@@ -41,8 +41,18 @@ def test_proposed_and_near_miss(key, expressions, expected, lang):
         assert checked("deposit", key, [value, text], text, None, wire=True) == (
             Term(expected, 0) if key == "tenure" else expected
         )
-        with pytest.raises(Invalid):
-            checked("deposit", key, [value, text.split()[0]], text, None, wire=True)
+        # D-093 supersedes the 07n rejection of partial numerical evidence.
+        marked = set()
+        assert checked(
+            "deposit",
+            key,
+            [value, text.split()[0]],
+            text,
+            None,
+            wire=True,
+            model_read=marked,
+        ) == (Term(n, 0) if key == "tenure" else n)
+        assert marked == {key}
 
 
 @pytest.mark.parametrize("words", ["two more days", "दो दिन और जोड़ें", "do din badhao"])

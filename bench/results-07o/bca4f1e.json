@@ -1,0 +1,68 @@
+{
+  "bank": "SIMULATED",
+  "tape_sha256": "b8d1001de839e99c79790e04b8b2809efc4b6e0843f2ae98b1db6eac3da51650",
+  "recordings": {
+    "present": 238,
+    "suppressed": 6
+  },
+  "pilot_missing": 2,
+  "delivered": {
+    "comparison": 237,
+    "product": 238
+  },
+  "attempts_both_modes": {
+    "comparison": {
+      "ok": 237,
+      "TimeoutError": 31
+    },
+    "product": {
+      "ok": 238,
+      "TimeoutError": 61
+    }
+  },
+  "query_error_both_modes": {
+    "comparison": {},
+    "product": {}
+  },
+  "modes": {
+    "comparison": {
+      "calls": 97,
+      "r7": 97,
+      "turns": 308,
+      "legacy_rejected": 68,
+      "early_close": 0,
+      "fallback": 0,
+      "recovery": 0,
+      "recovery_failures": 0,
+      "kind_verify": 25,
+      "provider_openai": 237,
+      "kind_acknowledged": 27,
+      "provider_None": 71,
+      "kind_read": 26,
+      "kind_clarify": 104,
+      "kind_answer": 116,
+      "kind_confirm": 5,
+      "kind_cancelled": 5
+    },
+    "product": {
+      "calls": 97,
+      "r7": 97,
+      "turns": 308,
+      "legacy_rejected": 68,
+      "early_close": 0,
+      "fallback": 31,
+      "recovery": 9,
+      "recovery_failures": 9,
+      "kind_verify": 25,
+      "provider_openai": 237,
+      "kind_acknowledged": 24,
+      "provider_None": 70,
+      "kind_read": 26,
+      "kind_clarify": 107,
+      "kind_answer": 116,
+      "kind_confirm": 5,
+      "kind_cancelled": 5,
+      "provider_meta": 1
+    }
+  }
+}

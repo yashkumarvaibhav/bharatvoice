@@ -122,6 +122,65 @@ def pack(rankings, limit=12500):
     return "\n".join([*directory, "KNOWLEDGE BASE:", *bodies]), ids
 
 
+@cache
+def prose_sections():
+    """Index section headings with their text. Never unpack individual table cells."""
+    result = []
+    for (document, path), rows in sections().items():
+        if any(p["page"] or bound.catalogue(p) for p in rows):
+            continue
+        headings = terms(" ".join(path[1:]))
+        body = terms(" ".join(p["text"] for p in rows))
+        result.append(
+            (
+                document,
+                path[0],
+                headings,
+                body,
+                rows[0]["id"],
+                any(
+                    word in path[-1].lower()
+                    for word in ("disclaimer", "disclosure", "risk warning")
+                ),
+            )
+        )
+    return result
+
+
+def followup_evidence(packed, recent, caller, limit=2000):
+    """Add relevant sibling sections and source disclosures before assigning handles."""
+    text, ids = packed
+    evidence = approved_passages()
+    active = {(p["source"], p["section"][0]) for p in retrieve(recent, limit=4)}
+    docs = {evidence[pid]["source"] for pid in ids}
+    wanted = terms(caller)
+    ranked = []
+    for doc, topic, headings, body, pid, disclosure in prose_sections():
+        if pid in ids or doc not in docs:
+            continue
+        relevance = (
+            len(wanted & headings) * 3 + len(wanted & body)
+            if (doc, topic) in active
+            else 0
+        )
+        if disclosure or relevance:
+            ranked.append((int(disclosure), relevance, pid))
+    for _, _, pid in sorted(ranked, reverse=True):
+        rows = sections()[parent(evidence[pid])]
+        block = (
+            "\n# "
+            + " > ".join(rows[0]["section"])
+            + "\n"
+            + "\n".join(f"[{p['id']}] {p['text']}" for p in rows)
+        )
+        size = len(block.encode())
+        if size <= limit:
+            text += block
+            ids.extend(p["id"] for p in rows)
+            limit -= size
+    return text, ids
+
+
 def search(db, data):
     frame = data["conditions"]
     context = " ".join(
@@ -167,7 +226,12 @@ def search(db, data):
             rankings.extend([local, hybrid, seeds[:8]])
     if recent:
         rankings.append([p["id"] for p in retrieve(recent, limit=4)])
-    return pack(rankings)
+    packed = pack(rankings)
+    return (
+        followup_evidence(packed, recent, data["caller"])
+        if recent and "query_state" in data
+        else packed
+    )
 
 
 def retrieve_compact(dsn, data):

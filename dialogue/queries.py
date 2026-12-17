@@ -9,7 +9,7 @@ from pydantic import Field, StrictInt, field_validator
 
 from app.contracts import Closed
 from dialogue.conditions import senior_rule
-from dialogue.numerals import bind, stated_age
+from dialogue.numerals import Unreadable, bind, stated_age
 from kb.rate_table import publication
 
 PRODUCTS = {
@@ -150,7 +150,18 @@ def duration(value, old):
     return result
 
 
-def checked(family, key, pair, caller, old, *, wire=False, position=None, count=1):
+def checked(
+    family,
+    key,
+    pair,
+    caller,
+    old,
+    *,
+    wire=False,
+    position=None,
+    count=1,
+    model_read=None,
+):
     if pair in UNKNOWN:
         return pair
     if isinstance(pair, dict) and set(pair) == {"value", "evidence"}:
@@ -171,10 +182,21 @@ def checked(family, key, pair, caller, old, *, wire=False, position=None, count=
     def normalized():
         try:
             return bind(key, caller, words, old, position, count, add)
+        except Unreadable:
+            if model_read is not None:
+                model_read.add(key)
+            return duration(value, old) if key == "tenure" else value
         except ValueError:
-            raise Invalid(key) from None
+            raise Conflict(key) from None
 
     if key == "percentage":
+        from decimal import Decimal
+
+        if (
+            type(value) not in (int, float, Decimal)
+            or not Decimal(str(value)).is_finite()
+        ):
+            raise Invalid(key)
         return normalized()
     if key == "tenure":
         try:
@@ -187,6 +209,8 @@ def checked(family, key, pair, caller, old, *, wire=False, position=None, count=
             else:
                 Period.model_validate(value)
             return normalized()
+        except Conflict:
+            raise
         except ValueError:
             raise Invalid(key) from None
     if key == "amount" and isinstance(value, dict):
@@ -232,6 +256,7 @@ class Entry:
     offers: tuple[dict, ...]
     peers: tuple[str, ...] = ()
     broad: bool = False
+    model_read: tuple[tuple[str, ...], ...] = ()
 
     def ref(self, index):
         return self.name if len(self.members) == 1 else f"{self.name}.{index + 1}"
@@ -252,6 +277,7 @@ class Entry:
             "fact": self.query.fact,
             "family": self.query.family,
             "inherited": list(self.inherited),
+            "model_read": [list(keys) for keys in self.model_read],
             "uncertain": [self.uncertain(i) for i in range(len(self.members))],
             "inferred": [self.inferred(i) for i in range(len(self.members))],
             "stated": [
@@ -374,9 +400,17 @@ class Book:
             resolve_amounts(q, caller)
         except ValueError:
             raise Invalid("amount") from None
+        suggestions = set()
         if q.proposed_percentage is not None:
             # Caller suggestions are checked but cannot enter a tariff lookup.
-            rate = checked(q.family, "percentage", q.proposed_percentage, caller, None)
+            rate = checked(
+                q.family,
+                "percentage",
+                q.proposed_percentage,
+                caller,
+                None,
+                model_read=suggestions,
+            )
             q.proposed_percentage = [rate, q.proposed_percentage[1]]
         if q.family == "deposit":
             try:
@@ -464,7 +498,7 @@ class Book:
             )
         ):
             raise Invalid()
-        members, inherited, offers = [], [], []
+        members, inherited, offers, readings = [], [], [], []
         allow_offer = not reset
         residence = (
             published_residencies(caller)
@@ -585,6 +619,11 @@ class Book:
                 copied.discard("customer_category")
             if "customer_category" in changes:
                 copied.discard("age")
+            model_read = suggestions.copy()
+            if ref and source.model_read:
+                model_read.update(
+                    copied.intersection(source.model_read[int(ordinal or 1) - 1])
+                )
             values = {k: old[k] for k in copied}
             for k, pair in changes.items():
                 values[k] = checked(
@@ -594,6 +633,7 @@ class Book:
                     caller,
                     old.get(k) if k not in reset else None,
                     wire=wire,
+                    model_read=model_read,
                     **ordering(k),
                 )
             # No implicit single item in an aggregate. A missing count on
@@ -639,6 +679,7 @@ class Book:
                 raise Conflict("currency")
             if q.family == "locker" and "attribute" not in values:
                 values["attribute"] = "rent"
+            readings.append(tuple(sorted(model_read)))
             members.append(values)
             offers.append({})
         if (
@@ -658,6 +699,7 @@ class Book:
             tuple(offers),
             peers,
             bool(axes),
+            tuple(readings),
         )
 
     def save(self, entry):

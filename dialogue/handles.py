@@ -41,6 +41,33 @@ class Directory:
             lines.append(line)
         return "\n".join(lines)
 
+    def resolve(self, key, token):
+        """Intersect the ID spelling with this request's typed directory only."""
+        if not isinstance(token, str):
+            raise Invalid("evidence")
+        raw = token.strip()
+        base, sep, num = raw.partition(":")
+        if sep and not re.fullmatch(r"[1-9][0-9]{0,4}", num):
+            raise Invalid("cell")
+        if base in self.cells:
+            rid = self.cells[base]
+            if key != "row_id" or sep and num not in ("1", rid.rpartition(":")[2]):
+                raise Invalid("cell")
+            return "row_id", rid
+        pid = self.passages.get(base, base)
+        rows = {r for r in self.cells.values() if r.partition(":")[0] == pid}
+        if sep:
+            rows = {r for r in rows if r == pid + ":" + num}
+        if len(rows) == 1:
+            return "row_id", rows.pop()
+        if rows:
+            raise Invalid("cell")
+        if pid not in self.passages.values():
+            raise Invalid("evidence")
+        if sep or key == "row_id" or pid in bound.index()[1]:
+            raise Invalid("cell")
+        return "passage_id", pid
+
     def decode(self, parts):
         if self.version != answers.DIGEST or not answers.approved():
             raise Invalid("evidence")
@@ -61,15 +88,17 @@ class Directory:
                 continue
             for claim in part.get("claims", []):
                 if "row_id" in claim and "passage_id" in claim:
-                    raise Invalid("evidence")
+                    _, rid = self.resolve("row_id", claim["row_id"])
+                    source = claim["passage_id"]
+                    if (
+                        not isinstance(source, str)
+                        or self.passages.get(source, source) != rid.partition(":")[0]
+                    ):
+                        raise Invalid("evidence")
+                    del claim["passage_id"]
                 key = "row_id" if "row_id" in claim else "passage_id"
-                table = self.cells if key == "row_id" else self.passages
-                handle = claim.get(key)
-                if handle in table:
-                    claim[key] = table[handle]
-                elif handle not in table.values():
-                    # Closed compatibility for old recordings: the exact ID
-                    # must itself be an enumerated member of this request.
-                    raise Invalid("evidence")
-                if key == "passage_id" and bound.index()[1].get(claim[key]):
-                    raise Invalid("cell")
+                target, value = self.resolve(key, claim[key])
+                if target != key:
+                    # Prices and labels are rendered from the verified cell.
+                    claim.clear()
+                claim[target] = value

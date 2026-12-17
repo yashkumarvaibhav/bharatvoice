@@ -60,6 +60,8 @@ D-054 adds [public retrieval](../kb/retrieve.py), [grounded generation](../dialo
 [private routing and citation tests](../tests/test_grounded.py) and a [local product speech harness](../scripts/benchmark/product_voice.py).
 See [updated evaluation](EVALUATION.md) and [fix receipts](../bench/results-07b/fix/). Independent after-fix scoring and human listening remain open.
 
+[07o tolerant validation](reports/07o-tolerant.md) covers T2, T3, M2, TC2 and E2 in part. See [counterexamples](../tests/test_tolerant.py) and [recorded validation results](../bench/results-07o/).
+
 [07n semantic validation](reports/07n-semantic.md) covers T2, T3, M2, TC2, G2 and E2 in part. See [counterexamples](../tests/test_semantic.py) and [offline gates](../bench/results-07n/).
 
 [07m inheritance](reports/07m-inherit.md) covers T2, T3, M2 and TC2. See [call history](../dialogue/queries.py) and [generated scripts](../tests/test_inherit.py).
