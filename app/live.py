@@ -109,6 +109,10 @@ def providers():
         from voice.fake import Rehearsal
 
         return Rehearsal(), Rehearsal()
+    if name == "gnani":
+        from voice.routing import providers as routed
+
+        return routed()
     if name == "openai":
         from voice.openai_speech import MiniSpeech, Realtime
 
@@ -453,6 +457,8 @@ class Stream:
             while (frame := await frames.get()) is not None:
                 yield frame
 
+        if hasattr(self.asr, "routes"):
+            self.asr.language = self.call.session.language
         async for hypothesis in self.asr.listen(read()):
             if generation != self.generation:
                 continue

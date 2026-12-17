@@ -1,0 +1,193 @@
+"""Offline SIMULATED speech contract, including a cancelled partial stream."""
+
+import asyncio
+import base64
+import json
+
+import pytest
+
+from dialogue.budget import Limit
+from voice import gnani, routing, speech_usage
+from voice.providers import Transcript
+
+
+class Wire:
+    def __init__(self, *events):
+        self.events = asyncio.Queue()
+        self.sent = []
+        self.closed = False
+        for event in events:
+            self.events.put_nowait(event)
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *args):
+        self.closed = True
+
+    async def recv(self):
+        return json.dumps(await self.events.get())
+
+    async def send(self, item):
+        self.sent.append(item)
+        if isinstance(item, str) and json.loads(item).get("type") == "commit":
+            self.events.put_nowait(
+                {"type": "transcript", "segment_index": 2, "text": "खाता"}
+            )
+
+    async def ping(self):
+        return asyncio.sleep(0)
+
+
+@pytest.fixture
+def ledger(tmp_path, monkeypatch):
+    for name in ("CI", "GITHUB_ACTIONS"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(speech_usage, "PATH", tmp_path / "usage.db")
+    monkeypatch.setenv("GNANI_API_KEY", "test-only")
+    return speech_usage.usage
+
+
+async def frames():
+    yield bytes(1024)
+    await asyncio.sleep(0)
+    yield b"ab"
+
+
+async def collect(stream):
+    return [x async for x in stream]
+
+
+def test_prisma(monkeypatch, ledger):
+    wire = Wire(
+        {"type": "connected"},
+        {"type": "speech_start"},
+        {"type": "transcript", "segment_index": 1, "text": "Royale"},
+        {"type": "speech_start"},
+    )
+
+    def connect(url, additional_headers, **kw):
+        assert url.endswith("/stt/v3/stream")
+        assert additional_headers["x-model"] == "prisma-v3.0"
+        assert additional_headers["x-format"] == "codemix"
+        assert {
+            "Royale",
+            "Altura",
+            "NOMO",
+            "SPONT",
+            "FCNR",
+            "NRE",
+            "NRO",
+            "NEFT",
+            "RTGS",
+            "IMPS",
+            "Ivy",
+            "Eternity",
+        } <= set(json.loads(additional_headers["x-keyterms"]))
+        return wire
+
+    monkeypatch.setattr(gnani, "connect", connect)
+    results = asyncio.run(collect(gnani.GnaniRecogniser().listen(frames())))
+    assert [x for x in results if x.final] == [
+        Transcript("Royale खाता", "hinglish", True)
+    ]
+    assert wire.sent[:2] == [bytes(1024), b"ab" + bytes(1022)]
+    assert wire.closed and ledger()["calls"][0]["units"] == 2048
+
+
+@pytest.mark.parametrize(
+    ("lang", "code"), [("hi", "hi-IN"), ("en", "en-IN"), ("hinglish", "hi-en")]
+)
+def test_timbre(lang, code, monkeypatch, ledger):
+    wire = Wire(
+        {"type": "start"},
+        *[
+            {"type": "audio", "data": {"audio": base64.b64encode(part).decode()}}
+            for part in (b"a", b"bcd")
+        ],
+        {"type": "complete"},
+    )
+    monkeypatch.setattr(gnani, "connect", lambda *a, **k: wire)
+    result = asyncio.run(collect(gnani.GnaniSynthesiser().speak("Hello", lang)))
+    assert result == [b"abcd"] and wire.closed
+    msg = json.loads(wire.sent[0])
+    assert msg["language"] == code and msg["audio_config"]["container"] == "raw"
+    assert ledger()["nano_totals"] == {"gnani": 9000000}
+
+
+@pytest.mark.parametrize("stall", [True, False])
+def test_asr_replay(stall, monkeypatch):
+    engine = routing.RoutedRecogniser({"en": "gnani"})
+    engine.timeout = 0.01
+
+    async def failing(source):
+        assert await anext(source) == bytes(1024)
+        yield Transcript("partial", "en", False)
+        if stall:
+            await asyncio.sleep(20)
+        raise RuntimeError
+
+    async def fallback(source):
+        assert await collect(source) == [bytes(1024), b"ab"]
+        yield Transcript("complete", "en", True)
+
+    monkeypatch.setattr(engine.gnani, "listen", failing)
+    monkeypatch.setattr(engine.openai, "listen", fallback)
+    assert [
+        x.text for x in asyncio.run(collect(engine.listen(frames()))) if x.final
+    ] == ["complete"]
+
+
+@pytest.mark.parametrize(
+    "mode", ["error", "timeout", "partial", "cancel", "empty", "limit"]
+)
+def test_no_double_speech(mode, monkeypatch):
+    engine = routing.RoutedSynthesiser({"hi": "gnani"})
+    engine.timeout = 0.01
+    played = []
+
+    async def primary(*args):
+        if mode == "partial":
+            yield b"first"
+        if mode == "timeout":
+            await asyncio.sleep(20)
+        if mode == "cancel":
+            raise asyncio.CancelledError
+        if mode == "empty":
+            return
+        if mode == "limit":
+            raise Limit
+        raise ValueError
+
+    async def fallback(*args):
+        yield b"fallback"
+
+    monkeypatch.setattr(engine.gnani, "speak", primary)
+    monkeypatch.setattr(engine.openai, "speak", fallback)
+
+    async def run():
+        async for part in engine.speak("hello", "hi"):
+            played.append(part)
+
+    if mode in ("partial", "cancel", "limit"):
+        with pytest.raises(
+            {"partial": ValueError, "cancel": asyncio.CancelledError, "limit": Limit}[
+                mode
+            ]
+        ):
+            asyncio.run(run())
+        assert played == ([b"first"] if mode == "partial" else [])
+    else:
+        asyncio.run(run())
+        assert played == [b"fallback"]
+
+
+def test_caps_and_ci(ledger, monkeypatch):
+    monkeypatch.setattr(speech_usage, "CAPS", {"gnani": 1800000, "openai": 300000000})
+    speech_usage.reserve("gnani", "tts", 1)
+    with pytest.raises(Limit):
+        speech_usage.reserve("openai", "tts", 1)
+    monkeypatch.setenv("CI", "true")
+    with pytest.raises(RuntimeError, match="CI"):
+        speech_usage.reserve("gnani", "asr", 1)
+    assert len(ledger()["calls"]) == 1

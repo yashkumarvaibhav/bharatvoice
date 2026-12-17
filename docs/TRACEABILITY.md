@@ -5,6 +5,8 @@
 Paths in planned rows and items marked “later” are proposed. Step 03 covers the internal SIMULATED service. See [policy results](reports/03-policy-cases.md).
 “Mapped” means the fixture and fallback were checked against inputs. [05a](reports/05a-local-integration.md) covers integrated synthetic turns with a browser keypad.
 [02b](reports/02b-live-speech.md) adds loopback PCM, speech evaluation and rechecked J6 wording. [OpenAI socket smoke](../bench/results/smoke-openai.json) passed. Transcribe retry failed before the final pause fix. Human evaluation remains pending.
+[02d speech](reports/02d-gnani-speech.md) covers T1, M1, E1 and E2 with [streaming providers](../voice/gnani.py), [routing](../voice/routing.py) and [offline tests](../tests/test_gnani.py).
+
 
 [04a frozen baseline](reports/04a-eval-freeze.md) covers T2–T4, M2, M5, J1–J6, E1–E2, G3–G5 and D5. See the [manifest](../bench/eval-v2/manifest.json), [offline evaluator](../scripts/eval_v2/) and [measured rows](../bench/results-v2/). Partial coverage only. New speech and human evaluation remain pending.
 

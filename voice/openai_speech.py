@@ -11,6 +11,7 @@ from contextlib import AsyncExitStack, closing
 from pathlib import Path
 
 from dialogue.budget import Limit, provider_attempt
+from voice import speech_usage
 from voice.providers import Transcript, language
 from voice.timing import mark
 
@@ -76,14 +77,15 @@ def check(event):
 
 
 class Realtime:
-    def __init__(self, *, capped=False):
+    def __init__(self, *, capped=False, max_bytes=None):
+        self.max_bytes = max_bytes
         self.capped = capped
         self.idle = None
         self.early_commit = capped
         self.standby = None
 
     def for_call(self):
-        return Realtime(capped=self.capped)
+        return Realtime(capped=self.capped, max_bytes=self.max_bytes)
 
     async def warm_standby(self):
         # One additional call-local socket. No audio is sent until a
@@ -166,13 +168,16 @@ class Realtime:
             async for hypothesis in self.standby.listen(chunks):
                 yield hypothesis
             return
-        if self.capped:
+        length = 0
+        if self.max_bytes is not None:
+            reservation = speech_usage.reserve("openai", "asr", self.max_bytes)
+        elif self.capped:
             from dialogue.budget import reserve as charge
 
             ticket = charge("openai", "asr", ASR_COST, limit=20)
         # Overlapping generations never share an in-flight stream.
         async with AsyncExitStack() as stack:
-            if self.capped:
+            if self.capped and self.max_bytes is None:
                 stack.enter_context(provider_attempt(ticket))
             if self.idle:
                 owner, ws = self.idle
@@ -187,12 +192,17 @@ class Realtime:
             mark("asr_ready")
 
             async def send():
+                nonlocal length
                 state = None
                 samples = 0
                 async for frame in chunks:
                     data, state = audioop.ratecv(frame, 2, 1, 16000, 24000, state)
                     samples += len(data) // 2
-                    if self.capped:
+                    if self.max_bytes is not None:
+                        length += len(frame)
+                        if length > self.max_bytes:
+                            raise Limit("ASR length")
+                    elif self.capped:
                         if samples > 31 * 24000:
                             raise RuntimeError("ASR limit")
                     else:
@@ -230,6 +240,8 @@ class Realtime:
                         break
                 else:
                     raise RuntimeError("Incomplete transcript")
+            if self.max_bytes is not None:
+                speech_usage.finish_asr(reservation, length)
             if self.capped and self.idle is None:
                 self.idle = (stack.pop_all(), ws)
         yield Transcript(text, detect(text), True)
@@ -446,3 +458,17 @@ class MiniSpeech:
                     yield pcm
             if odd:
                 raise RuntimeError("Truncated PCM")
+
+
+class DemoMiniSpeech(MiniSpeech):
+    """02d mini TTS with independent, non-refundable per-request reservations."""
+
+    async def speak(self, text, language):
+        auth = headers()
+        text = spoken_labels(text)
+        prompt = (
+            "Read exactly as written, clearly in Indian English, Hindi or Hinglish."
+        )
+        speech_usage.reserve("openai", "tts", len(text))
+        async for pcm in self._synthesize(auth, prompt, text):
+            yield pcm
