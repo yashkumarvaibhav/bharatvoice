@@ -712,6 +712,44 @@ def propose(model, q, lang, history, complete, schema, make_part):
             )
             if structured:
                 claims = coverage.qualified_discount(claims, context)
+            # Some writers echo the entire mixed turn for the answer
+            # while also supplying a separate gap. Scope the qualifier
+            # only when the local and proposed partitions line up.
+            if (
+                claims
+                and focus == caller
+                and len(parts) > 1
+                and any(other.get("type") == "not_in_kb" for other in parts)
+            ):
+                spans = split(caller)
+                if len(spans) == len(parts) and not spans[origin - 1].private:
+                    focus = selection = spans[origin - 1].text
+            if claims:
+                # A proposal can split the noun from its qualifier even
+                # when the caller asked just one question.
+                subject_span = (
+                    caller if len(parts) > 1 and len(split(caller)) == 1 else focus
+                )
+                supported_claims = [
+                    c for c in claims if bound.subject_supported(subject_span, c)
+                ]
+                if not supported_claims:
+                    if any(
+                        other.get("type") == "not_in_kb"
+                        and other["question"].casefold().strip(" ?.।")
+                        == subject_span.strip(" ?.।")
+                        for other in parts
+                        if other is not p
+                    ):
+                        diag["rejections"].append("subject")
+                        continue
+                    target = resolve_team(question, prior, p.get("team"))
+                    diag["rejections"].append("subject")
+                    diag["writer_gaps"].append(target)
+                    diag["outcomes"].append("not_in_kb")
+                    result.append(part(question, "not_in_kb", offer(lang, target)))
+                    continue
+                claims = supported_claims
             if structured and (
                 text_option := schedules.passage_options(claims, focus, lang)
             ):

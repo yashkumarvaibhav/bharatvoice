@@ -837,6 +837,65 @@ def derived(rows, q, frame, lang, op=""):
     )
 
 
+# Concrete service names only. Generic product words, prices and attributes
+# are handled separately by the applicability and row selection checks.
+SERVICES = tuple(
+    re.compile(pattern, re.IGNORECASE)
+    for pattern in (
+        r"\bpass[ -]?books?\b|पास\s*बुक",
+        r"\b(?:cheque|check)[ -]?books?\b|चेक\s*बुक",
+        r"\b(?:demand draft|bank draft)s?\b|डिमांड ड्राफ्ट",
+        r"\b(?:duplicate|physical|paper) statements?\b|\bstatement duplication\b|डुप्लिकेट स्टेटमेंट",
+        r"\bstop[ -]?payment\b|स्टॉप पेमेंट",
+        r"\b(?:sms|text) alerts?\b|एसएमएस अलर्ट",
+        r"\b(?:e[ -]?statements?|electronic statements?)\b|ई[ -]?स्टेटमेंट",
+    )
+)
+EMPLOYEE = re.compile(
+    r"\b(?:employees?|staff|workers?|karmachari\w*)\b|कर्मचार[ीि]\w*|स्टाफ", re.IGNORECASE
+)
+BENEFIT = re.compile(
+    r"\b(?:discounts?|concessions?|waivers?|special|preferential|rebates?|ch[h]?oot)\b|छूट|रियायत|डिस्काउंट|विशेष",
+    re.IGNORECASE,
+)
+
+
+def mentions_subject(question, passages):
+    evidence = " ".join(" ".join([*p["section"], p["text"]]) for p in passages)
+    named = [s for s in SERVICES if s.search(question)]
+    if len(named) == 1 and not named[0].search(evidence):
+        return False
+    if BENEFIT.search(question) and (group := EMPLOYEE.search(question)):
+        if not EMPLOYEE.search(evidence):
+            return False
+        # A benefit for one employer cannot establish another's eligibility.
+        before = question[: group.start()].casefold().split()
+        if before and before[-1] not in {
+            "for",
+            "to",
+            "an",
+            "the",
+            "do",
+            "are",
+            "as",
+            "bank",
+            "के",
+            "की",
+            "ko",
+            "kya",
+            "क्या",
+        }:
+            return before[-1] in evidence.casefold().split()
+    return True
+
+
+def subject_supported(question, claim):
+    row = index()[0].get(claim.get("row_id"))
+    ids = row["source_passages"] if row else [claim.get("passage_id")]
+    passages = [approved_passages()[pid] for pid in ids if pid in approved_passages()]
+    return not passages or mentions_subject(question, passages)
+
+
 def bind(c, frame, q, lang, history, multiple=False, events=None):
     if events is None:
         events = []
@@ -862,7 +921,11 @@ def bind(c, frame, q, lang, history, multiple=False, events=None):
             if len(candidates) != 1:
                 raise Rejected("quote")
             p = candidates[0]
+            if not mentions_subject(q, [p]):
+                raise Rejected("subject")
             return [p["text"]], [p["id"]], [], None
+    if not subject_supported(q, c):
+        raise Rejected("subject")
     try:
         rows, corrected, prompt = select(c, frame, q, lang, multiple, events)
     except Rejected as exc:
@@ -909,6 +972,8 @@ def bind(c, frame, q, lang, history, multiple=False, events=None):
             issue(events, "conflicting_publication", "clarify", conflict)
             return [], [], [], conflicting_publication(r, lang)
     ids = list(dict.fromkeys(s for r in rows for s in r["source_passages"]))
+    if not mentions_subject(q, [approved_passages()[pid] for pid in ids]):
+        raise Rejected("subject")
     traces = []
     lines = []
     for r in rows:

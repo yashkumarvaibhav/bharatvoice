@@ -56,3 +56,87 @@ def test_relative(base, lang, phrase, delta):
     if base == 10000 and delta == 1:
         assert result.rows == ("rates-7-0-6:2", "rates-7-0-6:3")
         assert "₹7.5" in result.reply.text
+
+
+@pytest.mark.parametrize(
+    "rid,valid,unsupported",
+    [
+        ("rates-7-0-13:1", "cheque book issue", "passbook issue"),
+        ("rates-7-0-13:1", "chequebook", "SMS alerts"),
+        ("rates-7-0-13:1", "check book", "stop payment"),
+        ("rates-5-0-37:1", "duplicate statement", "e-statement"),
+        ("rates-5-0-37:1", "physical statement", "demand draft"),
+        (
+            "assets-p54:1",
+            "personal loan interest rate",
+            "personal loan discount for hospital employees",
+        ),
+        (
+            "assets-p54:1",
+            "personal loan rate",
+            "special personal loan rate for airline staff",
+        ),
+    ],
+)
+@pytest.mark.parametrize(
+    "lang,pattern",
+    [
+        ("en", "What is the {}?"),
+        ("hi", "{} का शुल्क बताएं"),
+        ("hinglish", "{} ka charge batao"),
+    ],
+)
+def test_subject_pairs(monkeypatch, rid, valid, unsupported, lang, pattern):
+    from dialogue.generation import propose
+    from dialogue.llm import Model
+    from tests.test_binding import draft, raw
+    from tests.test_cache_stream import fake
+
+    for topic, expected in [(unsupported, "not_in_kb"), (valid, "public")]:
+        q = pattern.format(topic)
+        fake(monkeypatch, [raw(draft(q, rid))])
+        parts = propose(Model("openai"), q, lang)
+        assert len(parts) == 1 and parts[0].kind == expected, parts
+        reply = parts[0].reply
+        assert reply.kind == ("answer" if topic == valid else "handoff")
+        assert bool(reply.citations) == (topic == valid)
+
+
+def test_qualifier_survives_narrowed_subject(monkeypatch):
+    from dialogue.generation import propose
+    from dialogue.llm import Model
+    from tests.test_binding import draft, raw
+    from tests.test_cache_stream import fake
+
+    q = "Do municipal employees qualify for a special personal loan rate?"
+    fake(
+        monkeypatch,
+        [
+            raw(
+                draft("personal loan rate", "assets-p54:1"),
+                {"question": q, "type": "not_in_kb", "team": "Loans"},
+            )
+        ],
+    )
+    parts = propose(Model("openai"), q, "en")
+    assert [p.kind for p in parts] == ["not_in_kb"] and not parts[0].reply.citations
+
+
+@pytest.mark.parametrize(
+    "good,bad,pid",
+    [
+        ("पासबुक", "चेक बुक", "casa-p461"),
+        ("passbook", "cheque book", "casa-p461"),
+        ("cheque book", "pass book", "casa-p1059"),
+        ("AU Royale customers", "रेलवे कर्मचारी", "assets-p46"),
+        ("IVY customers", "railway employees", "assets-p46"),
+    ],
+)
+def test_prose_pair(good, bad, pid):
+    from dialogue.bound import Rejected, approved_passages, bind
+
+    p = approved_passages()[pid]
+    claim = {"passage_id": pid, "quote": p["text"], "say": p["text"]}
+    assert bind(claim, {}, f"Discount for {good}?", "en", [])[1] == [pid]
+    with pytest.raises(Rejected, match="subject"):
+        bind(claim, {}, f"Discount for {bad}?", "en", [])
