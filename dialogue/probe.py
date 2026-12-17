@@ -306,11 +306,18 @@ def propose(model, q, lang, history, complete, schema, make_part):
         if (
             structured
             and len(split(caller)) == 1
-            and all(p.get("type") in ("public", "not_in_kb") for p in parts)
+            and len(parts) == 1
+            and parts[0].get("type") != "action"
         ):
             from dialogue.rewrite import private_query
 
             if (
+                not private_query(caller)
+                and not state.last_rows
+                and (revision := schedules.channel_followup(caller, state.queries))
+            ):
+                parts = [{"type": "public", "question": caller, "query": revision}]
+            elif (
                 not private_query(caller)
                 and (schedule := schedules.transfer_options(caller))
                 and (
@@ -375,7 +382,10 @@ def propose(model, q, lang, history, complete, schema, make_part):
             from dialogue.rewrite import private_query
 
             if parts[0].get("type") != "action" and not private_query(caller):
-                comparison = schedules.comparison_rows(caller, frame, state.last_rows)
+                subject = schedules.subject_rows(caller, frame, state.last_rows)
+                comparison = subject or schedules.comparison_rows(
+                    caller, frame, state.last_rows
+                )
                 terms = coverage.penalty_terms(caller, frame)
                 if terms:
                     parts = [
@@ -706,7 +716,11 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 diag["outcomes"].append("answer")
                 continue
             if structured and (
-                comparison or not p.get("operation") and not requested(focus)
+                comparison
+                and len({r["attribute"] for r in comparison}) == 1
+                or not comparison
+                and not p.get("operation")
+                and not requested(focus)
             ):
                 group = (
                     comparison

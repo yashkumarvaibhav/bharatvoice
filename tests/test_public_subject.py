@@ -1,7 +1,8 @@
 """SIMULATED product-path regressions using synthetic caller turns."""
 
 import pytest
-from tests.test_binding import raw
+
+from tests.test_binding import draft, raw
 from tests.test_cache_stream import fake
 from tests.test_live_correctness import live  # noqa: F401
 from tests.test_public_completion import gap
@@ -31,3 +32,95 @@ def test_options(live, monkeypatch, q, labels):  # noqa: F811
         and view["sources"]
         and all(x in view["text"] for x in labels)
     ), view["text"]
+
+
+@pytest.mark.parametrize(
+    "follow,compare",
+    [
+        ("And for Ixigo?", "Which of the two is cheaper?"),
+        ("और इक्सिगो?", "दोनों में कौन सस्ता है?"),
+        ("Ab Ixigo ke liye batao", "Dono mein cheaper kaunsa?"),
+    ],
+)
+def test_subject(live, monkeypatch, follow, compare):  # noqa: F811
+    first = "Vetta forex markup?"
+    fake(
+        monkeypatch,
+        [
+            raw(draft(first, "rates-5-0-32:8")),
+            raw({"question": follow, "type": "personal", "intent": "card.outstanding"}),
+            raw(gap(compare)),
+        ],
+    )
+    for q, labels in [
+        (first, ["2.99"]),
+        (follow, ["ixigo", "nil"]),
+        (compare, ["2.99", "ixigo", "percentage points"]),
+    ]:
+        v = live.step(live.cursor, "turn", q)
+        assert (
+            v["kind"] == "answer"
+            and all(x in v["text"].lower() for x in labels)
+            and not live.plan.pending_reads
+        ), v["text"]
+
+
+@pytest.mark.parametrize("follow", ["And IMPS?", "और आईएमपीएस?", "Aur IMPS?"])
+def test_channel(live, monkeypatch, follow):  # noqa: F811
+    first = "NEFT charge to send ₹15,000?"
+    compare = "Which of the two is cheaper?"
+    fake(
+        monkeypatch,
+        [
+            raw(
+                {
+                    "question": first,
+                    "type": "public",
+                    "query": {
+                        "family": "transfer",
+                        "operation": "new",
+                        "fact": "fee",
+                        "shared": {
+                            "channel": ["neft", "NEFT"],
+                            "amount": [15000, "₹15,000"],
+                            "direction": ["outward", "send"],
+                        },
+                    },
+                }
+            ),
+            raw(gap(follow)),
+            raw(gap(compare)),
+        ],
+    )
+    for q, labels in [
+        (first, ["NEFT"]),
+        (follow, ["IMPS", "15,000", "₹ 5"]),
+        (compare, ["NEFT", "IMPS", "₹3"]),
+    ]:
+        v = live.step(live.cursor, "turn", q)
+        assert v["kind"] == "answer" and all(x in v["text"] for x in labels), v["text"]
+
+
+@pytest.mark.parametrize(
+    "first,row,follow,expected",
+    [
+        (
+            "Royale debit card forex markup?",
+            "rates-6-0-11:6",
+            "Ab Ivy ke liye batao",
+            "0%",
+        ),
+        ("Zenith+ cash advance fee?", "rates-5-0-27:2", "And for Ixigo?", "500"),
+        (
+            "Minimum balance for Women savings in urban branches?",
+            "rates-1-1-11:1",
+            "And for Ivy?",
+            "25,00,000",
+        ),
+    ],
+)
+def test_new_variant(live, monkeypatch, first, row, follow, expected):  # noqa: F811
+    fake(monkeypatch, [raw(draft(first, row)), raw(draft(follow, "rates-5-0-13:1"))])
+    assert live.step(live.cursor, "turn", first)["kind"] == "answer"
+    v = live.step(live.cursor, "turn", follow)
+    assert v["kind"] == "answer" and expected in v["text"], v["text"]

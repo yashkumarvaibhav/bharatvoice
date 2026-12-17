@@ -335,3 +335,109 @@ def transfer_options(caller):
         and not re.search(r"bhej|भेज|पैसे|send|receiv|credit|debit", q)
     ):
         return query | {"shared": {"channel": [channels[0], caller]}}
+
+
+def fragment(q, name):
+    """Only a product name and discourse words, never a new attribute."""
+    rest = re.sub(r"\b" + re.escape(name) + r"\b", " ", q)
+    return rest != q and not re.sub(
+        r"\b(?:and|what|how|about|for|now|the|card|please|ab|aur|ka|ki|ke|liye|batao|bataiye|par|mein|bhi)\b|और|अब|के|लिए|पर|का|की|में|बताओ|बताइए|भी|कार्ड|[\s,.?।!]",
+        "",
+        rest,
+    )
+
+
+def channel_followup(caller, book):
+    from dialogue.call_state import update
+
+    latest = list(reversed(book.entries.values()))[:2]
+    if not latest or latest[0].query.family != "transfer":
+        return
+    q = canonical(caller)
+    channels = update({}, caller).get("channel", [])
+    if len(channels) == 1 and fragment(q, channels[0]) and len(latest[0].members) == 1:
+        return {
+            "family": "transfer",
+            "operation": "revise",
+            "ref": latest[0].ref(0),
+            "fact": "fee",
+            "shared": {"channel": [channels[0], caller]},
+        }
+    if (
+        requested(q) == "lowest"
+        and not channels
+        and re.search(r"\b(?:two|both|dono)\b|दोनों", q)
+        and len(latest) == 2
+        and all(e.query.family == "transfer" and len(e.members) == 1 for e in latest)
+    ):
+        a, b = [e.effective(0) for e in latest]
+        if (
+            a.get("channel") != b.get("channel")
+            and a.get("direction") == b.get("direction")
+            and a.get("amount") == b.get("amount")
+        ):
+            return {
+                "family": "transfer",
+                "operation": "compare",
+                "fact": "cheapest",
+                "alternatives": [{"ref": e.ref(0)} for e in reversed(latest)],
+            }
+
+
+def subject_rows(caller, frame, previous):
+    """Carry checked attributes through a bare variant change or a pair comparison."""
+    if not previous:
+        return []
+    q = canonical(caller)
+    old = [bound.index()[0][rid] for rid in previous]
+    product = old[0]["product"]
+    if (
+        product not in ("credit card", "debit card", "savings")
+        or any(r["product"] != product for r in old)
+        or product not in frame.get("products", [])
+    ):
+        return []
+    names = frame.get("variants", [])
+    attrs = list(dict.fromkeys(r["attribute"] for r in old))
+    if (
+        requested(q) in ("lowest", "highest", "difference")
+        and not bound.intent_attributes(q)
+        and len(attrs) == 1
+        and len(frame.get("partners", [])) == 2
+        and not any(name in q.split() for name in names)
+    ):
+        names = frame["partners"]
+    elif len(names) != 1 or not fragment(q, names[0]):
+        return []
+    result = []
+    for attr in attrs:
+        pool = [
+            r
+            for r in bound.index()[0].values()
+            if r["product"] == product
+            and r["attribute"] == attr
+            and r["effective_date"]
+            and bound.applicable(r, frame)
+        ]
+        for name in names:
+            matches = bound.variant_options(pool, [name])
+            if not matches or any(
+                name != key(r["variant"])
+                and name not in key(r["variant"]).split()
+                and not key(r["variant"]).startswith(("other", "all other"))
+                for r in matches
+            ):
+                return []
+            if len(matches) > 1 and not (
+                len(names) == len(attrs) == 1
+                and len(matches) == 2
+                and {r["conditions"].get("location_category") for r in matches}
+                == {"urban", "core"}
+            ):
+                return []
+            result.extend(matches)
+    return (
+        result
+        if len(result) <= 3 and len({r["id"] for r in result}) == len(result)
+        else []
+    )
