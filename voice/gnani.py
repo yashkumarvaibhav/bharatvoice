@@ -12,6 +12,7 @@ from websockets.asyncio.client import connect
 from voice import speech_usage
 from voice.openai_speech import detect, spoken_labels
 from voice.providers import Transcript
+from voice.recognition import confidence, unsupported
 from voice.timing import mark
 
 # Disable handshake and frame logging even with application debug logging.
@@ -134,6 +135,8 @@ class GnaniRecogniser:
             for task in tasks:
                 task.add_done_callback(wake)
             segments = {}
+            scores = {}
+            languages = {}
             started = 0
             size = None
             try:
@@ -163,7 +166,10 @@ class GnaniRecogniser:
                     elif kind == "speech_start":
                         started += 1
                     elif kind == "transcript" and msg.get("is_final", True):
-                        segments[msg["segment_index"]] = msg["text"].strip()
+                        index = msg["segment_index"]
+                        segments[index] = (msg["text"] or "").strip()
+                        scores[index] = confidence(msg)
+                        languages[index] = msg.get("detected_language_code")
                         text = " ".join(segments[i] for i in sorted(segments)).strip()
                         if size and len(segments) >= started:
                             break
@@ -172,10 +178,12 @@ class GnaniRecogniser:
                 for task in tasks:
                     task.cancel()
                 await asyncio.gather(*tasks, return_exceptions=True)
-            if not text or sorted(segments) != list(range(1, len(segments) + 1)):
+            if not segments or sorted(segments) != list(range(1, len(segments) + 1)):
                 raise ValueError("Missing transcript")
             speech_usage.finish_asr(ticket, size)
-            yield Transcript(text, detect(text), True)
+            score = min((s for s in scores.values() if s is not None), default=None)
+            lang = next((c for c in languages.values() if unsupported(c)), detect(text))
+            yield Transcript(text, lang, True, confidence=score)
 
 
 class GnaniSynthesiser:

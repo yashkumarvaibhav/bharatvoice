@@ -13,6 +13,7 @@ from pathlib import Path
 from dialogue.budget import Limit, provider_attempt
 from voice import speech_usage
 from voice.providers import Transcript, language
+from voice.recognition import confidence
 from voice.timing import mark
 
 LEDGER = Path.home() / ".local/state/bharatvoice/02b-openai.sqlite3"
@@ -236,7 +237,7 @@ class Realtime:
                     ):
                         if not item or event["item_id"] != item:
                             raise ValueError("Unexpected transcription item")
-                        text = event["transcript"]
+                        text = event["transcript"] or ""
                         break
                 else:
                     raise RuntimeError("Incomplete transcript")
@@ -244,7 +245,7 @@ class Realtime:
                 speech_usage.finish_asr(reservation, length)
             if self.capped and self.idle is None:
                 self.idle = (stack.pop_all(), ws)
-        yield Transcript(text, detect(text), True)
+        yield Transcript(text, detect(text), True, confidence=confidence(event))
 
 
 def spoken_labels(text):

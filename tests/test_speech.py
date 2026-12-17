@@ -189,6 +189,7 @@ def test_openai_protocol(monkeypatch):
                     "type": "conversation.item.input_audio_transcription.completed",
                     "item_id": "t",
                     "transcript": "my balance",
+                    "confidence": 0.42,
                 }
             )
 
@@ -205,4 +206,5 @@ def test_openai_protocol(monkeypatch):
 
     result = asyncio.run(collect())
     assert accepted == [2399, 2400]
+    assert result[-1].confidence == 0.42
     assert [(r.text, r.final) for r in result] == [("my", False), ("my balance", True)]

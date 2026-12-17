@@ -1,0 +1,76 @@
+{
+  "bank": "SIMULATED",
+  "dialogue": "product",
+  "routes": {
+    "en": "gnani",
+    "hi": "gnani",
+    "hinglish": "gnani"
+  },
+  "language": "en",
+  "audio": "Random(204), 20800 randint(-2000,2000) samples, mono PCM16LE 16000 Hz, then 1.5 s silence",
+  "sha256_before_silence": "c6dbbd0ccafbe055d53c53412f865512c6ce048e417d28d7fab68b05ab21c1ce",
+  "voiced_frames": 13,
+  "events": [
+    [
+      "recognition_retry",
+      "empty"
+    ]
+  ],
+  "reply": "Sorry, I didn't catch that. Could you say it again?",
+  "pcm_chunks": 35,
+  "writer_samples": 0,
+  "writes": 0,
+  "waiting_for_caller": true,
+  "speech": [
+    {
+      "ticket": 304,
+      "provider": "gnani",
+      "stage": "asr",
+      "units": 992256,
+      "reserved": 172266667,
+      "cost": 172266667,
+      "scope": "02d-fix2",
+      "status": "retained",
+      "demo_ticket": null
+    },
+    {
+      "ticket": 305,
+      "provider": "openai",
+      "stage": "asr",
+      "units": 48000,
+      "reserved": 8783334,
+      "cost": 425000,
+      "scope": "02d-fix2",
+      "status": "settled",
+      "demo_ticket": 8
+    },
+    {
+      "ticket": 306,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 27,
+      "reserved": 48600000,
+      "cost": 48600000,
+      "scope": "02d-fix2",
+      "status": "settled",
+      "demo_ticket": null
+    },
+    {
+      "ticket": 307,
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 23,
+      "reserved": 41400000,
+      "cost": 41400000,
+      "scope": "02d-fix2",
+      "status": "settled",
+      "demo_ticket": null
+    }
+  ],
+  "spend": {
+    "gnani_speech_credits": 0.262266667,
+    "openai_speech_usd": 0.000425,
+    "writer_usd": 0.0,
+    "other_text_usd": 0.0
+  }
+}

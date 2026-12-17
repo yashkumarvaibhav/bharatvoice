@@ -13,6 +13,7 @@ class Transcript:
     language: str
     final: bool
     number_confidence: float | None = None
+    confidence: float | None = None
 
 
 class Recogniser(Protocol):

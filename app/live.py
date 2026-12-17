@@ -29,7 +29,8 @@ from voice.cloud import StreamFailure, Transcribe
 from voice.early import Opening, current_claim, current_opening
 from voice.offline import Stock
 from voice.playback import sentences
-from voice.providers import Recogniser, Synthesiser, Whisper
+from voice.providers import Recogniser, Synthesiser, Transcript, Whisper
+from voice.recognition import PERSON, RETRY, retry_reason
 from voice.speak import PROMPTS
 from voice.timing import current, mark, relative
 from voice.waiting import context, library, select
@@ -245,6 +246,7 @@ class Stream:
         self.connecting = None
         self.remaining = demo.turns if demo else None
         self.greeted = False
+        self.recognition_failures = 0
 
     def turn(self):
         if self.remaining is not None:
@@ -292,8 +294,9 @@ class Stream:
                 await output
         await opening.close()
 
-    async def acknowledge(self, generation):
-        end = self.last_voice
+    async def acknowledge(self, generation, ready=None):
+        # Preserve the spacing of both cues if recognition itself ran late.
+        end = self.last_voice if ready is None else max(self.last_voice, ready - 1.3)
         for delay in (1.3, 3.1):
             await asyncio.sleep(max(0, end + delay - monotonic()))
             if (
@@ -499,6 +502,33 @@ class Stream:
             if audible:
                 spoken.append(item)
 
+    async def recognition_retry(self, reason, generation):
+        # This is a voice prompt only. Do not advance the trusted adapter's
+        # cursor, change pending choices, or accept a transfer on its behalf.
+        self.end_wait()
+        language = self.call.session.language
+        await asyncio.to_thread(
+            self.call.control._audit,
+            self.call.ids["call_id"],
+            "recognition_retry",
+            reason,
+        )
+        if generation != self.generation:
+            return
+        self.recognition_failures += 1
+        prompts = RETRY if self.recognition_failures == 1 else PERSON
+        await self.reply(
+            {
+                "bank": "SIMULATED",
+                "cursor": self.call.cursor,
+                "kind": "clarify",
+                "language": language,
+                "text": prompts[language],
+                "sources": [],
+            },
+            self.last_voice,
+        )
+
     async def recognise(self, frames, generation, timer, previous=None):
         current.set(timer)
         mark("asr_start")
@@ -515,9 +545,17 @@ class Stream:
             while (frame := await frames.get()) is not None:
                 yield frame
 
+        async def hypotheses():
+            async for result in self.asr.listen(read()):
+                yield result
+                if result.final:
+                    return
+            # A clean end with only provisional captions is not a usable final.
+            yield Transcript("", "unknown", True)
+
         if hasattr(self.asr, "routes"):
             self.asr.language = self.call.session.language
-        async for hypothesis in self.asr.listen(read()):
+        async for hypothesis in hypotheses():
             if generation != self.generation:
                 continue
             if hypothesis.final:
@@ -534,9 +572,17 @@ class Stream:
                 async with self.serial:
                     if generation != self.generation:
                         return
+                    if reason := retry_reason(hypothesis, self.speech_frames):
+                        await self.recognition_retry(reason, generation)
+                        return
+                    self.recognition_failures = 0
                     if hypothesis.language in {"en", "hi", "hinglish"}:
                         self.call.session.detected = hypothesis.language
                     self.wait_context = context(spoken_turn(hypothesis.text))
+                    # Never announce a lookup before we have a usable request.
+                    self.ack = self.tasks.create_task(
+                        self.acknowledge(generation, monotonic())
+                    )
                     if hasattr(self.tts, "verified_audio") and getattr(
                         self.tts, "capped", False
                     ):
@@ -650,6 +696,8 @@ class Stream:
             self.count, self.quiet = len(prefix) - 1, 0
             self.unfinished = False
             self.voiced = 0
+            if not self.resumed:
+                self.speech_frames = 0
             self.history = prefix
             for item in prefix:
                 self.frames.put_nowait(item)
@@ -660,6 +708,7 @@ class Stream:
         if loud:
             self.hesitated |= self.quiet > 0
             self.voiced += 1
+            self.speech_frames += 1
             self.last_voice = self.timer["speech_end"] = monotonic()
         self.count += 1
         self.quiet = 0 if loud else self.quiet + 1
@@ -696,7 +745,6 @@ class Stream:
                 self.clear_guard()
             self.timer["endpoint"] = monotonic()
             self.busy = True
-            self.ack = self.tasks.create_task(self.acknowledge(self.generation))
             self.frames.put_nowait(None)
             self.frames = None
 
@@ -731,6 +779,7 @@ class Stream:
                 if self.greeted:
                     self.turn()
                 self.greeted = True
+                self.recognition_failures = 0
                 lang = data["value"]
                 if lang not in ("en", "hi", "mix"):
                     raise ValueError
@@ -753,6 +802,7 @@ class Stream:
                 view = await asyncio.to_thread(
                     self.call.step, data["cursor"], action, value
                 )
+                self.recognition_failures = 0
                 await self.reply(view)
 
     async def run(self):

@@ -62,7 +62,12 @@ def test_prisma(monkeypatch, ledger):
     wire = Wire(
         {"type": "connected"},
         {"type": "speech_start"},
-        {"type": "transcript", "segment_index": 1, "text": "Royale"},
+        {
+            "type": "transcript",
+            "segment_index": 1,
+            "text": "Royale",
+            "confidence": 0.35,
+        },
         {"type": "speech_start"},
     )
 
@@ -89,7 +94,7 @@ def test_prisma(monkeypatch, ledger):
     monkeypatch.setattr(gnani, "connect", connect)
     results = asyncio.run(collect(gnani.GnaniRecogniser().listen(frames())))
     assert [x for x in results if x.final] == [
-        Transcript("Royale खाता", "hinglish", True)
+        Transcript("Royale खाता", "hinglish", True, confidence=0.35)
     ]
     assert wire.sent[:2] == [bytes(1024), b"ab" + bytes(1022)]
     assert wire.closed and ledger()["calls"][0]["units"] == 2048
@@ -223,3 +228,26 @@ def test_empty_fallback_uses_stock_once(monkeypatch):
     monkeypatch.setattr(engine.openai, "speak", empty)
     monkeypatch.setattr(routing.Stock, "speak", local)
     assert asyncio.run(collect(engine.speak("checked", "hi"))) == [b"checked"]
+
+
+@pytest.mark.parametrize(("text", "code"), [("", "en-IN"), ("bonjour", "fr-FR")])
+def test_gnani_final_metadata(text, code, ledger, monkeypatch):
+    class Final(Wire):
+        async def send(self, item):
+            if isinstance(item, str):
+                self.events.put_nowait(
+                    {
+                        "type": "transcript",
+                        "segment_index": 1,
+                        "text": text,
+                        "detected_language_code": code,
+                    }
+                )
+
+    wire = Final({"type": "connected"})
+    monkeypatch.setattr(gnani, "connect", lambda *a, **kw: wire)
+    result = asyncio.run(collect(gnani.GnaniRecogniser().listen(frames())))[-1]
+    assert result.final and result.text == text
+    if text:
+        assert result.language == code
+    assert ledger()["calls"][0]["status"] == "settled"

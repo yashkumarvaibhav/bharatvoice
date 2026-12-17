@@ -84,7 +84,7 @@ class RoutedRecogniser:
                     ):
                         async for result in stream:
                             if result.final:
-                                if not capture.done() or not result.text.strip():
+                                if not capture.done():
                                     raise ValueError("Incomplete final")
                                 await capture
                                 break
