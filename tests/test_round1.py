@@ -352,3 +352,16 @@ def test_general_scope(q, public):
     part = Part(q, "not_in_kb", offer("en", "General"))
     result = plan.review_plan(q.lower(), [part])
     assert result[0].reply.public_gap is public
+
+
+def test_route_label_does_not_claim_a_matching_caller_clause():
+    from dialogue.probe import subject_scope
+
+    caller = "comparing loans. is security needed for a personal loan? what is my emi? do airline employees get special discounts?"
+    parts = [
+        {"type": "public", "question": caller},
+        {"type": "personal", "question": caller},
+        {"type": "not_in_kb", "question": "Loans", "team": "Loans"},
+    ]
+    span = subject_scope(caller, parts, 1)
+    assert "security" in span and "employees" not in span

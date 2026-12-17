@@ -185,14 +185,23 @@ def subject_scope(caller, parts, origin):
     # The general splitter can merge adjacent public questions. Use
     # caller boundaries only, never a writer paraphrase as new evidence.
     clauses = [v.strip(" .!") for v in CLAUSES.split(caller) if v.strip(" .!")]
-    if len(spans) == 1 and len(clauses) == len(parts):
+    if len(spans) != len(parts) and len(clauses) == len(parts):
         spans = clauses
     if len(spans) == 1:
         return caller
 
     def locate(part):
         text = part["question"].casefold().strip(" ?।.")
-        hits = [i for i, s in enumerate(spans) if text and (text in s or s in text)]
+        # A route label or an echo of the whole turn cannot identify
+        # a clause, even if one fragment happens to be a substring.
+        if not text or text in (
+            caller.strip(" ?।."),
+            (part.get("team") or "").casefold(),
+        ):
+            return None
+        hits = [
+            i for i, s in enumerate(spans) if text == s or (" " in text and text in s)
+        ]
         return hits[0] if len(hits) == 1 else None
 
     index = locate(parts[origin - 1])
