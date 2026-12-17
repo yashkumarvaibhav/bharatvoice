@@ -18,7 +18,7 @@ HIGH = re.compile(
 )
 SUM = re.compile(r"\b(?:total|sum|combined|together|jod|kul)\b|कुल|जोड़", re.IGNORECASE)
 DIFF = re.compile(
-    r"\b(?:difference|gap|percentage points?|how much (?:more|less)|farak|fark)\b|अंतर|फर्क|फ़र्क|प्रतिशत अंक",
+    r"\b(?:difference|gap|percentage points?|(?:how many|kitne) points?|points? (?:less|more|kam|zyada)|how much (?:more|less)|farak|fark)\b|अंतर|फर्क|फ़र्क|प्रतिशत अंक|पॉइंट|पॉइंट्स|कितने अंक",
     re.IGNORECASE,
 )
 
@@ -117,7 +117,9 @@ def compare(rows, q, lang, op):
         return (
             "₹" + number(n) + suffix
             if unit == "INR"
-            else number(n) + " percentage point" + ("s" if n != 1 else "")
+            else (f"{n:.2f}" if attr == "markup" and n % 1 else number(n))
+            + " percentage point"
+            + ("s" if n != 1 else "")
         )
 
     if want == "sum":

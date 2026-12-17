@@ -124,3 +124,35 @@ def test_new_variant(live, monkeypatch, first, row, follow, expected):  # noqa: 
     assert live.step(live.cursor, "turn", first)["kind"] == "answer"
     v = live.step(live.cursor, "turn", follow)
     assert v["kind"] == "answer" and expected in v["text"], v["text"]
+
+
+@pytest.mark.parametrize(
+    "q,expected",
+    [
+        (
+            "How many points less is Zenith+ forex markup than Altura?",
+            "2.50 percentage points",
+        ),
+        (
+            "Altura और Zenith+ के फॉरेक्स मार्कअप में कितने अंक का अंतर है?",
+            "2.50 percentage points",
+        ),
+        (
+            "Altura aur Zenith+ forex markup mein kitne points kam?",
+            "2.50 percentage points",
+        ),
+        ("Vetta and AU CA revolving interest difference?", "0.76 percentage points"),
+        ("AU CA और Vetta के revolving interest में अंतर?", "0.76 percentage points"),
+        (
+            "AU CA aur Vetta revolving interest mein kitna fark?",
+            "0.76 percentage points",
+        ),
+        ("Total for two duplicate credit card statements?", "₹200"),
+        ("दो डुप्लिकेट क्रेडिट कार्ड स्टेटमेंट का कुल कितना?", "₹200"),
+        ("Do duplicate credit card statements ka kul?", "₹200"),
+    ],
+)
+def test_spoken_result(live, monkeypatch, q, expected):  # noqa: F811
+    fake(monkeypatch, [raw(gap(q))])
+    v = live.step(live.cursor, "turn", q)
+    assert v["kind"] == "answer" and expected in v["text"] and v["sources"], v["text"]

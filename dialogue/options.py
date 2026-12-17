@@ -132,6 +132,20 @@ def comparison_rows(caller, frame, previous):
         and len({(r["product"], r["attribute"]) for r in old}) == 1
     ):
         return old
+    if "revolving interest" in attrs and 1 <= len(names) <= 2:
+        pool = [
+            r
+            for r in bound.index()[0].values()
+            if r["attribute"] == "revolving interest"
+            and r["product"] in frame.get("products", [])
+        ]
+        rows = bound.variant_options(pool, names)
+        if len(names) == 1 and re.search(
+            r"\bother (?:retail |au )*cards?\b|बाकी कार्ड|baaki cards?", q
+        ):
+            rows.extend(r for r in pool if key(r["variant"]).startswith("all other"))
+        if len(rows) == 2 and len({r["id"] for r in rows}) == 2:
+            return rows
     if attrs == {"markup"} and 2 <= len(names) <= 3:
         rows = [
             r

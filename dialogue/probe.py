@@ -108,6 +108,9 @@ def reconcile(result, blocks, diag, lang, requests):
                 continue
             kept[signature] = (row, b, pos, lines, extra)
     for base, trace, pos, lines, extra in kept.values():
+        if trace.get("option_rows"):
+            # This schedule already includes both labels and the verified delta.
+            continue
         matches = [v for v in kept.values() if exception_pair(base, v[0])]
         if not matches:
             continue
@@ -124,7 +127,7 @@ def reconcile(result, blocks, diag, lang, requests):
         ]:
             if other["text"] in other_lines:
                 other_lines.remove(other["text"])
-            if addition and addition in other_lines:
+            if addition and addition in other_lines and other_lines is lines:
                 other_lines.remove(addition)
             other.update(
                 text=sentence,
@@ -132,6 +135,8 @@ def reconcile(result, blocks, diag, lang, requests):
                 exception_template=trace["exception_template"],
             )
         lines.append(sentence)
+        if extra and extra not in lines:
+            lines.append(extra)
         reply = result[pos].reply
         cites = {p["id"]: p for p in reply.citations}
         for row in exceptions:
@@ -922,6 +927,7 @@ def propose(model, q, lang, history, complete, schema, make_part):
                     short
                     and len(lines) == len(rows)
                     and not p.get("operation")
+                    and not requested(focus)
                     and not corrected
                     and all(not c.get("row_id") for c in p.get("claims", []))
                 ):
