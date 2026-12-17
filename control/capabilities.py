@@ -9,7 +9,7 @@ import re
 from dialogue.actions import CHANNELS, NEG, UNSUPPORTED, channel_change
 from dialogue.holdings import intent
 from dialogue.planner import ACTIONS, READS
-from dialogue.questions import PRIVATE, URGENT
+from dialogue.questions import PRIVATE, URGENT, declined_lookup
 from dialogue.refusals import forbidden
 from dialogue.rewrite import product_terms
 from dialogue.routing import public_scope
@@ -76,7 +76,14 @@ def family(q, holding):
 
 def capability(q, holding="", previous=""):
     """A closed field, 'clarify' for ambiguity, or None for unsupported work."""
-    if not q or forbidden(q) or URGENT.search(q) or public_scope(q) or DETAIL.search(q):
+    if (
+        not q
+        or forbidden(q)
+        or URGENT.search(q)
+        or public_scope(q)
+        or DETAIL.search(q)
+        or declined_lookup(q)
+    ):
         return None
     if re.search(
         r"pending|failed|revers(?:al|ed)|refund|certificate|settle|क्यों|वापस|why|kyun",

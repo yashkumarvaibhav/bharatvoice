@@ -18,7 +18,7 @@ from dialogue.holdings import intent
 from dialogue.incremental import assistance
 from dialogue.legacy_checks import check, condition_state, conditions, source_rows  # noqa: F401
 from dialogue.planner import ACTIONS, READS, instructions
-from dialogue.questions import missing_public, split
+from dialogue.questions import declined_lookup, missing_public, split
 from dialogue.routing import (
     clarify,
     public_attribute,
@@ -376,6 +376,27 @@ def propose(model, q, lang, history, complete, schema, make_part):
         parts = complete(model, "writer", instruction, data, schema, 1800)["parts"]
         from dialogue.recovery import fee_followup, partition_gap, recover
 
+        # Ignore proposed work for a lookup the caller explicitly excluded.
+        # Keep independent positive requests, including genuine private reads.
+        excluded = {
+            c.strip(" ?।.") for c in CLAUSES.split(caller) if declined_lookup(c)
+        }
+        if excluded:
+            spans = split(caller)
+
+            def requested_part(part):
+                text = part["question"].casefold().strip(" ?।.")
+                if part.get("type") == "personal" and not any(s.private for s in spans):
+                    return False
+                return text not in excluded and (
+                    not any(text in clause for clause in excluded)
+                    or any(text in s.text for s in spans)
+                )
+
+            parts = [p for p in parts if requested_part(p)] or [
+                {"type": "public", "status": "clarify", "question": caller}
+            ]
+
         if (
             structured
             and len(split(caller)) == 1
@@ -466,6 +487,23 @@ def propose(model, q, lang, history, complete, schema, make_part):
         ) and (endpoints := coverage.day_change(caller, state.queries)):
             parts = [{"type": "public", "question": caller, "query": endpoints}]
         comparison = []
+        if (
+            structured
+            and len(parts) > 1
+            and "debit card" in frame.get("products", [])
+            and len(split(caller)) == 1
+            and all(p.get("type") == "public" and not p.get("query") for p in parts)
+            and schedules.comparison_rows(caller, frame, ())
+        ):
+            # Multiple writer fragments may describe one named tariff list.
+            # Resolve that list once, without losing a shared prefix.
+            parts = [
+                {
+                    "type": "public",
+                    "question": caller,
+                    "claims": [c for p in parts for c in p.get("claims", [])],
+                }
+            ]
         if (
             structured
             and len(parts) == 1
@@ -884,7 +922,7 @@ def propose(model, q, lang, history, complete, schema, make_part):
             ):
                 group = (
                     schedule
-                    if len(schedule) > 1
+                    if schedule
                     else schedules.linked_fees(claims, context, focus)
                     or schedules.choices(claims, context, focus, lang)
                 )

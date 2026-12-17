@@ -12,6 +12,14 @@ A separates short policy clauses from owned work, gives independent public parts
 
 C recognises inward and outward aliases and expands supported one-axis schedules. Grouping requires the same product, attribute, effective date, conditions, unit and displayed price. The named debit-card schedule keeps every waiver label. A specific variant with contradictory published prices still requires clarification.
 
+### FIX1 · Scope of named fees and declined lookups
+
+The [offline controller tests](../../tests/test_round2_fix1.py) exercise synthetic English, Hindi and Hinglish turns. Resolve a shared family from published tier names before matching tariffs. Retain the caller’s order and restrict price grouping to the selected rows. A stated account type qualifies the subsequent card question. General family enquiries can still return the linked schedule, while genuine publication conflicts remain subject to clarification.
+
+A clause declining a lookup is excluded from the request list and from proposed work. A separate positive read still requires verification. The tests include proposals for a read, a gap or a clarification on the declined clause.
+
+[FIX1 measurements](07y-fix1-latency.json) repeat the 60-turn benchmark described below. The baseline p95 was 68.32 ms and FIX1 was 68.40 ms. The p95 of individual paired differences was +25.72 ms. All three hashes match 094243f and the previous round-2 candidate. Maximum evidence size was 12,500 bytes. FIX1 uses no paid calls. Private replay is reserved for the orchestrator.
+
 ## Offline gates
 
 The [test cases](../../tests/test_round2.py) contain ten follow-ups, six mixed openings and four option requests per language, plus twelve option requests alongside private reads and checks for topic changes, missing clauses and a genuine price conflict. The required passages are asserted within 12,500 UTF-8 bytes including the directory separator. The control and round-1 suites remain part of the full test gate.

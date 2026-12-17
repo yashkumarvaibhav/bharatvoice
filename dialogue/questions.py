@@ -220,6 +220,37 @@ def public_detail(text):
     )
 
 
+def declined_lookup(text):
+    """A standalone instruction declining a lookup is not another request."""
+    q = text.casefold().strip(" .,?।!")
+    return bool(
+        PRIVATE.search(q)
+        and not ACTION.search(q)
+        and not public_detail(q)
+        and re.search(
+            r"\b(?:do not|don['’]t|never) (?:check|access|look up|fetch|open|pull|read)\b|"
+            r"\b(?:check|dekh\w*|dekho|kh[o]+l\w*) (?:mat|nahi[n]?)\b|"
+            r"\bmat (?:check|dekh\w*|khol\w*)\b|"
+            r"(?:जां?च|जाँच|चेक|देख\S*|खोल\S*) (?:मत|नहीं)|(?:मत|नहीं) (?:देख|खोल|चेक|जाँच|जांच)",
+            q,
+        )
+    )
+
+
+def account_context(text):
+    """A stated account type can qualify a subsequent public tariff."""
+    q = canonical(text)
+    return bool(
+        re.search(r"\b(?:i have|i hold|my|mera|mere|meri)\b|मेर[ेीा]", q)
+        and re.search(r"\b(?:account|khaat[ae]|khat[ae])\b", q)
+        and not (ACTION.search(text) or existing_read(text) or public_detail(text))
+        and not re.search(
+            r"\b(?:when|how|what|which|check|balance|status|transaction|statement|kitn\w*|kya)\b|क्या|कितन|बताइ",
+            q,
+        )
+    )
+
+
 def split(raw):
     q = redact(raw)
     if not q or forbidden(q) or URGENT.search(q):
@@ -236,6 +267,10 @@ def split(raw):
         r"(?:[?？;।]+|(?<!\d)\.(?=\s)|,(?!\d)|\b(?:and then|and also|also|and|then|aur|phir)\b|और|फिर)",
         segmented,
     )
+    requested = [v for v in pieces if not declined_lookup(v)]
+    if any(v.strip() for v in requested) and len(requested) < len(pieces):
+        pieces = requested
+        q = " and ".join(v.strip() for v in requested if v.strip())
     parts = []
     for piece in pieces:
         fragment = piece.strip(" ,।?!")
@@ -245,6 +280,13 @@ def split(raw):
             parts.append(fragment)
             continue
         left = parts[-1]
+        if (
+            account_context(left)
+            and "debit card" in canonical(fragment)
+            and not personal(fragment)
+        ):
+            parts[-1] += " " + fragment
+            continue
         if re.fullmatch(
             r"(?:for|on|about|regarding) (?:an? |the )?[\w -]{2,45}", left
         ) and not re.search(r"fee|rate|charge|cost|amount|balance", left):

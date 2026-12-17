@@ -93,7 +93,7 @@ def price_groups(rows):
 def named_schedule(frame, attrs, q):
     names = frame.get("variants", [])
     products = frame.get("products", [])
-    if not names or len(products) != 1:
+    if not names:
         return []
     if products == ["savings"] and attrs == {"minimum balance"} and len(names) > 1:
         pool = [
@@ -115,55 +115,54 @@ def named_schedule(frame, attrs, q):
         ):
             return pool
     if (
-        products == ["debit card"]
-        and len(names) == 1
-        and (attrs == {"annual fee"} or not attrs and re.search(r"fees?|शुल्क|फीस", q))
+        "debit card" in products
+        and set(products) <= {"debit card", "savings", "current account"}
+        and (
+            attrs == {"annual fee"}
+            or not attrs
+            and re.search(r"fees?|cost|शुल्क|फीस|\bfree\b|मुफ्त|निशुल्क", q)
+        )
         and not re.search(r"replace|reissue|lost|duplicate|बदल|खोया", q)
     ):
-        base = [
+        from dialogue.questions import account_context
+
+        owned = any(
+            account_context(c) for c in re.split(r"[,.?।;—–]|\b(?:and|aur)\b|और", q)
+        )
+        if owned:
+            names = [
+                name
+                for name in names
+                if not any(other.startswith(name + " ") for other in names)
+            ]
+        rows = [
             r
             for r in bound.index()[0].values()
-            if r["product"] == products[0]
+            if r["product"] == "debit card"
             and r["attribute"] == "annual fee"
-            and key(r["variant"]) == names[0]
+            and key(r["variant"]) in names
             and bound.applicable(r, frame)
         ]
-        if len(base) == 1 and bound.identity(base[0]) not in bound.contradictions():
-            return linked_fees([{"row_id": base[0]["id"]}], frame, q)
+        exact = {key(r["variant"]): r for r in rows}
+        if len(rows) == len(exact) == len(names) and all(
+            bound.identity(r) not in bound.contradictions() for r in rows
+        ):
+            cell = bound.index()[1][rows[0]["source_passages"][0]]
+            # Preserve a published base/exception pair for general tariff
+            # enquiries. A caller-qualified price never expands to siblings.
+            if len(names) > 1 or owned or (rows[0] != cell[0] and len(cell) > 2):
+                return [exact[name] for name in names]
+            return linked_fees([{"row_id": rows[0]["id"]}], frame, q)
     return []
 
 
 def comparison_rows(caller, frame, previous):
     """Resolve named partners using the published variants, never their prices."""
-    q = canonical(caller).replace("रुपे", "rupay").replace("क्लासिक", "classic")
+    q = canonical(caller)
     names = frame.get("variants", [])
     attrs = bound.intent_attributes(q)
     if schedule := named_schedule(frame, attrs, q):
         return schedule
-    # Expand a shared product prefix ("network tier A vs tier B") only
-    # when every published sibling is known and the fee basis is unique.
-    if (not attrs or attrs == {"annual fee"}) and re.search(
-        r"fee|charge|शुल्क|फीस|annual", q
-    ):
-        tokens = set(re.findall(r"\w+", q))
-        siblings = {}
-        for r in bound.index()[0].values():
-            variant = key(r["variant"]).split()
-            if (
-                r["product"] == "debit card"
-                and r["attribute"] == "annual fee"
-                and len(variant) == 2
-                and variant[0] in tokens
-            ):
-                siblings.setdefault(variant[0], []).append(r)
-        for pool in siblings.values():
-            named = [r for r in pool if key(r["variant"]).split()[1] in tokens]
-            if (
-                len(named) == 2
-                and len(pool) == 2
-                and all(not r["conditions"] for r in pool)
-            ):
-                return named
     if re.search(r"cheque|चेक", q) and re.search(r"return|bounce|वापसी|बाउंस|रिटर्न", q):
         group = [
             r

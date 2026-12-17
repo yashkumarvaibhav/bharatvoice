@@ -85,6 +85,58 @@ MINUS = re.compile("less|minus|subtract|reduce|kam|ghata|घटा|कम")
 REVERSE = re.compile(r"\b(?:reverse|flip|opposite|other way|ulta)\b|उलट|विपरीत")
 
 
+@cache
+def debit_tiers():
+    """Published multi-tier names with a shared prefix."""
+    families = {}
+    for row in publication()["rows"]:
+        words = key(row["variant"]).split()
+        if (
+            row["product"] == "debit card"
+            and row["attribute"] == "annual fee"
+            and len(words) == 2
+        ):
+            families.setdefault(words[0], set()).add(words[1])
+    return {prefix: tiers for prefix, tiers in families.items() if len(tiers) > 1}
+
+
+def expand_tiers(q):
+    """Resolve an omitted prefix only in a coordinated list of published tiers."""
+    q = re.sub("रुपे|रूपे", "rupay", q).replace("क्लासिक", "classic")
+    for prefix, tiers in debit_tiers().items():
+        if prefix not in q:
+            continue
+        tier = r"\b(?:" + "|".join(map(re.escape, sorted(tiers))) + r")\b"
+        q = re.sub(
+            rf"\b{re.escape(prefix)} (?:(?:debit cards?|cards?|ke|ki|ka|के|का|की|में|वाले|में से) )+(?={tier})",
+            prefix + " ",
+            q,
+        )
+        link = r"\s*(?:debit cards?\s*)?(?:and|aur|और|vs|versus|,|/|एवं|तथा|व)\s*"
+
+        # The family may precede or follow the list. Do not rewrite a tier
+        # that is itself the start of a different, fully specified variant.
+        def qualify(match, prefix=prefix):
+            if match[3]:
+                return f"{prefix} {match[3]} and {prefix} {match[4]}"
+            second = match[2]
+            tail = match.string[match.start(2) :]
+            if any(
+                name.startswith(second + " ") and tail.startswith(name)
+                for name in variants_in_table()
+            ):
+                return match[0]
+            return f"{prefix} {match[1]} and {prefix} {second}"
+
+        q = re.sub(
+            rf"\b{re.escape(prefix)} ({tier}){link}({tier})|"
+            rf"({tier}){link}({tier}) {re.escape(prefix)}\b",
+            qualify,
+            q,
+        )
+    return q
+
+
 def card_variants(q, previous):
     """Resolve abbreviated professional and account qualifiers in card context."""
     q = re.sub(
@@ -96,6 +148,7 @@ def card_variants(q, previous):
     prior = previous.get("variants", [])
     if re.search(r"\bemi\b", q) or any(v.endswith(" emi") for v in prior):
         q = re.sub(r"\b(xpress|instant)\b(?! emi)", r"\1 emi", q)
+    q = expand_tiers(q)
     names = ordered(variants_in_table(), q.replace("विद्यार्थी", "student"))
     debit = "debit" in q or "debit card" in previous.get("products", [])
     if "royale" in q or (
@@ -184,6 +237,7 @@ def product_frame(previous, q):
         q,
     ):
         previous = {}
+    q = re.sub(r"\bdebit cards\b", "debit card", q)
     products = list(dict.fromkeys(family(v) for v in PRODUCT.findall(q)))
     if "savings" in products and not any(p.endswith("card") for p in products):
         q = re.sub(r"\bsenior\b(?! citizen)", "senior citizen", q)
@@ -216,6 +270,19 @@ def product_frame(previous, q):
         variants = variants[-1:]
     if "debit card" in products and re.search(r"\bgold\b", q):
         variants.append("gold")
+    if (
+        not products
+        and len(variants) > 1
+        and all(
+            any(
+                v == prefix + " " + tier
+                for prefix, tiers in debit_tiers().items()
+                for tier in tiers
+            )
+            for v in variants
+        )
+    ):
+        products = ["debit card"]
     if not products and set(variants) & (CARDS | {"chartered accountant"}):
         products = ["credit card"]
     if (
