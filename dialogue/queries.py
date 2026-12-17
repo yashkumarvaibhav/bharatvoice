@@ -294,18 +294,53 @@ PUBLIC_RATE = re.compile(
 )
 
 
-def separate_amounts(q, caller, wire):
-    if q.family == "locker" or not (
-        q.operation == "compare"
-        or q.fact in ("total", "difference", "cheapest", "highest")
-    ):
-        return q
-    text = rate_slots.digits(number_words(caller))
+RELATIVE_MONEY = re.compile(
+    r"(?<![\d.])(?:₹\s*|(?:rs\.?|inr)\s*)?(?P<delta>\d+)\s*"
+    r"(?:rupees?|rupaya|rupaye)?\s+"
+    r"(?P<sign>more|less|zyada|jyada|ज़?्यादा|अधिक|kam|कम)(?![\wऀ-ॣ])"
+    r"(?:\s+than\s+(?:that|this|it|the first))?"
+)
+
+
+def principals(text, transfer):
+    # Split off a relative operand before MONEY can absorb "and one rupee"
+    # as an additive scale or read the delta as a standalone principal.
+    relative = None
+    if transfer:
+        # Keep a separately named small transfer out of the additive scale.
+        text = re.sub(
+            r"(?:\b(?:and|aur)\b|और)(?=\s+\d+\s+rupees?\s+(?:transfer|payment|transaction))",
+            " ",
+            text,
+        )
+        for match in RELATIVE_MONEY.finditer(text):
+            before = text[: match.start()]
+            # An explicitly restated base after "vs" belongs to the
+            # second principal (e.g. X vs X plus one).
+            if (
+                "than " not in match[0]
+                and not re.search(
+                    r"(?:उससे|इससे|usse|isse|us se|is se|then|phir|फिर)\s*$",
+                    before,
+                )
+                and re.search(r"\d.*\b(?:vs|versus|compare)\b.*\d", before)
+            ):
+                continue
+            # Apply the same principal filter to the suffix. A count
+            # of items or fees isn't a competing monetary operand.
+            if relative or principals(text[match.end() :], False):
+                raise Conflict("amount")
+            relative = match
+        if relative:
+            text = text[: relative.start()]
     amounts = []
     for match in MONEY.finditer(text):
         token = match[0]
         if match["base"].isdecimal() and (
-            len(match["base"]) < 3
+            (
+                len(match["base"]) < 3
+                and (not relative or REPEAT.match(text, match.start()))
+            )
             or re.match(r"\s*(?:day|month|year|%)", text[match.end() :])
         ):
             continue
@@ -313,6 +348,27 @@ def separate_amounts(q, caller, wire):
             amounts.append(amount_value(token))
         except ValueError:
             continue
+    if relative:
+        if len(amounts) != 1:
+            raise Conflict("amount")
+        delta = int(relative["delta"])
+        value = amounts[0] + (
+            -delta if relative["sign"] in ("less", "kam", "कम") else delta
+        )
+        if value <= 0:
+            raise Conflict("amount")
+        amounts.append(value)
+    return amounts
+
+
+def separate_amounts(q, caller, wire):
+    if q.family == "locker" or not (
+        q.operation == "compare"
+        or q.fact in ("total", "difference", "cheapest", "highest")
+    ):
+        return q
+    text = rate_slots.digits(number_words(caller))
+    amounts = principals(text, q.family == "transfer")
     repeated = REPEAT.search(text)
     distinct = set(amounts)
     if (
