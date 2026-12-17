@@ -23,7 +23,7 @@ from dialogue.questions import (
     topic,
 )
 from dialogue.refusals import forbidden
-from dialogue.rewrite import private_query, product_terms
+from dialogue.rewrite import product_terms
 from dialogue.routing import clarify, public_reference, public_scope, resolve_team
 from dialogue.session import Request, redact
 from dialogue.teams import canonical_team, team
@@ -399,34 +399,13 @@ class Conversation:
             # No usable plan. Classify each independent caller span locally.
             # A gap in a different clause must survive a successful read.
             parts = [replace(parts[0], question=s.text, origin=0) for s in spans]
-        answered = {
-            p.question.casefold().strip(" ?।.")
-            for p in parts
-            if p.kind == "public"
-            and p.reply
-            and p.reply.kind == "answer"
-            and p.reply.citations
-        }
         for part in parts:
             gap = part.kind == "not_in_kb"
-            span = part.question.casefold().strip(" ?।.")
-            if (
-                (gap or part.kind == "personal")
-                and span in answered
-                and len(spans) == 1
-                and len(self.state.frame.get("variants", [])) <= 1
-                and not (
-                    private_query(span)
-                    or ACTION.search(span)
-                    or HUMAN_REQUEST.search(span)
-                )
-            ):
-                self.state.requests[part.origin] = (part.question, "answer")
-                continue
             if not gap and not (part.reply and part.reply.kind == "clarify"):
                 reviewed.append(part)
                 continue
             # An invented paraphrase is never evidence for a read or change.
+            span = part.question.casefold().strip(" ?।.")
             if len(clauses) == 1:
                 span = caller
             elif span == caller.strip(" ?।.") and len(split(caller)) > 1:

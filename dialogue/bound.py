@@ -823,7 +823,13 @@ def derived(rows, q, frame, lang, op=""):
         return ""
     value = "₹" + number(total)
     if "gst" in display.lower():
-        value += " + GST"
+        value += (
+            local(lang, " before GST", " जीएसटी से पहले", " GST se pehle")
+            if re.search(
+                r"before (?:tax|gst)|pre[ -]?tax|बिना|से पहले|se pehle", q, re.IGNORECASE
+            )
+            else " + GST"
+        )
     if count > 1:
         value = f"{count} × ₹{number(price)} = {value}"
     return local(
@@ -1201,6 +1207,7 @@ def prefer_sheet(claims, frame, q, events):
             heading = key(source["section"][0]) if source["section"] else ""
             if not (
                 "savings" in heading
+                and "shortfall" not in source["text"].casefold()
                 and re.search(
                     r"\b(?:A[QM]B|average (?:monthly|quarterly) balance|balance requirement)\b",
                     source["text"],

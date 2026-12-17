@@ -117,6 +117,15 @@ def calculate(fact, amounts, lang, rates):
             if rates
             else "₹" + number(delta)
         )
+        if rates and len(amounts) == 2:
+            change = (
+                choose(lang, "The rate changes by", "दर में बदलाव है", "Rate ka farak hai")
+                if delta
+                else choose(
+                    lang, "The rate is unchanged.", "दर समान है।", "Rate same hai."
+                )
+            )
+            return " ".join([*out, change + " " + label + "."])
         title = "highest and lowest " if len(amounts) > 2 else ""
         out.append(
             choose(

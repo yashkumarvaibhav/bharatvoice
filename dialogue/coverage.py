@@ -120,3 +120,158 @@ def offer_question(q):
         r"क्या (?:आप|बैंक)|मिल(?:ता|ती|ेगा|ेगी)|खर्च|सुविधा",
         q,
     )
+
+
+def day_change(caller, book, query=None):
+    """Two endpoints for a stated day increment on one known term."""
+    from dialogue.quantities import age_text
+    from dialogue.queries import Term
+
+    text = age_text(caller)
+    if not re.search(
+        r"chang|differ|same|higher|lower|बदल|अंतर|badal|badleg|farak|fark", text
+    ):
+        return None
+    units = re.findall(r"\b(\d+) (?:more |extra |additional )?(day|month|year)\b", text)
+    if not re.search(r"add|more|extra|longer|plus|और|जोड़|aur|badh", text):
+        return None
+    if len(units) == 2 and query and not query.ref and "tenure" in query.shared:
+        days = [int(n) for n, u in units if u == "day"]
+        base = [(int(n), u) for n, u in units if u != "day"]
+        if len(base) == len(days) == 1 and days[0] > 0:
+            period = {"value": base[0][0], "unit": base[0][1]}
+            longer = {"base": period, "increment": {"value": days[0], "unit": "day"}}
+            return {
+                "family": "deposit",
+                "operation": "compare",
+                "fact": "difference",
+                "shared": {k: v for k, v in query.shared.items() if k != "tenure"},
+                "alternatives": [
+                    {"fields": {"tenure": [v, caller]}} for v in (period, longer)
+                ],
+            }
+    if (
+        len(units) != 1
+        or units[0][1] != "day"
+        or (query and query.shared.keys() - {"tenure"})
+    ):
+        return None
+    options = book.choices("deposit")
+    if len(options) != 1:
+        return None
+    ref, member = next(iter(options.items()))
+    if not isinstance(member.get("tenure"), Term) or not 0 < int(units[0][0]) <= 100000:
+        return None
+    add = {"add": {"value": int(units[0][0]), "unit": "day"}}
+    return {
+        "family": "deposit",
+        "operation": "compare",
+        "fact": "difference",
+        "ref": ref,
+        "alternatives": [{}, {"fields": {"tenure": [add, caller]}}],
+    }
+
+
+def fee_units(caller, frame):
+    """Resolve a complete location pair or a unique published per-item fee."""
+    from dialogue import bound
+    from dialogue.calculation import quantity, requested
+
+    if set(frame.get("location_category", [])) == {"urban", "core"} and frame.get(
+        "variants"
+    ):
+        pool = [
+            r
+            for r in bound.index()[0].values()
+            if r["attribute"] == "minimum balance"
+            and r["effective_date"]
+            and r["product"] in frame.get("products", [])
+        ]
+        matches = bound.scope(pool, frame)
+        if (
+            len(matches) == 2
+            and len({r["variant"] for r in matches}) == 1
+            and {r["conditions"].get("location_category") for r in matches}
+            == {"urban", "core"}
+        ):
+            return matches
+    if requested(caller) != "sum":
+        return []
+    candidates = [
+        r
+        for r in bound.index()[0].values()
+        if r["product"] in ("credit card", "debit card")
+        and r["unit"] == "INR"
+        and quantity(r, caller) > 1
+        and (not frame.get("products") or r["product"] in frame["products"])
+    ]
+    if frame.get("variants"):
+        candidates = bound.scope(candidates, frame)
+    if len(candidates) == 1 and (
+        frame.get("variants") or re.search(r"duplicat|डुप्ल|redemption|रिडेम्प्शन", caller)
+    ):
+        return candidates
+    return []
+
+
+def penalty_terms(caller, frame):
+    """Return the full matching shortfall rule, including linked exemptions."""
+    from dialogue.answers import approved_passages
+    from kb.rate_table import key
+
+    if (
+        not re.search(
+            r"penalt|shortfall|non[ -]?maintenance|जुर्माना|पेनल्टी|maintain nahi", caller
+        )
+        or len(frame.get("variants", [])) != 1
+    ):
+        return []
+    variant = key(frame["variants"][0]).removesuffix(" savings")
+    matches = []
+    for p in approved_passages().values():
+        if (
+            re.search(r"\bshortfall\b", p["text"], re.IGNORECASE)
+            and key(p["section"][0]).removesuffix(" savings") == variant
+        ):
+            matches.append(p)
+    if len({p["text"] for p in matches}) != 1:
+        return []
+    source = matches[0]
+    section = [
+        p
+        for p in approved_passages().values()
+        if p["source"] == source["source"] and p["section"] == source["section"]
+    ]
+    i = section.index(source)
+    start = i - 1 if i and source["text"].lower().startswith("thereafter") else i
+    end = (
+        len(section)
+        if i + 1 < len(section)
+        and section[i + 1]["text"].lower().startswith("no charges if")
+        else i + 1
+    )
+    return section[start:end]
+
+
+def missing_facts(caller, diag, spoken):
+    """Check requested facets after rendering, including non-table evidence."""
+    from dialogue.calculation import requested
+
+    missing = []
+    text = spoken.casefold()
+    if (
+        re.search(r"penalt|shortfall|non[ -]?maintenance|जुर्माना|पेनल्टी", caller)
+        and re.search(r"cap\b|maximum|अधिकतम", caller)
+        and not re.search(r"cap\b|max(?:imum)?\b|अधिकतम|up to", text)
+    ):
+        missing.append("the penalty cap")
+    if (
+        requested(caller) == "sum"
+        and not diag.get("conclusions")
+        and re.search(r"duplicate|purchase|redemption|डुप्ल|खरीद", caller)
+        and not re.search(r"total|कुल|×", text)
+    ):
+        missing.append("a total for those items")
+    if re.search(r"\burban\b", caller) and re.search(r"\bcore\b", caller):
+        missing.extend(f"the {k} terms" for k in ("urban", "core") if k not in text)
+    return missing

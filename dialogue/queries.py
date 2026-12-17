@@ -497,6 +497,17 @@ class Book:
 
     def resolve(self, raw, caller, *, wire=False):
         q = Query.model_validate(raw)
+        if (
+            wire
+            and q.family == "deposit"
+            and not q.alternatives
+            and not q.reset
+            and q.fact in ("rate", "difference")
+        ):
+            from dialogue.coverage import day_change
+
+            if endpoints := day_change(caller, self, q):
+                q = Query.model_validate(endpoints)
         q = separate_amounts(q, caller, wire)
         if wire and q.family == "transfer" and not q.alternatives and not q.reset:
             from dialogue.calculation import requested

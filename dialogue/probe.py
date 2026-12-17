@@ -6,7 +6,7 @@ from dataclasses import replace
 from functools import cache
 from time import monotonic
 
-from dialogue import bound, hedge, queries, query_executor
+from dialogue import bound, coverage, hedge, queries, query_executor
 from dialogue import options as schedules
 from dialogue.answers import DIGEST, Reply, approved, approved_passages, say
 from dialogue.cache_writer import CLAUSES, public_only
@@ -338,6 +338,14 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 state.requests[1] = (caller, "clarify")
                 diag.update(status="checked", outcomes=["clarify"])
                 return [make_part(caller, "public", reference_question(lang), origin=1)]
+        if (
+            structured
+            and len(parts) == 1
+            and parts[0].get("type") in ("not_in_kb", "public")
+            and not parts[0].get("query")
+            and not parts[0].get("claims")
+        ) and (endpoints := coverage.day_change(caller, state.queries)):
+            parts = [{"type": "public", "question": caller, "query": endpoints}]
         comparison = []
         if (
             structured
@@ -349,6 +357,24 @@ def propose(model, q, lang, history, complete, schema, make_part):
 
             if parts[0].get("type") != "action" and not private_query(caller):
                 comparison = schedules.comparison_rows(caller, frame, state.last_rows)
+                terms = coverage.penalty_terms(caller, frame)
+                if terms:
+                    parts = [
+                        {
+                            "type": "public",
+                            "question": caller,
+                            "claims": [
+                                {
+                                    "passage_id": p["id"],
+                                    "quote": p["text"],
+                                    "say": p["text"],
+                                }
+                                for p in terms
+                            ],
+                        }
+                    ]
+                if not comparison:
+                    comparison = coverage.fee_units(caller, frame)
             charges = comparison or schedules.charge_rows(caller, frame)
             if not charges and not parts[0].get("claims"):
                 charges = fee_followup(caller, frame, state.last_rows)
@@ -630,7 +656,11 @@ def propose(model, q, lang, history, complete, schema, make_part):
             if structured and (
                 comparison or not p.get("operation") and not requested(focus)
             ):
-                group = comparison or schedules.choices(claims, context, focus, lang)
+                group = (
+                    comparison
+                    if len(comparison) > 1
+                    else schedules.choices(claims, context, focus, lang)
+                )
                 if len(group) > 3:
                     ask(question, bound.options(group, lang))
                     diag["outcomes"].append("clarify")
@@ -931,6 +961,25 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 scoped and conclusions and all(c in ready for c in conclusions)
             ),
         }
+        if structured and ready and not any(p.kind != "public" for p in result):
+            missing = coverage.missing_facts(caller, diag, ready)
+            if missing:
+                diag["coverage"]["unpublished"] = missing
+                notice = bound.local(
+                    lang,
+                    "The published terms do not specify " + ", ".join(missing) + ".",
+                    "प्रकाशित शर्तों में यह जानकारी नहीं है — " + ", ".join(missing) + "।",
+                    "Published terms mein yeh nahi diya hai — "
+                    + ", ".join(missing)
+                    + ".",
+                )
+                pos = next(i for i, p in enumerate(result) if p.reply.kind == "answer")
+                p = result[pos]
+                result[pos] = replace(
+                    p, reply=replace(p.reply, text=p.reply.text + " " + notice)
+                )
+                ready = unique(p.reply.text for p in result if p.reply.kind == "answer")
+                speech = unique(p.reply.text for p in result)
         if (
             scoped
             and (

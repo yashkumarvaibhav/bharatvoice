@@ -179,3 +179,73 @@ def test_compare_prior_card_pair(live, monkeypatch):  # noqa: F811
             x in view["text"]
             for x in ("Vetta", "Zenith", "2.99%", "1.99%", "1 percentage point")
         ), view["text"]
+
+
+@pytest.mark.parametrize(
+    "q,labels",
+    [
+        ("Two duplicate physical statements, total?", ["₹100", "₹200"]),
+        ("दो डुप्लीकेट स्टेटमेंट का कुल शुल्क?", ["₹100", "₹200"]),
+        ("Do duplicate statements ka total?", ["₹100", "₹200"]),
+        (
+            "What is the minimum balance for Women savings in urban and core?",
+            ["10,000", "5,000", "urban", "core"],
+        ),
+        ("What is the penalty for missing AMB on Royale?", ["6%", "600", "3 months"]),
+        ("Vikaas account shortfall penalty and cap?", ["6%", "50", "PMJJBY"]),
+    ],
+)
+def test_complete_schedule(live, monkeypatch, q, labels):  # noqa: F811
+    fake(monkeypatch, [raw(gap(q))])
+    view = live.step(live.cursor, "turn", q)
+    assert (
+        view["kind"] == "answer"
+        and view["sources"]
+        and all(x in view["text"] for x in labels)
+    ), view["text"]
+
+
+@pytest.mark.parametrize(
+    "months,change", [(15, "0.1 percentage points"), (14, "unchanged")]
+)
+def test_day_change(live, monkeypatch, months, change):  # noqa: F811
+    q = f"Domestic FD of two lakh for {months} months?"
+    follow = "Does adding a day change the rate?"
+    plan = {
+        "family": "deposit",
+        "operation": "new",
+        "fact": "rate",
+        "shared": {
+            "tenure": [{"value": months, "unit": "month"}, f"{months} months"],
+            "amount": [200000, "two lakh"],
+        },
+    }
+    fake(
+        monkeypatch,
+        [raw({"type": "public", "question": q, "query": plan}), raw(gap(follow))],
+    )
+    live.step(live.cursor, "turn", q)
+    view = live.step(live.cursor, "turn", follow)
+    assert (
+        view["kind"] == "answer"
+        and change in view["text"]
+        and "Option 2" in view["text"]
+    ), view["text"]
+    assert len(live.session.provider.samples[-1]["queries"][0]["rows"]) == 2
+
+
+def test_single_turn_change_keeps_both_terms():
+    from dialogue.queries import Book
+    from dialogue.query_executor import run
+
+    caller = "For 15 months does adding a day change the FD rate?"
+    q = {
+        "family": "deposit",
+        "operation": "new",
+        "fact": "rate",
+        "shared": {"tenure": [{"value": 15, "unit": "month"}, "15 months"]},
+    }
+    out = run(Book(), q, caller, "en", wire=True)
+    assert len(out.rows) == 2 and all(
+        x in out.reply.text for x in ("7.10%", "7.00%", "0.1 percentage points")
+    )
