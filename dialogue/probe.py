@@ -301,7 +301,7 @@ def propose(model, q, lang, history, complete, schema, make_part):
         else:
             instruction = prefix()
         parts = complete(model, "writer", instruction, data, schema, 1800)["parts"]
-        from dialogue.recovery import partition_gap, recover
+        from dialogue.recovery import fee_followup, partition_gap, recover
 
         if structured:
             ordinary = [
@@ -345,6 +345,8 @@ def propose(model, q, lang, history, complete, schema, make_part):
             and not parts[0].get("query")
         ):
             charges = schedules.charge_rows(caller, frame)
+            if not charges and not parts[0].get("claims"):
+                charges = fee_followup(caller, frame, state.last_rows)
             if charges and parts[0].get("type") != "action":
                 if len(charges) > 3:
                     # A variant is material. Do not quote one arbitrary card.
@@ -397,6 +399,24 @@ def propose(model, q, lang, history, complete, schema, make_part):
                         "claims": [{"row_id": r["id"]} for r in charges],
                     }
                 ]
+        # Duplicate routing proposals for one public span must not trigger
+        # recovery or a private read. The evidence still goes through binding.
+        if structured and len(parts) > 1:
+            from dialogue.rewrite import private_query
+
+            priced = {
+                p["question"].casefold().strip(" ?।.")
+                for p in parts
+                if p.get("type") == "public" and (p.get("claims") or p.get("query"))
+            }
+            parts = [
+                p
+                for p in parts
+                if p.get("type") not in ("personal", "not_in_kb")
+                or (span := p["question"].casefold().strip(" ?।.")) not in priced
+                or private_query(span)
+                or len(split(span)) > 1
+            ]
         parts = partition_gap(parts, data, diag, state.last_rows)
         parts = recover(model, parts, data, diag, complete, instruction, schema)
         proposed = [
@@ -816,7 +836,11 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 if not prompt:
                     prompt = bound.question(p.get("clarify", ""), lang)
                 ask(question, prompt)
-            elif status == "not_in_kb":
+            elif status == "not_in_kb" and (
+                not lines
+                or len(split(question)) > 1
+                or len(context.get("variants", [])) > len(traces)
+            ):
                 if (
                     followup
                     and len(parts) == 1

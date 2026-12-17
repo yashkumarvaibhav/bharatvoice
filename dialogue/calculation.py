@@ -82,7 +82,10 @@ def quantity(r, q):
     text = r["display_text"].lower()
     for noun, forms in [
         ("statement", "statements?|स्टेटमेंट|विवरण"),
-        ("transaction", "transactions?|times|बार|लेनदेन|transaction[s]?"),
+        (
+            "transaction",
+            "transactions?|purchases?|kharid(?:ari)?|खरीद(?:ारी)?|times|बार|लेनदेन",
+        ),
         ("redemption", "redemptions?|रिडेम्प्शन|बार"),
         ("cheque", "cheques?|चेक"),
     ]:
@@ -91,7 +94,7 @@ def quantity(r, q):
         ) and not (noun == "transaction" and r["product"] == "transfer"):
             continue
         matches = re.findall(
-            r"(?<![₹\d])\b(\d{1,3}) (?:(?:successful|reward|physical|duplicate[ds]?|paper|extra|alag|सफल|डुप्लीकेट|डुप्लिकेट|फिजिकल|अलग) )*(?:"
+            r"(?<![₹\d])\b(\d{1,3}) (?:(?:successful|reward|physical|duplicate[ds]?|paper|extra|separate|alag|सफल|डुप्लीकेट|डुप्लिकेट|फिजिकल|अलग) )*(?:"
             + forms
             + r")(?![\wऀ-ॣ])",
             digits(number_words(q)),

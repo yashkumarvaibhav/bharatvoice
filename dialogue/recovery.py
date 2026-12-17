@@ -60,6 +60,50 @@ def visible_tariff(span, frame, ids, previous=()):
     return None
 
 
+def fee_followup(caller, frame, previous):
+    """Resolve a price-only fragment against the last checked schedule."""
+    from dialogue.calculation import quantity, requested
+    from dialogue.rewrite import private_query
+
+    if (
+        not previous
+        or private_query(caller)
+        or ACTION.search(caller)
+        or HEDGE.search(caller)
+    ):
+        return []
+    rows = bound.index()[0]
+    prior = [rows[rid] for rid in previous]
+    products = {(r["product"], r["attribute"]) for r in prior}
+    if len(products) != 1:
+        return []
+    product, attr = products.pop()
+    if product not in ("credit card", "debit card") or (
+        frame.get("products") and product not in frame["products"]
+    ):
+        return []
+    attrs = bound.intent_attributes(canonical(caller))
+    if attrs and attr not in attrs:
+        return []
+    if requested(caller) == "sum":
+        units = [r for r in prior if quantity(r, caller) > 1]
+        if len(units) == 1 and bound.applicable(units[0], frame):
+            return units
+    if not re.search(r"\b(?:free|also|too|fee|bhi|same)\b|मुफ्त|मुफ़्त|फ्री|भी", caller):
+        return []
+    if not frame.get("variants") or re.search(
+        r"waiver|eligib|condition|limit|delivery|reward|insurance|छूट|बीमा", caller
+    ):
+        return []
+    pool = [
+        r
+        for r in rows.values()
+        if r["product"] == product and r["attribute"] == attr and r["effective_date"]
+    ]
+    matches = bound.scope(pool, frame)
+    return matches if len(matches) == 1 else []
+
+
 def partition_gap(parts, data, diag, previous):
     """One unsupported proposal cannot own several independent caller requests.
     Leave private spans as gaps for Control's local capability check.
