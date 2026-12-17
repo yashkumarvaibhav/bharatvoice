@@ -162,6 +162,14 @@ class LocalCall:
             "acknowledged",
             "receipt_pending",
         ):
+            if (
+                self.phase == "receipt_pending"
+                and not self.control.conn.execute(
+                    "SELECT 1 FROM transfer WHERE offer_id=%s", (self.handoff.offer[0],)
+                ).fetchone()
+            ):
+                # A mismatched or uncommitted result is not a queued request.
+                raise Stale
             self.handoff.offer = None
             self.session.clear()
             self.binding = None

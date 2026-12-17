@@ -241,7 +241,7 @@ def test_published_charge_over_personal_proposal(monkeypatch, lang, prospective,
     from dialogue.generation import propose
     from dialogue.llm import Model
     from dialogue.rewrite import private_query
-    from dialogue.routing import prospective_charge
+    from dialogue.routing import prospective_charge, public_scope
     from kb import compact
     from tests.test_binding import raw
     from tests.test_cache_stream import fake
@@ -265,6 +265,7 @@ def test_published_charge_over_personal_proposal(monkeypatch, lang, prospective,
     reply = propose(model, prospective, lang)[0].reply
     assert reply and reply.kind == "answer" and reply.citations, reply
     assert ("2.5%" if "ATM" in prospective else "2.99%") in reply.text
+    assert not public_scope(past.casefold())
     assert private_query(past.casefold()) and not prospective_charge(past.casefold())
 
 

@@ -6,7 +6,7 @@ from dataclasses import replace
 from functools import cache
 from time import monotonic
 
-from dialogue import bound, queries, query_executor
+from dialogue import bound, hedge, queries, query_executor
 from dialogue import options as schedules
 from dialogue.answers import DIGEST, Reply, approved, approved_passages, say
 from dialogue.cache_writer import CLAUSES, public_only
@@ -271,7 +271,13 @@ def propose(model, q, lang, history, complete, schema, make_part):
 
             diag["tier"] = "compact"
             start = monotonic()
-            evidence, ids = retrieve_compact(model.kb_dsn, data)
+            if race := getattr(model, "race", None):
+                data["deadline"] = race.deadline
+                evidence, ids = race.evidence
+                if model.backup:
+                    data["no_recovery"] = True
+            else:
+                evidence, ids = retrieve_compact(model.kb_dsn, data)
             diag.update(
                 retrieval_ms=round(1000 * (monotonic() - start)),
                 evidence_ids=ids,
@@ -281,6 +287,17 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 raise Rejected("missing evidence")
             data["compact"] = evidence
             instruction = COMPACT_SYSTEM
+            if structured and (seconds := hedge.delay(model)) > 0:
+                return hedge.run(
+                    model,
+                    history,
+                    data,
+                    diag,
+                    seconds,
+                    lambda worker, trial: propose(
+                        worker, q, lang, trial, complete, schema, make_part
+                    ),
+                )
         else:
             instruction = prefix()
         parts = complete(model, "writer", instruction, data, schema, 1800)["parts"]

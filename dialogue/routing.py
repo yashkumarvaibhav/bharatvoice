@@ -12,7 +12,7 @@ ELIGIBILITY = re.compile(
     r"\b(?:eligib\w*|qualif\w*|can (?:he|she|they|my .{1,20}) (?:get|open|apply|have)|age (?:limit|criteria)|apply for|mil sak\w*|khol sak\w*)\b|पात्र|योग्य|खुलवा|मिल सक|खोल सक"
 )
 ACCOUNT_DATA = re.compile(
-    r"\b(?:outstanding|debited|deducted|billed|was charged|did i pay|existing|statement|history|actual balance|account balance|balance in|transactions?|last four|ending)\b|बकाया|कटे|कटा|आखिरी|लेनदेन"
+    r"\b(?:outstanding|debited|deducted|billed|was charged|was i charged|did i pay|last month|pichhl[ae] mahine|existing|statement|history|actual balance|account balance|balance in|transactions?|last four|ending)\b|पिछले महीने|बकाया|कटे|कटा|आखिरी|लेनदेन"
 )
 REFERENCE = re.compile(
     r"\b(?:same(?!-)|both|either|those|instead|reverse|opposite|direction|again|version|variant|plus|these|that one|other one|in that case|what about|how about|then|dono|wahi|uska|uski|phir)\b|दोनों|वही|उसमें|उसका|बदले|कर दें|की जगह"

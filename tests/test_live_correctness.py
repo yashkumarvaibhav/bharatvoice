@@ -344,6 +344,7 @@ def test_bad_structured_response_uses_one_clean_fallback(live, monkeypatch, bad)
 
 
 def test_timeout_leaves_room_for_fallback_and_never_reasks(live, monkeypatch):
+    monkeypatch.setenv("BV_HEDGE_SECONDS", "0")
     monkeypatch.setenv("META_MODEL_API_KEY", "mock")
     deadlines = []
 
@@ -556,3 +557,74 @@ def test_total_cannot_silently_price_one_unit(live, monkeypatch, family, fields)
     assert len(requests) == 2 and not heard and view["kind"] == "clarify"
     assert "quantity" in requests[-1][1]["messages"][-1]["content"]
     assert "₹" not in view["text"] and not view["sources"]
+
+
+@pytest.mark.parametrize("winner", ["openai", "meta"])
+def test_hedge_grounded_winner_only(live, monkeypatch, winner):
+    from threading import Event
+    from time import sleep
+
+    started = Event()
+    cancelled = Event()
+    deadlines = []
+    fake(monkeypatch, [])
+    monkeypatch.setenv("BV_HEDGE_SECONDS", "0.035")
+
+    def send(model, provider, url, request, deadline, progress):
+        deadlines.append(deadline)
+        if provider == "meta":
+            started.set()
+        else:
+            assert started.wait(1)
+        if provider != winner and model.cancel.wait(1):
+            cancelled.set()
+        return VALID, {}
+
+    heard = []
+    marker = current_claim.set(lambda text, *_: heard.append(text))
+    try:
+        with patch.object(cache_writer, "receive", send):
+            view = live.step(live.cursor, "turn", QUESTION)
+        assert cancelled.wait(1)
+        sleep(0.02)
+    finally:
+        current_claim.reset(marker)
+    assert len(deadlines) == 2 and deadlines[0] == deadlines[1]
+    assert heard == [view["text"]] and view["kind"] == "answer"
+    diag = live.session.provider.samples[-1]
+    assert diag["hedged"] and diag["answered_by"]["provider"] == winner
+    assert len(live.session.public_history) == 1
+
+
+def test_hedge_bad_grounding_loses_to_primary(live, monkeypatch):
+    from time import sleep
+
+    fake(monkeypatch, [])
+    monkeypatch.setenv("BV_HEDGE_SECONDS", "0.025")
+
+    def send(model, provider, *args):
+        if provider == "openai":
+            sleep(0.15)
+            return VALID, {}
+        return raw(draft(QUESTION, "unknown:7")), {}
+
+    with patch.object(cache_writer, "receive", send):
+        view = live.step(live.cursor, "turn", QUESTION)
+    assert view["kind"] == "answer"
+    assert live.session.provider.samples[-1]["answered_by"]["provider"] == "openai"
+
+
+def test_hedge_expiry_is_one_deadline(live, monkeypatch):
+    fake(monkeypatch, [])
+    live.session.provider.writer_deadline = 0.25
+    monkeypatch.setenv("BV_HEDGE_SECONDS", "0.02")
+
+    def send(model, *args):
+        model.cancel.wait(1)
+        raise TimeoutError
+
+    start = monotonic()
+    with patch.object(cache_writer, "receive", send):
+        view = live.step(live.cursor, "turn", QUESTION)
+    assert monotonic() - start < 0.8
+    assert view["kind"] == "clarify" and not view["sources"]

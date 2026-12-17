@@ -201,11 +201,17 @@ def read_stream(model, provider, url, request, deadline, events, cancelled):
                 timeout=max(0.01, deadline - monotonic()),
             ) as response,
         ):
+            if hasattr(model, "race"):
+                model.response = response
+                if model.cancel.is_set():
+                    return
             if response.is_error:
                 response.read()
             response.raise_for_status()
             for line in response.iter_lines():
-                if cancelled.is_set():
+                if cancelled.is_set() or (
+                    hasattr(model, "race") and model.cancel.is_set()
+                ):
                     return
                 if line.startswith("data:"):
                     raw = line[5:].strip()
@@ -221,6 +227,10 @@ def receive(model, provider, url, request, deadline, progress):
     # HTTP read timeouts alone do not stop a slow trickle of SSE frames.
     events = Queue()
     cancelled = Event()
+    if hasattr(model, "race"):
+        model.wake = events
+        if model.cancel.is_set():
+            raise TimeoutError
     Thread(
         target=read_stream,
         args=(model, provider, url, request, deadline, events, cancelled),
@@ -259,6 +269,8 @@ def receive(model, provider, url, request, deadline, progress):
         raise TimeoutError from None
     finally:
         cancelled.set()
+        if hasattr(model, "race"):
+            model.wake = None
     if not content.strip():
         return "", usage
     if finish != "stop":
@@ -378,7 +390,15 @@ def answer(model, instruction, data, cap):
     retry = False
     rejected_query = None
     fallback_reason = None
+    race = getattr(model, "race", None)
+    if race and model.backup:
+        routes = routes[1:]
+        fallback_reason = race.backup
     for attempt, (provider, name, url, a, cached_rate, b) in enumerate(routes, 1):
+        if race and (
+            model.cancel.is_set() or attempt > 1 and not race.claim(fallback_reason)
+        ):
+            break
         if preset and attempt > 1 and not retry:
             break
         start = monotonic()
@@ -446,6 +466,8 @@ def answer(model, instruction, data, cap):
             if budget.DEMO_CAPS is not None:
                 raise
             raise Rejected("budget") from None
+        if race:
+            model.inflight = sample
         if data.get("correction"):
             data["correction_started"] = True
         try:
@@ -455,6 +477,7 @@ def answer(model, instruction, data, cap):
             attempt_deadline = deadline
             if (
                 live
+                and not race
                 and attempt == 1
                 and len(routes) > 1
                 and os.getenv("META_MODEL_API_KEY")
@@ -608,6 +631,8 @@ def answer(model, instruction, data, cap):
                     }
             sample["ms"] = round(1000 * (monotonic() - start))
             model.samples.append(sample)
+            if race:
+                model.inflight = None
             logging.getLogger(__name__).info(
                 "public writer %s %s", provider, sample["status"]
             )

@@ -1,0 +1,397 @@
+{
+  "bank": "SIMULATED",
+  "mode": "hedge",
+  "rows": [
+    {
+      "call": 1,
+      "language": "en",
+      "say": "What is the published rate for an eighteen month domestic FD of three lakh?",
+      "expect": [
+        "7.00%"
+      ],
+      "kind": "clarify",
+      "reply": "Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist?",
+      "sources": [],
+      "ms": 8025,
+      "mock_primary": true,
+      "hedge_seconds": 0.0,
+      "starts_ms": [
+        [
+          "openai",
+          1542
+        ],
+        [
+          "meta",
+          6598
+        ]
+      ],
+      "hedged": false,
+      "winner": null,
+      "fallback": "timeout",
+      "openings": 0,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "TimeoutError",
+          "query_error": null,
+          "error_code": "TimeoutError",
+          "ms": 5051
+        },
+        {
+          "provider": "meta",
+          "status": "TimeoutError",
+          "query_error": null,
+          "error_code": "TimeoutError",
+          "ms": 1422
+        }
+      ],
+      "usage": {
+        "openai": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "nanodollars": 0,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": null,
+          "usd": 0.0,
+          "inr": 0.0,
+          "upper_usd": 0.0,
+          "written": 0
+        },
+        "meta": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "nanodollars": 0,
+          "unreceipted_bound": 2405200,
+          "write_uncertainty": 0,
+          "cache_ratio": null,
+          "usd": 0.0,
+          "inr": 0.0,
+          "upper_usd": 0.0024052,
+          "written": null
+        }
+      },
+      "matched": false
+    },
+    {
+      "call": 2,
+      "language": "en",
+      "say": "What is the published rate for an eighteen month domestic FD of three lakh?",
+      "expect": [
+        "7.00%"
+      ],
+      "kind": "answer",
+      "reply": "₹300,000, 18 months — The rate for a regular domestic callable FD is 7.00% per annum for terms of 15 months 1 day to 18 months on deposits below 3 crore. The senior rate is 0.50 percentage points higher.",
+      "sources": [
+        "rates-2-0-11",
+        "rates-2-0-2"
+      ],
+      "ms": 6095,
+      "mock_primary": true,
+      "hedge_seconds": 3.5,
+      "starts_ms": [
+        [
+          "openai",
+          48
+        ],
+        [
+          "meta",
+          3553
+        ]
+      ],
+      "hedged": true,
+      "winner": {
+        "provider": "meta",
+        "model": "muse-ember-1.1",
+        "model_source": "receipt"
+      },
+      "fallback": "hedge",
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "TimeoutError",
+          "query_error": null,
+          "error_code": "TimeoutError",
+          "ms": 5051
+        },
+        {
+          "provider": "meta",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2536
+        }
+      ],
+      "usage": {
+        "openai": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "nanodollars": 0,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": null,
+          "usd": 0.0,
+          "inr": 0.0,
+          "upper_usd": 0.0,
+          "written": 0
+        },
+        "meta": {
+          "prompt": 6340,
+          "completion": 289,
+          "cached": 6260,
+          "nanodollars": 119270,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": 0.9873817034700315,
+          "usd": 0.00011927,
+          "inr": 0.0110121991,
+          "upper_usd": 0.00011927,
+          "written": null
+        }
+      },
+      "matched": true
+    },
+    {
+      "call": 3,
+      "language": "en",
+      "say": "What rate does an ordinary two lakh domestic FD earn for fifteen months?",
+      "expect": [
+        "7.10%"
+      ],
+      "kind": "answer",
+      "reply": "₹200,000, 15 months — The rate for a regular domestic callable FD is 7.10% per annum for terms of 12 months 1 day to 15 months on deposits below 3 crore.",
+      "sources": [
+        "rates-2-0-10",
+        "rates-2-0-2"
+      ],
+      "ms": 1824,
+      "mock_primary": false,
+      "hedge_seconds": 3.5,
+      "starts_ms": [
+        [
+          "openai",
+          55
+        ]
+      ],
+      "hedged": false,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1767
+        }
+      ],
+      "usage": {
+        "openai": {
+          "prompt": 5825,
+          "completion": 96,
+          "cached": 0,
+          "nanodollars": 776050,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": 0.0,
+          "usd": 0.00077605,
+          "inr": 0.0716526965,
+          "upper_usd": 0.00077605,
+          "written": 5822
+        },
+        "meta": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "nanodollars": 0,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": null,
+          "usd": 0.0,
+          "inr": 0.0,
+          "upper_usd": 0.0,
+          "written": 0
+        }
+      },
+      "matched": true
+    },
+    {
+      "call": 4,
+      "language": "hi",
+      "say": "आईएमपीएस से आठ हज़ार रुपये भेजने का शुल्क क्या है?",
+      "expect": [
+        "2.5"
+      ],
+      "kind": "answer",
+      "reply": "₹8,000 — Outward IMPS में ₹10,000 तक भेजने पर हर transaction का शुल्क ₹ 2.5 है।",
+      "sources": [
+        "rates-7-0-6"
+      ],
+      "ms": 1439,
+      "mock_primary": false,
+      "hedge_seconds": 3.5,
+      "starts_ms": [
+        [
+          "openai",
+          46
+        ]
+      ],
+      "hedged": false,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1392
+        }
+      ],
+      "usage": {
+        "openai": {
+          "prompt": 6537,
+          "completion": 86,
+          "cached": 0,
+          "nanodollars": 860050,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": 0.0,
+          "usd": 0.00086005,
+          "inr": 0.0794084165,
+          "upper_usd": 0.00086005,
+          "written": 6534
+        },
+        "meta": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "nanodollars": 0,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": null,
+          "usd": 0.0,
+          "inr": 0.0,
+          "upper_usd": 0.0,
+          "written": 0
+        }
+      },
+      "matched": true
+    },
+    {
+      "call": 5,
+      "language": "hinglish",
+      "say": "Vetta credit card pe foreign currency markup kitna hai?",
+      "expect": [
+        "2.99%"
+      ],
+      "kind": "answer",
+      "reply": "Vetta credit card par forex markup 2.99% hai.",
+      "sources": [
+        "rates-5-0-32"
+      ],
+      "ms": 1960,
+      "mock_primary": false,
+      "hedge_seconds": 3.5,
+      "starts_ms": [
+        [
+          "openai",
+          47
+        ]
+      ],
+      "hedged": false,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1891
+        }
+      ],
+      "usage": {
+        "openai": {
+          "prompt": 6927,
+          "completion": 100,
+          "cached": 0,
+          "nanodollars": 915800,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": 0.0,
+          "usd": 0.0009158,
+          "inr": 0.084555814,
+          "upper_usd": 0.0009158,
+          "written": 6924
+        },
+        "meta": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "nanodollars": 0,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": null,
+          "usd": 0.0,
+          "inr": 0.0,
+          "upper_usd": 0.0,
+          "written": 0
+        }
+      },
+      "matched": true
+    }
+  ],
+  "latency_ms": {
+    "n": 5,
+    "p50": 1960,
+    "p95": 8025
+  },
+  "provider_latency_ms": {
+    "n": 3,
+    "p50": 1824,
+    "p95": 1960
+  },
+  "cumulative_ledger": [
+    [
+      "meta",
+      "writer-muse-ember-1.1",
+      2,
+      2524470,
+      6340,
+      289
+    ],
+    [
+      "openai",
+      "writer-gpt-6-luna",
+      15,
+      12038555,
+      94723,
+      2007
+    ]
+  ]
+}

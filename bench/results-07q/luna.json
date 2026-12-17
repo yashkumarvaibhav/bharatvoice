@@ -1,0 +1,972 @@
+{
+  "bank": "SIMULATED",
+  "mode": "luna",
+  "rows": [
+    {
+      "call": 1,
+      "language": "en",
+      "say": "For an FCNR deposit of 499,999 dollars in USD for eighteen months, what rate applies?",
+      "expect": [
+        "499,999",
+        "5.30%"
+      ],
+      "kind": "answer",
+      "reply": "USD 499,999, 18 months — The rate for a USD FCNR is 5.30% per annum for terms of at least 1 year but less than 2 years on deposits below 5,00,000.",
+      "sources": [
+        "rates-3-0-15",
+        "rates-3-0-14"
+      ],
+      "ms": 4822,
+      "mock_primary": false,
+      "hedge_seconds": 0.0,
+      "starts_ms": [
+        [
+          "openai",
+          1242
+        ]
+      ],
+      "hedged": false,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 3570
+        }
+      ],
+      "usage": {
+        "openai": {
+          "prompt": 5417,
+          "completion": 156,
+          "cached": 0,
+          "nanodollars": 755050,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": 0.0,
+          "usd": 0.00075505,
+          "inr": 0.0697137665,
+          "upper_usd": 0.00075505,
+          "written": 5414
+        },
+        "meta": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "nanodollars": 0,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": null,
+          "usd": 0.0,
+          "inr": 0.0,
+          "upper_usd": 0.0,
+          "written": 0
+        }
+      },
+      "matched": true
+    },
+    {
+      "call": 1,
+      "language": "en",
+      "say": "What about twenty four months?",
+      "expect": [
+        "499,999",
+        "4.65%"
+      ],
+      "kind": "answer",
+      "reply": "USD 499,999, 24 months — The rate for a USD FCNR is 4.65% per annum for terms of at least 2 years but less than 3 years on deposits below 5,00,000.",
+      "sources": [
+        "rates-3-0-15",
+        "rates-3-0-14"
+      ],
+      "ms": 1674,
+      "mock_primary": false,
+      "hedge_seconds": 0.0,
+      "starts_ms": [
+        [
+          "openai",
+          36
+        ]
+      ],
+      "hedged": false,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1637
+        }
+      ],
+      "usage": {
+        "openai": {
+          "prompt": 5334,
+          "completion": 72,
+          "cached": 0,
+          "nanodollars": 702675,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": 0.0,
+          "usd": 0.000702675,
+          "inr": 0.06487798275000001,
+          "upper_usd": 0.000702675,
+          "written": 5331
+        },
+        "meta": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "nanodollars": 0,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": null,
+          "usd": 0.0,
+          "inr": 0.0,
+          "upper_usd": 0.0,
+          "written": 0
+        }
+      },
+      "matched": true
+    },
+    {
+      "call": 2,
+      "language": "hi",
+      "say": "तीन साल की एफसीएनआर जमा 499,999 अमेरिकी डॉलर में हो तो दर कितनी होगी?",
+      "expect": [
+        "499,999",
+        "4.30%"
+      ],
+      "kind": "answer",
+      "reply": "USD 499,999, 36 महीने — USD FCNR पर आपको 4.30% सालाना ब्याज मिलता है। यह दर 3 साल या उससे अधिक लेकिन 4 साल से कम की अवधि के लिए है, जब जमा राशि USD 5,00,000 से कम हो।",
+      "sources": [
+        "rates-3-0-15",
+        "rates-3-0-14"
+      ],
+      "ms": 2131,
+      "mock_primary": false,
+      "hedge_seconds": 0.0,
+      "starts_ms": [
+        [
+          "openai",
+          48
+        ]
+      ],
+      "hedged": false,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2075
+        }
+      ],
+      "usage": {
+        "openai": {
+          "prompt": 6365,
+          "completion": 188,
+          "cached": 0,
+          "nanodollars": 889550,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": 0.0,
+          "usd": 0.00088955,
+          "inr": 0.0821321515,
+          "upper_usd": 0.00088955,
+          "written": 6362
+        },
+        "meta": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "nanodollars": 0,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": null,
+          "usd": 0.0,
+          "inr": 0.0,
+          "upper_usd": 0.0,
+          "written": 0
+        }
+      },
+      "matched": true
+    },
+    {
+      "call": 3,
+      "language": "hinglish",
+      "say": "USD 499999 ka FCNR deposit do saal ka ho toh kya rate milega?",
+      "expect": [
+        "499,999",
+        "4.65%"
+      ],
+      "kind": "answer",
+      "reply": "USD 499,999, 24 mahine — USD FCNR par aapko 4.65% saalana byaaj milta hai. Yeh rate 2 saal ya usse zyada lekin 3 saal se kam ke liye hai, jab rakam USD 5,00,000 se kam ho.",
+      "sources": [
+        "rates-3-0-15",
+        "rates-3-0-14"
+      ],
+      "ms": 1865,
+      "mock_primary": false,
+      "hedge_seconds": 0.0,
+      "starts_ms": [
+        [
+          "openai",
+          59
+        ]
+      ],
+      "hedged": false,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1803
+        }
+      ],
+      "usage": {
+        "openai": {
+          "prompt": 5673,
+          "completion": 149,
+          "cached": 0,
+          "nanodollars": 783550,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": 0.0,
+          "usd": 0.00078355,
+          "inr": 0.0723451715,
+          "upper_usd": 0.00078355,
+          "written": 5670
+        },
+        "meta": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "nanodollars": 0,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": null,
+          "usd": 0.0,
+          "inr": 0.0,
+          "upper_usd": 0.0,
+          "written": 0
+        }
+      },
+      "matched": true
+    },
+    {
+      "call": 4,
+      "language": "en",
+      "say": "What is the annual fee on the Value Salary debit card?",
+      "expect": [
+        "349",
+        "zero"
+      ],
+      "kind": "answer",
+      "reply": "The annual fee for Value Salary Account is zero the first year and ₹349 from the second year.",
+      "sources": [
+        "rates-6-0-8"
+      ],
+      "ms": 1531,
+      "mock_primary": false,
+      "hedge_seconds": 0.0,
+      "starts_ms": [
+        [
+          "openai",
+          56
+        ]
+      ],
+      "hedged": false,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1465
+        }
+      ],
+      "usage": {
+        "openai": {
+          "prompt": 6579,
+          "completion": 102,
+          "cached": 0,
+          "nanodollars": 873300,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": 0.0,
+          "usd": 0.0008733,
+          "inr": 0.080631789,
+          "upper_usd": 0.0008733,
+          "written": 6576
+        },
+        "meta": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "nanodollars": 0,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": null,
+          "usd": 0.0,
+          "inr": 0.0,
+          "upper_usd": 0.0,
+          "written": 0
+        }
+      },
+      "matched": true
+    },
+    {
+      "call": 5,
+      "language": "hi",
+      "say": "बचत खाते में आवक चेक वापसी का शुल्क कितना है?",
+      "expect": [
+        "500",
+        "550"
+      ],
+      "kind": "answer",
+      "reply": "Inward Savings Accounts cheque return का शुल्क पहली बार ₹ 500 और उसके बाद ₹ 550 है।",
+      "sources": [
+        "rates-7-0-9"
+      ],
+      "ms": 1850,
+      "mock_primary": false,
+      "hedge_seconds": 0.0,
+      "starts_ms": [
+        [
+          "openai",
+          53
+        ]
+      ],
+      "hedged": false,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1796
+        }
+      ],
+      "usage": {
+        "openai": {
+          "prompt": 6642,
+          "completion": 156,
+          "cached": 0,
+          "nanodollars": 908175,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": 0.0,
+          "usd": 0.000908175,
+          "inr": 0.08385179775,
+          "upper_usd": 0.000908175,
+          "written": 6639
+        },
+        "meta": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "nanodollars": 0,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": null,
+          "usd": 0.0,
+          "inr": 0.0,
+          "upper_usd": 0.0,
+          "written": 0
+        }
+      },
+      "matched": true
+    },
+    {
+      "call": 6,
+      "language": "hinglish",
+      "say": "RTGS ka transfer charge kya hai?",
+      "expect": [
+        "10",
+        "zero"
+      ],
+      "kind": "answer",
+      "reply": "charge RTGS se paise mangane zero aur RTGS se paise bhejne ₹ 10 har transaction par hai.",
+      "sources": [
+        "rates-7-0-7"
+      ],
+      "ms": 1217,
+      "mock_primary": false,
+      "hedge_seconds": 0.0,
+      "starts_ms": [
+        [
+          "openai",
+          45
+        ]
+      ],
+      "hedged": false,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1169
+        }
+      ],
+      "usage": {
+        "openai": {
+          "prompt": 6357,
+          "completion": 52,
+          "cached": 0,
+          "nanodollars": 820550,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": 0.0,
+          "usd": 0.00082055,
+          "inr": 0.0757613815,
+          "upper_usd": 0.00082055,
+          "written": 6354
+        },
+        "meta": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "nanodollars": 0,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": null,
+          "usd": 0.0,
+          "inr": 0.0,
+          "upper_usd": 0.0,
+          "written": 0
+        }
+      },
+      "matched": true
+    },
+    {
+      "call": 7,
+      "language": "en",
+      "say": "I want a human agent for my loan.",
+      "expect": [
+        "Loans"
+      ],
+      "kind": "acknowledged",
+      "reply": "I’ll connect you to Loans for loan enquiry. Loans received your request. The team will check your identity before helping. You can ask another question while you wait.",
+      "sources": [],
+      "ms": 14,
+      "mock_primary": false,
+      "hedge_seconds": 0.0,
+      "starts_ms": [],
+      "hedged": false,
+      "winner": null,
+      "fallback": null,
+      "openings": 0,
+      "opening_matches": true,
+      "attempts": [],
+      "usage": {
+        "openai": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "nanodollars": 0,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": null,
+          "usd": 0.0,
+          "inr": 0.0,
+          "upper_usd": 0.0,
+          "written": 0
+        },
+        "meta": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "nanodollars": 0,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": null,
+          "usd": 0.0,
+          "inr": 0.0,
+          "upper_usd": 0.0,
+          "written": 0
+        }
+      },
+      "matched": true
+    },
+    {
+      "call": 7,
+      "language": "en",
+      "say": "In the meantime, what is the tenure for a personal loan?",
+      "expect": [
+        "Loans",
+        "12",
+        "60"
+      ],
+      "kind": "answer",
+      "reply": "Your request is with Loans. Meanwhile, The standard personal loan tenure ranges from 12 months to 5 years.",
+      "sources": [
+        "assets-p31"
+      ],
+      "ms": 1812,
+      "mock_primary": false,
+      "hedge_seconds": 0.0,
+      "starts_ms": [
+        [
+          "openai",
+          68
+        ]
+      ],
+      "hedged": false,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 0,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1725
+        }
+      ],
+      "usage": {
+        "openai": {
+          "prompt": 5963,
+          "completion": 74,
+          "cached": 0,
+          "nanodollars": 782300,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": 0.0,
+          "usd": 0.0007823,
+          "inr": 0.07222975899999999,
+          "upper_usd": 0.0007823,
+          "written": 5960
+        },
+        "meta": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "nanodollars": 0,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": null,
+          "usd": 0.0,
+          "inr": 0.0,
+          "upper_usd": 0.0,
+          "written": 0
+        }
+      },
+      "matched": false
+    },
+    {
+      "call": 7,
+      "language": "en",
+      "say": "Connect me to Cards please.",
+      "expect": [
+        "Cards"
+      ],
+      "kind": "acknowledged",
+      "reply": "I’ll connect you to Cards for card enquiry. Cards received your request. The team will check your identity before helping. You can ask another question while you wait.",
+      "sources": [],
+      "ms": 8,
+      "mock_primary": false,
+      "hedge_seconds": 0.0,
+      "starts_ms": [],
+      "hedged": false,
+      "winner": null,
+      "fallback": null,
+      "openings": 0,
+      "opening_matches": true,
+      "attempts": [],
+      "usage": {
+        "openai": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "nanodollars": 0,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": null,
+          "usd": 0.0,
+          "inr": 0.0,
+          "upper_usd": 0.0,
+          "written": 0
+        },
+        "meta": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "nanodollars": 0,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": null,
+          "usd": 0.0,
+          "inr": 0.0,
+          "upper_usd": 0.0,
+          "written": 0
+        }
+      },
+      "matched": true
+    },
+    {
+      "call": 8,
+      "language": "en",
+      "say": "If I swipe a Vetta credit card in foreign currency, what percentage do I pay?",
+      "expect": [
+        "2.99%"
+      ],
+      "kind": "answer",
+      "reply": "The Vetta credit card carries a 2.99% foreign currency markup.",
+      "sources": [
+        "rates-5-0-32"
+      ],
+      "ms": 1906,
+      "mock_primary": false,
+      "hedge_seconds": 0.0,
+      "starts_ms": [
+        [
+          "openai",
+          69
+        ]
+      ],
+      "hedged": false,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1830
+        }
+      ],
+      "usage": {
+        "openai": {
+          "prompt": 6914,
+          "completion": 109,
+          "cached": 0,
+          "nanodollars": 918675,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": 0.0,
+          "usd": 0.000918675,
+          "inr": 0.08482126275,
+          "upper_usd": 0.000918675,
+          "written": 6911
+        },
+        "meta": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "nanodollars": 0,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": null,
+          "usd": 0.0,
+          "inr": 0.0,
+          "upper_usd": 0.0,
+          "written": 0
+        }
+      },
+      "matched": true
+    },
+    {
+      "call": 9,
+      "language": "hi",
+      "say": "अगर मैं क्रेडिट कार्ड से एटीएम पर पैसे निकालूँ तो कितना शुल्क देना होगा?",
+      "expect": [
+        "2.5%",
+        "500"
+      ],
+      "kind": "answer",
+      "reply": "बाकी credit card के लिए cash advance 2.5% of cash withdrawal amount or ₹500 whichever is higher है, लेकिन Zenith+ पर कोई शुल्क नहीं लगता, और Traverse (NRI) पर कोई शुल्क नहीं लगता।",
+      "sources": [
+        "rates-5-0-27"
+      ],
+      "ms": 2513,
+      "mock_primary": false,
+      "hedge_seconds": 0.0,
+      "starts_ms": [
+        [
+          "openai",
+          35
+        ]
+      ],
+      "hedged": false,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2473
+        }
+      ],
+      "usage": {
+        "openai": {
+          "prompt": 7020,
+          "completion": 228,
+          "cached": 6993,
+          "nanodollars": 187230,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": 0.9961538461538462,
+          "usd": 0.00018723,
+          "inr": 0.0172869459,
+          "upper_usd": 0.00018723,
+          "written": 24
+        },
+        "meta": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "nanodollars": 0,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": null,
+          "usd": 0.0,
+          "inr": 0.0,
+          "upper_usd": 0.0,
+          "written": 0
+        }
+      },
+      "matched": true
+    },
+    {
+      "call": 10,
+      "language": "hinglish",
+      "say": "Agar main ATM se paise nikalun toh kitna charge lagega?",
+      "expect": [
+        "2.5%",
+        "500"
+      ],
+      "kind": "answer",
+      "reply": "baaki credit cards ke liye cash advance 2.5% of cash withdrawal amount or ₹500 whichever is higher hai, lekin Zenith+ par koi charge nahi lagta, aur Traverse (NRI) par koi charge nahi lagta.",
+      "sources": [
+        "rates-5-0-27"
+      ],
+      "ms": 2999,
+      "mock_primary": false,
+      "hedge_seconds": 0.0,
+      "starts_ms": [
+        [
+          "openai",
+          51
+        ]
+      ],
+      "hedged": false,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2946
+        }
+      ],
+      "usage": {
+        "openai": {
+          "prompt": 6515,
+          "completion": 311,
+          "cached": 0,
+          "nanodollars": 969800,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": 0.0,
+          "usd": 0.0009698,
+          "inr": 0.08954163400000001,
+          "upper_usd": 0.0009698,
+          "written": 6512
+        },
+        "meta": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "nanodollars": 0,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": null,
+          "usd": 0.0,
+          "inr": 0.0,
+          "upper_usd": 0.0,
+          "written": 0
+        }
+      },
+      "matched": true
+    },
+    {
+      "call": 11,
+      "language": "en",
+      "say": "If I swipe in foreign currency, what percentage do I pay?",
+      "expect": [
+        "0%",
+        "3.5%",
+        "?"
+      ],
+      "kind": "clarify",
+      "reply": "Published foreign currency markups range from 0% to 3.5% depending on the card. Which card variant should I check the published charge for?",
+      "sources": [
+        "rates-5-0-32",
+        "rates-6-0-11"
+      ],
+      "ms": 1981,
+      "mock_primary": false,
+      "hedge_seconds": 0.0,
+      "starts_ms": [
+        [
+          "openai",
+          34
+        ]
+      ],
+      "hedged": false,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 0,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1945
+        }
+      ],
+      "usage": {
+        "openai": {
+          "prompt": 6655,
+          "completion": 128,
+          "cached": 0,
+          "nanodollars": 895800,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": 0.0,
+          "usd": 0.0008958,
+          "inr": 0.082709214,
+          "upper_usd": 0.0008958,
+          "written": 6652
+        },
+        "meta": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "nanodollars": 0,
+          "unreceipted_bound": 0,
+          "write_uncertainty": 0,
+          "cache_ratio": null,
+          "usd": 0.0,
+          "inr": 0.0,
+          "upper_usd": 0.0,
+          "written": 0
+        }
+      },
+      "matched": true
+    }
+  ],
+  "latency_ms": {
+    "n": 14,
+    "p50": 1850,
+    "p95": 4822
+  },
+  "provider_latency_ms": {
+    "n": 12,
+    "p50": 1865,
+    "p95": 4822
+  },
+  "cumulative_ledger": [
+    [
+      "openai",
+      "writer-gpt-6-luna",
+      12,
+      9486655,
+      75434,
+      1725
+    ]
+  ]
+}
