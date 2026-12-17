@@ -47,6 +47,16 @@ class Request(Closed):
     action: Action | None = None
 
 
+# Only an adjacent monetary label or duration unit protects a numeric span.
+PUBLIC_UNIT = (
+    r"(?:[₹$]|(?<![a-z])(?:rs\.?|inr|rupees?|rupay[ae]|dollars?|usd|eur|gbp|cad|"
+    r"lakhs?|crores?|amount|deposit|transfer|fee|balance|months?|years?|days?|"
+    r"saal|mahine|din)(?![a-z])|रुपये?|रुपया|डॉलर|लाख|करोड़|राशि|रकम|जमा|"
+    r"ट्रांसफर|शुल्क|बैलेंस|महीने?|महीनों|साल|वर्ष|दिन)"
+)
+PUBLIC_NUMBER = re.compile(r"(?<![\d,])(?:\d{1,3}(?:,\d{2})*,\d{3}|\d{5,7})(?!\d|,\d)")
+
+
 def redact(raw):
     # Discard the entire turn, including any adjacent instruction.
     q = unicodedata.normalize("NFKC", raw).casefold()
@@ -65,33 +75,49 @@ def redact(raw):
             "securitycode",
             "verificationcode",
             "पासकोड",
+            "सत्यापनकोड",
+            "सुरक्षाकोड",
+            "वेरिफिकेशनकोड",
+            "सिक्योरिटीकोड",
         )
     ) or re.search(r"\bp[\W_]*i[\W_]*n\b|\bpin\d", q):
+        return ""
+    if re.search(
+        r"(?:सत्यापन|सुरक्षा|वेरिफिकेशन|सिक्योरिटी|पास)\s*(?:का\s*)?कोड|ओ\s*टी\s*पी|सी\s*वी\s*वी|(?:\bcode\b|कोड)\s*(?:is |hai |है )?\d",
+        q,
+    ):
         return ""
     q = scoped_digits(q)
     prices = []
     marker = "\0"
     while marker in q:
         marker += "\0"
-    # Explicitly grouped public prices would otherwise be discarded as
-    # identifier runs. Keep the earlier secret veto and never transform IDs.
-    if (
-        not private_query(q)
-        and not forbidden(q)
-        and not re.search(r"ending|digits?|number|last four|आखिरी|नंबर|अंक", q)
-        and re.search(r"neft|imps|rtgs|\bfd\b|fee|charge|rate|शुल्क|दर|₹", q)
+    if not forbidden(q) and not re.search(
+        r"ending|digits?|number|last four|आखिरी|नंबर|अंक|account id|customer id", q
     ):
         from kb.rate_slots import public_amount
 
         def protect_price(match):
-            prices.append(public_amount(match))
+            before, after = q[: match.start()], q[match.end() :]
+            if (
+                re.search(r"\d[ -]+$", before)
+                or re.match(r"[ -]+\d", after)
+                or not (
+                    re.search(PUBLIC_UNIT + r"\s*$", before)
+                    or re.match(r"\s*" + PUBLIC_UNIT, after)
+                )
+            ):
+                return match[0]
+            prices.append(match[0])
             return marker
 
-        q = re.sub(
-            r"₹\s*(?:\d{1,2},(?:\d{2},){0,2}\d{3}|\d{3},\d{3}|[1-9]\d{4,6})(?![\d,]|\.\d|[ -]+\d)",
-            protect_price,
-            q,
-        )
+        if not private_query(q):
+            q = re.sub(
+                r"₹\s*(?:\d{1,2},(?:\d{2},){0,2}\d{3}|\d{3},\d{3}|[1-9]\d{4,6})(?![\d,]|\.\d|[ -]+\d)",
+                public_amount,
+                q,
+            )
+        q = PUBLIC_NUMBER.sub(protect_price, q)
     if re.search(r"₹\s*\d{1,3},\d{2},\d{2},\d{3}", q):
         q = re.sub(r"₹\s*\d{1,3},\d{2},\d{2},\d{3}", " crore amount ", q)
     q = re.sub(r"₹\s*\d{2,3}(?:,\d{2})*,\d{3}(?!\d)", " amount ", q)
