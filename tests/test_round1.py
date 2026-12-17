@@ -218,3 +218,61 @@ def test_discount_alongside_other_claim():
         [{"row_id": "casa-t1-3:3"}, other], {"variants": ["Royale"]}
     )
     assert "1 locker per family" in benefit["quote"] and sibling == other
+
+
+@pytest.mark.parametrize(
+    "lang,first,join,second",
+    [
+        (
+            "en",
+            "Does a personal loan need collateral",
+            " and ",
+            "how much discount do municipal employees receive",
+        ),
+        (
+            "hi",
+            "पर्सनल लोन के लिए गिरवी चाहिए",
+            " और ",
+            "नगर निगम के कर्मचारियों को कितनी खास छूट है",
+        ),
+        (
+            "hinglish",
+            "Personal loan mein girvi chahiye",
+            " aur ",
+            "municipal staff ko special discount kitna hai",
+        ),
+    ],
+)
+@pytest.mark.parametrize("proposal", ["separate", "echo", "reversed", "nearby"])
+def test_independent_qualifiers(monkeypatch, lang, first, join, second, proposal):
+    from dialogue.answers import approved_passages
+    from dialogue.generation import propose
+    from dialogue.llm import Model
+    from tests.test_binding import draft, raw
+    from tests.test_cache_stream import fake
+
+    q = first + join + second + "?"
+    p = approved_passages()["assets-p14"]
+    answer = {
+        "type": "public",
+        "question": first if proposal in ("separate", "nearby") else q,
+        "claims": [{"passage_id": p["id"], "say": p["text"], "quote": p["text"]}],
+    }
+    gap = (
+        draft(second, "assets-p54:1")
+        if proposal == "nearby"
+        else {"type": "not_in_kb", "question": second, "team": "Loans"}
+    )
+    fake(
+        monkeypatch, [raw(gap, answer) if proposal == "reversed" else raw(answer, gap)]
+    )
+    parts = propose(Model("openai"), q, lang)
+    assert sorted(x.kind for x in parts) == ["not_in_kb", "public"]
+    supported = next(x.reply for x in parts if x.kind == "public")
+    assert (
+        supported.kind == "answer"
+        and p["text"] in supported.text
+        and supported.citations == (p,)
+    )
+    missing = next(x.reply for x in parts if x.kind == "not_in_kb")
+    assert missing.kind == "handoff" and not missing.citations

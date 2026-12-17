@@ -896,7 +896,8 @@ def subject_supported(question, claim):
     return not passages or mentions_subject(question, passages)
 
 
-def bind(c, frame, q, lang, history, multiple=False, events=None):
+def bind(c, frame, q, lang, history, multiple=False, events=None, *, subject_span=None):
+    subject_span = subject_span or q
     if events is None:
         events = []
     if not c.get("row_id"):
@@ -921,10 +922,10 @@ def bind(c, frame, q, lang, history, multiple=False, events=None):
             if len(candidates) != 1:
                 raise Rejected("quote")
             p = candidates[0]
-            if not mentions_subject(q, [p]):
+            if not mentions_subject(subject_span, [p]):
                 raise Rejected("subject")
             return [p["text"]], [p["id"]], [], None
-    if not subject_supported(q, c):
+    if not subject_supported(subject_span, c):
         raise Rejected("subject")
     try:
         rows, corrected, prompt = select(c, frame, q, lang, multiple, events)
@@ -972,7 +973,7 @@ def bind(c, frame, q, lang, history, multiple=False, events=None):
             issue(events, "conflicting_publication", "clarify", conflict)
             return [], [], [], conflicting_publication(r, lang)
     ids = list(dict.fromkeys(s for r in rows for s in r["source_passages"]))
-    if not mentions_subject(q, [approved_passages()[pid] for pid in ids]):
+    if not mentions_subject(subject_span, [approved_passages()[pid] for pid in ids]):
         raise Rejected("subject")
     traces = []
     lines = []

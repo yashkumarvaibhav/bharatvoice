@@ -177,6 +177,39 @@ def relevant_evidence(data, ids):
     return False
 
 
+def subject_scope(caller, parts, origin):
+    """Keep qualifiers with the caller clause, even if the writer shortens it."""
+    if len(parts) < 2:
+        return caller
+    spans = [s.text for s in split(caller)]
+    # The general splitter can merge adjacent public questions. Use
+    # caller boundaries only, never a writer paraphrase as new evidence.
+    clauses = [v.strip(" .!") for v in CLAUSES.split(caller) if v.strip(" .!")]
+    if len(spans) == 1 and len(clauses) == len(parts):
+        spans = clauses
+    if len(spans) == 1:
+        return caller
+
+    def locate(part):
+        text = part["question"].casefold().strip(" ?।.")
+        hits = [i for i, s in enumerate(spans) if text and (text in s or s in text)]
+        return hits[0] if len(hits) == 1 else None
+
+    index = locate(parts[origin - 1])
+    if index is not None:
+        return spans[index]
+    # A writer may echo the entire turn for one answer. First exclude
+    # the independent questions already accounted for, even if reordered.
+    if len(spans) == len(parts):
+        taken = {locate(part) for i, part in enumerate(parts, 1) if i != origin}
+        remaining = set(range(len(spans))) - taken
+        if len(remaining) == 1:
+            return spans[remaining.pop()]
+        if origin - 1 in remaining:
+            return spans[origin - 1]
+    return caller
+
+
 def propose(model, q, lang, history, complete, schema, make_part):
     caller = public_only(q, planning=True)
     prior = list(history or ())
@@ -712,24 +745,8 @@ def propose(model, q, lang, history, complete, schema, make_part):
             )
             if structured:
                 claims = coverage.qualified_discount(claims, context)
-            # Some writers echo the entire mixed turn for the answer
-            # while also supplying a separate gap. Scope the qualifier
-            # only when the local and proposed partitions line up.
-            if (
-                claims
-                and focus == caller
-                and len(parts) > 1
-                and any(other.get("type") == "not_in_kb" for other in parts)
-            ):
-                spans = split(caller)
-                if len(spans) == len(parts) and not spans[origin - 1].private:
-                    focus = selection = spans[origin - 1].text
             if claims:
-                # A proposal can split the noun from its qualifier even
-                # when the caller asked just one question.
-                subject_span = (
-                    caller if len(parts) > 1 and len(split(caller)) == 1 else focus
-                )
+                subject_span = subject_scope(caller, parts, origin)
                 supported_claims = [
                     c for c in claims if bound.subject_supported(subject_span, c)
                 ]
@@ -864,6 +881,7 @@ def propose(model, q, lang, history, complete, schema, make_part):
                         prior,
                         len(work) > 1,
                         diag["conflicts"],
+                        subject_span=subject_span,
                     )
                 except Rejected as exc:
                     lost = True
