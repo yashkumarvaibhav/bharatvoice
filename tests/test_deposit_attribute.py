@@ -25,6 +25,8 @@ def query(q, fact):
         "Minimum FD term?",
         "What is the shortest FD duration?",
         "FD deposit period?",
+        "For a 60 year old what is the minimum FD tenure?",
+        "FD ki minimum awadhi?",
     ],
 )
 def test_tenure(live, monkeypatch, q):  # noqa: F811
@@ -43,6 +45,7 @@ def test_tenure(live, monkeypatch, q):  # noqa: F811
         ("Minimum RD instalment?", "casa-t28-2"),
         ("आवर्ती जमा की न्यूनतम राशि?", "casa-t28-2"),
         ("RD ki minimum rashi?", "casa-t28-2"),
+        ("RD mein kitna jama karna hoga?", "casa-t28-2"),
         ("Minimum FCNR balance?", "casa-t28-3"),
         ("एफसीएनआर की न्यूनतम राशि?", "casa-t28-3"),
         ("FCNR ki minimum rakam?", "casa-t28-3"),

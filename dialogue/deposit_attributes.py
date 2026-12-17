@@ -7,7 +7,17 @@ from dialogue.answers import Reply
 from kb.retrieve import canonical, terms
 
 PRODUCTS = {"fd", "rd", "fcnr"}
-DURATION = {"tenure", "term", "avadhi", "avdhi", "muddat", "मुद्दत", "longest"}
+DURATION = {
+    "tenure",
+    "term",
+    "avadhi",
+    "avdhi",
+    "awadhi",
+    "awdhi",
+    "muddat",
+    "मुद्दत",
+    "longest",
+}
 AMOUNT = {
     "amount",
     "balance",
@@ -16,6 +26,8 @@ AMOUNT = {
     "rashi",
     "raashi",
     "paisa",
+    "paise",
+    "पैसे",
     "पैसा",
     "बैलेंस",
 }
@@ -48,7 +60,7 @@ def requested(span):
     if words & {"rate", "interest", "byaaj", "vyaj"}:
         # Age, amount and tenure are often inputs to a rate lookup.
         return ["rate"]
-    if "age" in words:
+    if "age" in words and not re.search(r"\d+\s+year\s+age|age\s+\d+", span):
         return ["age"]
     facts = []
     if words & DURATION or re.search(
@@ -58,7 +70,9 @@ def requested(span):
     if words & AMOUNT or (
         (not facts or re.search(r"\b(?:and|aur)\b|और", span))
         and words & {"deposit", "jama", "जमा"}
-        and words & {"minimum", "nyuntam"}
+        and (
+            words & {"minimum", "nyuntam"} or re.search(r"\bkitn[ai]\b|कितन[ाी]", span)
+        )
     ):
         facts.append("minimum")
     return facts
@@ -68,17 +82,23 @@ def mismatch(part, fact):
     """A rate, price or duration cannot establish an age or fee and vice versa."""
     if query := part.get("query"):
         return fact != "rate" or query.get("fact") in ATTRIBUTES
+    by_id, by_passage = bound.index()
     for claim in part.get("claims", []):
-        row = bound.index()[0].get(claim.get("row_id"))
-        if row:
-            if row["attribute"] in ATTRIBUTES.values() or (
-                fact != "rate" and row["attribute"] in ("rate", "uplift")
+        if row := by_id.get(claim.get("row_id")):
+            attributes = {row["attribute"]}
+        else:
+            attributes = {
+                r["attribute"] for r in by_passage.get(claim.get("passage_id"), [])
+            }
+            # Narrative passages can duplicate the comparison table.
+            if re.search(
+                r"minimum (?:monthly |deposit|amount)|flexible tenure",
+                claim.get("quote", ""),
+                re.IGNORECASE,
             ):
                 return True
-        elif re.search(
-            r"minimum (?:monthly |deposit|amount)|flexible tenure",
-            claim.get("quote", ""),
-            re.IGNORECASE,
+        if attributes.intersection(ATTRIBUTES.values()) or (
+            fact != "rate" and attributes & {"rate", "uplift"}
         ):
             return True
     return False
