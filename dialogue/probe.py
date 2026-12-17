@@ -678,7 +678,7 @@ def propose(model, q, lang, history, complete, schema, make_part):
                     ask(question)
                 continue
             if structured and coverage.missing_condition(
-                caller if len(split(caller)) == 1 else question
+                caller if len(split(caller)) == 1 else question, p.get("claims", ())
             ):
                 target = resolve_team(question, prior, p.get("team"))
                 diag["writer_gaps"].append(target)

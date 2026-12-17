@@ -1,6 +1,7 @@
 """Conservative lexical coverage over the selected, validated evidence bundle."""
 
 import re
+from functools import cache
 
 from kb.search import NUMBERS
 
@@ -332,19 +333,83 @@ def qualified_discount(claims, frame):
     return claims
 
 
-def missing_condition(q):
-    """The approved publication has no employer concessions or waiting durations."""
-    q = q.casefold()
-    concession = re.search(r"discount|concession|waiv|rebate|छूट|रियायत|ch[h]?oot", q)
-    employment = re.search(
-        r"employ|staff|work (?:at|for)|company|कर्मचारी|कंपनी|नियोक्ता|karmchari|नौकरी", q
+EMPLOYMENT = re.compile(
+    r"\b(?:employ(?:er|ee|ed|ment)s?|staff|work (?:at|for)|company|karmchari)\b|कर्मचारी|कंपनी|नियोक्ता|नौकरी"
+)
+CONCESSION = re.compile(r"discount|concession|waiv|rebate|छूट|रियायत|ch[h]?oot")
+
+
+@cache
+def employment_labels():
+    """Only remove employment words inside published names, never extra qualifiers."""
+    from dialogue.answers import approved_passages
+    from dialogue.call_state import SUBTYPES, variants_in_table
+    from kb.retrieve import canonical
+
+    variants = variants_in_table()
+    names = set(variants)
+    names.update(s for s in SUBTYPES if any(v.endswith(" " + s) for v in variants))
+    names.update(
+        canonical(title)
+        for p in approved_passages().values()
+        for title in p["section"]
+        if EMPLOYMENT.search(title.casefold())
     )
+    labels = sorted(
+        (n for n in names if " " in n and EMPLOYMENT.search(n)), key=len, reverse=True
+    )
+    return re.compile(r"\b(?:" + "|".join(map(re.escape, labels)) + r")\b")
+
+
+def missing_condition(q, claims=()):
+    """A published product name does not supply an employer restriction."""
+    from dialogue.call_state import professional_labels
+    from kb.retrieve import canonical
+
+    q = q.casefold()
+    employment = False
+    if CONCESSION.search(q) and EMPLOYMENT.search(q):
+        remaining = employment_labels().sub(" ", professional_labels(canonical(q)))
+        employment = bool(EMPLOYMENT.search(remaining))
     duration = re.search(
         r"waiting (?:time|period)|how long .{0,24}wait|wait .{0,12}(?:days|months)|"
         r"प्रतीक्षा अवधि|इंतज़?ार|वेटिंग (?:पीरियड|टाइम)|intezaar|intazar|kitna wait",
         q,
     )
-    return bool(concession and employment or duration)
+    if not (employment or duration):
+        return False
+    # A genuine matching clause must still go through normal row / quote binding.
+    # A general tariff cannot establish a special concession or a waiting time.
+    from dialogue import bound
+    from dialogue.answers import approved_passages
+
+    for claim in claims:
+        row = bound.index()[0].get(claim.get("row_id"))
+        if row:
+            evidence = row["attribute"] + " " + row["display_text"]
+        else:
+            source = approved_passages().get(claim.get("passage_id"))
+            if (
+                not source
+                or not claim.get("quote")
+                or claim["quote"] not in source["text"]
+            ):
+                continue
+            evidence = source["text"]
+        evidence = evidence.casefold()
+        if (
+            employment
+            and CONCESSION.search(evidence)
+            and EMPLOYMENT.search(employment_labels().sub(" ", canonical(evidence)))
+        ):
+            return False
+        if (
+            duration
+            and "wait" in evidence
+            and re.search(r"\d+\s*(?:days?|months?|years?|hours?|minutes?)", evidence)
+        ):
+            return False
+    return True
 
 
 def public_policy(span):

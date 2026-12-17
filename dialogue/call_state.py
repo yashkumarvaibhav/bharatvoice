@@ -83,12 +83,17 @@ MINUS = re.compile("less|minus|subtract|reduce|kam|ghata|घटा|कम")
 REVERSE = re.compile(r"\b(?:reverse|flip|opposite|other way|ulta)\b|उलट|विपरीत")
 
 
-def card_variants(q, previous):
-    """Resolve abbreviated professional and account qualifiers in card context."""
+def professional_labels(q):
+    """Normalize professional titles used in published product names."""
     q = re.sub(
         "चार्टर्ड (?:अकाउंटेंट|एकाउंटेंट|अकाउन्टेन्ट)|सी[ .]*ए(?![ऀ-ॿ])", "chartered accountant", q
     )
-    q = re.sub("कंपनी (?:सचिव|सेक्रेटरी)|सी[ .]*एस", "company secretary", q)
+    return re.sub("कंपनी (?:सचिव|सेक्रेटरी)|सी[ .]*एस", "company secretary", q)
+
+
+def card_variants(q, previous):
+    """Resolve abbreviated professional and account qualifiers in card context."""
+    q = professional_labels(q)
     q = re.sub("इंस्ट[ैे]ंट|इन्स्टेंट", "instant", q)
     q = re.sub(r"\bexpress(?= emi\b)", "xpress", q)
     prior = previous.get("variants", [])

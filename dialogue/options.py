@@ -240,6 +240,9 @@ def choices(claims, frame, focus, lang):
         bound.identity(r) in bound.contradictions() for r in pool
     ):
         return []
+    # Case aliases of one tariff are not separate options. Bind the cited row.
+    if axis == "variant" and len({bound.identity(r) for r in pool}) == 1:
+        return []
     if len({d[axis] for d in dims}) != len(pool):
         return []
     return pool
