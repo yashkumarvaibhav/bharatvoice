@@ -203,21 +203,25 @@ def fee_units(caller, frame, claims=()):
             == {"urban", "core"}
         ):
             return matches
-    if requested(caller) != "sum":
+    statement = re.search(r"statement|स्टेटमेंट", caller) and re.search(
+        r"copies|कॉपी|प्रतियाँ|old|previous|purane|purani|पुराने|पुरानी|duplicat|डुप्ल", caller
+    )
+    redemption = re.search(r"redemption|redeem|रिडीम|रिडेम्प्शन", caller)
+    if requested(caller) != "sum" and not (statement or redemption):
         return []
     candidates = [
         r
         for r in bound.index()[0].values()
         if r["product"] in ("credit card", "debit card")
         and r["unit"] == "INR"
+        and (not statement or r["attribute"] == "statement duplication")
+        and (not redemption or r["attribute"] == "reward redemption fee")
         and quantity(r, caller) > 1
         and (not frame.get("products") or r["product"] in frame["products"])
     ]
     if frame.get("variants"):
         candidates = bound.scope(candidates, frame)
-    if len(candidates) == 1 and (
-        frame.get("variants") or re.search(r"duplicat|डुप्ल|redemption|रिडेम्प्शन", caller)
-    ):
+    if len(candidates) == 1 and (frame.get("variants") or statement or redemption):
         return candidates
     return []
 

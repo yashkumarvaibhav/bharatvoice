@@ -81,12 +81,12 @@ def quantity(r, q):
     """Count only published units, independently of how often the writer cited them."""
     text = r["display_text"].lower()
     for noun, forms in [
-        ("statement", "statements?|स्टेटमेंट|विवरण"),
+        ("statement", "statements?|copies|कॉपी|प्रतियाँ|स्टेटमेंट|विवरण"),
         (
             "transaction",
-            "transactions?|purchases?|kharid(?:ari)?|खरीद(?:ारी)?|times|बार|लेनदेन",
+            "transactions?|purchases?|kharid(?:ari)?|खरीद(?:ारी)?|times|baar|बार|लेनदेन",
         ),
-        ("redemption", "redemptions?|रिडेम्प्शन|बार"),
+        ("redemption", "redemptions?|रिडेम्प्शन|times|baar|बार"),
         ("cheque", "cheques?|चेक"),
     ]:
         if not re.search(
@@ -94,7 +94,7 @@ def quantity(r, q):
         ) and not (noun == "transaction" and r["product"] == "transfer"):
             continue
         matches = re.findall(
-            r"(?<![₹\d])\b(\d{1,3}) (?:(?:successful|reward|physical|credit card|क्रेडिट कार्ड|duplicate[ds]?|paper|extra|separate|alag|सफल|डुप्लीकेट|डुप्लिकेट|फिजिकल|अलग) )*(?:"
+            r"(?<![₹\d])\b(\d{1,3}) (?:(?:successful|reward|physical|credit card|क्रेडिट कार्ड|duplicate[ds]?|paper|old|previous|purane|purani|पुराने|पुरानी|extra|separate|alag|सफल|डुप्लीकेट|डुप्लिकेट|फिजिकल|अलग) )*(?:"
             + forms
             + r")(?![\wऀ-ॣ])",
             digits(number_words(q)),

@@ -159,3 +159,25 @@ def test_mixed_teams(live, monkeypatch, card, unknown):  # noqa: F811
     assert (
         v["team"] and "2,999" in v["text"] and v["sources"] and not live.plan.choices
     ), v["text"]
+
+
+@pytest.mark.parametrize(
+    "q,unit,total",
+    [
+        ("Fee for three copies of a credit card statement?", 100, 300),
+        ("क्रेडिट कार्ड स्टेटमेंट की दो कॉपी का शुल्क?", 100, 200),
+        ("Credit card statement ki do copies ka charge?", 100, 200),
+        ("Credit card ke do purane statements kitne ke?", 100, 200),
+        ("Credit card par teen baar reward redemption ka charge?", 99, 297),
+        ("क्रेडिट कार्ड पर तीन बार रिडेम्प्शन शुल्क?", 99, 297),
+        ("Credit card reward redemption fee for three times?", 99, 297),
+    ],
+)
+def test_units(live, monkeypatch, q, unit, total):  # noqa: F811
+    fake(monkeypatch, [raw(gap(q))])
+    v = live.step(live.cursor, "turn", q)
+    assert (
+        v["kind"] == "answer"
+        and v["sources"]
+        and all(f"₹{n}" in v["text"] for n in (unit, total))
+    ), v["text"]

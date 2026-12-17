@@ -62,7 +62,7 @@ def visible_tariff(span, frame, ids, previous=()):
 
 def fee_followup(caller, frame, previous):
     """Resolve a price-only fragment against the last checked schedule."""
-    from dialogue.calculation import quantity, requested
+    from dialogue.calculation import quantity
     from dialogue.rewrite import private_query
 
     if (
@@ -85,10 +85,9 @@ def fee_followup(caller, frame, previous):
     attrs = bound.intent_attributes(canonical(caller))
     if attrs and attr not in attrs:
         return []
-    if requested(caller) == "sum":
-        units = [r for r in prior if quantity(r, caller) > 1]
-        if len(units) == 1 and bound.applicable(units[0], frame):
-            return units
+    units = [r for r in prior if quantity(r, caller) > 1]
+    if len(units) == 1 and bound.applicable(units[0], frame):
+        return units
     if not re.search(r"\b(?:free|also|too|fee|bhi|same)\b|मुफ्त|मुफ़्त|फ्री|भी", caller):
         return []
     if not frame.get("variants") or re.search(
