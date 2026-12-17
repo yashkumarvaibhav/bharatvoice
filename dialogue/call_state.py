@@ -402,8 +402,11 @@ def update(previous, text, operations=None, *, numbers=None, quoted=()):
             "cheque return" in frame.get("products", [])
             or re.search(r"cheque (?:return|वापसी|bounce)", q)
         )
-        and re.search("first|पहली|pehli", q)
-        and re.search("subsequent|thereafter|later|next|अगली|उसके बाद|uske baad", q)
+        and re.search("first|पहल|pehl", q)
+        and re.search(
+            "subsequent|thereafter|later|next|second|doosr|dusr|दूसर|अगली|उसके बाद|uske baad",
+            q,
+        )
     ):
         frame["occurrence"] = ["first", "later"]
     spoken = re.sub(r"(?<=\w)\s*\+\s*(?=\d)", " plus ", digits(number_words(original)))

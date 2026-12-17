@@ -108,7 +108,7 @@ def comparison_rows(caller, frame, previous):
             for r in bound.index()[0].values()
             if r["product"] == "cheque return" and bound.applicable(r, frame)
         ]
-        if len(frame.get("direction", [])) == 1:
+        if group:
             account = set(frame.get("products", []))
             if re.search(r"\bcurrent\b|चालू", q):
                 account.add("current account")
@@ -116,6 +116,9 @@ def comparison_rows(caller, frame, previous):
                 group = [r for r in group if key(r["variant"]) == "savings"]
             elif "current account" in account and "savings" not in account:
                 group = [r for r in group if key(r["variant"]).startswith("current")]
+            if frame.get("occurrence") and not frame.get("direction"):
+                # Only inward fees distinguish the ordinal of a return.
+                group = [r for r in group if r["conditions"]["direction"] == "inward"]
             if 2 <= len(group) <= 3:
                 return group
     if requested(caller) not in ("difference", "lowest", "highest"):
@@ -303,3 +306,32 @@ def charge_rows(caller, frame):
         and (not frame.get("products") or r["product"] in frame["products"])
     ]
     return bound.scope(pool, frame)
+
+
+def transfer_options(caller):
+    """Keep recipient language from introducing a second, outgoing direction."""
+    from dialogue.call_state import update
+
+    q = canonical(caller)
+    if requested(q) or not re.search(r"fee|charge|cost|शुल्क|चार्ज", q):
+        return
+    frame = update({}, caller)
+    channels = frame.get("channel", [])
+    if not channels or frame.get("products") != ["transfer"] or frame.get("amount"):
+        return
+    receiving = re.search(r"\bsends? me\b|मिलने|मिलें|milne|mujhe bhej|मुझे भेज", q)
+    if receiving and not re.search(r"outward|outgoing|sending|जावक", q):
+        frame["direction"] = ["inward"]
+    query = {"family": "transfer", "operation": "new", "fact": "fee"}
+    if frame.get("direction") == ["inward"] and len(channels) >= 2:
+        return query | {
+            "operation": "compare",
+            "shared": {"direction": ["inward", caller]},
+            "alternatives": [{"fields": {"channel": [ch, caller]}} for ch in channels],
+        }
+    if (
+        len(channels) == 1
+        and not frame.get("direction")
+        and not re.search(r"bhej|भेज|पैसे|send|receiv|credit|debit", q)
+    ):
+        return query | {"shared": {"channel": [channels[0], caller]}}

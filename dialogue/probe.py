@@ -303,6 +303,25 @@ def propose(model, q, lang, history, complete, schema, make_part):
         parts = complete(model, "writer", instruction, data, schema, 1800)["parts"]
         from dialogue.recovery import fee_followup, partition_gap, recover
 
+        if (
+            structured
+            and len(split(caller)) == 1
+            and all(p.get("type") in ("public", "not_in_kb") for p in parts)
+        ):
+            from dialogue.rewrite import private_query
+
+            if (
+                not private_query(caller)
+                and (schedule := schedules.transfer_options(caller))
+                and (
+                    schedule.get("alternatives")
+                    or (
+                        not state.queries.choices("transfer")
+                        and not any(p.get("query") for p in parts)
+                    )
+                )
+            ):
+                parts = [{"type": "public", "question": caller, "query": schedule}]
         if structured:
             ordinary = [
                 p for p in parts if "query" not in p and not queries.legacy_claim(p)

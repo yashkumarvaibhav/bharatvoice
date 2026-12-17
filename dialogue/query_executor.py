@@ -217,6 +217,31 @@ def present(entry, result, lang):
     """A unit-fee question may have a short schedule instead of one price."""
     q = entry.query
     if (
+        q.family == "transfer"
+        and q.fact == "fee"
+        and 2 <= len(entry.members) <= 3
+        and len(result.rows) == len(entry.members)
+        and all(
+            entry.effective(i).get("direction") == "inward"
+            and "quantity" not in entry.effective(i)
+            for i in range(len(entry.members))
+        )
+    ):
+        from dialogue import bound, options
+
+        group = [bound.index()[0][rid] for rid in result.rows]
+        if len(set(result.rows)) == len(group):
+            return Result(
+                Reply(
+                    lang,
+                    "answer",
+                    options.sentence(group, lang),
+                    citations=result.reply.citations,
+                ),
+                result.rows,
+                schedule=True,
+            )
+    if (
         q.family != "transfer"
         or q.fact != "fee"
         or len(entry.members) != 1
@@ -231,11 +256,18 @@ def present(entry, result, lang):
     from dialogue.material import dimension
     from dialogue.options import sentence as schedule
 
-    if not 2 <= len(group) <= 3 or len(
-        {dimension(r, result.field) for r in group}
-    ) != len(group):
+    tiered = (
+        result.field == "direction"
+        and len(group) == 3
+        and len({r["conditions"]["channel"] for r in group}) == 1
+    )
+    # Incoming may be flat with two explicitly labelled outgoing slabs.
+    if not tiered and (
+        not 2 <= len(group) <= 3
+        or len({dimension(r, result.field) for r in group}) != len(group)
+    ):
         return result
-    if any(
+    if not tiered and any(
         k not in member
         and k != result.field
         and len({dimension(r, k) for r in group}) > 1
