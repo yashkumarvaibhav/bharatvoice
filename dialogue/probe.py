@@ -510,6 +510,10 @@ def propose(model, q, lang, history, complete, schema, make_part):
             ]
         parts = partition_gap(parts, data, diag, state.last_rows)
         parts = recover(model, parts, data, diag, complete, instruction, schema)
+        if structured:
+            from dialogue.deposit_attributes import align, unpublished
+
+            parts = align(parts, caller)
         proposed = [
             c
             for part in parts
@@ -601,6 +605,13 @@ def propose(model, q, lang, history, complete, schema, make_part):
                     result.append(part(question, kind, None, name))
                 else:
                     ask(question)
+                continue
+            if structured and p.get("_unpublished"):
+                target = resolve_team(question, prior)
+                diag["writer_gaps"].append(target)
+                diag["outcomes"].append("not_in_kb")
+                reply = unpublished(p["_unpublished"], lang, target)
+                result.append(part(question, "not_in_kb", reply))
                 continue
             if structured and any(
                 c.get("row_id") in queries.incremental_ids()

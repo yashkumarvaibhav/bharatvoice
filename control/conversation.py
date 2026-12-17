@@ -683,6 +683,8 @@ class Conversation:
                 if item.team == "General" and not reply.reason:
                     item.team = team(item.text)
                 if reply.kind == "handoff":
+                    if reply.reason == "Unpublished deposit attribute":
+                        lines.append(reply.text)
                     self.unresolved.append(item)
                     if s.product_model:
                         item.outcome = "offered"
