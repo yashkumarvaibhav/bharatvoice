@@ -5,3 +5,87 @@
 - Started from 449a7c3 on task/02d-gnani. The D-099 answer, control and bank paths are frozen.
 - Added per-language speech routing, streaming Prisma and Timbre, a separate local SQLite allowance and mocked failure tests.
 - The first STT upgrade rejected the two-language header. The documented automatic language mode connected with code-mixed output. Reservations retain the failed attempt.
+- [Provider CI](https://github.com/yashkumarvaibhav/bharatvoice/actions/runs/50010963021) passed on 448d63f. The comparison and chosen defaults are in 9c72778. All checks use mocks or saved numeric evidence in CI.
+- Measured three organiser recordings, seven synthetic Hindi clips and 18 stock TTS samples. Ran three spoken interruptions through the live Stream and a disposable PostgreSQL 16 SIMULATED bank. No AWS, deployment, UI, answer changes or merge.
+
+## Recommendation
+
+Use this local speech configuration. Each language selects both recognition and synthesis. The current session language chooses recognition at turn start. The checked response language chooses synthesis, including after a language switch.
+
+```sh
+set -a
+. "$HOME/.config/aureka/gnani-api-key.env"
+set +a
+export SPEECH=gnani SPEECH_EN=openai SPEECH_HI=gnani SPEECH_HINGLISH=gnani
+```
+
+These overrides equal the defaults inside [the router](../../voice/routing.py). Keep the local demo OpenAI project file available for English and fallback. Existing `SPEECH=openai` still uses its 07b capped TTS-1/Nova path. The new route and comparison use the requested gpt-live-transcribe (low delay) and gpt-4o-mini-tts (Coral). Private reads stay on the local stock voice. The hosted launcher and its admission policy are unchanged. The 02d allowance is local to this worktree's machine and separate from the text path.
+
+**English switches to OpenAI on WER.** Gnani made 17 more errors in 404 words, a 4.21 percentage point gap. Keep Gnani for Hindi and Hinglish. In each language switch if Gnani's strict corpus WER exceeds OpenAI's by more than two percentage points, median first audio exceeds it by more than 300 ms, or projected speech cost is higher. CER is a separate diagnostic. Threshold ties stay with Gnani. [Threshold and reconciliation tests](../../tests/test_speech_02d.py).
+
+## Paired results
+
+[Recognition counts](../../bench/results-02d/asr.jsonl) · [synthesis timings](../../bench/results-02d/tts.jsonl) · [p50 and p95](../../bench/results-02d/summary.json). All timings below are nearest-rank medians in milliseconds. The two-file median is the lower observation.
+
+| Language and reference | Engine | Word edits | WER | CER | Speech end to final | TTS first PCM | TTS total |
+|---|---|---:|---:|---:|---:|---:|---:|
+| English · 1 unverified | Gnani | 45/404 | 11.14% | 9.13% | 2070 | 798 | 1905 |
+| English · 1 unverified | OpenAI | 28/404 | 6.93% | 5.44% | 1900 | 2175 | 2537 |
+| Hindi · 7 synthetic | Gnani | 29/49 | 59.18% | 55.37% | 1235 | 755 | 1948 |
+| Hindi · 7 synthetic | OpenAI | 38/49 | 77.55% | 84.75% | 1893 | 1246 | 1740 |
+| Hinglish · 2 unverified | Gnani | 76/697 | 10.90% | 10.06% | 1356 | 949 | 2180 |
+| Hinglish · 2 unverified | OpenAI | 122/697 | 17.50% | 15.91% | 1491 | 1483 | 1976 |
+
+- Both engines received the same 534.17 seconds of source PCM. [Rec1, Rec2_Eng and Rec3_Eng_Hin](../../bench/unverified.jsonl) contain two speakers and provisional, masked references. English and Hinglish conclusions are sensitive to individual clips. No owner WAVs were present.
+- **Hindi is provisional.** With no Hindi-only organiser clip, both recognisers heard local eSpeak NG readings of [script](../../bench/owner/SCRIPT.md) lines 08–14. Accuracy was poor. In a separate [sensitivity check](../../bench/results-02d/hindi-check.jsonl), both heard all six Hindi listening samples, three from each cloud voice. Gnani made 0/42 word errors and OpenAI 2/42 (4.76%). Text, voice and speaking style changed together. This does not isolate a cause or establish performance on human speech. These repeated prompts stay out of the selection scores.
+- [02b normalisation](../../scripts/speech_scores.py) preserves script, folds case and digit variants, and removes punctuation. Divide summed edit distances by total reference words or non-space code points. No transcripts or customer details are retained. PCM digests check pairing.
+- Replay streams in real time, up to three clip pairs concurrently. Measure from the scheduled end of the last 100 ms frame above RMS 400 to the provider adapter final. This includes trailing file silence and any connection backlog. The live endpoint guard and answer generation are outside this measure. TTS times start before the request, stop at first usable PCM and completed iteration respectively, and include transport overhead. Three short matching prompts per language, per engine. No acoustic or listener ratings.
+- The 18 local files are in git-ignored `bench/local-02d/{gnani,openai}-{en,hi,hinglish}-{1,2,3}.wav`. Listen to matching suffixes side by side. All are mono PCM16 at 16 kHz. The hashes are in the synthesis timings.
+
+## Speech implementation
+
+[Prisma realtime](https://docs.gnani.ai/api/STT/stt-websocket) uses 1,024-byte binary frames at 32 ms cadence, final padding and explicit commit. [Prisma v3 context](https://docs.gnani.ai/api/STT/names-and-terms) uses a banking topic and curated public keyterms from the KB. The deployed endpoint accepted the legacy header names and `indic-auto` with `codemix`. The server did not independently confirm the influence of individual boosts. VAD segment finals serve as provisional captions until end of input. Commit during silence can produce no extra transcript, so the adapter drains outstanding messages and allows a short quiet interval. Missing, empty or incomplete finals trigger fallback.
+
+[Timbre WebSockets](https://docs.gnani.ai/api/TTS/tts-websocket) deliver raw signed mono PCM. The [voice catalogue](https://docs.gnani.ai/api/TTS/available-voices) lists Shruthi on v3.0 for English and Hindi and Poorvi on v2.5 for explicit hi-en. The router keeps audio in memory only for replay of a failed recognition. It retries once through OpenAI on Gnani failure or timeout, retaining the full utterance and dropping failed provider finals. Synthesis can switch before the first chunk of a sentence. After PCM has escaped, an error stops the stream because there is no safe word offset for a different voice. Cancellation and budget exhaustion never initiate a retry. [Mocked protocol and fallback tests](../../tests/test_gnani.py).
+
+## Connected-minute estimate and spend
+
+The planning case assumes 20 seconds of submitted audio, 30 seconds of agent voice (300 characters), 10 seconds other time and ₹92.33/USD as in step 07. Add the owner's fixed ₹1.68/min text path once. No carrier, GST, infrastructure, replays, speculative decodes or unused prompts in these projections. Actual traffic mix can change the result.
+
+| Engine | ASR ₹/min | TTS ₹/min | Speech ₹/min | With text ₹/min |
+|---|---:|---:|---:|---:|
+| Gnani | 0.111 | 0.540 | 0.651 | 2.331 |
+| OpenAI | 0.523 | 0.692 | 1.216 | 2.896 |
+
+[Gnani rates](https://docs.gnani.ai/resources/limits-and-billing) are ₹20/hour and ₹18 per 10,000 characters, one credit per rupee. [OpenAI ASR](https://developers.openai.com/api/docs/models/gpt-live-transcribe) is USD 0.017/min. [Mini TTS](https://developers.openai.com/api/docs/models/gpt-4o-mini-tts) is token billed. Following [02b](02b-live-speech.md), use USD 0.015 per output minute as a duration proxy. Totals use unrounded inputs.
+
+[Numeric ledger](../../bench/results-02d/usage.json) · [reservation code](../../voice/speech_usage.py). Each provider request reserves before transmission in `~/.local/state/bharatvoice/02d.sqlite3`. Units are PCM bytes at 32,000 bytes/sec or text characters. Money is in billionths of credits or USD. Complete ASR streams settle to padded Gnani or submitted OpenAI bytes. Failed attempts retain their reservations. Neither provider supplied invoice totals in these streams.
+
+- Gnani accounted **5.101444456 of 500 credits** across 24 ASR attempts (3.177244456) and 23 TTS requests (1,069 characters, 1.9242). Includes the failed header pilot, the successful pilot, the paired runs, sensitivity check and interruptions. Handshake-only diagnostics sent zero audio.
+- OpenAI demo accounted **USD 0.246732960 of 0.30** across 17 ASR requests (0.156732960) and nine TTS reservations (0.090000000). The nine responses totalled 28.65 seconds, giving a duration-based combined estimate of **USD 0.163895**. The local cap uses the larger reservation. Remaining reservation headroom is USD 0.053267040. Do not assume that covers another private set or reset this ledger. No paid dialogue calls.
+
+## Interruption smoke
+
+[Three inputs](../../bench/eval-02d/interrupt.jsonl) · [paid results including next replies](../../bench/results-02d/interrupt.jsonl) · [offline control](../../bench/results-02d/offline.jsonl) · [second interruption](../../bench/results-02d/double.jsonl).
+
+| Scenario | Cut after first reply PCM | Stop delay | Follow-up result | Return offered | Writes |
+|---|---:|---:|---|---|---:|
+| Deposit comparison | 300 ms | 101.19 ms | Answered overdraft question | Yes | 0 |
+| Hindi clarification | 250 ms | 100.78 ms | Switched to English, asked about balance or card help | No | 0 |
+| Verified temporary block | 400 ms | 22.87 ms | Cancelled pending request, database count 1 → 0 | No | 0 |
+
+The paid smoke set `SPEECH_EN=gnani` to exercise Gnani throughout. It used Gnani caller synthesis, real recognition, the live Stream, the frozen rules dialogue, real response synthesis and an in-process socket sink. Private speech follows the local guard. The timer measures from caller onset through 100 ms capture to the server stop event flushing queued PCM. A keypad prompt disables the mic, so that case uses an explicit stop and measures from the event instead. These are transport measurements, excluding physical speaker drain. The smoke did not exercise the paid writer or the independent 18 cases. After adding optional repeated cuts, the offline control caught an old PCM chunk being mistaken for the new reply. The harness now arms on a fresh reply and passed the three offline cases and [double cut](../../bench/eval-02d/double.jsonl).
+
+## Reproduction
+
+From the checkout root after `uv sync --locked`, rebuild the summary without API calls. The interruption harness needs a local disposable PostgreSQL 16 database via `DATABASE_URL` and libespeak-ng. It creates and drops an isolated schema.
+
+```sh
+uv run --frozen python -m scripts.benchmark.speech_compare
+uv run --frozen python -m scripts.benchmark.interrupt bench/eval-02d/interrupt.jsonl
+uv run --frozen python -m scripts.benchmark.interrupt bench/eval-02d/double.jsonl
+```
+
+[Interrupt JSONL](../../scripts/benchmark/interrupt.py) accepts unique `id`, `language` (en, hi, hinglish), `utterance`, integer `cut_in_ms` relative to first reply PCM and `follow_up`. Optional `verified` completes a silent SIMULATED keypad precondition. Optional `explicit_stop` allows `pause_ms` before the new utterance. Optional `additional` is a list of subsequent cuts relative to each new reply. Supply synthetic text only. A late cut has `active_at_cut=false` and null delay. Output is one JSON object per scenario. Offline mode uses stock synthesis and scripted ASR. Adding `--paid` enables real speech with the selected routes and Gnani for the caller.
+
+[Speech comparison](../../scripts/benchmark/speech_compare.py) accepts `--paid asr`, `--paid tts` or `--paid hindi-check` under the shared allowance. Completed IDs resume. Explicitly name a fresh `--out bench/local-02d/RUN` for new measurements and use the same path for offline scoring. TTS must precede the optional Hindi check. Matching `bench/owner/audio/01.wav` through `20.wav` use SCRIPT.md references. Recorded Hindi supersedes the stock proxy. Keep owner audio and individual owner receipts local. CI does not make provider calls.
