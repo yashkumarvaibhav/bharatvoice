@@ -881,29 +881,6 @@ def bind(c, frame, q, lang, history, multiple=False, events=None):
         return [], [], [], prompt
     if not rows:
         lines = [description(p, c, q, history, lang)]
-        # Comparison columns can omit a per-family cap on a discount.
-        if p["text"].startswith("Feature = ") and len(frame.get("variants", [])) == 1:
-            variant = key(frame["variants"][0]).removesuffix(" savings")
-            cells = dict(
-                cell.split(" = ", 1) for cell in p["text"].split(" | ") if " = " in cell
-            )
-            for label, value in cells.items():
-                if key(label) != variant or not (percent := re.search(r"\d+%", value)):
-                    continue
-                feature = set(key(cells["Feature"]).split()) - {"benefit", "discount"}
-                details = {
-                    s["text"]: s
-                    for s in approved_passages().values()
-                    if s["source"] == p["source"]
-                    and key(s["section"][0]).removesuffix(" savings") == variant
-                    and percent[0] in s["text"]
-                    and feature & set(key(s["text"]).split())
-                    and "per " in s["text"]
-                    and not UNSAFE.search(s["text"])
-                }
-                if len(details) == 1:
-                    detail = next(iter(details.values()))
-                    return [detail["text"]], [detail["id"]], [], None
         # Adjacent opening instructions carry an explicit verification method.
         if re.search(r"online|digitally", p["text"], re.IGNORECASE) and re.search(
             r"open|application|खोल|khol", q, re.IGNORECASE

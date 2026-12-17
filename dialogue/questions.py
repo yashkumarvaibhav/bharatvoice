@@ -237,6 +237,15 @@ def split(raw):
         ) and not re.search(r"fee|rate|charge|cost|amount|balance", left):
             parts[-1] += " " + fragment
             continue
+        if (
+            re.search(r"cheque|चेक", left)
+            and re.search(r"पहल|first|pehl", left)
+            and re.match(r"दूसर|अगली|second|subsequent|doosr", fragment)
+            and not PRIVATE.search(fragment)
+            and not ACTION.search(fragment)
+        ):
+            parts[-1] += " and " + fragment
+            continue
         change = personal(left) != personal(fragment)
         before, after = domain(left), domain(fragment)
         ask = re.search(
@@ -250,6 +259,19 @@ def split(raw):
         new_request = bool(
             ask and complete and (before or after) and len(fragment.split()) >= 3
         )
+        # A product-policy clause can be a complete question without a
+        # question word, even when the personal clause comes first.
+        if change and not ACTION.search(q):
+            public, owned = (fragment, left) if personal(left) else (left, fragment)
+            if (
+                PRIVATE.search(owned)
+                and len(public.split()) >= 3
+                and re.search(
+                    r"\b(?:minimum|discount|collateral|security|girvi|zaroori|chahiye|kaun|kon|manages?|eligibility)\b|न्यूनतम|छूट|गिरवी|गारंटी|ज़रूरी|जरूरी|कौन|पात्रता",
+                    public,
+                )
+            ):
+                new_request = True
         # Do not divide a comparison, a compound qualifier or a correction.
         if (
             not new_request
@@ -279,12 +301,13 @@ def split(raw):
                 r"nominee|registered|payout|opening date|खोलने की|तारीख क्या थी", part
             ):
                 owner = True
-            part = (
-                ("my " if owner else "")
-                + inherited
-                + " "
-                + (re.sub(r"^uska ", "", part) if owner else part)
-            )
+            if owner or not items[-1].private:
+                part = (
+                    ("my " if owner else "")
+                    + inherited
+                    + " "
+                    + (re.sub(r"^uska ", "", part) if owner else part)
+                )
         if family:
             inherited = subject(part)
         items.append(Question(i, part, owner, topic(part)))

@@ -443,8 +443,8 @@ class Book:
                             or p.get("claims")
                             or p.get("query")
                         )
-                        and set(span.text.casefold().split())
-                        & set(p["question"].casefold().split())
+                        and set(span.text.casefold().strip(" ?।.").split())
+                        & set(p["question"].casefold().strip(" ?।.").split())
                         for p in parts
                     ):
                         raise Invalid("coverage")

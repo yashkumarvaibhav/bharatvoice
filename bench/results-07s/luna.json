@@ -1,0 +1,959 @@
+{
+  "bank": "SIMULATED",
+  "mode": "Luna low compact",
+  "rows": [
+    {
+      "call": 1,
+      "language": "en",
+      "say": "For money someone sends me, do IMPS and NEFT both have inward fees?",
+      "expect": [
+        "IMPS",
+        "NEFT",
+        "Nil"
+      ],
+      "kind": "clarify",
+      "reply": "Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist?",
+      "sources": [],
+      "ms": 8056,
+      "winner": null,
+      "fallback": null,
+      "openings": 0,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "TimeoutError",
+          "query_error": null,
+          "error_code": "TimeoutError",
+          "ms": 6436
+        }
+      ],
+      "usage": {
+        "prompt": 0,
+        "completion": 0,
+        "cached": 0,
+        "nanodollars": 0,
+        "unreceipted_bound": 4360500,
+        "write_uncertainty": 0,
+        "cache_ratio": null,
+        "usd": 0.0,
+        "inr": 0.0,
+        "upper_usd": 0.0043605,
+        "written": null
+      },
+      "r1c_checks": 0,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": null,
+      "matched": false
+    },
+    {
+      "call": 2,
+      "language": "hi",
+      "say": "बचत खाते में चेक वापसी का शुल्क पहली और दूसरी बार कितना है?",
+      "expect": [
+        "500",
+        "550"
+      ],
+      "kind": "answer",
+      "reply": "Inward Savings Accounts cheque return (1st transaction) के लिए शुल्क ₹ 500 है। Inward Savings Accounts cheque return (thereafter) के लिए शुल्क ₹ 550 है। अंतर ₹50 है।",
+      "sources": [
+        "rates-7-0-9"
+      ],
+      "ms": 2982,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2828
+        }
+      ],
+      "usage": {
+        "prompt": 6499,
+        "completion": 200,
+        "cached": 0,
+        "nanodollars": 912300,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0009123,
+        "inr": 0.084232659,
+        "upper_usd": 0.0009123,
+        "written": 6496
+      },
+      "r1c_checks": 3,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": [
+        {
+          "rows": [
+            "rates-7-0-9:2",
+            "rates-7-0-9:3"
+          ],
+          "conclusion": "अंतर ₹50 है।"
+        }
+      ],
+      "coverage": {
+        "expected": 2,
+        "spoken": 2,
+        "conclusion_requested": false,
+        "conclusion_spoken": true
+      },
+      "matched": true
+    },
+    {
+      "call": 3,
+      "language": "hinglish",
+      "say": "Outward cheque return par kitna fee lagega?",
+      "expect": [
+        "100",
+        "200"
+      ],
+      "kind": "answer",
+      "reply": "charge Outward Savings Accounts cheque return ₹ 200 per cheque aur Outward Current, Overdraft Cash cheque return ₹ 100 per cheque hai.",
+      "sources": [
+        "rates-7-0-9",
+        "rates-7-0-10"
+      ],
+      "ms": 2555,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2474
+        }
+      ],
+      "usage": {
+        "prompt": 6850,
+        "completion": 137,
+        "cached": 0,
+        "nanodollars": 924675,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000924675,
+        "inr": 0.08537524275,
+        "upper_usd": 0.000924675,
+        "written": 6847
+      },
+      "r1c_checks": 3,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "schedule": "rows",
+          "language": "hinglish",
+          "rows": [
+            "rates-7-0-9:1",
+            "rates-7-0-10:1"
+          ],
+          "passages": [
+            "rates-7-0-9",
+            "rates-7-0-10"
+          ],
+          "text": "charge Outward Savings Accounts cheque return ₹ 200 per cheque aur Outward Current, Overdraft Cash cheque return ₹ 100 per cheque hai.",
+          "conclusion": "",
+          "clarification": ""
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 4,
+      "language": "en",
+      "say": "What foreign currency markup does the Vetta credit card carry?",
+      "expect": [
+        "2.99"
+      ],
+      "kind": "answer",
+      "reply": "The foreign currency markup for Vetta credit card is 2.99%.",
+      "sources": [
+        "rates-5-0-32"
+      ],
+      "ms": 2116,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2043
+        }
+      ],
+      "usage": {
+        "prompt": 6976,
+        "completion": 67,
+        "cached": 0,
+        "nanodollars": 905425,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000905425,
+        "inr": 0.08359789025,
+        "upper_usd": 0.000905425,
+        "written": 6973
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 4,
+      "language": "en",
+      "say": "And what about Ixigo?",
+      "expect": [
+        "ixigo",
+        "nil"
+      ],
+      "kind": "answer",
+      "reply": "The ixigo AU credit card carries a NIL foreign currency markup.",
+      "sources": [
+        "rates-5-0-32"
+      ],
+      "ms": 1824,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1762
+        }
+      ],
+      "usage": {
+        "prompt": 7099,
+        "completion": 102,
+        "cached": 0,
+        "nanodollars": 938300,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0009383,
+        "inr": 0.086633239,
+        "upper_usd": 0.0009383,
+        "written": 7096
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 4,
+      "language": "en",
+      "say": "Which of those two is cheaper?",
+      "expect": [
+        "ixigo",
+        "2.99",
+        "lowest"
+      ],
+      "kind": "answer",
+      "reply": "The foreign currency markup is 2.99% for Vetta credit card and NIL for ixigo AU credit card. ixigo AU credit card has the lowest rate. The difference is 2.99 percentage points.",
+      "sources": [
+        "rates-5-0-32"
+      ],
+      "ms": 2462,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2406
+        }
+      ],
+      "usage": {
+        "prompt": 7008,
+        "completion": 153,
+        "cached": 0,
+        "nanodollars": 952425,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000952425,
+        "inr": 0.08793740025,
+        "upper_usd": 0.000952425,
+        "written": 7005
+      },
+      "r1c_checks": 4,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "schedule": "rows",
+          "language": "en",
+          "rows": [
+            "rates-5-0-32:8",
+            "rates-5-0-32:18"
+          ],
+          "passages": [
+            "rates-5-0-32"
+          ],
+          "text": "The foreign currency markup is 2.99% for Vetta credit card and NIL for ixigo AU credit card. ixigo AU credit card has the lowest rate. The difference is 2.99 percentage points.",
+          "conclusion": "ixigo AU credit card has the lowest rate. The difference is 2.99 percentage points.",
+          "clarification": ""
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 5,
+      "language": "hinglish",
+      "say": "NEFT se ₹18,000 bhejne ka charge?",
+      "expect": [
+        "₹ 2"
+      ],
+      "kind": "answer",
+      "reply": "₹18,000 — Outward NEFT mein ₹1 Lakh tak bhejne par har transaction ka charge ₹ 2 hai.",
+      "sources": [
+        "rates-7-0-5"
+      ],
+      "ms": 2121,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2039
+        }
+      ],
+      "usage": {
+        "prompt": 6615,
+        "completion": 76,
+        "cached": 0,
+        "nanodollars": 864800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0008648,
+        "inr": 0.079846984,
+        "upper_usd": 0.0008648,
+        "written": 6612
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "rows": [
+            "rates-7-0-5:2"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 5,
+      "language": "hinglish",
+      "say": "Aur IMPS mein?",
+      "expect": [
+        "₹ 5",
+        "18,000"
+      ],
+      "kind": "answer",
+      "reply": "₹18,000 — Outward IMPS mein ₹10,000 se zyada aur ₹1,00,000 tak bhejne par har transaction ka charge ₹ 5 hai.",
+      "sources": [
+        "rates-7-0-6"
+      ],
+      "ms": 2032,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1968
+        }
+      ],
+      "usage": {
+        "prompt": 5529,
+        "completion": 110,
+        "cached": 0,
+        "nanodollars": 746050,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00074605,
+        "inr": 0.0688827965,
+        "upper_usd": 0.00074605,
+        "written": 5526
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "rows": [
+            "rates-7-0-6:3"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 6,
+      "language": "en",
+      "say": "What is the total charge for two duplicate paper credit card statements?",
+      "expect": [
+        "100",
+        "200"
+      ],
+      "kind": "answer",
+      "reply": "The statement duplication for the credit card is ₹100 per duplicated physical statement. That comes to 2 × ₹100 = ₹200.",
+      "sources": [
+        "rates-5-0-37"
+      ],
+      "ms": 2731,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2642
+        }
+      ],
+      "usage": {
+        "prompt": 6684,
+        "completion": 178,
+        "cached": 0,
+        "nanodollars": 924425,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000924425,
+        "inr": 0.08535216025,
+        "upper_usd": 0.000924425,
+        "written": 6681
+      },
+      "r1c_checks": 2,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": [
+        {
+          "rows": [
+            "rates-5-0-37:1"
+          ],
+          "conclusion": "That comes to 2 × ₹100 = ₹200."
+        }
+      ],
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 7,
+      "language": "en",
+      "say": "How many points less is the revolving interest per month on AU CA compared with Vetta?",
+      "expect": [
+        "0.76"
+      ],
+      "kind": "answer",
+      "reply": "The interest on revolving credit is 2.99% per month (35.88% p.a.) for AU CA credit card and 3.75% per month (45% p.a.) for All other AU Retail Cards. The difference is 0.76 percentage points.",
+      "sources": [
+        "rates-5-0-28"
+      ],
+      "ms": 2718,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2610
+        }
+      ],
+      "usage": {
+        "prompt": 7086,
+        "completion": 213,
+        "cached": 0,
+        "nanodollars": 992175,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000992175,
+        "inr": 0.09160751775,
+        "upper_usd": 0.000992175,
+        "written": 7083
+      },
+      "r1c_checks": 4,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "schedule": "rows",
+          "language": "en",
+          "rows": [
+            "rates-5-0-28:2",
+            "rates-5-0-28:3"
+          ],
+          "passages": [
+            "rates-5-0-28"
+          ],
+          "text": "The interest on revolving credit is 2.99% per month (35.88% p.a.) for AU CA credit card and 3.75% per month (45% p.a.) for All other AU Retail Cards. The difference is 0.76 percentage points.",
+          "conclusion": "The difference is 0.76 percentage points.",
+          "clarification": ""
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 8,
+      "language": "hinglish",
+      "say": "Altura aur Zenith+ ke forex markup mein kitne points ka fark hai?",
+      "expect": [
+        "2.50"
+      ],
+      "kind": "answer",
+      "reply": "forex markup Altura credit card 3.49% aur Zenith+ credit card 0.99% hai. Farak 2.50 percentage points hai.",
+      "sources": [
+        "rates-5-0-32"
+      ],
+      "ms": 2138,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2039
+        }
+      ],
+      "usage": {
+        "prompt": 6910,
+        "completion": 166,
+        "cached": 0,
+        "nanodollars": 946675,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000946675,
+        "inr": 0.08740650275,
+        "upper_usd": 0.000946675,
+        "written": 6907
+      },
+      "r1c_checks": 4,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "schedule": "rows",
+          "language": "hinglish",
+          "rows": [
+            "rates-5-0-32:1",
+            "rates-5-0-32:12"
+          ],
+          "passages": [
+            "rates-5-0-32"
+          ],
+          "text": "forex markup Altura credit card 3.49% aur Zenith+ credit card 0.99% hai. Farak 2.50 percentage points hai.",
+          "conclusion": "Farak 2.50 percentage points hai.",
+          "clarification": ""
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 9,
+      "language": "en",
+      "say": "On Royale savings, what discount is offered on locker rentals?",
+      "expect": [
+        "50%",
+        "family"
+      ],
+      "kind": "answer",
+      "reply": "The locker benefit for Royale savings is 50% Discount. Locker discount is subject to maintaining Royale eligibility criteria and locker availability. 50% discount on locker rentals (1 locker per family group).",
+      "sources": [
+        "casa-t1-3",
+        "casa-p37",
+        "casa-p5"
+      ],
+      "ms": 3055,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2910
+        }
+      ],
+      "usage": {
+        "prompt": 6435,
+        "completion": 238,
+        "cached": 0,
+        "nanodollars": 923300,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0009233,
+        "inr": 0.085248289,
+        "upper_usd": 0.0009233,
+        "written": 6432
+      },
+      "r1c_checks": 2,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 10,
+      "language": "en",
+      "say": "Is there a cash advance charge on Zenith+?",
+      "expect": [
+        "Traverse",
+        "Zenith+"
+      ],
+      "kind": "answer",
+      "reply": "The cash advance is 2.5% of cash withdrawal amount or ₹500 whichever is higher for other credit cards, Zero cash withdrawal fee for Zenith+ credit card and Zero cash withdrawal fee for Traverse (NRI) credit card.",
+      "sources": [
+        "rates-5-0-27"
+      ],
+      "ms": 2029,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1959
+        }
+      ],
+      "usage": {
+        "prompt": 6908,
+        "completion": 135,
+        "cached": 0,
+        "nanodollars": 930925,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000930925,
+        "inr": 0.08595230525,
+        "upper_usd": 0.000930925,
+        "written": 6905
+      },
+      "r1c_checks": 4,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "schedule": "rows",
+          "language": "en",
+          "rows": [
+            "rates-5-0-27:1",
+            "rates-5-0-27:2",
+            "rates-5-0-27:3"
+          ],
+          "passages": [
+            "rates-5-0-27"
+          ],
+          "text": "The cash advance is 2.5% of cash withdrawal amount or ₹500 whichever is higher for other credit cards, Zero cash withdrawal fee for Zenith+ credit card and Zero cash withdrawal fee for Traverse (NRI) credit card.",
+          "conclusion": "",
+          "clarification": ""
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 11,
+      "language": "hi",
+      "say": "मेरा बचत खाते का बैलेंस बताओ और म्यूचुअल फंड में न्यूनतम निवेश कितना है?",
+      "expect": [
+        "100",
+        "कीपैड"
+      ],
+      "kind": "verify",
+      "reply": "mutual funds के लिए minimum investment Rs 100 in certain schemes है। आपके खाते का बैलेंस के लिए पहले पहचान की पुष्टि कर लूँ। कृपया सुरक्षित कीपैड पर अपना कोड डालें।",
+      "sources": [
+        "mf-p14"
+      ],
+      "ms": 3203,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 3078
+        }
+      ],
+      "usage": {
+        "prompt": 6773,
+        "completion": 192,
+        "cached": 0,
+        "nanodollars": 942550,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00094255,
+        "inr": 0.0870256415,
+        "upper_usd": 0.00094255,
+        "written": 6770
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 12,
+      "language": "hinglish",
+      "say": "Mere savings account ka balance kya hai aur personal loan ke liye collateral chahiye?",
+      "expect": [
+        "collateral",
+        "keypad"
+      ],
+      "kind": "verify",
+      "reply": "No security or collateral required. Aapke account balance ke liye pehle aapko verify karna hoga. Please secure keypad par apna code daaliye.",
+      "sources": [
+        "assets-p14"
+      ],
+      "ms": 3343,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 3233
+        }
+      ],
+      "usage": {
+        "prompt": 6782,
+        "completion": 184,
+        "cached": 0,
+        "nanodollars": 939675,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000939675,
+        "inr": 0.08676019274999999,
+        "upper_usd": 0.000939675,
+        "written": 6779
+      },
+      "r1c_checks": 0,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    }
+  ],
+  "latency_ms": {
+    "n": 15,
+    "p50": 2555,
+    "p95": 8056
+  },
+  "ledger": [
+    [
+      "openai",
+      "writer-gpt-6-luna",
+      15,
+      17204200,
+      94154,
+      2151
+    ]
+  ]
+}

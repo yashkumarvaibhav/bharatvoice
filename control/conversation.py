@@ -690,6 +690,21 @@ class Conversation:
                         return reply
                     continue
             if reply.kind == "verify" and s.awaiting and s.active:
+                # A public gap is still queued after the read. Acknowledge
+                # it now so verification never sounds like a prerequisite.
+                for gap in self.unresolved:
+                    if (
+                        gap.checked
+                        and not gap.checked.reason
+                        and not PRIVATE.search(gap.text)
+                    ):
+                        lines.append(
+                            {
+                                "en": "I can’t confirm that part from the published terms.",
+                                "hi": "प्रकाशित शर्तों से मैं इस हिस्से की पुष्टि नहीं कर सकती।",
+                                "hinglish": "Published terms se main yeh hissa confirm nahi kar sakti.",
+                            }[s.language]
+                        )
                 self.pending_reads = [
                     (item, s.active),
                     *((other, None) for other in self.remaining),

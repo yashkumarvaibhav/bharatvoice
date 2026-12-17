@@ -223,3 +223,168 @@ def test_condition(live, monkeypatch, q, pid, quote, expected):  # noqa: F811
     v = live.step(live.cursor, "turn", q)
     assert v["kind"] == "answer" and expected in v["text"], v["text"]
     assert len(v["sources"]) == (2 if "KYC" in expected else 1)
+
+
+@pytest.mark.parametrize(
+    "lang,owned,q,pid,expected",
+    [
+        (
+            "en",
+            "My savings balance",
+            "Who manages a kid's account?",
+            "casa-p439",
+            "guardian",
+        ),
+        (
+            "hi",
+            "मेरे बचत खाते का बैलेंस बताओ",
+            "म्यूचुअल फंड में न्यूनतम निवेश कितना है?",
+            "mf-p14",
+            "100",
+        ),
+        (
+            "hinglish",
+            "Mera savings balance batao",
+            "Personal loan ke liye girvi chahiye?",
+            "assets-p14",
+            "collateral",
+        ),
+        ("hi", "मेरा बैलेंस कितना है", "बच्चे का खाता कौन चलाता है?", "casa-p439", "guardian"),
+        (
+            "hinglish",
+            "Mera savings balance",
+            "Kids account kaun manage karta hai?",
+            "casa-p439",
+            "guardian",
+        ),
+    ],
+)
+def test_mixed(live, monkeypatch, lang, owned, q, pid, expected):  # noqa: F811
+    from dialogue.answers import approved_passages
+    from voice.early import current_claim
+
+    live.session.language = lang
+    caller = owned + {"en": " and ", "hi": " और ", "hinglish": " aur "}[lang] + q
+    private = {"type": "personal", "question": owned, "intent": "account.balance"}
+    text = approved_passages()[pid]["text"]
+    public = {
+        "type": "public",
+        "question": q,
+        "claims": [{"passage_id": pid, "quote": text, "say": text}],
+    }
+    requests = fake(monkeypatch, [raw(private), raw(private, public)])
+    heard = []
+    token = current_claim.set(lambda line, *_: heard.append(line))
+    try:
+        v = live.step(live.cursor, "turn", caller)
+    finally:
+        current_claim.reset(token)
+    assert (
+        len(requests) == 2 and v["kind"] == "verify" and v["sources"] and not live.proof
+    ), v["text"]
+    assert len(heard) == 1 and expected in heard[0] and v["text"].startswith(heard[0])
+
+
+@pytest.mark.parametrize(
+    "q,owned",
+    [
+        ("रेलवे कर्मचारी को छूट मिलती है", "मेरा सेविंग्स बैलेंस कितना है?"),
+        ("Railway employees ko discount milta hai", "Mera savings balance kya hai?"),
+    ],
+)
+def test_unpublished_discount(live, monkeypatch, q, owned):  # noqa: F811
+    monkeypatch.setattr("kb.compact.missing_fact", lambda *_: None)
+    private = {"type": "personal", "question": owned, "intent": "account.balance"}
+    fake(monkeypatch, [raw(private, gap(q))])
+    v = live.step(live.cursor, "turn", q + (" और " if "छूट" in q else " aur ") + owned)
+    assert (
+        v["kind"] == "verify"
+        and not v["sources"]
+        and not live.proof
+        and ("पुष्टि नहीं" in v["text"] or "confirm" in v["text"])
+    ), v["text"]
+
+
+def test_multiple_attributes(live, monkeypatch):  # noqa: F811
+    first = "Vetta annual fee and forex markup?"
+    follow = "And for Zenith+?"
+    fake(
+        monkeypatch,
+        [raw(draft(first, "rates-5-0-4:1", "rates-5-0-32:8")), raw(gap(follow))],
+    )
+    v = live.step(live.cursor, "turn", first)
+    assert "2.99%" in v["text"] and "2,999" in v["text"], v["text"]
+    v = live.step(live.cursor, "turn", follow)
+    assert "0.99%" in v["text"] and "annual" in v["text"], v["text"]
+
+
+@pytest.mark.parametrize(
+    "q,expected",
+    [
+        (
+            "For money someone sends me, do IMPS and NEFT both have inward fees?",
+            ["IMPS", "NEFT", "Nil"],
+        ),
+        ("बचत खाते में चेक वापसी का शुल्क पहली और दूसरी बार कितना है?", ["500", "550"]),
+        ("IMPS charges for ₹18,000?", ["Inward", "Outward", "₹ 5"]),
+    ],
+)
+def test_complete_one_sentence(live, monkeypatch, q, expected):  # noqa: F811
+    fake(monkeypatch, [raw(gap(q))])
+    v = live.step(live.cursor, "turn", q)
+    assert (
+        v["kind"] == "answer"
+        and all(x in v["text"] for x in expected)
+        and v["text"].count(". ") + v["text"].count("। ") == 0
+    ), v["text"]
+
+
+def test_restricted_summary(live, monkeypatch):  # noqa: F811
+    q = "What locker discount is available with Royale savings?"
+    fake(
+        monkeypatch,
+        [
+            raw(
+                {
+                    "type": "public",
+                    "question": q,
+                    "claims": [
+                        {
+                            "passage_id": "casa-t1-3",
+                            "quote": "Royale = 50% Discount",
+                            "say": "50%",
+                        }
+                    ],
+                }
+            )
+        ],
+    )
+    v = live.step(live.cursor, "turn", q)
+    assert "1 locker per family" in v["text"], v["text"]
+
+
+def test_split_inward_queries(live, monkeypatch):  # noqa: F811
+    q = "What are the inward charges on both IMPS and NEFT?"
+    parts = [
+        {
+            "question": ch,
+            "type": "public",
+            "query": {
+                "family": "transfer",
+                "operation": "new",
+                "fact": "fee",
+                "shared": {
+                    "channel": [ch.lower(), ch],
+                    "direction": ["inward", "inward"],
+                },
+            },
+        }
+        for ch in ("IMPS", "NEFT")
+    ]
+    fake(monkeypatch, [raw(*parts)])
+    v = live.step(live.cursor, "turn", q)
+    assert (
+        v["kind"] == "answer"
+        and v["text"].count("Nil") == 2
+        and v["text"].count(".") == 1
+    ), v["text"]

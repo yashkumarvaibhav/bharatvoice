@@ -46,10 +46,13 @@ ROW DIRECTORY:
 )
 
 
-COMPACT_SYSTEM = SYSTEM.replace(
-    "Each line is: [passage_id] section path :: text.",
-    "The next system message contains a row directory and relevant sections. Each # heading applies to all following [passage_id] text lines until the next heading.",
-).replace("Read the entire KB", "Read all supplied sections")
+COMPACT_SYSTEM = (
+    SYSTEM.replace(
+        "Each line is: [passage_id] section path :: text.",
+        "The next system message contains a row directory and relevant sections. Each # heading applies to all following [passage_id] text lines until the next heading.",
+    ).replace("Read the entire KB", "Read all supplied sections")
+    + "Separate public and personal clauses joined by and, aur or और, in either order. Always answer the general product terms even when a personal read needs verification. Keep unsupported discounts separate from published benefits. A bare brand or channel continues the last public attributes and amount.\n"
+)
 
 
 @cache
@@ -135,7 +138,7 @@ def reconcile(result, blocks, diag, lang, requests):
                 exception_template=trace["exception_template"],
             )
         lines.append(sentence)
-        if extra and extra not in lines:
+        if extra and requested(result[pos].question) and extra not in lines:
             lines.append(extra)
         reply = result[pos].reply
         cites = {p["id"]: p for p in reply.citations}
@@ -311,13 +314,21 @@ def propose(model, q, lang, history, complete, schema, make_part):
         if (
             structured
             and len(split(caller)) == 1
-            and len(parts) == 1
-            and parts[0].get("type") != "action"
+            and (
+                len(parts) == 1
+                and parts[0].get("type") != "action"
+                or all(
+                    p.get("type") in ("public", "not_in_kb")
+                    and p.get("query", {}).get("family", "transfer") == "transfer"
+                    for p in parts
+                )
+            )
         ):
             from dialogue.rewrite import private_query
 
             if (
-                not private_query(caller)
+                len(parts) == 1
+                and not private_query(caller)
                 and not state.last_rows
                 and (revision := schedules.channel_followup(caller, state.queries))
             ):
@@ -328,7 +339,8 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 and (
                     schedule.get("alternatives")
                     or (
-                        not state.queries.choices("transfer")
+                        len(parts) == 1
+                        and not state.queries.choices("transfer")
                         and not any(p.get("query") for p in parts)
                     )
                 )
@@ -408,7 +420,9 @@ def propose(model, q, lang, history, complete, schema, make_part):
                         }
                     ]
                 if not comparison:
-                    comparison = coverage.fee_units(caller, frame)
+                    comparison = coverage.fee_units(
+                        caller, frame, parts[0].get("claims")
+                    )
             charges = comparison or schedules.charge_rows(caller, frame)
             if not charges and not parts[0].get("claims"):
                 charges = fee_followup(caller, frame, state.last_rows)
@@ -696,6 +710,8 @@ def propose(model, q, lang, history, complete, schema, make_part):
             claims = bound.prefer_sheet(
                 p.get("claims", []), context, focus, diag["conflicts"]
             )
+            if structured:
+                claims = coverage.qualified_discount(claims, context)
             if structured and (
                 text_option := schedules.passage_options(claims, focus, lang)
             ):

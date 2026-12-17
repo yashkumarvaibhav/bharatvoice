@@ -172,7 +172,7 @@ def day_change(caller, book, query=None):
     }
 
 
-def fee_units(caller, frame):
+def fee_units(caller, frame, claims=()):
     """Resolve a complete location pair or a unique published per-item fee."""
     from dialogue import bound
     from dialogue.calculation import quantity, requested
@@ -182,7 +182,8 @@ def fee_units(caller, frame):
     if frame.get("variants") and (
         locations == {"urban", "core"}
         or (
-            not locations
+            claims
+            and not locations
             and "minimum balance" in bound.intent_attributes(canonical(caller))
             and not re.search(r"penalt|shortfall|non.maint|जुर्माना", caller)
         )
@@ -282,3 +283,46 @@ def missing_facts(caller, diag, spoken):
     if re.search(r"\burban\b", caller) and re.search(r"\bcore\b", caller):
         missing.extend(f"the {k} terms" for k in ("urban", "core") if k not in text)
     return missing
+
+
+def qualified_discount(claims, frame):
+    """Replace a summary cell only with a unique, matching restricted benefit."""
+    from dialogue import bound
+    from dialogue.answers import approved_passages
+    from kb.rate_table import key
+    from kb.retrieve import UNSAFE
+
+    if len(claims) != 1 or len(frame.get("variants", [])) != 1:
+        return claims
+    claim = claims[0]
+    pid = claim.get("passage_id") or claim.get("row_id", "").partition(":")[0]
+    source = approved_passages().get(pid)
+    if not source or not source["text"].startswith("Feature = "):
+        return claims
+    if not claim.get("row_id") and (
+        not claim.get("quote") or claim["quote"] not in source["text"]
+    ):
+        return claims
+    variant = key(frame["variants"][0]).removesuffix(" savings")
+    for row in bound.index()[1].get(pid, []):
+        if (
+            row["unit"] != "%"
+            or key(row["variant"]) != variant
+            or claim.get("row_id", row["id"]) != row["id"]
+        ):
+            continue
+        feature = set(key(row["attribute"]).split()) - {"benefit", "discount"}
+        details = {
+            s["text"]: s
+            for s in approved_passages().values()
+            if s["source"] == source["source"]
+            and key(s["section"][0]).removesuffix(" savings") == variant
+            and s["text"].startswith(f"{row['value']:g}% discount")
+            and feature & set(key(s["text"]).split())
+            and "per " in s["text"]
+            and not UNSAFE.search(s["text"])
+        }
+        if len(details) == 1:
+            text, p = next(iter(details.items()))
+            return [{"passage_id": p["id"], "quote": text, "say": text}]
+    return claims

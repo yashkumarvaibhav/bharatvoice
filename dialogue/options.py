@@ -102,7 +102,7 @@ def comparison_rows(caller, frame, previous):
                 and all(not r["conditions"] for r in pool)
             ):
                 return named
-    if re.search(r"cheque|चेक", q) and re.search(r"return|bounce|वापसी|बाउंस", q):
+    if re.search(r"cheque|चेक", q) and re.search(r"return|bounce|वापसी|बाउंस|रिटर्न", q):
         group = [
             r
             for r in bound.index()[0].values()
@@ -331,7 +331,7 @@ def transfer_options(caller):
         return
     frame = update({}, caller)
     channels = frame.get("channel", [])
-    if not channels or frame.get("products") != ["transfer"] or frame.get("amount"):
+    if not channels or frame.get("products") != ["transfer"]:
         return
     receiving = re.search(r"\bsends? me\b|मिलने|मिलें|milne|mujhe bhej|मुझे भेज", q)
     if receiving and not re.search(r"outward|outgoing|sending|जावक", q):
@@ -348,7 +348,12 @@ def transfer_options(caller):
         and not frame.get("direction")
         and not re.search(r"bhej|भेज|पैसे|send|receiv|credit|debit", q)
     ):
-        return query | {"shared": {"channel": [channels[0], caller]}}
+        shared = {"channel": [channels[0], caller]}
+        if amounts := frame.get("amount"):
+            if len(amounts) != 1 or not re.search(r"₹|rupees?|रुप|inr|rs\b", caller):
+                return
+            shared["amount"] = [amounts[0], caller]
+        return query | {"shared": shared}
 
 
 def fragment(q, name):
@@ -459,7 +464,7 @@ def subject_rows(caller, frame, previous):
 
 def linked_fees(claims, frame, caller):
     """A standard fee and its waivers must share one published cell."""
-    if requested(caller) or len(frame.get("variants", [])) > 1:
+    if len(claims) != 1 or requested(caller) or len(frame.get("variants", [])) > 1:
         return []
     table = bound.index()[0]
     if len(claims) == 1 and (pid := claims[0].get("passage_id")) in bound.index()[1]:
