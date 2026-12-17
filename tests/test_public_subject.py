@@ -156,3 +156,70 @@ def test_spoken_result(live, monkeypatch, q, expected):  # noqa: F811
     fake(monkeypatch, [raw(gap(q))])
     v = live.step(live.cursor, "turn", q)
     assert v["kind"] == "answer" and expected in v["text"] and v["sources"], v["text"]
+
+
+@pytest.mark.parametrize(
+    "q,row,expected",
+    [
+        (
+            "What is the Platinum Business Current Account debit card annual fee?",
+            "rates-6-0-6:2",
+            ["499", "zero"],
+        ),
+        (
+            "Zenith+ credit card cash advance ka fee?",
+            "rates-5-0-27:2",
+            ["Zenith+", "Traverse"],
+        ),
+        (
+            "Women savings का minimum balance क्या है?",
+            "rates-1-1-11:1",
+            ["urban", "core", "5,000"],
+        ),
+    ],
+)
+def test_linked(live, monkeypatch, q, row, expected):  # noqa: F811
+    fake(monkeypatch, [raw(draft(q, row))])
+    v = live.step(live.cursor, "turn", q)
+    assert v["kind"] == "answer" and all(x in v["text"] for x in expected), v["text"]
+
+
+@pytest.mark.parametrize(
+    "q,pid,quote,expected",
+    [
+        (
+            "Can I open Digital savings online?",
+            "casa-p161",
+            "Fully online account opening",
+            "Video KYC",
+        ),
+        (
+            "Digital savings online khol sakte hain?",
+            "casa-p198",
+            "Start the online application",
+            "Video KYC",
+        ),
+        (
+            "Royale savings में लॉकर पर कितनी छूट है?",
+            "casa-p5",
+            "50% discount",
+            "1 locker per family",
+        ),
+    ],
+)
+def test_condition(live, monkeypatch, q, pid, quote, expected):  # noqa: F811
+    fake(
+        monkeypatch,
+        [
+            raw(
+                {
+                    "type": "public",
+                    "question": q,
+                    "claims": [{"passage_id": pid, "quote": quote, "say": quote}],
+                }
+            )
+        ],
+    )
+    v = live.step(live.cursor, "turn", q)
+    assert v["kind"] == "answer" and expected in v["text"], v["text"]
+    assert len(v["sources"]) == (2 if "KYC" in expected else 1)

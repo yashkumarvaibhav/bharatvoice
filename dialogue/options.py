@@ -455,3 +455,42 @@ def subject_rows(caller, frame, previous):
         if len(result) <= 3 and len({r["id"] for r in result}) == len(result)
         else []
     )
+
+
+def linked_fees(claims, frame, caller):
+    """A standard fee and its waivers must share one published cell."""
+    if requested(caller) or len(frame.get("variants", [])) > 1:
+        return []
+    table = bound.index()[0]
+    if len(claims) == 1 and (pid := claims[0].get("passage_id")) in bound.index()[1]:
+        quote = claims[0].get("quote")
+        if not quote or quote not in approved_passages()[pid]["text"]:
+            return []
+        selected = bound.index()[1][pid]
+    else:
+        selected = [table.get(c.get("row_id")) for c in claims]
+    if not selected or not all(selected):
+        return []
+    first = selected[0]
+    if first["product"] not in ("credit card", "debit card") or first[
+        "product"
+    ] not in frame.get("products", []):
+        return []
+    group = [
+        r
+        for r in bound.index()[1][first["source_passages"][0]]
+        if r["attribute"] == first["attribute"]
+        and r["conditions"] == first["conditions"]
+        and bound.applicable(r, frame)
+    ]
+    if not 2 <= len(group) <= 3 or not all(r in group for r in selected):
+        return []
+    if not any(r["value"] == 0 for r in group) or not any(
+        bound.exception_pair(r, t) for r in group for t in group
+    ):
+        return []
+    if frame.get("variants") and not any(
+        key(r["variant"]) in frame["variants"] for r in group
+    ):
+        return []
+    return group

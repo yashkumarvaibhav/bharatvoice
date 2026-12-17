@@ -730,7 +730,8 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 group = (
                     comparison
                     if len(comparison) > 1
-                    else schedules.choices(claims, context, focus, lang)
+                    else schedules.linked_fees(claims, context, focus)
+                    or schedules.choices(claims, context, focus, lang)
                 )
                 if len(group) > 3:
                     ask(question, bound.options(group, lang))

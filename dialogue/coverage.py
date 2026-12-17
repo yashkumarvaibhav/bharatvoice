@@ -176,9 +176,16 @@ def fee_units(caller, frame):
     """Resolve a complete location pair or a unique published per-item fee."""
     from dialogue import bound
     from dialogue.calculation import quantity, requested
+    from kb.retrieve import canonical
 
-    if set(frame.get("location_category", [])) == {"urban", "core"} and frame.get(
-        "variants"
+    locations = set(frame.get("location_category", []))
+    if frame.get("variants") and (
+        locations == {"urban", "core"}
+        or (
+            not locations
+            and "minimum balance" in bound.intent_attributes(canonical(caller))
+            and not re.search(r"penalt|shortfall|non.maint|जुर्माना", caller)
+        )
     ):
         pool = [
             r
