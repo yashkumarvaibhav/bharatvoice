@@ -3,7 +3,7 @@
 ## Progress
 
 - FIX1 · D-101 supersedes the original English benchmark selection. The owner chose Gnani for all three languages after listening to longer samples.
-
+- Added hosted Gnani credential checks, shared USD reservations and the [product interruption smoke](#fix1-product-interruptions). No AWS action, deployment or answer-path edits.
 - Started from 449a7c3 on task/02d-gnani. The D-099 answer, control and bank paths are frozen.
 - Added per-language speech routing, streaming Prisma and Timbre, a separate local SQLite allowance and mocked failure tests.
 - The first STT upgrade rejected the two-language header. The documented automatic language mode connected with code-mixed output. Reservations retain the failed attempt.
@@ -21,7 +21,7 @@ set +a
 export SPEECH=gnani SPEECH_EN=gnani SPEECH_HI=gnani SPEECH_HINGLISH=gnani
 ```
 
-These overrides equal the defaults inside [the router](../../voice/routing.py). Keep the local demo OpenAI project file available for the writer and speech fallback. Existing `SPEECH=openai` still uses its 07b capped TTS-1/Nova path. The new route and comparison use the requested gpt-live-transcribe (low delay) and gpt-4o-mini-tts (Coral). Private reads stay on the local stock voice. The [hosted launcher](../DEPLOY.md#production-environment-reference) uses the same router and requires both provider credentials from its environment. Its USD cap includes the writer and OpenAI speech fallback. The original comparison used its own local speech allowance.
+These overrides equal the defaults inside [the router](../../voice/routing.py). Keep the local demo OpenAI project file available for the writer and speech fallback. Local `SPEECH=openai` still uses its 07b capped TTS-1/Nova path. The hosted launcher treats the old value as an alias for `gnani`. The new route and comparison use the requested gpt-live-transcribe (low delay) and gpt-4o-mini-tts (Coral). Private reads stay on the local stock voice. The [hosted launcher](../DEPLOY.md#production-environment-reference) uses the same router and requires both provider credentials from its environment. Its USD cap includes the writer and OpenAI speech fallback. The original comparison used its own local speech allowance.
 
 **Historical benchmark rule.** The original comparison selected OpenAI for English because Gnani made 17 more errors in 404 words on one unverified recording, a 4.21 percentage point gap. Recheck English on owner recordings. The saved metrics preserve the original rule, which selected OpenAI if Gnani's strict corpus WER exceeds OpenAI's by more than two percentage points, median first audio exceeds it by more than 300 ms, or projected speech cost is higher. CER is a separate diagnostic. Threshold ties stay with Gnani. [Threshold and reconciliation tests](../../tests/test_speech_02d.py).
 
@@ -91,3 +91,27 @@ uv run --frozen python -m scripts.benchmark.interrupt bench/eval-02d/double.json
 [Interrupt JSONL](../../scripts/benchmark/interrupt.py) accepts unique `id`, `language` (en, hi, hinglish), `utterance`, integer `cut_in_ms` relative to first reply PCM and `follow_up`. Optional `verified` completes a silent SIMULATED keypad precondition. Optional `explicit_stop` allows `pause_ms` before the new utterance. Optional `additional` is a list of subsequent cuts relative to each new reply. Supply synthetic text only. A late cut has `active_at_cut=false` and null delay. Output is one JSON object per scenario. Offline mode uses stock synthesis and scripted ASR. Adding `--paid` enables real speech with the selected routes and Gnani for the caller.
 
 [Speech comparison](../../scripts/benchmark/speech_compare.py) accepts `--paid asr`, `--paid tts` or `--paid hindi-check` under the shared allowance. Completed IDs resume. Explicitly name a fresh `--out bench/local-02d/RUN` for new measurements and use the same path for offline scoring. TTS must precede the optional Hindi check. Matching `bench/owner/audio/01.wav` through `20.wav` use SCRIPT.md references. Recorded Hindi supersedes the stock proxy. Keep owner audio and individual owner receipts local. CI does not make provider calls.
+
+## FIX1 product interruptions
+
+The [harness](../../scripts/benchmark/interrupt.py) defaults to `--dialogue rules` with local caller synthesis and scripted recognition. With `--dialogue product --paid`, it checks the compact KB version, uses the app's `open_call` with cascade dialogue, and runs the same Stream, Control and isolated SIMULATED bank as a live call. Verification and pending-action queries use that call's dedicated connection. The frozen planner and writer retain their fallback logic. The paid run used the demo OpenAI project and no Meta credential. A [mocked regression](../../tests/test_interrupt_harness.py) exercised Luna timeout followed by Ember.
+
+For a separately approved run, supply `DATABASE_URL` for a disposable PostgreSQL schema, `BV_KB_DSN` for the approved pgvector index (defaults to the original database), and the speech environment above. Redirect stdout to a fresh local JSONL file.
+
+```sh
+uv run --frozen python -m scripts.benchmark.interrupt SCENARIOS.jsonl --dialogue product --paid
+```
+
+Each attempt has a 90-second deadline including caller synthesis. An unhandled provider timeout starts a fresh scenario after 0.5 seconds, then after 1 second. Three timeouts produce an error row with `error=provider_timeout`, null timings and reply, and the observed write count. Subsequent rows still run. A recorded card write or exhausted budget stops the run. Attempts do not reset the ledgers.
+
+[Product smoke](../../bench/results-02d/fix1/product.jsonl) · [usage](../../bench/results-02d/fix1/usage.json) · [scenarios](../../bench/eval-02d/interrupt.jsonl). One paid invocation completed all three scenarios with Gnani speech. Each stop delay is the caller cut-in to the server stop event. The third cut uses the explicit stop control while the microphone is paused.
+
+| Scenario | Attempts | Stop ms | Next reply | Pending before → after | Writes |
+|---|---:|---:|---|---|---:|
+| Deposit | 2 | 1103.77 | Instant access to funds against FD. Would you like me to go back to the earlier answer? | 0 → 0 | 0 |
+| Switch | 1 | 101.07 | Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist? | 0 → 0 | 0 |
+| Cancel | 1 | 22.37 | Pending request cancelled. | 1 → 0 | 0 |
+
+The deposit case recovered from a caller synthesis timeout and offered to return. The 1.10 s stop was slow. Stream waits for synthesis cancellation before sending the stop event. The measurement does not isolate the cause or measure speaker drain. The Hindi switch produced an English generic fallback with no writer sample. It did not give a useful language-switch acknowledgement. The card interruption cleared the verified pending block. No private evaluation cases were used.
+
+The FIX1 ledgers persist under `~/.local/state/bharatvoice/02d-fix1/`. Gnani accounted 1.387577780 of 30 credits, including the retry (6 ASR and 16 TTS reservations). The demo cap covers the writer, recovery and any OpenAI speech fallback together. The smoke used USD 0.001868865. A separate keypad setup check used USD 0.000846675 for Luna in the existing local ledger. Before the smoke, that cost was counted once as a carry-in to the FIX1 cap. Total USD 0.002715540 of 0.10. No OpenAI speech fallback was charged. Figures are ledger estimates, excluding taxes. Lower `DAILY_CENTS` and `TOTAL_CENTS` settings are respected.

@@ -26,7 +26,10 @@ def test_owner_routes_override_english_benchmark(monkeypatch):
         monkeypatch.delenv("SPEECH_" + lang, raising=False)
     asr, tts = live.providers()
     assert (
-        asr.routes == tts.routes == {"en": "gnani", "hi": "gnani", "hinglish": "gnani"}
+        asr.routes
+        == tts.routes
+        == routing.DEFAULTS
+        == {"en": "gnani", "hi": "gnani", "hinglish": "gnani"}
     )
     monkeypatch.setenv("SPEECH_HI", "openai")
     asr, tts = live.providers()
@@ -90,3 +93,33 @@ def test_receipts():
             and rows[2]["pending_before"] == 1
             and rows[2]["pending_after"] == 0
         )
+
+
+def test_fix1_product_receipts():
+    rows = lines(OUT / "fix1/product.jsonl")
+    assert [r["id"] for r in rows] == [
+        s["id"] for s in interrupt.scenarios(interrupt.DEFAULT)
+    ]
+    assert all(
+        r["routes"] == routing.DEFAULTS
+        and r["dialogue"] == "product"
+        and 1 <= r["attempts"] <= 3
+        and r["active_at_cut"]
+        and r["stop_ms"] >= 0
+        and r["writes"] == 0
+        and r["pending_after"] == 0
+        for r in rows
+    )
+    assert rows[0]["return_offered"] and rows[-1]["pending_before"] == 1
+    bill = json.loads((OUT / "fix1/usage.json").read_text())
+    gnani = bill["gnani"]
+    assert (
+        sum(r["cost"] for r in gnani["calls"])
+        == gnani["nano_totals"]["gnani"]
+        <= 30_000_000_000
+    )
+    demo = bill["demo"]
+    assert sum(r["cost"] for r in demo["charges"]) == demo["nanodollars"] <= 100_000_000
+    assert sum(len(r["writers"]) for r in rows) == sum(
+        r["stage"].startswith("writer-") for r in demo["charges"]
+    )

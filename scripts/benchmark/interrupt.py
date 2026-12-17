@@ -4,23 +4,45 @@ import argparse
 import asyncio
 import audioop
 import json
+import os
 import re
 import unicodedata
 from pathlib import Path
 from secrets import token_bytes
 from time import monotonic
+from unittest.mock import patch
 
-from app.live import Stream
+import httpx
+import psycopg
+
+from app.live import Stream, open_call
 from control.local import LocalCall
 from control.policy import Control
+from dialogue import budget
 from dialogue.session import redact
+from kb.compact import check_index
 from scripts.integration import sandbox
-from voice import routing
+from voice import routing, speech_usage
 from voice.gnani import GnaniSynthesiser
 from voice.offline import Stock
 from voice.providers import Transcript
 
 DEFAULT = Path("bench/eval-02d/interrupt.jsonl")
+STATE = Path.home() / ".local/state/bharatvoice/02d-fix1"
+
+
+def configure_paid():
+    if os.getenv("CI") or os.getenv("GITHUB_ACTIONS"):
+        raise RuntimeError("Cloud disabled in CI")
+    if not os.getenv("GNANI_API_KEY", "").strip():
+        raise ValueError("Missing Gnani credential")
+    STATE.mkdir(mode=0o700, parents=True, exist_ok=True)
+    speech_usage.PATH = STATE / "gnani.sqlite3"
+    speech_usage.CAPS = {**speech_usage.CAPS, "gnani": 30_000_000_000}
+    total = min(10, int(os.getenv("TOTAL_CENTS", "10")))
+    daily = min(total, int(os.getenv("DAILY_CENTS", "10")))
+    budget.configure_demo(STATE / "demo.sqlite3", daily, total)
+    budget.check_available(1)
 
 
 def scenarios(path):
@@ -126,14 +148,21 @@ def pending(db, call):
     ).fetchone()[0]
 
 
-async def play(db, entry, row, paid, tts):
+async def play(db, entry, row, paid, tts, dialogue="rules"):
     lang = row["language"]
     caller = GnaniSynthesiser() if paid else Stock()
     initial = await synth(caller, row["utterance"], lang)
     cuts = [row, *row.get("additional", [])]
     follow = [await synth(caller, cut["follow_up"], lang) for cut in cuts]
     asr = routing.RoutedRecogniser(tts.routes) if paid else Scripted()
-    call = LocalCall(Control(db, token_bytes(32)), entry["customer_id"], lang)
+    product = dialogue == "product"
+    if product:
+        # The live adapter owns temporary, connection-local verification and action tables.
+        call = open_call(token_bytes(32))
+        db = call.control.conn
+        call.session.language = lang
+    else:
+        call = LocalCall(Control(db, token_bytes(32)), entry["customer_id"], lang)
     sink = Playback()
     try:
         if row.get("verified"):
@@ -144,7 +173,7 @@ async def play(db, entry, row, paid, tts):
                 raise RuntimeError("SIMULATED setup failed")
             call.session.language = lang
         stream = Stream(sink, call, asr, tts)
-        async with asyncio.timeout(90), asyncio.TaskGroup() as stream.tasks:
+        async with asyncio.TaskGroup() as stream.tasks:
             sending = stream.tasks.create_task(
                 feed(stream, initial, row["utterance"], lang)
             )
@@ -212,7 +241,14 @@ async def play(db, entry, row, paid, tts):
             "language": lang,
             "mode": "paid speech" if paid else "offline scripted ASR",
             "bank": "SIMULATED",
-            "dialogue": "rules",
+            "dialogue": dialogue,
+            "writers": [
+                {"model": sample["model"], "status": sample["status"]}
+                for sample in call.session.provider.samples
+                if sample.get("stage") == "writer"
+            ]
+            if product
+            else [],
             **observations[0],
             "additional": observations[1:],
             "writes": writes,
@@ -220,20 +256,74 @@ async def play(db, entry, row, paid, tts):
             "routes": tts.routes if paid else None,
         }
     finally:
-        call.close()
-        if paid:
-            await asr.close()
+        # A timed-out to_thread worker may still own the call lock.
+        provider = call.session.provider if product else None
+        try:
+            await asyncio.to_thread(call.close)
+        finally:
+            if product:
+                db.close()
+                await asyncio.to_thread(provider.close)
+            if paid:
+                await asr.close()
 
 
-async def run(path, paid):
+def timed_out(exc):
+    # Stream and provider TaskGroups can wrap a socket timeout more than once.
+    if isinstance(exc, BaseExceptionGroup):
+        return all(timed_out(child) for child in exc.exceptions)
+    return isinstance(exc, (TimeoutError, httpx.TimeoutException))
+
+
+async def scenario(db, entry, row, paid, tts, dialogue):
+    for attempt in range(1, 4):
+        try:
+            # Includes caller synthesis and waiting for the first live reply.
+            async with asyncio.timeout(90):
+                result = await play(db, entry, row, paid, tts, dialogue)
+            return result | {"attempts": attempt}
+        except Exception as exc:
+            if not timed_out(exc):
+                raise
+            # Never replay a potentially committed operation.
+            writes = db.execute("SELECT count(*) FROM card_write").fetchone()[0]
+            if writes or attempt == 3:
+                return {
+                    "id": row["id"],
+                    "language": row["language"],
+                    "dialogue": dialogue,
+                    "bank": "SIMULATED",
+                    "attempts": attempt,
+                    "error": "provider_timeout",
+                    "writes": writes,
+                    "no_action_ran": not writes,
+                    "stop_ms": None,
+                    "next": None,
+                    "return_offered": None,
+                }
+            await asyncio.sleep(0.5 * attempt)
+
+
+async def run(path, paid, dialogue="rules"):
     rows = list(scenarios(path))
     if not rows:
         raise ValueError("Empty scenario file")
+    if dialogue == "product" and not paid:
+        raise ValueError("Product dialogue requires --paid")
+    if paid:
+        configure_paid()
+    settings = {}
+    if dialogue == "product":
+        # Resolve the public index before sandbox() switches search_path.
+        dsn = os.getenv("BV_KB_DSN") or os.environ["DATABASE_URL"]
+        with psycopg.connect(dsn, connect_timeout=3) as index:
+            check_index(index)
+        settings = {"DIALOGUE": "cascade", "BV_KB_DSN": dsn}
     tts = routing.providers()[1] if paid else Stock()
     try:
-        with sandbox() as (db, entries):
+        with patch.dict(os.environ, settings), sandbox() as (db, entries):
             for row in rows:
-                result = await play(db, entries[0], row, paid, tts)
+                result = await scenario(db, entries[0], row, paid, tts, dialogue)
                 print(json.dumps(result, ensure_ascii=False), flush=True)
                 if result["writes"]:
                     raise RuntimeError("Unexpected SIMULATED write")
@@ -246,9 +336,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path", nargs="?", type=Path, default=DEFAULT)
     parser.add_argument("--paid", action="store_true")
+    parser.add_argument("--dialogue", choices=["rules", "product"], default="rules")
     args = parser.parse_args()
+    if args.dialogue == "product" and not args.paid:
+        parser.error("product dialogue requires --paid")
     try:
-        asyncio.run(run(args.path, args.paid))
+        asyncio.run(run(args.path, args.paid, args.dialogue))
     except Exception as exc:  # noqa: BLE001 - never print provider details
         while isinstance(exc, ExceptionGroup):
             exc = exc.exceptions[0]
