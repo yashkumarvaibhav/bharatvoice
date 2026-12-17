@@ -307,12 +307,23 @@ class Book:
         # create references, consume IDs or change the next prompt.
         trial = Book(self.entries.copy(), self.serial)
         for part in parts:
-            if part.get("type") != "public" or "query" not in part:
+            if part.get("type") != "public":
+                continue
+            if "query" not in part:
+                # The ordinary claim checker validates quotes after resolving
+                # mapped cells. Avoid an extra, stricter preflight here.
                 continue
             if part.get("claims"):
                 raise Invalid("fact")
             try:
-                trial.save(trial.resolve(part["query"], caller, wire=True))
+                entry = trial.resolve(part["query"], caller, wire=True)
+                if any(entry.inherited):
+                    # Explicit, fully stated exclusions are valid answers.
+                    # A missing row after implicit carry-over merits one check.
+                    from dialogue.repair import check_selection
+
+                    check_selection(entry)
+                trial.save(entry)
             except Conflict:
                 continue
 

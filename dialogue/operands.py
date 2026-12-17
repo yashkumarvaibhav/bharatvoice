@@ -78,6 +78,31 @@ def resolve_amounts(q, text):
     used = []
     for fields in slots:
         value = fields["amount"]
+        if (
+            isinstance(value, list)
+            and len(value) == 2
+            and type(value[0]) == int
+            and isinstance(value[1], str)
+            and value[1] in items
+            and roles
+        ):
+            # The reference, not a second model-supplied number, binds the value.
+            value = value[1]
+        # Accept a redundant literal alongside a reference only when
+        # the complete corresponding original span is actually present.
+        if (
+            isinstance(value, list)
+            and len(value) == 2
+            and isinstance(value[0], str)
+            and value[0] in items
+        ):
+            if (
+                not isinstance(value[1], str)
+                or value[1].casefold() not in text.casefold()
+                or items[value[0]].span(text).casefold() not in value[1].casefold()
+            ):
+                raise ValueError("span")
+            value = value[0]
         if isinstance(value, str):
             if value not in operands or roles.get(value) not in (
                 "transaction",
@@ -119,7 +144,18 @@ def resolve_amounts(q, text):
                 or not isinstance(value[1], str)
             ):
                 raise ValueError("amount")
-            if roles:
+            if roles and (
+                len(used) >= len(operands)
+                or roles[operands[len(used)]]
+                not in (
+                    "principal",
+                    "transaction",
+                    "comparison",
+                    "replacement",
+                    "increment",
+                    "base",
+                )
+            ):
                 raise ValueError("reference")
             # Map older ordered pairs by their spans, never by numeric equality.
             if (
