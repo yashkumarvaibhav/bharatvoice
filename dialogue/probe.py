@@ -338,13 +338,18 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 state.requests[1] = (caller, "clarify")
                 diag.update(status="checked", outcomes=["clarify"])
                 return [make_part(caller, "public", reference_question(lang), origin=1)]
+        comparison = []
         if (
             structured
             and len(parts) == 1
             and len(split(caller)) == 1
             and not parts[0].get("query")
         ):
-            charges = schedules.charge_rows(caller, frame)
+            from dialogue.rewrite import private_query
+
+            if parts[0].get("type") != "action" and not private_query(caller):
+                comparison = schedules.comparison_rows(caller, frame, state.last_rows)
+            charges = comparison or schedules.charge_rows(caller, frame)
             if not charges and not parts[0].get("claims"):
                 charges = fee_followup(caller, frame, state.last_rows)
             if charges and parts[0].get("type") != "action":
@@ -609,14 +614,44 @@ def propose(model, q, lang, history, complete, schema, make_part):
             claims = bound.prefer_sheet(
                 p.get("claims", []), context, focus, diag["conflicts"]
             )
-            if structured and not p.get("operation") and not requested(focus):
-                group = schedules.choices(claims, context, focus, lang)
+            if structured and (
+                text_option := schedules.passage_options(claims, focus, lang)
+            ):
+                text, source = text_option
+                result.append(
+                    part(
+                        question,
+                        "public",
+                        Reply(lang, "answer", text, citations=(source,)),
+                    )
+                )
+                diag["outcomes"].append("answer")
+                continue
+            if structured and (
+                comparison or not p.get("operation") and not requested(focus)
+            ):
+                group = comparison or schedules.choices(claims, context, focus, lang)
                 if len(group) > 3:
                     ask(question, bound.options(group, lang))
                     diag["outcomes"].append("clarify")
                     continue
                 if group:
                     text = schedules.sentence(group, lang)
+                    extra = (
+                        bound.derived(
+                            group, focus, context, lang, p.get("operation", "")
+                        )
+                        if comparison
+                        and (
+                            requested(focus)
+                            or p.get("operation")
+                            or re.search(r"compare|versus|\bvs\b|तुलना", focus)
+                        )
+                        else ""
+                    )
+                    if extra:
+                        text += " " + extra
+                        diag.setdefault("conclusions", []).append(extra)
                     cites = {
                         pid: approved_passages()[pid]
                         for r in group

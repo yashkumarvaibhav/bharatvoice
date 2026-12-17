@@ -18,7 +18,7 @@ HIGH = re.compile(
 )
 SUM = re.compile(r"\b(?:total|sum|combined|together|jod|kul)\b|कुल|जोड़", re.IGNORECASE)
 DIFF = re.compile(
-    r"\b(?:difference|gap|how much (?:more|less)|farak|fark)\b|अंतर|फर्क|फ़र्क",
+    r"\b(?:difference|gap|percentage points?|how much (?:more|less)|farak|fark)\b|अंतर|फर्क|फ़र्क|प्रतिशत अंक",
     re.IGNORECASE,
 )
 
@@ -68,7 +68,7 @@ def basis(r):
         else ""
     )
     return (
-        r["unit"],
+        "%" if r["attribute"] == "markup" and r["value"] == 0 else r["unit"],
         r["conditions"].get("currency", "INR"),
         period,
         tax,

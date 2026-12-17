@@ -400,7 +400,7 @@ def update(previous, text, operations=None, *, numbers=None, quoted=()):
     if (
         "cheque return" in frame.get("products", [])
         and re.search("first|पहली|pehli", q)
-        and re.search("subsequent|later|next|अगली", q)
+        and re.search("subsequent|thereafter|later|next|अगली|उसके बाद|uske baad", q)
     ):
         frame["occurrence"] = ["first", "later"]
     spoken = re.sub(r"(?<=\w)\s*\+\s*(?=\d)", " plus ", digits(number_words(original)))

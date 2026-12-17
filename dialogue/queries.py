@@ -498,6 +498,39 @@ class Book:
     def resolve(self, raw, caller, *, wire=False):
         q = Query.model_validate(raw)
         q = separate_amounts(q, caller, wire)
+        if wire and q.family == "transfer" and not q.alternatives and not q.reset:
+            from dialogue.calculation import requested
+
+            previous = self.choices("transfer")
+            if (
+                requested(caller) == "lowest"
+                and len(previous) == 1
+                and "channel" in q.shared
+            ):
+                ref, old = next(iter(previous.items()))
+                channel = checked(
+                    "transfer", "channel", q.shared["channel"], caller, None
+                )
+                if (
+                    old.get("channel")
+                    and old["channel"] != channel
+                    and channel not in UNKNOWN
+                ):
+                    shared = q.shared.copy()
+                    change = shared.pop("channel")
+                    q = q.model_copy(
+                        update={
+                            "operation": "compare",
+                            "ref": ref,
+                            "retain": [],
+                            "fact": "cheapest",
+                            "shared": shared,
+                            "alternatives": [
+                                Member(),
+                                Member(fields={"channel": change}),
+                            ],
+                        }
+                    )
         if q.fact not in FACTS[q.family]:
             raise Invalid("fact")
         if (
