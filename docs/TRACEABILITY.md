@@ -71,6 +71,8 @@ D-054 adds [public retrieval](../kb/retrieve.py), [grounded generation](../dialo
 [private routing and citation tests](../tests/test_grounded.py) and a [local product speech harness](../scripts/benchmark/product_voice.py).
 See [updated evaluation](EVALUATION.md) and [fix receipts](../bench/results-07b/fix/). Independent after-fix scoring and human listening remain open.
 
+[07v deposit attributes](reports/07v.md) covers T2, T3, M2 and TC2. See [product regressions](../tests/test_deposit_attribute.py), [paired replay](../bench/results-07v/replay.json) and [SIMULATED Luna calls](../bench/results-07v/luna.json).
+
 [07s public schedules and follow-ups](reports/07s.md) covers T2, T3, M2, M3 and M6. See [multilingual product tests](../tests/test_public_subject.py), [paired validation](../bench/results-07s/replay.json) and [SIMULATED text receipts](../bench/results-07s/luna.json).
 
 [07r public coverage](reports/07r.md) covers T2, T3, M2, M3 and M6. See [public-first tests](../tests/test_public_first.py).

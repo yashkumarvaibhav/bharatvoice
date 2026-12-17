@@ -1,0 +1,729 @@
+{
+  "bank": "SIMULATED",
+  "mode": "Luna low compact",
+  "rows": [
+    {
+      "call": 1,
+      "proposed": [
+        {
+          "fact": "minimum",
+          "kind": "public",
+          "sources": []
+        }
+      ],
+      "language": "en",
+      "say": "What is the minimum tenure for a fixed deposit?",
+      "expect": [
+        "7",
+        "10"
+      ],
+      "kind": "answer",
+      "reply": "Flexible tenure from 7 days to 10 years.",
+      "sources": [
+        "casa-p948"
+      ],
+      "ms": 4695,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2720
+        }
+      ],
+      "usage": {
+        "prompt": 6888,
+        "completion": 99,
+        "cached": 6885,
+        "nanodollars": 118650,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.9995644599303136,
+        "usd": 0.00011865,
+        "inr": 0.010954954499999999,
+        "upper_usd": 0.00011865,
+        "written": 0
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "rows": [
+            "casa-p948:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 2,
+      "proposed": [
+        {
+          "fact": "minimum",
+          "kind": "public",
+          "sources": []
+        }
+      ],
+      "language": "hi",
+      "say": "सावधि जमा की न्यूनतम अवधि कितनी है?",
+      "expect": [
+        "7",
+        "10"
+      ],
+      "kind": "answer",
+      "reply": "FD के लिए अवधि 7 दिन से 10 साल है।",
+      "sources": [
+        "casa-p948"
+      ],
+      "ms": 2711,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2633
+        }
+      ],
+      "usage": {
+        "prompt": 6896,
+        "completion": 120,
+        "cached": 6893,
+        "nanodollars": 129230,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.9995649651972158,
+        "usd": 0.00012923,
+        "inr": 0.0119318059,
+        "upper_usd": 0.00012923,
+        "written": 0
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "rows": [
+            "casa-p948:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 3,
+      "proposed": [
+        {
+          "fact": "minimum",
+          "kind": "public",
+          "sources": []
+        }
+      ],
+      "language": "hinglish",
+      "say": "FD ki sabse kam muddat kitni hai?",
+      "expect": [
+        "7",
+        "10"
+      ],
+      "kind": "answer",
+      "reply": "FD ke liye tenure 7 din se 10 saal hai.",
+      "sources": [
+        "casa-p948"
+      ],
+      "ms": 2142,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2061
+        }
+      ],
+      "usage": {
+        "prompt": 6464,
+        "completion": 89,
+        "cached": 0,
+        "nanodollars": 852425,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000852425,
+        "inr": 0.07870440025,
+        "upper_usd": 0.000852425,
+        "written": 6461
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "rows": [
+            "casa-p948:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 4,
+      "proposed": [
+        {
+          "fact": null,
+          "kind": "public",
+          "sources": [
+            "casa-p949"
+          ]
+        }
+      ],
+      "language": "en",
+      "say": "What is the minimum deposit amount for an FD?",
+      "expect": [
+        "1,000"
+      ],
+      "kind": "answer",
+      "reply": "The minimum deposit for the FD is Rs 1,000.",
+      "sources": [
+        "casa-t28-1"
+      ],
+      "ms": 2405,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2297
+        }
+      ],
+      "usage": {
+        "prompt": 6880,
+        "completion": 142,
+        "cached": 0,
+        "nanodollars": 930925,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000930925,
+        "inr": 0.08595230525,
+        "upper_usd": 0.000930925,
+        "written": 6877
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "rows": [
+            "casa-t28-1:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 5,
+      "proposed": [
+        {
+          "fact": null,
+          "kind": "public",
+          "sources": [
+            "casa-p956"
+          ]
+        }
+      ],
+      "language": "hi",
+      "say": "आवर्ती जमा की न्यूनतम मासिक किस्त कितनी है?",
+      "expect": [
+        "100"
+      ],
+      "kind": "answer",
+      "reply": "RD के लिए न्यूनतम मासिक किस्त Rs 100 है।",
+      "sources": [
+        "casa-t28-2"
+      ],
+      "ms": 2440,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2358
+        }
+      ],
+      "usage": {
+        "prompt": 6464,
+        "completion": 144,
+        "cached": 0,
+        "nanodollars": 879925,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000879925,
+        "inr": 0.08124347525,
+        "upper_usd": 0.000879925,
+        "written": 6461
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 6,
+      "proposed": [
+        {
+          "fact": null,
+          "kind": "not_in_kb",
+          "sources": []
+        }
+      ],
+      "language": "hinglish",
+      "say": "RD ki minimum avadhi kya hai?",
+      "expect": [
+        "published"
+      ],
+      "kind": "acknowledged",
+      "reply": "Published deposit terms mein tenure range nahi diya hai. rd enquiry ke liye aapko Accounts & Deposits se jodti hoon. Accounts & Deposits queue ko aapki request mil gayi hai. Team aapki pehchaan verify karegi. Tab tak aap aur sawaal pooch sakte hain.",
+      "sources": [],
+      "ms": 1860,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 0,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1777
+        }
+      ],
+      "usage": {
+        "prompt": 6730,
+        "completion": 90,
+        "cached": 0,
+        "nanodollars": 886175,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000886175,
+        "inr": 0.08182053775,
+        "upper_usd": 0.000886175,
+        "written": 6727
+      },
+      "r1c_checks": 0,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 7,
+      "proposed": [
+        {
+          "fact": "tenure",
+          "kind": "public",
+          "sources": []
+        }
+      ],
+      "language": "en",
+      "say": "What is the shortest period for an FCNR deposit?",
+      "expect": [
+        "published"
+      ],
+      "kind": "acknowledged",
+      "reply": "The published deposit terms do not specify the tenure range. I’ll connect you to Accounts & Deposits for deposit tenure. Accounts & Deposits received your request. The team will check your identity before helping. You can ask another question while you wait.",
+      "sources": [],
+      "ms": 1683,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 0,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1606
+        }
+      ],
+      "usage": {
+        "prompt": 4937,
+        "completion": 110,
+        "cached": 0,
+        "nanodollars": 672050,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00067205,
+        "inr": 0.0620503765,
+        "upper_usd": 0.00067205,
+        "written": 4934
+      },
+      "r1c_checks": 0,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 8,
+      "proposed": [
+        {
+          "fact": "minimum",
+          "kind": "public",
+          "sources": []
+        }
+      ],
+      "language": "hinglish",
+      "say": "FCNR deposit ki minimum rakam kya hai?",
+      "expect": [
+        "500"
+      ],
+      "kind": "answer",
+      "reply": "FCNR ke liye minimum deposit 500 units of currency hai.",
+      "sources": [
+        "casa-t28-3"
+      ],
+      "ms": 1664,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1599
+        }
+      ],
+      "usage": {
+        "prompt": 4873,
+        "completion": 123,
+        "cached": 0,
+        "nanodollars": 670550,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00067055,
+        "inr": 0.0619118815,
+        "upper_usd": 0.00067055,
+        "written": 4870
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "rows": [
+            "casa-t28-3:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 9,
+      "proposed": [
+        {
+          "fact": "minimum",
+          "kind": "public",
+          "sources": [
+            "casa-p949"
+          ]
+        },
+        {
+          "fact": "minimum",
+          "kind": "public",
+          "sources": []
+        },
+        {
+          "fact": "tenure",
+          "kind": "public",
+          "sources": []
+        }
+      ],
+      "language": "en",
+      "say": "What are the minimum amount and duration for a fixed deposit?",
+      "expect": [
+        "1,000",
+        "7",
+        "10"
+      ],
+      "kind": "answer",
+      "reply": "The minimum deposit for the FD is Rs 1,000. Flexible tenure from 7 days to 10 years.",
+      "sources": [
+        "casa-t28-1",
+        "casa-p948"
+      ],
+      "ms": 4201,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": "invalid_query",
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "invalid",
+          "query_error": "fact",
+          "error_code": null,
+          "ms": 1863
+        },
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2260
+        }
+      ],
+      "usage": {
+        "prompt": 13721,
+        "completion": 256,
+        "cached": 6835,
+        "nanodollars": 1055825,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.4981415348735515,
+        "usd": 0.001055825,
+        "inr": 0.09748432225,
+        "upper_usd": 0.001055825,
+        "written": 6835
+      },
+      "r1c_checks": 2,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "rows": [
+            "casa-t28-1:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        },
+        {
+          "rows": [
+            "casa-p948:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 10,
+      "proposed": [
+        {
+          "fact": "minimum",
+          "kind": "public",
+          "sources": []
+        }
+      ],
+      "language": "hi",
+      "say": "सावधि जमा की न्यूनतम राशि क्या है?",
+      "expect": [
+        "1,000"
+      ],
+      "kind": "answer",
+      "reply": "FD के लिए न्यूनतम जमा राशि Rs 1,000 है।",
+      "sources": [
+        "casa-t28-1"
+      ],
+      "ms": 1938,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1870
+        }
+      ],
+      "usage": {
+        "prompt": 7032,
+        "completion": 104,
+        "cached": 0,
+        "nanodollars": 930925,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000930925,
+        "inr": 0.08595230525,
+        "upper_usd": 0.000930925,
+        "written": 7029
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [
+        {
+          "rows": [
+            "casa-t28-1:1"
+          ],
+          "clarification": "",
+          "conclusion": ""
+        }
+      ],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    }
+  ],
+  "latency_ms": {
+    "n": 10,
+    "p50": 2142,
+    "p95": 4695
+  },
+  "ledger": [
+    [
+      "openai",
+      "writer-gpt-6-luna",
+      11,
+      7126680,
+      70885,
+      1277
+    ]
+  ]
+}
