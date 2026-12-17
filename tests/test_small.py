@@ -59,3 +59,51 @@ def test_readable_and_opaque_fields(lang, age, amount, count, unknown):
     result = run(book, raw, f"{age} {amount} {unknown}", lang, wire=True)
     assert not result.field and "7.60%" in result.reply.text
     assert book.member("deposit", "deposit_1")["customer_category"] == "senior"
+
+
+@pytest.mark.parametrize("product", ["fcnr", "nre", "nro"])
+@pytest.mark.parametrize(
+    "lang,tenure,amount,category",
+    [
+        ("en", "two years", "twenty thousand", "regular"),
+        ("hi", "दो साल", "बीस हज़ार", "सामान्य"),
+        ("hinglish", "do saal", "bees hazaar", "regular ke liye"),
+    ],
+)
+def test_product_survives_proposed_defaults(product, lang, tenure, amount, category):
+    book = Book()
+    raw = {"family": "deposit", "operation": "new", "fact": "rate"}
+    start = product + " USD" if product == "fcnr" else product
+    fields = {
+        "residency": [product, product],
+        "tenure": [months(18), start],
+        "amount": [18000, start],
+    }
+    if product == "fcnr":
+        fields["currency"] = ["usd", "USD"]
+    assert run(book, raw | {"shared": fields}, start, lang).rows
+    for key, v, words in [
+        ("tenure", months(24), tenure),
+        ("amount", 20000, amount),
+        ("customer_category", "regular", category),
+    ]:
+        changes = {
+            key: [v, words],
+            "residency": ["domestic", words],
+            "currency": ["inr", words],
+        }
+        out = run(book, raw | {"shared": changes}, words, lang, wire=True)
+        assert out.rows and product.upper() in out.reply.text
+        if product == "fcnr":
+            assert "USD" in out.reply.text
+    switch = raw | {
+        "shared": {
+            "residency": ["domestic", "domestic"],
+            "currency": ["inr", "INR"],
+            "tenure": [months(18), "18 months"],
+        }
+    }
+    assert (
+        book.resolve(switch, "domestic INR 18 months").members[0]["residency"]
+        == "domestic"
+    )

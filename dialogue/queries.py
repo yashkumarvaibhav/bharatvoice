@@ -452,6 +452,34 @@ class Book:
             if not ref and choices and "*" not in reset:
                 ref = next(iter(choices))
             old = self.member(q.family, ref)
+            # A default proposed on a short revision cannot replace a named deposit.
+            if (
+                q.family == "deposit"
+                and (
+                    old.get("residency") in ("nre", "nro", "fcnr")
+                    or old.get("currency") in ("usd", "eur", "gbp", "cad")
+                )
+                and not reset & {"*", "residency", "currency"}
+                and changes.keys() & {"tenure", "amount", "customer_category", "age"}
+                and not re.search(
+                    r"\b(?:domestic|nre|nro|fcnr)\b|एफसीएनआर",
+                    rate_slots.digits(caller),
+                )
+            ):
+                for k, default in (("residency", "domestic"), ("currency", "inr")):
+                    pair = changes.get(k)
+                    proposed = (
+                        pair.get("value")
+                        if isinstance(pair, dict)
+                        else pair[0]
+                        if isinstance(pair, list) and pair
+                        else None
+                    )
+                    if proposed == default:
+                        changes.pop(k)
+                if old.get("residency") == "fcnr":
+                    # Published FCNR rows have no customer category.
+                    changes.pop("customer_category", None)
             if keep and (
                 not ref
                 or keep != ["*"]
@@ -627,6 +655,7 @@ For revise (including clarifications) set ref to prior public query ID, retain:[
 Short follow-ups in ANY language change only the stated field. Keep the entire earlier member by ref, even if the caller omits the product name. Only explicit resets use reset:{"amount":"ignore the amount"} or reset:{"*":"unrelated request"} with exact caller words. Never assume a reset. If the choice is unclear omit ref, code asks.
 Different amounts, tenures, locker sizes or categories ALWAYS mean separate alternatives, even in one sentence or the same fee band. Never count them as repetitions. Keep quantity inside its own member, never shared across alternatives. Use savings with amount=full hypothetical balance for incremental or top portion interest, residency domestic for Ivy, nre or nro as stated. Use fact total for actual interest payable. Never give savings interest via a claim.
 Example queries (illustrative only):
+After USD FCNR deposit_1, "aur teen saal?" → {"family":"deposit","operation":"revise","ref":"deposit_1","retain":["*"],"fact":"rate","shared":{"tenure":[{"value":3,"unit":"year"},"teen saal"]}}
 {"family":"deposit","operation":"new","fact":"rate","shared":{"tenure":[{"value":30,"unit":"month"},"ढाई साल"]}}
 {"family":"deposit","operation":"new","fact":"rate","shared":{"age":[67,"67 years old"]}}
 {"family":"deposit","operation":"new","fact":"rate","shared":{"tenure":[{"value":8,"unit":"month"},"eight months"]}}
