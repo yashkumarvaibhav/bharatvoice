@@ -146,3 +146,104 @@ def test_order_and_switches():
         "uska card block karo",
     ):
         assert forbidden(q) and not public_attribute(q, focus)
+
+
+OPENINGS = [
+    ("minimum RD installment", "आरडी की न्यूनतम किस्त", "RD ki minimum kist", "casa-p956"),
+    (
+        "personal loan collateral",
+        "पर्सनल लोन में गिरवी",
+        "personal loan mein girvi",
+        "assets-p14",
+    ),
+    (
+        "mutual fund minimum investment",
+        "म्यूचुअल फंड का न्यूनतम निवेश",
+        "mutual fund mein minimum investment",
+        "mf-p14",
+    ),
+]
+PRIVATE = [
+    ("my EMI", "मेरी ईएमआई", "meri EMI", "emi_due"),
+    ("my FD maturity", "मेरी एफडी की मैच्योरिटी", "meri FD maturity", "fd_maturity"),
+]
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize("n", range(6))
+def test_opening(monkeypatch, caller, n, lang):
+    from control.local import LocalCall
+    from dialogue.llm import Model
+    from dialogue.queries import Book
+    from dialogue.questions import split
+
+    i = LANGS.index(lang)
+    a, b = OPENINGS[n % 3], OPENINGS[(n + 1) % 3]
+    owned = PRIVATE[n // 3]
+    texts = [a[i], b[i]]
+    texts.insert(n % 3, owned[i])
+    q = (", " if n % 2 else (" and ", " और ", " aur ")[i]).join(texts) + "?"
+    spans = split(q)
+    assert len(spans) == 3 and [s.text for s in spans if s.private] == [
+        owned[i].casefold()
+    ], spans
+    proposals = [
+        {"type": "personal", "question": owned[i], "personal_field": owned[3]},
+        checked(b[i], b[3]),
+        checked(a[i], a[3]),
+    ]
+    Book().validate_parts(proposals, q)
+    required = {a[3], b[3]}
+    call = LocalCall(caller.control, caller.entry.customer_id, lang)
+    call.session.provider = Model("openai")
+    call.session.cascade = True
+
+    spoken = []
+
+    def plan(model, text, language, previous, state):
+        parts, _ = run(monkeypatch, state, text, language, proposals, required)
+        assert [p.kind for p in parts] == ["personal", "public", "public"]
+        spoken.extend(
+            p.reply.text
+            for p in parts
+            if p.kind == "public" and p.reply.kind == "answer"
+        )
+        return parts
+
+    monkeypatch.setattr("dialogue.generation.propose", plan)
+    try:
+        first = call.step(call.cursor, "turn", q)
+        assert first["kind"] == "verify", first["text"]
+        assert required == {s["id"] for s in first["sources"]}
+        keypad = max(first["text"].lower().rfind(word) for word in ("keypad", "कीपैड"))
+        assert (
+            len(spoken) == 2
+            and keypad > 0
+            and all(line in first["text"][:keypad] for line in spoken)
+        ), first["text"]
+    finally:
+        call.close()
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "RD minimum installment, my FD maturity, UPI Lite limit",
+        "आरडी की न्यूनतम किस्त, मेरी एफडी की मैच्योरिटी और यूपीआई लाइट की सीमा",
+        "RD ki minimum kist, meri FD maturity aur UPI Lite limit",
+    ],
+)
+def test_missing_public_clause(q):
+    from dialogue.queries import Book, Invalid
+    from dialogue.questions import split
+
+    spans = split(q)
+    assert [s.private for s in spans] == [False, True, False]
+    parts = [
+        checked(spans[0].text, "casa-p956"),
+        {"type": "personal", "question": spans[1].text},
+    ]
+    with pytest.raises(Invalid) as error:
+        Book().validate_parts(parts, q)
+    assert error.value.key == "coverage"
+    Book().validate_parts([*parts, {"type": "not_in_kb", "question": spans[2].text}], q)

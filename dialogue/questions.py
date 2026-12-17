@@ -9,7 +9,7 @@ from dialogue.conditions import CARDS, SAVINGS
 from dialogue.refusals import forbidden
 from dialogue.rewrite import existing_read, private_query
 from dialogue.session import redact
-from kb.retrieve import terms
+from kb.retrieve import canonical, terms
 
 PRIVATE = re.compile(
     r"\b(?:my|mine|mera|meri|mere|our|apna|apni|apne|we have|did i|i have|myself|ending|last four)\b|मेर[ेीा]|अपन[ेाी]|आखिरी|अंतिम अंक"
@@ -184,6 +184,8 @@ def domain(q):
         return "payment"
     if keys & {"card", "credit", "debit", "atm", "pos", "ecom"} or keys & CARDS:
         return "card"
+    if "rd" in keys:
+        return "deposit"
     if keys & {"loan", "emi", "instalment"}:
         return "loan"
     if keys & {"fd", "rd", "fcnr", "deposit"}:
@@ -205,6 +207,17 @@ def compound_names():
         if "&" in r[k]
     }
     return tuple(re.sub(r"\s*&\s*", " and ", name) for name in names)
+
+
+def public_detail(text):
+    """A named product and a policy attribute can stand without a question verb."""
+    return bool(
+        domain(text)
+        and re.search(
+            r"\b(?:minimum|maximum|limit|fees?|charges?|tenure|rate|collateral|discount|eligibility|investment|instalment|wait|age|duration|benefits?|waiver)\b|शुल्क|न्यूनतम|अधिकतम|अवधि|छूट|इंतज़ार|इंतजार|पात्रता|ब्याज",
+            canonical(text),
+        )
+    )
 
 
 def split(raw):
@@ -259,6 +272,16 @@ def split(raw):
         new_request = bool(
             ask and complete and (before or after) and len(fragment.split()) >= 3
         )
+        if not ACTION.search(q) and (
+            change
+            and public_detail(fragment if personal(left) else left)
+            or before
+            and after
+            and before != after
+            and public_detail(left)
+            and public_detail(fragment)
+        ):
+            new_request = True
         # A product-policy clause can be a complete question without a
         # question word, even when the personal clause comes first.
         if change and not ACTION.search(q):
@@ -385,3 +408,23 @@ def outcomes(q, kind):
     if len(slots) < 2:
         return [base]
     return [base.split()[0] + " " + slot for slot in slots]
+
+
+def missing_public(spans, parts):
+    """One proposed question accounts for at most one independent public clause."""
+    public = [s for s in spans if not s.private]
+    available = set(range(len(public)))
+    for p in parts:
+        if p.get("type") in ("personal", "action"):
+            continue
+        question = p["question"].casefold().strip(" ?।.")
+        scores = []
+        for i, span in enumerate(public):
+            text = span.text.strip(" ?।.")
+            scores.append((question == text, len(terms(question) & terms(text))))
+        if not scores:
+            break
+        best = max(scores)
+        if (best[0] or best[1]) and scores.count(best) == 1:
+            available.discard(scores.index(best))
+    return [public[i] for i in sorted(available)]

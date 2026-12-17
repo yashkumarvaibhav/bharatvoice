@@ -18,7 +18,7 @@ from dialogue.holdings import intent
 from dialogue.incremental import assistance
 from dialogue.legacy_checks import check, condition_state, conditions, source_rows  # noqa: F401
 from dialogue.planner import ACTIONS, READS, instructions
-from dialogue.questions import split
+from dialogue.questions import missing_public, split
 from dialogue.routing import (
     clarify,
     public_attribute,
@@ -585,6 +585,19 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 or len(split(span)) > 1
             ]
         parts = partition_gap(parts, data, diag, state.last_rows)
+        if (
+            structured
+            and len(spans := split(caller)) > 1
+            and any(s.private for s in spans)
+        ):
+            for span in missing_public(spans, parts):
+                parts.append(
+                    {
+                        "question": span.text,
+                        "type": "not_in_kb",
+                        "team": resolve_team(span.text),
+                    }
+                )
         parts = recover(model, parts, data, diag, complete, instruction, schema)
         proposed = [
             c

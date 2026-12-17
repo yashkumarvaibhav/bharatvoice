@@ -143,7 +143,11 @@ def search(db, data):
     # attribute even when the router doesn't classify the turn as a fragment.
     recent = " ".join(q for q, _ in data["history"][-2:])
     rankings = []
-    for span in split(data["caller"])[:12]:
+    spans = split(data["caller"])[:12]
+    public = [s for s in spans if not s.private]
+    # Reserve the first round for a section from each independent public question.
+    primary = []
+    for span in public or spans:
         query = (span.text + " " + context).strip()
         extra = {
             "परिवार": "family",
@@ -170,6 +174,8 @@ def search(db, data):
         ):
             query += " managed operated guardian"
         local = [p["id"] for p in retrieve(query, limit=24)]
+        if len(public) > 1:
+            primary.append(local[:3])
         seeds = tariffs(query + " " + recent, frame)
         tokens = " ".join(sorted(terms(query)))
         hybrid = rank(
@@ -183,7 +189,7 @@ def search(db, data):
             rankings.extend([local, hybrid, seeds[:8]])
     if recent:
         rankings.append([p["id"] for p in retrieve(recent, limit=4)])
-    return pack(rankings)
+    return pack([*primary, *rankings])
 
 
 def retrieve_compact(dsn, data):
