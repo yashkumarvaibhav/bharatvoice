@@ -160,6 +160,38 @@ def reconcile(result, blocks, diag, lang, requests):
     diag["bindings"] = [b for _, b, *_ in kept.values()]
 
 
+def remove_answered_gaps(caller, result, state, diag):
+    """Only a distinct outstanding caller request warrants a writer handoff."""
+    from kb.retrieve import terms
+
+    answered = [
+        terms(p.question)
+        for p in result
+        if p.kind == "public" and p.reply.kind == "answer" and p.reply.citations
+    ]
+    if not answered:
+        return
+    # A writer can label a partial answer with the entire turn. Require
+    # a match to an independent caller clause, not just a shared product.
+    clauses = [words for q in CLAUSES.split(caller) if (words := terms(q))]
+    complete = [c for c in clauses if c in answered]
+    for gap in list(result):
+        if gap.kind != "not_in_kb":
+            continue
+        wanted = terms(gap.question)
+        if coverage.missing_condition(gap.question) and coverage.missing_condition(
+            caller
+        ):
+            continue
+        if not any(len(clauses) == 1 or wanted and wanted <= c for c in complete):
+            continue
+        result.remove(gap)
+        if not any(p.origin == gap.origin for p in result):
+            state.requests.pop(gap.origin, None)
+        diag["writer_gaps"].remove(gap.reply.queue)
+        diag["outcomes"].remove("not_in_kb")
+
+
 def relevant_evidence(data, ids):
     from kb.retrieve import terms
 
@@ -1133,6 +1165,8 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 ask(question, failed())
         if blocks:
             reconcile(result, blocks, diag, lang, state.requests)
+        if structured and diag["writer_gaps"]:
+            remove_answered_gaps(caller, result, state, diag)
         if not result:
             raise Rejected("empty")
         speech = unique(p.reply.text for p in result if p.kind == "public")

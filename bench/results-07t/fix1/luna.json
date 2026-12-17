@@ -1,0 +1,514 @@
+{
+  "bank": "SIMULATED",
+  "mode": "Luna low compact",
+  "rows": [
+    {
+      "call": 1,
+      "language": "en",
+      "say": "What is the foreign currency markup on the Royale Company Secretary debit card?",
+      "expect": [
+        "1.50%"
+      ],
+      "kind": "answer",
+      "reply": "The foreign currency markup for Royale Company Secretary debit card is 1.50%.",
+      "sources": [
+        "rates-6-0-11"
+      ],
+      "ms": 3944,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2544
+        }
+      ],
+      "usage": {
+        "prompt": 6776,
+        "completion": 69,
+        "cached": 0,
+        "nanodollars": 881425,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000881425,
+        "inr": 0.08138197025,
+        "upper_usd": 0.000881425,
+        "written": 6773
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 2,
+      "language": "hi",
+      "say": "रॉयल कंपनी सचिव डेबिट कार्ड का फॉरेक्स मार्कअप कितना है?",
+      "expect": [
+        "1.50%"
+      ],
+      "kind": "answer",
+      "reply": "Royale Company Secretary debit card के लिए फ़ॉरेक्स मार्कअप 1.50% है।",
+      "sources": [
+        "rates-6-0-11"
+      ],
+      "ms": 1914,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1862
+        }
+      ],
+      "usage": {
+        "prompt": 6701,
+        "completion": 70,
+        "cached": 0,
+        "nanodollars": 872550,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.00087255,
+        "inr": 0.0805625415,
+        "upper_usd": 0.00087255,
+        "written": 6698
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 3,
+      "language": "hinglish",
+      "say": "Royale Company Secretary debit card par discounted forex markup kitna lagta hai?",
+      "expect": [
+        "1.50%"
+      ],
+      "kind": "answer",
+      "reply": "Royale Company Secretary debit card ke liye forex markup 1.50% hai.",
+      "sources": [
+        "rates-6-0-11"
+      ],
+      "ms": 2014,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1939
+        }
+      ],
+      "usage": {
+        "prompt": 6798,
+        "completion": 102,
+        "cached": 0,
+        "nanodollars": 900675,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000900675,
+        "inr": 0.08315932275,
+        "upper_usd": 0.000900675,
+        "written": 6795
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 4,
+      "language": "en",
+      "say": "On the AU Royale Savings Account for Company Secretaries, what locker rental discount is published?",
+      "expect": [
+        "50%",
+        "group"
+      ],
+      "kind": "answer",
+      "reply": "50% discount on locker rentals (one locker per group).",
+      "sources": [
+        "casa-p908"
+      ],
+      "ms": 2554,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2430
+        }
+      ],
+      "usage": {
+        "prompt": 6047,
+        "completion": 126,
+        "cached": 0,
+        "nanodollars": 818800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0008188,
+        "inr": 0.07559980399999999,
+        "upper_usd": 0.0008188,
+        "written": 6044
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 5,
+      "language": "hi",
+      "say": "बच्चों के बचत खाते को कौन संभाल सकता है?",
+      "expect": [
+        "अभिभावक"
+      ],
+      "kind": "answer",
+      "reply": "इसे माता-पिता या कानूनी अभिभावक संभाल सकते हैं।",
+      "sources": [
+        "casa-p439"
+      ],
+      "ms": 1321,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1248
+        }
+      ],
+      "usage": {
+        "prompt": 6616,
+        "completion": 78,
+        "cached": 0,
+        "nanodollars": 865925,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000865925,
+        "inr": 0.07995085525000001,
+        "upper_usd": 0.000865925,
+        "written": 6613
+      },
+      "r1c_checks": 0,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 6,
+      "language": "hi",
+      "say": "क्या सौ रुपये से म्यूचुअल फंड में निवेश शुरू कर सकते हैं?",
+      "expect": [
+        "100"
+      ],
+      "kind": "answer",
+      "reply": "mutual funds के लिए minimum investment Rs 100 in certain schemes है।",
+      "sources": [
+        "mf-p14"
+      ],
+      "ms": 2347,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 2295
+        }
+      ],
+      "usage": {
+        "prompt": 4407,
+        "completion": 242,
+        "cached": 0,
+        "nanodollars": 671800,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.0006718,
+        "inr": 0.062027294,
+        "upper_usd": 0.0006718,
+        "written": 4404
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 7,
+      "language": "en",
+      "say": "Do employees of a courier company get any extra discount on a personal loan?",
+      "expect": [
+        "published terms"
+      ],
+      "kind": "acknowledged",
+      "reply": "That detail isn't in the published terms. I’ll connect you to Loans for loan delivery charges. Loans received your request. The team will check your identity before helping. You can ask another question while you wait.",
+      "sources": [],
+      "ms": 1274,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 0,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1139
+        }
+      ],
+      "usage": {
+        "prompt": 6040,
+        "completion": 40,
+        "cached": 0,
+        "nanodollars": 774925,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000774925,
+        "inr": 0.07154882525,
+        "upper_usd": 0.000774925,
+        "written": 6037
+      },
+      "r1c_checks": 0,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 8,
+      "language": "hinglish",
+      "say": "Health insurance mein cataract surgery ka exact waiting period kya hai?",
+      "expect": [
+        "published terms"
+      ],
+      "kind": "acknowledged",
+      "reply": "Yeh detail published terms mein nahi hai. insurance coverage ke liye aapko Investments & Insurance se jodti hoon. Investments & Insurance queue ko aapki request mil gayi hai. Team aapki pehchaan verify karegi. Tab tak aap aur sawaal pooch sakte hain.",
+      "sources": [],
+      "ms": 1470,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 0,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 1336
+        }
+      ],
+      "usage": {
+        "prompt": 5796,
+        "completion": 89,
+        "cached": 5776,
+        "nanodollars": 104685,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.9965493443754313,
+        "usd": 0.000104685,
+        "inr": 0.009665566050000001,
+        "upper_usd": 0.000104685,
+        "written": 17
+      },
+      "r1c_checks": 0,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    },
+    {
+      "call": 9,
+      "language": "en",
+      "say": "What is the Vetta annual fee? What personal loan discount is available to employees of a textile company?",
+      "expect": [
+        "2,999",
+        "published terms"
+      ],
+      "kind": "acknowledged",
+      "reply": "The annual fee for Vetta credit card is ₹2,999. That detail isn't in the published terms. I’ll connect you to Loans for loan eligibility. Loans received your request. The team will check your identity before helping. You can ask another question while you wait.",
+      "sources": [
+        "rates-5-0-4"
+      ],
+      "ms": 4442,
+      "winner": {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "model_source": "receipt"
+      },
+      "fallback": null,
+      "openings": 1,
+      "opening_matches": true,
+      "attempts": [
+        {
+          "provider": "openai",
+          "status": "ok",
+          "query_error": null,
+          "error_code": null,
+          "ms": 4317
+        }
+      ],
+      "usage": {
+        "prompt": 6984,
+        "completion": 133,
+        "cached": 0,
+        "nanodollars": 939425,
+        "unreceipted_bound": 0,
+        "write_uncertainty": 0,
+        "cache_ratio": 0.0,
+        "usd": 0.000939425,
+        "inr": 0.08673711025,
+        "upper_usd": 0.000939425,
+        "written": 6981
+      },
+      "r1c_checks": 1,
+      "r1c_failed": [],
+      "queries": [],
+      "calculations": null,
+      "coverage": {
+        "expected": 0,
+        "spoken": 0,
+        "conclusion_requested": false,
+        "conclusion_spoken": false
+      },
+      "matched": true
+    }
+  ],
+  "latency_ms": {
+    "n": 9,
+    "p50": 2014,
+    "p95": 4442
+  },
+  "ledger": [
+    [
+      "openai",
+      "writer-gpt-6-luna",
+      9,
+      6830210,
+      56165,
+      949
+    ]
+  ]
+}

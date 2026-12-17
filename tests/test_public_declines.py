@@ -11,6 +11,7 @@ from dialogue.generation import Part
 from tests.test_binding import draft, raw
 from tests.test_cache_stream import fake
 from tests.test_live_correctness import live  # noqa: F401
+from tests.test_public_completion import gap
 
 LANGS = {
     "en": "What is the published {attr} for {name} {product}, including any discount?",
@@ -126,3 +127,57 @@ def test_extra_employment_condition(live, monkeypatch, suffix):  # noqa: F811
     fake(monkeypatch, [raw(draft(q, "rates-6-0-11:9"))])
     v = live.step(live.cursor, "turn", q)
     assert v["team"] and not v["sources"] and "1.50%" not in v["text"], v["text"]
+
+
+@pytest.mark.parametrize(
+    "q,echo",
+    [
+        ("Who manages a kids account?", "kids account"),
+        ("बच्चे का खाता कौन चलाता है?", "बच्चे का खाता"),
+        ("Kids account kaun chalata hai?", "Kids account"),
+        ("बच्चों का खाता कौन संभालता है?", "guardian management"),
+    ],
+)
+@pytest.mark.parametrize("reverse", [True, False])
+def test_no_queue_for_answered_question(live, monkeypatch, q, echo, reverse):  # noqa: F811
+    monkeypatch.setattr("kb.compact.missing_fact", lambda *_: None)
+    parts = [claim(q, "casa-p439"), gap(echo)]
+    fake(monkeypatch, [raw(*(parts[::-1] if reverse else parts))])
+    v = live.step(live.cursor, "turn", q)
+    assert (
+        v["kind"] == "answer"
+        and "guardian" in v["text"]
+        and not v["team"]
+        and not live.plan.unresolved
+    ), v["text"]
+    assert len(v["outcomes"]) == 1 and v["outcomes"][0]["state"] == "answered"
+
+
+def test_no_queue_after_checked_row(live, monkeypatch):  # noqa: F811
+    monkeypatch.setattr("kb.compact.missing_fact", lambda *_: None)
+    q = "Vetta कार्ड का वार्षिक शुल्क कितना है?"
+    fake(monkeypatch, [raw(draft(q, "rates-5-0-4:1"), gap("Vetta कार्ड"))])
+    v = live.step(live.cursor, "turn", q)
+    assert v["kind"] == "answer" and "2,999" in v["text"] and not v["team"], v["text"]
+
+
+@pytest.mark.parametrize(
+    "extra", ["What is the courier tracking deadline?", "बीमा की प्रतीक्षा अवधि कितनी है?"]
+)
+def test_real_gap_after_answer(live, monkeypatch, extra):  # noqa: F811
+    monkeypatch.setattr("kb.compact.missing_fact", lambda *_: None)
+    q = "Who manages a kids account?"
+    fake(monkeypatch, [raw(claim(q, "casa-p439"), gap(extra))])
+    v = live.step(live.cursor, "turn", f"{q} {extra}")
+    assert "guardian" in v["text"] and v["team"] and v["kind"] == "acknowledged", v[
+        "text"
+    ]
+
+
+def test_human_after_answer(live, monkeypatch):  # noqa: F811
+    q = "Who manages a kids account"
+    fake(monkeypatch, [raw(claim(q, "casa-p439"))])
+    v = live.step(live.cursor, "turn", q + " and connect me to a person")
+    assert "guardian" in v["text"] and v["team"] and v["kind"] == "acknowledged", v[
+        "text"
+    ]

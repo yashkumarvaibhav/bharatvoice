@@ -1,0 +1,19 @@
+{
+  "bank": "SIMULATED",
+  "test": "tests/test_public_declines.py::test_every_published_variant",
+  "scope": "One published row per distinct product and variant in the account, credit and debit families. The assertion excludes handoffs and failed replies. Ordinary clarification is allowed.",
+  "kinds": {
+    "en": {
+      "answer": 87,
+      "clarify": 6
+    },
+    "hi": {
+      "answer": 87,
+      "clarify": 6
+    },
+    "hinglish": {
+      "answer": 87,
+      "clarify": 6
+    }
+  }
+}
