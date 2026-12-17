@@ -73,11 +73,73 @@ def passage_options(claims, caller, lang):
     ), [source]
 
 
+def price_groups(rows):
+    """Combine variant labels only when price, unit and applicability agree."""
+    groups = {}
+    for row in rows:
+        signature = (
+            row["product"],
+            row["attribute"],
+            row["effective_date"],
+            tuple(sorted(row["conditions"].items())),
+            row["unit"],
+            row["value"],
+            values(row, "en")["value"],
+        )
+        groups.setdefault(signature, []).append(row)
+    return list(groups.values())
+
+
+def named_schedule(frame, attrs, q):
+    names = frame.get("variants", [])
+    products = frame.get("products", [])
+    if not names or len(products) != 1:
+        return []
+    if products == ["savings"] and attrs == {"minimum balance"} and len(names) > 1:
+        pool = [
+            r
+            for r in bound.index()[0].values()
+            if r["product"] == "savings"
+            and r["attribute"] in attrs
+            and key(r["variant"]) in names
+            and bound.applicable(r, frame)
+        ]
+        if (
+            pool
+            and all(
+                {key(r["variant"]) for r in group} == set(names)
+                and len(group) == len(names)
+                for group in price_groups(pool)
+            )
+            and all(bound.identity(r) not in bound.contradictions() for r in pool)
+        ):
+            return pool
+    if (
+        products == ["debit card"]
+        and len(names) == 1
+        and (attrs == {"annual fee"} or not attrs and re.search(r"fees?|शुल्क|फीस", q))
+        and not re.search(r"replace|reissue|lost|duplicate|बदल|खोया", q)
+    ):
+        base = [
+            r
+            for r in bound.index()[0].values()
+            if r["product"] == products[0]
+            and r["attribute"] == "annual fee"
+            and key(r["variant"]) == names[0]
+            and bound.applicable(r, frame)
+        ]
+        if len(base) == 1 and bound.identity(base[0]) not in bound.contradictions():
+            return linked_fees([{"row_id": base[0]["id"]}], frame, q)
+    return []
+
+
 def comparison_rows(caller, frame, previous):
     """Resolve named partners using the published variants, never their prices."""
     q = canonical(caller).replace("रुपे", "rupay").replace("क्लासिक", "classic")
     names = frame.get("variants", [])
     attrs = bound.intent_attributes(q)
+    if schedule := named_schedule(frame, attrs, q):
+        return schedule
     # Expand a shared product prefix ("network tier A vs tier B") only
     # when every published sibling is known and the fee basis is unique.
     if (not attrs or attrs == {"annual fee"}) and re.search(
@@ -213,7 +275,9 @@ def choices(claims, frame, focus, lang):
             ]
     elif frame.get("variants"):
         pool = bound.variant_options(pool, frame["variants"])
-        if len(pool) > 3 and all(r["variant"] == first["variant"] for r in selected):
+        if len(price_groups(pool)) > 3 and all(
+            r["variant"] == first["variant"] for r in selected
+        ):
             pool = [r for r in pool if r["variant"] == first["variant"]]
     if not all(r in pool for r in selected) or len(pool) < 2:
         return []
@@ -252,7 +316,12 @@ def choices(claims, frame, focus, lang):
 
 def sentence(rows, lang):
     """All labels and complete values come from the checked cells."""
-    slots = [values(r, lang) for r in rows]
+    slots = []
+    for group in price_groups(rows):
+        slot = values(group[0], lang)
+        if len(group) > 1:
+            slot["product"] = ", ".join(values(r, lang)["product"] for r in group)
+        slots.append(slot)
     attr = slots[0]["attribute"]
     if (
         all("occurrence" in r["conditions"] for r in rows)
@@ -294,7 +363,11 @@ def sentence(rows, lang):
         )
         for label, s in zip(labels, slots, strict=True)
     ]
-    joined = ", ".join(items[:-1]) + choose(lang, " and ", " और ", " aur ") + items[-1]
+    joined = (
+        items[0]
+        if len(items) == 1
+        else ", ".join(items[:-1]) + choose(lang, " and ", " और ", " aur ") + items[-1]
+    )
     return choose(
         lang, f"The {attr} is {joined}.", f"{attr} {joined} है।", f"{attr} {joined} hai."
     )
@@ -493,14 +566,20 @@ def linked_fees(claims, frame, caller):
         and r["conditions"] == first["conditions"]
         and bound.applicable(r, frame)
     ]
-    if not 2 <= len(group) <= 3 or not all(r in group for r in selected):
+    if (
+        not 2 <= len(price_groups(group)) <= 3
+        or not all(r in group for r in selected)
+        or len({bound.identity(r) for r in group}) != len(group)
+    ):
         return []
     if not any(r["value"] == 0 for r in group) or not any(
         bound.exception_pair(r, t) for r in group for t in group
     ):
         return []
     if frame.get("variants") and not any(
-        key(r["variant"]) in frame["variants"] for r in group
+        key(r["variant"]) in frame["variants"]
+        and bound.identity(r) not in bound.contradictions()
+        for r in group
     ):
         return []
     return group

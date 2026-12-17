@@ -185,6 +185,8 @@ def product_frame(previous, q):
     ):
         previous = {}
     products = list(dict.fromkeys(family(v) for v in PRODUCT.findall(q)))
+    if "savings" in products and not any(p.endswith("card") for p in products):
+        q = re.sub(r"\bsenior\b(?! citizen)", "senior citizen", q)
     variants = card_variants(q, previous)
     if (
         "debit card" in previous.get("products", [])

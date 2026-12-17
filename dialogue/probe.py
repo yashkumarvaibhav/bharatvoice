@@ -503,7 +503,7 @@ def propose(model, q, lang, history, complete, schema, make_part):
             if not charges and not parts[0].get("claims"):
                 charges = fee_followup(caller, frame, state.last_rows)
             if charges and parts[0].get("type") != "action":
-                if len(charges) > 3:
+                if len(schedules.price_groups(charges)) > 3:
                     # A variant is material. Do not quote one arbitrary card.
                     prompt = bound.local(
                         lang,
@@ -859,20 +859,36 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 )
                 diag["outcomes"].append("answer")
                 continue
+            schedule = comparison
+            if (
+                structured
+                and len(parts) > 1
+                and kind in {"public", "not_in_kb", "clarify"}
+            ):
+                # Match the original public clause only. A personal neighbour
+                # must neither supply conditions nor suppress a local schedule.
+                clause = subject_scope(caller, parts, origin)
+                if any(
+                    not span.private and span.text == clause for span in split(caller)
+                ):
+                    local = update({}, clause)
+                    schedule = schedules.comparison_rows(clause, local, ())
+                    if schedule:
+                        focus, context = clause, local
             if structured and (
-                comparison
-                and len({r["attribute"] for r in comparison}) == 1
-                or not comparison
+                schedule
+                and len({r["attribute"] for r in schedule}) == 1
+                or not schedule
                 and not p.get("operation")
                 and not requested(focus)
             ):
                 group = (
-                    comparison
-                    if len(comparison) > 1
+                    schedule
+                    if len(schedule) > 1
                     else schedules.linked_fees(claims, context, focus)
                     or schedules.choices(claims, context, focus, lang)
                 )
-                if len(group) > 3:
+                if len(schedules.price_groups(group)) > 3:
                     ask(question, bound.options(group, lang))
                     diag["outcomes"].append("clarify")
                     continue
@@ -882,7 +898,7 @@ def propose(model, q, lang, history, complete, schema, make_part):
                         bound.derived(
                             group, focus, context, lang, p.get("operation", "")
                         )
-                        if comparison
+                        if schedule
                         and (
                             requested(focus)
                             or p.get("operation")

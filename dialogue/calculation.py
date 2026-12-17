@@ -9,7 +9,7 @@ from dialogue.tariffs import number
 from kb.rate_slots import digits
 
 LOW = re.compile(
-    r"\b(?:cheap(?:er|est)|low(?:er|est)|least expensive|sast[ai]|kam charge)\b|सस्त[ाीे]|सबसे कम",
+    r"\b(?:cheap(?:er|est)|costs? less|low(?:er|est)|least expensive|sast[ai]|kam charge)\b|सस्त[ाीे]|सबसे कम",
     re.IGNORECASE,
 )
 HIGH = re.compile(

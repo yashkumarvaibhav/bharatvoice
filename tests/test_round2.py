@@ -247,3 +247,96 @@ def test_missing_public_clause(q):
         Book().validate_parts(parts, q)
     assert error.value.key == "coverage"
     Book().validate_parts([*parts, {"type": "not_in_kb", "question": spans[2].text}], q)
+
+
+OPTIONS = [
+    (
+        "Outward cheque return fee?",
+        "आउटवर्ड चेक रिटर्न शुल्क?",
+        "Outward cheque bounce ka charge?",
+        ["rates-7-0-9", "rates-7-0-10"],
+        ["200", "100"],
+    ),
+    (
+        "Cost of an outgoing cheque return?",
+        "जावक चेक वापसी की फीस?",
+        "Outwards cheque return fees kitni hai?",
+        ["rates-7-0-9", "rates-7-0-10"],
+        ["200", "100"],
+    ),
+    (
+        "Royale debit card annual fee?",
+        "रॉयल डेबिट कार्ड का वार्षिक शुल्क?",
+        "Royale debit card ki fees?",
+        ["rates-6-0-5"],
+        ["1399", "499", "NRE", "Salary"],
+    ),
+    (
+        "Senior and Value savings minimum balance?",
+        "सीनियर और वैल्यू बचत खाते का न्यूनतम बैलेंस?",
+        "Senior aur Value savings minimum balance kitna hai?",
+        ["rates-1-1-11"],
+        ["10000", "5000", "Value", "Senior"],
+    ),
+]
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize("case", OPTIONS)
+def test_options(monkeypatch, case, lang):
+    q = case[LANGS.index(lang)]
+    result, _ = run(
+        monkeypatch,
+        CallState(),
+        q,
+        lang,
+        [{"question": q, "type": "public", "status": "clarify"}],
+        case[3],
+    )
+    assert len(result) == 1
+    reply = result[0].reply
+    assert reply.kind == "answer" and all(
+        s in reply.text.replace(",", "") for s in case[4]
+    ), reply.text
+    assert {p["id"] for p in reply.citations} == set(case[3])
+
+
+def test_exact_variant_conflict(monkeypatch):
+    q = "Royale Savings debit card annual fee"
+    parts, _ = run(
+        monkeypatch,
+        CallState(),
+        q,
+        "en",
+        [
+            {
+                "type": "public",
+                "question": q,
+                "claims": [{"row_id": "rates-6-0-5:2"}, {"row_id": "rates-6-0-14:17"}],
+            }
+        ],
+        ["rates-6-0-5", "rates-6-0-14"],
+    )
+    assert len(parts) == 1 and parts[0].reply.kind == "clarify"
+    assert (
+        "499" not in parts[0].reply.text and "free" not in parts[0].reply.text.lower()
+    )
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize("case", OPTIONS)
+def test_option_next_to_read(monkeypatch, case, lang):
+    from dialogue.questions import split
+
+    i = LANGS.index(lang)
+    q = case[i] + " " + PRIVATE[0][i] + "?"
+    spans = split(q)
+    assert len(spans) == 2 and spans[1].private and not spans[0].private
+    parts = [
+        {"type": "personal", "personal_field": "emi_due", "question": spans[1].text},
+        {"type": "public", "status": "clarify", "question": spans[0].text},
+    ]
+    result, _ = run(monkeypatch, CallState(), q, lang, parts, case[3])
+    assert [p.kind for p in result] == ["personal", "public"]
+    reply = result[-1].reply
+    assert reply.kind == "answer" and {p["id"] for p in reply.citations} == set(case[3])

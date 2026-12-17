@@ -180,7 +180,7 @@ def domain(q):
         return "dispute"
     if keys & {"locker", "passbook", "पासबुक"}:
         return "locker"
-    if keys & {"upi", "neft", "imps", "rtgs"}:
+    if keys & {"upi", "neft", "imps", "rtgs", "cheque"}:
         return "payment"
     if keys & {"card", "credit", "debit", "atm", "pos", "ecom"} or keys & CARDS:
         return "card"
