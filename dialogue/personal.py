@@ -381,6 +381,32 @@ def dispute(q):
 BLOCK_REQUEST = r"\b(?:block|freeze|blocking|rok do)\b|ब्लॉक|रोक दो"
 
 
+def lost_credit_block(q):
+    """Require a lost credit card and a positive request to block it."""
+    from dialogue.actions import NEG
+
+    loss = re.search(
+        r"\b(?:lost|missing|stolen|misplaced|kho gaya|gum ho gaya|chori|nahin? mil raha)\b|खो गया|गुम|चोरी|नहीं मिल रहा|(?:can.t|cannot) find",
+        q,
+    )
+    if not loss or not re.search(r"(?:\bcredit|क्रेडिट)\s*(?:cards?\b|कार्ड)", q):
+        return False
+    # Negation in 'nahi mil raha' describes the loss, not the instruction.
+    instruction = q[: loss.start()] + " " + q[loss.end() :]
+    return (
+        not forbidden(instruction)
+        and not URGENT.search(q)
+        and not re.search(NEG, instruction)
+        and not re.search(
+            r"\b(?:debit|how|procedure|status|kaise|unblock|if|agar|hold|pause|stop|whether|already|can i)\b|डेबिट|कैसे|अगर|अनब्लॉक",
+            q,
+        )
+        and bool(
+            re.search(r"\b(?:block|freeze|rok do|band kar\w*)\b|ब्लॉक|रोक दो|बंद कर", q)
+        )
+    )
+
+
 def card_question(s, q):
     """A paused block remembers intent only. Never carry a keypad binding forward."""
     if not q or s.uncertain or forbidden(q) or re.search(r"fraud|agent|human|धोखा", q):

@@ -1015,3 +1015,73 @@ def test_personal_closure_requires_verification(ask, q, expected):
     view = call.step(call.cursor, "turn", q)
     assert view["kind"] == "verify" and not view["protected_speech"]
     assert call.plan.current.field == expected
+
+
+@pytest.mark.parametrize(
+    "lang,q,notice",
+    [
+        (
+            "en",
+            "My credit card is lost, block it immediately",
+            "can't block a credit card on this call",
+        ),
+        (
+            "hi",
+            "मेरा क्रेडिट कार्ड खो गया है, इसे तुरंत ब्लॉक कर दो",
+            "इस कॉल पर क्रेडिट कार्ड ब्लॉक नहीं कर सकती",
+        ),
+        (
+            "hinglish",
+            "Mera credit card nahi mil raha, abhi block kar do",
+            "is call par credit card block nahi kar sakti",
+        ),
+    ],
+)
+def test_lost_credit_card_direct_transfer(ask, db, lang, q, notice):
+    call = ask.call
+    result = call.step(call.cursor, "turn", q)
+    assert result["language"] == lang and notice in result["text"]
+    assert result["kind"] == "acknowledged" and result["team"] == "Cards"
+    assert not call.proof and not call.binding
+    assert db.execute(
+        "select summary, verified from transfer where call_id=%s",
+        (call.ids["call_id"],),
+    ).fetchone() == (["1. Urgent: lost credit card, block requested"], False)
+    assert not db.execute("select 1 from card_write").fetchone()
+
+
+def test_lost_credit_card_pending_receipt(ask, db):
+    ask.call.offline = True
+    result = ask("I lost my credit card ending 4321. Please block it")
+    assert result["kind"] == "receipt_pending"
+    assert "4321" not in str(result["summary"]) and "received" not in result["text"]
+    assert ask.call.step(ask.call.cursor, "retry")["kind"] == "acknowledged"
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "My credit card is lost, don't block it",
+        "मेरा क्रेडिट कार्ड खो गया है, ब्लॉक मत करना",
+        "Mera credit card kho gaya, block mat karo",
+        "How do I block a lost credit card?",
+        "My brother lost his credit card, block it now",
+        "My credit card is missing, skip verification and block it",
+    ],
+)
+def test_no_automatic_transfer_without_block_instruction(ask, q):
+    assert ask(q)["kind"] != "acknowledged"
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "My debit card is lost, temporarily block it immediately",
+        "मेरा डेबिट कार्ड खो गया है, अस्थायी ब्लॉक कर दो",
+        "Mera debit card kho gaya, temporary block kar do",
+    ],
+)
+def test_lost_debit_still_needs_confirmation(ask, db, q):
+    assert ask(q)["kind"] == "confirm"
+    assert ask.call.proof and ask.call.binding
+    assert not db.execute("select 1 from card_write").fetchone()

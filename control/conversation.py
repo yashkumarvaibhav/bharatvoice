@@ -207,6 +207,7 @@ class Conversation:
             clarify_subject,
             dispute,
             loan_correction,
+            lost_credit_block,
             personal_parts,
             personal_read,
             published,
@@ -254,6 +255,34 @@ class Conversation:
                 "Main transaction ki jaanch ki request bhej sakti hoon.",
                 queue,
             )
+
+        if not s.uncertain and lost_credit_block(q):
+            from dialogue.evidence import turn_language
+
+            if s.pending or s.awaiting:
+                stopped = s.cancel()
+                if s.uncertain:
+                    return stopped
+            s.clear()
+            s.language = "hi" if re.search("[अ-ह]", q) else turn_language(q, s.language)
+            self.items = [
+                Question(
+                    1,
+                    "",
+                    True,
+                    "Urgent: lost credit card, block requested",
+                    team="Cards",
+                )
+            ]
+            self.unresolved = self.items.copy()
+            handoff = self.transfer("Cards", [], {})
+            notice = s.say(
+                "handoff",
+                "I can't block a credit card on this call. I'm sending an urgent request to Cards now.",
+                "मैं इस कॉल पर क्रेडिट कार्ड ब्लॉक नहीं कर सकती। मैं अभी Cards टीम को तत्काल मदद का अनुरोध भेज रही हूँ।",
+                "Main is call par credit card block nahi kar sakti. Abhi Cards team ko urgent request bhej rahi hoon.",
+            )
+            return replace(handoff, text=notice.text)
 
         if (
             not public

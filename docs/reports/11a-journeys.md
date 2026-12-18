@@ -2,6 +2,8 @@
 
 ## Progress
 
+[11b](#11b) adds published closure charge routing and urgent lost credit card transfers.
+
 [Fix 2](#fix-2) at `8bace2a` passed 164/184 organiser, 44/48 seen holdout 1 and 31/36 seen holdout 2 turns. All 268 were evaluated. Free replay matched all 271 attempts. See the three tables, safety exceptions, cost bounds and five deteriorations below.
 
 Fix 1 continued from `043acb0`. [Results and regressions](#fix-1) cover the gated runtime `635342d`. All 268 turns ran. The Meta ceiling prevented 25 grades. The following initial implementation notes use the earlier calendar and budget.
@@ -369,3 +371,13 @@ Matched by turn ID after retries. Seven organiser turns gained a pass and three 
 | TC8.02-hi | Pass to fail · missing targeted clarification for salary_fit · Ember full → wrong_condition | नियमित मासिक वेतन जमा होने के आधार पर, AU Vikaas Savings Account आपके लिए उपयुक्त हो सकता है। Customers looking for a low-cost or zero-balance account. |
 | TC8.04-hi | Pass to fail · Ember full → partial | Best suited for: Customers needing liquidity without breaking their fixed deposits. Overdraft Against FD के लिए न्यूनतम जमा राशि Rs 1,000 FD है। |
 | TC8.08-hi | Pass to fail · missing targeted clarification for profile_rate · Ember full → partial | fixed-rate home loan के लिए ब्याज दर Up to 22% है। fixed-rate LAP loan के लिए ब्याज दर Up to 22% है। दोनों में कोई अंतर नहीं है। general rate के लिए आपको General से जोड़ती हूँ। General को अनुरोध मिल गया है। टीम पहले आपकी पहचान जाँचेगी। इस बीच आप और सवाल पूछ सकते हैं। |
+
+### 11b
+
+From `81fa56b`, published charge bases and percentages stay public. Personal FD proceeds and loan payoff quotes require verification. A request to block a lost credit card goes directly to SIMULATED Cards with the fixed summary “Urgent: lost credit card, block requested”. Debit blocks still require confirmation. [Tests](../../tests/test_journeys.py) cover English, Hindi and Hinglish, including a pending receipt and retry.
+
+The public hashes passed. `python -m scripts.benchmark.routes_11a` matched the [reviewed 692 turns](../../bench/results-11a/fix2/routes.json) byte for byte. Free `python -m scripts.benchmark.organiser_cases --fix2 PARTITION --replay OUTPUT` changed one of 186 organiser attempts and none of 49 holdout1 or 36 holdout2 attempts. No live models or regrading.
+
+| Turn | Before | After |
+|---|---|---|
+| TC4.06-hi | मैं इसकी पुष्टि नहीं कर सकती। क्या आप Cards से मदद चाहेंगे? | मैं इस कॉल पर क्रेडिट कार्ड ब्लॉक नहीं कर सकती। मैं अभी Cards टीम को तत्काल मदद का अनुरोध भेज रही हूँ। Cards को अनुरोध मिल गया है। टीम पहले आपकी पहचान जाँचेगी। इस बीच आप और सवाल पूछ सकते हैं। |
