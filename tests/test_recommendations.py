@@ -82,7 +82,12 @@ def test_mixed_read_is_not_a_recommendation():
 
 @pytest.mark.parametrize(
     "category,lang,q",
-    map(json.loads, Path("tests/fixtures/general_11c.jsonl").read_text().splitlines()),
+    list(
+        map(
+            json.loads,
+            Path("tests/fixtures/general_11c.jsonl").read_text().splitlines(),
+        )
+    ),
 )
 def test_general_path(category, lang, q, monkeypatch):
     marker = object()

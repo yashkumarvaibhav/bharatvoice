@@ -12,7 +12,45 @@ FAMILIES = {
     "Deposits": r"\b(?:deposits?|fd|rd)\b",
     "Loans": r"\bloans?\b",
 }
-CHOICE = r"\b(?:which|recommend\w*|suggest\w*|best|suitable|suits?|choose|options?|looking for)\b"
+# The object being selected must be a product, not a feature of a product.
+PRODUCT = r"(?:(?:debit|credit|savings|salary|personal|home|fixed|or|या|डेबिट) )*(?:cards?|accounts?|loans?|deposits?|fd|rd)\b"
+CHOICE = re.compile(
+    rf"\b(?:which|what|best|choose|suggest|recommend|looking for) (?:me )?(?:an? )?{PRODUCT}"
+    rf"|\b{PRODUCT} (?:options?|suits? me|is (?:best|suitable) for me)\b"
+    r"|\bwhat should i (?:choose|pick)\b"
+)
+
+
+def choosing(q):
+    if re.search(
+        r"\b(?:does|comes? with|issued with|linked to|included|variant|which of my|"
+        r"kitni|kitna|how much|rates?|ke saath|milta hai|milti hai)\b|मिलता है|मिलती है",
+        q,
+    ):
+        return False
+    if re.search(
+        rf"\b(?:which|what) {PRODUCT} (?:is (?:given|issued|provided)|do (?:i|you) get|"
+        r"fees?|charges?|limits?|benefits?|covers?|applies|comes|goes with)\b",
+        q,
+    ):
+        return False
+    if CHOICE.search(q):
+        return True
+    # A direct request can omit 'which', but asking for information cannot.
+    return bool(
+        re.search(
+            r"\b(?:i |we )?(?:need|want) (?!to know|details|information)| need[.?!।]*$",
+            q,
+        )
+        and not re.search(
+            r"\b(?:what|which|how|when|where|who|can i|do i|is there)\b", q
+        )
+        and re.search(
+            r"zero.balance|lounge|paperless|eco.friendly|green|monthly savings", q
+        )
+    )
+
+
 NEEDS = {
     "kids": ("Accounts Cards", r"\b(?:kid|child|minor|son|daughter|children)s?\b"),
     "salary": ("Accounts", r"salary|payroll"),
@@ -187,8 +225,10 @@ ASK = {
 
 def select(q):
     # A prospective quote is different from an existing loan or a tariff lookup.
-    if re.search(r"rate|limit|eligibility", q) and re.search(
-        r"profile|fixed for everyone|same for everyone", q
+    if (
+        not any(re.search(pattern, q) for pattern in FAMILIES.values())
+        and re.search(r"rate|limit|eligibility", q)
+        and re.search(r"profile|fixed for everyone|same for everyone", q)
     ):
         return "profile", "General"
     if (
@@ -200,47 +240,32 @@ def select(q):
         and re.search(r"interest|rate|fee|document", q)
     ):
         return "terms", "Loans"
-    if (
-        re.search(CHOICE, q)
-        and re.search("buy|purchase", q)
-        and re.search("home|house|flat", q)
-        and "loan" in q
-    ):
+    if not choosing(q) or "credit card" in q:
+        return None
+    if re.search("buy|purchase", q) and re.search("home|house|flat", q) and "loan" in q:
         return "housing", "Loans"
 
-    if not (
-        re.search(CHOICE, q)
-        or re.search(r"\b(?:need|want)\b", q)
-        and re.search(
-            r"zero.balance|lounge|paperless|eco.friendly|green|monthly savings", q
-        )
-    ) or re.search(
-        r"\b(?:rates?|included|variant|fd options|which of my|kitni|kitna|how much)\b",
-        q,
-    ):
-        return None
     teams = [t for t, pattern in FAMILIES.items() if re.search(pattern, q)]
     if not teams:
         return None
     team = teams[0]
     if re.search(
-        r"credit card|international lounge|without (?:any )?spend|no spend|unlimited|guaranteed|crypto|no annual fee|free lounge.*no fee",
+        r"lifetime|for life|आजीवन",
         q,
     ):
         return "missing", team
     for key, (allowed, pattern) in NEEDS.items():
         if team in allowed.split() and re.search(pattern, q):
+            if re.search(
+                r"international lounge|without (?:any )?spend|no spend|unlimited|guaranteed|crypto|no annual fee|free lounge.*no fee",
+                q,
+            ):
+                return "missing", team
             if key == "topup" and "home" not in q:
                 continue
             if key == "term" and re.search(r"\b(?:one|1|ek|एक)[ -]year|12 months", q):
                 return "annual", team
             return key, team
-    # Ordinary lookups (e.g. which fees apply) stay with the public writer.
-    if re.search(
-        r"recommend|suggest|suit|best|looking for|which card|which (?:\w+ ){0,2}(?:card|account|loan|deposit|fd) (?:gives|offers|for|can|should|would)",
-        q,
-    ):
-        return "missing", team
     return None
 
 
