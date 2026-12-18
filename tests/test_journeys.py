@@ -643,3 +643,26 @@ def test_actual_transfer_is_not_a_published_schedule():
     assert not transfer_policy(
         "My UPI payment failed yesterday, how long till I get a refund?"
     )
+
+
+@pytest.mark.parametrize(
+    ("q", "expected"),
+    [
+        ("Is online shopping enabled?", {"ECOM"}),
+        ("Check online stores and ATM on my debit card", {"ECOM", "ATM"}),
+        ("क्या ऑनलाइन शॉपिंग चालू है?", {"ECOM"}),
+        ("Mere card par online shopping aur shop pe swipe chalu hai?", {"ECOM", "POS"}),
+        ("Is in-store shopping enabled?", {"POS"}),
+        ("Check POS, not ATM on my card", {"POS"}),
+    ],
+)
+def test_switch_channel_words(local_only, q, expected):
+    for text in (q, "Check my card", q):
+        result = local_only(text)
+        channels = {"ATM", "POS", "ECOM"}
+        wanted = channels if text == "Check my card" else expected
+        assert {k for k in channels if k in result["text"]} == wanted
+        assert {
+            k.upper()
+            for k in local_only.call.session.active.entities.channels or channels
+        } == wanted

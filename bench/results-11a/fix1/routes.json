@@ -173,6 +173,29 @@
     },
     {
       "source": "conv",
+      "turn": "C40.4",
+      "baseline": [
+        "planner",
+        [
+          "public",
+          "",
+          "general enquiry",
+          "pending",
+          null
+        ]
+      ],
+      "current": [
+        [
+          "private",
+          "switches",
+          "general enquiry",
+          "pending",
+          null
+        ]
+      ]
+    },
+    {
+      "source": "conv",
       "turn": "C45.3",
       "baseline": [
         "planner",
@@ -189,6 +212,29 @@
           "private",
           "transactions",
           "account amount",
+          "pending",
+          null
+        ]
+      ]
+    },
+    {
+      "source": "conv",
+      "turn": "C60.4",
+      "baseline": [
+        "planner",
+        [
+          "public",
+          "",
+          "general enquiry",
+          "pending",
+          null
+        ]
+      ],
+      "current": [
+        [
+          "private",
+          "switches",
+          "general enquiry",
           "pending",
           null
         ]

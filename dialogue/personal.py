@@ -197,16 +197,7 @@ def personal_read(q, plan):
         if kind := servicing(q, plan.holding):
             return Request(intent=kind)
     if not denied and not URGENT.search(q) and (request := selection(q, plan.holding)):
-        if (
-            request.intent != "switches"
-            or not plan.session.product_model
-            or not request.entities.channels
-        ):
-            return request
-        # Preserve the planner's mixed agenda for switch follow-ups.
-        if plan.holding != "debit":
-            return request
-        return
+        return request
     if denied or URGENT.search(q) or ACTION.search(q):
         return
     label = re.search(r"(?:ending|ends in|last four|अंतिम) (?:in )?(\d{4})", q)
@@ -688,11 +679,22 @@ def selection(q, holding):
         return
     if ACTION.search(q) and not re.search("before|पहले", q):
         return
-    channels = [k.lower() for k, p in CHANNELS.items() if re.search(p, q)]
-    if re.search("swipe|shops?|दुकान", q) and "pos" not in channels:
+    # A shop is a POS cue only when it denotes a physical location.
+    scope = re.sub(r"\bnot (?:the )?(?:atm|online|ecom|pos|swipe)\b", "", q)
+    channels = [k.lower() for k, p in CHANNELS.items() if re.search(p, scope)]
+    physical = re.sub(
+        r"(?:online|internet|ऑनलाइन)[ -]+(?:shops?|stores?|दुकान)", "", scope
+    )
+    if (
+        re.search(
+            r"\b(?:swip\w*|shops?|in[ -]stores?|physical stores?)\b|दुकान|स्वाइप",
+            physical,
+        )
+        and "pos" not in channels
+    ):
         channels.append("pos")
     read = re.search(
-        r"status|check|जाँच|चेक|currently|are .*enabled|is .*enabled|enabled|disabled|before|पहले|चालू है|बंद है|work|chalega|what about|settings",
+        r"status|check|जाँच|चेक|currently|are .*enabled|is .*enabled|enabled|disabled|before|पहले|चालू है|बंद है|work|chalega|chalu hai|on hai|what about|settings",
         q,
     )
     if (
@@ -709,6 +711,9 @@ def selection(q, holding):
         )
         and (
             holding == "debit"
+            or channels
+            and holding != "credit"
+            and re.search(r"enabled|disabled|चालू है|बंद है|chalu hai|on hai", q)
             or re.search("debit|card|कार्ड|डेबिट|before|पहले|इससे|उससे", q)
         )
     ):
