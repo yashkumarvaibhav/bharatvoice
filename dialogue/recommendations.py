@@ -23,7 +23,7 @@ CHOICE = re.compile(
 
 def choosing(q):
     if re.search(
-        r"\b(?:does|comes? with|issued with|linked to|included|variant|which of my|"
+        r"\b(?:does|comes? with|issued with|linked to|included|variant|fd options|which of my|"
         r"kitni|kitna|how much|rates?|ke saath|milta hai|milti hai)\b|मिलता है|मिलती है",
         q,
     ):

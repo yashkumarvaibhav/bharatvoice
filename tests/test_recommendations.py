@@ -27,6 +27,7 @@ def test_selection(lang, q, product, condition, source):
     [
         "Which debit card is included with Value savings?",
         "What is the best FD rate for one year?",
+        "I want to invest for two years. What FD options are available?",
         "Which account variant do I have?",
         "Which card for lounge access and block my card?",
     ],
