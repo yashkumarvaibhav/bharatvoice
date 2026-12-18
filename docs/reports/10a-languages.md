@@ -6,9 +6,15 @@
 - The speech router, language selection, number checks, regional renderers, control tests and existing softphone labels landed in six separate commits. A follow-up corrected frequency parsing, Bengali imperatives and translated action guards.
 - Early CI identified two issues. The golden test included obsolete registry tags and used a Python-version-dependent f-string representation. It now compares fixed strings, f-string structure and rendered outputs. Docker's copy allowlist now includes the regional package.
 
+### Fix 1
+
+Automatic Marathi selection now requires both an `mr` tag and Marathi words on the first nonempty turn. A tag alone leaves Hindi, Hinglish or English in place. The [control tests](../../tests/test_regional_control.py) cover eight Hindi and six Marathi openings, including the Hindi word “मामला” that contains “मला”. [Selection tests](../../tests/test_languages.py) cover explicit requests in three languages, later tags and the other seven scripts.
+
+The [SIMULATED contact sheet](10a-sheet.jpg) shows Marathi and Hindi acknowledgements at 1440 × 900 and 390 × 844. The mobile captures include the timeline below the fold. Local PNGs are in `docs/reports/10a-screens/`. Offline replay matched the three [baseline digests](../../bench/results-10a/parity.json) across 271 attempts. Routing matched the reviewed 692-turn comparison against `094243f` byte for byte. No live providers were used for this fix.
+
 ## Scope and safety
 
-The [registry](../../app/languages.py) supplies 11 call modes. Speech uses [Prisma](https://docs.gnani.ai/api/STT/stt-websocket) automatic detection and [Timbre v3](https://docs.gnani.ai/api/TTS/available-voices) Shruthi for each new language. When available, the Marathi provider tag takes precedence over script heuristics. Typed Marathi uses lexical cues or an explicit switch. Devanagari alone is ambiguous. Unsupported speech gets an English/Hindi offer. The original speech fallback remains per turn. Protected audio uses local eSpeak NG.
+The [registry](../../app/languages.py) supplies 11 call modes. Speech uses [Prisma](https://docs.gnani.ai/api/STT/stt-websocket) automatic detection and [Timbre v3](https://docs.gnani.ai/api/TTS/available-voices) Shruthi for each new language. Devanagari alone is ambiguous. Without a speech tag, callers can explicitly request Marathi on any turn. Unsupported speech gets an English/Hindi offer. The original speech fallback remains per turn. Protected audio uses local eSpeak NG.
 
 Common personal requests use local rules. Otherwise Luna translates a filtered request to the existing English planner vocabulary. The same product writer, evidence packer, tariff executor, ownership checks and verification and confirmation path remain in charge. The [adapter](../../dialogue/indic/adapter.py) suppresses intermediate English speech. Public replies either use the [regional catalogue](../../dialogue/indic/catalogue.py) with the existing claim bundles or a checked translation of a cited reply. Cited numbers are checked again and a changed ordered digit sequence rejects a translation. Bank results are rendered locally. Neither proof nor keypad input is an argument to a model. A spoken “yes” can resolve a numerical clarification, never a card confirmation.
 

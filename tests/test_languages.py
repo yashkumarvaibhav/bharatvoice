@@ -19,9 +19,9 @@ def test_preference(lang):
 
 
 def test_script_ambiguity():
-    assert preference("नमस्ते", "en", "mr-IN", True) == ("mr", False)
+    assert preference("नमस्ते", "en", "mr-IN", True) == ("en", False)
     assert preference("नमस्ते", "hi", "hi-IN", True) == ("hi", False)
-    assert preference("माझी शिल्लक किती आहे", "en", None, True) == ("mr", False)
+    assert preference("माझी शिल्लक किती आहे", "en", None, True) == ("en", False)
 
 
 def test_audit_allowlist():
@@ -29,3 +29,28 @@ def test_audit_allowlist():
         "language IN (" + ",".join(map(repr, LANGUAGES)) + ")"
         in Path("db/schema.sql").read_text()
     )
+
+
+@pytest.mark.parametrize("lang", [k for k in REGIONAL if k != "mr"])
+def test_unambiguous_script(lang):
+    assert preference(AGAIN[lang], "hi", None, True) == (lang, False)
+
+
+@pytest.mark.parametrize("current", ["hi", "hinglish", "en"])
+@pytest.mark.parametrize("tag", [None, "hi", "en"])
+def test_markers_require_marathi_tag(current, tag):
+    assert preference("माझी शिल्लक किती आहे", current, tag, True) == (current, False)
+
+
+@pytest.mark.parametrize(
+    "text", ["Please speak Marathi", "मराठी में बात करें", "मराठीत बोला"]
+)
+@pytest.mark.parametrize("first", [True, False])
+def test_explicit_marathi(text, first):
+    assert preference(text, "hi", "hi", first) == ("mr", True)
+
+
+@pytest.mark.parametrize("current", ["en", "hi", "hinglish"])
+def test_tag_alone_keeps_selected_language(current):
+    assert preference("नमस्ते", current, "mr", True) == (current, False)
+    assert preference("माझे खाते", current, "mr", False) == (current, False)

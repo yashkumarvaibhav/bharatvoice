@@ -85,3 +85,53 @@ def test_only_one_verified_write(caller, db, k, event, monkeypatch):
         )
     finally:
         c.close()
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "नमस्ते, मुझे मदद चाहिए",
+        "मेरे खाते में कितने पैसे हैं?",
+        "मेरा कार्ड बंद कर दीजिए",
+        "ब्याज दर क्या है?",
+        "मुझे अपना बैलेंस जानना है",
+        "यह मामला कब हल होगा?",
+        "मुझे लोन की जानकारी दीजिए",
+        "क्या मैं किसी से बात कर सकता हूँ?",
+    ],
+)
+def test_hindi_first_words_with_marathi_tag(caller, text):
+    c = LocalCall(caller.control, caller.entry.customer_id, "hi")
+    try:
+        c.session.detected = "mr-IN"
+        assert not c.select_language(text)
+        assert c.session.language == "hi"
+        assert c.session.detected is None
+        c.session.detected = "mr"
+        assert not c.select_language("माझी शिल्लक किती आहे?")
+        assert c.session.language == "hi"
+        assert c.select_language("मराठीत बोला")
+        assert c.session.language == "mr"
+    finally:
+        c.close()
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "माझे खाते तपासा",
+        "मला मदत करा",
+        "व्याजदर किती?",
+        "खात्यात पैसे जमा झाले का?",
+        "बाकी रक्कम सांगा",
+        "कार्ड हरवले आहे",
+    ],
+)
+def test_marathi_first_words_with_markers(caller, text):
+    c = LocalCall(caller.control, caller.entry.customer_id, "hi")
+    try:
+        c.session.detected = "mr"
+        assert not c.select_language(text)
+        assert c.session.language == "mr"
+    finally:
+        c.close()

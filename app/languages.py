@@ -74,8 +74,7 @@ def code(tag):
 
 
 def script_language(text):
-    # Devanagari is ambiguous. Only a provider tag or explicit choice can
-    # distinguish Marathi from Hindi in speech.
+    # Devanagari is ambiguous. Leave Marathi selection to dialogue.languages.
     for c in text:
         if c.isalpha():
             script = name(c, "").split(" ")[0]
