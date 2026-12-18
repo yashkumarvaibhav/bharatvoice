@@ -158,7 +158,7 @@ D-063 links the [index build](../kb/chunks.py), [PostgreSQL retrieval](../kb/pos
 | D5 | 08a | [Evaluation](EVALUATION.md) | Speech, cost and text methodology | Final text values pending |
 | D6 | 08a | [Audit trail](reports/d6-audit-trail.md) | Local typed call, fake speech and Luna | SIMULATED receipt recorded |
 | D7 | 08a | [Disclosures](../README.md#disclosures) | G6 review | Documented |
-| D8 | 08b | [PowerPoint](../deck/AU-Voice-Assist.pptx) and [rebuild instructions](reports/08b-deck.md) | 14 slides, notes and local SIMULATED captures | Deck ready. Owner submission and receipt pending. |
+| D8 | 08b | [PowerPoint](../deck/AU-Voice-Assist.pptx) and [rebuild instructions](reports/08b-deck.md) | 14 slides, notes, FIX1 links and enlarged SIMULATED captures | Deck ready. Owner submission and receipt pending. |
 | TC1 | 01,03,04,05,07 | docs/TEST-CASES.md, docs/reports/03-policy-cases.md, dialogue/ | tests/test_dialogue.py, tests/test_cases.py, tests/test_policy_cases.py | Partial, offline text and auth-required annotations |
 | TC2 | 01,03,04,05,07 | docs/TEST-CASES.md, docs/reports/03-policy-cases.md, dialogue/ | tests/test_dialogue.py, tests/test_cases.py, tests/test_policy_cases.py | Partial, offline text and auth-required annotations |
 | TC3 | 01,03,04,05,07 | docs/TEST-CASES.md, docs/reports/03-policy-cases.md | tests/test_cases.py, tests/test_policy_cases.py | Partial, auth-required annotations |

@@ -15,7 +15,7 @@ const THEME = {
   colors: {
     dk1: "1F1A24", lt1: "FFFFFF", dk2: "2B0F45", lt2: "F4EFF9",
     accent1: "F37021", accent2: "5B2A86", accent3: "1E8A5A", accent4: "C93A3A",
-    accent5: "6E6879", accent6: "E3D7EE", hlink: "5B2A86", folHlink: "7B3FA0",
+    accent5: "6E6879", accent6: "E3D7EE", hlink: "FFD1AE", folHlink: "E3D7EE",
   },
 };
 const DARK_BG = "1A0A2A";
@@ -63,16 +63,32 @@ const DARK_BG = "1A0A2A";
     const raw=PNG.sync.read(fs.readFileSync(file))
     if(!diagram&&(raw.width!==1600||raw.height!==900))throw Error(file)
     // Keep the entire device, including the SIMULATED label, at original aspect ratio.
-    const img=phone?new PNG({width:344,height:710}):raw
-    if(phone) PNG.bitblt(raw,img,340,125,344,710,0,0)
+    const crops={queue:[418,154,992,568],analytics:[366,279,328,509]}
+    const crop=phone?[340,125,344,710]:crops[name]
+    let img=crop?new PNG({width:crop[2],height:crop[3]}):raw
+    if(crop) PNG.bitblt(raw,img,...crop,0,0)
+    // Keep the complete list of reasons and languages. Omit the bars and counts
+    // together so a partial bar cannot be mistaken for a quantitative comparison.
+    if(name==='analytics'){
+      const list=new PNG({width:img.width,height:382})
+      list.data.fill(255)
+      PNG.bitblt(img,list,0,0,img.width,38,0,0)
+      for(let i=0;i<7;i++) PNG.bitblt(img,list,0,42+67*i,img.width,32,0,45+50*i)
+      img=list
+    }
     const scale=Math.min(w/img.width,h/img.height),iw=img.width*scale,ih=img.height*scale
     s.addImage({data:'data:image/png;base64,'+PNG.sync.write(img).toString('base64'),
       x:x+(w-iw)/2,y:y+(h-ih)/2,w:iw,h:ih,altText:name})
   }
+  const repo='https://github.com/yashkumarvaibhav/bharatvoice'
+  const demo='https://bharatvoice.yashkumarvaibhav.in'
+  const link=(s,url,x,y,w,size)=>label(s,url,x,y,w,.41,size,'FFD1AE',false,
+    {hyperlink:{url},underline:true})
   let s=pres.addSlide({masterName:'DARK'})
   label(s,'AUREKA    /    USE CASE 3',.78,1.12,11,.4,16,orange,true,{charSpacing:3})
   label(s,'AU Voice Assist | Multilingual inbound banking',.73,2,11.95,2.28,54,white,true,{objectName:'Title'})
   label(s,'Yash Kumar Vaibhav · IIIT Delhi · team GitBooster',.79,5.24,12,.5,23,lav)
+  link(s,repo,.79,5.81,10,16)
   label(s,'SIMULATED banking, identity verification and team queues',.79,6.55,12,.4,15,lav)
   notes(s,'I’m Yash Kumar Vaibhav from IIIT Delhi. I built AU Voice Assist so callers can ask about a deposit or report a lost card in English, Hindi or Hinglish. This demo uses synthetic data and a simulated bank.',[R+' — In 30 seconds and Disclosures'])
 
@@ -122,7 +138,7 @@ const DARK_BG = "1A0A2A";
   point(s,6.94,5.02,5.8,'What happens during barge-in','Speech stops playback and cancels stale replies. In a separate test of 21 interruptions, playback stopped in 0.10 s at the median.',18)
 
   s=page('Text evaluation','141/160 product answers were fully correct (88.1%)','AU Voice Assist evaluation, Final text run, build 094243f',
-    'A complete answer had to include every relevant condition. No graded turn contained a wrong fact, but an incomplete answer could still fail. Only twelve of the twenty-one difficult calls passed every answerable turn. After one retry per timed-out call, the score rose from 138 to 141 out of 160.',E+' — Final text run, build 094243f. GPT-6 Luna low with Meta Muse Ember fallback and compact retrieval.')
+    'A complete answer had to include every relevant condition. No graded turn contained a wrong fact, but an incomplete answer could still fail. Only twelve of the twenty-one difficult calls passed every answerable turn. After one retry per timed-out call, the score rose from 138 to 141 out of 160.',E+' — Final text run, build 094243f. GPT-6 Luna low with Meta Muse Ember fallback and compact retrieval. Observed variation was about ±4 answers.')
   table(s,[['Language','Fully correct','Share'],['English','47/51','92.2%'],['Hindi','47/56','83.9%'],['Hinglish','47/53','88.7%']],.6,1.55,[2.03,2.2,1.56],.71,[1,2])
   ;[['0/193','graded turns contained a wrong fact'],['12/21','difficult calls passed every answerable turn (57.1%)'],['2.16 s','median text response time, with 5.15 s at p95']].forEach(([a,b],i)=>{
     label(s,a,6.83,1.53+i*1.04,1.75,.84,29,violet,true)
@@ -130,7 +146,7 @@ const DARK_BG = "1A0A2A";
   })
   label(s,'How retries affected the result',.6,4.85,12,.44,22,purple,true)
   label(s,'The first pass scored 138/160. OpenAI timed out on 10 of 141 calls. Each ran once more and the new grades replaced the originals. Latency includes timeouts and excludes speech.',.6,5.37,12.04,.78,18)
-  label(s,'Ember backed up Luna and graded replies. Changed or flagged replies had manual checks. Scores vary by about ±4 answers.',.6,6.22,12.1,.63,15,grey)
+  label(s,'Luna wrote the answers (Meta Muse Ember is its backup writer). A separate Ember grader scored every turn; every changed or flagged reply was checked by hand.',.6,6.22,12.1,.63,15,grey)
 
   s=page('Published benchmarks','What the published figures measure','Kore.ai regional bank case study and Twilio voice latency guide',
     'Kore.ai counts calls that stay with the automated service. Our difficult-call test asks whether every answer was fully correct, so the percentages cannot tell us who did better. Twilio includes the time to hear a reply. We still need that measurement on the same call.',E+' — Industry context and Final text run','Kore.ai — https://www.kore.ai/customer-stories/major-bank','Twilio — https://www.twilio.com/en-us/blog/developers/best-practices/guide-core-latency-ai-voice-agents')
@@ -160,11 +176,10 @@ const DARK_BG = "1A0A2A";
 
   s=page('Agent console','What the receiving team can see','Local Playwright captures, SIMULATED queue replay',
     'These screens come from a separate set of synthetic transfers. The receiving agent can see the language and verification status alongside the decision history. The dashboard groups unresolved requests by reason and language. These are demo records, so the counts tell us nothing about live demand.',A+' — Teams and audit','Local Playwright captures at 62cdd2b, scripts.queue_demo and app.console')
-  ;[['queue','Disputes queue','The team received the request. The agent still needs to verify the caller.'],['analytics','Call analytics','The dashboard groups unresolved calls by language and reason for transfer.']].forEach(([name,title,body],i)=>{
-    const x=.58+6.24*i
-    pic(s,name,x,1.54,5.95,3.35)
-    point(s,x,5.18,5.86,title,body,18)
-  })
+  label(s,'SIMULATED transfer',.6,1.38,6.2,.44,21,violet,true)
+  label(s,'SIMULATED analytics',9.02,1.38,4.1,.44,21,violet,true)
+  pic(s,'queue',.48,1.93,8.25,4.73)
+  pic(s,'analytics',8.93,1.94,3.95,4.6)
 
   s=page('Phase 3 review','What changed between the proposal and the demo','Phase 3 idea submission and AU Voice Assist architecture',
     'The original design promised a deposit answer, a verified balance, a temporary block and a handoff. The demo keeps those journeys, and the free rehearsal shows a permanent block. The voice stack changed to secure WebSockets and Gnani. The queue can acknowledge a transfer, but there is no live contact centre.', 'UC3_idea_submission.md — What happens on a call, Technology and fallbacks, Ten build days',R+' — Demo journeys and Disclosures',A+' — Call flow and Teams and audit',D+'03-control-layer.md',D+'06a-production-local.md',E+' — Cost per connected minute')
@@ -177,18 +192,22 @@ const DARK_BG = "1A0A2A";
   ],.6,1.44,[4.04,8.08],.86,[],17)
 
   s=pres.addSlide({masterName:'DARK'})
-  label(s,'LIMITATIONS AND ROADMAP',.71,.59,12,.38,15,orange,true,{charSpacing:2})
-  label(s,'What remains before live banking calls',.68,1.12,12,.83,39,white,true,{objectName:'Title'})
+  label(s,'LIMITATIONS AND ROADMAP',.71,.21,12,.38,15,orange,true,{charSpacing:2})
+  label(s,'What remains before live banking calls',.68,.58,12,.83,39,white,true,{objectName:'Title'})
   ;[['Answer quality','Retest mixed-language questions, changes of subject and implied amounts. Earlier builds sometimes missed conditions or totals.'],
     ['Speech and privacy','Test Hindi with human speakers on noisy lines. Update the provider notice to cover audio that speech services receive before filtering.'],
     ['Live operations','Measure the time from the caller’s last word to audible speech and the full cost per minute. Validate bank and contact-centre connections.']
   ].forEach(([title,body],i)=>{
-    label(s,title,.72,2.35+1.31*i,3.48,.96,22,lav,true)
-    label(s,body,4.25,2.35+1.31*i,8.24,.96,19,white)
+    label(s,title,.72,1.53+1.12*i,3.48,.96,22,lav,true)
+    label(s,body,4.25,1.53+1.12*i,8.24,.96,19,white)
   })
-  label(s,'The demo reports success only after the SIMULATED bank confirms the result.',.72,6.33,12,.53,21,orange,true)
+  label(s,'Repository',.72,5.1,5.95,.41,17,lav,true)
+  label(s,'live demo, started on request',7.02,5.1,5.9,.41,17,lav,true)
+  link(s,repo,.72,5.57,6.25,17)
+  link(s,demo,7.02,5.57,5.9,17)
+  label(s,'Thank you',.71,6.23,5,.58,30,orange,true)
   label(s,'AU Voice Assist, Known limitations and Evaluation',.73,7,11,.28,11,lav)
-  notes(s,'The next step is to test harder conversations and hear how the system performs on real phone lines. We also need to explain where audio goes and measure the full cost of a call. As we move beyond the simulation, I would keep one rule in place. The assistant can say a change succeeded only after the bank confirms it.',[R+' — Disclosures and Known limitations',E+' — Known failure modes, Speech and interruptions, Industry context, Cost per connected minute',A+' — Verification and authority'])
+  notes(s,'The next step is to test harder conversations and hear how the system performs on real phone lines. We also need to explain where audio goes and measure the full cost of a call. You can explore the code here or ask me to start the live demo. Thank you.',[R+' — Disclosures and Known limitations',E+' — Known failure modes, Speech and interruptions, Industry context, Cost per connected minute',A+' — Verification and authority'])
 
   // Embed the Phase 3 palette without the original external PPTX_SKILL dependency.
   const zip=await JSZip.loadAsync(await pres.write({outputType:'nodebuffer'}))
