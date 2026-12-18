@@ -96,7 +96,7 @@ LIMITS = {
 }
 
 
-def _debit(cur, cif, intent, label):
+def _debit(cur, cif, intent, label, channels):
     cards = cur.execute(
         """SELECT d.last4,c.block_state,c.pos,c.ecom,c.atm FROM debit_card d
         JOIN card_controls c USING(card_id) WHERE cif=%s ORDER BY d.last4""",
@@ -124,7 +124,7 @@ def _debit(cur, cif, intent, label):
         )
     keys = {
         "pos_status": ["pos"],
-        "switches": SWITCHES,
+        "switches": channels or SWITCHES,
         "debit_status": ["block_state"],
         "debit_action": [],
     }[intent]
@@ -252,7 +252,7 @@ def read(conn, customer, intent, e):
             )
             return facts(debit=[r["last4"] for r in debit], credit=c["cc_last4"])
         if intent in DEBIT:
-            return _debit(cur, cif, intent, e.last4)
+            return _debit(cur, cif, intent, e.last4, e.channels)
         if intent in CREDIT and (
             not c["cc_last4"] or (e.last4 and e.last4 != c["cc_last4"])
         ):

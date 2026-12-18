@@ -117,7 +117,9 @@ def test_cancel_does_not_erase_the_card_or_repeat_action(
     assert call.step(call.cursor, "verify", caller.entry.code)["kind"] == "confirm"
     assert call.step(call.cursor, "cancel")["kind"] == "cancelled"
     result = call.step(call.cursor, "turn", follow)
-    assert result["kind"] == "read" and "ATM" in result["text"]
+    channel = {"en": "ECOM", "hi": "ATM", "hinglish": "POS"}[lang]
+    assert result["kind"] == "read" and channel in result["text"]
+    assert not any(x in result["text"] for x in {"ATM", "ECOM", "POS"} - {channel})
     assert call.session.active.intent == "switches" and not call.binding
     verify_once(call, db)
 

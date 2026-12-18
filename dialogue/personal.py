@@ -11,6 +11,12 @@ from dialogue.session import Request
 
 def personal_read(q, plan):
     denied = forbidden(q)
+    # Mixed product questions keep the complete agenda and public evidence.
+    if re.search(
+        r"insurance|mutual funds?|\bsip\b|kyc|locker|लॉकर|eligib|discount|benefits?|loan tenure|minimum domestic|कम से कम",
+        q,
+    ):
+        return
     if denied == "number" and re.search(
         r"don.t|do not|hide|mask|without|मत |छुपा|नहीं", q
     ):
@@ -31,6 +37,17 @@ def personal_read(q, plan):
             return scope
         if kind := servicing(q, plan.holding):
             return Request(intent=kind)
+    if not denied and not URGENT.search(q) and (request := selection(q, plan.holding)):
+        if (
+            request.intent != "switches"
+            or not plan.session.product_model
+            or not request.entities.channels
+        ):
+            return request
+        # Preserve the planner's mixed agenda for switch follow-ups.
+        if plan.holding != "debit":
+            return request
+        return
     if denied or URGENT.search(q) or ACTION.search(q):
         return
     label = re.search(r"(?:ending|ends in|last four|अंतिम) (?:in )?(\d{4})", q)
@@ -140,6 +157,12 @@ def card_question(s, q):
         return s.send(Request(intent="card_labels"))
     if s.pending or s.awaiting or s.labels:
         return
+    if (
+        not s.product_model
+        and not s.duration
+        and not re.search(r"not sure|uncertain|पता नहीं|temporar|अस्थायी", q)
+    ):
+        return
     if s.card and re.fullmatch(
         r"(?:the |my |mera |मेरा )?(?:debit|credit|डेबिट|क्रेडिट)(?: card| कार्ड| wala| वाला| please|[.?!। ])*",
         q,
@@ -228,6 +251,10 @@ def servicing(q, holding):
     from control.capabilities import EMI, LOAN
     from dialogue.questions import PRIVATE
 
+    if re.search(r"balance|बैलेंस", q) and re.search(r"payout|proceeds|मिलेंगे", q):
+        return
+    if re.search(r"discount|maximum|eligibility|processing|documents?|दस्तावेज", q):
+        return
     fd = re.search(r"\bfds?\b|fixed deposits?|एफडी|सावधि जमा", q)
     if re.search(
         r"policy|eligib|compare|would earn|tenure|if i open|new fd|premature|penalt|prospective|conversion|instant emi|नया|खोलना|जुर्माना",
@@ -269,7 +296,7 @@ def servicing(q, holding):
                 return "loan_charges" if PRIVATE.search(q) else None
             return "emi_failure"
         if re.search(
-            r"how many|remaining|count|left|कितनी.{0,20}(?:भर|चुक|बाकी|बची)|baaki|baki|kitni.{0,20}(?:bhar|chuka)",
+            r"how many|remaining|\bcount\b|left|कितनी.{0,20}(?:भर|चुक|बाकी|बची)|baaki|baki|kitni.{0,20}(?:bhar|chuka)",
             q,
         ):
             return "emi_counts"
@@ -325,8 +352,8 @@ def missing(lang, kind):
     en, hi = MISSING[kind]
     return say(
         lang,
-        "read",
-        f"The {en} is not on file.",
+        "handoff" if kind == "fd_payout" else "read",
+        f"I have no record of the {en}.",
         f"{hi} दर्ज नहीं है।",
         f"{en} record mein nahi hai.",
         "Deposits" if kind.startswith("fd_") else "Loans",
@@ -335,7 +362,7 @@ def missing(lang, kind):
 
 def credit_read(q, holding):
     if re.search(
-        r"fees?|charges?|interest|rate|apply|eligib|penalt|emi|loans?|शुल्क|ब्याज|लोन|किस्त|reward|cashback|document",
+        r"fees?|charges?|interest|\brate\b|apply|eligib|penalt|emi|loans?|शुल्क|ब्याज|लोन|किस्त|reward|cashback|document",
         q,
     ):
         return
@@ -354,6 +381,10 @@ def credit_read(q, holding):
     if re.search(r"minimum (?:amount )?due|न्यूनतम देय", q):
         return "cc_dues"
     if re.search(r"credit card|क्रेडिट कार्ड", q) or holding == "credit":
+        if re.search(r"first|पहले|pehle|pehlay", q) and re.search(
+            "due|तारीख|when|date|kab", q
+        ):
+            return "due_first"
         when = re.search(r"when|date|deadline|कब|तारीख|kab", q)
         if (
             when
@@ -365,3 +396,47 @@ def credit_read(q, holding):
             r"outstanding|owe|dues?|pay|बकाया|भुगतान|चुकाना|भरना", q
         ) and re.search(r"my|i |मुझे|मेर|meri|mera|mere|this month|इस महीने|due", q):
             return "cc_payment"
+
+
+def selection(q, holding):
+    from app.contracts import Entities
+    from dialogue.actions import CHANNELS
+
+    if re.search(
+        "international|domestic|abroad|contactless|fees?|limits?|cashback|rewards?|eligib|विदेश|शुल्क|सीमा",
+        q,
+    ):
+        return
+    channels = [k.lower() for k, p in CHANNELS.items() if re.search(p, q)]
+    if re.search("swipe|shops?|दुकान", q) and "pos" not in channels:
+        channels.append("pos")
+    read = re.search(
+        r"status|currently|are .*enabled|is .*enabled|enabled|disabled|before|पहले|चालू है|बंद है|work|chalega|what about|settings",
+        q,
+    )
+    if (
+        read
+        and not re.search(r"credit|क्रेडिट|block|ब्लॉक|\d{4}", q)
+        and (channels or re.search(r"transactions?|switches|controls|settings", q))
+        and (holding == "debit" or re.search("debit|card|कार्ड|डेबिट|before|पहले", q))
+    ):
+        if channels == ["pos"] and re.search("declin|fail|असफल", q):
+            return Request(intent="pos_status")
+        return Request(
+            intent="switches", entities=Entities(channels=tuple(channels) or None)
+        )
+    if not re.search(r"balance|बैलेंस|पैसे", q) or re.search(
+        "loan|fd|card|credit|emi|minimum|average|लोन|कार्ड|न्यूनतम|किस्त", q
+    ):
+        return
+    labels = re.findall(r"(?<!\d)\d{4}(?!\d)", q)
+    if labels and re.search("ending|last four|अंतिम|वाले|वाला|खत्म", q):
+        if len(labels) == 1 or re.search(r"sorry|instead|actually|meant|नहीं|मतलब", q):
+            return Request(intent="balance", entities=Entities(last4=labels[-1]))
+        return Request(intent="balance")
+    if re.search(r"both|दोनों|dono|separately|अलग", q) and re.search("accounts?|खात", q):
+        return Request(intent="balances")
+    if re.search("second|secondary|दूसर|doosr", q) and re.search(
+        "pending|charge|लंबित", q
+    ):
+        return Request(intent="secondary_balance", entities=Entities(slot=2))

@@ -49,7 +49,7 @@ def test_foreign_and_missing_are_identical(caller, db, product, query, monkeypat
         assert call.step(call.cursor, "turn", query + label)["kind"] == "verify"
         view = call.step(call.cursor, "verify", caller.entry.code)
         assert (
-            view["kind"] == "handoff"
+            view["kind"] == ("clarify" if product == "savings_labels" else "handoff")
             and not view["label"]
             and label not in view["text"]
         )
@@ -58,7 +58,10 @@ def test_foreign_and_missing_are_identical(caller, db, product, query, monkeypat
             "SELECT event,reason FROM audit_event WHERE call_id=%s",
             (call.ids["call_id"],),
         ).fetchall()
-        assert ("dialogue", "owner") in events
+        if product == "savings_labels":
+            assert all(v in view["text"] for v in mine) and view["protected_speech"]
+        else:
+            assert ("dialogue", "owner") in events
         assert all(e != "bank_call" for e, _ in events)
     assert replies[0] == replies[1]
 

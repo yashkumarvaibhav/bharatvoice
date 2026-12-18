@@ -156,6 +156,30 @@ def formatted(lang, request, decision):
         return format(v, "f").removesuffix(".00")
 
     try:
+        if kind == "balances":
+            values = []
+            for item in fields["accounts"]:
+                if not re.fullmatch("[0-9]{4}", item["last4"]) or not re.fullmatch(
+                    r"\d+(?:\.\d+)?", str(item["balance"])
+                ):
+                    raise ValueError
+                values.append(f"{item['last4']} ₹{item['balance']}")
+            text = ", ".join(values)
+            return read(
+                "Account endings and balances. " + text,
+                "खातों के अंतिम अंक और बैलेंस। " + text,
+                "Account endings aur balances. " + text,
+            )
+        if kind == "secondary_balance":
+            amount = number("balance")
+            return say(
+                lang,
+                "read",
+                f"Second account ₹{amount}. Pending charges aren't on file.",
+                f"दूसरे खाते में ₹{amount}। लंबित शुल्क दर्ज नहीं हैं।",
+                f"Doosre account mein ₹{amount}. Pending charges record mein nahi hain.",
+                "Accounts",
+            )
         if kind == "products":
 
             def masked(label):
@@ -349,6 +373,15 @@ def formatted(lang, request, decision):
             ]
             if flags:
                 text = ", ".join(flags)
+                if kind == "pos_status":
+                    return say(
+                        lang,
+                        "read",
+                        f"Debit card ending {label}. {text}. Decline reason unavailable.",
+                        f"डेबिट कार्ड {label}। {text}। वजह दर्ज नहीं है।",
+                        f"Debit card {label}. {text}. Decline reason nahi hai.",
+                        "Cards",
+                    )
                 return read(
                     f"Debit card ending {label}: {text}.",
                     f"डेबिट कार्ड {label} पर {text}।",

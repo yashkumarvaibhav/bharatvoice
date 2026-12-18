@@ -199,7 +199,7 @@ def lookup(q, today, slot, label):
     elif charge:
         category = "charge"
     elif re.search(
-        r"merchant|restaurant|store|shop|दुकान|successful|payment status|(?:paid|payment|purchase|transaction) .{0,45}(?:at|to) [a-z]",
+        r"merchant|restaurant|store|shop|दुकान|successful|payment status|(?:paid|payment|purchase|transaction) .{0,45}\b(?:at|to) [a-z]",
         q,
     ) and (txn or amount or re.search("payment|paid", q)):
         return Request(intent="merchant_status")

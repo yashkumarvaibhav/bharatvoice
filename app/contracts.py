@@ -117,6 +117,9 @@ class Closed(BaseModel):
 class Entities(Closed):
     last4: Last4 | None = None
     slot: StrictInt | None = Field(None, ge=1, le=3)
+    channels: tuple[Literal["pos", "atm", "ecom"], ...] | None = Field(
+        None, min_length=1, max_length=3
+    )
     direction: Literal["Credit", "Debit"] | None = None
     start: date | None = None
     end: date | None = None

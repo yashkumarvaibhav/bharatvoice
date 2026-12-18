@@ -69,7 +69,7 @@ def test_disputes_before_disclosure(ask, db, text, issue):
 
 
 def test_pause_reissues_binding(ask, db):
-    assert ask("My card is gone, block it")["kind"] == "clarify"
+    assert ask("My card is gone, temporarily block it")["kind"] == "clarify"
     assert ask("Debit card")["kind"] == "confirm"
     old = ask.call.binding
     pause = ask("Wait, which card will you block?")
@@ -129,3 +129,16 @@ def test_card_dues(ask, verified):
     for k in ("cc_outstanding", "cc_due"):
         assert str(fields[k]) in result["text"]
     assert "minimum" in result["text"]
+
+
+def test_target_and_priority(ask, verified):
+    due = verified.propose("due_first").fields["cc_due"]
+    r = ask("My credit card balance, actually due date first please")
+    assert str(due) in r["text"] and "₹" not in r["text"]
+    r = ask("Savings account ending 0001, sorry ending 9999 balance")
+    assert r["kind"] == "clarify" and all(x in r["text"] for x in ("0001", "0002"))
+    assert "9999" not in r["text"]
+    assert "0002" in ask("second")["text"]
+    assert ask("Show both savings account balances")["text"].count("₹") == 2
+    r = ask("ATM and POS status on my debit card?")
+    assert "POS" in r["text"] and "ATM" in r["text"] and "ECOM" not in r["text"]

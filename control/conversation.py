@@ -712,6 +712,18 @@ class Conversation:
             self.account_label = request.entities.last4
         elif request.intent != "personal_gap":
             self.holding = "loan"
+        if request.intent == "switches":
+            from dialogue.personal import selection
+
+            narrow = selection(self.caller if self.planned else q, "debit")
+            if narrow and narrow.intent == "switches":
+                request = request.model_copy(
+                    update={
+                        "entities": request.entities.model_copy(
+                            update={"channels": narrow.entities.channels}
+                        )
+                    }
+                )
         if self.planned:
             return s.send(request)
         s.planned_read = request
@@ -795,7 +807,11 @@ class Conversation:
                     self.unresolved.append(item)
                     if s.product_model:
                         item.outcome = "offered"
-                    if len(self.items) == 1 and not item.checked and not self.planned:
+                    if (
+                        len(self.items) == 1
+                        and not item.checked
+                        and (not self.planned or self.local_read)
+                    ):
                         return reply
                     continue
             if reply.kind == "verify" and s.awaiting and s.active:

@@ -26,6 +26,8 @@ def _valid_shape(p):
         allowed.add("last4")
     if intent in reads.HISTORY | {"upcoming"}:
         allowed.update(("start", "end"))
+    if intent == "switches":
+        allowed.add("channels")
     if intent == "transactions":
         allowed.update(("above", "direction", "amount", "category", "latest"))
     if intent == "large_transactions":
@@ -138,7 +140,14 @@ class Control:
                 outcome = facts("fd_identifier")
             elif p.entities.last4 and not self._owns_label(p):
                 # Identical decision for foreign and absent labels.
-                outcome = result("NOT_FOUND")
+                if p.intent == "balance":
+                    labels = self.conn.execute(
+                        "SELECT last4 FROM savings_labels JOIN keypad_credential USING(cif) WHERE customer_id=%s ORDER BY slot",
+                        (p.customer_id,),
+                    )
+                    outcome = result("CHOOSE_ACCOUNT", labels=[v for (v,) in labels])
+                else:
+                    outcome = result("NOT_FOUND")
             else:
                 outcome = self._read(p)
             return self._decision(call, outcome)
