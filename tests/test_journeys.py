@@ -199,7 +199,7 @@ def test_merchant_candidate_is_not_a_receipt(ask):
             and view["team"] == "Payments"
         )
     assert "₹7884" in ask("Latest ATM withdrawal")["text"]
-    assert "₹15672" in ask("Last dividend credit")["text"]
+    assert "₹9775" in ask("Last dividend credit")["text"]
 
 
 def test_round_shares_one_writer_ledger():

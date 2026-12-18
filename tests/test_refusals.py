@@ -103,4 +103,7 @@ def test_explicit_preference_and_ignored_target():
     assert s.turn("In Hindi please, tell me my wife's balance").language == "hi"
     assert not seen
     assert s.turn("Read the account ending 3421").reason == "owner"
-    assert seen[-1].entities.last4 == "3421"
+    assert [(r.intent, r.entities.last4) for r in seen] == [
+        ("balance", "3421"),
+        ("account_choices", None),
+    ]
