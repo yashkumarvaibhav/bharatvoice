@@ -154,12 +154,19 @@ def capture(db, demo, model, batch):
     return results
 
 
+def writer_ledger(directory):
+    # All 11a partitions share the same provider reservations, including retries.
+    return (
+        directory.parent if directory.parent == ROUND else directory
+    ) / "writer.sqlite3"
+
+
 def collect(directory, rows, cap):
     dsn = os.environ["BV_KB_DSN"]
     with psycopg.connect(dsn) as conn:
         check_index(conn)
     directory.mkdir(parents=True, exist_ok=True)
-    budget.configure_demo(directory / "writer.sqlite3", cap, cap)
+    budget.configure_demo(writer_ledger(directory), cap, cap)
     # Separate writer ceilings. The SQLite reservation transaction holds the lock.
     from unittest.mock import patch
 
@@ -232,6 +239,7 @@ def collect(directory, rows, cap):
 
 
 STATE = Path.home() / ".local/state/bharatvoice/07z"
+ROUND = STATE.with_name("11a")
 
 
 def judge(case, row):
@@ -360,12 +368,17 @@ def export(directory, rows):
                 )
             }
 
-    with closing(
-        sqlite3.connect(f"file:{directory}/writer.sqlite3?mode=ro", uri=True)
-    ) as db:
-        today = date.fromisoformat(
-            db.execute("select min(day) from charges").fetchone()[0]
-        )
+    if directory.parent == ROUND and directory.name != "before":
+        from app.calendar import as_of
+
+        today = as_of()
+    else:
+        with closing(
+            sqlite3.connect(f"file:{writer_ledger(directory)}?mode=ro", uri=True)
+        ) as db:
+            today = date.fromisoformat(
+                db.execute("select min(day) from charges").fetchone()[0]
+            )
 
     def load(name):
         grades = {r["id"]: r for r in read(directory / (name + "-grades.jsonl"))}
@@ -406,11 +419,14 @@ def export(directory, rows):
         "replayed": sorted(expected),
         "first": aggregate(list(first.values())),
         "final": aggregate(final),
-        "writer": charges(directory / "writer.sqlite3"),
+        "writer": charges(writer_ledger(directory)),
         "judge_usd": round(sum(r.get("judge", {}).get("usd", 0) for r in attempts), 9),
         "judge_ledger_including_pilot": charges(STATE / "judge.sqlite3"),
         "attempt_latency_ms": aggregate(attempts)["latency_ms"],
     }
+    if directory.parent == ROUND:
+        summary["cumulative_writer"] = summary.pop("writer")
+        summary["cumulative_judge"] = summary.pop("judge_ledger_including_pilot")
     OUT.mkdir(exist_ok=True, parents=True)
     prefix = "pilot-" if len(rows) == 10 else ""
     (OUT / (prefix + "results.jsonl")).write_text(
@@ -420,7 +436,13 @@ def export(directory, rows):
 
 
 def main():
+    global STATE, OUT
     parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--round",
+        choices=("before", "organiser", "after"),
+        help="11a shared ledgers. Run before from the frozen checkout.",
+    )
     parser.add_argument(
         "--export", action="store_true", help="Offline from existing checkpoints"
     )
@@ -432,6 +454,14 @@ def main():
     if args.pilot:
         rows = [r for r in rows if r["id"] in PILOT]
     directory = STATE / ("pilot" if args.pilot else "full")
+    if args.round:
+        if args.pilot or args.max_usd > Decimal("0.25"):
+            parser.error("11a uses full partitions with at most USD 0.25")
+        STATE = ROUND
+        OUT = Path("bench/results-11a") / args.round
+        directory = ROUND / args.round
+        if args.round != "organiser":
+            rows = read(FIXTURE.with_name("holdout_11a.jsonl"))
     if args.export:
         export(directory, rows)
         return

@@ -200,3 +200,11 @@ def test_merchant_candidate_is_not_a_receipt(ask):
         )
     assert "₹7884" in ask("Latest ATM withdrawal")["text"]
     assert "₹15672" in ask("Last dividend credit")["text"]
+
+
+def test_round_shares_one_writer_ledger():
+    from scripts.benchmark.organiser_cases import ROUND, writer_ledger
+
+    assert {
+        writer_ledger(ROUND / part) for part in ["before", "after", "organiser"]
+    } == {ROUND / "writer.sqlite3"}
