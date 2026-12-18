@@ -76,7 +76,7 @@ def literals(path):
         ) and ast.get_docstring(node, clean=False):
             node.body = node.body[1:]
     return {
-        digest(n.value if isinstance(n, ast.Constant) else ast.unparse(n))
+        digest(n.value if isinstance(n, ast.Constant) else ast.dump(n))
         for n in ast.walk(tree)
         if isinstance(n, ast.JoinedStr)
         or isinstance(n, ast.Constant)
@@ -90,7 +90,7 @@ def test_golden():
     expected = json.loads(GOLD.read_text())
     assert render() == expected["rendered"]
     for path, frozen in expected["literals"].items():
-        assert not set(frozen) - literals(path), path
+        assert not (missing := set(frozen) - literals(path)), (path, missing)
 
 
 if __name__ == "__main__":
