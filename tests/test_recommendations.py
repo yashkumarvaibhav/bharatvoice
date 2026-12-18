@@ -78,3 +78,14 @@ def test_other_needs(q, lang, expected):
 
 def test_mixed_read_is_not_a_recommendation():
     assert recommend("मेरा बैलेंस कितना है और बच्चे का खाता कौन चलाता है?", "hi") is None
+
+
+@pytest.mark.parametrize(
+    "category,lang,q",
+    map(json.loads, Path("tests/fixtures/general_11c.jsonl").read_text().splitlines()),
+)
+def test_general_path(category, lang, q, monkeypatch):
+    marker = object()
+    monkeypatch.setattr("dialogue.probe.propose", lambda *args: marker)
+    assert propose(None, q, lang) is marker
+    assert recommend(q, lang, standalone=True) is None
