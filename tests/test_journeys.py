@@ -848,3 +848,72 @@ def test_summary_does_not_override_refusals(local_only):
     ):
         assert not local_only(q)["protected_speech"]
         assert not local_only.call.proof
+
+
+@pytest.mark.parametrize(
+    "lang,public,personal,gap",
+    [
+        (
+            "hi",
+            "पहले बताइए क्या ₹100 से म्यूचुअल फंड शुरू कर सकती हूँ",
+            "मेरे कार्ड का बिल",
+            "मैटरनिटी की वेटिंग पीरियड क्या है",
+        ),
+        (
+            "en",
+            "Can I start a mutual fund with ₹100",
+            "my credit card bill",
+            "the maternity waiting period",
+        ),
+        (
+            "hinglish",
+            "Pehle mutual fund ₹100 se start kar sakte hain kya",
+            "mera card bill",
+            "maternity waiting period kitna hai",
+        ),
+    ],
+)
+def test_mixed_public_evidence_before_keypad(
+    ask, caller, monkeypatch, lang, public, personal, gap
+):
+    from dialogue.llm import Model
+    from dialogue.session import redact
+
+    call = ask.call
+    call.session.language = lang
+    call.session.provider = Model("openai")
+    call.session.cascade = True
+
+    def complete(*args):
+        return {
+            "parts": [
+                {
+                    "question": redact(personal),
+                    "type": "personal",
+                    "personal_field": "cc_payment",
+                },
+                {
+                    "question": redact(public),
+                    "type": "public",
+                    "claims": [{"row_id": "mf-p14:1"}],
+                },
+                {
+                    "question": redact(gap),
+                    "type": "not_in_kb",
+                    "team": "Investments & Insurance",
+                },
+            ]
+        }
+
+    monkeypatch.setattr("dialogue.generation.completion", complete)
+    q = f"{public} — {personal} + {gap}?"
+    start = call.step(call.cursor, "turn", q)
+    assert start["kind"] == "verify" and not start["protected_speech"], start["text"]
+    assert "100" in start["text"] and "mf-p14" in {p["id"] for p in start["sources"]}, (
+        start["text"]
+    )
+    assert start["text"].index("100") < start["text"].index(
+        "कीपैड" if lang == "hi" else "keypad"
+    )
+    end = call.step(call.cursor, "verify", caller.entry.code)
+    assert end["protected_speech"] and call.plan.last_read == "cc_payment"

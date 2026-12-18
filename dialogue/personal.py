@@ -12,7 +12,7 @@ from dialogue.session import Request
 # mixed turns. A possessive, date or rupee figure alone isn't a ledger cue.
 TERMS = re.compile(
     r"\b(?:fees?|charges?|pricing|tariffs?|rates?|limits?|costs?|polic(?:y|ies)|rules?|penalt\w*|waivers?|markup|eligib\w*|benefits?|conditions?|discounts?|offers?|insurance|coverage|tenure|minimum balance|minimum domestic|kyc|lockers?|mutual funds?|sip|rd|recurring deposit|outward|inward|cooling period|options?|per transaction)\b"
-    r"|शुल्क|चार्ज|फीस|सीमा|लिमिट|लागत|बीमा|पॉलिसी|नियम|जुर्माना|लॉकर|पात्रता|कम से कम|विकल्प|बिना|अधिकतम|न्यूनतम बैलेंस"
+    r"|म्यूचु?अल फंड|म्यूचुअल|म्युचुअल|मातृत्व|मैटरनिटी|प्रतीक्षा अवधि|वेटिंग पीरियड|maternity|waiting period|शुल्क|चार्ज|फीस|सीमा|लिमिट|लागत|बीमा|पॉलिसी|नियम|जुर्माना|लॉकर|पात्रता|कम से कम|विकल्प|बिना|अधिकतम|न्यूनतम बैलेंस"
 )
 RECORD = re.compile(
     r"\b(?:credited|debited|deducted|received|paid|sent|posted|spent|failed|declined|yesterday|today|latest|recent|last|actual|outstanding|history|ending|remaining|enabled|disabled|status|switches|used|aakhri|akhri|kal|kat|kata|aaye|aayi|mile)\b"
@@ -875,7 +875,9 @@ def personal_parts(q, plan):
 
     if forbidden(q) or ACTION.search(q) or URGENT.search(q):
         return []
-    if re.search(r"actually|sorry|instead|first please|pehle|पहले|नहीं|\bnot\b", q):
+    if re.search(r"actually|sorry|instead|नहीं|\bnot\b", q):
+        return []
+    if re.search(r"first please|pehle|पहले", q) and not TERMS.search(q):
         return []
     # Resolve one scoped enquiry as a whole before splitting its background,
     # lists of products or references to a preceding payment.
@@ -901,7 +903,7 @@ def personal_parts(q, plan):
     parts = [
         x.strip(" ?.।")
         for x in re.split(
-            r"\b(?:and then|and|then|aur|phir|also)\b|और|फिर|[?।;+]|,(?!\d)|(?<!\d)\.(?=\s)",
+            r"\b(?:and then|and|then|aur|phir|also)\b|और|फिर|साथ ही|इसके बाद|[?।;+–—]|,(?!\d)|(?<!\d)\.(?=\s)",
             q,
         )
         if x.strip(" ?.।")
@@ -913,6 +915,8 @@ def personal_parts(q, plan):
         return []
     requests = []
     for part in parts:
+        if re.fullmatch(r"please|पहले|फिर|बताइए|बताओ|साथ में|lastly|finally|pehle", part):
+            continue
         if (
             TERMS.search(part)
             and published(part, plan)
