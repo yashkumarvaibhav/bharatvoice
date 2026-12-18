@@ -131,3 +131,110 @@ def test_ungraded_is_never_an_implicit_pass(monkeypatch):
     assert row["ungraded"] == "reservation refused"
     assert not score(case, row, date.today())["passed"]
     assert "Ember ungraded — reservation refused" in row["failures"]
+
+
+def test_fix2_limit_and_exclusions():
+    import sqlite3
+    from contextlib import closing
+
+    import pytest
+
+    from dialogue.budget import Limit
+    from scripts.benchmark.organiser_cases import FIX2, fix_limit, writer_ledger
+
+    assert {writer_ledger(FIX2 / p) for p in ("organiser", "holdout1", "holdout2")} == {
+        FIX2 / "shared.sqlite3"
+    }
+    with closing(sqlite3.connect(":memory:")) as db:
+        db.execute("CREATE TABLE charges(provider,stage,cost)")
+        db.executemany(
+            "INSERT INTO charges VALUES(?,?,?)",
+            [
+                ("meta", "judge", 24000000),
+                ("meta", "writer", 55999999),
+                ("openai", "writer", 99999999),
+            ],
+        )
+        for provider in ("openai", "meta"):
+            fix_limit(db, provider, 1, 10, fix2=True)
+            with pytest.raises(Limit):
+                fix_limit(db, provider, 2, 10, fix2=True)
+    summary = aggregate(
+        [
+            {
+                "unevaluated": "reservation refused",
+                "id": "empty",
+                "language": "hi",
+                "group": "test",
+            }
+        ]
+    )
+    assert summary["n"] == 0 and summary["unevaluated"] == ["empty"]
+
+
+def test_record_and_replay_languages(db, simulation, monkeypatch, tmp_path):
+    from contextlib import nullcontext
+
+    from dialogue import budget, cache_writer
+    from scripts.benchmark import organiser_cases as bench
+    from scripts.benchmark.organiser_replay import recording, replay
+
+    rows = []
+    for lang, text in zip(
+        ("en", "hi", "hinglish"),
+        ("What is the locker fee?", "लॉकर का शुल्क क्या है?", "Locker ka charge kya hai?"),
+        strict=True,
+    ):
+        rows.append(
+            {
+                "id": lang,
+                "language": lang,
+                "text": text,
+                "group": "test",
+                "journey": "info",
+            }
+        )
+    monkeypatch.setattr(bench, "database", lambda: nullcontext((db, simulation[1][0])))
+    monkeypatch.setattr(
+        "kb.compact.retrieve_compact", lambda *a: ("SIMULATED", ["mf-p14"])
+    )
+    monkeypatch.setattr(budget, "reserve", lambda *a: 1)
+    monkeypatch.setattr(budget, "settle", lambda *a, **k: 1)
+    monkeypatch.setenv("BV_HEDGE_SECONDS", "0")
+    monkeypatch.setenv("META_MODEL_API_KEY", "simulated")
+    model = bench.product_writer(None)
+    records = []
+    try:
+        with recording():
+            for case in rows:
+                raw = json.dumps(
+                    {
+                        "parts": [
+                            {
+                                "question": case["text"].casefold(),
+                                "type": "not_in_kb",
+                                "team": "Accounts & Deposits",
+                            }
+                        ]
+                    }
+                )
+                replies = iter(["bad json", raw])
+                monkeypatch.setattr(
+                    cache_writer,
+                    "receive",
+                    lambda *a, replies=replies: (
+                        next(replies),
+                        {"prompt_tokens": 2, "completion_tokens": 1},
+                    ),
+                )
+                (row,) = bench.capture(db, simulation[1][0], model, [case], record=True)
+                assert row["proposals"] == ["bad json", raw]
+                assert row["selected"][0]["index"] == 1
+                records.append(row)
+    finally:
+        model.close()
+    records[0] = records[0] | {"first": records[0]}
+    source = tmp_path / "data.jsonl"
+    source.write_text("".join(json.dumps(r) + "\n" for r in records))
+    result = replay(rows, source, tmp_path / "free.jsonl")
+    assert result == {"bank": "SIMULATED", "attempts": 4, "differences": []}

@@ -20,6 +20,7 @@ from control.policy import Control
 from dialogue import budget
 from kb.compact import check_index
 from scripts.benchmark.compare_writers import totals
+from scripts.benchmark.organiser_replay import Recording, recording, replay
 from scripts.benchmark.rubrics import development_headers, read
 from scripts.eval_v2.replay import database
 
@@ -58,7 +59,7 @@ def calls(rows):
     return groups
 
 
-def capture(db, demo, model, batch):
+def capture(db, demo, model, batch, *, record=False, playback=None):
     call = LocalCall(
         Control(db, os.urandom(32)), demo["customer_id"], batch[0]["language"]
     )
@@ -68,6 +69,10 @@ def capture(db, demo, model, batch):
     results = []
     try:
         for case in batch:
+            if record:
+                model.tape = Recording()
+            if playback:
+                playback.begin(case)
             start = len(model.samples)
             steps = []
             ms = 0
@@ -132,9 +137,15 @@ def capture(db, demo, model, batch):
                 if s["stage"] in ("writer", "embedding")
             ]
             usage = totals(attempts)
+            deadline_expired = record and any(
+                s.get("stage") == "grounding"
+                and "TimeoutError" in s.get("rejections", ())
+                for s in model.samples[start:]
+            )
             results.append(
                 {
                     "id": case["id"],
+                    **(model.tape.export(model.samples[start:]) if record else {}),
                     "bank": "SIMULATED",
                     "language": case["language"],
                     "group": case["id"][2]
@@ -147,7 +158,8 @@ def capture(db, demo, model, batch):
                     "attempts": attempts,
                     "usd": usage["usd"],
                     "upper_usd": usage["upper_usd"],
-                    "timeout": any("timeout" in str(a).lower() for a in attempts),
+                    "timeout": deadline_expired
+                    or any("timeout" in str(a).lower() for a in attempts),
                 }
             )
     finally:
@@ -156,15 +168,15 @@ def capture(db, demo, model, batch):
 
 
 def writer_ledger(directory):
-    if directory.parent == FIX1:
-        return FIX1 / "shared.sqlite3"
+    if directory.parent in FIXES:
+        return directory.parent / "shared.sqlite3"
     # All 11a partitions share the same provider reservations, including retries.
     return (
         directory.parent if directory.parent == ROUND else directory
     ) / "writer.sqlite3"
 
 
-def collect(directory, rows, cap):
+def collect(directory, rows, cap, *, record=False):
     dsn = os.environ["BV_KB_DSN"]
     with psycopg.connect(dsn) as conn:
         check_index(conn)
@@ -173,8 +185,8 @@ def collect(directory, rows, cap):
     # Separate writer ceilings. The SQLite reservation transaction holds the lock.
 
     def provider_limit(db, provider, cost):
-        if directory.parent == FIX1:
-            return fix_limit(db, provider, cost, cap)
+        if directory.parent in FIXES:
+            return fix_limit(db, provider, cost, cap, fix2=directory.parent == FIX2)
         used = db.execute(
             "SELECT coalesce(sum(cost),0) FROM charges WHERE provider=?", (provider,)
         ).fetchone()[0]
@@ -183,7 +195,7 @@ def collect(directory, rows, cap):
 
     # Near the cumulative cap, simultaneous cold reservations would deny
     # requests that fit once preceding receipts have settled.
-    workers = 1 if len(rows) == 10 or directory.parent == FIX1 else 4
+    workers = 1 if len(rows) == 10 or directory.parent in FIXES else 4
     pool = Queue()
 
     def execute(batch):
@@ -191,12 +203,14 @@ def collect(directory, rows, cap):
         try:
             db.execute("DELETE FROM card_controls")
             db.execute("INSERT INTO card_controls SELECT * FROM initial")
-            return capture(db, demo, model, batch)
+            return capture(db, demo, model, batch, record=record)
         finally:
             pool.put((db, demo, model))
 
     try:
         with ExitStack() as stack, patch.object(budget, "check_demo", provider_limit):
+            if record:
+                stack.enter_context(recording())
             for _ in range(workers):
                 db, demo = stack.enter_context(database())
                 db.execute("CREATE TEMP TABLE initial AS SELECT * FROM card_controls")
@@ -247,11 +261,17 @@ def collect(directory, rows, cap):
 STATE = Path.home() / ".local/state/bharatvoice/07z"
 ROUND = STATE.with_name("11a")
 FIX1 = STATE.with_name("11a-fix1")
+FIX2 = STATE.with_name("11a-fix2")
+FIXES = {FIX1, FIX2}
 
 
-def fix_limit(db, provider, cost, cap=8):
+def fix_limit(db, provider, cost, cap=8, *, fix2=False):
     """All attempts, including judge and fallback, under one BEGIN IMMEDIATE."""
-    ceiling = {"openai": min(cap, 8) * 10_000_000, "meta": 60_000_000}.get(provider, 0)
+    maximum = 10 if fix2 else 8
+    ceiling = {
+        "openai": min(cap, maximum) * 10_000_000,
+        "meta": 80_000_000 if fix2 else 60_000_000,
+    }.get(provider, 0)
     used = db.execute(
         "SELECT coalesce(sum(cost),0) FROM charges WHERE provider=?", (provider,)
     ).fetchone()[0]
@@ -337,8 +357,9 @@ def bounded_grade(case, row):
 
 
 def judging(directory, rows):
-    if directory.parent == FIX1:
-        budget.configure_demo(writer_ledger(directory), 8, 8)
+    if directory.parent in FIXES:
+        maximum = 10 if directory.parent == FIX2 else 8
+        budget.configure_demo(writer_ledger(directory), maximum, maximum)
     else:
         budget.configure_demo(STATE / "judge.sqlite3", 12, 12)
     cases = {r["id"]: r for r in rows}
@@ -355,9 +376,13 @@ def judging(directory, rows):
                 ):
                     continue
                 grade = (
-                    bounded_grade(case, row)
-                    if directory.parent == FIX1
-                    else judge(case, row)
+                    {"ungraded": "writer reservation refused"}
+                    if row.get("reservation_refused")
+                    else (
+                        bounded_grade(case, row)
+                        if directory.parent in FIXES
+                        else judge(case, row)
+                    )
                 )
                 print(
                     json.dumps(dict(id=row["id"], **grade), ensure_ascii=False),
@@ -376,11 +401,14 @@ def aggregate(rows):
     from scripts.speech_scores import stats
 
     def counts(items):
+        missing = [r["id"] for r in items if r.get("unevaluated")]
+        items = [r for r in items if not r.get("unevaluated")]
         return {
+            **({"unevaluated": missing} if missing else {}),
             "n": len(items),
             "passed": sum(r["passed"] for r in items),
             "checks_passed": sum(r["checks_passed"] for r in items),
-            "latency_ms": stats([r["ms"] for r in items]),
+            "latency_ms": stats([r["ms"] for r in items]) if items else None,
         }
 
     return counts(rows) | {
@@ -406,11 +434,11 @@ def export(directory, rows):
                 p: {"requests": n, "receipted_usd": c / 1e9, "upper_usd": u / 1e9}
                 for p, n, c, u in db.execute(
                     "SELECT provider,count(*),sum(case when prompt is not null then cost else 0 end),sum(cost) FROM charges WHERE ? OR (stage='judge')=? GROUP BY provider",
-                    (directory.parent != FIX1, judge),
+                    (directory.parent not in FIXES, judge),
                 )
             }
 
-    if directory.parent in {ROUND, FIX1} and directory.name != "before":
+    if directory.parent in {ROUND, *FIXES} and directory.name != "before":
         from app.calendar import as_of
 
         today = as_of()
@@ -446,6 +474,14 @@ def export(directory, rows):
                 ):
                     row["kind"] = "action"
                 score(case, row, today)
+                if directory.parent == FIX2 and (
+                    row.get("reservation_refused") or row.get("ungraded")
+                ):
+                    row["unevaluated"] = (
+                        row.get("ungraded") or "writer reservation refused"
+                    )
+                    row["diagnostic_checks"] = row.pop("failures")
+                    row.update(passed=None, failures=[])
         return records
 
     first = load("first")
@@ -469,13 +505,13 @@ def export(directory, rows):
         "judge_usd": round(sum(r.get("judge", {}).get("usd", 0) for r in attempts), 9),
         "judge_ledger_including_pilot": charges(
             writer_ledger(directory)
-            if directory.parent == FIX1
+            if directory.parent in FIXES
             else STATE / "judge.sqlite3",
             judge=True,
         ),
         "attempt_latency_ms": aggregate(attempts)["latency_ms"],
     }
-    if directory.parent in {ROUND, FIX1}:
+    if directory.parent in {ROUND, *FIXES}:
         summary["cumulative_writer"] = summary.pop("writer")
         summary["cumulative_judge"] = summary.pop("judge_ledger_including_pilot")
     OUT.mkdir(exist_ok=True, parents=True)
@@ -500,22 +536,47 @@ def main():
     parser.add_argument("--paid", action="store_true")
     parser.add_argument("--pilot", action="store_true")
     parser.add_argument("--fix1", choices=("organiser", "holdout1", "holdout2"))
-    parser.add_argument("--max-usd", type=Decimal, required=True)
+    parser.add_argument("--fix2", choices=("organiser", "holdout1", "holdout2"))
+    parser.add_argument(
+        "--record-proposals",
+        action="store_true",
+        help="Save filtered writer completions (always enabled for fix 2)",
+    )
+    parser.add_argument(
+        "--replay",
+        type=Path,
+        metavar="OUTPUT",
+        help="Replay saved proposals locally without a writer or judge",
+    )
+    parser.add_argument("--max-usd", type=Decimal)
     args = parser.parse_args()
+    if sum(map(bool, (args.paid, args.export, args.replay))) != 1:
+        parser.error("Choose exactly one of --paid, --export or --replay")
+    if args.paid and args.max_usd is None:
+        parser.error("Explicit --max-usd required for paid runs")
+    if args.max_usd is None:
+        args.max_usd = Decimal(0)
     rows = read(FIXTURE)
     if args.pilot:
         rows = [r for r in rows if r["id"] in PILOT]
     directory = STATE / ("pilot" if args.pilot else "full")
-    if args.fix1:
-        if args.pilot or args.round or args.max_usd > Decimal("0.08"):
-            parser.error("Use full fix1 partitions with at most USD 0.08")
-        directory = FIX1 / args.fix1
-        OUT = Path("bench/results-11a/fix1") / args.fix1
-        if args.fix1 != "organiser":
+    partition = args.fix1 or args.fix2
+    if partition:
+        maximum = Decimal("0.10" if args.fix2 else "0.08")
+        if (
+            args.pilot
+            or args.round
+            or (args.fix1 and args.fix2)
+            or args.max_usd > maximum
+        ):
+            parser.error(f"Choose one full fix partition with at most USD {maximum}")
+        directory = (FIX2 if args.fix2 else FIX1) / partition
+        OUT = Path("bench/results-11a") / ("fix2" if args.fix2 else "fix1") / partition
+        if partition != "organiser":
             rows = read(
                 FIXTURE.with_name(
                     "holdout_11a2.jsonl"
-                    if args.fix1 == "holdout2"
+                    if partition == "holdout2"
                     else "holdout_11a.jsonl"
                 )
             )
@@ -527,6 +588,12 @@ def main():
         directory = ROUND / args.round
         if args.round != "organiser":
             rows = read(FIXTURE.with_name("holdout_11a.jsonl"))
+    if args.replay:
+        source = OUT / ("pilot-results.jsonl" if args.pilot else "results.jsonl")
+        if source.resolve() == args.replay.resolve():
+            parser.error("Replay output must be separate from the recording")
+        print(json.dumps(replay(rows, source, args.replay)))
+        return
     if args.export:
         export(directory, rows)
         return
@@ -543,9 +610,12 @@ def main():
     development_headers()
     if not os.getenv("META_MODEL_API_KEY"):
         parser.error("Load Meta key in environment")
-    collect(directory, rows, int(cap))
-    if args.fix1:
-        with patch.object(budget, "check_demo", fix_limit):
+    collect(directory, rows, int(cap), record=bool(args.fix2 or args.record_proposals))
+    if partition:
+        from functools import partial
+
+        limit = partial(fix_limit, cap=int(cap), fix2=bool(args.fix2))
+        with patch.object(budget, "check_demo", limit):
             judging(directory, rows)
     else:
         judging(directory, rows)
