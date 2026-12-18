@@ -40,7 +40,7 @@ def personal_read(q, plan):
             r"(?:salary|वेतन|तनख्वाह) (?:account|खात|अकाउंट)|(?:salary|वेतन) वाला", q
         ):
             if not PRIVATE.search(q) or re.search(
-                r"open|minimum|features|fees?|charges?|recommend|suitab|prefer|better|best|choose|compare|options?|apply|fit for|खोल|बेहतर|उपयुक्त|चुन|सलाह|सुझा|शुल्क|फीस",
+                r"open|minimum|features|fees?|charges?|recommend|suit|prefer|better|best|choose|compare|options?|apply|fit for|खोल|बेहतर|उपयुक्त|चुन|सलाह|सुझा|शुल्क|फीस",
                 q,
             ):
                 return
