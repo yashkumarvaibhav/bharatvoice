@@ -48,6 +48,19 @@ def published(q, plan):
     from dialogue.questions import PRIVATE
     from dialogue.routing import public_followup
 
+    if (
+        re.search(r"\b(?:emi|emis|instal+ments?|kisht\w*)\b|ईएमआई|किस्त", q)
+        and re.search(r"cleared|settled|paid|success|कट गई|भुगतान हुआ|भर दी", q)
+        and not TERMS.search(q)
+    ):
+        return False
+    if (
+        re.search(r"\bfd\b|fixed deposit|एफडी|सावधि जमा", q)
+        and re.search(r"break|encash|clos|तोड़|बंद कर|todna|band kar|tod du", q)
+        and re.search(r"receive|proceeds|how much|मिल|kitn|mileg", q)
+        and not TERMS.search(q)
+    ):
+        return False
     if transfer_policy(q):
         return True
     # A specific assessed fee or a verified balance-maintenance enquiry
@@ -111,7 +124,7 @@ def published(q, plan):
     return bool(
         re.search(r"\b(?:upi|neft|imps|rtgs|salary|withdrawals?)\b|निकासी|जमा", q)
         and not re.search(
-            r"\b(?:debit|credit|history|payment|transactions?|this (?:week|month)|is (?:hafte|mahine)|my|mere|meri|mera|spend)\b|लेनदेन|इस महीने|मेरे|मेरी|खर्च|वेतन",
+            r"\b(?:debit|credit|history|payment|transactions?|this (?:week|month)|is (?:hafte|mahine)|my|mere|meri|mera|spend)\b|मेर[ाीे]|लेनदेन|इस महीने|मेरे|मेरी|खर्च|वेतन",
             q,
         )
     )
@@ -140,6 +153,15 @@ def personal_read(q, plan):
         and not URGENT.search(q)
         and not re.search(r"\b(block|enable|disable|cancel)\b|ब्लॉक", q)
     ):
+        if (
+            re.search(r"salary|वेतन|तनख्वाह|tankh?wa", q)
+            and re.search(r"accounts?|खात|अकाउंट|kha?at", q)
+            and re.search(r"balance|money|पैस|बैलेंस|paise|शेष", q)
+            and not re.search(
+                r"minimum|maintain|recommend|suggest|open|eligib|खोल|सुझा", q
+            )
+        ):
+            return Request(intent="salary_labels")
         # Product selection and published prices must never trigger a label lookup.
         if re.search(
             r"(?:salary|वेतन|तनख्वाह) (?:account|खात|अकाउंट)|(?:salary|वेतन) वाला", q
@@ -367,33 +389,20 @@ def relationship(q, today):
     from app.contracts import Entities
     from dialogue.questions import PRIVATE
 
-    if not (PRIVATE.search(q) or re.search(r"give me|tell me|milakar|मिलाकर|कुल|मुझे", q)):
-        return
-    families = sum(
-        bool(re.search(pattern, q))
-        for pattern in (
-            r"accounts?|savings?|खात|बचत",
-            r"\bfds?\b|deposits?|एफडी|जमा",
-            r"loans?|लोन|ऋण",
-            r"cards?|कार्ड",
-        )
-    )
-    if (
-        families >= 2
-        and re.search(
-            r"which|what .*have|list|do i (?:have|hold)|कौन|kaun|kons[ae]|किन", q
-        )
-        and not re.search(
-            r"balance|amount|total|due|status|rate|interest|fees?|charges?|बैलेंस|कुल|ब्याज|शुल्क",
+    if not (
+        PRIVATE.search(q)
+        or re.search(
+            r"give me|tell me|do i (?:have|hold)|i hold|milakar|मिलाकर|कुल|मुझे|upcoming payments|अगले सात|agle saat",
             q,
         )
     ):
-        return Request(intent="products")
+        return
     if re.search(r"inactive|dormant|निष्क्रिय", q):
         return Request(intent="inactive")
     if re.search(
-        r"(?:next|अगले|agle) (?:seven|7|सात|saat) (?:days|दिन|din)", q
-    ) and re.search("payment|matur|due|bill|emi|किस्त|भुगतान", q):
+        r"(?:next|अगले|agle) (?:seven|7|सात|saat) (?:days|दिन|din)|upcoming payments|आगामी भुगतान",
+        q,
+    ) and re.search("payment|matur|due|bill|emi|किस्त|भुगतान|देय", q):
         return Request(
             intent="upcoming",
             entities=Entities(
@@ -410,21 +419,44 @@ def relationship(q, today):
         r"financial|amount|balance|mask|number|वित्तीय|राशि|नंबर|रकम", q
     ):
         return Request(intent="masked_summary")
-    if re.search(
-        r"holdings|portfolio|relationship summary|products|प्रोडक्ट|उत्पाद|संबंध", q
-    ) and re.search(r"have|hold|my |mere|meri|summary|मेरे|मेरी|सारांश", q):
-        return Request(intent="products")
-    if re.search(r"total deposits?|कुल जमा", q) or (
+    if re.search(r"total deposits?|deposit total|कुल जमा", q) or (
         re.search(r"savings?|बचत", q)
         and re.search(r"\bfds?\b|fixed deposits?|सावधि|एफडी", q)
         and re.search(
-            r"combined|total|across|together|add |मिलाकर|जोड़|कुल|jod|mila ?ke|mila ?kar",
+            r"combined|total|across|together|add |how much|मिलाकर|जोड़|कुल|jod|mila ?ke|mila ?kar",
             q,
         )
     ):
         return Request(
             intent="deposits_loans" if re.search("loan|ऋण|लोन", q) else "deposits"
         )
+
+    families = sum(
+        bool(re.search(pattern, q))
+        for pattern in (
+            r"accounts?|savings?|खात|बचत",
+            r"\bfds?\b|deposits?|एफडी|जमा",
+            r"loans?|लोन|ऋण",
+            r"cards?|कार्ड",
+        )
+    )
+    if (
+        families >= 2
+        and re.search(
+            r"which|what .*have|list|do i (?:have|hold)|i hold|कौन|kaun|kons[ae]|किन", q
+        )
+        and not re.search(
+            r"balance|amount|money|total|due|payment|status|matur|कितन|भुगतान|rate|interest|fees?|charges?|बैलेंस|कुल|ब्याज|शुल्क",
+            q,
+        )
+    ):
+        return Request(intent="products")
+    if re.search(
+        r"holdings|portfolio|relationship summary|products|प्रोडक्ट|उत्पाद|संबंध", q
+    ) and re.search(
+        r"what|which|have|list|holdings|summary|overview|कौन|kaun|सारांश", q
+    ):
+        return Request(intent="products")
 
 
 def servicing(q, holding):
@@ -438,7 +470,7 @@ def servicing(q, holding):
         return
     fd = re.search(r"\bfds?\b|fixed deposits?|एफडी|सावधि जमा", q)
     if re.search(
-        r"policy|eligib|compare|would earn|tenure|if i open|new fd|premature|penalt|prospective|conversion|instant emi|नया|खोलना|जुर्माना",
+        r"policy|eligib|compare|would earn|tenure|if i open|new fd|penalt|prospective|conversion|instant emi|नया|खोलना|जुर्माना",
         q,
     ):
         return
@@ -451,7 +483,9 @@ def servicing(q, holding):
             r"auto|अपने आप|will|instruction|set|status|मेरी|my|हो|hai", q
         ):
             return "fd_renewal"
-        if re.search(r"break|तोड़|encash", q) and re.search("receive|मिल|my|this", q):
+        if re.search(
+            r"break|तोड़|encash|clos|बंद कर|todna|band kar|tod du", q
+        ) and re.search("receive|मिल|my|this|मेरी|how much|kitn|mileg", q):
             return "fd_break"
         if re.search(r"active|चालू|सक्रिय", q) and re.search(
             "made|करवाई|my|मेरी|existing", q
@@ -486,7 +520,9 @@ def servicing(q, holding):
         )
     ):
         return "emi_remaining"
-    if holding == "loan" and not re.search("card|कार्ड|account|खात|fd|एफडी", q):
+    if holding == "loan" and not re.search(
+        "card|कार्ड|account|खात|fd|एफडी|paid|cleared|settle|success|fail|bounce|कट गई", q
+    ):
         if re.search(r"remaining|left|बाकी|बची|baaki|baki", q) and re.search(
             r"paid|count|how many|कितनी|भरी|kitni|किस्त|emi", q
         ):
@@ -510,7 +546,8 @@ def servicing(q, holding):
         if re.search("increas|decreas|changed|बढ़|घट", q):
             return "emi_change"
         if re.search(
-            r"paid|cleared|settle|success|debited|कट गई|कटी|भुगतान हुआ|भर दी|paid hua", q
+            r"paid|cleared|settle|success|debited|कट गई|कटी|भुगतान हुआ|भर दी|कट चुकी|kat gay|clear hui|bhar di",
+            q,
         ):
             return "emi_paid"
         if (
@@ -621,8 +658,8 @@ def credit_read(q, holding):
         return "cc_posting"
     # Match generation and payment separately, removing a negated date
     # before testing conjunctions. A bill's due date alone isn't two facts.
-    bill = r"(?:bill(?:ing)?|statement|बिल|स्टेटमेंट) (?:की |ki |किस |kis )?(?:date|day|तारीख|कब|kab|(?:is |was |gets? )?(?:generat|issu|produc)\w*)|बिलिंग|बिल (?:बन|जारी)"
-    payment = r"(?:payment|pay|भुगतान) (?:की |ki )?(?:date|day|deadline|तारीख|कब|kab)|(?:payment |pay |भुगतान )?(?:is )?(?:due|देय)(?: date)?"
+    bill = r"(?:bill(?:ing)?|statement|बिल|स्टेटमेंट) (?:की |ki |किस |kis )?(?:date|day|दिन|तारीख|कब|kab|(?:is |was |gets? )?(?:generat|issu|produc)\w*)|बिलिंग|बिल (?:बन|जारी)"
+    payment = r"(?:payment|pay|भुगतान) (?:की |ki )?(?:आखिरी |अंतिम |last )?(?:date|day|deadline|तारीख|कब|kab)|(?:payment |pay |भुगतान )?(?:is )?(?:due|देय)(?: date)?"
     dates = re.sub(
         rf"\bnot (?:the )?(?:{payment}|{bill})|(?:{payment}|{bill}) (?:nahi|नहीं)", "", q
     )
@@ -737,6 +774,13 @@ def selection(q, holding):
         "pending|charge|लंबित", q
     ):
         return Request(intent="secondary_balance", entities=Entities(slot=2))
+    if (
+        re.search("payment|paid|भुगतान|पेमेंट", q)
+        and re.search("balance|बैलेंस", q)
+        and re.search("account|खात|khat", q)
+        and not re.search("merchant|status|दुकान|स्थिति", q)
+    ):
+        return Request(intent="balance", entities=Entities(slot=account_slot(q, None)))
 
 
 def clarify_subject(s, q):
@@ -826,6 +870,27 @@ def personal_parts(q, plan):
         return []
     if re.search(r"actually|sorry|instead|first please|pehle|पहले|नहीं|\bnot\b", q):
         return []
+    # Resolve one scoped enquiry as a whole before splitting its background,
+    # lists of products or references to a preceding payment.
+    if not published(q, plan):
+        scope = relationship(q, plan.session.today)
+        if scope and scope.intent != "products":
+            return []
+        if servicing(q, plan.holding) in {
+            "emi_paid",
+            "emi_failure",
+            "emi_change",
+            "fd_break",
+        } and not re.search(r"also|as well|साथ ही|bhi bata", q):
+            return []
+        if (
+            re.search(r"balance|बैलेंस|शेष", q)
+            and re.search(r"payment|paid|भुगतान|पेमेंट", q)
+            and not re.search(
+                r"also|status|merchant|दुकान|स्थिति|card|कार्ड|loan|लोन|emi|किस्त", q
+            )
+        ):
+            return []
     parts = [
         x.strip(" ?.।")
         for x in re.split(

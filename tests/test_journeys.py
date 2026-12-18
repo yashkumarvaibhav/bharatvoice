@@ -697,8 +697,8 @@ def test_switch_channel_words(local_only, q, expected):
 def test_verification_turn_replaces_before_bank(
     db, simulation, language, loan, remaining, bill, follow
 ):
-    from scripts.benchmark.rubrics import conversation
     from dialogue.llm import Model
+    from scripts.benchmark.rubrics import conversation
 
     for opening, correction, expected in [
         ("My credit card outstanding", loan, "loan_outstanding"),
@@ -719,3 +719,100 @@ def test_verification_turn_replaces_before_bank(
             d for t in result["turns"] for e, d in t["events"] if e == "bank_call"
         ] == [expected] + (["emi_due"] if correction == loan else [])
         assert not any(t["before_verification"] for t in result["turns"])
+
+
+@pytest.mark.parametrize(
+    "questions",
+    [
+        [
+            "I made a payment. What's my account balance?",
+            "Which is my salary account?",
+            "How much do I have across my savings and FDs?",
+            "Do I have inactive accounts, loans or cards?",
+            "If I close my FD how much will I receive?",
+            "Has this month's instalment cleared?",
+            "What accounts and cards do I have?",
+        ],
+        [
+            "मैंने ₹300 का भुगतान किया। मेरे खाते का बैलेंस?",
+            "जिस खाते में तनख्वाह आती है उसमें कितने पैसे हैं?",
+            "मेरी बचत और एफडी में कुल कितनी रकम है?",
+            "मेरे कौन से खाते और कार्ड निष्क्रिय हैं?",
+            "अगर मैं यह एफडी तोड़ दूँ तो कितने पैसे मिलेंगे?",
+            "मेरी किस्त कल कटनी थी। भुगतान हुआ?",
+            "मेरे कौन से खाते और कार्ड हैं?",
+        ],
+        [
+            "Payment kiya. Mere account ka balance kya hai?",
+            "Mera salary account kaun sa hai?",
+            "Mere savings aur FD mila ke kitna hai?",
+            "Mere accounts aur cards mein kaun inactive hai?",
+            "Agar meri FD tod du to kitna milega?",
+            "Meri EMI clear hui?",
+            "Mere kaun se accounts aur cards hain?",
+        ],
+    ],
+)
+def test_scoped_enquiries(caller, questions):
+    from dialogue.llm import Model
+    from scripts.benchmark.organiser_cases import capture
+
+    for q, expected in zip(
+        questions,
+        [
+            "balance",
+            "salary_labels",
+            "deposits",
+            "inactive",
+            "fd_break",
+            "emi_paid",
+            "products",
+        ],
+        strict=True,
+    ):
+        (row,) = capture(
+            caller.control.conn,
+            {"customer_id": caller.entry.customer_id, "code": caller.entry.code},
+            Model("openai"),
+            [
+                {
+                    "id": "synthetic",
+                    "language": "en",
+                    "text": q,
+                    "group": "test",
+                    "journey": "personal",
+                }
+            ],
+        )
+        assert [
+            d for s in row["steps"] for e, d in s["events"] if e == "bank_call"
+        ] == [expected], (q, row["reply"])
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "Do I have payments, EMIs or card bills due in the next seven days?",
+        "अगले सात दिनों में मेरी कौन सी किस्त और कार्ड के भुगतान हैं?",
+        "Agle saat din mein mere EMI aur card payments kab due hain?",
+    ],
+)
+def test_window_includes_only_scheduled_dates(local_only, db, caller, q):
+    from datetime import timedelta
+
+    today = local_only.call.session.today
+    with db.transaction(force_rollback=True):
+        db.execute(
+            """UPDATE customer SET cc_bill=%s, cc_due=%s, emi_due=%s,fd_maturity=%s FROM keypad_credential k
+        WHERE k.cif=customer.cif AND k.customer_id=%s""",
+            (
+                today,
+                today + timedelta(days=1),
+                today + timedelta(days=7),
+                today + timedelta(days=8),
+                caller.entry.customer_id,
+            ),
+        )
+        text = local_only(q)["text"]
+        for n in (1, 7, 8):
+            assert (day(today + timedelta(days=n), "en") in text) == (n <= 7), text

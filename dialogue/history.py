@@ -35,7 +35,7 @@ LATEST = (
 )
 PAYMENT = r"payments?|purchase|भुगतान|पेमेंट|खरीद"
 MERCHANT = (
-    r"merchant|restaurant|store|shop\b|caf[eé]|दुकान|कैफे|रेस्तरां|successful|payment status"
+    r"merchant|restaurant|store|shop\b|caf[eé]|दुकान|कैफे|रेस्तरां|ढाबे|wali payment"
     r"|(?:paid|payment|purchase|transaction|debit|sent|transfer)\b.{0,50}\b(?:at|to) (?!atm|the atm|my account)[a-z\u0900-\u097f]"
     r"|\b(?:at|to) (?!the atm|atm|my account)\w+ .*?(?:paid|payment|purchase)"
     r"|(?:को|पर|\bko|\bpar|\bpe) (?:मैंने |maine )?(?:₹?[\d,]+ )?(?:payment|paid|भुगतान|पेमेंट|पैसे दिए|paise diye)"
@@ -117,6 +117,10 @@ def lookup(q, today, slot, label):
         q,
     ):
         return
+    if re.search(
+        r"\b(?:emis?|instal+ments?|kisht\w*)\b|ईएमआई|किस्त", q
+    ) and not re.search(r"transaction|history|लेनदेन|(?:emi|किस्त) (?:debit|कटौती)", q):
+        return
     refund = re.search(CATEGORIES["refund"], q)
     charge = re.search(r"\b(?:charges?|charged|fees?)\b|शुल्क", q) and re.search(
         DEBIT + r"|charged|posted|कटा|लगा|bank charge|मेरे खाते|latest|last |deduction", q
@@ -197,7 +201,13 @@ def lookup(q, today, slot, label):
         return Request(intent="merchant_status")
     # There is no merchant or counterparty column. An unclassified shop
     # payment cannot be established from an amount or a day, even if unique.
-    if payment and not categories and not charge and not credit:
+    if (
+        payment
+        and (txn or amount or start or latest)
+        and not categories
+        and not charge
+        and not credit
+    ):
         return Request(intent="merchant_status")
     if not (txn or debit or credit or categories or charge):
         return
