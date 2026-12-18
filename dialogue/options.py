@@ -613,3 +613,42 @@ def linked_fees(claims, frame, caller):
     ):
         return []
     return group
+
+
+def carried_comparison(caller, frame, history, previous):
+    """Reopen a partner pair only for a requested comparison on one shared axis."""
+    names = frame.get("partners", [])
+    if len(names) != 2 or requested(caller) != "difference" or not history:
+        return []
+    attrs = bound.intent_attributes(canonical(caller))
+    if not attrs:
+        # Checked rows survive a bare card switch. A multi-attribute answer
+        # needs a named axis unless the caller specifies percentage points.
+        attrs = {bound.index()[0][rid]["attribute"] for rid in previous}
+        if not attrs:
+            for turn, _ in reversed(history):
+                attrs = bound.intent_attributes(canonical(turn))
+                if attrs:
+                    break
+    pool = [
+        r
+        for r in bound.index()[0].values()
+        if r["product"] in frame.get("products", [])
+        and r["attribute"] in attrs
+        and key(r["variant"]) in names
+        and r["effective_date"]
+        and bound.applicable(r, frame)
+        and bound.identity(r) not in bound.contradictions()
+    ]
+    from dialogue.calculation import basis
+
+    if re.search(r"percentage|प्रतिशत|percent|पॉइंट", caller):
+        pool = [r for r in pool if basis(r) and basis(r)[0] == "%"]
+    if (
+        len(pool) != 2
+        or {key(r["variant"]) for r in pool} != set(names)
+        or len({r["effective_date"] for r in pool}) != 1
+        or not bound.derived(pool, caller, frame, "en")
+    ):
+        return []
+    return sorted(pool, key=lambda r: names.index(key(r["variant"])))

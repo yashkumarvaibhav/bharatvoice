@@ -134,6 +134,7 @@ def search(db, data):
             "channel",
             "currency",
             "partners",
+            "attributes",
             "loan_product",
             "loan_partners",
         )

@@ -264,6 +264,16 @@ def propose(model, q, lang, history, complete, schema, make_part):
         state.queries.entries.clear()
     elif active and state.subjects and prior:
         followup = True
+    pair = (
+        schedules.carried_comparison(caller, active, prior, state.last_rows)
+        if structured
+        else []
+    )
+    if pair:
+        active = active | {
+            "variants": active["partners"],
+            "attributes": [pair[0]["attribute"]],
+        }
     known = bool(active and prior and not switched and followup)
     diag = {
         "stage": "grounding",
@@ -384,6 +394,14 @@ def propose(model, q, lang, history, complete, schema, make_part):
             and (delta := queries.relative_transfer(caller, state.queries))
         ):
             parts = [{"type": "public", "question": caller, "query": delta}]
+        if pair and all(p.get("type") != "action" for p in parts):
+            parts = [
+                {
+                    "type": "public",
+                    "question": caller,
+                    "claims": [{"row_id": r["id"]} for r in pair],
+                }
+            ]
         from dialogue import subproducts
 
         if (
@@ -571,8 +589,10 @@ def propose(model, q, lang, history, complete, schema, make_part):
 
             if parts[0].get("type") != "action" and not private_query(caller):
                 subject = schedules.subject_rows(caller, frame, state.last_rows)
-                comparison = subject or schedules.comparison_rows(
-                    caller, frame, state.last_rows
+                comparison = (
+                    pair
+                    or subject
+                    or schedules.comparison_rows(caller, frame, state.last_rows)
                 )
                 terms = coverage.penalty_terms(caller, frame)
                 if terms:

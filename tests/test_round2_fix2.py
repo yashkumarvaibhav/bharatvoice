@@ -163,3 +163,42 @@ def test_waiver(live, monkeypatch, q):  # noqa: F811
             and "499" not in text
         ), text
         assert {p["id"] for p in view["sources"]} == {"rates-6-0-5"}
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "How many percentage points less is the other one?",
+        "What is the gap in percentage points?",
+        "दूसरे में कितने प्रतिशत अंक कम हैं?",
+        "दोनों में कितना अंतर है?",
+        "Doosra kitne points kam hai?",
+        "Dono mein kitna fark hai?",
+        "What is the annual fee difference?",
+    ],
+)
+def test_pair(monkeypatch, q):
+    from tests.test_round2 import run
+    from dialogue.call_state import CallState
+    from dialogue.options import carried_comparison
+
+    state = CallState([("ixigo credit card forex markup", "OK"), ("And Zenith?", "OK")])
+    state.remember(["rates-5-0-32:11"])
+    if "annual" in q:
+        assert all(
+            r["attribute"] == "annual fee"
+            for r in carried_comparison(q, state.subjects, state, state.last_rows)
+        )
+        return
+    parts, frame = run(
+        monkeypatch,
+        state,
+        q,
+        "en",
+        [{"type": "not_in_kb", "question": q, "team": "Cards"}],
+        ["rates-5-0-32"],
+    )
+    assert frame["variants"] == ["ixigo", "zenith"] and frame["attributes"] == [
+        "markup"
+    ]
+    assert len(parts) == 1 and "1.99 percentage points" in parts[0].reply.text, parts
