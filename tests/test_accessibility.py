@@ -97,3 +97,17 @@ def test_audit_transitions(call, db):
         ("slow=0 simple=1",),
         ("slow=0 simple=0",),
     ]
+
+
+def test_slow_skips_warmed_public_clip(monkeypatch):
+    from voice.openai_speech import MiniSpeech
+
+    monkeypatch.setattr("dialogue.answers.approved", lambda: True)
+    engine = MiniSpeech()
+    engine.public_audio["en", "Hello"] = (b"normal",)
+    token = access.slow_voice.set(True)
+    try:
+        assert engine.verified_audio("Hello", "en") is None
+    finally:
+        access.slow_voice.reset(token)
+    assert engine.verified_audio("Hello", "en") == (b"normal",)

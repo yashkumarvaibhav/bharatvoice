@@ -281,6 +281,8 @@ class MiniSpeech:
             self.client = None
 
     def verified_audio(self, text, language):
+        if accessibility.slow_voice.get():
+            return None
         from dialogue.answers import approved
 
         if (language, text) in self.public_audio and approved():
