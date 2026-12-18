@@ -302,6 +302,42 @@ RELATIVE_MONEY = re.compile(
 )
 
 
+def relative_transfer(caller, book):
+    """A lone money delta revises one unambiguous public transfer."""
+    text = rate_slots.digits(number_words(caller)).casefold()
+    match = RELATIVE_MONEY.search(text)
+    if not match or re.search(r"\d", text[: match.start()] + text[match.end() :]):
+        return None
+    if re.search(
+        r"\b(?:more|less) than (?!that\b|this\b|it\b)|\b(?:points?|percent|days?|months?|years?|times?|new|separate)\b|%|अलग",
+        text,
+    ):
+        return None
+    if not re.search(r"₹|rupee|rupay|\binr\b|\brs\b", match[0]):
+        return None
+    choices = book.choices("transfer")
+    if len(choices) != 1:
+        return None
+    ref, old = next(iter(choices.items()))
+    if not old.get("amount") or re.search(
+        r"\b(?:fd|deposit|loan|card|locker|savings?)\b", text
+    ):
+        return None
+    if set(re.findall(r"\b(?:imps|neft|rtgs)\b", text)) - {old.get("channel")}:
+        return None
+    delta = int(match["delta"])
+    if match["sign"] in ("less", "kam", "कम"):
+        delta = -delta
+    return {
+        "family": "transfer",
+        "operation": "revise",
+        "ref": ref,
+        "fact": "fee",
+        "retain": ["*"],
+        "shared": {"amount": [{"add": delta}, caller]},
+    }
+
+
 def principals(text, transfer):
     # Split off a relative operand before MONEY can absorb "and one rupee"
     # as an additive scale or read the delta as a standalone principal.
@@ -554,6 +590,8 @@ class Book:
         ):
             from dialogue.calculation import requested
 
+            if change := relative_transfer(caller, self):
+                raw = change
             # A bare comparison names only the new channel. Preserve the single
             # previous direction and amount even if the proposed refs are invalid.
             prior = self.choices("transfer")

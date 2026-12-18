@@ -92,3 +92,46 @@ def test_product(monkeypatch, q):
     )
     if pid.endswith("5"):
         assert "5,000" in reply.text and "1,000" not in reply.text
+
+
+@pytest.mark.parametrize(
+    "q,expected",
+    [
+        ("One rupee more than that", 10001),
+        ("Now ₹1 less", 9999),
+        ("उससे एक रुपया अधिक", 10001),
+        ("और एक रुपया कम", 9999),
+        ("usse ek rupaya zyada", 10001),
+        ("ab ek rupaya kam", 9999),
+        ("a separate ₹1 transfer", 1),
+    ],
+)
+def test_delta(q, expected):
+    from dialogue.queries import Book
+    from dialogue.query_executor import run
+
+    book = Book()
+    base = {
+        "family": "transfer",
+        "operation": "new",
+        "fact": "fee",
+        "shared": {
+            "channel": ["imps", "IMPS"],
+            "direction": ["outward", "send"],
+            "amount": [10000, "₹10,000"],
+        },
+    }
+    assert not run(book, base, "IMPS send ₹10,000", "en", wire=True).field
+    wrong = {
+        "family": "transfer",
+        "operation": "revise",
+        "ref": "transfer_1",
+        "fact": "fee",
+        "shared": {"amount": [1, q]},
+    }
+    answer = run(book, wrong, q, "en", wire=True)
+    assert (
+        not answer.field and book.entries["transfer_2"].members[0]["amount"] == expected
+    ), answer
+    if expected == 10001:
+        assert answer.rows == ("rates-7-0-6:3",)

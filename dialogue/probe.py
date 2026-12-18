@@ -375,6 +375,15 @@ def propose(model, q, lang, history, complete, schema, make_part):
         else:
             instruction = prefix()
         parts = complete(model, "writer", instruction, data, schema, 1800)["parts"]
+        if (
+            structured
+            and len(parts) == 1
+            and parts[0].get("type") in ("public", "not_in_kb")
+            and len(split(caller)) == 1
+            and not split(caller)[0].private
+            and (delta := queries.relative_transfer(caller, state.queries))
+        ):
+            parts = [{"type": "public", "question": caller, "query": delta}]
         from dialogue import subproducts
 
         if (
