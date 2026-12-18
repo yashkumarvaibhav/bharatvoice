@@ -272,14 +272,15 @@ class Conversation:
             or HUMAN_REQUEST.search(q)
             or re.search(r"\b(?:english|hindi|hinglish)\b|हिंदी|अंग्रेजी", q)
         ):
-            if not public and loan_correction(q):
+            if not public and (corrected := loan_correction(q)):
                 self.holding = "loan"
                 self.last_read = ""
                 self.slot = self.account_label = None
                 s.clear()
-                q = re.sub(r"not (?:the )?card|card nahi|कार्ड नहीं", "", q)
+                q = corrected
                 if not re.search(
-                    r"due|outstanding|balance|amount|emi|instal+ment|किस्त|बकाया", q
+                    r"due|outstanding|balance|owe|amount|emi|instal+ment|किस्त|बकाया|बैलेंस",
+                    q,
                 ):
                     return clarify_subject(s, q)
             parts = personal_parts(q, self)

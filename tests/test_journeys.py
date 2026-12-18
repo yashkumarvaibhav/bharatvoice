@@ -460,3 +460,33 @@ def test_two_dates(ask, verified):
         for key, value in verified.propose("cc_dates").fields.items():
             if key != "last4":
                 assert day(value, "en") in reply
+
+
+@pytest.fixture
+def local_only(ask, monkeypatch):
+    """Keep the production cascade active. Unexpected writer dispatch fails the test."""
+    from dialogue.llm import Model
+
+    ask.call.session.provider = Model("openai")
+    ask.call.session.cascade = True
+    monkeypatch.setattr(
+        "dialogue.generation.propose", lambda *args: pytest.fail("unexpected writer")
+    )
+    return ask
+
+
+@pytest.mark.parametrize(
+    "replacement",
+    [
+        "Sorry, I meant my loan balance, not the card",
+        "Not the credit card, what is my outstanding loan balance?",
+        "कार्ड नहीं, मेरे लोन का बैलेंस बताओ",
+    ],
+)
+def test_replace_subject_before_resolving_field(local_only, replacement):
+    ask = local_only
+    ask("My credit card outstanding")
+    assert "loan balance" in ask(replacement)["text"]
+    assert ask.call.plan.last_read == "loan_outstanding"
+    assert "EMI" in ask("When's that next instalment due?")["text"]
+    assert ask.call.plan.last_read == "emi_due"

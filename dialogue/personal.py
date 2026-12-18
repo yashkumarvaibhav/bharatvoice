@@ -501,6 +501,12 @@ def servicing(q, holding):
             return "closure_quote"
         if re.search("late|bounce", q) and re.search("added|charged|लगा|लगी", q):
             return "loan_charges"
+        if (
+            (PRIVATE.search(q) or holding == "loan")
+            and re.search(r"balance|outstanding|owe|बैलेंस|बकाया", q)
+            and not re.search(r"card|account|deposit|emi|कार्ड|खात|किस्त|जमा", q)
+        ):
+            return "loan_outstanding"
 
 
 MISSING = {
@@ -738,13 +744,17 @@ def clarify_subject(s, q):
 
 
 def loan_correction(q):
-    return (
+    """Remove only a rejected product, before resolving the replacement field."""
+    rejected = r"\bnot (?:the |my )?(?:(?:credit|debit) )?(?:card|account|fd)\b|(?:card|account|fd) nahi|(?:कार्ड|खाता|एफडी) नहीं"
+    if (
         not forbidden(q)
         and not ACTION.search(q)
         and re.search(r"\bloan\b|लोन|ऋण", q)
-        and re.search(r"\b(?:meant|mean|actually|instead|matlab)\b|मतलब|की बात", q)
-        and re.search(r"not (?:the )?card|card nahi|कार्ड नहीं", q)
-    )
+        and not URGENT.search(q)
+        and re.search(rejected, q)
+        and not re.search(r"\bnot (?:my |the )?loan|loan nahi|लोन नहीं", q)
+    ):
+        return re.sub(rejected, "", q).strip(" ,—-")
 
 
 def personal_parts(q, plan):
