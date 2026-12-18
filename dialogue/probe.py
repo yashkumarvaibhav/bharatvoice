@@ -545,7 +545,11 @@ def propose(model, q, lang, history, complete, schema, make_part):
             and len(parts) > 1
             and "debit card" in frame.get("products", [])
             and len(split(caller)) == 1
-            and all(p.get("type") == "public" and not p.get("query") for p in parts)
+            and all(
+                p.get("type") in ("public", "not_in_kb", "clarify")
+                and not p.get("query")
+                for p in parts
+            )
             and schedules.comparison_rows(caller, frame, ())
         ):
             # Multiple writer fragments may describe one named tariff list.

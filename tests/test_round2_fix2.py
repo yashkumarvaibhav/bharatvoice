@@ -135,3 +135,31 @@ def test_delta(q, expected):
     ), answer
     if expected == 10001:
         assert answer.rows == ("rates-7-0-6:3",)
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "I hold a Royale current account, do I pay anything for the Royale debit card?",
+        "Is the Royale debit card payment waived for a current account holder?",
+        "मेरे पास रॉयल चालू खाता है, रॉयल डेबिट कार्ड के लिए पैसे देने होंगे या छूट है?",
+        "रॉयल चालू खाते पर रॉयल डेबिट कार्ड के पैसे लगेंगे?",
+        "Mera Royale current account hai, Royale debit card ke paise lagenge?",
+        "Royale current account wale ko Royale debit card ke liye dena hoga?",
+        "What annual fees are listed for RuPay Classic and Platinum debit cards?",
+    ],
+)
+def test_waiver(live, monkeypatch, q):  # noqa: F811
+    fake(monkeypatch, [raw({"type": "not_in_kb", "team": "Cards", "question": q})])
+    view = live.step(live.cursor, "turn", q)
+    text = view["text"]
+    assert view["kind"] == "answer", text
+    if "Classic" in q:
+        assert "349" in text
+    else:
+        assert (
+            ("zero" in text or "शून्य" in text)
+            and "1399" not in text
+            and "499" not in text
+        ), text
+        assert {p["id"] for p in view["sources"]} == {"rates-6-0-5"}

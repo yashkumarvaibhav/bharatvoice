@@ -114,6 +114,37 @@ def named_schedule(frame, attrs, q):
             and all(bound.identity(r) not in bound.contradictions() for r in pool)
         ):
             return pool
+    # A holder may ask whether payment is due without using the fee label.
+    # Require a single published exception in the same cell as its base fee.
+    if (
+        "debit card" in products
+        and len(names) == 1
+        and not attrs
+        and re.search(
+            r"\b(?:pay|waiv\w*|exempt\w*|charges?|paise|dena|lagega|lagenge)\b|देना|देनी|पैसे देने|लगेंगे|लगेगा|माफ|छूट",
+            q,
+        )
+        and not re.search(
+            r"replace|reissue|lost|duplicate|बदल|खोया|atm|pos|transaction|forex|withdraw|purchase|भुगतान|निकासी",
+            q,
+        )
+    ):
+        exceptions = [
+            r
+            for r in bound.index()[0].values()
+            if r["product"] == "debit card"
+            and r["attribute"] == "annual fee"
+            and key(r["variant"]) == names[0]
+            and r["value"] == 0
+            and bound.applicable(r, frame)
+            and bound.identity(r) not in bound.contradictions()
+            and any(
+                base["value"] and names[0].startswith(key(base["variant"]) + " ")
+                for base in bound.index()[1][r["source_passages"][0]]
+            )
+        ]
+        if len(exceptions) == 1:
+            return exceptions
     if (
         "debit card" in products
         and set(products) <= {"debit card", "savings", "current account"}
