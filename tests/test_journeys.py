@@ -189,8 +189,8 @@ def test_frozen_holdout():
 
 def test_merchant_candidate_is_not_a_receipt(ask):
     for text, expected in [
-        ("Check my ₹737 payment at Bluebird", "matches the amount"),
-        ("Did my ₹737 payment at Bluebird go through in March?", "No matching debit"),
+        ("Check my ₹737 payment at Bluebird", "can't see a payment"),
+        ("Did my ₹737 payment at Bluebird go through in March?", "can't see a payment"),
     ]:
         view = ask(text)
         assert (
@@ -281,3 +281,26 @@ def test_rank_and_early_access_are_distinct(ask):
         ).intent
         == "fd_first"
     )
+
+
+@pytest.mark.parametrize(
+    ("incoming", "outgoing"),
+    [
+        ("When did money last come in?", "What did I last pay out of my account?"),
+        ("आखिरी बार मेरे खाते में पैसे कब आए?", "आखिरी बार मेरे पैसे कब कटे?"),
+        ("Aakhri baar paise kab mile?", "Mere paise last kab kat gaye?"),
+    ],
+)
+def test_directions(ask, incoming, outgoing):
+    assert "₹786" in ask(incoming)["text"]
+    assert "Debit" in ask(outgoing)["text"]
+    assert "₹" not in ask("Latest UPI credit")["text"]
+    assert "₹" not in ask("Latest debit of ₹786")["text"]
+    assert "₹" not in ask("My last café payment")["text"]
+
+
+def test_composed_filters(ask):
+    assert "₹" not in ask("Last ATM debit of ₹737 in July")["text"]
+    assert "₹" not in ask("Show my IMPS credits above ₹500 in October")["text"]
+    assert "₹" not in ask("My last payment to a cafe for ₹737")["text"]
+    assert "₹2219" in ask("My UPI debit on 13 July 2026 for ₹2219")["text"]

@@ -693,6 +693,24 @@ class Conversation:
 
     def read(self, request, q, item):
         s = self.session
+        if request.intent in {"transactions", "last_debit"} and not self.local_read:
+            # A planner supplies a field, never the user's transaction filters.
+            from dialogue.history import lookup
+
+            span = self.caller if self.planned and q not in self.caller else q
+            e = request.entities
+            bound = lookup(span, s.today, e.slot, e.last4)
+            if bound:
+                request = bound
+            elif request.intent == "transactions" and re.fullmatch(
+                r"(?:the )?(?:last|latest|most recent) one[?. ]*", span
+            ):
+                request = Request(
+                    intent="transactions",
+                    entities=Entities(slot=e.slot, last4=e.last4, latest=True),
+                )
+            elif request.intent == "transactions" or self.last_read != "last_debit":
+                request = Request(intent="history_details")
         s.timed_out = False
         s.parsed = None
         s.last_result = None

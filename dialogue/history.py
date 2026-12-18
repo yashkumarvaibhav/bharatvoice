@@ -35,10 +35,41 @@ MONTHS = {
     if i
 }
 MONTH = "|".join(sorted(MONTHS, key=len, reverse=True))
-CREDIT = r"\bcredit(?:ed|s)?\b|incoming|received|inflow|क्रेडिट|जमा|आया|आए"
-DEBIT = r"\bdebit(?:ed|s)?\b|deduct|withdraw|spent|outgoing|डेबिट|कट[ेाीौ]|निकासी|खर्च|\bkat[ai e]"
-LATEST = r"\b(last|latest|recent|aakhri|akhri)\b|आखि?री|अंतिम|हाल का"
-SALARY = r"salary|payroll|wages|वेतन|तनख्वाह|tankh?wa"
+CREDIT = (
+    r"\b(?:credit(?:ed|s)?|incoming|received|inflow|deposited|came in|come in|money in|got paid|paid into|aaya|aayi|aaye|mile|mila|jama)\b"
+    r"|क्रेडिट|जमा|आया|आए|आयी|आई|मिली|मिले|मिला"
+)
+DEBIT = (
+    r"\b(?:debit(?:ed|s)?|paid(?! into)|sent|pay out|outgoing|spent|spend|outflow|money out|went out|go out|kat[aei]?|gaye|gaya|diye|bhej[ae]|nikl[ae])\b"
+    r"|deduct|withdraw|डेबिट|कट[ेाीौ]|निकासी|खर्च|भेज|गए|गयी|निकले|दिए"
+)
+LATEST = (
+    r"\b(last|latest|recent|aakhri|akhri|pichhli baar)\b|आखि?री|अंतिम|हाल का|पिछली बार"
+)
+PAYMENT = r"payments?|purchase|भुगतान|पेमेंट|खरीद"
+MERCHANT = (
+    r"merchant|restaurant|store|shop\b|caf[eé]|दुकान|कैफे|रेस्तरां|successful|payment status"
+    r"|(?:paid|payment|purchase|transaction|debit|sent|transfer)\b.{0,50}\b(?:at|to) (?!atm|the atm|my account)[a-z\u0900-\u097f]"
+    r"|\b(?:at|to) (?!the atm|atm|my account)\w+ .*?(?:paid|payment|purchase)"
+    r"|(?:को|पर|\bko|\bpar|\bpe) (?:मैंने |maine )?(?:₹?[\d,]+ )?(?:payment|paid|भुगतान|पेमेंट|पैसे दिए|paise diye)"
+)
+CATEGORIES = {
+    "atm": r"\batm\b|एटीएम|withdraw|निकासी",
+    "cash": "cash deposit|नकद जमा|कैश जमा",
+    "imps": "imps|आईएमपीएस",
+    "neft": "neft|एनईएफटी",
+    "interest": "interest|ब्याज",
+    "dividend": "dividend|लाभांश",
+    "purchase": r"\bpos\b|purchase|खरीद",
+    "cheque": "cheque|check deposit|चेक जमा",
+    "bill": r"\bbill\b|बिल",
+    "recharge": "recharge|रिचार्ज",
+    "emi": r"\bemi\b|किस्त|ईएमआई",
+    "upi": "upi|यूपीआई",
+    "salary": r"salary|payroll|wages|वेतन|तनख्वाह|tankh?wa",
+    "refund": r"refund|रिफंड|पैसे वापस",
+}
+SALARY = CATEGORIES["salary"]
 TRANSACTION = r"transactions?|entries|statement history|लेन[ -]?देन|ट्रांजैक्शन"
 
 
@@ -83,8 +114,8 @@ def period(q, today):
         if days[-1] < days[0]:
             raise ValueError
         return days[0], days[-1]
-    if m := re.search(r"\b(\d\d?)/(\d\d?)\b", q):
-        day = date(today.year, int(m[2]), int(m[1]))
+    if m := re.search(r"\b(\d\d?)/(\d\d?)(?:/(\d{4}))?\b", q):
+        day = date(int(m[3] or today.year), int(m[2]), int(m[1]))
         return day, day
     if re.search(r"last week|पिछले हफ्ते", q):
         end = today - timedelta(days=today.weekday() + 1)
@@ -94,23 +125,25 @@ def period(q, today):
 
 def lookup(q, today, slot, label):
     """No product tariffs, card settings or balance-after-payment arithmetic."""
-    if re.search(
+    if not re.search(r"(?:emi|किस्त) (?:debit|कटौती)", q) and re.search(
         r"\b(?:enable|disable|block|limits?|annual|rate|eligible|per transaction|charges apply|emi|loan|declin\w*)\b|कार्ड पर|लोन|किस्त",
         q,
     ):
         return
-    refund = re.search(r"refund|रिफंड|पैसे वापस", q)
+    refund = re.search(CATEGORIES["refund"], q)
     charge = re.search(r"charge|fee|शुल्क", q) and re.search(
         DEBIT + r"|charged|posted|कटा|लगा|bank charge|मेरे खाते|latest|last |deduction", q
     )
     salary = re.search(SALARY, q) and not re.search(
         r"salary account|salary a/c|वेतन खाता|balance|बैलेंस", q
     )
-    upi = re.search(r"upi|यूपीआई", q)
-    debit = re.search(DEBIT, q)
+    upi = re.search(CATEGORIES["upi"], q)
+    debit = re.search(DEBIT, q.replace("got paid", ""))
     credit = re.search(CREDIT, q)
     latest = re.search(LATEST, q)
     txn = re.search(TRANSACTION, q)
+    payment = re.search(PAYMENT, q)
+    categories = [k for k, pattern in CATEGORIES.items() if re.search(pattern, q)]
     if re.search(
         r"charges? (?:for|to)|शुल्क|fees? for|policy|rules?|eligibility|how (?:do|can) i",
         q,
@@ -128,13 +161,17 @@ def lookup(q, today, slot, label):
         start, end = period(q, today)
     except ValueError:
         return Request(intent="history_details") if txn or credit or debit else None
-    money = mention(q)
-    if m := re.search(
-        r"(?:₹|rs\.?|inr)\s*(\d[\d,]*\d|\d)\b|\b(\d[\d,]*)\s*(?:rupees?|रुपये|rupaye)", q
-    ):
-        amount = int((m[1] or m[2]).replace(",", ""))
-    else:
-        amount = money[1] if money and not (start and str(start.year) in q) else None
+    # Remove calendar tokens before finding a price. Never silently drop a second amount.
+    prices = re.sub(
+        rf"(?:\d{{1,2}}(?:st|nd|rd|th)? )?(?:{MONTH})(?: \d{{1,2}}\b)?(?:,? \d{{4}})?|\d+ (?:days?|दिन|din)|\d+/\d+(?:/\d+)?",
+        "",
+        q,
+    )
+    money = mention(prices)
+    amounts = re.findall(r"(?<!\d)\d+(?:,\d+)*(?!\d)", prices)
+    amount = int(amounts[0].replace(",", "")) if len(amounts) == 1 else None
+    if money and re.search(r"lakh|lac|thousand|hazaar|हज़?ार|लाख", prices):
+        amount = money[1]
     if amount and amount > 99999999:
         return Request(intent="history_details")
     target = {"slot": slot, "last4": label}
@@ -146,43 +183,13 @@ def lookup(q, today, slot, label):
         or salary
         or charge
         or upi
-        or re.search(r"payment|paid|transfer|भेज|purchase|withdrawal", q)
+        or payment
+        or (categories and (start or latest or amount))
+        or re.search("transfer|भेज", q)
     ):
         return
     if re.search(r"disput|twice|दो बार|fail|fraud|recogn|अनधिकृत|याद नहीं", q):
         return
-    if STRICT.search(q) and (txn or debit or credit):
-        if (
-            not start
-            or not amount
-            or re.search(r"at least|equal|not above|below|under|से कम|नहीं|\d+\.\d", q)
-        ):
-            return Request(intent="history_details")
-        return Request(
-            intent="large_transactions",
-            entities=Entities(
-                **target,
-                start=start,
-                end=end,
-                above=amount,
-                direction="Debit" if debit else "Credit" if credit else None,
-            ),
-        )
-    if salary and (credit or latest or start or re.search(r"arriv|aayi|आई", q)):
-        kind = (
-            "salary_credit"
-            if start and not re.search(r"last salary|latest salary", q)
-            else "salary_latest"
-        )
-        return Request(
-            intent=kind,
-            entities=Entities(**target, start=start, end=end, amount=amount),
-        )
-    if upi and re.search(r"total|sum|spent|spend|खर्च|कुल|kitna", q):
-        return Request(
-            intent="upi_total",
-            entities=Entities(**target, start=start or date.min, end=end or today),
-        )
     if upi and debit and re.search("card|कार्ड", q):
         return Request(
             intent="unclear_debit",
@@ -195,59 +202,92 @@ def lookup(q, today, slot, label):
     if (
         credit
         and not refund
-        and not txn
-        and re.search(r"sender|\bfrom\b|के नाम|किसने", q)
+        and re.search(r"sender|\bfrom (?!my |the last|last |this )|के नाम|किसने", q)
         and not (start and re.search("from [0-9]", q))
     ):
         return Request(intent="sender")
-    category = None
-    if refund:
-        category = "refund"
-    elif charge:
-        category = "charge"
-    elif re.search(
-        r"merchant|restaurant|store|shop|दुकान|successful|payment status|(?:paid|payment|purchase|transaction|debit)\b.{0,45}\b(?:at|to) (?!atm|the atm)[a-z]",
-        q,
-    ) and (txn or amount or re.search("payment|paid", q)):
-        if amount:
-            return Request(
-                intent="transactions",
-                entities=Entities(
-                    **target, start=start, end=end, amount=amount, category="merchant"
-                ),
-            )
+    if re.search(MERCHANT, q) and (txn or payment or debit or refund or amount):
         return Request(intent="merchant_status")
-    elif upi and not (txn or debit or credit or amount or start):
+    # There is no merchant or counterparty column. An unclassified shop
+    # payment cannot be established from an amount or a day, even if unique.
+    if payment and not categories and not charge and not credit:
+        return Request(intent="merchant_status")
+    if not (txn or debit or credit or categories or charge):
         return
-    elif upi:
-        category = "upi"
-    elif not (
-        (txn or debit or credit)
-        and (start or latest or amount or re.search("history|statement", q))
+    if not (
+        start
+        or latest
+        or amount
+        or salary
+        or refund
+        or re.search(r"history|statement", q)
     ):
         return
-    if not category:
-        for key, pattern in (
-            ("atm", r"\batm\b|एटीएम"),
-            ("cash", "cash deposit"),
-            ("imps", "imps"),
-            ("neft", "neft"),
-            ("interest", "interest|ब्याज"),
-            ("dividend", "dividend"),
-            ("purchase", "pos purchase"),
+    if not start and re.search(
+        r"\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|on the \d|last year|ago)\b|\d(?:st|nd|rd|th)\b|परसों|दिन पहले",
+        q,
+    ):
+        return Request(intent="history_details")
+    if len(amounts) > 1 or re.search(
+        r"under|below|at least|less than|not above|से कम|\d+\.\d|before |after |since |between |से पहले|के बाद",
+        q,
+    ):
+        return Request(intent="history_details")
+    if len(categories) > 1 or (debit and credit):
+        return Request(intent="history_details")
+    category = "charge" if charge else categories[0] if categories else None
+    if not category and re.search(
+        r"rtgs|wallet|rent|insurance|grocery|fuel|tax\b|shopping|किराया", q
+    ):
+        return Request(intent="history_details")
+    direction = "Credit" if credit else "Debit" if debit or payment else None
+    if STRICT.search(q):
+        if not amount:
+            return Request(intent="history_details")
+        return Request(
+            intent="transactions" if category or not start else "large_transactions",
+            entities=Entities(
+                **target,
+                start=start,
+                end=end,
+                above=amount,
+                direction=direction,
+                category=category,
+            ),
+        )
+    if salary and not debit:
+        return Request(
+            intent="salary_credit"
+            if start and not re.search("last salary|latest salary", q)
+            else "salary_latest",
+            entities=Entities(**target, start=start, end=end, amount=amount),
+        )
+    if (
+        upi
+        and not credit
+        and not amount
+        and re.search(r"total|sum|spent|spend|खर्च|कुल|kitna", q)
+    ):
+        return Request(
+            intent="upi_total",
+            entities=Entities(**target, start=start or date.min, end=end or today),
+        )
+    if latest and not (category or amount or start):
+        # Unknown modifiers (for example a payee name) must not turn
+        # a constrained request into an unqualified latest-row read.
+        if re.search(
+            r"\b(?!(?:last|recent|latest|credit|debit|a|the|my|account|savings|saving|incoming|outgoing|credited|debited|card|cash|which|what|was|that|only|me|mera|meri|mere|ka|ki)\b)[a-z]+ (?:transaction|debit|credit)\b",
+            q,
         ):
-            if re.search(pattern, q):
-                category = key
-                break
-    if not category and debit and credit:
-        return Request(intent="history_details")
-    if re.search(r"under|below|at least|less than|से कम|\d+\.\d", q):
-        return Request(intent="history_details")
+            return Request(intent="history_details")
     if latest and debit and not (amount or category or start):
         return Request(intent="last_debit", entities=Entities(**target))
-    direction = (
-        "Credit" if refund or credit else "Debit" if charge or debit or upi else None
+    # "last seven days" describes a window, not a request for a single row.
+    newest = re.search(
+        LATEST, re.sub(r"last (?:month|week|night|(?:seven|\d+) days?)", "", q)
     )
+    if not (start or category or direction or amount or newest):
+        return Request(intent="history_details")
     return Request(
         intent="transactions",
         entities=Entities(
@@ -257,7 +297,7 @@ def lookup(q, today, slot, label):
             direction=direction,
             amount=amount,
             category=category,
-            latest=True if latest and not start else None,
+            latest=True if newest else None,
         ),
     )
 
@@ -290,34 +330,13 @@ def response(lang, request, decision):
         )
     if decision.code not in {"OK", "PARTIAL", "DATA_GAP"}:
         return
-    if e.category == "merchant":
-        absent = "no_matching_records" in decision.gaps
+    if kind == "merchant_status" or e.category == "merchant":
         return say(
             lang,
             "clarify",
-            (
-                "No matching debit on the dates recorded. "
-                if absent
-                else "A debit matches the amount. "
-            )
-            + "Merchant and status are unavailable. Can you confirm the date?",
-            ("दर्ज तारीखों पर ऐसा डेबिट नहीं मिला। " if absent else "रकम से मिलता डेबिट है। ")
-            + "दुकान और स्थिति दर्ज नहीं हैं। तारीख बताएँगे?",
-            (
-                "Recorded dates par match nahi mila. "
-                if absent
-                else "Amount se debit match hua. "
-            )
-            + "Merchant aur status nahi hain. Date confirm karenge?",
-            "Payments",
-        )
-    if kind == "merchant_status":
-        return say(
-            lang,
-            "clarify",
-            "Merchant and payment status aren't recorded. What was the payment date?",
-            "दुकान और भुगतान की स्थिति दर्ज नहीं हैं। भुगतान की तारीख क्या थी?",
-            "Merchant aur status record mein nahi hain. Payment ki date kya thi?",
+            "I can't see a payment to that shop in your recent transactions. Shop names and payment status aren't recorded. What date should Payments check?",
+            "हाल के लेनदेन में उस दुकान का भुगतान नहीं दिख रहा। दुकान का नाम और भुगतान की स्थिति दर्ज नहीं हैं। टीम किस तारीख की जाँच करे?",
+            "Recent transactions mein us shop ki payment nahi dikh rahi. Shop ka naam aur payment status record mein nahi hain. Payments team kaunsi date check kare?",
             "Payments",
         )
     if kind == "unclear_debit":
@@ -366,18 +385,16 @@ def response(lang, request, decision):
             data = f"UPI debit ₹{int(f['recorded_upi_debits'])}"
         else:
             rows = f["transactions"]
-            if e.latest or (
-                kind == "transactions"
-                and not (
-                    e.start
-                    or e.end
-                    or e.amount
-                    or e.above is not None
-                    or e.category
-                    or e.direction
-                )
+            if kind == "transactions" and not (
+                e.latest
+                or e.start
+                or e.end
+                or e.direction
+                or e.category
+                or e.amount is not None
+                or e.above is not None
             ):
-                rows = rows[:1]
+                return response(lang, Request(intent="history_details"), decision)
             lines = []
             for row in rows:
                 when = date.fromisoformat(str(row["txn_date"]))

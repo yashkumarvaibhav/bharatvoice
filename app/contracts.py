@@ -139,6 +139,11 @@ class Entities(Closed):
             "purchase",
             "cash",
             "merchant",
+            "cheque",
+            "bill",
+            "recharge",
+            "salary",
+            "emi",
         ]
         | None
     ) = None
