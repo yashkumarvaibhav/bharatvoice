@@ -143,21 +143,36 @@ def topic(q):
     return name + " " + feature
 
 
+DEDUCTION = re.compile(
+    r"\b(?:deducted|charged|debited|kata|kate|kati|katauti)\b|"
+    r"(?:कट[ाीे]|काट[ाीे]|कटौती)(?![\wऀ-ॿ])"
+)
+HYPOTHETICAL = re.compile(
+    r"\b(?:if i|suppose|hypothetically|agar|would be|will be|kateg[ai]|katenge)\b|"
+    r"अगर|यदि|कटेग|कटेंग|जाएग|जायेग"
+)
+
+
 def recorded_charge(q):
-    """Distinguish a completed event or owned penalty from prospective pricing."""
+    """Require an owned event or holding, independent of the deduction verb."""
     q = q.casefold()
-    if re.search(
-        r"\b(?:if i|suppose|hypothetically|agar|would be|will be)\b|अगर|यदि", q
-    ):
+    if HYPOTHETICAL.search(q):
         return False
+    if re.search(
+        r"\b(?:i (?:sent|transferred|was charged)|was i charged|charged me|"
+        r"maine .*?(?:bhej[ai]|bheje|kiya))\b|मैंने .*?(?:भेज[ाीे]|किया)(?![\wऀ-ॿ])",
+        q,
+    ):
+        return True
+    owned = PRIVATE.search(q) or re.search(
+        r"\b(?:yesterday|kal|last night|last week|mujhse)\b|कल |मुझसे", q
+    )
+    if not owned:
+        return False
+    if DEDUCTION.search(q):
+        return True
     return bool(
         re.search(
-            r"\b(?:i (?:sent|transferred|was charged)|was i charged|did (?:you|the bank) (?:charge|deduct)|(?:was|were|got) (?:deducted|debited|charged)|charged me|maine .*?(?:bhej\w*|kiya)|kitn\w* (?:kata|kate|kati)|kis(?:ke)? (?:khate|account) (?:me|mein) gaya)\b"
-            r"|मैंने .*?(?:भेज|किया)|कितन\S* (?:कट[ेाी]|काट)|किसके खाते में गया",
-            q,
-        )
-        or PRIVATE.search(q)
-        and re.search(
             r"\b(?:neft|imps|rtgs|transfer|payment|transaction)\b|भुगतान|लेनदेन",
             canonical(q),
         )
@@ -166,9 +181,7 @@ def recorded_charge(q):
             q,
         )
         or PRIVATE.search(q)
-        and re.search(
-            r"\b(?:deducted|charged|debited|penalty|penalties)\b|जुर्माना|पेनल्टी|कट[ाीे]", q
-        )
+        and re.search(r"\b(?:penalty|penalties)\b|जुर्माना|पेनल्टी", q)
         and not re.search(
             r"\b(?:general|published|policy|rules?|will|would)\b|नियम|सामान्य", q
         )
@@ -184,6 +197,10 @@ def personal(q):
         and (terms(q) & {"emi", "saving", "fd", "loan"})
     ):
         return True
+    # The legacy private router also recognises bare past-tense verbs.
+    # Keep all other evidence, including ownership and action safeguards.
+    if not PRIVATE.search(q):
+        q = re.sub(r"कटे(?:ं)?ग[ाीे]", " ", DEDUCTION.sub(" ", q))
     if existing_read(q):
         return True
     return bool(
