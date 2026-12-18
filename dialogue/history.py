@@ -23,7 +23,7 @@ MONTHS = {
 }
 MONTH = "|".join(sorted(MONTHS, key=len, reverse=True))
 CREDIT = (
-    r"\b(?:credit(?:ed|s)?|incoming|received|inflow|deposited|came in|come in|money in|got paid|paid into|aaya|aayi|aaye|mile|mila|jama)\b"
+    r"\b(?:credit(?:ed|s)?|incoming|receive(?:d)?|inflow|deposited|came in|come in|money in|got paid|paid into|aaya|aayi|aaye|mile|mila|jama)\b"
     r"|क्रेडिट|जमा|आया|आए|आयी|आई|मिली|मिले|मिला"
 )
 DEBIT = (
@@ -118,7 +118,7 @@ def lookup(q, today, slot, label):
     ):
         return
     refund = re.search(CATEGORIES["refund"], q)
-    charge = re.search(r"charge|fee|शुल्क", q) and re.search(
+    charge = re.search(r"\b(?:charges?|charged|fees?)\b|शुल्क", q) and re.search(
         DEBIT + r"|charged|posted|कटा|लगा|bank charge|मेरे खाते|latest|last |deduction", q
     )
     salary = re.search(SALARY, q) and not re.search(
@@ -259,8 +259,8 @@ def lookup(q, today, slot, label):
             intent="upi_total",
             entities=Entities(**target, start=start or date.min, end=end or today),
         )
-        # Unknown modifiers (for example a payee name) must not turn
-        # a constrained request into an unqualified latest-row read.
+    # Unknown modifiers (for example a payee name) must not turn
+    # a constrained request into an unqualified latest-row read.
     if (
         latest
         and not (category or amount or start)

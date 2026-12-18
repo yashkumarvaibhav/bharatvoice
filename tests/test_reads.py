@@ -51,7 +51,7 @@ def test_j2_and_relationship(verified, db):
 def test_contradictory_dates(caller, simulation):
     entry = Keypad(call_id=uuid4(), **simulation[1][2])
     auth = caller.control.keypad(entry)
-    for intent in ["due_first", "cc_payment", "cc_summary", "statement"]:
+    for intent in ["due_first", "cc_payment", "cc_summary", "statement", "cc_dates"]:
         p = Proposal(
             call_id=entry.call_id, customer_id=entry.customer_id, intent=intent
         )

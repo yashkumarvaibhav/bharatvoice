@@ -105,6 +105,11 @@ def waiting(item, lang):
                 "क्रेडिट कार्ड का बकाया",
                 "credit card dues",
             ),
+            "cc_dates": (
+                "credit card dates",
+                "बिल और भुगतान की तारीखों",
+                "credit card dates",
+            ),
             "statement": ("credit card bill", "क्रेडिट कार्ड का बिल", "credit card bill"),
             "due_first": ("card due date", "कार्ड की अंतिम तारीख", "card due date"),
             "transactions": ("transactions", "लेनदेन", "transactions"),
@@ -166,7 +171,7 @@ class Conversation:
         self.direct = False
         self.transfer_source = None
         self.choices = []
-        self.local_read = None
+        self.local_reads = {}
 
     def start(self, text):
         s = self.session
@@ -195,7 +200,15 @@ class Conversation:
         self.state.held = []
         self.reset()
         self.planned = False
-        from dialogue.personal import card_question, dispute, personal_read, published
+        from dialogue.personal import (
+            card_question,
+            clarify_subject,
+            dispute,
+            loan_correction,
+            personal_parts,
+            personal_read,
+            published,
+        )
 
         public = not (
             s.pending or s.awaiting or s.card or s.uncertain or URGENT.search(q)
@@ -259,11 +272,27 @@ class Conversation:
             or HUMAN_REQUEST.search(q)
             or re.search(r"\b(?:english|hindi|hinglish)\b|हिंदी|अंग्रेजी", q)
         ):
-            self.local_read = personal_read(q, self)
-        if self.local_read:
+            if not public and loan_correction(q):
+                self.holding = "loan"
+                self.last_read = ""
+                self.slot = self.account_label = None
+                s.clear()
+                q = re.sub(r"not (?:the )?card|card nahi|कार्ड नहीं", "", q)
+                if not re.search(
+                    r"due|outstanding|balance|amount|emi|instal+ment|किस्त|बकाया", q
+                ):
+                    return clarify_subject(s, q)
+            parts = personal_parts(q, self)
+            if not parts and (single := personal_read(q, self)):
+                parts = [(q, single)]
+            for n, (span, request) in enumerate(parts, 1):
+                self.local_reads[n] = request
+                self.items.append(
+                    Question(n, span, True, topic(span), field=request.intent)
+                )
+        if self.local_reads:
             self.planned = True
             self.caller = q
-            self.items = [Question(1, q, True, topic(q), field=self.local_read.intent)]
         elif s.product_model:
             from dialogue.cache_writer import public_only
             from dialogue.evidence import turn_language
@@ -451,7 +480,7 @@ class Conversation:
         # Freeze the agenda before draining work. Never execute an inferred
         # omission, even when it looks like an action or a protected read.
         originals = self.distinct()
-        absent = [] if self.local_read else agenda.omissions(text, originals)
+        absent = [] if self.local_reads else agenda.omissions(text, originals)
         if (
             absent
             and self.planned
@@ -587,8 +616,8 @@ class Conversation:
         """Use only closed context for references. Never give personal results to the writer."""
         s = self.session
         q = item.text
-        if self.local_read:
-            return self.read(self.local_read, q, item)
+        if self.local_reads:
+            return self.read(self.local_reads[item.number], q, item)
         if item.checked:
             return item.checked
         if self.planned:
@@ -706,15 +735,26 @@ class Conversation:
 
     def read(self, request, q, item):
         s = self.session
-        if request.intent in {"transactions", "last_debit"} and not self.local_read:
+        if request.intent in {"transactions", "last_debit"} and not self.local_reads:
             # A planner supplies a field, never the user's transaction filters.
             from dialogue.history import lookup
 
             span = self.caller if self.planned and q not in self.caller else q
             e = request.entities
+            span = span.replace("_", " ")
             bound = lookup(span, s.today, e.slot, e.last4)
             if bound:
                 request = bound
+            elif (
+                self.last_read in {"transactions", "last_debit"}
+                and s.active
+                and s.active.intent == self.last_read
+                and re.search(
+                    r"repeat|again|dobara|phir|दोहरा|फिर से|debit.*credit|credit.*debit",
+                    span,
+                )
+            ):
+                request = s.active
             elif request.intent == "transactions" and re.fullmatch(
                 r"(?:the )?(?:last|latest|most recent) one[?. ]*", span
             ):
@@ -722,7 +762,13 @@ class Conversation:
                     intent="transactions",
                     entities=Entities(slot=e.slot, last4=e.last4, latest=True),
                 )
-            elif request.intent == "transactions" or self.last_read != "last_debit":
+            elif not (
+                request.intent == self.last_read == "last_debit"
+                and account_slot(span, None)
+                and not re.search(
+                    r"\d|credit|payment|paid|merchant|shop|दुकान|भुगतान", span
+                )
+            ):
                 request = Request(intent="history_details")
         s.timed_out = False
         s.parsed = None
@@ -748,12 +794,19 @@ class Conversation:
             self.holding = "saving"
             self.slot = request.entities.slot
             self.account_label = request.entities.last4
-        elif request.intent != "personal_gap":
+        elif request.intent.startswith(("emi_", "loan_")) or request.intent in {
+            "closure_quote",
+            "foreclosure",
+        }:
             self.holding = "loan"
+        else:
+            self.holding = ""
         if request.intent == "switches":
             from dialogue.personal import selection
 
-            narrow = selection(self.caller if self.planned else q, "debit")
+            narrow = selection(
+                self.caller if self.planned and not self.local_reads else q, "debit"
+            )
             if narrow and narrow.intent == "switches":
                 request = request.model_copy(
                     update={
@@ -848,7 +901,7 @@ class Conversation:
                     if (
                         len(self.items) == 1
                         and not item.checked
-                        and (not self.planned or self.local_read)
+                        and (not self.planned or self.local_reads)
                     ):
                         return reply
                     continue

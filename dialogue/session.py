@@ -60,7 +60,9 @@ PUBLIC_NUMBER = re.compile(r"(?<![\d,])(?:\d{1,3}(?:,\d{2})*,\d{3}|\d{5,7})(?!\d
 def redact(raw):
     # Discard the entire turn, including any adjacent instruction.
     q = unicodedata.normalize("NFKC", raw).casefold()
-    compact = re.sub(r"[\W_]+", "", q)
+    # "not paid" spans a false OTP marker when spaces are removed.
+    # Only exempt the two complete words. Other markers still void the turn.
+    compact = re.sub(r"[\W_]+", "", re.sub(r"\bnot +paid\b", "unpaid", q))
     if any(
         marker in compact or marker in q
         for marker in (
@@ -1469,7 +1471,10 @@ class Session:
                     text,
                     "Loans" if request.intent == "emi_funding" else None,
                 )
-        if request.intent.startswith("cc_") or request.intent == "statement":
+        if request.intent.startswith("cc_") or request.intent in {
+            "statement",
+            "due_first",
+        }:
             return self.offer("Cards")
         if request.intent.startswith("fd_"):
             return gap(self.language, "Deposits")

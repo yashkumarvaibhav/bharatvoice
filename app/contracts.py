@@ -74,6 +74,7 @@ Intent = Literal[
     "annual_fee",
     "statement",
     "due_first",
+    "cc_dates",
     "cc_target",
     "pos_status",
     "switches",

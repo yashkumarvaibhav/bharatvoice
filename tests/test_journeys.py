@@ -406,3 +406,57 @@ def test_public_planner_keeps_complete_turn(q, ask, monkeypatch):
     monkeypatch.setattr("dialogue.generation.propose", plan)
     ask.call.step(ask.call.cursor, "turn", q)
     assert seen == [redact(q)] and not ask.call.proof
+
+
+def test_change_to_loan_and_correct_count(ask):
+    from dialogue.session import redact
+
+    assert ask("My credit card due date")["kind"] == "read"
+    assert "loan" in ask("I meant my loan, not the card")["text"]
+    assert ask.call.plan.holding == "loan"
+    assert "EMI" in ask("When's the next instalment due?")["text"]
+    assert "remaining" in ask("Not paid, remaining")["text"]
+    assert not redact("not paid, remaining, O T P")
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Check my card",
+        "What is my card status?",
+        "Mera debit card status check karo",
+        "मेरे डेबिट कार्ड पर क्या चालू है?",
+    ],
+)
+def test_switch_coverage(ask, question):
+    reply = ask(question)["text"]
+    assert all(channel in reply for channel in ("ATM", "ECOM", "POS"))
+    reply = ask("Check POS on my debit card")["text"]
+    assert "POS" in reply and "ECOM" not in reply and "ATM" not in reply
+
+
+@pytest.mark.parametrize(
+    ("question", "first", "second"),
+    [
+        ("My loan balance and my credit card due date", "loan balance", "due date"),
+        ("My credit card due date and my loan balance", "due date", "loan balance"),
+        ("My EMI and my loan balance", "EMI", "loan balance"),
+        ("My fixed deposit balance and my next EMI", "fixed deposit balance", "EMI"),
+    ],
+)
+def test_verified_personal_order(ask, question, first, second):
+    reply = ask(question)
+    assert reply["protected_speech"] and reply["text"].index(first) < reply[
+        "text"
+    ].index(second)
+
+
+def test_two_dates(ask, verified):
+    for question in (
+        "My credit card bill date and due date",
+        "My statement date and payment deadline",
+    ):
+        reply = ask(question)["text"]
+        for key, value in verified.propose("cc_dates").fields.items():
+            if key != "last4":
+                assert day(value, "en") in reply

@@ -449,13 +449,23 @@ def servicing(q, holding):
         if re.search(r"multiple|more than one|all my|एक से|सभी", q):
             return "fd_list"
         if re.search(
-            r"payout|proceeds|receive|maturity (?:amount|value)|मिलें|मिलेग|milega", q
+            r"payout|proceeds|receive|maturity (?:amount|value)|मिलें|मिलेग|आएँगे|आएंगे|milega",
+            q,
         ) and (PRIVATE.search(q) or holding == "fd" or re.search("मुझे|this fd", q)):
             return "fd_payout"
         if re.search("principal|मूलधन|original amount", q) and (
             PRIVATE.search(q) or holding == "fd"
         ):
             return "fd_summary"
+    if holding == "loan" and not re.search("card|कार्ड|account|खात|fd|एफडी", q):
+        if re.search(r"remaining|left|बाकी|बची|baaki|baki", q) and re.search(
+            r"paid|count|how many|कितनी|भरी|kitni|किस्त|emi", q
+        ):
+            return "emi_counts"
+        if re.search(r"next|अगली|agli|agla|अगला", q) and re.search(
+            r"date|due|when|कब|किस दिन|तारीख|kab|instal+ment|किस्त|emi", q
+        ):
+            return "emi_due"
     if EMI.search(q) and not fd:
         if re.search(r"bounce|fail|विफल|असफल|फेल", q):
             if re.search("avoid|prevent|maintain|na ho|बच|न हो", q):
@@ -474,6 +484,12 @@ def servicing(q, holding):
             r"paid|cleared|settle|success|debited|कट गई|कटी|भुगतान हुआ|भर दी|paid hua", q
         ):
             return "emi_paid"
+        if (
+            re.search(r"due|next|scheduled|अगली|agli|अगला", q)
+            and holding == "loan"
+            and not re.search("card|कार्ड|outstanding|balance", q)
+        ):
+            return "emi_due"
     if LOAN.search(q):
         if re.search("split|both|दोनों|अलग", q) and re.search(r"outstanding|बकाया", q):
             return "loan_split"
@@ -566,6 +582,15 @@ def credit_read(q, holding):
         and re.search("not changed|unchanged|not updated|नहीं हुआ|update नहीं", q)
     ):
         return "cc_posting"
+    if (
+        (holding == "credit" or re.search(r"card|कार्ड", q))
+        and re.search(
+            r"bill(?:ing)? (?:date|day)|statement (?:date|day)|bill (?:generated|issued)|बिल (?:की तारीख|कब|किस)|बिलिंग|स्टेटमेंट की तारीख",
+            q,
+        )
+        and re.search(r"due|pay(?:ment)? (?:date|deadline)|देय|भुगतान", q)
+    ):
+        return "cc_dates"
     if re.search(r"statement|स्टेटमेंट", q) and re.search("generat|previous|पिछला|जारी", q):
         return "statement"
     if re.search("credit limit|क्रेडिट लिमिट", q) and re.search(
@@ -597,21 +622,31 @@ def selection(q, holding):
     from dialogue.actions import CHANNELS
 
     if re.search(
-        "international|domestic|abroad|contactless|fees?|limits?|cashback|rewards?|eligib|विदेश|शुल्क|सीमा",
+        "international|domestic|abroad|contactless|fees?|limits?|cashback|rewards?|eligib|qualif|lounge|spend|disput|विदेश|शुल्क|सीमा",
         q,
     ):
+        return
+    if ACTION.search(q) and not re.search("before|पहले", q):
         return
     channels = [k.lower() for k, p in CHANNELS.items() if re.search(p, q)]
     if re.search("swipe|shops?|दुकान", q) and "pos" not in channels:
         channels.append("pos")
     read = re.search(
-        r"status|currently|are .*enabled|is .*enabled|enabled|disabled|before|पहले|चालू है|बंद है|work|chalega|what about|settings",
+        r"status|check|जाँच|चेक|currently|are .*enabled|is .*enabled|enabled|disabled|before|पहले|चालू है|बंद है|work|chalega|what about|settings",
         q,
     )
     if (
         read
         and not re.search(r"credit|क्रेडिट|block|ब्लॉक|\d{4}", q)
-        and (channels or re.search(r"transactions?|switches|controls|settings", q))
+        and (
+            channels
+            or re.search(r"transactions?|switches|controls|settings", q)
+            or re.search(r"cards?|कार्ड", q)
+            and not re.search(
+                r"bill|payment|due|outstanding|balance|statement|lost|declin|fail|refund|बिल|भुगतान|बकाया|गुम",
+                q,
+            )
+        )
         and (
             holding == "debit"
             or re.search("debit|card|कार्ड|डेबिट|before|पहले|इससे|उससे", q)
@@ -700,3 +735,65 @@ def clarify_subject(s, q):
         "आप क्या जाँचना चाहेंगे?",
         "Kya check karun?",
     )
+
+
+def loan_correction(q):
+    return (
+        not forbidden(q)
+        and not ACTION.search(q)
+        and re.search(r"\bloan\b|लोन|ऋण", q)
+        and re.search(r"\b(?:meant|mean|actually|instead|matlab)\b|मतलब|की बात", q)
+        and re.search(r"not (?:the )?card|card nahi|कार्ड नहीं", q)
+    )
+
+
+def personal_parts(q, plan):
+    """Bind independent read-only parts in caller order. Leave mixed requests intact."""
+    from app.contracts import Entities
+    from control.capabilities import capability
+    from dialogue.planner import READS
+
+    if forbidden(q) or ACTION.search(q) or URGENT.search(q) or published(q, plan):
+        return []
+    if re.search(r"actually|sorry|instead|first please|pehle|पहले|नहीं|\bnot\b", q):
+        return []
+    parts = [
+        x.strip(" ?.।")
+        for x in re.split(
+            r"\b(?:and then|and|then|aur|phir|also)\b|और|फिर|[?।;]|,(?!\d)", q
+        )
+        if x.strip(" ?.।")
+    ]
+    if len(parts) < 2 or not re.search(r"my |mine|mere|meri|mera|मेर|अपन", q):
+        return []
+    requests = []
+    for part in parts:
+        request = personal_read(part, plan)
+        if not request:
+            field = capability(part, plan.holding, plan.last_read)
+            if field not in READS.values() or field in {
+                "last_debit",
+                "transactions",
+                "switches",
+            }:
+                return []
+            if field == "balance" and not re.search("balance|बैलेंस|शेष", part):
+                return []
+            request = Request(
+                intent=field,
+                entities=Entities(
+                    slot=account_slot(part, None) if field == "balance" else None
+                ),
+            )
+        if request.intent in {
+            "products",
+            "deposits",
+            "deposits_loans",
+            "cc_dates",
+            "history_details",
+        }:
+            return []
+        requests.append((part, request))
+    if len({r.intent for _, r in requests}) != len(requests):
+        return []
+    return requests
