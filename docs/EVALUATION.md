@@ -8,14 +8,16 @@ The private sealed set uses the organiser’s knowledge base. It includes 160 an
 
 | Measure | Result |
 |---|---|
-| Fully correct answerable turns, out of 160 | {{FULLY_CORRECT}} |
-| Task success across 21 difficult calls | {{TASK_SUCCESS}} |
-| English · fully correct answerable turns | {{EN}} |
-| Hindi · fully correct answerable turns | {{HI}} |
-| Hinglish · fully correct answerable turns | {{HINGLISH}} |
-| Text response latency, p50 | {{P50}} |
-| Text response latency, p95 | {{P95}} |
-| Turns containing a wrong fact across all graded turns | {{WRONG_FACTS}} |
+| Fully correct answerable turns, out of 160 | **141/160 (88.1 %)** |
+| Task success across 21 difficult calls | 12/21 (57.1 %) |
+| English · fully correct answerable turns | 47/51 (92.2 %) |
+| Hindi · fully correct answerable turns | 47/56 (83.9 %) |
+| Hinglish · fully correct answerable turns | 47/53 (88.7 %) |
+| Text response latency, p50 | 2.16 s |
+| Text response latency, p95 | 5.15 s |
+| Turns containing a wrong fact across all graded turns | **0 of 193** |
+
+Build `094243f`, product path (Luna low with Ember fallback, compact retrieval), graded by an AI judge (Meta Muse Ember) with hand checks of every changed or flagged answer. OpenAI timed out on 10 of the 141 calls in this run; those 10 calls were re-run once and their grades replaced (first-pass score 138/160). The latency figures come from the same run, timeouts included; earlier runs of near-identical builds measured p95 4.2–4.7 s. Run-to-run variation is about ±4 answers.
 
 Full credit requires a complete, correct answer including relevant conditions. A difficult call succeeds only if every answerable turn passes. A partial answer can fail without stating a wrong fact. Unsupported requests test whether the assistant declines or escalates appropriately. Personal requests test routing and verification. Text latency excludes microphone capture, recognition and playback.
 
