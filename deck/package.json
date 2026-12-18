@@ -1,0 +1,20 @@
+{
+  "name": "au-voice-assist",
+  "version": "1.0.0",
+  "description": "",
+  "main": "build_deck.js",
+  "scripts": {
+    "build": "node build_deck.js",
+    "capture": "bash capture.sh",
+    "diagrams": "node diagrams.js",
+    "preview": "bash preview.sh"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "@mermaid-js/mermaid-cli": "^12.2.0",
+    "jszip": "^3.10.2",
+    "pngjs": "^7.0.0",
+    "pptxgenjs": "^4.0.1"
+  }
+}
