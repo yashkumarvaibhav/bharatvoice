@@ -318,25 +318,32 @@ def formatted(lang, request, decision):
                 f"आपने {paid} किस्तें भर दी हैं और {left} बाकी हैं।",
                 f"Aapne {paid} EMIs bhar di hain aur {left} baaki hain.",
             )
-        if kind == "cc_dates":
-            if "inconsistent_credit_dates" in decision.gaps:
-                return None
-            dates = [
-                schedule(lang, key, fields[key])
-                for key in ("cc_bill", "cc_due")
-                if fields.get(key)
-            ]
-            if len(dates) < 2:
-                dates.append(
-                    choose(
-                        lang,
-                        "I can't confirm both dates.",
-                        "दोनों तारीखों की पुष्टि नहीं हो पाई।",
-                        "Dono dates confirm nahi ho paayi.",
+        if kind in {"cc_dates", "cc_bill_date"}:
+            keys = ("cc_bill", "cc_due") if kind == "cc_dates" else ("cc_bill",)
+            dates = []
+            missing = False
+            for key in keys:
+                if fields.get(key) and "inconsistent_credit_dates" not in decision.gaps:
+                    dates.append(schedule(lang, key, fields[key]))
+                else:
+                    missing = True
+                    dates.append(
+                        choose(
+                            lang,
+                            *(
+                                "I can't confirm the bill date.",
+                                "बिल की तारीख की पुष्टि नहीं हो पाई।",
+                                "Bill date confirm nahi ho paayi.",
+                            )
+                            if key == "cc_bill"
+                            else (
+                                "I can't confirm the payment due date.",
+                                "भुगतान की तारीख की पुष्टि नहीं हो पाई।",
+                                "Payment due date confirm nahi ho paayi.",
+                            ),
+                        )
                     )
-                )
-                return spoken(" ".join(dates), "Cards")
-            return spoken(" ".join(dates))
+            return spoken(" ".join(dates), "Cards" if missing else None)
         if kind == "statement":
             return spoken(
                 schedule(lang, "cc_bill", fields["cc_bill"])

@@ -112,6 +112,7 @@ def waiting(item, lang):
                 "credit card dates",
             ),
             "statement": ("credit card bill", "क्रेडिट कार्ड का बिल", "credit card bill"),
+            "cc_bill_date": ("card bill date", "बिल की तारीख", "bill date"),
             "due_first": ("card due date", "कार्ड की अंतिम तारीख", "card due date"),
             "transactions": ("transactions", "लेनदेन", "transactions"),
             "last_debit": ("latest debit", "आखिरी डेबिट", "latest debit"),

@@ -16,6 +16,7 @@ PERSONAL = {
     "cc_available": ("cc_limit", "cc_outstanding"),
     "statement": ("cc_bill",),
     "cc_dates": ("cc_bill", "cc_due"),
+    "cc_bill_date": ("cc_bill",),
     "due_first": ("cc_due",),
 }
 

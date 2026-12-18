@@ -1411,7 +1411,9 @@ class Session:
 
         if result := response(self.language, request, decision):
             return result
-        if code in ("OK", "PARTIAL"):
+        if code in ("OK", "PARTIAL") or (
+            code == "DATA_GAP" and request.intent in {"cc_dates", "cc_bill_date"}
+        ):
             from dialogue.holdings import formatted
 
             if result := formatted(self.language, request, decision):

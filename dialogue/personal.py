@@ -599,15 +599,19 @@ def credit_read(q, holding):
         and re.search("not changed|unchanged|not updated|नहीं हुआ|update नहीं", q)
     ):
         return "cc_posting"
-    if (
-        (holding == "credit" or re.search(r"card|कार्ड", q))
-        and re.search(
-            r"bill(?:ing)? (?:date|day)|statement (?:date|day)|bill (?:generated|issued)|बिल (?:की तारीख|कब|किस)|बिलिंग|स्टेटमेंट की तारीख",
-            q,
-        )
-        and re.search(r"due|pay(?:ment)? (?:date|deadline)|देय|भुगतान", q)
-    ):
+    # Match generation and payment separately, removing a negated date
+    # before testing conjunctions. A bill's due date alone isn't two facts.
+    bill = r"(?:bill(?:ing)?|statement|बिल|स्टेटमेंट) (?:की |ki )?(?:date|day|तारीख|कब|kab|(?:is |was |gets? )?(?:generat|issu|produc)\w*)|बिलिंग|बिल (?:बन|जारी)"
+    payment = r"(?:payment|pay|भुगतान) (?:की |ki )?(?:date|day|deadline|तारीख|कब|kab)|(?:payment |pay |भुगतान )?(?:is )?(?:due|देय)(?: date)?"
+    dates = re.sub(
+        rf"\bnot (?:the )?(?:{payment}|{bill})|(?:{payment}|{bill}) (?:nahi|नहीं)", "", q
+    )
+    generated = re.search(bill, dates)
+    payable = re.search(payment, dates)
+    if generated and payable:
         return "cc_dates"
+    if generated and not re.search(r"previous|पिछला|fully paid|पूरा pay", q):
+        return "cc_bill_date"
     if re.search(r"statement|स्टेटमेंट", q) and re.search("generat|previous|पिछला|जारी", q):
         return "statement"
     if re.search("credit limit|क्रेडिट लिमिट", q) and re.search(
@@ -621,10 +625,10 @@ def credit_read(q, holding):
             "due|तारीख|when|date|kab", q
         ):
             return "due_first"
-        when = re.search(r"when|date|deadline|कब|तारीख|kab", q)
+        when = re.search(r"when|date|deadline|कब|तारीख|kab", dates)
         if (
             when
-            and re.search(r"due|pay|देय|भुगतान", q)
+            and re.search(r"due|pay|देय|भुगतान", dates)
             and not re.search("how much|kitna|कितन|amount|outstanding|बकाया", q)
         ):
             return "due_first"
@@ -786,6 +790,9 @@ def personal_parts(q, plan):
         if x.strip(" ?.।")
     ]
     if len(parts) < 2 or not re.search(r"my |mine|mere|meri|mera|मेर|अपन", q):
+        return []
+    # One bank projection checks consistency across a paired schedule.
+    if credit_read(q, plan.holding) == "cc_dates" and len(parts) == 2:
         return []
     requests = []
     for part in parts:

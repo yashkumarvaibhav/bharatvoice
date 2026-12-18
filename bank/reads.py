@@ -51,6 +51,7 @@ CREDIT = {
     "statement",
     "due_first",
     "cc_dates",
+    "cc_bill_date",
     "cc_target",
 }
 GAPS = {
@@ -230,7 +231,11 @@ def _relationship(cur, cif, c, accounts, intent, e):
             for k in ("fd_maturity", "emi_due", "cc_due")
             if c[k] and e.start <= c[k] <= e.end
         }
-        if c["cc_due"] and c["cc_due"] < c["cc_bill"]:
+        if (
+            c["cc_due"] is not None
+            and c["cc_bill"] is not None
+            and c["cc_due"] < c["cc_bill"]
+        ):
             dates.pop("cc_due", None)
             gaps.append("inconsistent_credit_dates")
         return facts(*gaps, recorded_dates=dates)
@@ -320,7 +325,12 @@ def read(conn, customer, intent, e):
             for k in PERSONAL[intent]:
                 if c[k] is None:
                     gaps.append(k)
-                elif k in {"cc_due", "cc_bill"} and c["cc_due"] < c["cc_bill"]:
+                elif (
+                    k in {"cc_due", "cc_bill"}
+                    and c["cc_due"] is not None
+                    and c["cc_bill"] is not None
+                    and c["cc_due"] < c["cc_bill"]
+                ):
                     if "inconsistent_credit_dates" not in gaps:
                         gaps.append("inconsistent_credit_dates")
                 else:

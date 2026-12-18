@@ -508,3 +508,52 @@ def test_rejected_paid_count(local_only, verified, correction):
     assert list(remaining) == ["emis_left"]
     assert f"{remaining['emis_left']} EMIs remaining" in result["text"]
     assert "paid" not in result["text"] and not result["team"]
+
+
+def test_billing_corrections(local_only, verified):
+    ask = local_only
+    dates = verified.propose("cc_dates").fields
+    bill, due = (day(dates[k], "en") for k in ("cc_bill", "cc_due"))
+    for q in [
+        "When is the bill generated and when is payment due?",
+        "My card statement date and payment deadline",
+        "बिल कब बनता है और भुगतान की तारीख क्या है?",
+    ]:
+        text = ask(q)["text"]
+        assert bill in text and due in text
+    text = ask("Not the payment date, the bill date")["text"]
+    assert bill in text and due not in text
+    text = ask("Not the bill date, the payment date")["text"]
+    assert due in text and bill not in text
+
+
+@pytest.mark.parametrize("missing", ["cc_bill", "cc_due", "both", "inconsistent"])
+def test_incomplete_card_schedule(local_only, db, verified, missing):
+    dates = verified.propose("cc_dates").fields
+    try:
+        db.execute(
+            """UPDATE customer SET cc_bill=%s, cc_due=%s FROM keypad_credential k
+        WHERE k.cif=customer.cif AND k.customer_id=%s""",
+            (
+                None if missing in {"both", "cc_bill"} else dates["cc_bill"],
+                None
+                if missing in {"both", "cc_due"}
+                else "2025-01-01"
+                if missing == "inconsistent"
+                else dates["cc_due"],
+                verified.entry.customer_id,
+            ),
+        )
+        result = local_only("My card bill date and payment date")
+        assert result["team"] == "Cards"
+        for key, label in [("cc_bill", "bill date"), ("cc_due", "payment due date")]:
+            if missing in {key, "both", "inconsistent"}:
+                assert "can't confirm the " + label in result["text"]
+            else:
+                assert day(dates[key], "en") in result["text"]
+    finally:
+        db.execute(
+            """UPDATE customer SET cc_bill=%s, cc_due=%s FROM keypad_credential k
+        WHERE k.cif=customer.cif AND k.customer_id=%s""",
+            (dates["cc_bill"], dates["cc_due"], verified.entry.customer_id),
+        )
