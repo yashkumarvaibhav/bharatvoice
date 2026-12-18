@@ -233,19 +233,47 @@ def formatted(lang, request, decision):
                 + ". Baaki schedule available nahi hai.",
                 "Accounts",
             )
+        if kind in {"cc_payment", "cc_dues", "cc_available"}:
+            value = number("cc_outstanding")
+            if kind == "cc_available":
+                limit = number("cc_limit")
+                return say(
+                    lang,
+                    "read",
+                    f"Assigned limit ₹{limit}. Outstanding ₹{value}. Usable limit isn't on file.",
+                    f"तय सीमा ₹{limit}। बकाया ₹{value}। उपलब्ध सीमा दर्ज नहीं है।",
+                    f"Assigned limit ₹{limit}. Outstanding ₹{value}. Usable limit record mein nahi hai.",
+                    "Cards",
+                )
+            when = (
+                date.fromisoformat(str(fields["cc_due"]))
+                if fields.get("cc_due")
+                and "inconsistent_credit_dates" not in decision.gaps
+                else None
+            )
+            return say(
+                lang,
+                "read",
+                f"Credit card outstanding ₹{value}. "
+                + (f"Due date {when}." if when else "Due date unavailable.")
+                + " Statement total and minimum due aren't on file.",
+                f"क्रेडिट कार्ड का बकाया ₹{value}। "
+                + (f"देय तारीख {when}।" if when else "देय तारीख उपलब्ध नहीं है।")
+                + " बिल की कुल और न्यूनतम राशि दर्ज नहीं हैं।",
+                f"Credit card outstanding ₹{value}. "
+                + (f"Due date {when}." if when else "Due date unavailable.")
+                + " Statement total aur minimum due record mein nahi hain.",
+                "Cards",
+            )
         if kind in {
             "fd_summary",
             "fd_rate",
             "loan_outstanding",
-            "cc_available",
-            "cc_payment",
         }:
             key, label, unit = {
                 "fd_summary": ("fd_balance", "FD balance", "₹"),
                 "fd_rate": ("fd_rate_pct", "FD interest rate", "%"),
                 "loan_outstanding": ("loan_balance", "Loan outstanding", "₹"),
-                "cc_available": ("cc_limit", "Credit card limit", "₹"),
-                "cc_payment": ("cc_outstanding", "Credit card outstanding", "₹"),
             }[kind]
             value = number(key)
             amount = unit + value if unit == "₹" else value + unit
@@ -282,10 +310,13 @@ def formatted(lang, request, decision):
             )
         if kind == "statement":
             when = date.fromisoformat(str(fields["cc_bill"]))
-            return read(
-                f"Your recorded credit card bill date is {when}.",
-                f"क्रेडिट कार्ड बिल की दर्ज तारीख {when} है।",
-                f"Credit card ki bill date {when} hai.",
+            return say(
+                lang,
+                "read",
+                f"Recorded bill date {when}. Earlier payments aren't on file.",
+                f"बिल की तारीख {when} है। पिछला भुगतान दर्ज नहीं है।",
+                f"Bill date {when} hai. Previous payment record mein nahi hai.",
+                "Cards",
             )
         if kind == "account_type" and re.fullmatch(
             "[A-Za-z &-]{2,48}", fields["account_type"]

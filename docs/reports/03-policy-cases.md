@@ -68,8 +68,8 @@ CANCELLED 4, CLARIFY 5, CONFIRM_REQUIRED 4, DATA_GAP 65, NOT_FOUND 4, OK 26, PAR
 | TC3.10-hi | closure_quote | DATA_GAP |  | payoff_quote |
 | TC4.01-en | cc_payment | PARTIAL | cc_due, cc_outstanding, last4 | billed_payable |
 | TC4.01-hi | cc_payment | PARTIAL | cc_due, cc_outstanding, last4 | billed_payable |
-| TC4.02-en | cc_dues | PARTIAL | cc_due, last4 | statement_total, minimum_due |
-| TC4.02-hi | cc_dues | PARTIAL | cc_due, last4 | statement_total, minimum_due |
+| TC4.02-en | cc_dues | PARTIAL | cc_due, cc_outstanding, last4 | statement_total, minimum_due |
+| TC4.02-hi | cc_dues | PARTIAL | cc_due, cc_outstanding, last4 | statement_total, minimum_due |
 | TC4.03-en | cc_posting | DATA_GAP |  | payment_history |
 | TC4.03-hi | cc_posting | DATA_GAP |  | payment_history |
 | TC4.04-en | cc_available | PARTIAL | cc_limit, cc_outstanding, last4 | usable_limit |

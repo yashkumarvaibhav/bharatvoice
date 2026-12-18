@@ -120,3 +120,12 @@ def test_deposit_and_loan_gaps(ask):
         assert (
             view["team"] == "Loans" and word in view["text"] and "₹" not in view["text"]
         )
+
+
+def test_card_dues(ask, verified):
+    result = ask("My credit card dues, please")
+    fields = verified.propose("cc_dues").fields
+    assert result["team"] == "Cards"
+    for k in ("cc_outstanding", "cc_due"):
+        assert str(fields[k]) in result["text"]
+    assert "minimum" in result["text"]

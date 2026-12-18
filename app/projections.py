@@ -11,7 +11,7 @@ PERSONAL = {
     "emi_counts": ("emis_paid", "emis_left"),
     "cc_summary": ("cc_type", "cc_outstanding", "cc_limit", "cc_due", "cc_bill"),
     "cc_payment": ("cc_outstanding", "cc_due"),
-    "cc_dues": ("cc_due",),
+    "cc_dues": ("cc_due", "cc_outstanding"),
     "cc_available": ("cc_limit", "cc_outstanding"),
     "statement": ("cc_bill",),
     "due_first": ("cc_due",),

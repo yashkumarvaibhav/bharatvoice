@@ -1448,6 +1448,8 @@ class Session:
                     f"{name} ki date {value} hai.",
                     "Loans" if request.intent == "emi_funding" else None,
                 )
+        if request.intent.startswith("cc_") or request.intent == "statement":
+            return self.offer("Cards")
         if request.intent.startswith("fd_"):
             return gap(self.language, "Deposits")
         return self.offer(

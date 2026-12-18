@@ -36,6 +36,12 @@ def personal_read(q, plan):
     label = re.search(r"(?:ending|ends in|last four|अंतिम) (?:in )?(\d{4})", q)
     if label:
         q = q.replace(label[0], "")
+    if kind := credit_read(q, plan.holding):
+        from app.contracts import Entities
+
+        return Request(
+            intent=kind, entities=Entities(last4=label[1] if label else None)
+        )
     slot = account_slot(q, plan.slot if plan.holding == "saving" else None)
     request = lookup(
         q,
@@ -325,3 +331,37 @@ def missing(lang, kind):
         f"{en} record mein nahi hai.",
         "Deposits" if kind.startswith("fd_") else "Loans",
     )
+
+
+def credit_read(q, holding):
+    if re.search(
+        r"fees?|charges?|interest|rate|apply|eligib|penalt|emi|loans?|शुल्क|ब्याज|लोन|किस्त|reward|cashback|document",
+        q,
+    ):
+        return
+    if (
+        re.search(r"payment|भुगतान", q)
+        and re.search(r"outstanding|बकाया", q)
+        and re.search("not changed|unchanged|not updated|नहीं हुआ|update नहीं", q)
+    ):
+        return "cc_posting"
+    if re.search(r"statement|स्टेटमेंट", q) and re.search("generat|previous|पिछला|जारी", q):
+        return "statement"
+    if re.search("credit limit|क्रेडिट लिमिट", q) and re.search(
+        "left|available|बच|remaining|usable", q
+    ):
+        return "cc_available"
+    if re.search(r"minimum (?:amount )?due|न्यूनतम देय", q):
+        return "cc_dues"
+    if re.search(r"credit card|क्रेडिट कार्ड", q) or holding == "credit":
+        when = re.search(r"when|date|deadline|कब|तारीख|kab", q)
+        if (
+            when
+            and re.search(r"due|pay|देय|भुगतान", q)
+            and not re.search("how much|kitna|कितन|amount|outstanding|बकाया", q)
+        ):
+            return "due_first"
+        if re.search(
+            r"outstanding|owe|dues?|pay|बकाया|भुगतान|चुकाना|भरना", q
+        ) and re.search(r"my|i |मुझे|मेर|meri|mera|mere|this month|इस महीने|due", q):
+            return "cc_payment"
