@@ -28,7 +28,7 @@
     "kb/postgres.py": "333b54febbe6a4e1c7ecea2b950304f09890447d60004961e63770dc8e5e831a",
     "kb/rate_table.py": "2629053ec57132303e08136f4a58cf40ca94b5668151bf1c2c310c9464e2a4b0",
     "kb/retrieve.py": "fd014c6ea69ff55bc7ad2dbeb874cca28fabfeff1777521b4ba96dee089efc5d",
-    "dialogue/recommendations.py": "9664bbbecbca4476852dba2411ca419f2cd52b7a02735a689c82c346a8da0a82"
+    "dialogue/recommendations.py": "8bf364891ff11aa8dcff74eb31f9d82659b2d566b87e6cea4f4c8db2a897060f"
   },
   "planner": "f037eb3f699d374d551808cf89f69c2459671145ca8a4fb07383b76116117bde",
   "query": "cfb21f38a404311ac9ad6fce7a3110ab594fb978050ceba948ce3db6e418817a"

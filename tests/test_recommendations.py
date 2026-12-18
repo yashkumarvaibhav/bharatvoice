@@ -39,3 +39,23 @@ def test_missing_evidence(monkeypatch):
     monkeypatch.setattr("dialogue.recommendations.approved", lambda: False)
     reply = recommend("Which card offers lounge access?", "en")
     assert not reply.citations and "Cards" in reply.text and "Royale" not in reply.text
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "Which loan can help me buy a house?",
+        "I need a personal loan, what rate and documents?",
+        "Which loan suits a wedding?",
+        "Will my actual rate depend on my profile?",
+    ],
+)
+def test_profile(q):
+    reply = recommend(q, "en")
+    assert "profile" in reply.text and "quote" in reply.text
+    if "documents" in q:
+        assert (
+            "up to 30%" in reply.text
+            and "₹2,000" in reply.text
+            and reply.queue == "Loans"
+        )

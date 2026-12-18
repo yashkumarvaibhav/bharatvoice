@@ -60,6 +60,8 @@ SOURCES = {
     "topup": "assets-p92 assets-p93",
     "renovate": "assets-p86 assets-p87",
     "personal": "assets-p1 assets-p9",
+    "terms": "rates-3-1-15 assets-p38 assets-p44 assets-p45",
+    "housing": "assets-p77 assets-p78 rates-3-1-3 rates-3-1-10",
 }
 EN = {
     "digital": "AU Digital Savings has no minimum balance and offers video KYC in eligible locations. You need to be an Indian citizen aged 18 or older with valid KYC documents.",
@@ -76,13 +78,45 @@ EN = {
     "topup": "AU Home Top-Up provides extra funds if you have an existing home loan.",
     "renovate": "AU Home Improvement Loan is for repairs or upgrades to an existing home.",
     "personal": "An unsecured AU Personal Loan can cover education, weddings or emergencies with repayment over 12 to 60 months.",
+    "profile": "Your actual terms depend on your profile, so a published maximum isn't a personal quote. Which product do you mean so I can connect you for an exact quote?",
+    "terms": "AU Personal Loan interest is up to 30% a year and processing costs up to 4% of the approved amount, subject to a ₹2,000 minimum. Your exact terms depend on your profile, and Loans can confirm the quote and required documents.",
+    "housing": "For a house or flat, AU Home Purchase Loan has a fixed rate ceiling of 22% for loans from ₹2 lakh to ₹500 lakh.",
+    "quote": "Your terms depend on your profile — shall I connect you to Loans for an exact quote?",
     "missing": "I can't confirm a match for that need in the published terms. Would you like me to connect you to {team}?",
 }
 TEXT = {"en": EN}
-ASK = {"term", "salary", "lounge", "shopping", "missing"}
+ASK = {
+    "profile",
+    "personal",
+    "housing",
+    "term",
+    "salary",
+    "lounge",
+    "shopping",
+    "missing",
+}
 
 
 def select(q):
+    # A prospective quote is different from an existing loan or a tariff lookup.
+    if re.search(r"rate|limit|eligibility", q) and re.search(
+        r"profile|fixed for everyone|same for everyone", q
+    ):
+        return "profile", "General"
+    if (
+        re.search(r"need|want|apply|looking for|recommend", q)
+        and "personal loan" in q
+        and re.search(r"interest|rate|fee|document", q)
+    ):
+        return "terms", "Loans"
+    if (
+        re.search(CHOICE, q)
+        and re.search("buy|purchase", q)
+        and re.search("home|house|flat", q)
+        and "loan" in q
+    ):
+        return "housing", "Loans"
+
     if not re.search(CHOICE, q) or re.search(
         r"\b(?:rates?|included|variant|fd options|which of my)\b", q
     ):
@@ -123,6 +157,8 @@ def recommend(q, lang):
         return None
     key, team = match
     text = TEXT[lang][key].format(team=team)
+    if key in {"personal", "housing"}:
+        text += " " + TEXT[lang]["quote"]
     ids = SOURCES.get(key, "").split()
     if ids:
         if not approved():
@@ -138,4 +174,10 @@ def recommend(q, lang):
             return Reply(lang, "clarify", TEXT[lang]["missing"].format(team=team))
     else:
         sources = ()
-    return Reply(lang, "clarify" if key in ASK else "answer", text, citations=sources)
+    return Reply(
+        lang,
+        "clarify" if key in ASK else "answer",
+        text,
+        queue="Loans" if key == "terms" else None,
+        citations=sources,
+    )
