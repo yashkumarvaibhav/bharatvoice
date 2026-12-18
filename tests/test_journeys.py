@@ -304,3 +304,33 @@ def test_composed_filters(ask):
     assert "₹" not in ask("Show my IMPS credits above ₹500 in October")["text"]
     assert "₹" not in ask("My last payment to a cafe for ₹737")["text"]
     assert "₹2219" in ask("My UPI debit on 13 July 2026 for ₹2219")["text"]
+
+
+def test_year_end_calendar(monkeypatch, db, verified):
+    from datetime import date
+    from app.calendar import as_of
+    from dialogue.history import period
+    from dialogue.personal import relationship
+
+    monkeypatch.delenv("BV_AS_OF", raising=False)
+    today = as_of()
+    assert today == date(2026, 12, 31)
+    assert db.execute(
+        "select max(txn_date),count(*) filter (where txn_date>%s),count(*) from bank_transaction",
+        (date(2026, 12, 18),),
+    ).fetchone() == (today, 64, 1742)
+    row = verified.propose("last_debit").fields["transactions"][0]
+    assert row["txn_date"] == date(2026, 12, 27)
+    for words in ["this month", "इस महीने", "is mahine"]:
+        assert period(words, today) == (date(2026, 12, 1), today)
+    for words in ["last 7 days", "पिछले सात दिन", "pichle saat din"]:
+        assert period(words, today) == (date(2026, 12, 25), today)
+    upcoming = relationship("my payments due next 7 days", today).entities
+    assert (upcoming.start, upcoming.end) == (date(2027, 1, 1), date(2027, 1, 7))
+    assert (
+        verified.propose("upcoming", start=upcoming.start, end=upcoming.end).fields[
+            "recorded_dates"
+        ]
+        == {}
+    )
+    assert verified.propose("due_first").fields["cc_due"] == date(2026, 12, 15)

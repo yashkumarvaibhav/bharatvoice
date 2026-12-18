@@ -5,4 +5,4 @@ from datetime import date
 
 
 def as_of():
-    return date.fromisoformat(os.getenv("BV_AS_OF", "2026-12-18"))
+    return date.fromisoformat(os.getenv("BV_AS_OF", "2026-12-31"))
