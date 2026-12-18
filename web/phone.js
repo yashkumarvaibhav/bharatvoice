@@ -87,7 +87,7 @@ function updateTimeline(state, language, active, mic, muted) {
   if (reply && reply !== previous.reply) add(localPhone.label(reply))
   else if (!reply && previous.state !== state) add(state === 'idle' ? 'Softphone ready' : labels[state])
   if (language !== previous.language || (active && !previous.active)) {
-    add('Language · ' + languages[language])
+    add('Language · ' + (languages[language] || new Intl.DisplayNames(['en'], {type:'language'}).of(language)))
   }
   if (active && previous.active && muted !== previous.muted) {
     add(muted ? 'Microphone muted' : 'Microphone on')
@@ -116,7 +116,7 @@ function render({state, language, endpoint, mic, muted}) {
   $('.keys').hidden = !pad
   $('#prompt').lang = active && !pad && language !== 'en' ? 'hi' : 'en'
   $('#prompt').textContent = pad ? 'Microphone off. This preview does not accept digits.'
-    : active ? prompts[language]
+    : active ? prompts[language] || prompts.en
     : connecting ? 'Waiting for audio access. You can end the call at any time.'
     : 'Choose a language. Start a call with your microphone or listen without it.'
   const mode = !mic ? 'Listen only.' : muted ? 'Microphone muted.' : 'Make a sound to interrupt.'

@@ -1,6 +1,6 @@
 # D4 · How AU Voice Assist handles a call
 
-This describes the hosted path at `094243f`. Banking, verification and queues are SIMULATED. The [browser](../web/) streams microphone audio over WSS to [FastAPI](../app/live.py). [LocalCall](../control/local.py) owns a call’s state, including its language, active question, verification proof and pending confirmation.
+This describes the 10a branch with the public answer path frozen at `094243f` and the 11a–11c journeys. Banking, verification and queues are SIMULATED. The [browser](../web/) streams microphone audio over WSS to [FastAPI](../app/live.py). [LocalCall](../control/local.py) owns a call’s state, including its language, active question, verification proof and pending confirmation.
 
 ## Call flow
 
@@ -29,7 +29,9 @@ flowchart TD
     Local --> Phone
 ```
 
-[Speech routing](../voice/routing.py) uses Gnani in all three languages. Speech onset interrupts playback and invalidates stale output. Unusable recognition triggers a repeat prompt before planning. Repeated failure offers human help. Speech providers can receive unsolicited audio before transcript filtering. The app keeps no audio or transcript archive.
+[Speech routing](../voice/routing.py) uses Gnani for English, Hindi, Hinglish, Bengali, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Tamil and Telugu. Prisma uses automatic detection. Its language code distinguishes Marathi from Hindi. Timbre v3 speaks regional replies. An explicit switch changes the session. Speech onset interrupts playback and invalidates stale output. Unusable recognition triggers a repeat prompt before planning. Repeated failure offers human help. Speech providers can receive unsolicited audio before transcript filtering. The app keeps no audio or transcript archive.
+
+For the eight additions, the [regional adapter](../dialogue/indic/adapter.py) recognises common requests locally. Luna translates other filtered requests to English for the existing planner, checks and control path. Fixed regional templates render recommendations and protected results locally. For other cited answers, Luna translates the checked public reply. Code compares the ordered figures and checks the citations again. Translation may still change meaning. Early English speech is suppressed. See [10a evidence and limitations](reports/10a-languages.md).
 
 ## Verification and authority
 

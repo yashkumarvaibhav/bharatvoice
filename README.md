@@ -6,7 +6,7 @@
 
 ## In 30 seconds
 
-Call from a browser in English, Hindi or Hinglish. Ask about a deposit, interrupt to change the question, then check a balance or block a debit card. Public answers cite the organiser’s knowledge base. Personal requests go through keypad verification. Card changes require a separate confirmation. If a person is needed, the assistant sends a short summary to a named team and checks for a receipt.
+Call from a browser in English, Hindi or Hinglish. The [regional pilot](docs/reports/10a-languages.md) adds Bengali, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Tamil and Telugu. Speak your language on the first turn or request a switch. Regional phrasing is machine-drafted and awaits native-speaker review. Ask about a deposit, interrupt to change the question, then check a balance or block a debit card. Public answers cite the organiser’s knowledge base. Personal requests go through keypad verification. Card changes require a separate confirmation. If a person is needed, the assistant sends a short summary to a named team and checks for a receipt.
 
 **Banking, identity verification and team queues are SIMULATED.** Use synthetic scenarios only. Never speak credentials or enter real banking details.
 

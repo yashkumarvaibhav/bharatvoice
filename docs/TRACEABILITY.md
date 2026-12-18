@@ -1,5 +1,7 @@
 # Requirement coverage
 
+[10a](reports/10a-languages.md) covers T1–T6, M1–M6, G1–G5 and E1–E2 with [regional selection](../tests/test_languages.py), [quantities](../tests/test_indic_numbers.py), [SIMULATED controls](../tests/test_regional_control.py) and [legacy prompt and reply checks](../tests/test_legacy_languages.py).
+
 [11c Fix 1](reports/07z-organiser-cases.md#11c-fix-1) covers T3, TC8 and E2 with [general-path questions](../tests/fixtures/general_11c.jsonl), [coverage and availability checks](../tests/test_table_speech.py) and [paired replay results](../bench/results-11c/fix1.json).
 
 [11c](reports/07z-organiser-cases.md#11c) covers T3, TC8 and E2 with [cited recommendations](../dialogue/recommendations.py), [table speech](../dialogue/table_speech.py), [offline selection](../bench/results-11c/holdout.jsonl) and [SIMULATED turn results](../bench/results-11c/results.jsonl).

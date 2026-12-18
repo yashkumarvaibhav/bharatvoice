@@ -2,7 +2,7 @@
 const localPhone = (() => {
   let view, owner, digits = '', busy = false
   const labels = {
-    answer:'Product terms', clarify:'Clarification', verify:'Microphone paused',
+    language:'Language selected', answer:'Product terms', clarify:'Clarification', verify:'Microphone paused',
     read:'Account details', confirm:'Confirm on keypad', applied:'Bank confirmed',
     cancelled:'Cancelled', handoff:'Help available', pending:'Status pending',
     receipt_pending:'Receipt pending', acknowledged:'Request received'
@@ -64,7 +64,7 @@ const localPhone = (() => {
     $('nav').hidden = true
     $('.status').textContent = labels[kind]
     $('#prompt').textContent = text
-    $('#prompt').lang = view.language === 'hi' ? 'hi' : 'en'
+    $('#prompt').lang = view.language === 'hinglish' ? 'en' : view.language
     const detail = $('#detail')
     detail.textContent = (ref && ['acknowledged','receipt_pending'].includes(kind) ? 'BV-'+ref+' · ' : '') +
       (verify ? 'Demo only · Never enter a real code.' : confirm ? 'Microphone paused.' :

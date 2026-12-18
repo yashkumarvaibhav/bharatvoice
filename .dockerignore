@@ -6,6 +6,7 @@
 !bank/*.py
 !control/*.py
 !dialogue/*.py
+!dialogue/indic/*.py
 !voice/*.py
 !voice/*.js
 !kb/*.py
