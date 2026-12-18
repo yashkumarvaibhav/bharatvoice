@@ -1,5 +1,7 @@
 # Requirement coverage
 
+[11a fix 1](reports/11a-journeys.md#fix-1) covers T2–T6, M2–M6, TC1–TC8, G1–G5, E2 and D5. See the [SIMULATED routing comparison](../bench/results-11a/fix1/routes.json), [correction and mixed agenda tests](../tests/test_journeys.py), [attempt audit and cumulative reservations](../bench/results-11a/fix1/audit.json) and [three score tables with regressions and missing grades](reports/07z-organiser-cases.md#fix-1).
+
 [11a personal journeys](reports/11a-journeys.md) covers TC1–TC7, T2, T4–T6, M2–M6, G1–G5, E2 and D5. See [local personal routing](../dialogue/personal.py), [statement filters](../dialogue/history.py), [SIMULATED projections](../bank/reads.py), [class and public freeze tests](../tests/test_journeys.py), [browser trace](../bench/results-11a/integration.json) and [paired scores, regressions and limits](reports/07z-organiser-cases.md#after-11a).
 
 [07z organiser evaluation](reports/07z-organiser-cases.md) measures TC1–TC8 and appendices A–H, T2–T6, M2–M6, E1–E2 and D5 on the frozen text path. [SIMULATED turn results](../bench/results-07z/results.jsonl) include first attempts and timeout replacements. [Offline scoring checks](../tests/test_organiser_cases.py) replay the committed evidence.

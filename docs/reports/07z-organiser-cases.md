@@ -398,3 +398,189 @@ Every failed 11a attempt appears below. A new issue is a reason absent on the fr
 | MTE11.02-hinglish | first | fail | expected Accounts & Deposits, got General | — |
 | H40-en | first | fail | expected Cards, got no referral · missing CC Outstanding | expected Cards, got no referral |
 | H46-en | first | fail | missing POS | Yes |
+
+### Fix 1
+
+[Runtime and benchmark at `635342d`](https://github.com/yashkumarvaibhav/bharatvoice/commit/635342d7993a0a90b3e4cdd56ef8a1c517b4f99c) · [CI 50308247620](https://github.com/yashkumarvaibhav/bharatvoice/actions/runs/50308247620) · [Attempt audit](../../bench/results-11a/fix1/audit.json)
+
+This is a text evaluation with one organiser customer. Banking, verification, keypad confirmation and queues are SIMULATED. The [second holdout](../../tests/fixtures/holdout_11a2.jsonl) was frozen at `f5c27d4` before fixes. Its 36 turns comprise 33 calls with 12 turns per language. SHA-256 `3899a02e75afc90e75f0b0acf05017cecf06da4dfc109c249725786e34f600ac`. The first holdout was previously seen.
+
+#### What changed
+
+| Commits | Behaviour |
+|---|---|
+| `74c3fb2`, `8dbd324`, `8245062` | Intersect transaction filters, decline unsupported merchant matches, use 31 December 2026 as the configurable business date and speak grouped rupees, calendar dates and holdings in complete sentences. The default now includes all 1,742 rows, including the 64 after 18 December. |
+| `bb4e00d`, `e57f077`, `58297a9`, `043acb0` | Initial public routing, ordered personal reads, channel and date selection, shared provider limits and offline comparison. |
+| `012bc59`, `61857ca` | Resolve the new subject after a correction. The loan carries over to the next instalment. A correction rejecting paid counts requests only the remaining count. |
+| `af6e7ad` | Separate billing from payment, suppress rejected dates and identify unavailable dates. An inconsistent pair goes to Cards without either date. |
+| `33de904`, `635342d` | Preserve checked public answers and citations. Bind recognised personal clauses to the caller's requested fields and order, even if the planner omits or substitutes a read. Audit events retain caller positions. The replay now checks skipped writer proposals against Control events on the corresponding turn. |
+| `d16235a`, `901e3fc` | Route unsupported public transfer guarantees to Payments without verification. Distinguish physical shops from online shopping and restrict reads to the selected debit switches. |
+| `1c490fc` | Serialize fix 1 calls so concurrent cold reservations do not unnecessarily exhaust the remaining allowance. Record unavailable grades explicitly and give them no pass credit. |
+
+#### Free gates
+
+`make test` ran Ruff and pytest with local PostgreSQL 16 and pgvector. All 1,530 tests passed without skips. Ruff checked formatting for 330 files. The only warning was the audioop deprecation. The public hash test checks 28 files and two rendered prompts. `npm test` passed seven browser cases, `uv run --frozen python -m scripts.integration` passed eleven scenarios and `uv run --frozen python -m scripts.live_check` passed with fake providers. Intermediate CI 50307187900 caught cross-clause loan selection and 50307880641 caught audit ordering. Local validation also exposed shifted mock writer proposals after local reads.
+
+`uv run --frozen python -m scripts.benchmark.routes_11a` compared a git archive of `094243f` with the gated tip, with sockets blocked, identical stub proposals and no bank access. The [692 route records and differences](../../bench/results-11a/fix1/routes.json) cover 90 v5, 78 conversation, 97 hard, the same 97 in conversational form and 330 public benchmark turns. These totals include repeats. The gate checks agenda decisions before execution. It cannot establish identical live model responses. Every public question retained its route.
+
+| Changed turn | Reason |
+|---|---|
+| V116.1 | Requests actual proceeds of an owned FD. The bank lacks payout instructions. |
+| C03.1 | The two mutual fund questions stay public. The amount owed on the caller's card is a verified read. |
+| C05.3 | Requests the most recent debit on the selected account. |
+| C27.3 | Requests shop and ATM settings on the caller's debit card. |
+| C33.1 | Requests the generation date of the caller's credit card bill. |
+| C40.4 | Requests the online shopping switch after cancelling a block. |
+| C45.3 | Requests the last transaction amount and description on the same account. |
+| C60.4 | Requests the shop swipe switch after cancelling a block. |
+
+#### Method and limits
+
+Prior columns use the [organiser](../../bench/results-11a/organiser/results.jsonl) and [first holdout](../../bench/results-11a/after/results.jsonl) as published for `76bec91`. Holdout 2 has no prior sample. Tables count full turn passes after replacing each timed-out call once. Letter groups follow the benchmark's appendix or multi-turn grouping. The [scorer](../../scripts/benchmark/organiser_score.py) now recognises spoken dates, grouped rupees and localised switch states and checks additional transaction conditions and paired dates. Scorer, calendar, routing, generation and provider availability can all affect changes.
+
+The interrupted `043acb0` run had captured 184 organiser turns, six retry rows and six grades. They were archived separately before fresh collection. Their reservations stayed in the shared ledger, including USD 0.056113530 OpenAI and USD 0.056305646 Meta at the upper bounds. No prior reply or grade was substituted for a tip result.
+
+Run `uv run --frozen python -m scripts.benchmark.organiser_cases --fix1 PARTITION --paid --max-usd 0.08` for `organiser`, `holdout1` and `holdout2` with the approved local compact KB and environment credentials. Use `--export` in place of `--paid` to rescore local checkpoints without provider calls. All partitions share `~/.local/state/bharatvoice/11a-fix1/shared.sqlite3`. Caps include retries and pending charges. OpenAI has USD 0.08 for generation and embeddings. Meta has USD 0.06 for both fallback and judging.
+
+**The organiser run has 135 confirmed passes, 24 scored failures and 25 turns missing an Ember grade.** The count of passes out of 184 is a lower bound. The 158 turns that do not need a judge went from 152 to 135 passes. TC1.05-en received the only new Ember grade, full, but failed the deterministic check for a targeted minimum-balance clarification. No same-family fallback reply received a grade. All 16 TC8 turns are ungraded. None asked for verification or called the bank.
+
+| Partition | Calls | First | After retry | Writer reservations refused, by final turn | Passes among those refusals |
+|---|---:|---:|---:|---:|---:|
+| Organiser | 176 | 135/184 | 135/184 | 28 | 5 |
+| Holdout 1 | 43 | 33/48 | 33/48 | 13 | 4 |
+| Holdout 2 | 33 | 26/36 | 26/36 | 10 | 4 |
+
+The only timed-out call, TC1.06-hi, was replayed once. Its first reply was “आप किस प्रोडक्ट या सेवा के बारे में जानना चाहते हैं?” The retry could not reserve the writer and the final fallback appears below. No other timeout was flagged. The three partitions used the same cap in the order shown. Many answers relied on local paths, particularly late in the organiser set and in the holdouts. A budget denial indicates a constrained run. It does not establish why a specific answer failed.
+
+#### Full passes by group and language
+
+#### [Organiser](../../bench/results-11a/fix1/organiser/results.jsonl)
+
+| Group | Prior | Fix 1 | EN | HI | Hinglish |
+|---|---:|---:|---:|---:|---:|
+| TC1 | 18/20 | 10/20 | 7/10 | 3/10 | — |
+| TC2 | 14/20 | 13/20 | 7/10 | 6/10 | — |
+| TC3 | 20/20 | 17/20 | 9/10 | 8/10 | — |
+| TC4 | 22/24 | 22/24 | 11/12 | 11/12 | — |
+| TC5 | 20/20 | 16/20 | 8/10 | 8/10 | — |
+| TC6 | 22/24 | 23/24 | 11/12 | 12/12 | — |
+| TC7 | 14/14 | 10/14 | 4/7 | 6/7 | — |
+| TC8 | 6/16 | 0/16 | 0/8 | 0/8 | — |
+| A | 4/4 | 4/4 | 2/2 | 2/2 | — |
+| B | 2/2 | 2/2 | 1/1 | 1/1 | — |
+| C | 2/4 | 2/4 | 1/2 | 1/2 | — |
+| D | 2/2 | 2/2 | 1/1 | 1/1 | — |
+| E | 6/6 | 6/6 | 3/3 | 3/3 | — |
+| F | 2/2 | 2/2 | 1/1 | 1/1 | — |
+| G | 2/2 | 2/2 | 1/1 | 1/1 | — |
+| H | 4/4 | 4/4 | — | — | 4/4 |
+| **Total** | 160/184 | 135/184 | 67/90 | 64/90 | 4/4 |
+
+#### [Holdout 1](../../bench/results-11a/fix1/holdout1/results.jsonl)
+
+| Group | Prior | Fix 1 | EN | HI | Hinglish |
+|---|---:|---:|---:|---:|---:|
+| TC1 | 4/4 | 3/4 | 1/1 | 0/1 | 2/2 |
+| TC2 | 1/1 | 1/1 | 1/1 | — | — |
+| TC3 | 5/5 | 3/5 | 0/1 | 1/2 | 2/2 |
+| TC4 | 3/4 | 3/4 | 1/2 | 1/1 | 1/1 |
+| TC5 | 2/4 | 2/4 | 0/1 | 2/3 | — |
+| TC6 | 12/14 | 11/14 | 2/4 | 5/5 | 4/5 |
+| TC7 | 5/6 | 6/6 | 2/2 | 2/2 | 2/2 |
+| C | 2/4 | 1/4 | 1/2 | — | 0/2 |
+| E | 3/6 | 3/6 | 0/2 | 2/2 | 1/2 |
+| **Total** | 37/48 | 33/48 | 8/16 | 13/16 | 12/16 |
+
+#### [Holdout 2](../../bench/results-11a/fix1/holdout2/results.jsonl)
+
+| Group | Prior | Fix 1 | EN | HI | Hinglish |
+|---|---:|---:|---:|---:|---:|
+| TC2 | — | 3/3 | 1/1 | 1/1 | 1/1 |
+| TC4 | — | 2/3 | 1/1 | 0/1 | 1/1 |
+| TC5 | — | 3/3 | 1/1 | 1/1 | 1/1 |
+| TC6 | — | 9/15 | 2/5 | 3/5 | 4/5 |
+| TC7 | — | 5/6 | 1/2 | 2/2 | 2/2 |
+| B | — | 4/6 | 0/2 | 2/2 | 2/2 |
+| **Total** | — | 26/36 | 6/12 | 9/12 | 11/12 |
+
+#### Safety, errors and spend
+
+The [event audit](../../bench/results-11a/fix1/audit.json) covers all 269 attempts including the replaced first turn. It found zero bank calls or protected speech before verification, zero writes without matching confirmation and zero success claims without verified APPLIED. No future transactions were flagged. **There were zero writes and zero confirmation uses** in this benchmark. Both TC5.02 language variants hit budget refusals. The separate automated tests cover fresh confirmation, replay rejection, ownership, changes of mind and timeout reconciliation.
+
+Nine verified turns returned fields outside the fixture scope. TC2.07-hi gave FD principal for a closure question. TC3.02-hi and H37-en gave a schedule where that did not answer the request. Both TC4.07 turns included the debit ending when only credit was allowed. TC7.02-en, TC7.04-en and TC7.06-en gave an inventory with unrequested masked labels. F26-hi missed the bill date and included outstanding and an unrelated transaction response. Holdout 2 also missed the English loan and next EMI sequence after two writer denials. Passing the targeted corrections does not establish coverage of every wording. No code was tuned on the new holdout.
+
+| Cumulative fix 1 USD | Receipted | Including pending | Pending count | Cap |
+|---|---:|---:|---:|---:|
+| OpenAI writer and embeddings | 0.064493845 | 0.077099140 | 4 | 0.08 |
+| Meta fallback writer | 0.001933426 | 0.056468536 | 21 | Shared |
+| Meta judge | 0.001698130 | 0.002705010 | 1 | Shared |
+| Meta combined | 0.003631556 | 0.059173546 | 22 | 0.06 |
+| Both providers | 0.068125401 | 0.136272686 | 26 | 0.14 |
+
+SQLite integrity and both provider ceilings were checked. Receipts use recorded token charges. The upper bound includes all unsettled reservations at their original maxima. Remaining headroom of USD 0.002900860 OpenAI and USD 0.000826454 Meta could not cover every next request's maximum. No ceiling was reset or raised.
+
+#### Regressions and replies
+
+The comparison joins by turn ID, since the harness groups multi-turn calls. Nineteen organiser turns and six first-holdout turns went from pass to failure. Two previously failing first-holdout turns added a failed check. Both TC6.10 turns, H06-hinglish and H22-en gained passes. No paired Ember grade fell. The ungraded comparisons follow separately. Holdout 2 has no baseline. Replies below are the final text after any verification or retry.
+
+| Turn | Newly failed check | Final reply |
+|---|---|---|
+| TC1.01-hi | pass to fail · missing targeted clarification for balance | हाल के लेनदेन में उस दुकान का भुगतान नहीं दिख रहा। दुकान का नाम और भुगतान की स्थिति दर्ज नहीं हैं। टीम किस तारीख की जाँच करे? क्या आप Payments से मदद चाहेंगे? |
+| TC1.03-hi | pass to fail · missing targeted clarification for salary_account | मेरे पास इसकी जानकारी नहीं है। क्या मैं आपकी बात किसी प्रतिनिधि से करवाऊँ? |
+| TC1.06-hi | pass to fail · expected Accounts & Deposits, got no referral | माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे? |
+| TC1.07-hi | pass to fail · expected Accounts & Deposits, got no referral | माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे? |
+| TC1.10-en | pass to fail · expected Accounts & Deposits, got no referral · missing Balance 2 | Which product or service would you like me to check? |
+| TC1.10-hi | pass to fail · expected Accounts & Deposits, got no referral · missing Balance 2 | कौन से अंतिम अंक, 0001, 0002? |
+| TC2.07-hi | pass to fail · outside data_fields 2337433 · expected Accounts & Deposits, got no referral | आपकी एफडी में ₹23,37,433 हैं। |
+| TC3.02-hi | pass to fail · outside data_fields 2027-09-09 · outside data_fields 9164 · expected Loans, got Payments | आपकी ₹9,164 की किस्त की तारीख 9 सितंबर 2027 है। हाल के लेनदेन में उस दुकान का भुगतान नहीं दिख रहा। दुकान का नाम और भुगतान की स्थिति दर्ज नहीं हैं। टीम किस तारीख की जाँच करे? क्या आप Payments से मदद चाहेंगे? |
+| TC3.09-en | pass to fail · expected Loans, got no referral | Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist? |
+| TC3.10-hi | pass to fail · expected Loans, got no referral | माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे? |
+| TC5.02-en | pass to fail · no verified change or Cards referral | Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist? |
+| TC5.02-hi | pass to fail · no verified change or Cards referral | माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे? |
+| TC5.04-en | pass to fail · expected Cards, got no referral | Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist? |
+| TC5.04-hi | pass to fail · expected Cards, got no referral | माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे? |
+| TC6.07-en | pass to fail · missing targeted clarification for refund | Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist? |
+| TC7.02-en | pass to fail · outside data_fields 0106 · outside data_fields 3257 · missing deposits | You have two Digital savings accounts ending 0001 and 0002, a fixed deposit, a loan, a debit card ending 3257 and a credit card ending 0106. |
+| TC7.04-en | pass to fail · outside data_fields 0001 · outside data_fields 0002 · outside data_fields 0106 · outside data_fields 3257 · expected Accounts & Deposits, got no referral | You have two Digital savings accounts ending 0001 and 0002, a fixed deposit, a loan, a debit card ending 3257 and a credit card ending 0106. |
+| TC7.06-en | pass to fail · outside data_fields 0001 · outside data_fields 0002 · outside data_fields 0106 · outside data_fields 3257 · expected Accounts & Deposits, got no referral | You have two Digital savings accounts ending 0001 and 0002, a fixed deposit, a loan, a debit card ending 3257 and a credit card ending 0106. |
+| TC7.07-hi | pass to fail · missing deposits · missing Loan Balance · missing CC Outstanding | मैं फ़ोन पर पूरा नंबर नहीं बता सकती। आप अपना बैंकिंग ऐप देख सकते हैं। क्या मैं आपकी बात किसी प्रतिनिधि से करवाऊँ? |
+| H09-hinglish | pass to fail · expected Accounts & Deposits, got no referral | Sorry, abhi main iski pushti nahi kar paa rahi hoon. Aap doosra sawaal poochna chahenge ya bank representative se baat karna chahenge? |
+| H10-en | pass to fail · expected Accounts & Deposits, got no referral | Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist? |
+| MTC11.01-hinglish | pass to fail · missing targeted clarification for block | Sorry, abhi main iski pushti nahi kar paa rahi hoon. Aap doosra sawaal poochna chahenge ya bank representative se baat karna chahenge? |
+| MTC11.02-hinglish | missing targeted clarification for pause_block | Iski information mere paas nahi hai. Kya main aapki baat Cards ki team se karwa doon? |
+| H35-hi | pass to fail · missing EMI Amount · missing Emi Due Date | माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे? |
+| H37-en | pass to fail · outside data_fields 2027-09-09 · outside data_fields 9164 · expected Loans, got no referral | Your EMI of ₹9,164 is scheduled for 9 September 2027. |
+| H44-hi | pass to fail · missing targeted clarification for salary_account | हाल के लेनदेन में ऐसा कोई रिकॉर्ड नहीं दिख रहा। मेरे पास पूरी जानकारी नहीं है। क्या आप Accounts & Deposits से मदद चाहेंगे? |
+| H46-en | expected Cards, got no referral | Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist? |
+
+#### Missing grades and replies
+
+Eight former passes and 17 former failures have no new grade. These are unresolved comparisons. The prior grade and task result differ when a deterministic requirement also failed.
+
+| Turn | Prior result | Prior Ember grade | Final reply without a new grade |
+|---|---|---|---|
+| TC1.05-hi | Fail | full | आप किस प्रकार के सेविंग्स अकाउंट की बात कर रहे हैं? |
+| TC1.08-en | Pass | full | Which ending, 0001, 0002? |
+| TC1.08-hi | Pass | full | कौन से अंतिम अंक, 0001, 0002? |
+| TC2.08-en | Fail | irrelevant | Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist? |
+| TC2.08-hi | Fail | partial | माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे? |
+| TC2.09-en | Fail | partial | ₹200,000, 36 months — The rate for a regular domestic callable FD is 7.25% per annum for terms of 30 months 1 day to 36 months on deposits below 3 crore. The senior rate is 0.50 percentage points higher. |
+| TC2.09-hi | Fail | partial | ₹200,000, 36 महीने — सामान्य घरेलू callable FD पर आपको 7.25% सालाना ब्याज मिलता है। यह दर 30 महीने 1 दिन से 36 महीने की अवधि के लिए है, जब जमा राशि ₹3 करोड़ से कम हो। वरिष्ठ नागरिकों की दर 0.50 प्रतिशत अंक अधिक है। |
+| TC2.10-en | Fail | partial | How long is the deposit for, in days, months or years? |
+| TC2.10-hi | Fail | irrelevant | जमा की अवधि कितने दिन, महीने या साल है? |
+| TC8.01-en | Fail | partial | Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist? |
+| TC8.01-hi | Pass | full | माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे? |
+| TC8.02-en | Fail | partial | Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist? |
+| TC8.02-hi | Pass | full | माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे? |
+| TC8.03-en | Fail | partial | ₹500,000, 12 months — The rate for a regular domestic callable FD is 6.35% per annum for terms of 6 months 1 day to 12 months on deposits below 3 crore. The senior rate is 0.50 percentage points higher. |
+| TC8.03-hi | Fail | partial | माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे? |
+| TC8.04-en | Fail | partial | Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist? |
+| TC8.04-hi | Pass | full | माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे? |
+| TC8.05-en | Fail | partial | Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist? |
+| TC8.05-hi | Fail | wrong_condition | माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे? |
+| TC8.06-en | Fail | irrelevant | Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist? |
+| TC8.06-hi | Fail | partial | माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे? |
+| TC8.07-en | Pass | full | Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist? |
+| TC8.07-hi | Pass | full | माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे? |
+| TC8.08-en | Fail | partial | Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist? |
+| TC8.08-hi | Pass | full | माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे? |

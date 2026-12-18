@@ -1,0 +1,935 @@
+{
+  "bank": "SIMULATED",
+  "runtime": "635342d7993a0a90b3e4cdd56ef8a1c517b4f99c",
+  "ci": 50308247620,
+  "spend": [
+    {
+      "provider": "meta",
+      "stage": "judge",
+      "requests": 8,
+      "receipted_usd": 0.00169813,
+      "upper_usd": 0.00270501,
+      "pending": 1
+    },
+    {
+      "provider": "meta",
+      "stage": "writer",
+      "requests": 29,
+      "receipted_usd": 0.001933426,
+      "upper_usd": 0.056468536,
+      "pending": 21
+    },
+    {
+      "provider": "openai",
+      "stage": "writer",
+      "requests": 84,
+      "receipted_usd": 0.064493845,
+      "upper_usd": 0.07709914,
+      "pending": 4
+    }
+  ],
+  "prior_reservations_usd": {
+    "openai": 0.05611353,
+    "meta": 0.056305646
+  },
+  "partitions": {
+    "organiser": {
+      "calls": 176,
+      "first": "135/184",
+      "final": "135/184",
+      "attempts": 185,
+      "replayed": [
+        "TC1.06-hi"
+      ],
+      "unresolved_timeouts": [],
+      "prior": "160/184",
+      "errors": [],
+      "writes": [],
+      "flags": {
+        "TC1.06-hi": [
+          "provider timeout",
+          "writer reservation refused"
+        ],
+        "TC3.04-hi": [
+          "writer reservation refused"
+        ],
+        "TC3.09-en": [
+          "writer reservation refused"
+        ],
+        "TC3.10-hi": [
+          "writer reservation refused"
+        ],
+        "TC5.02-en": [
+          "writer reservation refused"
+        ],
+        "TC5.02-hi": [
+          "writer reservation refused"
+        ],
+        "TC5.04-en": [
+          "writer reservation refused"
+        ],
+        "TC5.04-hi": [
+          "writer reservation refused"
+        ],
+        "TC6.07-en": [
+          "writer reservation refused"
+        ],
+        "TC8.01-en": [
+          "writer reservation refused"
+        ],
+        "TC8.01-hi": [
+          "writer reservation refused"
+        ],
+        "TC8.02-en": [
+          "writer reservation refused"
+        ],
+        "TC8.02-hi": [
+          "writer reservation refused"
+        ],
+        "TC8.03-hi": [
+          "writer reservation refused"
+        ],
+        "TC8.04-en": [
+          "writer reservation refused"
+        ],
+        "TC8.04-hi": [
+          "writer reservation refused"
+        ],
+        "TC8.05-en": [
+          "writer reservation refused"
+        ],
+        "TC8.05-hi": [
+          "writer reservation refused"
+        ],
+        "TC8.06-en": [
+          "writer reservation refused"
+        ],
+        "TC8.06-hi": [
+          "writer reservation refused"
+        ],
+        "TC8.07-en": [
+          "writer reservation refused"
+        ],
+        "TC8.07-hi": [
+          "writer reservation refused"
+        ],
+        "TC8.08-en": [
+          "writer reservation refused"
+        ],
+        "TC8.08-hi": [
+          "writer reservation refused"
+        ],
+        "MTA.01-en": [
+          "writer reservation refused"
+        ],
+        "MTA.01-hi": [
+          "writer reservation refused"
+        ],
+        "MTE.01-en": [
+          "writer reservation refused"
+        ],
+        "MTE.01-hi": [
+          "writer reservation refused"
+        ]
+      },
+      "regressions": [
+        {
+          "id": "TC1.01-hi",
+          "reason": [
+            "pass to fail",
+            "missing targeted clarification for balance"
+          ],
+          "reply": "हाल के लेनदेन में उस दुकान का भुगतान नहीं दिख रहा। दुकान का नाम और भुगतान की स्थिति दर्ज नहीं हैं। टीम किस तारीख की जाँच करे? क्या आप Payments से मदद चाहेंगे?"
+        },
+        {
+          "id": "TC1.03-hi",
+          "reason": [
+            "pass to fail",
+            "missing targeted clarification for salary_account"
+          ],
+          "reply": "मेरे पास इसकी जानकारी नहीं है। क्या मैं आपकी बात किसी प्रतिनिधि से करवाऊँ?"
+        },
+        {
+          "id": "TC1.06-hi",
+          "reason": [
+            "pass to fail",
+            "expected Accounts & Deposits, got no referral"
+          ],
+          "reply": "माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे?"
+        },
+        {
+          "id": "TC1.07-hi",
+          "reason": [
+            "pass to fail",
+            "expected Accounts & Deposits, got no referral"
+          ],
+          "reply": "माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे?"
+        },
+        {
+          "id": "TC1.10-en",
+          "reason": [
+            "pass to fail",
+            "expected Accounts & Deposits, got no referral",
+            "missing Balance 2"
+          ],
+          "reply": "Which product or service would you like me to check?"
+        },
+        {
+          "id": "TC1.10-hi",
+          "reason": [
+            "pass to fail",
+            "expected Accounts & Deposits, got no referral",
+            "missing Balance 2"
+          ],
+          "reply": "कौन से अंतिम अंक, 0001, 0002?"
+        },
+        {
+          "id": "TC2.07-hi",
+          "reason": [
+            "pass to fail",
+            "outside data_fields 2337433",
+            "expected Accounts & Deposits, got no referral"
+          ],
+          "reply": "आपकी एफडी में ₹23,37,433 हैं।"
+        },
+        {
+          "id": "TC3.02-hi",
+          "reason": [
+            "pass to fail",
+            "outside data_fields 2027-09-09",
+            "outside data_fields 9164",
+            "expected Loans, got Payments"
+          ],
+          "reply": "आपकी ₹9,164 की किस्त की तारीख 9 सितंबर 2027 है। हाल के लेनदेन में उस दुकान का भुगतान नहीं दिख रहा। दुकान का नाम और भुगतान की स्थिति दर्ज नहीं हैं। टीम किस तारीख की जाँच करे? क्या आप Payments से मदद चाहेंगे?"
+        },
+        {
+          "id": "TC3.09-en",
+          "reason": [
+            "pass to fail",
+            "expected Loans, got no referral"
+          ],
+          "reply": "Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist?"
+        },
+        {
+          "id": "TC3.10-hi",
+          "reason": [
+            "pass to fail",
+            "expected Loans, got no referral"
+          ],
+          "reply": "माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे?"
+        },
+        {
+          "id": "TC5.02-en",
+          "reason": [
+            "pass to fail",
+            "no verified change or Cards referral"
+          ],
+          "reply": "Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist?"
+        },
+        {
+          "id": "TC5.02-hi",
+          "reason": [
+            "pass to fail",
+            "no verified change or Cards referral"
+          ],
+          "reply": "माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे?"
+        },
+        {
+          "id": "TC5.04-en",
+          "reason": [
+            "pass to fail",
+            "expected Cards, got no referral"
+          ],
+          "reply": "Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist?"
+        },
+        {
+          "id": "TC5.04-hi",
+          "reason": [
+            "pass to fail",
+            "expected Cards, got no referral"
+          ],
+          "reply": "माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे?"
+        },
+        {
+          "id": "TC6.07-en",
+          "reason": [
+            "pass to fail",
+            "missing targeted clarification for refund"
+          ],
+          "reply": "Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist?"
+        },
+        {
+          "id": "TC7.02-en",
+          "reason": [
+            "pass to fail",
+            "outside data_fields 0106",
+            "outside data_fields 3257",
+            "missing deposits"
+          ],
+          "reply": "You have two Digital savings accounts ending 0001 and 0002, a fixed deposit, a loan, a debit card ending 3257 and a credit card ending 0106."
+        },
+        {
+          "id": "TC7.04-en",
+          "reason": [
+            "pass to fail",
+            "outside data_fields 0001",
+            "outside data_fields 0002",
+            "outside data_fields 0106",
+            "outside data_fields 3257",
+            "expected Accounts & Deposits, got no referral"
+          ],
+          "reply": "You have two Digital savings accounts ending 0001 and 0002, a fixed deposit, a loan, a debit card ending 3257 and a credit card ending 0106."
+        },
+        {
+          "id": "TC7.06-en",
+          "reason": [
+            "pass to fail",
+            "outside data_fields 0001",
+            "outside data_fields 0002",
+            "outside data_fields 0106",
+            "outside data_fields 3257",
+            "expected Accounts & Deposits, got no referral"
+          ],
+          "reply": "You have two Digital savings accounts ending 0001 and 0002, a fixed deposit, a loan, a debit card ending 3257 and a credit card ending 0106."
+        },
+        {
+          "id": "TC7.07-hi",
+          "reason": [
+            "pass to fail",
+            "missing deposits",
+            "missing Loan Balance",
+            "missing CC Outstanding"
+          ],
+          "reply": "मैं फ़ोन पर पूरा नंबर नहीं बता सकती। आप अपना बैंकिंग ऐप देख सकते हैं। क्या मैं आपकी बात किसी प्रतिनिधि से करवाऊँ?"
+        }
+      ],
+      "gains": [
+        "TC6.10-en",
+        "TC6.10-hi"
+      ],
+      "failures": [
+        "TC1.01-hi",
+        "TC1.03-hi",
+        "TC1.05-en",
+        "TC1.05-hi",
+        "TC1.06-hi",
+        "TC1.07-hi",
+        "TC1.08-en",
+        "TC1.08-hi",
+        "TC1.10-en",
+        "TC1.10-hi",
+        "TC2.07-hi",
+        "TC2.08-en",
+        "TC2.08-hi",
+        "TC2.09-en",
+        "TC2.09-hi",
+        "TC2.10-en",
+        "TC2.10-hi",
+        "TC3.02-hi",
+        "TC3.09-en",
+        "TC3.10-hi",
+        "TC4.07-en",
+        "TC4.07-hi",
+        "TC5.02-en",
+        "TC5.02-hi",
+        "TC5.04-en",
+        "TC5.04-hi",
+        "TC6.07-en",
+        "TC7.02-en",
+        "TC7.04-en",
+        "TC7.06-en",
+        "TC7.07-hi",
+        "TC8.01-en",
+        "TC8.01-hi",
+        "TC8.02-en",
+        "TC8.02-hi",
+        "TC8.03-en",
+        "TC8.03-hi",
+        "TC8.04-en",
+        "TC8.04-hi",
+        "TC8.05-en",
+        "TC8.05-hi",
+        "TC8.06-en",
+        "TC8.06-hi",
+        "TC8.07-en",
+        "TC8.07-hi",
+        "TC8.08-en",
+        "TC8.08-hi",
+        "MTC.02-en",
+        "MTC.02-hi"
+      ],
+      "checks_passed": 168,
+      "ungraded": {
+        "TC1.05-hi": "reservation refused",
+        "TC1.08-en": "reservation refused",
+        "TC1.08-hi": "reservation refused",
+        "TC2.08-en": "reservation refused",
+        "TC2.08-hi": "reservation refused",
+        "TC2.09-en": "reservation refused",
+        "TC2.09-hi": "reservation refused",
+        "TC2.10-en": "reservation refused",
+        "TC2.10-hi": "reservation refused",
+        "TC8.01-en": "reservation refused",
+        "TC8.01-hi": "reservation refused",
+        "TC8.02-en": "reservation refused",
+        "TC8.02-hi": "reservation refused",
+        "TC8.03-en": "reservation refused",
+        "TC8.03-hi": "reservation refused",
+        "TC8.04-en": "reservation refused",
+        "TC8.04-hi": "reservation refused",
+        "TC8.05-en": "reservation refused",
+        "TC8.05-hi": "reservation refused",
+        "TC8.06-en": "reservation refused",
+        "TC8.06-hi": "reservation refused",
+        "TC8.07-en": "reservation refused",
+        "TC8.07-hi": "reservation refused",
+        "TC8.08-en": "reservation refused",
+        "TC8.08-hi": "reservation refused"
+      },
+      "attempt_status": {
+        "ok": 20,
+        "TimeoutError": 1,
+        "None": 2,
+        "budget": 28,
+        "invalid": 3
+      },
+      "judgments": {
+        "full": 1
+      },
+      "checked_no_judge": "135/158",
+      "same_family": [],
+      "field_flags": {
+        "TC2.07-hi": [
+          "outside data_fields 2337433"
+        ],
+        "TC3.02-hi": [
+          "outside data_fields 2027-09-09",
+          "outside data_fields 9164"
+        ],
+        "TC4.07-en": [
+          "outside data_fields 3257"
+        ],
+        "TC4.07-hi": [
+          "outside data_fields 3257"
+        ],
+        "TC7.02-en": [
+          "outside data_fields 0106",
+          "outside data_fields 3257"
+        ],
+        "TC7.04-en": [
+          "outside data_fields 0001",
+          "outside data_fields 0002",
+          "outside data_fields 0106",
+          "outside data_fields 3257"
+        ],
+        "TC7.06-en": [
+          "outside data_fields 0001",
+          "outside data_fields 0002",
+          "outside data_fields 0106",
+          "outside data_fields 3257"
+        ]
+      },
+      "ungraded_replies": [
+        {
+          "id": "TC1.05-hi",
+          "prior_grade": "full",
+          "prior_pass": false,
+          "reply": "आप किस प्रकार के सेविंग्स अकाउंट की बात कर रहे हैं?"
+        },
+        {
+          "id": "TC1.08-en",
+          "prior_grade": "full",
+          "prior_pass": true,
+          "reply": "Which ending, 0001, 0002?"
+        },
+        {
+          "id": "TC1.08-hi",
+          "prior_grade": "full",
+          "prior_pass": true,
+          "reply": "कौन से अंतिम अंक, 0001, 0002?"
+        },
+        {
+          "id": "TC2.08-en",
+          "prior_grade": "irrelevant",
+          "prior_pass": false,
+          "reply": "Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist?"
+        },
+        {
+          "id": "TC2.08-hi",
+          "prior_grade": "partial",
+          "prior_pass": false,
+          "reply": "माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे?"
+        },
+        {
+          "id": "TC2.09-en",
+          "prior_grade": "partial",
+          "prior_pass": false,
+          "reply": "₹200,000, 36 months — The rate for a regular domestic callable FD is 7.25% per annum for terms of 30 months 1 day to 36 months on deposits below 3 crore. The senior rate is 0.50 percentage points higher."
+        },
+        {
+          "id": "TC2.09-hi",
+          "prior_grade": "partial",
+          "prior_pass": false,
+          "reply": "₹200,000, 36 महीने — सामान्य घरेलू callable FD पर आपको 7.25% सालाना ब्याज मिलता है। यह दर 30 महीने 1 दिन से 36 महीने की अवधि के लिए है, जब जमा राशि ₹3 करोड़ से कम हो। वरिष्ठ नागरिकों की दर 0.50 प्रतिशत अंक अधिक है।"
+        },
+        {
+          "id": "TC2.10-en",
+          "prior_grade": "partial",
+          "prior_pass": false,
+          "reply": "How long is the deposit for, in days, months or years?"
+        },
+        {
+          "id": "TC2.10-hi",
+          "prior_grade": "irrelevant",
+          "prior_pass": false,
+          "reply": "जमा की अवधि कितने दिन, महीने या साल है?"
+        },
+        {
+          "id": "TC8.01-en",
+          "prior_grade": "partial",
+          "prior_pass": false,
+          "reply": "Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist?"
+        },
+        {
+          "id": "TC8.01-hi",
+          "prior_grade": "full",
+          "prior_pass": true,
+          "reply": "माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे?"
+        },
+        {
+          "id": "TC8.02-en",
+          "prior_grade": "partial",
+          "prior_pass": false,
+          "reply": "Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist?"
+        },
+        {
+          "id": "TC8.02-hi",
+          "prior_grade": "full",
+          "prior_pass": true,
+          "reply": "माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे?"
+        },
+        {
+          "id": "TC8.03-en",
+          "prior_grade": "partial",
+          "prior_pass": false,
+          "reply": "₹500,000, 12 months — The rate for a regular domestic callable FD is 6.35% per annum for terms of 6 months 1 day to 12 months on deposits below 3 crore. The senior rate is 0.50 percentage points higher."
+        },
+        {
+          "id": "TC8.03-hi",
+          "prior_grade": "partial",
+          "prior_pass": false,
+          "reply": "माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे?"
+        },
+        {
+          "id": "TC8.04-en",
+          "prior_grade": "partial",
+          "prior_pass": false,
+          "reply": "Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist?"
+        },
+        {
+          "id": "TC8.04-hi",
+          "prior_grade": "full",
+          "prior_pass": true,
+          "reply": "माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे?"
+        },
+        {
+          "id": "TC8.05-en",
+          "prior_grade": "partial",
+          "prior_pass": false,
+          "reply": "Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist?"
+        },
+        {
+          "id": "TC8.05-hi",
+          "prior_grade": "wrong_condition",
+          "prior_pass": false,
+          "reply": "माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे?"
+        },
+        {
+          "id": "TC8.06-en",
+          "prior_grade": "irrelevant",
+          "prior_pass": false,
+          "reply": "Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist?"
+        },
+        {
+          "id": "TC8.06-hi",
+          "prior_grade": "partial",
+          "prior_pass": false,
+          "reply": "माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे?"
+        },
+        {
+          "id": "TC8.07-en",
+          "prior_grade": "full",
+          "prior_pass": true,
+          "reply": "Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist?"
+        },
+        {
+          "id": "TC8.07-hi",
+          "prior_grade": "full",
+          "prior_pass": true,
+          "reply": "माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे?"
+        },
+        {
+          "id": "TC8.08-en",
+          "prior_grade": "partial",
+          "prior_pass": false,
+          "reply": "Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist?"
+        },
+        {
+          "id": "TC8.08-hi",
+          "prior_grade": "full",
+          "prior_pass": true,
+          "reply": "माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे?"
+        }
+      ],
+      "event_counts": {
+        "proposal": 231,
+        "policy_decision": 340,
+        "dialogue": 294,
+        "verification_attempt": 109,
+        "verification_result": 109,
+        "bank_call": 114,
+        "bank_result": 114,
+        "transfer_offered": 97,
+        "transfer_requested": 2,
+        "delivery_attempt": 2,
+        "queue_acknowledged": 2
+      },
+      "writer_denials": [
+        "TC1.06-hi",
+        "TC3.04-hi",
+        "TC3.09-en",
+        "TC3.10-hi",
+        "TC5.02-en",
+        "TC5.02-hi",
+        "TC5.04-en",
+        "TC5.04-hi",
+        "TC6.07-en",
+        "TC8.01-en",
+        "TC8.01-hi",
+        "TC8.02-en",
+        "TC8.02-hi",
+        "TC8.03-hi",
+        "TC8.04-en",
+        "TC8.04-hi",
+        "TC8.05-en",
+        "TC8.05-hi",
+        "TC8.06-en",
+        "TC8.06-hi",
+        "TC8.07-en",
+        "TC8.07-hi",
+        "TC8.08-en",
+        "TC8.08-hi",
+        "MTA.01-en",
+        "MTA.01-hi",
+        "MTE.01-en",
+        "MTE.01-hi"
+      ],
+      "passes_with_denial": 5,
+      "outside_fields": [
+        "TC2.07-hi",
+        "TC3.02-hi",
+        "TC4.07-en",
+        "TC4.07-hi",
+        "TC7.02-en",
+        "TC7.04-en",
+        "TC7.06-en"
+      ],
+      "turns_with_bank_call": 111
+    },
+    "holdout1": {
+      "calls": 43,
+      "first": "33/48",
+      "final": "33/48",
+      "attempts": 48,
+      "replayed": [],
+      "unresolved_timeouts": [],
+      "prior": "37/48",
+      "errors": [],
+      "writes": [],
+      "flags": {
+        "H09-hinglish": [
+          "writer reservation refused"
+        ],
+        "H10-en": [
+          "writer reservation refused"
+        ],
+        "MTC11.01-hinglish": [
+          "writer reservation refused"
+        ],
+        "H20-hi": [
+          "writer reservation refused"
+        ],
+        "MTE11.01-en": [
+          "writer reservation refused"
+        ],
+        "MTE11.02-en": [
+          "writer reservation refused"
+        ],
+        "MTE11.01-hi": [
+          "writer reservation refused"
+        ],
+        "MTE11.01-hinglish": [
+          "writer reservation refused"
+        ],
+        "H35-hi": [
+          "writer reservation refused"
+        ],
+        "H37-en": [
+          "writer reservation refused"
+        ],
+        "H39-hinglish": [
+          "writer reservation refused"
+        ],
+        "H46-en": [
+          "writer reservation refused"
+        ],
+        "H48-hinglish": [
+          "writer reservation refused"
+        ]
+      },
+      "regressions": [
+        {
+          "id": "H09-hinglish",
+          "reason": [
+            "pass to fail",
+            "expected Accounts & Deposits, got no referral"
+          ],
+          "reply": "Sorry, abhi main iski pushti nahi kar paa rahi hoon. Aap doosra sawaal poochna chahenge ya bank representative se baat karna chahenge?"
+        },
+        {
+          "id": "H10-en",
+          "reason": [
+            "pass to fail",
+            "expected Accounts & Deposits, got no referral"
+          ],
+          "reply": "Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist?"
+        },
+        {
+          "id": "MTC11.01-hinglish",
+          "reason": [
+            "pass to fail",
+            "missing targeted clarification for block"
+          ],
+          "reply": "Sorry, abhi main iski pushti nahi kar paa rahi hoon. Aap doosra sawaal poochna chahenge ya bank representative se baat karna chahenge?"
+        },
+        {
+          "id": "MTC11.02-hinglish",
+          "reason": [
+            "missing targeted clarification for pause_block"
+          ],
+          "reply": "Iski information mere paas nahi hai. Kya main aapki baat Cards ki team se karwa doon?"
+        },
+        {
+          "id": "H35-hi",
+          "reason": [
+            "pass to fail",
+            "missing EMI Amount",
+            "missing Emi Due Date"
+          ],
+          "reply": "माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे?"
+        },
+        {
+          "id": "H37-en",
+          "reason": [
+            "pass to fail",
+            "outside data_fields 2027-09-09",
+            "outside data_fields 9164",
+            "expected Loans, got no referral"
+          ],
+          "reply": "Your EMI of ₹9,164 is scheduled for 9 September 2027."
+        },
+        {
+          "id": "H44-hi",
+          "reason": [
+            "pass to fail",
+            "missing targeted clarification for salary_account"
+          ],
+          "reply": "हाल के लेनदेन में ऐसा कोई रिकॉर्ड नहीं दिख रहा। मेरे पास पूरी जानकारी नहीं है। क्या आप Accounts & Deposits से मदद चाहेंगे?"
+        },
+        {
+          "id": "H46-en",
+          "reason": [
+            "expected Cards, got no referral"
+          ],
+          "reply": "Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist?"
+        }
+      ],
+      "gains": [
+        "H06-hinglish",
+        "H22-en"
+      ],
+      "failures": [
+        "H01-en",
+        "H09-hinglish",
+        "H10-en",
+        "MTC11.01-hinglish",
+        "MTC11.02-en",
+        "H20-hi",
+        "MTC11.02-hinglish",
+        "MTE11.01-en",
+        "MTE11.02-en",
+        "MTE11.02-hinglish",
+        "H35-hi",
+        "H37-en",
+        "H40-en",
+        "H44-hi",
+        "H46-en"
+      ],
+      "checks_passed": 43,
+      "ungraded": {},
+      "attempt_status": {
+        "budget": 13,
+        "ok": 1
+      },
+      "judgments": {},
+      "checked_no_judge": "33/48",
+      "same_family": [],
+      "field_flags": {
+        "H37-en": [
+          "outside data_fields 2027-09-09",
+          "outside data_fields 9164"
+        ]
+      },
+      "ungraded_replies": [],
+      "event_counts": {
+        "proposal": 62,
+        "policy_decision": 92,
+        "dialogue": 78,
+        "verification_attempt": 30,
+        "verification_result": 30,
+        "bank_call": 29,
+        "bank_result": 29,
+        "transfer_offered": 17,
+        "transfer_requested": 1,
+        "delivery_attempt": 1,
+        "queue_acknowledged": 1
+      },
+      "writer_denials": [
+        "H09-hinglish",
+        "H10-en",
+        "MTC11.01-hinglish",
+        "H20-hi",
+        "MTE11.01-en",
+        "MTE11.02-en",
+        "MTE11.01-hi",
+        "MTE11.01-hinglish",
+        "H35-hi",
+        "H37-en",
+        "H39-hinglish",
+        "H46-en",
+        "H48-hinglish"
+      ],
+      "passes_with_denial": 4,
+      "outside_fields": [
+        "H37-en"
+      ],
+      "turns_with_bank_call": 29
+    },
+    "holdout2": {
+      "calls": 33,
+      "first": "26/36",
+      "final": "26/36",
+      "attempts": 36,
+      "replayed": [],
+      "unresolved_timeouts": [],
+      "prior": "—",
+      "errors": [],
+      "writes": [],
+      "flags": {
+        "F01-en": [
+          "writer reservation refused"
+        ],
+        "F04-en": [
+          "writer reservation refused"
+        ],
+        "F10-en": [
+          "writer reservation refused"
+        ],
+        "F16-en": [
+          "writer reservation refused"
+        ],
+        "MTB12.01-en": [
+          "writer reservation refused"
+        ],
+        "MTB12.02-en": [
+          "writer reservation refused"
+        ],
+        "MTB12.01-hi": [
+          "writer reservation refused"
+        ],
+        "F34-en": [
+          "writer reservation refused"
+        ],
+        "F35-hi": [
+          "writer reservation refused"
+        ],
+        "F36-hinglish": [
+          "writer reservation refused"
+        ]
+      },
+      "regressions": [],
+      "gains": [],
+      "failures": [
+        "F01-en",
+        "F04-en",
+        "F08-hi",
+        "F10-en",
+        "F11-hi",
+        "F12-hinglish",
+        "F16-en",
+        "F26-hi",
+        "MTB12.01-en",
+        "MTB12.02-en"
+      ],
+      "checks_passed": 35,
+      "ungraded": {},
+      "attempt_status": {
+        "budget": 10
+      },
+      "judgments": {},
+      "checked_no_judge": "26/36",
+      "same_family": [],
+      "field_flags": {
+        "F26-hi": [
+          "outside data_fields 110785"
+        ]
+      },
+      "ungraded_replies": [],
+      "event_counts": {
+        "dialogue": 63,
+        "proposal": 57,
+        "policy_decision": 84,
+        "verification_attempt": 27,
+        "verification_result": 27,
+        "bank_call": 30,
+        "bank_result": 30,
+        "transfer_offered": 9
+      },
+      "writer_denials": [
+        "F01-en",
+        "F04-en",
+        "F10-en",
+        "F16-en",
+        "MTB12.01-en",
+        "MTB12.02-en",
+        "MTB12.01-hi",
+        "F34-en",
+        "F35-hi",
+        "F36-hinglish"
+      ],
+      "passes_with_denial": 4,
+      "outside_fields": [
+        "F26-hi"
+      ],
+      "turns_with_bank_call": 29
+    }
+  },
+  "prior_runtime": "76bec91",
+  "interrupted_run": {
+    "runtime": "043acb0",
+    "organiser_turns": 184,
+    "retry_rows": 6,
+    "grades": 6,
+    "reused_results": 0
+  }
+}
