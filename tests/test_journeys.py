@@ -46,3 +46,23 @@ def test_as_of_is_a_bank_ceiling(monkeypatch, verified):
     assert period("this month", as_of()) == (date(2026, 7, 1), as_of())
     assert period("पिछले सात दिन", as_of()) == (date(2026, 7, 8), as_of())
     assert period("is hafte", as_of()) == (date(2026, 7, 13), as_of())
+
+
+@pytest.mark.parametrize(
+    ("text", "issue"),
+    [
+        ("A transfer failed and they still debited ₹688", "failed payment"),
+        ("ATM charged me but gave no cash", "ATM debit"),
+        ("Card purchase I do not recognise", "Card Disputes"),
+        ("UPI se do baar paise kat gaye", "duplicate"),
+    ],
+)
+def test_disputes_before_disclosure(ask, db, text, issue):
+    r = ask(text)
+    assert r["team"] == "Disputes" and not ask.call.proof
+    assert issue in str(r["summary"]) and "688" not in str(r["summary"])
+    assert ask.call.step(ask.call.cursor, "accept")["kind"] == "acknowledged"
+    assert db.execute(
+        "select summary,verified from transfer where call_id=%s",
+        (ask.call.ids["call_id"],),
+    ).fetchone() == (r["summary"], False)

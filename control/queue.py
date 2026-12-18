@@ -9,6 +9,7 @@ from dialogue.answers import say
 from dialogue.teams import TEAMS, canonical_team
 
 ROUTES = {
+    "ATM Disputes": ("Disputes", "ATM debit without cash"),
     **{name: (name, name + " assistance") for name in TEAMS},
     "Cards": ("Cards", "Card assistance"),
     "Card Disputes": ("Card Disputes", "Unrecognised card payment"),

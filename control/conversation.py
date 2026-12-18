@@ -195,7 +195,33 @@ class Conversation:
         self.state.held = []
         self.reset()
         self.planned = False
-        from dialogue.personal import personal_read
+        from dialogue.personal import dispute, personal_read
+
+        if not s.uncertain and not HUMAN_REQUEST.search(q) and (route := dispute(q)):
+            if s.pending or s.awaiting:
+                stopped = s.cancel()
+                if s.uncertain:
+                    return stopped
+            s.clear()
+            queue, issue = route
+            self.items = [
+                Question(
+                    1,
+                    "",
+                    False,
+                    queue + " - " + issue,
+                    outcome="offered",
+                    team=canonical_team(queue),
+                )
+            ]
+            self.unresolved = self.items.copy()
+            return s.say(
+                "handoff",
+                "I can refer this transaction for investigation.",
+                "मैं इस लेनदेन की जाँच का अनुरोध कर सकती हूँ।",
+                "Main transaction ki jaanch ki request bhej sakti hoon.",
+                queue,
+            )
 
         if q and not (
             s.pending

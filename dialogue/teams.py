@@ -17,6 +17,7 @@ TEAMS = (
     "General",
 )
 ALIASES = {
+    "ATM Disputes": "Disputes",
     "Deposits": ACCOUNTS,
     "Accounts": ACCOUNTS,
     "Customer Support": "General",
