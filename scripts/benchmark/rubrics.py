@@ -111,7 +111,12 @@ def conversation(row, db, demo, model):
                 if action == "turn" and "confidence" in entry:
                     view = call.speech(call.cursor, value, entry["confidence"])
                 else:
-                    view = call.step(call.cursor, action, value)
+                    view = call.step(
+                        call.cursor,
+                        action,
+                        value,
+                        words=entry.get("say") if action == "verify" else None,
+                    )
             except Stale:
                 view = {
                     "kind": "stale",

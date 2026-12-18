@@ -888,6 +888,30 @@ class Conversation:
         s.parsed = None
         s.last_result = None
         item.private = True
+        self.remember(request)
+        if request.intent == "switches":
+            from dialogue.personal import selection
+
+            narrow = selection(
+                self.caller if self.planned and not self.local_reads else q, "debit"
+            )
+            if narrow and narrow.intent == "switches":
+                request = request.model_copy(
+                    update={
+                        "entities": request.entities.model_copy(
+                            update={"channels": narrow.entities.channels}
+                        )
+                    }
+                )
+        if self.planned:
+            return s.send(request)
+        s.planned_read = request
+        try:
+            return s.turn(q)
+        finally:
+            s.planned_read = None
+
+    def remember(self, request):
         self.last_read = request.intent
         if request.intent.startswith("fd_"):
             self.holding = "fd"
@@ -915,30 +939,37 @@ class Conversation:
             self.holding = "loan"
         else:
             self.holding = ""
-        if request.intent == "switches":
-            from dialogue.personal import selection
 
-            narrow = selection(
-                self.caller if self.planned and not self.local_reads else q, "debit"
-            )
-            if narrow and narrow.intent == "switches":
-                request = request.model_copy(
-                    update={
-                        "entities": request.entities.model_copy(
-                            update={"channels": narrow.entities.channels}
-                        )
-                    }
-                )
-        if self.planned:
-            return s.send(request)
-        s.planned_read = request
-        try:
-            return s.turn(q)
-        finally:
-            s.planned_read = None
-
-    def resume_verified(self):
+    def resume_verified(self, words=None):
         """The queue belongs to this call, independent of the transient session cursor."""
+        # The verifier has already accepted the keypad event. Its separate
+        # caller text may amend a read, never supply proof or confirm a write.
+        from dialogue.personal import loan_correction, personal_read
+        from dialogue.session import CORRECT, STOP
+
+        s = self.session
+        q = redact(words) if words else ""
+        if words and (not q or forbidden(q) or STOP.search(q) or URGENT.search(q)):
+            self.reset()
+            return s.cancel()
+        if CORRECT.search(q) or re.search(r"\bnot\b|नहीं|नही |nahi\b", q):
+            replacement = personal_read(loan_correction(q) or q, self)
+            if (
+                not self.pending_reads
+                or not s.awaiting
+                or not replacement
+                or replacement.action
+                or ACTION.search(q)
+                or HUMAN_REQUEST.search(q)
+            ):
+                self.reset()
+                stopped = s.cancel()
+                return clarify(s.language) if stopped.kind == "cancelled" else stopped
+            item, _ = self.pending_reads[0]
+            item.text, item.topic, item.field = "", topic(q), replacement.intent
+            self.pending_reads[0] = (item, replacement)
+            self.local_reads[item.number] = replacement
+            self.remember(replacement)
         if self.pending_reads:
             (self.current, request), *tail = self.pending_reads
             self.pending_reads = []

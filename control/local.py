@@ -65,12 +65,12 @@ class LocalCall:
             )
         return decision
 
-    def verify(self, digits):
+    def verify(self, digits, words=None):
         self.proof = None
         decision = self.control.keypad(Keypad(**self.ids, code=digits))
         if decision.code == "VERIFIED":
             self.proof = decision.fields["signature"]
-            return self.plan.resume_verified()
+            return self.plan.resume_verified(words)
         if decision.code == "LOCKED":
             self.session.clear()
             self.plan.pending_reads.clear()
@@ -133,9 +133,9 @@ class LocalCall:
             )
         return reply
 
-    def step(self, cursor, action, value=None):
+    def step(self, cursor, action, value=None, *, words=None):
         with self.lock:
-            return self._step(cursor, action, value)
+            return self._step(cursor, action, value, words=words)
 
     def speech(self, cursor, text, confidence=None):
         with self.lock:
@@ -153,7 +153,7 @@ class LocalCall:
                 return self._step(cursor, "readback", clarification)
             return self._step(cursor, "turn", value)
 
-    def _step(self, cursor, action, value):
+    def _step(self, cursor, action, value, *, words=None):
         if self.session is not None and self.plan.session is not self.session:
             self.plan = Conversation(self.session)
         if not self.cursor or cursor != self.cursor:
@@ -288,7 +288,7 @@ class LocalCall:
                     else:
                         reply = self.plan.start(value)
             elif action == "verify" and self.phase == "verify":
-                reply = self.verify(value)
+                reply = self.verify(value, words)
             elif action == "confirm" and self.phase == "confirm" and self.binding:
                 reply = self.confirm()
                 self.session.last_result = reply

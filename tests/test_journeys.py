@@ -666,3 +666,56 @@ def test_switch_channel_words(local_only, q, expected):
             k.upper()
             for k in local_only.call.session.active.entities.channels or channels
         } == wanted
+
+
+@pytest.mark.parametrize(
+    "language,loan,remaining,bill,follow",
+    [
+        (
+            "en",
+            "Sorry, I meant my loan balance, not the card — I've done the keypad bit",
+            "Not paid, I was asking remaining — verification done",
+            "Not the payment date, I need the bill date — I've verified",
+            "When's that next instalment due?",
+        ),
+        (
+            "hi",
+            "कार्ड नहीं, मेरे लोन का बैलेंस बताओ — सत्यापन हो गया",
+            "भरी हुई नहीं, कितनी बाकी हैं? सत्यापन हो गया",
+            "भुगतान की तारीख नहीं, बिल की तारीख बताओ",
+            "अगली किस्त कब है?",
+        ),
+        (
+            "hinglish",
+            "Card nahi, mera loan balance — verify ho gaya",
+            "Paid nahi, kitni baaki hain? Verify ho gaya",
+            "Payment date nahi, bill date chahiye",
+            "Agli installment kab hai?",
+        ),
+    ],
+)
+def test_verification_turn_replaces_before_bank(
+    db, simulation, language, loan, remaining, bill, follow
+):
+    from scripts.benchmark.rubrics import conversation
+    from dialogue.llm import Model
+
+    for opening, correction, expected in [
+        ("My credit card outstanding", loan, "loan_outstanding"),
+        ("Was my EMI paid?", remaining, "emi_remaining"),
+        ("When is my credit card payment due?", bill, "cc_bill_date"),
+    ]:
+        turns = [{"say": opening}, {"say": correction, "keypad": "verify_ok"}]
+        if correction == loan:
+            turns.append({"say": follow})
+        result = conversation(
+            {"id": "synthetic", "type": "multi", "language": language, "turns": turns},
+            db,
+            simulation[1][0],
+            Model("openai"),
+        )
+        assert result["turns"][0]["kind"] == "verify"
+        assert [
+            d for t in result["turns"] for e, d in t["events"] if e == "bank_call"
+        ] == [expected] + (["emi_due"] if correction == loan else [])
+        assert not any(t["before_verification"] for t in result["turns"])
