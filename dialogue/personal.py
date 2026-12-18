@@ -61,6 +61,37 @@ def published(q, plan):
         and not TERMS.search(q)
     ):
         return False
+    # Posted activity and a specific account's pending charges are
+    # distinct from pricing, hypothetical examples and advertised terms.
+    if not re.search(
+        r"policy|published|rules?|fee schedule|per transaction|शुल्क कितना", q
+    ) and (
+        re.search(r"balance|बैलेंस", q)
+        and (
+            re.search(r"maintain", q)
+            and re.search(r"did i|मैंने|kiya", q)
+            or re.search(r"pending|लंबित", q)
+            and re.search(r"second|secondary|दूसर|doosr", q)
+        )
+        or re.search(r"find|search|lookup|look up|ढूँढ", q)
+        and re.search(r"bank charge|बैंक शुल्क", q)
+        and re.search(r"\d", q)
+        or re.search(r"this month|is mahine|इस महीने", q)
+        and re.search(r"spent|gaya|खर्च", q)
+        or re.search(r"refund|रिफंड", q)
+        and re.search(r"arrived|received|credited|दिख|आया", q)
+        or re.search(r"loan|लोन|ऋण", q)
+        and re.search(r"foreclos|बंद कर|close", q)
+        and re.search(r"amount|quote|राशि", q)
+        and not TERMS.search(q)
+    ):
+        return False
+    if (
+        ACTION.search(q)
+        and re.search("contactless|tap to pay", q)
+        and not re.search("how|kaise|कैसे|fees?|charges?", q)
+    ):
+        return False
     if transfer_policy(q):
         return True
     # A specific assessed fee or a verified balance-maintenance enquiry
@@ -152,6 +183,13 @@ def personal_read(q, plan):
             or TERMS.search(q.replace("बिना", ""))
         ):
             return Request(intent="masked_summary")
+    if (
+        not (denied or URGENT.search(q) or ACTION.search(q))
+        and re.search(r"minimum.balance|न्यूनतम बैलेंस", q)
+        and re.search(r"deducted|debited|कटा|kata", q)
+        and not published(q, plan)
+    ):
+        return Request(intent="fee_debit")
     # Mixed product questions keep the complete agenda and public evidence.
     if published(q, plan):
         return
@@ -232,6 +270,17 @@ def personal_read(q, plan):
     label = re.search(r"(?:ending|ends in|last four|अंतिम) (?:in )?(\d{4})", q)
     if label:
         q = q.replace(label[0], "")
+    if plan.session.product_model and (
+        re.search("payment|paid|भुगतान|पेमेंट", q)
+        and re.search("balance|बैलेंस", q)
+        and re.search("account|खात|khat", q)
+        and not re.search(
+            "merchant|status|दुकान|स्थिति|loan|card|emi|fd|लोन|कार्ड|किस्त|एफडी", q
+        )
+    ):
+        from app.contracts import Entities
+
+        return Request(intent="balance", entities=Entities(slot=account_slot(q, None)))
     if kind := credit_read(q, plan.holding):
         from app.contracts import Entities
 
@@ -306,7 +355,7 @@ def dispute(q):
     return ("Card Disputes" if re.search("card|कार्ड", q) else "Payment Disputes"), issue
 
 
-BLOCK_REQUEST = r"\b(?:block|freeze|blocking)\b|ब्लॉक|रोक दो"
+BLOCK_REQUEST = r"\b(?:block|freeze|blocking|rok do)\b|ब्लॉक|रोक दो"
 
 
 def card_question(s, q):
@@ -362,6 +411,25 @@ def card_question(s, q):
         r"cancel|do not want|don.t want|रद्द", q
     ):
         return
+    if not block and not s.card and not s.duration and not URGENT.search(q):
+        from dialogue.actions import channel_change
+
+        change = channel_change(q, None)
+        if change and change[0] == "handoff" and ACTION.search(q):
+            return s.offer("Cards")
+        if (
+            change
+            and change[0].startswith(("enable_", "disable_"))
+            and re.search(r"debit card|डेबिट कार्ड", q)
+            and re.search(
+                r"\b(?:enable|disable|turn|switch|chalu kar|band kar)\b|चालू कर|बंद कर", q
+            )
+            and not re.search(
+                r"\d|how|can i|steps|process|procedure|kaise|कैसे|status|whether|is my|already|other card|before|पहले|पहला|first|second|दूसर|please do not|do not|except|only if|unless|\b(?:and|aur)\b|और",
+                q,
+            )
+        ):
+            return s.send(Request(intent="debit_action", action=change[0]))
     if not block or re.search(r"how (?:can|do) i|status|procedure|कैसे|kaise", q):
         return
     if re.search(r"again|दोबारा|फिर से", q) and re.search(r"enable|चालू", q):
@@ -475,7 +543,9 @@ def servicing(q, holding):
         return
     if re.search(r"discount|maximum|eligibility|processing|documents?|दस्तावेज", q):
         return
-    fd = re.search(r"\bfds?\b|fixed deposits?|एफडी|सावधि जमा", q)
+    fd = re.search(
+        r"\bfds?\b|fixed deposits?|एफडी|सावधि जमा|deposit (?:(?:will|does) )?matur", q
+    )
     if re.search(
         r"policy|eligib|compare|would earn|tenure|if i open|new fd|penalt|prospective|conversion|instant emi|नया|खोलना|जुर्माना",
         q,
@@ -483,7 +553,7 @@ def servicing(q, holding):
         return
     if (fd and not (EMI.search(q) or LOAN.search(q))) or (
         holding == "fd"
-        and re.search(r"\b(it|its|that|this|uski|woh)\b|उस|वह|renew|payout", q)
+        and re.search(r"\b(it|its|that|this|uski|woh|then)\b|उस|वह|यह|renew|payout", q)
         and not re.search("loan|emi|card|account|खाता", q)
     ):
         if re.search(r"renew|roll.?over|नवीनी|अपने आप", q) and re.search(
@@ -512,6 +582,14 @@ def servicing(q, holding):
             q,
         ) and (PRIVATE.search(q) or holding == "fd" or re.search("मुझे|this fd", q)):
             return "fd_payout"
+        if (
+            re.search("matur|expire|पूरी|परिपक्व", q)
+            and re.search("when|what day|date|कब|किस दिन|तारीख|kab|kis din", q)
+            and (PRIVATE.search(q) or holding == "fd")
+            and re.search(r"\bdeposit matur", q)
+            and not re.search("loan|card|account|balance|nominee|बैलेंस|खात|कार्ड", q)
+        ):
+            return "fd_maturity"
         if re.search("principal|मूलधन|original amount", q) and (
             PRIVATE.search(q) or holding == "fd"
         ):
@@ -558,9 +636,18 @@ def servicing(q, holding):
         ):
             return "emi_paid"
         if (
-            re.search(r"due|next|scheduled|अगली|agli|अगला", q)
-            and holding == "loan"
-            and not re.search("card|कार्ड|outstanding|balance", q)
+            re.search(
+                r"due|next|scheduled|अगली|agli|अगला|कब|किस दिन|when|amount|kitni|कितने की",
+                q,
+            )
+            and (
+                holding == "loan"
+                or re.search(r"अगली|agli|अगला", q)
+                or re.search("deduct|कटेंगे|कटेगी|kateg", q)
+            )
+            and not re.search(
+                "card|कार्ड|outstanding|balance|बैलेंस|policy|rate|charge|other|another", q
+            )
         ):
             return "emi_due"
     if LOAN.search(q):
@@ -575,8 +662,12 @@ def servicing(q, holding):
         if re.search("late|bounce", q) and re.search("added|charged|लगा|लगी", q):
             return "loan_charges"
         if (
-            (PRIVATE.search(q) or holding == "loan")
-            and re.search(r"balance|outstanding|owe|बैलेंस|बकाया", q)
+            (
+                PRIVATE.search(q)
+                or holding == "loan"
+                or re.search(r"\bi (?:still )?owe", q)
+            )
+            and re.search(r"balance|outstanding|owe|बैलेंस|बकाया|बाकी|baaki", q)
             and not re.search(
                 r"card|account|savings?|deposit|emi|कार्ड|खात|बचत|किस्त|जमा", q
             )
@@ -591,6 +682,7 @@ MISSING = {
     ),
     "debit_abroad": ("international debit switch", "अंतरराष्ट्रीय डेबिट सेटिंग"),
     "lounge_left": ("remaining lounge visits", "शेष लाउंज विज़िट"),
+    "fee_debit": ("assessed account fees", "खाते पर लगे शुल्क"),
     "maintenance": ("average balance or assessed charges", "औसत बैलेंस या शुल्क"),
     "declines": ("declines or notifications", "अस्वीकृत भुगतान और संदेश"),
     "cc_posting": ("card payment posting", "कार्ड भुगतान की पुष्टि"),
@@ -641,7 +733,7 @@ def missing(lang, kind):
         f"{hi} दर्ज नहीं है।",
         f"{en} record mein nahi hai.",
         "Accounts"
-        if kind in {"inactive", "maintenance"}
+        if kind in {"inactive", "maintenance", "fee_debit"}
         else "Cards"
         if kind
         in {"declines", "cc_posting", "cc_international", "debit_abroad", "lounge_left"}
@@ -682,7 +774,7 @@ def credit_read(q, holding):
         "left|available|बच|remaining|usable", q
     ):
         return "cc_available"
-    if re.search(r"minimum (?:amount )?due|न्यूनतम देय", q):
+    if re.search(r"minimum (?:amount )?(?:due|payment)|न्यूनतम देय", q):
         return "cc_dues"
     if (
         re.search(r"credit card|क्रेडिट कार्ड", q)
@@ -738,7 +830,7 @@ def selection(q, holding):
     ):
         channels.append("pos")
     read = re.search(
-        r"status|check|जाँच|चेक|currently|are .*enabled|is .*enabled|enabled|disabled|before|पहले|चालू है|बंद है|work|chalega|chalu hai|on hai|what about|settings",
+        r"turned on|turned off|status|check|जाँच|चेक|currently|are .*enabled|is .*enabled|enabled|disabled|before|पहले|चालू है|बंद है|work|chalega|chalu hai|on hai|what about|settings",
         q,
     )
     if (
@@ -781,13 +873,6 @@ def selection(q, holding):
         "pending|charge|लंबित", q
     ):
         return Request(intent="secondary_balance", entities=Entities(slot=2))
-    if (
-        re.search("payment|paid|भुगतान|पेमेंट", q)
-        and re.search("balance|बैलेंस", q)
-        and re.search("account|खात|khat", q)
-        and not re.search("merchant|status|दुकान|स्थिति", q)
-    ):
-        return Request(intent="balance", entities=Entities(slot=account_slot(q, None)))
 
 
 def clarify_subject(s, q):

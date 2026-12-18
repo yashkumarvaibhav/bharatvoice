@@ -917,3 +917,77 @@ def test_mixed_public_evidence_before_keypad(
     )
     end = call.step(call.cursor, "verify", caller.entry.code)
     assert end["protected_speech"] and call.plan.last_read == "cc_payment"
+
+
+@pytest.mark.parametrize("failure", ["budget", "timeout"])
+@pytest.mark.parametrize(
+    "lang,reads,change",
+    [
+        (
+            "en",
+            [
+                "My primary savings balance",
+                "When does my FD mature?",
+                "When's my next EMI due?",
+                "Are online payments enabled on my debit card?",
+                "List my holdings",
+                "My total deposits",
+            ],
+            "Enable online transactions on my debit card",
+        ),
+        (
+            "hi",
+            [
+                "मेरे मुख्य बचत खाते में कितने पैसे हैं?",
+                "मेरी एफडी कब पूरी होगी?",
+                "मेरी अगली किस्त किस दिन है?",
+                "मेरे डेबिट कार्ड पर ऑनलाइन चालू है?",
+                "मेरे कौन से खाते और कार्ड हैं?",
+                "मेरी बचत और एफडी का कुल जमा बताओ",
+            ],
+            "मेरे डेबिट कार्ड पर ऑनलाइन चालू कर दें",
+        ),
+        (
+            "hinglish",
+            [
+                "Mera primary account balance",
+                "Meri FD kab mature hogi?",
+                "Meri agli EMI kab hai?",
+                "Mere debit card par online chalu hai?",
+                "Mere kaun se accounts aur cards hain?",
+                "Mera total deposits batao",
+            ],
+            "Mere debit card par online chalu kar do",
+        ),
+    ],
+)
+def test_outage_still_uses_control(
+    ask, caller, db, monkeypatch, lang, reads, change, failure
+):
+    from dialogue import budget
+    from dialogue.llm import Model
+
+    call = ask.call
+    call.session.language = lang
+    call.session.provider = Model("openai")
+    call.session.cascade = True
+
+    def fail(*args):
+        raise budget.Limit if failure == "budget" else TimeoutError
+
+    monkeypatch.setattr("dialogue.generation.completion", fail)
+    for text, field in zip(
+        reads,
+        ["balance", "fd_maturity", "emi_due", "switches", "products", "deposits"],
+        strict=True,
+    ):
+        response = ask(text)
+        assert response["kind"] == "read" and call.session.active.intent == field, (
+            text,
+            response["text"],
+        )
+    assert ask(change)["kind"] == "confirm"
+    assert call.binding.action == "enable_ecom"
+    assert not db.execute("select 1 from card_write").fetchone()
+    assert call.step(call.cursor, "confirm")["kind"] == "applied"
+    assert db.execute("select count(*) from card_write").fetchone() == (1,)

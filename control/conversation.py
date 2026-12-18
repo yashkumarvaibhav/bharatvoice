@@ -407,13 +407,25 @@ class Conversation:
                 self.caller = q
                 s.route = "writer"
                 s.last_result = s.last_public = None
-                parts = propose(
-                    s.provider,
-                    q,
-                    s.language,
-                    s.previous_public or self.holding,
-                    s.public_history,
-                )
+                from dialogue import budget
+                from dialogue.generation import Part
+
+                try:
+                    parts = propose(
+                        s.provider,
+                        q,
+                        s.language,
+                        s.previous_public or self.holding,
+                        s.public_history,
+                    )
+                except (budget.Limit, TimeoutError):
+                    parts = [
+                        Part(
+                            q,
+                            "public",
+                            replace(clarify(s.language), reason="Service unavailable"),
+                        )
+                    ]
                 requests = self.state.requests
                 parts = self.review_plan(q, parts)
                 s.previous_public = " ".join(
@@ -652,11 +664,40 @@ class Conversation:
                 )
             ]
         if (
-            len(spans) > 1
-            and len(parts) == 1
+            len(parts) == 1
             and parts[0].reply
             and parts[0].reply.reason == "Service unavailable"
         ):
+            # Keep the public planner for contextual and ambiguous questions.
+            # On outage recover a single caller-supported operation before
+            # splitting descriptions of the same balance or schedule.
+            from dialogue.personal import published
+
+            field = capability(caller, self.holding, self.last_read)
+            if (
+                field in READS.values()
+                and (
+                    len(spans) == 1
+                    or field == "emi_due"
+                    and all("emi" in i.text or "किस्त" in i.text for i in spans)
+                )
+                and (
+                    not published(caller, self)
+                    or field == "fd_rate"
+                    and PRIVATE.search(caller)
+                )
+            ):
+                return [Part(caller, "personal", None, field)]
+            if len(spans) == 1 and field in ACTIONS:
+                return [Part(caller, "action", None, field)]
+            if (
+                len(spans) == 1
+                and self.last_read.startswith("emi_")
+                and re.search("how many|kitni|कितनी", caller)
+                and re.search("paid|remaining|left|भरी|बाकी|baaki", caller)
+            ):
+                return [Part(caller, "personal", None, "emi_counts")]
+
             # No usable plan. Classify each independent caller span locally.
             # A gap in a different clause must survive a successful read.
             parts = [replace(parts[0], question=s.text, origin=0) for s in spans]

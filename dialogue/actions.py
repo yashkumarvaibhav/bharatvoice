@@ -5,7 +5,7 @@ import re
 from dialogue.answers import say
 
 CHANNELS = {
-    "ECOM": r"\b(?:e-?com(?:merce)?|online|internet)\b|ऑनलाइन",
+    "ECOM": r"\b(?:e-?com(?:merce)?|online|internet)\b|ऑनलाइन|इंटरनेट",
     "ATM": r"\ba[ .-]*t[ .-]*m\b|एटीएम",
     "POS": r"\bpos\b|point of sale|पीओएस",
 }
