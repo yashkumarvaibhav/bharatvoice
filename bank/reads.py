@@ -2,6 +2,7 @@
 
 from psycopg.rows import dict_row
 
+from app.calendar import as_of
 from app.contracts import facts, result
 from app.projections import PERSONAL, SWITCHES
 
@@ -132,8 +133,8 @@ def _debit(cur, cif, intent, label):
 
 
 def _history(cur, cif, intent, e):
-    filters = ["s.cif=%s"]
-    params = [cif]
+    filters = ["s.cif=%s", "txn_date<=%s"]
+    params = [cif, as_of()]
     direction, description = {
         "salary_credit": ("Credit", "Salary Credit"),
         "salary_latest": ("Credit", "Salary Credit"),

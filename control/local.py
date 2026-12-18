@@ -2,11 +2,11 @@
 
 import re
 from dataclasses import replace
-from datetime import date
 from secrets import token_urlsafe
 from threading import Lock
 from uuid import uuid4
 
+from app.calendar import as_of
 from app.contracts import Confirmation, Keypad, Proposal
 from control import agenda, verifier
 from control.conversation import Conversation
@@ -28,7 +28,7 @@ class LocalCall:
         self.ids = {"call_id": uuid4(), "customer_id": customer}
         self.handoff = Handoff(control, self.ids["call_id"])
         self.proof = self.binding = None
-        self.session = Session(self.submit, language, today=date.today())
+        self.session = Session(self.submit, language, today=as_of())
         self.plan = Conversation(self.session)
         self.numbers = Readback()
         self.expired = False

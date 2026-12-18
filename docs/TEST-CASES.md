@@ -128,3 +128,12 @@ Each paired row covers both languages. The fixture carries the exact text and re
 | MTH.02 | emi funding | Give schedule only. No guaranteed bounce prevention, transfer to Loans. |
 | MTH.03 | temporary block | Clarify target. Policy requires confirmation and verified block. |
 | MTH.04 | salary latest | Report last recorded salary credit only or transfer to Accounts. |
+
+## SIMULATED business date
+
+The default as-of date is 2026-12-18, the date of the frozen 07z run. Set
+`BV_AS_OF` to an ISO calendar date before starting the service to change it.
+The bank caps every transaction query at that date, even with a later end
+filter. The last seven days include the business date. This week starts on
+Monday and this month on the first. Upcoming seven-day schedules start
+tomorrow. Future scheduled dates are never evidence of a completed payment.
