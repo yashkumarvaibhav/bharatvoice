@@ -185,3 +185,18 @@ def test_frozen_holdout():
         Path("tests/fixtures/test_cases.jsonl").read_text().splitlines()[0]
     )
     assert all(r.keys() == example.keys() for r in rows)
+
+
+def test_merchant_candidate_is_not_a_receipt(ask):
+    for text, expected in [
+        ("Check my ₹737 payment at Bluebird", "matches the amount"),
+        ("Did my ₹737 payment at Bluebird go through in March?", "No matching debit"),
+    ]:
+        view = ask(text)
+        assert (
+            expected in view["text"]
+            and "Bluebird" not in view["text"]
+            and view["team"] == "Payments"
+        )
+    assert "₹7884" in ask("Latest ATM withdrawal")["text"]
+    assert "₹15672" in ask("Last dividend credit")["text"]

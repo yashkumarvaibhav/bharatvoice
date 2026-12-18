@@ -101,7 +101,7 @@ def lookup(q, today, slot, label):
         return
     refund = re.search(r"refund|रिफंड|पैसे वापस", q)
     charge = re.search(r"charge|fee|शुल्क", q) and re.search(
-        DEBIT + r"|charged|posted|कटा|लगा|bank charge|मेरे खाते", q
+        DEBIT + r"|charged|posted|कटा|लगा|bank charge|मेरे खाते|latest|last |deduction", q
     )
     salary = re.search(SALARY, q) and not re.search(
         r"salary account|salary a/c|वेतन खाता|balance|बैलेंस", q
@@ -112,9 +112,13 @@ def lookup(q, today, slot, label):
     latest = re.search(LATEST, q)
     txn = re.search(TRANSACTION, q)
     if re.search(
-        r"ब्याज|charges? (?:for|to)|शुल्क|fees? for|policy|rules?|eligibility|how (?:do|can) i",
+        r"charges? (?:for|to)|शुल्क|fees? for|policy|rules?|eligibility|how (?:do|can) i",
         q,
     ) and not (charge or salary):
+        return
+    if re.search(r"ब्याज|interest", q) and not re.search(
+        "credited|interest credit|जमा हुआ|ब्याज जमा", q
+    ):
         return
     if re.search(r"\bcard\b|कार्ड", q) and not (upi and debit):
         return
@@ -142,12 +146,12 @@ def lookup(q, today, slot, label):
         or salary
         or charge
         or upi
-        or re.search(r"payment|paid|transfer|भेज", q)
+        or re.search(r"payment|paid|transfer|भेज|purchase|withdrawal", q)
     ):
         return
     if re.search(r"disput|twice|दो बार|fail|fraud|recogn|अनधिकृत|याद नहीं", q):
         return
-    if STRICT.search(q) and txn:
+    if STRICT.search(q) and (txn or debit or credit):
         if (
             not start
             or not amount
@@ -170,7 +174,10 @@ def lookup(q, today, slot, label):
             if start and not re.search(r"last salary|latest salary", q)
             else "salary_latest"
         )
-        return Request(intent=kind, entities=Entities(**target, start=start, end=end))
+        return Request(
+            intent=kind,
+            entities=Entities(**target, start=start, end=end, amount=amount),
+        )
     if upi and re.search(r"total|sum|spent|spend|खर्च|कुल|kitna", q):
         return Request(
             intent="upi_total",
@@ -199,9 +206,16 @@ def lookup(q, today, slot, label):
     elif charge:
         category = "charge"
     elif re.search(
-        r"merchant|restaurant|store|shop|दुकान|successful|payment status|(?:paid|payment|purchase|transaction) .{0,45}\b(?:at|to) [a-z]",
+        r"merchant|restaurant|store|shop|दुकान|successful|payment status|(?:paid|payment|purchase|transaction|debit)\b.{0,45}\b(?:at|to) (?!atm|the atm)[a-z]",
         q,
     ) and (txn or amount or re.search("payment|paid", q)):
+        if amount:
+            return Request(
+                intent="transactions",
+                entities=Entities(
+                    **target, start=start, end=end, amount=amount, category="merchant"
+                ),
+            )
         return Request(intent="merchant_status")
     elif upi and not (txn or debit or credit or amount or start):
         return
@@ -212,6 +226,19 @@ def lookup(q, today, slot, label):
         and (start or latest or amount or re.search("history|statement", q))
     ):
         return
+    if not category:
+        for key, pattern in (
+            ("atm", r"\batm\b|एटीएम"),
+            ("cash", "cash deposit"),
+            ("imps", "imps"),
+            ("neft", "neft"),
+            ("interest", "interest|ब्याज"),
+            ("dividend", "dividend"),
+            ("purchase", "pos purchase"),
+        ):
+            if re.search(pattern, q):
+                category = key
+                break
     if not category and debit and credit:
         return Request(intent="history_details")
     if re.search(r"under|below|at least|less than|से कम|\d+\.\d", q):
@@ -263,6 +290,27 @@ def response(lang, request, decision):
         )
     if decision.code not in {"OK", "PARTIAL", "DATA_GAP"}:
         return
+    if e.category == "merchant":
+        absent = "no_matching_records" in decision.gaps
+        return say(
+            lang,
+            "clarify",
+            (
+                "No matching debit on the dates recorded. "
+                if absent
+                else "A debit matches the amount. "
+            )
+            + "Merchant and status are unavailable. Can you confirm the date?",
+            ("दर्ज तारीखों पर ऐसा डेबिट नहीं मिला। " if absent else "रकम से मिलता डेबिट है। ")
+            + "दुकान और स्थिति दर्ज नहीं हैं। तारीख बताएँगे?",
+            (
+                "Recorded dates par match nahi mila. "
+                if absent
+                else "Amount se debit match hua. "
+            )
+            + "Merchant aur status nahi hain. Date confirm karenge?",
+            "Payments",
+        )
     if kind == "merchant_status":
         return say(
             lang,

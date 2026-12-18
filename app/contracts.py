@@ -126,7 +126,22 @@ class Entities(Closed):
     start: date | None = None
     end: date | None = None
     amount: StrictInt | None = Field(None, ge=0, le=99999999)
-    category: Literal["charge", "refund", "upi"] | None = None
+    category: (
+        Literal[
+            "charge",
+            "refund",
+            "upi",
+            "atm",
+            "imps",
+            "neft",
+            "interest",
+            "dividend",
+            "purchase",
+            "cash",
+            "merchant",
+        ]
+        | None
+    ) = None
     latest: Literal[True] | None = None
     above: StrictInt | None = Field(None, ge=0, le=99999999)
 

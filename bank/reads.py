@@ -147,6 +147,14 @@ def _history(cur, cif, intent, e):
             "refund": ("Credit", "Refund Credit"),
             "charge": ("Debit", "Bank Charge"),
             "upi": ("Debit", "UPI Transfer"),
+            "atm": ("Debit", "ATM Withdrawal"),
+            "imps": ("Debit", "IMPS Transfer"),
+            "neft": ("Debit", "NEFT Transfer"),
+            "interest": ("Credit", "Interest Credit"),
+            "dividend": ("Credit", "Dividend Credit"),
+            "purchase": ("Debit", "POS Purchase"),
+            "cash": ("Credit", "Cash Deposit"),
+            "merchant": ("Debit", None),
         }[e.category]
         if e.direction and direction != e.direction:
             return facts("no_matching_records", "partial_history")
@@ -172,6 +180,9 @@ def _history(cur, cif, intent, e):
     ).fetchall()
     if not rows:
         return facts("no_matching_records", "partial_history")
+    if e.category == "merchant":
+        # Only an amount/date candidate. The workbook cannot identify a merchant.
+        return facts("merchant_and_outcome", "partial_history", candidate=True)
     if intent.startswith("salary_"):
         dates = [r["txn_date"] for r in rows]
         return facts(

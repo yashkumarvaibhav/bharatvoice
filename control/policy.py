@@ -30,6 +30,8 @@ def _valid_shape(p):
         allowed.add("channels")
     if intent == "transactions":
         allowed.update(("above", "direction", "amount", "category", "latest"))
+    if intent in {"salary_credit", "salary_latest"}:
+        allowed.add("amount")
     if intent == "large_transactions":
         allowed.update(("above", "direction"))
         if e.above is None:
