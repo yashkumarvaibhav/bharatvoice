@@ -111,3 +111,33 @@ if __name__ == "__main__":
         )
         + "\n"
     )
+
+
+def accessibility_baseline():
+    # Freeze the original renderer set as well as the regional catalogue.
+    paths = [
+        "dialogue/answers.py",
+        "dialogue/actions.py",
+        "dialogue/session.py",
+        "dialogue/personal_speech.py",
+        "dialogue/recommendations.py",
+        "dialogue/cache_writer.py",
+        "dialogue/writer.py",
+        "dialogue/probe.py",
+        "dialogue/planner.py",
+        "dialogue/queries.py",
+        "app/languages.py",
+        "voice/waiting.py",
+        "voice/speak.py",
+        *map(str, Path("dialogue/indic").glob("*.py")),
+    ]
+    return {
+        "rendered": render(),
+        "strings": {p: digest(sorted(literals(p))) for p in sorted(paths)},
+    }
+
+
+def test_default_53103c9():
+    assert accessibility_baseline() == json.loads(
+        Path("tests/fixtures/default_53103c9.json").read_text()
+    )

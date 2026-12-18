@@ -628,3 +628,18 @@ def test_hedge_expiry_is_one_deadline(live, monkeypatch):
         view = live.step(live.cursor, "turn", QUESTION)
     assert monotonic() - start < 0.8
     assert view["kind"] == "clarify" and not view["sources"]
+
+
+def test_simple_writer_retains_tenure_and_resets(live, monkeypatch):
+    from dialogue.accessibility import INSTRUCTION
+
+    requests = fake(monkeypatch, [429, VALID, VALID])
+    live.step(live.cursor, "turn", "simple words please")
+    view = live.speech(live.cursor, QUESTION)
+    assert "12 months to 60 months" in view["text"]
+    assert len(requests) == 2
+    for _, request in requests:
+        assert [m["content"] for m in request["messages"]].count(INSTRUCTION) == 1
+    live.speech(live.cursor, "normal")
+    live.step(live.cursor, "turn", QUESTION)
+    assert len(requests) == 3 and INSTRUCTION not in str(requests[-1])

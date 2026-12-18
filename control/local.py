@@ -34,7 +34,7 @@ class LocalCall:
         self.handoff = Handoff(control, self.ids["call_id"])
         self.proof = self.binding = None
         self.session = Session(self.submit, language, today=as_of())
-        self.slow = False
+        self.slow = self.simple = False
         self.first_words = True
         self.regional = Regional()
         self.plan = Conversation(self.session)
@@ -154,17 +154,21 @@ class LocalCall:
     def preference_reply(self, text):
         if self.phase in {"verify", "confirm", "acknowledged", "receipt_pending"}:
             return None
-        change = accessibility.match(text, accessibility.SLOW)
-        if not change:
+        if change := accessibility.match(text, accessibility.SLOW):
+            table = accessibility.SLOW
+            cue, self.slow = change
+        elif change := accessibility.match(text, accessibility.SIMPLE):
+            table = accessibility.SIMPLE
+            cue, self.simple = change
+        else:
             return None
-        cue, self.slow = change
         s = self.session
         if self.first_words and s.language == "en" and cue != "en":
             s.language = cue
         self.first_words = False
         s.detected = None
         self.regional.language = s.language if s.language in REGIONAL else None
-        message = accessibility.SLOW[s.language][2 if self.slow else 3]
+        message = table[s.language][2 if change[1] else 3]
         # Keep outstanding selections and clarification context intact.
         phase = self.phase
         view = self.view(Reply(s.language, "language", message), include_plan=False)
@@ -172,7 +176,7 @@ class LocalCall:
         return view
 
     def step(self, cursor, action, value=None, *, words=None):
-        with self.lock:
+        with self.lock, accessibility.writing(self.simple):
             if not cursor or cursor != self.cursor:
                 raise Stale
             if action == "turn" and (reply := self.preference_reply(value)):
@@ -186,7 +190,7 @@ class LocalCall:
             return self._step(cursor, action, value, words=words)
 
     def speech(self, cursor, text, confidence=None):
-        with self.lock:
+        with self.lock, accessibility.writing(self.simple):
             if (
                 not self.cursor
                 or cursor != self.cursor

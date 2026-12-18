@@ -1,0 +1,48 @@
+{
+  "rendered": {
+    "en": {
+      "system": "ff5f1eefbc1d624e5fbee2056f1f73a5fda898b50b560eae9316b704d9f356a7",
+      "whole": "c5871f7a64c8d0bac5b257d5eaf431523aa35dd6c56f0a52dd73104523e1596f",
+      "compact": "e37c67ed56be9242141b2b2679b4c9c7673f0dbefcc05895c78c8d81ddcfc644",
+      "fixed": "8573730fee22df3cd2fe907749f29f88ae210285b53b4897d4b4263c06de4e63",
+      "actions": "ec9cac37e891086fca2e2e74fbe53d4c458bf963661dda41833c56ade7084185"
+    },
+    "hi": {
+      "system": "ff5f1eefbc1d624e5fbee2056f1f73a5fda898b50b560eae9316b704d9f356a7",
+      "whole": "d6e414225f2083cd6f2f0e295a5818d293d3c5cee96b1435dd224eeeb51be6f1",
+      "compact": "70aa4f1b2edf2bed246b2844b35adc7c6ca90823d981fd1bccaea40a9a1d23c3",
+      "fixed": "15150ea6f13e89606be966b4c0184b64460ebc17ef1f48c0db49690d4ca7ceb8",
+      "actions": "fc8f32f08a497996dd9b30be243d693de86340bc3f6fcd020ba48fdeb9262a25"
+    },
+    "hinglish": {
+      "system": "ff5f1eefbc1d624e5fbee2056f1f73a5fda898b50b560eae9316b704d9f356a7",
+      "whole": "54928b9d4b4ef89f48ffa22697669b582ab440326629335571bcd23f60831193",
+      "compact": "7fbdf8ad73be46b11d688cebc3a7f9a724434dbe65156fddd8b1c6b4dbf21376",
+      "fixed": "d6adf0e37c9bb3d2ad3c65bbdb02c6c09831ce8181907c47a8e7f5b469993ba0",
+      "actions": "21c2cbde082bcaf2648bdca3ba0f4c5fb86772feb4cb4a2cc6e2c241705f3340"
+    }
+  },
+  "strings": {
+    "app/languages.py": "ce6620d1f3cfdbde81b2ee8383799ccbd4a007bbe3a1cc2bda49ea638f7d76e1",
+    "dialogue/actions.py": "4a5c811f777fe77445f54ed328fdee0128d5db8903536ad154594cadae321f93",
+    "dialogue/answers.py": "9fd6e308ee2238dfe6c88ade7b39c1fe2202d199c11f7cc1444b6fcae68528ab",
+    "dialogue/cache_writer.py": "fb2c4f459f1a82455d608598ed5e33cabad49bbb6f7d423de40e316db10709e9",
+    "dialogue/indic/__init__.py": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "dialogue/indic/adapter.py": "9e5d43f37136e1b7ef3626cf851182eed035718cf7d9acc3f61bb475f3d11045",
+    "dialogue/indic/caller.py": "d2de56dacb51cc9afbf5d91663246678d0156cd9fe663cbe3ff502de2b234f52",
+    "dialogue/indic/catalogue.py": "7a3ad53443bd2ef9df0623d399d16748c42aa52cbe1c559f28ce087e86072044",
+    "dialogue/indic/personal.py": "c17ae7ca35f014b521bf21807574ec9a28ce7bce38e4f58d2cdb8654e9984196",
+    "dialogue/indic/phrases.py": "65d382f374c61176ee9b225a5749c4647a1a663d1caa8ae91fb1504b22426ead",
+    "dialogue/indic/render.py": "0d2b23153b6b87d6138c3f857e424a97386730edb876f443e664b01ddca2b460",
+    "dialogue/indic/translation.py": "32adef6558c2ec96216f01527a58d66bb0ecf4158adf0ce514e15ab76f6acb26",
+    "dialogue/personal_speech.py": "3a82606632296e6c4b3676ab7b396248d50559e53e98830c6c58442220de75be",
+    "dialogue/planner.py": "e87cb2b65cc22021f875c9d2a0c51fd5457059fa0ce89eef423bd74a75e59547",
+    "dialogue/probe.py": "7a747cee80e8d2f61edc3b28e1efad115ac78055243925cc4ff7ae7fbd156ff3",
+    "dialogue/queries.py": "1602c1dd3d4642c2bf2c2b308912efdc298917e3e62f537eeb01d89ae82c4e1b",
+    "dialogue/recommendations.py": "df70e2e2a697ceea9c0d5f8a7f4b388ba9036cc7a907f0ccc166577e2fd76e1f",
+    "dialogue/session.py": "52c2a2396e6beda4dfee70e3ead19bbc6d68802ae85a466b8ef81152d65e4546",
+    "dialogue/writer.py": "f0f8a7dee70f555daba03f9a7bb8a256218c4091f8b5eeb5f2aa02425cf4b07f",
+    "voice/speak.py": "1fdcece83d1959e2f5ac87da8372c4292ff5f141338cb46e1b338767aa647a2f",
+    "voice/waiting.py": "ed69179d0eb412f28110d6d994e1f87483a273d913ead0301a31f3ea3d0a3ad5"
+  }
+}

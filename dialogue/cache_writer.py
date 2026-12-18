@@ -11,7 +11,7 @@ from time import monotonic
 
 import httpx
 
-from dialogue import budget, prompt_cache
+from dialogue import accessibility, budget, prompt_cache
 from dialogue.grounding import Rejected
 from kb.retrieve import UNSAFE
 
@@ -140,6 +140,7 @@ def messages(instruction, data):
             + "Public query state: "
             + json.dumps(data["query_state"], ensure_ascii=False)
         )
+    accessibility.guide(result)
     for question, reply in data.get("history", ()):
         if (
             question

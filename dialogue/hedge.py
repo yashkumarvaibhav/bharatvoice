@@ -6,6 +6,7 @@ from queue import Empty, Queue
 from threading import Event, Lock, Thread
 from time import monotonic
 
+from dialogue import accessibility
 from voice.early import current_claim
 from voice.timing import mark
 
@@ -45,6 +46,7 @@ def run(model, history, data, diag, seconds, evaluate):
     done = Queue()
     trials = []
     publication = current_claim.get()
+    simple = accessibility.simple_answers.get()
     start_index = len(model.samples)
 
     def launch(backup):
@@ -63,7 +65,8 @@ def run(model, history, data, diag, seconds, evaluate):
             # Worker threads have no inherited speech callback.
             token = current_claim.set(lambda *args: claims.append(args))
             try:
-                result = evaluate(trial, state)
+                with accessibility.writing(simple):
+                    result = evaluate(trial, state)
                 done.put((trial, state, result, claims))
             except Exception:  # noqa: BLE001 - provider payloads are never propagated
                 done.put((trial, state, None, []))

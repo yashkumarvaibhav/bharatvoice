@@ -4,7 +4,7 @@ import json
 import re
 from time import perf_counter, sleep
 
-from dialogue import budget, prompt_cache
+from dialogue import accessibility, budget, prompt_cache
 from dialogue.answers import approved_passages
 from dialogue.grounding import Rejected
 from voice.early import current_opening
@@ -144,6 +144,8 @@ def completion(model, stage, instruction, data, schema, cap):
             if carries_kb
             else [{"role": "system", "content": instruction}]
         )
+        if stage == "writer":
+            accessibility.guide(messages)
         messages.append({"role": "user", "content": content})
         # The routing key deliberately ignores stage, schema and suffix. Never
         # reuse a smaller stage's measured bound to admit a larger request.

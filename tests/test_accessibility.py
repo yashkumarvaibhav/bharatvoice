@@ -39,6 +39,7 @@ def test_mixed_speed(call):
 def test_fallback_speed_scoped_to_playback(call, monkeypatch):
     import asyncio
     from types import SimpleNamespace
+
     from app.live import Stream
     from voice import openai_speech as speech
 
@@ -49,7 +50,7 @@ def test_fallback_speed_scoped_to_playback(call, monkeypatch):
         seen.append(kwargs)
         yield b"pcm"
 
-    monkeypatch.setattr(speech, "headers", lambda: {})
+    monkeypatch.setattr(speech, "headers", dict)
     monkeypatch.setattr(speech.speech_usage, "reserve", lambda *_: None)
     monkeypatch.setattr(speech.speech_usage, "finish_tts", lambda *_: None)
     monkeypatch.setattr(engine, "_synthesize", capture)
@@ -66,3 +67,14 @@ def test_fallback_speed_scoped_to_playback(call, monkeypatch):
 
     asyncio.run(run())
     assert seen == [{"speed": 0.8}, {"speed": 0.85}, {}, {}]
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_simple(call, lang):
+    on, off, simple, normal = access.SIMPLE[lang]
+    assert call.speech(call.cursor, on.split("|")[0])["text"] == simple
+    assert call.simple and not call.slow
+    call.step(call.cursor, "turn", "please speak slowly")
+    assert call.speech(call.cursor, off.split("|")[0])["text"] == normal
+    assert not call.simple and call.slow
+    assert not access.simple_answers.get()

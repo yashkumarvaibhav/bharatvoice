@@ -1,5 +1,6 @@
 """Standalone call preferences. Regional cues and confirmations are machine-drafted."""
 
+from contextlib import contextmanager
 from contextvars import ContextVar
 from unicodedata import normalize
 
@@ -97,3 +98,89 @@ def match(text, table):
             if cue in normalize("NFC", variants).split("|"):
                 return lang, enabled
     return None
+
+
+SIMPLE = {
+    "en": (
+        "simple words please|please use simple words|use simple words|explain in simple words|keep it simple",
+        "normal|normal answers",
+        "I'll use simple words.",
+        "I'll explain as usual.",
+    ),
+    "hi": (
+        "सरल भाषा में बताइए|आसान भाषा में समझाइए|आसान शब्दों में बताइए|सरल भाषा में समझाइए",
+        "सामान्य भाषा में बताइए|नॉर्मल",
+        "मैं आसान शब्दों में बताऊँगी।",
+        "अब मैं पहले की तरह समझाऊँगी।",
+    ),
+    "hinglish": (
+        "aasaan bhasha mein samjhao|aasan bhasha mein samjhao|asan bhasha mein samjhao|simple words mein batao",
+        "normal bhasha mein samjhao|normal samjhao",
+        "Main aasaan shabdon mein bataungi.",
+        "Ab main pehle ki tarah samjhaungi.",
+    ),
+    "bn": (
+        "সহজ ভাষায় বলুন|সহজ করে বলুন",
+        "আগের মতো বলুন",
+        "আমি সহজ ভাষায় বলব।",
+        "আমি আগের মতো বলব।",
+    ),
+    "gu": (
+        "સરળ ભાષામાં સમજાવો",
+        "પહેલાની જેમ સમજાવો",
+        "હું સરળ ભાષામાં સમજાવીશ.",
+        "હું પહેલાની જેમ સમજાવીશ.",
+    ),
+    "kn": (
+        "ಸರಳವಾಗಿ ವಿವರಿಸಿ|ಸರಳ ಭಾಷೆಯಲ್ಲಿ ಹೇಳಿ",
+        "ಮೊದಲಿನಂತೆ ವಿವರಿಸಿ",
+        "ನಾನು ಸರಳವಾಗಿ ವಿವರಿಸುತ್ತೇನೆ.",
+        "ನಾನು ಮೊದಲಿನಂತೆ ವಿವರಿಸುತ್ತೇನೆ.",
+    ),
+    "ml": ("ലളിതമായി പറയൂ", "പഴയ പോലെ പറയൂ", "ഞാൻ ലളിതമായി പറയാം.", "ഞാൻ പഴയ പോലെ പറയാം."),
+    "mr": (
+        "सोप्या भाषेत सांगा",
+        "पूर्वीसारखे सांगा",
+        "मी सोप्या भाषेत सांगेन.",
+        "मी पूर्वीसारखे सांगेन.",
+    ),
+    "pa": (
+        "ਸੌਖੇ ਸ਼ਬਦਾਂ ਵਿੱਚ ਦੱਸੋ",
+        "ਪਹਿਲਾਂ ਵਾਂਗ ਦੱਸੋ",
+        "ਮੈਂ ਸੌਖੇ ਸ਼ਬਦਾਂ ਵਿੱਚ ਦੱਸਾਂਗੀ।",
+        "ਮੈਂ ਪਹਿਲਾਂ ਵਾਂਗ ਦੱਸਾਂਗੀ।",
+    ),
+    "ta": (
+        "எளிமையாக சொல்லுங்கள்|எளிய வார்த்தைகளில் சொல்லுங்கள்",
+        "வழக்கம் போல் சொல்லுங்கள்",
+        "நான் எளிமையாகச் சொல்கிறேன்.",
+        "நான் வழக்கம் போல் சொல்கிறேன்.",
+    ),
+    "te": (
+        "సులభంగా చెప్పండి|సరళంగా చెప్పండి",
+        "మునుపటిలా చెప్పండి",
+        "నేను సులభంగా చెబుతాను.",
+        "నేను మునుపటిలా చెబుతాను.",
+    ),
+}
+
+simple_answers = ContextVar("simple_answers", default=False)
+INSTRUCTION = (
+    "Use short sentences and everyday words in spoken answers. One idea per sentence. "
+    "Keep every figure and condition exactly, including units, limits and exceptions. "
+    "Do not change quotes, identifiers, slots or the response format."
+)
+
+
+@contextmanager
+def writing(enabled):
+    token = simple_answers.set(enabled)
+    try:
+        yield
+    finally:
+        simple_answers.reset(token)
+
+
+def guide(messages):
+    if simple_answers.get():
+        messages.append({"role": "system", "content": INSTRUCTION})
