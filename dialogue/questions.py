@@ -143,7 +143,32 @@ def topic(q):
     return name + " " + feature
 
 
+def recorded_charge(q):
+    """Distinguish a completed event or owned penalty from prospective pricing."""
+    q = q.casefold()
+    if re.search(
+        r"\b(?:if i|suppose|hypothetically|agar|would be|will be)\b|अगर|यदि", q
+    ):
+        return False
+    return bool(
+        re.search(
+            r"\b(?:i (?:sent|transferred|paid|was charged)|was i charged|did (?:you|the bank) (?:charge|deduct)|(?:was|were|got) (?:deducted|debited|charged)|charged me|maine .*?(?:bhej\w*|kiya)|kitn\w* (?:kata|kate|kati)|kis(?:ke)? (?:khate|account) (?:me|mein) gaya)\b"
+            r"|मैंने .*?(?:भेज|किया)|कितन\S* (?:कट[ेाी]|काट)|किसके खाते में गया",
+            q,
+        )
+        or PRIVATE.search(q)
+        and re.search(
+            r"\b(?:deducted|charged|debited|penalty|penalties)\b|जुर्माना|पेनल्टी|कट[ाीे]", q
+        )
+        and not re.search(
+            r"\b(?:general|published|policy|rules?|will|would)\b|नियम|सामान्य", q
+        )
+    )
+
+
 def personal(q):
+    if recorded_charge(q):
+        return True
     if (
         ACTION.search(q)
         or PRIVATE.search(q)
@@ -301,6 +326,26 @@ def split(raw):
         ):
             parts[-1] += " and " + fragment
             continue
+        if (
+            recorded_charge(left)
+            and not ACTION.search(fragment)
+            and not (
+                public_detail(fragment)
+                or re.search(
+                    r"\b(?:general|published|standard|tariff|usual)\b|सामान्य|प्रकाशित",
+                    fragment,
+                )
+                or personal(fragment)
+                and not recorded_charge(fragment)
+            )
+            and (
+                recorded_charge(fragment)
+                or not domain(fragment)
+                or re.search(r"whose|where|किस|kiske", fragment)
+            )
+        ):
+            parts[-1] += " and " + fragment
+            continue
         change = personal(left) != personal(fragment)
         before, after = domain(left), domain(fragment)
         ask = re.search(
@@ -322,6 +367,15 @@ def split(raw):
             and before != after
             and public_detail(left)
             and public_detail(fragment)
+        ):
+            new_request = True
+        if (
+            change
+            and recorded_charge(left)
+            and re.search(
+                r"\b(?:published|general|standard|usual|tariff)\b|सामान्य|प्रकाशित",
+                fragment,
+            )
         ):
             new_request = True
         # A product-policy clause can be a complete question without a

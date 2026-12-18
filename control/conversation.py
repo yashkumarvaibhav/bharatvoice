@@ -17,6 +17,7 @@ from dialogue.questions import (
     URGENT,
     Question,
     outcomes,
+    recorded_charge,
     split,
     status,
     subject,
@@ -284,15 +285,44 @@ class Conversation:
                 self.caller = q
                 s.route = "writer"
                 s.last_result = s.last_public = None
-                parts = propose(
-                    s.provider,
-                    q,
-                    s.language,
-                    s.previous_public or self.holding,
-                    s.public_history,
+                from dialogue.generation import Part
+
+                spans = split(q)
+                events = [
+                    v for v in spans if recorded_charge(v.text) and not ACTION.search(q)
+                ]
+                scope = (
+                    " and ".join(v.text for v in spans if v not in events)
+                    if events
+                    else q
                 )
+                self.state.requests = {}
+                parts = []
+                if scope:
+                    parts = propose(
+                        s.provider,
+                        scope,
+                        s.language,
+                        s.previous_public or self.holding,
+                        s.public_history,
+                    )
+                    parts = self.review_plan(scope, parts)
                 requests = self.state.requests
-                parts = self.review_plan(q, parts)
+                if events:
+                    label = {
+                        "en": "Published terms only. ",
+                        "hi": "केवल प्रकाशित शर्तें। ",
+                        "hinglish": "Sirf published terms. ",
+                    }[s.language]
+                    parts = [
+                        replace(p, reply=replace(p.reply, text=label + p.reply.text))
+                        if p.reply and p.reply.kind == "answer"
+                        else p
+                        for p in parts
+                    ]
+                    parts.extend(
+                        Part(v.text, "personal", None, "personal_gap") for v in events
+                    )
                 s.previous_public = " ".join(
                     p.question for p in parts if p.kind == "public"
                 )
@@ -524,7 +554,7 @@ class Conversation:
         if self.planned:
             if forbidden(self.caller) or forbidden(q):
                 return s.decline("owner")
-            if item.field in READS.values():
+            if item.field in READS.values() or item.field == "personal_gap":
                 # Bind account selection only to the caller, never a model entity.
                 span = q if q in self.caller else self.caller
                 slot = (
