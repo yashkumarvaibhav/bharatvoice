@@ -377,6 +377,9 @@ class LocalCall:
         return self.view(reply)
 
     def view(self, reply, *, include_plan=True, unavailable=None):
+        from dialogue.table_speech import render_table
+
+        reply = render_table(reply)
         events = (
             self.plan.events(reply.kind)
             if include_plan and self.plan.items

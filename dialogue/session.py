@@ -435,6 +435,9 @@ class Session:
             rendered = render_refusal(reply, variant)
         else:
             rendered = render(reply, self.parsed.frame) if self.parsed else reply
+        from dialogue.table_speech import render_table
+
+        rendered = render_table(rendered)
         self.last_public = (
             rendered if rendered.kind == "answer" and rendered.citations else None
         )

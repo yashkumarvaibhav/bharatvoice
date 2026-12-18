@@ -8,6 +8,9 @@ from voice.timing import current, mark
 
 
 async def sentences(tts, text, language, *, public=False, opening=None):
+    from dialogue.table_speech import spoken
+
+    text = spoken(text, language)
     if (
         public
         and hasattr(tts, "verified_audio")

@@ -801,7 +801,9 @@ class Conversation:
         s = self.session
         q = item.text
         if item.checked:
-            return item.checked
+            from dialogue.table_speech import render_table
+
+            return render_table(item.checked)
         if item.number in self.local_reads:
             return self.read(self.local_reads[item.number], q, item)
         if self.planned:

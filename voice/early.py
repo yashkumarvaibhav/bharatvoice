@@ -8,7 +8,34 @@ from contextvars import ContextVar
 from voice.timing import mark
 
 current_opening = ContextVar("current_opening", default=None)
-current_claim = ContextVar("current_claim", default=None)
+
+
+class ClaimPublisher:
+    """Apply the same speech boundary to speculative and final replies."""
+
+    def __init__(self):
+        self.callback = ContextVar("current_claim", default=None)
+
+    def set(self, callback):
+        return self.callback.set(callback)
+
+    def reset(self, token):
+        self.callback.reset(token)
+
+    def get(self):
+        from dialogue.table_speech import spoken
+
+        callback = self.callback.get()
+        if callback is None:
+            return None
+
+        def publish(text, language, source):
+            callback(spoken(text, language), language, source)
+
+        return publish
+
+
+current_claim = ClaimPublisher()
 
 
 class Opening:
@@ -25,6 +52,9 @@ class Opening:
     def start(self, line, language):
         if self.closed or self.task:
             return
+        from dialogue.table_speech import spoken
+
+        line = spoken(line, language)
         self.text = re.split(r"(?<=[.!?।])\s+", line, maxsplit=1)[0]
         self.language = language
         if self.tts.verified_audio(line, language):
