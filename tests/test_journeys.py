@@ -374,3 +374,35 @@ def test_local_voice_groups_and_calendar():
     assert (
         spoken_numbers("15 दिसंबर 2026 को ₹5,000", "hi") == "15 दिसंबर 2026 को 5000 रुपये"
     )
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "What charge applies when I close my gold loan?",
+        "How much will my FD earn if I open it for nine months?",
+        "What does my existing policy cover?",
+        "मेरे एटीएम से ₹500 की निकासी का शुल्क कितना है?",
+        "Agar main paanch hazaar withdraw karun toh fee kya hai?",
+        "Where did my money go and what is the published IMPS transfer charge for ₹500?",
+        "IMPS outward ₹700",
+    ],
+)
+def test_public_planner_keeps_complete_turn(q, ask, monkeypatch):
+    from dialogue.answers import Reply
+    from dialogue.generation import Part
+    from dialogue.llm import Model
+    from dialogue.session import redact
+
+    session = ask.call.session
+    session.provider = Model("openai")
+    session.cascade = True
+    seen = []
+
+    def plan(model, text, lang, *args):
+        seen.append(text)
+        return [Part(text, "public", Reply(lang, "answer", "SIMULATED"))]
+
+    monkeypatch.setattr("dialogue.generation.propose", plan)
+    ask.call.step(ask.call.cursor, "turn", q)
+    assert seen == [redact(q)] and not ask.call.proof

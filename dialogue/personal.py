@@ -8,16 +8,94 @@ from dialogue.questions import ACTION, URGENT
 from dialogue.refusals import forbidden
 from dialogue.session import Request
 
+# Prices and policies belong to the existing public planner, including
+# mixed turns. A possessive, date or rupee figure alone isn't a ledger cue.
+TERMS = re.compile(
+    r"\b(?:fees?|charges?|pricing|tariffs?|rates?|limits?|costs?|polic(?:y|ies)|rules?|penalt\w*|waivers?|markup|eligib\w*|benefits?|conditions?|discounts?|offers?|insurance|coverage|tenure|minimum balance|minimum domestic|kyc|lockers?|mutual funds?|sip|rd|recurring deposit|outward|inward|cooling period|options?|per transaction)\b"
+    r"|शुल्क|चार्ज|फीस|सीमा|लिमिट|लागत|बीमा|पॉलिसी|नियम|जुर्माना|लॉकर|पात्रता|कम से कम|विकल्प|बिना|अधिकतम|न्यूनतम बैलेंस"
+)
+RECORD = re.compile(
+    r"\b(?:credited|debited|deducted|received|paid|sent|posted|spent|failed|declined|yesterday|today|latest|recent|last|actual|outstanding|history|ending|remaining|enabled|disabled|status|switches|used|aakhri|akhri|kal|kat|kata|aaye|aayi|mile)\b"
+    r"|कट[ेाीौ]|भुगतान किया|आया|आए|आई|मिले थे|हुआ|आखिरी|पिछल|बकाया|चालू है|बंद है|बाकी"
+)
+PROSPECTIVE = re.compile(
+    r"\b(?:if (?:i|we|my)|suppose|assuming|would|hypothetical|agar|open|opening|apply|khol\w*|per month|months?|years?|saal|mahine|eligible|how (?:can|do) i)\b"
+    r"|अगर|यदि|खोल|महीनों|साल|वर्ष|सामान्य|करूँ|निकालूँ"
+)
+
+
+def published(q, plan):
+    from dialogue.questions import PRIVATE
+    from dialogue.routing import public_followup
+
+    # A specific assessed fee or a verified balance-maintenance enquiry
+    # is distinct from a published schedule.
+    if (
+        re.search(
+            r"annual fee|वार्षिक शुल्क|bounce charge|late.payment|minimum.balance|न्यूनतम बैलेंस",
+            q,
+        )
+        and re.search(r"charged|added|deducted|कटा|लगा|लगी", q)
+        and not re.search(r"would|if |published|schedule|what is the|कितना शुल्क", q)
+    ):
+        return False
+    if (
+        re.search("minimum (?:amount )?due|न्यूनतम देय|credit limit|क्रेडिट लिमिट", q)
+        and re.search(r"left|available|remaining|usable|बच|due|देय", q)
+        and not re.search("fees?|charges?|rates?|policy|शुल्क", q)
+    ):
+        return False
+    if (
+        TERMS.search(q)
+        or re.search(r"\b(?:interest|byaaj|byaj)\b|ब्याज", q)
+        and not re.search("credited|interest credit|ब्याज जमा|जमा हुआ", q)
+    ):
+        return True
+    if (
+        re.search(r"close my|closing my|foreclos|prepay|बंद कर", q)
+        and re.search(r"loan|लोन|ऋण", q)
+        and not re.search(r"quote|payoff|outstanding|today|right now|अभी|आज|बकाया", q)
+    ):
+        return True
+    if re.search(
+        r"if (?:i|we) (?:open|invest|deposit)|if i (?:make|do) a withdrawal|खोल|निकालूँ|निकालूं|kholu|nikalu|would i|suppose",
+        q,
+    ):
+        return True
+    if (
+        RECORD.search(q)
+        or re.search(
+            r"\b(?:balance|debits?|credits?|transactions?|emi|dues?|matur\w*|holdings|principal|payout|salary credit)\b|लेनदेन|बैलेंस|किस्त|देय",
+            q,
+        )
+        and PRIVATE.search(q)
+    ):
+        return False
+    if PROSPECTIVE.search(q):
+        return True
+    if (
+        not plan.holding
+        and public_followup(q, plan.session.public_history)
+        and not PRIVATE.search(q)
+    ):
+        return True
+    # Transfer rails and product names with example amounts are public
+    # unless there is evidence of a specific posting.
+    return bool(
+        re.search(r"\b(?:upi|neft|imps|rtgs|salary|withdrawals?)\b|निकासी|जमा", q)
+        and not re.search(
+            r"\b(?:debit|credit|history|payment|transactions?|this (?:week|month)|is (?:hafte|mahine)|my|mere|meri|mera|spend)\b|लेनदेन|इस महीने|मेरे|मेरी|खर्च|वेतन",
+            q,
+        )
+    )
+
 
 def personal_read(q, plan):
     from dialogue.questions import PRIVATE
 
     denied = forbidden(q)
     # Mixed product questions keep the complete agenda and public evidence.
-    if re.search(
-        r"insurance|mutual funds?|\bsip\b|kyc|locker|लॉकर|eligib|discount|benefits?|loan tenure|minimum domestic|कम से कम",
-        q,
-    ):
+    if published(q, plan):
         return
     if denied == "number" and re.search(
         r"don.t|do not|hide|mask|without|मत |छुपा|नहीं", q
@@ -233,6 +311,10 @@ def card_question(s, q):
         and not re.search("debit|डेबिट", q)
     ):
         return s.offer("Cards")
+    if not (s.card or s.duration) and re.search(
+        r"cancel|do not want|don.t want|रद्द", q
+    ):
+        return
     if not block or re.search(r"how (?:can|do) i|status|procedure|कैसे|kaise", q):
         return
     if re.search(r"again|दोबारा|फिर से", q) and re.search(r"enable|चालू", q):
@@ -530,7 +612,10 @@ def selection(q, holding):
         read
         and not re.search(r"credit|क्रेडिट|block|ब्लॉक|\d{4}", q)
         and (channels or re.search(r"transactions?|switches|controls|settings", q))
-        and (holding == "debit" or re.search("debit|card|कार्ड|डेबिट|before|पहले", q))
+        and (
+            holding == "debit"
+            or re.search("debit|card|कार्ड|डेबिट|before|पहले|इससे|उससे", q)
+        )
     ):
         if channels == ["pos"] and re.search("declin|fail|असफल", q):
             return Request(intent="pos_status")

@@ -195,7 +195,11 @@ class Conversation:
         self.state.held = []
         self.reset()
         self.planned = False
-        from dialogue.personal import card_question, dispute, personal_read
+        from dialogue.personal import card_question, dispute, personal_read, published
+
+        public = not (
+            s.pending or s.awaiting or s.card or s.uncertain or URGENT.search(q)
+        ) and published(q, self)
 
         if (
             not (s.uncertain or s.awaiting or s.pending or HUMAN_REQUEST.search(q))
@@ -204,7 +208,12 @@ class Conversation:
             and re.search("receiv|recipient|beneficiary|मिले", q)
         ):
             return s.offer("Payments")
-        if not s.uncertain and not HUMAN_REQUEST.search(q) and (route := dispute(q)):
+        if (
+            not public
+            and not s.uncertain
+            and not HUMAN_REQUEST.search(q)
+            and (route := dispute(q))
+        ):
             if s.pending or s.awaiting:
                 stopped = s.cancel()
                 if s.uncertain:
@@ -230,7 +239,11 @@ class Conversation:
                 queue,
             )
 
-        if not HUMAN_REQUEST.search(q) and (card_reply := card_question(s, q)):
+        if (
+            not public
+            and not HUMAN_REQUEST.search(q)
+            and (card_reply := card_question(s, q))
+        ):
             self.items = [
                 Question(1, "", True, "card controls", outcome=status(card_reply.kind))
             ]
