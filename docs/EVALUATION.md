@@ -1,6 +1,6 @@
 # D5 · AU Voice Assist evaluation
 
-Banking, keypad verification and transfers are SIMULATED. The text evaluation measures answer quality separately from speech. **Final text results are pending.** Speech figures come from earlier component and interruption tests.
+Banking, keypad verification and transfers are SIMULATED. The text evaluation measures answer quality separately from speech. Final text results come from build `094243f` (below). Speech figures come from earlier component and interruption tests.
 
 ## Final text run
 
