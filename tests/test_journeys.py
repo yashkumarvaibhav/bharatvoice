@@ -208,3 +208,31 @@ def test_round_shares_one_writer_ledger():
     assert {
         writer_ledger(ROUND / part) for part in ["before", "after", "organiser"]
     } == {ROUND / "writer.sqlite3"}
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "Which salary account would suit my needs?",
+        "मेरे लिए कौन सा वेतन खाता बेहतर है?",
+        "Mere liye salary account recommend karo",
+        "What are my salary account fees?",
+    ],
+)
+def test_public_product_choice_never_selects_owned_labels(ask, q):
+    from dialogue.personal import personal_read
+
+    assert personal_read(q.casefold(), ask.call.plan) is None
+
+
+def test_personal_card_limits_are_not_public_allowances(ask):
+    for q in [
+        "Are overseas payments enabled for my credit card?",
+        "How many of my lounge visits are unused?",
+    ]:
+        view = ask(q)
+        assert (
+            view["team"] == "Cards"
+            and not view["sources"]
+            and "no record" in view["text"]
+        )

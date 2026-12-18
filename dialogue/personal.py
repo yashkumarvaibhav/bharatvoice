@@ -10,6 +10,8 @@ from dialogue.session import Request
 
 
 def personal_read(q, plan):
+    from dialogue.questions import PRIVATE
+
     denied = forbidden(q)
     # Mixed product questions keep the complete agenda and public evidence.
     if re.search(
@@ -33,10 +35,39 @@ def personal_read(q, plan):
         and not URGENT.search(q)
         and not re.search(r"\b(block|enable|disable|cancel)\b|ब्लॉक", q)
     ):
+        # Product selection and published prices must never trigger a label lookup.
         if re.search(
             r"(?:salary|वेतन|तनख्वाह) (?:account|खात|अकाउंट)|(?:salary|वेतन) वाला", q
-        ) and not re.search("open|eligible|minimum|features|खोल", q):
-            return Request(intent="salary_labels")
+        ):
+            if not PRIVATE.search(q) or re.search(
+                r"open|minimum|features|fees?|charges?|recommend|suitab|prefer|better|best|choose|compare|options?|apply|fit for|खोल|बेहतर|उपयुक्त|चुन|सलाह|सुझा|शुल्क|फीस",
+                q,
+            ):
+                return
+            if re.search(
+                r"which|ending|linked|connected|balance|कौन|खत्म|बैलेंस|kaun|kons[ai]", q
+            ):
+                return Request(intent="salary_labels")
+            return
+        if PRIVATE.search(q) and not re.search(
+            r"fees?|charges?|rate|cost|शुल्क|लागत|exchange|markup", q
+        ):
+            if re.search(r"lounge|लाउंज", q) and re.search(
+                "remaining|left|used|unused|बाकी|बचे|बची|baaki", q
+            ):
+                return Request(intent="lounge_left")
+            if (
+                re.search("card|कार्ड", q)
+                and re.search("international|overseas|abroad|विदेश", q)
+                and re.search(
+                    r"transaction|payment|enabled|permission|use|निकासी|भुगतान|इस्तेमाल", q
+                )
+            ):
+                return Request(
+                    intent="debit_abroad"
+                    if re.search("debit|डेबिट", q)
+                    else "cc_international"
+                )
         if re.search("annual fee|वार्षिक शुल्क", q) and re.search(
             "charged|why|लगी|क्यों", q
         ):
@@ -349,6 +380,12 @@ def servicing(q, holding):
 
 
 MISSING = {
+    "cc_international": (
+        "international card permissions or limits",
+        "अंतरराष्ट्रीय कार्ड अनुमति या सीमा",
+    ),
+    "debit_abroad": ("international debit switch", "अंतरराष्ट्रीय डेबिट सेटिंग"),
+    "lounge_left": ("remaining lounge visits", "शेष लाउंज विज़िट"),
     "maintenance": ("average balance or assessed charges", "औसत बैलेंस या शुल्क"),
     "declines": ("declines or notifications", "अस्वीकृत भुगतान और संदेश"),
     "cc_posting": ("card payment posting", "कार्ड भुगतान की पुष्टि"),
@@ -401,7 +438,8 @@ def missing(lang, kind):
         "Accounts"
         if kind in {"inactive", "maintenance"}
         else "Cards"
-        if kind in {"declines", "cc_posting"}
+        if kind
+        in {"declines", "cc_posting", "cc_international", "debit_abroad", "lounge_left"}
         else "Deposits"
         if kind.startswith("fd_")
         else "Loans",
