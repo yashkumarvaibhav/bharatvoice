@@ -66,3 +66,24 @@ def test_disputes_before_disclosure(ask, db, text, issue):
         "select summary,verified from transfer where call_id=%s",
         (ask.call.ids["call_id"],),
     ).fetchone() == (r["summary"], False)
+
+
+def test_pause_reissues_binding(ask, db):
+    assert ask("My card is gone, block it")["kind"] == "clarify"
+    assert ask("Debit card")["kind"] == "confirm"
+    old = ask.call.binding
+    pause = ask("Wait, which card will you block?")
+    assert pause["protected_speech"] and old.last4 in pause["text"]
+    assert (
+        not ask.call.binding
+        and not db.execute("select 1 from pending_action").fetchone()
+    )
+    assert ask("Debit")["kind"] == "confirm"
+    assert ask.call.binding.request_id != old.request_id
+    assert not db.execute("select 1 from card_write").fetchone()
+    assert ask.call.step(ask.call.cursor, "confirm")["kind"] == "applied"
+
+
+def test_uncertain_card(ask):
+    assert ask("Not sure where my card is. Block it temporarily.")["kind"] == "clarify"
+    assert ask("Credit card")["team"] == "Cards"

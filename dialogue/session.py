@@ -220,6 +220,7 @@ class Session:
         self.detected = None
         self.today = today
         self.active = None
+        self.paused = None
         self.pending = None
         self.labels = ()
         self.asking = None
@@ -238,6 +239,7 @@ class Session:
         return say(self.language, *args)
 
     def clear(self):
+        self.paused = None
         self.active = self.pending = self.asking = None
         self.card = self.duration = self.target = self.context = None
         self.fd_months = self.residence = None
@@ -1334,6 +1336,26 @@ class Session:
                 f"Which ending, {options}?",
                 f"कौन से अंतिम अंक, {options}?",
                 f"Kaunsi ending, {options}?",
+            )
+        if request.intent == "card_labels":
+            mode, target = self.paused or (None, None)
+            self.paused = None
+            if code != "OK" or not isinstance(f.get("debit"), list):
+                return self.offer("Cards")
+            cards = [("debit", x) for x in f["debit"] if not target or target == x]
+            if not target and f.get("credit"):
+                cards.append(("credit", f["credit"]))
+            if not cards or not all(
+                isinstance(x, str) and LABEL.fullmatch(x) for _, x in cards
+            ):
+                return self.offer("Cards")
+            text = ", ".join(f"{kind} {x}" for kind, x in cards)
+            self.duration, self.target, self.card = mode, target, "unknown"
+            return self.say(
+                "clarify",
+                f"No block applied. Card endings are {text}. Which card do you mean?",
+                f"ब्लॉक नहीं किया। कार्ड के अंतिम अंक {text} हैं। कौन सा कार्ड?",
+                f"Block nahi kiya. Card endings {text} hain. Kaunsa card?",
             )
         if request.action:
             label = f.get("last4")

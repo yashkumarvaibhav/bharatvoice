@@ -404,6 +404,15 @@ class LocalCall:
         return {
             "bank": reply.bank,
             "protected_speech": reply.kind in {"read", "confirm", "applied"}
+            or bool(
+                reply.kind == "clarify"
+                and self.proof
+                and (
+                    self.session.labels
+                    or self.session.active
+                    and self.session.active.intent == "card_labels"
+                )
+            )
             or any(i.private and i.state == "answered" for i in self.plan.items),
             "outcomes": events,
             "summary": self.plan.summary() if include_plan else [],

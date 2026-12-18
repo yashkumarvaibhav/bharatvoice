@@ -98,6 +98,7 @@ Intent = Literal[
     "largest",
     "upcoming",
     "masked_summary",
+    "card_labels",
     "pause_block",
     "cancel",
     "correction",

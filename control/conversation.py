@@ -195,7 +195,7 @@ class Conversation:
         self.state.held = []
         self.reset()
         self.planned = False
-        from dialogue.personal import dispute, personal_read
+        from dialogue.personal import card_question, dispute, personal_read
 
         if not s.uncertain and not HUMAN_REQUEST.search(q) and (route := dispute(q)):
             if s.pending or s.awaiting:
@@ -223,6 +223,12 @@ class Conversation:
                 queue,
             )
 
+        if not HUMAN_REQUEST.search(q) and (card_reply := card_question(s, q)):
+            self.items = [
+                Question(1, "", True, "card controls", outcome=status(card_reply.kind))
+            ]
+            self.current = self.items[0]
+            return card_reply
         if q and not (
             s.pending
             or s.awaiting

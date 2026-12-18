@@ -6,6 +6,7 @@ from control.capabilities import account_slot
 from dialogue.history import lookup
 from dialogue.questions import ACTION, URGENT
 from dialogue.refusals import forbidden
+from dialogue.session import Request
 
 
 def personal_read(q, plan):
@@ -61,3 +62,71 @@ def dispute(q):
     else:
         return
     return ("Card Disputes" if re.search("card|कार्ड", q) else "Payment Disputes"), issue
+
+
+BLOCK_REQUEST = r"\b(?:block|freeze|blocking)\b|ब्लॉक|रोक दो"
+
+
+def card_question(s, q):
+    """A paused block remembers intent only. Never carry a keypad binding forward."""
+    if not q or s.uncertain or forbidden(q) or re.search(r"fraud|agent|human|धोखा", q):
+        return
+    block = re.search(BLOCK_REQUEST, q)
+    which = re.search(r"which|what card|kaun|किस|कौन", q)
+    pause = re.search(
+        r"don't|don’t|do not|wait|hold|pause|not yet|मत |रुक|mat |ruko|पहले|first", q
+    )
+    if (
+        which
+        and (block or s.card or s.pending and s.pending[0].endswith("_block"))
+        and (pause or s.pending or s.card)
+    ):
+        mode, target = s.pending or (s.duration, s.target)
+        if s.active and s.awaiting and s.active.action:
+            mode, target = s.active.action, s.active.entities.last4
+        if s.cancel().kind != "cancelled":
+            return s.offer("Cards")
+        s.paused = (
+            (mode or "temporary_block", target)
+            if mode in {None, "temporary_block", "permanent_block"}
+            else None
+        )
+        return s.send(Request(intent="card_labels"))
+    if s.pending or s.awaiting or s.labels:
+        return
+    if s.card and re.fullmatch(
+        r"(?:the |my |mera |मेरा )?(?:debit|credit|डेबिट|क्रेडिट)(?: card| कार्ड| wala| वाला| please|[.?!। ])*",
+        q,
+    ):
+        s.duration = s.duration or "temporary_block"
+        return s.block(q, None)
+    if re.search(
+        r"contactless|tap to pay|domestic|international|विदेश", q
+    ) and re.search(r"disable|enable|चालू|बंद कर|block", q):
+        return s.offer("Cards")
+    if not block or re.search(r"how (?:can|do) i|status|procedure|कैसे|kaise", q):
+        return
+    if re.search(r"again|दोबारा|फिर से", q) and re.search(r"enable|चालू", q):
+        return s.offer("Cards")
+    if re.search(
+        r"(?:don.t|do not|never|not|cancel|stop|मत)\s+(?:\w+ )?block|block (?:मत|नहीं|mat|nahi)|cancel|रद्द",
+        q,
+    ) and not re.search("permanent.*(?:mat|nahi).*temporar", q):
+        return s.cancel()
+    if re.search(r"credit|क्रेडिट", q):
+        return s.offer("Cards")
+    if not re.search(r"debit|डेबिट", q) or re.search(
+        r"unsure|not sure|uncertain|पता नहीं|शायद", q
+    ):
+        if re.search("temporar|अस्थायी|कुछ समय", q):
+            s.duration = "temporary_block"
+        elif re.search("permanent|स्थायी", q):
+            s.duration = "permanent_block"
+        s.card = "unknown"
+        return s.ask(
+            "kind",
+            "Which card should I block, debit or credit?",
+            "कौन सा कार्ड ब्लॉक करना है, डेबिट या क्रेडिट?",
+            "Kaunsa card block karun, debit ya credit?",
+            "Cards",
+        )

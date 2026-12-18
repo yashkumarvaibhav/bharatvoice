@@ -246,6 +246,11 @@ def read(conn, customer, intent, e):
         if not c:
             return result("NOT_FOUND")
         cif = c["cif"]
+        if intent == "card_labels":
+            debit = cur.execute(
+                "SELECT last4 FROM debit_card WHERE cif=%s ORDER BY last4", (cif,)
+            )
+            return facts(debit=[r["last4"] for r in debit], credit=c["cc_last4"])
         if intent in DEBIT:
             return _debit(cur, cif, intent, e.last4)
         if intent in CREDIT and (
