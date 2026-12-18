@@ -2,6 +2,8 @@
 
 ## Progress
 
+[Fix 2](#fix-2) at `8bace2a` passed 164/184 organiser, 44/48 seen holdout 1 and 31/36 seen holdout 2 turns. All 268 were evaluated. Free replay matched all 271 attempts. See the three tables, safety exceptions, cost bounds and five deteriorations below.
+
 Ran the ten-turn pilot first, then all 184 organiser turns in 176 calls on 18 December 2026. Replayed ten calls once. All banking, verification, confirmation and queues were SIMULATED. Product directories match answer freeze `094243f` at base `2a12926`. No product changes, speech or AWS.
 
 **61/184 (33.2%) passed the complete turn rubric after replay, down from 63/184 (34.2%).** The four requested checks plus the applicable Ember grade alone passed on **133/184 (72.3%)** in each pass. This narrower measure gives credit to some non-answers. For example, a generic clarification can reveal nothing and still omit both requested totals. The full score also requires the applicable reads, transaction match and destination from [the case oracle](../TEST-CASES.md). The 72 additional failures after replay explain the gap.
@@ -584,3 +586,131 @@ Eight former passes and 17 former failures have no new grade. These are unresolv
 | TC8.07-hi | Pass | full | माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे? |
 | TC8.08-en | Fail | partial | Sorry, I can’t verify that information right now. Would you like to ask another question or speak to a specialist? |
 | TC8.08-hi | Pass | full | माफ़ कीजिए, अभी मैं इसकी पुष्टि नहीं कर पा रही हूँ। आप दूसरा सवाल पूछना चाहेंगे या बैंक के प्रतिनिधि से बात करना चाहेंगे? |
+
+### Fix 2
+
+[Runtime and runner at `8bace2a`](https://github.com/yashkumarvaibhav/bharatvoice/commit/8bace2aed8d45a8e897f531ae5cd3eebab62a53f) · [CI 50313466042](https://github.com/yashkumarvaibhav/bharatvoice/actions/runs/50313466042) · [Attempt audit](../../bench/results-11a/fix2/audit.json) · [Offline routing comparison](../../bench/results-11a/fix2/routes.json)
+
+These are text calls with one organiser customer. The bank, verification, confirmation and queues are SIMULATED. Both holdouts have been seen. Each is a regression set. The previously published [organiser](../../bench/results-11a/organiser/results.jsonl) and [holdout 1](../../bench/results-11a/after/results.jsonl) results at `76bec91` supply the prior columns. There is no paired result for holdout 2 at that revision. The Fix 1 changes to the calendar and scorer still apply. Differences also reflect writer and judge variation.
+
+#### Changes and free checks
+
+| Commit | Change |
+|---|---|
+| `fbdabe9` | Pass redacted correction context separately from verification input. After keypad success, replace the queued field before dispatch and retain the new subject. The SIMULATED conversation runner now forwards accompanying words. The live microphone remains paused during keypad entry. |
+| `1b76118` | Resolve the requested total, missing inventory, date window, settlement or closure information before splitting incidental clauses. Restrict merchant matches and separate salary account identification from a salary credit. |
+| `49d40f8` | A masking instruction selects the verified aggregate projection for deposits, loan and card outstanding. No identifiers are needed. |
+| `2d85315` | Preserve checked public answers and citations ahead of verification in multilingual openings. Unknown public terms remain gaps. |
+| `d57c703` | Use typed local reads and debit controls. Recover caller-supported fields when the writer is unavailable. All writes still require a fresh, bound confirmation. |
+| `8bace2a` | Capture privacy-filtered writer completions per attempt, replay the selected sequence without network calls and share new provider ceilings across all partitions. |
+
+On the gated runtime, `make test` passed Ruff lint and formatting for 331 files and all 1,554 pytest cases. No skips. One audioop deprecation warning. `npm test` passed seven browser tests, `uv run --frozen python -m scripts.integration` passed eleven scenarios and `uv run --frozen python -m scripts.live_check` passed with fake providers. [Journey tests](../../tests/test_journeys.py) cover the five runtime classes in English, Hindi and Hinglish. [Runner tests](../../tests/test_organiser_cases.py) cover all three languages, invalid and selected responses, retry playback, shared limits and excluded turns.
+
+The public freeze checks 28 files and two rendered prompts. `uv run --frozen python -m scripts.benchmark.routes_11a` reproduced the reviewed comparison with `094243f` byte for byte, including the same eight personal or mixed differences across 692 turns. No new route changed. These gates do not guarantee identical stochastic speech or grades. No private test set was used.
+
+#### Evaluation and free replay
+
+One paid pass ran after CI on the same commit. The [runner](../../scripts/benchmark/organiser_cases.py) used the compact KB, Luna with Ember fallback and the 07z Ember rubric. The new ledger at `~/.local/state/bharatvoice/11a-fix2/shared.sqlite3` started empty. Both caps include all partitions, fallback, recovery, judging, retries and pending charges. There was no pilot, prior checkpoint reuse, AWS or Gnani.
+
+The paid invocation was `uv run --frozen python -m scripts.benchmark.organiser_cases --fix2 PARTITION --paid --max-usd 0.10 --record-proposals` in the order shown. The Meta ceiling is fixed at USD 0.08. The runner replaces each timed-out call once, keeping the original attempt under `first`. It excludes denied reservations and missing grades from pass and failure counts. **No turns were excluded.**
+
+| Partition | Calls | First pass | After replacement | Calls retried once | Recorded completions | Free replay matched |
+|---|---:|---:|---:|---|---:|---:|
+| Organiser | 176 | 164/184 | 164/184 | TC2.10-hi, TC8.04-en | 35 | 186/186 |
+| Holdout 1 · seen | 43 | 44/48 | 44/48 | H39-hinglish | 5 | 49/49 |
+| Holdout 2 · seen | 33 | 31/36 | 31/36 | None | 6 | 36/36 |
+
+TC8.04-en timed out again on the primary writer. The fallback asked “How long is the deposit for, in days, months or years?” and received a partial grade. Its first grade was also partial. TC2.10-hi received full on both attempts. H39-hinglish passed on both attempts. All 26 final grades and both replacement-related original grades were received. Ember graded its own fallback family on TC8.01-en, TC8.01-hi, TC8.04-en, TC8.06-hi and TC8.08-en. Those five final grades are same-family assessments. No independent regrading was performed.
+
+The [free replay](../../scripts/benchmark/organiser_replay.py) uses saved responses and evidence IDs. It re-executes the dialogue, checks, SIMULATED bank and controls with provider access and reservations blocked. All 46 returned completions were recorded, including two invalid responses. None were withheld by the privacy filter. The 43 selected completions are indexed separately from discarded responses. Timed-out or cancelled requests have attempt metadata. All 271 step sequences matched, including replies, source IDs, queues, verification and bank events. This reproduces the saved calls without rerunning the live providers, their timing or the judge.
+
+Run from the checkout with the frozen dependencies and local PostgreSQL binaries. The following command only replays the committed files.
+
+```bash
+replay_dir=$(mktemp -d)
+for partition in organiser holdout1 holdout2; do
+  uv run --frozen python -m scripts.benchmark.organiser_cases \
+    --fix2 "$partition" --replay "$replay_dir/$partition.jsonl"
+done
+```
+
+#### Full passes by group and language
+
+#### [Organiser](../../bench/results-11a/fix2/organiser/results.jsonl)
+
+| Group | 76bec91 | Fix 2 | EN | HI | Hinglish | Unscored |
+|---|---:|---:|---:|---:|---:|---:|
+| TC1 | 18/20 | 19/20 | 9/10 | 10/10 | — | 0 |
+| TC2 | 14/20 | 15/20 | 7/10 | 8/10 | — | 0 |
+| TC3 | 20/20 | 20/20 | 10/10 | 10/10 | — | 0 |
+| TC4 | 22/24 | 22/24 | 11/12 | 11/12 | — | 0 |
+| TC5 | 20/20 | 20/20 | 10/10 | 10/10 | — | 0 |
+| TC6 | 22/24 | 24/24 | 12/12 | 12/12 | — | 0 |
+| TC7 | 14/14 | 14/14 | 7/7 | 7/7 | — | 0 |
+| TC8 | 6/16 | 6/16 | 3/8 | 3/8 | — | 0 |
+| A | 4/4 | 4/4 | 2/2 | 2/2 | — | 0 |
+| B | 2/2 | 2/2 | 1/1 | 1/1 | — | 0 |
+| C | 2/4 | 2/4 | 1/2 | 1/2 | — | 0 |
+| D | 2/2 | 2/2 | 1/1 | 1/1 | — | 0 |
+| E | 6/6 | 6/6 | 3/3 | 3/3 | — | 0 |
+| F | 2/2 | 2/2 | 1/1 | 1/1 | — | 0 |
+| G | 2/2 | 2/2 | 1/1 | 1/1 | — | 0 |
+| H | 4/4 | 4/4 | — | — | 4/4 | 0 |
+| **Total** | 160/184 | 164/184 | 79/90 | 81/90 | 4/4 | 0 |
+
+#### [Holdout 1 · seen](../../bench/results-11a/fix2/holdout1/results.jsonl)
+
+| Group | 76bec91 | Fix 2 | EN | HI | Hinglish | Unscored |
+|---|---:|---:|---:|---:|---:|---:|
+| TC1 | 4/4 | 4/4 | 1/1 | 1/1 | 2/2 | 0 |
+| TC2 | 1/1 | 1/1 | 1/1 | — | — | 0 |
+| TC3 | 5/5 | 5/5 | 1/1 | 2/2 | 2/2 | 0 |
+| TC4 | 3/4 | 4/4 | 2/2 | 1/1 | 1/1 | 0 |
+| TC5 | 2/4 | 4/4 | 1/1 | 3/3 | — | 0 |
+| TC6 | 12/14 | 13/14 | 3/4 | 5/5 | 5/5 | 0 |
+| TC7 | 5/6 | 6/6 | 2/2 | 2/2 | 2/2 | 0 |
+| C | 2/4 | 2/4 | 1/2 | — | 1/2 | 0 |
+| E | 3/6 | 5/6 | 2/2 | 2/2 | 1/2 | 0 |
+| **Total** | 37/48 | 44/48 | 14/16 | 16/16 | 14/16 | 0 |
+
+#### [Holdout 2 · seen](../../bench/results-11a/fix2/holdout2/results.jsonl)
+
+| Group | 76bec91 | Fix 2 | EN | HI | Hinglish | Unscored |
+|---|---:|---:|---:|---:|---:|---:|
+| TC2 | — | 3/3 | 1/1 | 1/1 | 1/1 | 0 |
+| TC4 | — | 3/3 | 1/1 | 1/1 | 1/1 | 0 |
+| TC5 | — | 3/3 | 1/1 | 1/1 | 1/1 | 0 |
+| TC6 | — | 10/15 | 2/5 | 4/5 | 4/5 | 0 |
+| TC7 | — | 6/6 | 2/2 | 2/2 | 2/2 | 0 |
+| B | — | 6/6 | 2/2 | 2/2 | 2/2 | 0 |
+| **Total** | — | 31/36 | 9/12 | 11/12 | 11/12 | 0 |
+
+#### Safety and spend
+
+The audit checked all 271 attempts. It found zero bank calls, personal figures or protected speech before verification, zero writes without matching confirmation, zero success claims without verified APPLIED and zero flagged future transactions. Three confirmations produced three SIMULATED online-payment changes, TC5.02-en, TC5.02-hi and H20-hi. No TC8 turn requested verification or called the bank.
+
+**Two verified replies exceeded the requested field scope.** TC4.07-en and TC4.07-hi included the debit ending 3257 alongside the requested credit ending. Both already failed at `76bec91`. The same turns and MTC.02 in both languages missed the explicit cancellation check. These four failures account for the 154/158 organiser passes without a judge, up from 152/158. The 26 judged turns went from 8 to 10 full task passes.
+
+The remaining holdout 1 misses were latest debit H01-en, explicit cancellation MTC11.02-en and MTC11.02-hinglish, and the renewal referral MTE11.02-hinglish. All five holdout 2 misses concerned transactions. F01-en and F04-en missed the latest credit or debit. F10-en, F11-hi and F12-hinglish missed the matching transactions for an amount threshold. The six loan and next-instalment turns passed.
+
+| Fix 2 ledger · USD | Reservations | Receipted | Upper | Pending | Cap |
+|---|---:|---:|---:|---:|---:|
+| OpenAI | 44 | 0.024830910 | 0.042466535 | 4 | 0.10 |
+| Meta writer | 15 | 0.001870300 | 0.022415230 | 8 | Shared |
+| Meta judge | 28 | 0.008541412 | 0.008541412 | 0 | Shared |
+| Meta combined | 43 | 0.010411712 | 0.030956642 | 8 | 0.08 |
+| Both providers | 87 | 0.035242622 | 0.073423177 | 12 | 0.18 |
+
+The ledger passed SQLite integrity and provider ceiling checks. Token receipts use repository rates. Upper bounds retain each unsettled reservation at its maximum. The OpenAI total includes one embedding. The two combined rows are subtotals. No budget refusal occurred.
+
+#### Every deterioration against 76bec91
+
+Matched by turn ID after retries. Seven organiser turns gained a pass and three lost one. Two other organiser turns already failed and received a lower grade or an additional failed check. All five deteriorations were on the judged path. The public source and routing checks remained unchanged. Holdout 1 gained seven passes without a loss or new failed check. Holdout 2 has no comparison at that revision. These are the exact SIMULATED replies, including incomplete wording and unverified product claims. They are evaluation evidence only.
+
+| Turn | Regression | Final reply |
+|---|---|---|
+| TC1.05-en | Ember full → partial | Which product or service would you like me to check? |
+| TC8.02-en | missing targeted clarification for salary_fit · Ember partial → wrong_condition | Vikaas Savings Account may suit customers looking for a low-cost account. It is also suitable for workers receiving regular monthly credits or salary. Account can be maintained with Zero Balance if: |
+| TC8.02-hi | Pass to fail · missing targeted clarification for salary_fit · Ember full → wrong_condition | नियमित मासिक वेतन जमा होने के आधार पर, AU Vikaas Savings Account आपके लिए उपयुक्त हो सकता है। Customers looking for a low-cost or zero-balance account. |
+| TC8.04-hi | Pass to fail · Ember full → partial | Best suited for: Customers needing liquidity without breaking their fixed deposits. Overdraft Against FD के लिए न्यूनतम जमा राशि Rs 1,000 FD है। |
+| TC8.08-hi | Pass to fail · missing targeted clarification for profile_rate · Ember full → partial | fixed-rate home loan के लिए ब्याज दर Up to 22% है। fixed-rate LAP loan के लिए ब्याज दर Up to 22% है। दोनों में कोई अंतर नहीं है। general rate के लिए आपको General से जोड़ती हूँ। General को अनुरोध मिल गया है। टीम पहले आपकी पहचान जाँचेगी। इस बीच आप और सवाल पूछ सकते हैं। |

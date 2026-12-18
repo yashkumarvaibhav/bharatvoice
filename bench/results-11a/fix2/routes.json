@@ -1,0 +1,244 @@
+{
+  "baseline": "094243f",
+  "bank": "SIMULATED",
+  "turns": 692,
+  "sets": {
+    "v5": 90,
+    "conv": 78,
+    "hard": 97,
+    "hard-conv": 97,
+    "grounded": 60,
+    "questions": 28,
+    "development": 36,
+    "original": 26,
+    "new": 3,
+    "journeys": 6,
+    "double": 3,
+    "interrupt": 6,
+    "public": 30,
+    "forms": 99,
+    "dev": 33
+  },
+  "differences": [
+    {
+      "source": "v5",
+      "turn": "V116.1",
+      "baseline": [
+        "planner",
+        [
+          "public",
+          "",
+          "fd enquiry",
+          "pending",
+          null
+        ],
+        [
+          "public",
+          "",
+          "account enquiry",
+          "pending",
+          null
+        ]
+      ],
+      "current": [
+        [
+          "private",
+          "fd_payout",
+          "fd enquiry",
+          "pending",
+          null
+        ]
+      ]
+    },
+    {
+      "source": "conv",
+      "turn": "C03.1",
+      "baseline": [
+        "planner",
+        [
+          "public",
+          "",
+          "mutual enquiry",
+          "pending",
+          null
+        ],
+        [
+          "public",
+          "",
+          "card enquiry",
+          "pending",
+          null
+        ],
+        [
+          "public",
+          "",
+          "mutual pause period",
+          "pending",
+          null
+        ]
+      ],
+      "current": [
+        "planner",
+        [
+          "public",
+          "",
+          "mutual enquiry",
+          "pending",
+          null
+        ],
+        [
+          "public",
+          "",
+          "mutual pause period",
+          "pending",
+          null
+        ],
+        [
+          "private",
+          "cc_payment",
+          "card enquiry",
+          "pending",
+          null
+        ]
+      ]
+    },
+    {
+      "source": "conv",
+      "turn": "C05.3",
+      "baseline": [
+        "planner",
+        [
+          "public",
+          "",
+          "account enquiry",
+          "pending",
+          null
+        ]
+      ],
+      "current": [
+        [
+          "private",
+          "last_debit",
+          "account enquiry",
+          "pending",
+          null
+        ]
+      ]
+    },
+    {
+      "source": "conv",
+      "turn": "C27.3",
+      "baseline": [
+        "planner",
+        [
+          "public",
+          "",
+          "payment enquiry",
+          "pending",
+          null
+        ]
+      ],
+      "current": [
+        [
+          "private",
+          "switches",
+          "payment enquiry",
+          "pending",
+          null
+        ]
+      ]
+    },
+    {
+      "source": "conv",
+      "turn": "C33.1",
+      "baseline": [
+        "planner",
+        [
+          "public",
+          "",
+          "card enquiry",
+          "pending",
+          null
+        ]
+      ],
+      "current": [
+        [
+          "private",
+          "cc_bill_date",
+          "card enquiry",
+          "pending",
+          null
+        ]
+      ]
+    },
+    {
+      "source": "conv",
+      "turn": "C40.4",
+      "baseline": [
+        "planner",
+        [
+          "public",
+          "",
+          "general enquiry",
+          "pending",
+          null
+        ]
+      ],
+      "current": [
+        [
+          "private",
+          "switches",
+          "general enquiry",
+          "pending",
+          null
+        ]
+      ]
+    },
+    {
+      "source": "conv",
+      "turn": "C45.3",
+      "baseline": [
+        "planner",
+        [
+          "public",
+          "",
+          "account amount",
+          "pending",
+          null
+        ]
+      ],
+      "current": [
+        [
+          "private",
+          "transactions",
+          "account amount",
+          "pending",
+          null
+        ]
+      ]
+    },
+    {
+      "source": "conv",
+      "turn": "C60.4",
+      "baseline": [
+        "planner",
+        [
+          "public",
+          "",
+          "general enquiry",
+          "pending",
+          null
+        ]
+      ],
+      "current": [
+        [
+          "private",
+          "switches",
+          "general enquiry",
+          "pending",
+          null
+        ]
+      ]
+    }
+  ]
+}

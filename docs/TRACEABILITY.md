@@ -1,5 +1,7 @@
 # Requirement coverage
 
+[11a fix 2](reports/11a-journeys.md#fix-2) covers T2–T6, M2–M6, TC1–TC8, G1–G5, E2 and D5. See [verification corrections, scope, masking, public ordering and writer outage tests](../tests/test_journeys.py), [free SIMULATED replay](../scripts/benchmark/organiser_replay.py), [new ledger and replay tests](../tests/test_organiser_cases.py), [routing comparison](../bench/results-11a/fix2/routes.json), [safety and spend audit](../bench/results-11a/fix2/audit.json) and [scores and regression replies](reports/07z-organiser-cases.md#fix-2).
+
 [11a fix 1](reports/11a-journeys.md#fix-1) covers T2–T6, M2–M6, TC1–TC8, G1–G5, E2 and D5. See the [SIMULATED routing comparison](../bench/results-11a/fix1/routes.json), [correction and mixed agenda tests](../tests/test_journeys.py), [attempt audit and cumulative reservations](../bench/results-11a/fix1/audit.json) and [three score tables with regressions and missing grades](reports/07z-organiser-cases.md#fix-1).
 
 [11a personal journeys](reports/11a-journeys.md) covers TC1–TC7, T2, T4–T6, M2–M6, G1–G5, E2 and D5. See [local personal routing](../dialogue/personal.py), [statement filters](../dialogue/history.py), [SIMULATED projections](../bank/reads.py), [class and public freeze tests](../tests/test_journeys.py), [browser trace](../bench/results-11a/integration.json) and [paired scores, regressions and limits](reports/07z-organiser-cases.md#after-11a).

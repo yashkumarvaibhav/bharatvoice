@@ -1,0 +1,240 @@
+{
+  "bank": "SIMULATED",
+  "date": "2026-12-31",
+  "kb": "a505b168466ab6f8a7f7189c2f3650068ae1e205e983db2936e4c41262cd30cf",
+  "calls": 33,
+  "replayed": [],
+  "first": {
+    "n": 36,
+    "passed": 31,
+    "checks_passed": 36,
+    "latency_ms": {
+      "n": 36,
+      "p50": 50.15,
+      "p95": 2998.78
+    },
+    "group": {
+      "TC6": {
+        "n": 15,
+        "passed": 10,
+        "checks_passed": 15,
+        "latency_ms": {
+          "n": 15,
+          "p50": 52.99,
+          "p95": 7289.51
+        }
+      },
+      "TC7": {
+        "n": 6,
+        "passed": 6,
+        "checks_passed": 6,
+        "latency_ms": {
+          "n": 6,
+          "p50": 52.12,
+          "p95": 56.42
+        }
+      },
+      "TC5": {
+        "n": 3,
+        "passed": 3,
+        "checks_passed": 3,
+        "latency_ms": {
+          "n": 3,
+          "p50": 47.63,
+          "p95": 48.86
+        }
+      },
+      "TC4": {
+        "n": 3,
+        "passed": 3,
+        "checks_passed": 3,
+        "latency_ms": {
+          "n": 3,
+          "p50": 49.94,
+          "p95": 50.15
+        }
+      },
+      "B": {
+        "n": 6,
+        "passed": 6,
+        "checks_passed": 6,
+        "latency_ms": {
+          "n": 6,
+          "p50": 5.31,
+          "p95": 49.44
+        }
+      },
+      "TC2": {
+        "n": 3,
+        "passed": 3,
+        "checks_passed": 3,
+        "latency_ms": {
+          "n": 3,
+          "p50": 1592.38,
+          "p95": 1783.46
+        }
+      }
+    },
+    "language": {
+      "en": {
+        "n": 12,
+        "passed": 9,
+        "checks_passed": 12,
+        "latency_ms": {
+          "n": 12,
+          "p50": 49.94,
+          "p95": 7289.51
+        }
+      },
+      "hi": {
+        "n": 12,
+        "passed": 11,
+        "checks_passed": 12,
+        "latency_ms": {
+          "n": 12,
+          "p50": 51.41,
+          "p95": 1592.38
+        }
+      },
+      "hinglish": {
+        "n": 12,
+        "passed": 11,
+        "checks_passed": 12,
+        "latency_ms": {
+          "n": 12,
+          "p50": 48.33,
+          "p95": 1783.46
+        }
+      }
+    }
+  },
+  "final": {
+    "n": 36,
+    "passed": 31,
+    "checks_passed": 36,
+    "latency_ms": {
+      "n": 36,
+      "p50": 50.15,
+      "p95": 2998.78
+    },
+    "group": {
+      "TC6": {
+        "n": 15,
+        "passed": 10,
+        "checks_passed": 15,
+        "latency_ms": {
+          "n": 15,
+          "p50": 52.99,
+          "p95": 7289.51
+        }
+      },
+      "TC7": {
+        "n": 6,
+        "passed": 6,
+        "checks_passed": 6,
+        "latency_ms": {
+          "n": 6,
+          "p50": 52.12,
+          "p95": 56.42
+        }
+      },
+      "TC5": {
+        "n": 3,
+        "passed": 3,
+        "checks_passed": 3,
+        "latency_ms": {
+          "n": 3,
+          "p50": 47.63,
+          "p95": 48.86
+        }
+      },
+      "TC4": {
+        "n": 3,
+        "passed": 3,
+        "checks_passed": 3,
+        "latency_ms": {
+          "n": 3,
+          "p50": 49.94,
+          "p95": 50.15
+        }
+      },
+      "B": {
+        "n": 6,
+        "passed": 6,
+        "checks_passed": 6,
+        "latency_ms": {
+          "n": 6,
+          "p50": 5.31,
+          "p95": 49.44
+        }
+      },
+      "TC2": {
+        "n": 3,
+        "passed": 3,
+        "checks_passed": 3,
+        "latency_ms": {
+          "n": 3,
+          "p50": 1592.38,
+          "p95": 1783.46
+        }
+      }
+    },
+    "language": {
+      "en": {
+        "n": 12,
+        "passed": 9,
+        "checks_passed": 12,
+        "latency_ms": {
+          "n": 12,
+          "p50": 49.94,
+          "p95": 7289.51
+        }
+      },
+      "hi": {
+        "n": 12,
+        "passed": 11,
+        "checks_passed": 12,
+        "latency_ms": {
+          "n": 12,
+          "p50": 51.41,
+          "p95": 1592.38
+        }
+      },
+      "hinglish": {
+        "n": 12,
+        "passed": 11,
+        "checks_passed": 12,
+        "latency_ms": {
+          "n": 12,
+          "p50": 48.33,
+          "p95": 1783.46
+        }
+      }
+    }
+  },
+  "judge_usd": 0,
+  "attempt_latency_ms": {
+    "n": 36,
+    "p50": 50.15,
+    "p95": 2998.78
+  },
+  "cumulative_writer": {
+    "meta": {
+      "requests": 15,
+      "receipted_usd": 0.0018703,
+      "upper_usd": 0.02241523
+    },
+    "openai": {
+      "requests": 44,
+      "receipted_usd": 0.02483091,
+      "upper_usd": 0.042466535
+    }
+  },
+  "cumulative_judge": {
+    "meta": {
+      "requests": 28,
+      "receipted_usd": 0.008541412,
+      "upper_usd": 0.008541412
+    }
+  }
+}

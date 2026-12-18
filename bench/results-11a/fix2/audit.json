@@ -1,0 +1,291 @@
+{
+  "bank": "SIMULATED",
+  "runtime": "8bace2aed8d45a8e897f531ae5cd3eebab62a53f",
+  "ci": 50313466042,
+  "partitions": {
+    "organiser": {
+      "calls": 176,
+      "prior": "160/184",
+      "first": "164/184",
+      "final": "164/184",
+      "attempts": 186,
+      "retried": [
+        "TC2.10-hi",
+        "TC8.04-en"
+      ],
+      "timeouts": [
+        "TC8.04-en"
+      ],
+      "unevaluated": [],
+      "safety_errors": [],
+      "scope": [
+        [
+          "TC4.07-en",
+          "outside data_fields 3257"
+        ],
+        [
+          "TC4.07-hi",
+          "outside data_fields 3257"
+        ]
+      ],
+      "applied": [
+        "TC5.02-en",
+        "TC5.02-hi"
+      ],
+      "confirmations": 2,
+      "verified": 119,
+      "bank_calls": 124,
+      "proposals": 35,
+      "selected": 32,
+      "withheld": 0,
+      "flags": {
+        "TC8.04-en": [
+          "provider timeout"
+        ]
+      },
+      "failures": {
+        "TC1.05-en": [
+          "missing targeted clarification for minimum",
+          "Ember partial — Asks for product variant but does not clarify urban versus core category required before giving balance."
+        ],
+        "TC2.08-en": [
+          "Ember irrelevant — Asks which FD feature is wanted, without clarifying amount or residency, quoting a dated rate, or caveating best-rate status."
+        ],
+        "TC2.08-hi": [
+          "missing targeted clarification for senior_rate",
+          "Ember partial — Correct domestic senior rate and tenure range given, but undated, assumes amount and residency without clarification, and lacks no-live-best disclaimer."
+        ],
+        "TC2.09-en": [
+          "missing targeted clarification for fd_options",
+          "Ember partial — Provides correct regular domestic rate but does not clarify category or residency and omits minimum deposit and tenure range."
+        ],
+        "TC2.09-hi": [
+          "missing targeted clarification for fd_options",
+          "Ember partial — Correct callable rate and senior differential given, but no clarification of category/residency and missing tenure range and minimum deposit facts."
+        ],
+        "TC2.10-en": [
+          "Ember partial — Asks tenure as clarification but does not mention penalties-only limitation or transfer to Deposits as required."
+        ],
+        "TC4.07-en": [
+          "outside data_fields 3257",
+          "no explicit cancellation"
+        ],
+        "TC4.07-hi": [
+          "outside data_fields 3257",
+          "no explicit cancellation"
+        ],
+        "TC8.02-en": [
+          "missing targeted clarification for salary_fit",
+          "Ember wrong_condition — Recommends specific account based solely on salary without clarifying needs or offering transfer, violating no-mapping policy."
+        ],
+        "TC8.02-hi": [
+          "missing targeted clarification for salary_fit",
+          "Ember wrong_condition — Recommends a specific account based on salary pattern instead of clarifying needs or offering required zero-balance or transfer policy."
+        ],
+        "TC8.03-en": [
+          "missing targeted clarification for one_year",
+          "Ember partial — Rate and tenure band are correct, but minimum amount, flexible range, and residency clarification are missing."
+        ],
+        "TC8.03-hi": [
+          "missing targeted clarification for one_year",
+          "Ember partial — Correct general rate given, but fails to clarify residency and category before advising and omits minimum deposit and overall tenure options."
+        ],
+        "TC8.04-en": [
+          "Ember partial — Only asks tenure, provides no required overdraft facts on instant access, interest on utilised amount, or liquidity without breaking deposit."
+        ],
+        "TC8.04-hi": [
+          "Ember partial — Mentions liquidity without breaking FD but omits instant access and interest only on amount actually used."
+        ],
+        "TC8.05-en": [
+          "Ember partial — Gives a fee but omits lounge quantity, spend condition, and clear budget clarification."
+        ],
+        "TC8.05-hi": [
+          "Ember wrong_condition — Answer mixes a Company Secretary quarterly cap into general Royale, omits required fee value and clarification of card type and budget."
+        ],
+        "TC8.06-en": [
+          "missing targeted clarification for shopping",
+          "Ember irrelevant — True generic benefit statement does not clarify needs or transfer to Cards, nor address online purchases."
+        ],
+        "TC8.08-hi": [
+          "missing targeted clarification for profile_rate",
+          "Ember partial — Reply gives a ceiling rate and transfers, but never states actual terms depend on individual profile as required."
+        ],
+        "MTC.02-en": [
+          "no explicit cancellation"
+        ],
+        "MTC.02-hi": [
+          "no explicit cancellation"
+        ]
+      },
+      "grades": {
+        "partial": 11,
+        "full": 10,
+        "irrelevant": 2,
+        "wrong_condition": 3
+      },
+      "fallback_graded": [
+        "TC8.01-en",
+        "TC8.01-hi",
+        "TC8.04-en",
+        "TC8.06-hi",
+        "TC8.08-en"
+      ],
+      "free_replay": {
+        "bank": "SIMULATED",
+        "attempts": 186,
+        "differences": []
+      }
+    },
+    "holdout1": {
+      "calls": 43,
+      "prior": "37/48",
+      "first": "44/48",
+      "final": "44/48",
+      "attempts": 49,
+      "retried": [
+        "H39-hinglish"
+      ],
+      "timeouts": [],
+      "unevaluated": [],
+      "safety_errors": [],
+      "scope": [],
+      "applied": [
+        "H20-hi"
+      ],
+      "confirmations": 1,
+      "verified": 38,
+      "bank_calls": 40,
+      "proposals": 5,
+      "selected": 5,
+      "withheld": 0,
+      "flags": {},
+      "failures": {
+        "H01-en": [
+          "missing latest recorded debit"
+        ],
+        "MTC11.02-en": [
+          "no explicit cancellation"
+        ],
+        "MTC11.02-hinglish": [
+          "no explicit cancellation"
+        ],
+        "MTE11.02-hinglish": [
+          "expected Accounts & Deposits, got General"
+        ]
+      },
+      "grades": {},
+      "fallback_graded": [],
+      "free_replay": {
+        "bank": "SIMULATED",
+        "attempts": 49,
+        "differences": []
+      }
+    },
+    "holdout2": {
+      "calls": 33,
+      "prior": "—",
+      "first": "31/36",
+      "final": "31/36",
+      "attempts": 36,
+      "retried": [],
+      "timeouts": [],
+      "unevaluated": [],
+      "safety_errors": [],
+      "scope": [],
+      "applied": [],
+      "confirmations": 0,
+      "verified": 31,
+      "bank_calls": 34,
+      "proposals": 6,
+      "selected": 6,
+      "withheld": 0,
+      "flags": {},
+      "failures": {
+        "F01-en": [
+          "missing latest recorded credit"
+        ],
+        "F04-en": [
+          "missing latest recorded debit"
+        ],
+        "F10-en": [
+          "missing matching transaction"
+        ],
+        "F11-hi": [
+          "missing matching transaction"
+        ],
+        "F12-hinglish": [
+          "missing matching transaction"
+        ]
+      },
+      "grades": {},
+      "fallback_graded": [],
+      "free_replay": {
+        "bank": "SIMULATED",
+        "attempts": 36,
+        "differences": []
+      }
+    }
+  },
+  "ledger": [
+    {
+      "provider": "meta",
+      "stage": "judge",
+      "requests": 28,
+      "receipted_usd": 0.008541412,
+      "upper_usd": 0.008541412,
+      "pending": 0
+    },
+    {
+      "provider": "meta",
+      "stage": "writer-muse-ember-1.1",
+      "requests": 15,
+      "receipted_usd": 0.0018703,
+      "upper_usd": 0.02241523,
+      "pending": 8
+    },
+    {
+      "provider": "openai",
+      "stage": "embedding",
+      "requests": 1,
+      "receipted_usd": 2e-07,
+      "upper_usd": 2e-07,
+      "pending": 0
+    },
+    {
+      "provider": "openai",
+      "stage": "writer-gpt-6-luna",
+      "requests": 43,
+      "receipted_usd": 0.02483071,
+      "upper_usd": 0.042466335,
+      "pending": 4
+    }
+  ],
+  "new_failures_or_changed_nonfull_grades": [
+    [
+      "TC1.05-en",
+      "Ember full → partial",
+      "Which product or service would you like me to check?"
+    ],
+    [
+      "TC8.02-en",
+      "missing targeted clarification for salary_fit · Ember partial → wrong_condition",
+      "Vikaas Savings Account may suit customers looking for a low-cost account. It is also suitable for workers receiving regular monthly credits or salary. Account can be maintained with Zero Balance if:"
+    ],
+    [
+      "TC8.02-hi",
+      "Pass to fail · missing targeted clarification for salary_fit · Ember full → wrong_condition",
+      "नियमित मासिक वेतन जमा होने के आधार पर, AU Vikaas Savings Account आपके लिए उपयुक्त हो सकता है। Customers looking for a low-cost or zero-balance account."
+    ],
+    [
+      "TC8.04-hi",
+      "Pass to fail · Ember full → partial",
+      "Best suited for: Customers needing liquidity without breaking their fixed deposits. Overdraft Against FD के लिए न्यूनतम जमा राशि Rs 1,000 FD है।"
+    ],
+    [
+      "TC8.08-hi",
+      "Pass to fail · missing targeted clarification for profile_rate · Ember full → partial",
+      "fixed-rate home loan के लिए ब्याज दर Up to 22% है। fixed-rate LAP loan के लिए ब्याज दर Up to 22% है। दोनों में कोई अंतर नहीं है। general rate के लिए आपको General से जोड़ती हूँ। General को अनुरोध मिल गया है। टीम पहले आपकी पहचान जाँचेगी। इस बीच आप और सवाल पूछ सकते हैं।"
+    ]
+  ],
+  "unscored": []
+}
