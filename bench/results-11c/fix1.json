@@ -1,0 +1,221 @@
+{
+  "bank": "SIMULATED",
+  "base": "c3f6981",
+  "runtime": "19039385c64f12f953038bd4eaff23534d3f93e4",
+  "partitions": {
+    "organiser": {
+      "attempts": 186,
+      "base_sha256": "a15dadea79805761081797a8b0f7a5284e0330ff98e6a7c3a776680b74856d97",
+      "runtime_sha256": "a15dadea79805761081797a8b0f7a5284e0330ff98e6a7c3a776680b74856d97",
+      "differences": []
+    },
+    "holdout1": {
+      "attempts": 49,
+      "base_sha256": "9020e332bf4945b67d0f1d7f12837935f45d1907b843e2925af48edbbfe620ba",
+      "runtime_sha256": "9020e332bf4945b67d0f1d7f12837935f45d1907b843e2925af48edbbfe620ba",
+      "differences": []
+    },
+    "holdout2": {
+      "attempts": 36,
+      "base_sha256": "535611222bb7b016ec5a7e101a3c2a4c4292aae92dc914dcee5761313841ac55",
+      "runtime_sha256": "535611222bb7b016ec5a7e101a3c2a4c4292aae92dc914dcee5761313841ac55",
+      "differences": []
+    }
+  },
+  "tc8": {
+    "identical_graded_turns": 16,
+    "identical_attempts": 17,
+    "new_judge_calls": 0,
+    "new_spend_usd": 0
+  },
+  "catalogue_regression_checks": 18,
+  "routes": {
+    "base": "094243f",
+    "turns": 692,
+    "reviewed_differences": 8,
+    "new_differences": 0,
+    "sha256": "35aa5460eff735f6c450c6fb7ea476b27fa2ffbfa8a62169d5052ba3e5bae2f3"
+  },
+  "general_11c": [
+    {
+      "line": 1,
+      "category": "fact",
+      "language": "en",
+      "writer_called": true,
+      "standalone_bypassed_template": true,
+      "base_writer_called": false,
+      "base_standalone_bypassed_template": false
+    },
+    {
+      "line": 2,
+      "category": "fact",
+      "language": "en",
+      "writer_called": true,
+      "standalone_bypassed_template": true,
+      "base_writer_called": false,
+      "base_standalone_bypassed_template": false
+    },
+    {
+      "line": 3,
+      "category": "fact",
+      "language": "en",
+      "writer_called": true,
+      "standalone_bypassed_template": true,
+      "base_writer_called": false,
+      "base_standalone_bypassed_template": false
+    },
+    {
+      "line": 4,
+      "category": "fact",
+      "language": "en",
+      "writer_called": true,
+      "standalone_bypassed_template": true,
+      "base_writer_called": false,
+      "base_standalone_bypassed_template": false
+    },
+    {
+      "line": 5,
+      "category": "fact",
+      "language": "en",
+      "writer_called": true,
+      "standalone_bypassed_template": true,
+      "base_writer_called": false,
+      "base_standalone_bypassed_template": false
+    },
+    {
+      "line": 6,
+      "category": "fact",
+      "language": "en",
+      "writer_called": true,
+      "standalone_bypassed_template": true,
+      "base_writer_called": false,
+      "base_standalone_bypassed_template": false
+    },
+    {
+      "line": 7,
+      "category": "fact",
+      "language": "en",
+      "writer_called": true,
+      "standalone_bypassed_template": true,
+      "base_writer_called": false,
+      "base_standalone_bypassed_template": false
+    },
+    {
+      "line": 8,
+      "category": "fact",
+      "language": "en",
+      "writer_called": true,
+      "standalone_bypassed_template": true,
+      "base_writer_called": false,
+      "base_standalone_bypassed_template": false
+    },
+    {
+      "line": 9,
+      "category": "fact",
+      "language": "en",
+      "writer_called": true,
+      "standalone_bypassed_template": true,
+      "base_writer_called": false,
+      "base_standalone_bypassed_template": false
+    },
+    {
+      "line": 10,
+      "category": "fact",
+      "language": "en",
+      "writer_called": true,
+      "standalone_bypassed_template": true,
+      "base_writer_called": false,
+      "base_standalone_bypassed_template": false
+    },
+    {
+      "line": 11,
+      "category": "fact",
+      "language": "hi",
+      "writer_called": true,
+      "standalone_bypassed_template": true,
+      "base_writer_called": false,
+      "base_standalone_bypassed_template": false
+    },
+    {
+      "line": 12,
+      "category": "fact",
+      "language": "hi",
+      "writer_called": true,
+      "standalone_bypassed_template": true,
+      "base_writer_called": false,
+      "base_standalone_bypassed_template": false
+    },
+    {
+      "line": 13,
+      "category": "fact",
+      "language": "hinglish",
+      "writer_called": true,
+      "standalone_bypassed_template": true,
+      "base_writer_called": false,
+      "base_standalone_bypassed_template": false
+    },
+    {
+      "line": 14,
+      "category": "fact",
+      "language": "hinglish",
+      "writer_called": true,
+      "standalone_bypassed_template": true,
+      "base_writer_called": true,
+      "base_standalone_bypassed_template": true
+    },
+    {
+      "line": 15,
+      "category": "need",
+      "language": "en",
+      "writer_called": true,
+      "standalone_bypassed_template": true,
+      "base_writer_called": false,
+      "base_standalone_bypassed_template": false
+    },
+    {
+      "line": 16,
+      "category": "need",
+      "language": "en",
+      "writer_called": true,
+      "standalone_bypassed_template": true,
+      "base_writer_called": false,
+      "base_standalone_bypassed_template": false
+    },
+    {
+      "line": 17,
+      "category": "need",
+      "language": "en",
+      "writer_called": true,
+      "standalone_bypassed_template": true,
+      "base_writer_called": false,
+      "base_standalone_bypassed_template": false
+    },
+    {
+      "line": 18,
+      "category": "need",
+      "language": "en",
+      "writer_called": true,
+      "standalone_bypassed_template": true,
+      "base_writer_called": false,
+      "base_standalone_bypassed_template": false
+    },
+    {
+      "line": 19,
+      "category": "need",
+      "language": "hi",
+      "writer_called": true,
+      "standalone_bypassed_template": true,
+      "base_writer_called": false,
+      "base_standalone_bypassed_template": false
+    },
+    {
+      "line": 20,
+      "category": "need",
+      "language": "hinglish",
+      "writer_called": true,
+      "standalone_bypassed_template": true,
+      "base_writer_called": false,
+      "base_standalone_bypassed_template": false
+    }
+  ]
+}

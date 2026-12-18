@@ -1,5 +1,7 @@
 # Requirement coverage
 
+[11c Fix 1](reports/07z-organiser-cases.md#11c-fix-1) covers T3, TC8 and E2 with [general-path questions](../tests/fixtures/general_11c.jsonl), [coverage and availability checks](../tests/test_table_speech.py) and [paired replay results](../bench/results-11c/fix1.json).
+
 [11c](reports/07z-organiser-cases.md#11c) covers T3, TC8 and E2 with [cited recommendations](../dialogue/recommendations.py), [table speech](../dialogue/table_speech.py), [offline selection](../bench/results-11c/holdout.jsonl) and [SIMULATED turn results](../bench/results-11c/results.jsonl).
 
 [11b](reports/11a-journeys.md#11b) covers T2, T6, M3, M5, M6 and TC2–TC5 with [multilingual closure and SIMULATED card transfer tests](../tests/test_journeys.py).

@@ -2,6 +2,8 @@
 
 ## Progress
 
+[11c Fix 1](#11c-fix-1) preserved 16/16 TC8 and all 271 replay attempts. All 20 new questions reached general generation.
+
 [11c](#11c) scored 16/16 on TC8 after 6/16 at Fix 2. All 18 offline selection checks passed.
 
 [Fix 2](#fix-2) at `8bace2a` passed 164/184 organiser, 44/48 seen holdout 1 and 31/36 seen holdout 2 turns. All 268 were evaluated. Free replay matched all 271 attempts. See the three tables, safety exceptions, cost bounds and five deteriorations below.
@@ -720,6 +722,33 @@ Matched by turn ID after retries. Seven organiser turns gained a pass and three 
 ### 11c
 
 **TC8 went from 6/16 to 16/16** on the full 07z rubric. English went from 3/8 to 8/8 and Hindi from 3/8 to 8/8. 0 ungraded. These are SIMULATED text calls, with no audio measurement. [Fix 2 final attempts](../../bench/results-11a/fix2/organiser/results.jsonl) supply the baseline. [New results](../../bench/results-11c/results.jsonl) include citations, events and Ember reasons.
+
+#### 11c Fix 1
+
+[SIMULATED measurements](../../bench/results-11c/fix1.json) compare `c3f6981` with `1903938`. The [new questions](../../tests/fixtures/general_11c.jsonl) were committed first at `b1ea54c`. **The original recs_11c set is not an independent check.** Its needs were added to the catalogue after the questions were written. All 18 still passed offline and matched the saved steps. The original records are preserved.
+
+| Question class | General path before | General path after |
+|---|---:|---:|
+| Named product facts | 1/14 | 14/14 |
+| Needs outside the catalogue | 0/6 | 6/6 |
+
+[Selection tests](../../tests/test_recommendations.py) check that generation reaches the stubbed public writer and standalone selection declines the template. This checks routing only. The live writer's card name and unpublished lounge referral were not graded. `a35f419` distinguishes choosing a product from asking about its features and leaves unmatched needs to public generation. Intermediate CI and replay caught an FD options regression in both languages on TC2.09. The recommendation displaced the scoped FD slab. `1903938` restored the lookup guard and added a regression test.
+
+`a1b5c5b` separates adjacent table rows, handles coverage as a value column and retains labelled cells when a sibling lacks a condition. [Renderer tests](../../tests/test_table_speech.py) check both Digital Savings amounts from casa-t2-1 and casa-t2-2 in all three languages, including compact pairs matched to citations. `dd83994` distinguishes an unpublished feature from one the product offers, tested together on assets-t5-5.
+
+Local `make test` passed Ruff lint and formatting on 336 files and all 1,658 pytest cases with PostgreSQL 16 and pgvector. No skips, one audioop deprecation warning. [Runtime CI](https://github.com/yashkumarvaibhav/bharatvoice/actions/runs/50325409684) covers `1903938`.
+
+Only the existing `dialogue/recommendations.py` entry changed in the [public manifest](../../tests/fixtures/public_094243f.json) for this round (`ff065655` → `25807495`). Table speech is outside that manifest. All other file hashes, both rendered prompt hashes and the assertion are unchanged. The public-answer freeze passed. The routes_11a output matched the [reviewed 094243f comparison](../../bench/results-11a/fix2/routes.json) byte for byte across 692 turns, with eight existing differences and zero new ones.
+
+The three free replay commands above ran on both revisions. The comparison hashes ordered arrays of `[id, attempt, steps, reply]` using Python JSON with sorted keys, excluding timing. All old and new replies matched, so there are no changed pairs to list.
+
+| Partition | Attempts | Changed steps or replies |
+|---|---:|---:|
+| Organiser | 186 | 0 |
+| Holdout 1 | 49 | 0 |
+| Holdout 2 | 36 | 0 |
+
+The replay tool also compares against the earlier 11a Fix 2 recordings. Its inherited differences remain TC4.06-hi and 17 TC8 attempts including the TC8.04-en retry, as documented below. All 17 TC8 attempts matched the [16 graded sequences](../../bench/results-11c/results.jsonl) exactly. The existing 16/16 stands without regrading. No paid requests this round. [Cumulative Meta spend](../../bench/results-11c/summary.json) remains USD 0.003460144 of USD 0.02 with zero pending. No AWS or Gnani calls.
 
 #### What changed
 
