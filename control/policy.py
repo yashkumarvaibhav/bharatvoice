@@ -27,9 +27,9 @@ def _valid_shape(p):
     if intent in reads.HISTORY | {"upcoming"}:
         allowed.update(("start", "end"))
     if intent == "transactions":
-        allowed.update(("above", "direction"))
+        allowed.update(("above", "direction", "amount", "category", "latest"))
     if intent == "large_transactions":
-        allowed.add("above")
+        allowed.update(("above", "direction"))
         if e.above is None:
             return False
     if intent in {

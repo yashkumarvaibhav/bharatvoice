@@ -166,6 +166,7 @@ class Conversation:
         self.direct = False
         self.transfer_source = None
         self.choices = []
+        self.local_read = None
 
     def start(self, text):
         s = self.session
@@ -194,7 +195,24 @@ class Conversation:
         self.state.held = []
         self.reset()
         self.planned = False
-        if s.product_model:
+        from dialogue.personal import personal_read
+
+        if q and not (
+            s.pending
+            or s.awaiting
+            or s.labels
+            or s.card
+            or s.uncertain
+            or s.return_offered
+            or HUMAN_REQUEST.search(q)
+            or re.search(r"\b(?:english|hindi|hinglish)\b|हिंदी|अंग्रेजी", q)
+        ):
+            self.local_read = personal_read(q, self)
+        if self.local_read:
+            self.planned = True
+            self.caller = q
+            self.items = [Question(1, q, True, topic(q), field=self.local_read.intent)]
+        elif s.product_model:
             from dialogue.cache_writer import public_only
             from dialogue.evidence import turn_language
             from dialogue.generation import propose
@@ -381,7 +399,7 @@ class Conversation:
         # Freeze the agenda before draining work. Never execute an inferred
         # omission, even when it looks like an action or a protected read.
         originals = self.distinct()
-        absent = agenda.omissions(text, originals)
+        absent = [] if self.local_read else agenda.omissions(text, originals)
         if (
             absent
             and self.planned
@@ -517,6 +535,8 @@ class Conversation:
         """Use only closed context for references. Never give personal results to the writer."""
         s = self.session
         q = item.text
+        if self.local_read:
+            return self.read(self.local_read, q, item)
         if item.checked:
             return item.checked
         if self.planned:

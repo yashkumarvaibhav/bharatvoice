@@ -52,6 +52,7 @@ CREDIT = {
     "cc_target",
 }
 GAPS = {
+    "history_details": "filter",
     "account_opened": "account_opening_date",
     "salary_account": "salary_designation",
     "salary_selection": "salary_designation",
@@ -140,7 +141,16 @@ def _history(cur, cif, intent, e):
         "last_debit": ("Debit", None),
         "unclear_debit": ("Debit", None),
     }.get(intent, (e.direction, None))
+    if e.category:
+        direction, description = {
+            "refund": ("Credit", "Refund Credit"),
+            "charge": ("Debit", "Bank Charge"),
+            "upi": ("Debit", "UPI Transfer"),
+        }[e.category]
+        if e.direction and direction != e.direction:
+            return facts("no_matching_records", "partial_history")
     for condition, value in [
+        ("amount=%s", e.amount),
         ("s.slot=%s", e.slot),
         ("right(s.account_no,4)=%s", e.last4),
         ("txn_type=%s", direction),
@@ -170,7 +180,7 @@ def _history(cur, cif, intent, e):
         return facts(
             "partial_history", recorded_upi_debits=sum(r["amount"] for r in rows)
         )
-    if intent == "last_debit":
+    if intent == "last_debit" or e.latest:
         rows = [r for r in rows if r["txn_date"] == rows[0]["txn_date"]]
         if len(rows) > 1:
             return result("CLARIFY", reason="same_date")

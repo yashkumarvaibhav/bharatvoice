@@ -235,30 +235,6 @@ def formatted(lang, request, decision):
                     f"डेबिट कार्ड {label} पर {text}।",
                     f"Debit card {label} par {text}.",
                 )
-        if kind in {"last_debit", "transactions"}:
-            if "no_matching_records" in decision.gaps:
-                return read(
-                    "No match in available records.",
-                    "उपलब्ध रिकॉर्ड में मिलान नहीं है।",
-                    "Available records mein match nahi hai.",
-                )
-            row = fields["transactions"][0]
-            when = date.fromisoformat(str(row["txn_date"]))
-            desc = row["description"]
-            amount = Decimal(str(row["amount"]))
-            direction = row["txn_type"]
-            if (
-                direction in {"Debit", "Credit"}
-                and re.fullmatch(r"[A-Za-z /&-]{2,50}", desc)
-                and amount.is_finite()
-                and amount >= 0
-            ):
-                text = f"{when}, {direction}, {desc}, ₹{amount}"
-                return read(
-                    f"Latest in available records: {text}.",
-                    f"उपलब्ध रिकॉर्ड में आखिरी लेनदेन {text}।",
-                    f"Available records mein last transaction {text}.",
-                )
     except (ValueError, TypeError, KeyError, InvalidOperation, IndexError):
         return None
     return None

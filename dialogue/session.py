@@ -1358,23 +1358,10 @@ class Session:
                 f"{question} कार्ड {label} पर भुगतान और एटीएम निकासी बंद होंगे। कीपैड से पुष्टि करें।",
                 f"{question} Card {label} par payments aur ATM withdrawals band honge. Keypad par confirm kijiye.",
             )
-        if (
-            request.intent == "large_transactions"
-            and code in ("PARTIAL", "DATA_GAP")
-            and "partial_history" in decision.gaps
-        ):
-            rows = f.get("transactions", [])
-            if not rows and "no_matching_records" not in decision.gaps:
-                return self.offer("Accounts")
-            n = len(rows)
-            limit = request.entities.above
-            return self.say(
-                "read",
-                f"Last seven days, above ₹{limit}. I found {n} matches in incomplete records.",
-                f"पिछले सात दिनों में ₹{limit} से ज़्यादा के {n} लेनदेन मिले। रिकॉर्ड अधूरे हैं।",
-                f"Pichhle saat din mein ₹{limit} se upar {n} transactions mile. Records incomplete hain.",
-                "Accounts",
-            )
+        from dialogue.history import response
+
+        if result := response(self.language, request, decision):
+            return result
         if code in ("OK", "PARTIAL"):
             from dialogue.holdings import formatted
 

@@ -88,6 +88,7 @@ Intent = Literal[
     "upi_total",
     "last_debit",
     "transactions",
+    "history_details",
     "unclear_debit",
     "salary_latest",
     "products",
@@ -118,6 +119,9 @@ class Entities(Closed):
     direction: Literal["Credit", "Debit"] | None = None
     start: date | None = None
     end: date | None = None
+    amount: StrictInt | None = Field(None, ge=0, le=99999999)
+    category: Literal["charge", "refund", "upi"] | None = None
+    latest: Literal[True] | None = None
     above: StrictInt | None = Field(None, ge=0, le=99999999)
 
     @field_validator("start", "end", mode="before")
