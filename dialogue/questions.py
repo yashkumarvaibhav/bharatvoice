@@ -152,8 +152,17 @@ def recorded_charge(q):
         return False
     return bool(
         re.search(
-            r"\b(?:i (?:sent|transferred|paid|was charged)|was i charged|did (?:you|the bank) (?:charge|deduct)|(?:was|were|got) (?:deducted|debited|charged)|charged me|maine .*?(?:bhej\w*|kiya)|kitn\w* (?:kata|kate|kati)|kis(?:ke)? (?:khate|account) (?:me|mein) gaya)\b"
+            r"\b(?:i (?:sent|transferred|was charged)|was i charged|did (?:you|the bank) (?:charge|deduct)|(?:was|were|got) (?:deducted|debited|charged)|charged me|maine .*?(?:bhej\w*|kiya)|kitn\w* (?:kata|kate|kati)|kis(?:ke)? (?:khate|account) (?:me|mein) gaya)\b"
             r"|मैंने .*?(?:भेज|किया)|कितन\S* (?:कट[ेाी]|काट)|किसके खाते में गया",
+            q,
+        )
+        or PRIVATE.search(q)
+        and re.search(
+            r"\b(?:neft|imps|rtgs|transfer|payment|transaction)\b|भुगतान|लेनदेन",
+            canonical(q),
+        )
+        and re.search(
+            r"\b(?:where|whose|recipient|beneficiary|went|reach|yesterday|did i pay|did i send|did it cost|kahan|kisko)\b|कहाँ|किसे|किसके",
             q,
         )
         or PRIVATE.search(q)
@@ -348,6 +357,17 @@ def split(raw):
             continue
         change = personal(left) != personal(fragment)
         before, after = domain(left), domain(fragment)
+        if (
+            before
+            and after
+            and before != after
+            and personal(left)
+            and personal(fragment)
+            and recorded_charge(left) != recorded_charge(fragment)
+            and not ACTION.search(q)
+        ):
+            parts.append(fragment)
+            continue
         ask = re.search(
             r"\b(?:what|how|can|need|amount|fee|charge|price|cost|when|date|tenure|status|annual|apply|tell|last|kyc|charges|quota|policy|suspend|earns|earned|covered|eligible|renewal|interest|discount|is there|exact|limit|maximum|minimum|rate|points|kitn\w*|bata\w*|kya|check|owe|payout|nominee|renewal|kyc)\b|कितन|क्या|शुल्क|तारीख|दर |मिलता|राशि|ब्याज|पैसे|देख|सुविधा|जोड़|लगते|महीन",
             fragment,
@@ -371,10 +391,10 @@ def split(raw):
             new_request = True
         if (
             change
-            and recorded_charge(left)
+            and (recorded_charge(left) or recorded_charge(fragment))
             and re.search(
                 r"\b(?:published|general|standard|usual|tariff)\b|सामान्य|प्रकाशित",
-                fragment,
+                fragment if recorded_charge(left) else left,
             )
         ):
             new_request = True

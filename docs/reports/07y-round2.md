@@ -4,6 +4,20 @@
 
 Started from 094243f. All banking, verification and queues are SIMULATED.
 
+### FIX2 · Transaction scope and public follow-ups
+
+[Offline regressions](../../tests/test_round2_fix2.py) exercise each mechanism in English, Hindi and Hinglish, including controls for fresh amounts, regular deposits, paid tiers, changed attributes and unresolved requests.
+
+1. Control isolates completed transactions and owned penalties before public planning. A separate general request gets a published-terms label. Unavailable transaction details use the existing protected gap and a separate supported read retains its verification and handoff sequence.
+2. The deposit comparison table and product headings supply variant names, aliases and minimum-amount citations. Family tariffs cannot substantiate a named product.
+3. A standalone monetary increment or decrement revises a unique carried transfer. The existing typed checker validates the result.
+4. A payment enquiry can select a zero-fee exception from the same published cell as the base fee. Conflicting prices remain ineligible.
+5. A comparison restores both partners for retrieval. Arithmetic requires compatible published bases and dates.
+6. After checking citations and clause coverage, discard a duplicate generic clarification. Preserve specific questions and outstanding work.
+
+No new mandatory writer call. The publication prefix, compact system message and structured instructions have identical SHA-256 hashes on 094243f, ebade02 and FIX2. Run the full suite with DATABASE_URL and BV_KB_DSN pointing to the local SIMULATED PostgreSQL test database and indexed KB. The exact-tip CI receipt and one shared-budget product smoke comparison belong in the handoff. No private recordings in git.
+
+
 B carries a closed projection of product and variant names into compact search and the dynamic writer context. Ordered partners survive focusing a single member. Corrections and topic switches discard stale context. Public references cannot authorise private reads. The structured path shares name resolution only with the legacy binder. It does not parse amounts before planning.
 
 Run tests/test_round2.py with BV_KB_DSN pointing at the indexed synthetic database for PostgreSQL ranking. Without it the same checks use lexical and tariff rankings. All proposals in these tests are local.

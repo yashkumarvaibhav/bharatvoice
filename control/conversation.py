@@ -10,7 +10,7 @@ from dialogue.actions import NEG, UNSUPPORTED, channel_change
 from dialogue.answers import Reply, say
 from dialogue.holdings import intent
 from dialogue.planner import ACTIONS, READS
-from dialogue.probe import unique
+from dialogue.probe import offer, unique
 from dialogue.questions import (
     ACTION,
     PRIVATE,
@@ -320,9 +320,30 @@ class Conversation:
                         else p
                         for p in parts
                     ]
-                    parts.extend(
-                        Part(v.text, "personal", None, "personal_gap") for v in events
+                    # When another read already requires verification, retain
+                    # the ordinary queued gap for the unavailable field.
+                    has_read = any(
+                        p.kind == "personal" and p.field in READS.values()
+                        for p in parts
                     )
+                    for event in events:
+                        if has_read:
+                            if not any(
+                                p.kind == "not_in_kb"
+                                and p.question.strip(" ?.।") == event.text.strip(" ?.।")
+                                for p in parts
+                            ):
+                                parts.append(
+                                    Part(
+                                        event.text,
+                                        "not_in_kb",
+                                        offer(s.language, resolve_team(event.text)),
+                                    )
+                                )
+                        else:
+                            parts.append(
+                                Part(event.text, "personal", None, "personal_gap")
+                            )
                 s.previous_public = " ".join(
                     p.question for p in parts if p.kind == "public"
                 )

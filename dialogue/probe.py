@@ -1289,6 +1289,33 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 ask(question, failed())
         if blocks:
             reconcile(result, blocks, diag, lang, state.requests)
+        # A writer can mark a complete answer as clarify, or echo the
+        # same span in a separate routing part. Suppress only the generic
+        # fallback, after checking citations and independent caller spans.
+        if structured and any(p.reply and p.reply.kind == "clarify" for p in result):
+            answered = [
+                {"question": p.question}
+                for p in result
+                if p.reply and p.reply.kind == "answer" and p.reply.citations
+            ]
+            spans = split(caller)
+            if (
+                answered
+                and not any(s.private for s in spans)
+                and not missing_public(spans, answered)
+            ):
+                for p in result.copy():
+                    if p.reply == clarify(lang, followup) and (
+                        any(
+                            a["question"].strip(" ?।.") == p.question.strip(" ?।.")
+                            for a in answered
+                        )
+                        or p.question.strip(" ?।.") == caller.strip(" ?।.")
+                    ):
+                        result.remove(p)
+                        state.requests[p.origin] = (p.question, "answer")
+                        if "clarify" in diag["outcomes"]:
+                            diag["outcomes"].remove("clarify")
         if not result:
             raise Rejected("empty")
         speech = unique(p.reply.text for p in result if p.kind == "public")

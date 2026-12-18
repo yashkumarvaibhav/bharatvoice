@@ -11,6 +11,8 @@ from tests.test_live_correctness import live  # noqa: F401
 @pytest.mark.parametrize(
     "q",
     [
+        "Where did my transfer go?",
+        "How much did I pay for my NEFT?",
         "I transferred money by RTGS, where did it go and what was deducted?",
         "What penalty was charged on my fixed deposit?",
         "मैंने कल पैसे भेजे, कितने कटे?",
@@ -71,8 +73,8 @@ def test_published(live, monkeypatch):  # noqa: F811
     ],
 )
 def test_product(monkeypatch, q):
-    from tests.test_round2 import run, checked
     from dialogue.call_state import CallState
+    from tests.test_round2 import checked, run
 
     state = CallState(
         [("FD rates", "OK"), ("FD tenure", "OK"), ("minimum amount for an FD", "OK")]
@@ -178,9 +180,9 @@ def test_waiver(live, monkeypatch, q):  # noqa: F811
     ],
 )
 def test_pair(monkeypatch, q):
-    from tests.test_round2 import run
     from dialogue.call_state import CallState
     from dialogue.options import carried_comparison
+    from tests.test_round2 import run
 
     state = CallState([("ixigo credit card forex markup", "OK"), ("And Zenith?", "OK")])
     state.remember(["rates-5-0-32:11"])
@@ -202,3 +204,42 @@ def test_pair(monkeypatch, q):
         "markup"
     ]
     assert len(parts) == 1 and "1.99 percentage points" in parts[0].reply.text, parts
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "Do personal loans require collateral?",
+        "Is security needed for a personal loan?",
+        "पर्सनल लोन में गिरवी जरूरी है?",
+        "पर्सनल लोन के लिए गारंटी चाहिए?",
+        "Personal loan mein girvi chahiye?",
+        "Personal loan ke liye collateral zaroori hai?",
+        "Do personal loans require collateral and what is the locker fee?",
+    ],
+)
+def test_complete(monkeypatch, q):
+    from dialogue.call_state import CallState
+    from tests.test_round2 import checked, run
+
+    mixed = "locker" in q
+    first = q.split(" and ")[0]
+    parts, _ = run(
+        monkeypatch,
+        CallState(),
+        q,
+        "en",
+        [
+            checked(first, "assets-p14"),
+            {
+                "type": "public",
+                "status": "clarify",
+                "question": "what is the locker fee" if mixed else q,
+            },
+        ],
+        ["assets-p14"],
+    )
+    assert parts[0].reply.kind == "answer", parts
+    assert [p.reply.kind for p in parts] == (
+        ["answer", "clarify"] if mixed else ["answer"]
+    ), parts
