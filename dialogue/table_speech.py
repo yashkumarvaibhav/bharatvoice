@@ -67,10 +67,18 @@ def row(line, lang):
             else {"hi": "इसमें ", "hinglish": "Ismein ", "en": ""}[lang]
         )
         status = value.casefold()
-        if status in {"yes", "no", "not highlighted"}:
+        if status == "not mentioned":
+            en = f"{attribute} isn't mentioned" + (
+                f" for {subject}." if subject else "."
+            )
+            hi = f"{prefix}{'में ' if subject else ''}{attribute} का ज़िक्र नहीं है।"
+            mix = (
+                f"{prefix}{'mein ' if subject else ''}{attribute} ka mention nahi hai."
+            )
+        elif status in {"yes", "no", "not highlighted"}:
             verb = {
                 "en": {
-                    "yes": "includes",
+                    "yes": "offers",
                     "no": "doesn't include",
                     "not highlighted": "doesn't specify",
                 },
@@ -85,7 +93,7 @@ def row(line, lang):
                     "not highlighted": "ka zikr nahi hai",
                 },
             }[lang][status]
-            en = f"{subject or 'The guide'} {verb} {attribute}."
+            en = f"{subject or 'This product'} {verb} {attribute}."
             hi = f"{prefix}{'में ' if subject else ''}{attribute} {verb}।"
             if attribute.endswith("सुविधा"):
                 hi = hi.replace("मिलता", "मिलती")

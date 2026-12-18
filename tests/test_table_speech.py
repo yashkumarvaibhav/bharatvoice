@@ -52,3 +52,26 @@ def test_joined_coverage_rows(lang, separator):
 def test_incomplete_cell_does_not_suppress_checked_siblings():
     text = "Feature = Fee | Gold = Rs 200 | 400 | Silver = Rs 100"
     assert spoken(text, "en") == "For Gold, Fee is Rs 200. For Silver, Fee is Rs 100."
+
+
+@pytest.mark.parametrize(
+    "lang,missing,offered",
+    [
+        ("en", "isn't mentioned for Cash Credit", "Overdraft offers"),
+        ("hi", "का ज़िक्र नहीं है", "Overdraft में GST-Based Assessment मिलता है"),
+        (
+            "hinglish",
+            "mention nahi hai",
+            "Overdraft mein GST-Based Assessment milta hai",
+        ),
+    ],
+)
+def test_availability_is_distinct_from_omission(lang, missing, offered):
+    text = spoken(approved_passages()["assets-t5-5"]["text"], lang)
+    assert missing in text and offered in text
+    assert "Not Mentioned" not in text and "Yes" not in text
+
+
+def test_generic_availability():
+    text = spoken(approved_passages()["casa-t23-7"]["text"], "en")
+    assert text == "This product offers Free Cash Deposit."
