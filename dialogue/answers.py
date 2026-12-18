@@ -6,12 +6,10 @@ import re
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
-from typing import Literal
 
+from app.languages import Language
 from dialogue.coverage import covered
 from kb.search import DATE, months, search, slab_id, topic
-
-Language = Literal["en", "hi", "hinglish"]
 
 
 @dataclass(frozen=True)

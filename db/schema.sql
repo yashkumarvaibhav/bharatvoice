@@ -75,8 +75,10 @@ CREATE OR REPLACE TRIGGER append_only BEFORE UPDATE OR DELETE OR TRUNCATE ON aud
  FOR EACH STATEMENT EXECUTE FUNCTION reject_audit_change();
 
 -- SIMULATED. Each dialogue event carries only a closed category and language.
-ALTER TABLE audit_event ADD COLUMN IF NOT EXISTS language text
- CHECK (language IN ('en','hi','hinglish'));
+ALTER TABLE audit_event ADD COLUMN IF NOT EXISTS language text;
+ALTER TABLE audit_event DROP CONSTRAINT IF EXISTS audit_event_language_check;
+ALTER TABLE audit_event ADD CONSTRAINT audit_event_language_check
+ CHECK (language IN ('en','hi','hinglish','bn','gu','kn','ml','mr','pa','ta','te'));
 ALTER TABLE audit_event ADD COLUMN IF NOT EXISTS reason text;
 CREATE TABLE IF NOT EXISTS transfer (
  call_id uuid PRIMARY KEY,

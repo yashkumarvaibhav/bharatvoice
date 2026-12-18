@@ -5,6 +5,7 @@ from uuid import UUID, uuid4
 
 import psycopg
 
+from app.languages import LANGUAGES
 from dialogue.answers import say
 from dialogue.teams import TEAMS, canonical_team
 
@@ -52,7 +53,7 @@ class Handoff:
 
     def observe(self, reply):
         self.offer = None
-        if reply.kind not in KINDS or reply.language not in ("en", "hi", "hinglish"):
+        if reply.kind not in KINDS or reply.language not in LANGUAGES:
             raise ValueError("Unknown dialogue state")
         if reply.queue is not None and reply.queue not in ROUTES:
             raise ValueError("Unknown team")

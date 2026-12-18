@@ -12,6 +12,7 @@ from control import agenda, verifier
 from control.conversation import Conversation
 from control.queue import Handoff
 from dialogue.answers import say
+from dialogue.languages import preference
 from dialogue.readback import Readback
 from dialogue.rewrite import private_query, public_question
 from dialogue.session import Session, redact
@@ -29,6 +30,7 @@ class LocalCall:
         self.handoff = Handoff(control, self.ids["call_id"])
         self.proof = self.binding = None
         self.session = Session(self.submit, language, today=as_of())
+        self.first_words = True
         self.plan = Conversation(self.session)
         self.numbers = Readback()
         self.expired = False
@@ -133,8 +135,20 @@ class LocalCall:
             )
         return reply
 
+    def select_language(self, text):
+        s = self.session
+        s.language, explicit = preference(
+            text, s.language, s.detected, self.first_words
+        )
+        s.detected = None
+        if text.strip():
+            self.first_words = False
+        return explicit
+
     def step(self, cursor, action, value=None, *, words=None):
         with self.lock:
+            if action == "turn" and cursor and cursor == self.cursor:
+                self.select_language(value)
             return self._step(cursor, action, value, words=words)
 
     def speech(self, cursor, text, confidence=None):
@@ -145,6 +159,7 @@ class LocalCall:
                 or self.phase in {"verify", "confirm"}
             ):
                 raise Stale
+            self.select_language(text)
             value, clarification = self.numbers.hear(
                 text, self.session.language, confidence
             )

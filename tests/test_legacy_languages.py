@@ -82,6 +82,7 @@ def literals(path):
         or isinstance(n, ast.Constant)
         and isinstance(n.value, str)
         and n.value
+        and n.value not in {"en", "hi", "hinglish"}
     }
 
 
@@ -97,6 +98,8 @@ if __name__ == "__main__":
         p
         for root in ("dialogue", "control", "voice", "app")
         for p in Path(root).glob("*.py")
+        if root in ("dialogue", "control")
+        or p.name in ("live.py", "speak.py", "waiting.py", "recognition.py")
     ]
     GOLD.write_text(
         json.dumps(
