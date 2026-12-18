@@ -1,0 +1,100 @@
+"""Local high-priority intents before public planning. No account values here."""
+
+import re
+
+from app.languages import NAMES, NATIVE
+from dialogue.indic.translation import translate
+from dialogue.indic_numbers import NO, YES
+from dialogue.languages import SWITCH
+from dialogue.refusals import forbidden
+
+OWNER = re.compile(
+    "ভাই|বোন|অন্যের|বন্ধুর|অন্য কার|বাবার|মায়ের|ભાઈ|બહેન|બીજાન|મિત્રન|પિતાન|ತಮ್ಮನ|ಅಣ್ಣನ|ಬೇರೆಯವರ|ಸಹೋದರ|ಸ್ನೇಹಿತನ|സഹോദര|മറ്റൊരാ|അനിയന്റെ|ചേട്ടന്റെ|സുഹൃത്തിന്റെ|भावा|बहिण|दुसऱ्या व्यक्ती|मित्रा|वडिलां|ਭਰਾ|ਭੈਣ|ਕਿਸੇ ਹੋਰ|ਦੋਸਤ|சகோதர|அண்ணன்|அண்ணனி|தம்பி|வேறொருவ|நண்ப|సోదర|అన్నయ్య|తమ్ముడి|వేరే వ్యక్తి|స్నేహితు"
+)
+PERSON = re.compile(
+    "প্রতিনিধি|মানুষ|এজেন্ট|પ્રતિનિધિ|વ્યક્તિ સાથે|એજન્ટ|ಪ್ರತಿನಿಧಿ|ವ್ಯಕ್ತಿಯ|ಏಜೆಂಟ್|പ്രതിനിധി|ഏജന്റ്|മനുഷ്യ|प्रतिनिधी|माणसा|एजंट|ਪ੍ਰਤੀਨਿਧੀ|ਏਜੰਟ|ਇਨਸਾਨ|பிரதிநிதி|மனிதர|முகவர|ஏஜெண்ட்|ప్రతినిధి|ఏజెంట్|మనిషి"
+)
+BALANCE = re.compile(
+    "ব্যালেন্স|কত টাকা|কত rupees|બેલેન્સ|કેટલા પૈસા|ಬ್ಯಾಲೆನ್ಸ್|ಎಷ್ಟು ಹಣ|ಶಿಲ್ಕು|ബാലൻസ്|എത്ര പണം|शिल्लक|बॅलन्स|बॅलेंस|किती पैसे|ਬੈਲੈਂਸ|ਕਿੰਨੇ ਪੈਸੇ|இருப்பு|எவ்வளவு பணம்|பேலன்ஸ்|నిల్వ|బ్యాలెన్స్|ఎంత డబ్బు"
+)
+MINE = re.compile("আমার|માર[ાુંી]|ನನ್ನ|എന്റെ|माझ|ਮੇਰ|என்|నా |నేను")
+ACCOUNT = re.compile("অ্যাকাউন্ট|খাত|ખાતા|એકાઉન્ટ|ಖಾತೆ|അക്കൗണ്ട|खात|ਖਾਤ|கணக்|ఖాతా")
+DEBIT = re.compile("debit|ডেবিট|ડેબિટ|ಡೆಬಿಟ್|ഡെബിറ്റ്|डेबिट|ਡੈਬਿਟ|டெபிட்|డెబిట్")
+CREDIT = re.compile("credit|ক্রেডিট|ક્રેડિટ|ಕ್ರೆಡಿಟ್|ക്രെഡിറ്റ്|क्रेडिट|ਕ੍ਰੈਡਿਟ|கிரெடிட்|క్రెడిట్")
+BLOCK = re.compile(
+    "block|ব্লক|বন্ধ|બ્લોક|બ્લૉક|બંધ|ಬ್ಲಾಕ್|ನಿರ್ಬಂಧ|ಬಂದ್|ബ്ലോക്ക്|തടയ|ब्लॉक|बंद|ਬਲਾਕ|ਬੰਦ|பிளாக்|தடை|முடக்க|బ్లాక్|నిలిపి"
+)
+TEMP = re.compile(
+    "temporar|সাময়িক|অস্থায়ী|હંગામી|કામચલાઉ|અસ્થાયી|ತಾತ್ಕಾಲಿಕ|താൽക്കാലിക|तात्पुर|ਅਸਥਾਈ|ਆਰਜ਼ੀ|தற்காலிக|తాత్కాలిక"
+)
+PERM = re.compile("permanent|চিরতরে|કાયમી|ಶಾಶ್ವತ|സ്ഥിരമായി|कायम|ਪੱਕੇ|நிரந்தர|శాశ్వత")
+NEG = re.compile(
+    r"না |না$|નહીં|નથી|ಬೇಡ|ಮಾಡಬೇಡಿ|വേണ്ട|അരുത്|नका|नको|नाही|ਨਾ |ਨਹੀਂ|வேண்டாம்|செய்யாத|వద్దు|చేయక|\b(?:not|never|don't|cancel)\b"
+)
+FIRST = re.compile("প্রথম|પહેલ|ಮೊದಲ|ആദ്യ|पहिल|ਪਹਿਲ|முதல்|మొదటి")
+SECOND = re.compile("দ্বিতীয়|બીજ|ಎರಡನೇ|രണ്ടാമ|दुसर|ਦੂਜ|இரண்டா|రెండవ|రెండో")
+THIRD = re.compile("তৃতীয়|ત્રીજ|ಮೂರನೇ|മൂന്നാമ|तिसर|ਤੀਜ|மூன்றா|మూడ")
+REPEAT = re.compile(
+    "আবার বল|ફરી કહો|ಮತ್ತೆ ಹೇಳಿ|വീണ്ടും പറയൂ|पुन्हा सांगा|ਫਿਰ ਦੱਸੋ|மீண்டும் சொல்|మళ్ళీ చెప్ప"
+)
+SPECIAL = re.compile(
+    "minimum|salary|fd|loan|emi|upi|atm|pos|ecom|online|ন্যূনতম|নূন্যতম|બચતનો લઘુતમ|લઘુતમ|કમ સે|ન્યૂનતમ|ಕನಿಷ್ಠ|കുറഞ്ഞ|മിനിമം|किमान|ਘੱਟੋ|குறைந்த|కనీస|সুদ|વ્યાજ|ಬಡ್ಡಿ|പലിശ|व्याज|ਵਿਆਜ|வட்டி|వడ్డీ"
+)
+REQUEST = re.compile(
+    "করুন|করো|করে দিন|કરો|કરી દો|ಮಾಡಿ|ಹಾಕಿ|ചെയ്യ|തരൂ|करा|करून|ਕਰੋ|ਕਰ ਦਿਓ|செய்|முடக்கவும்|வேண்டும்|చేయ|పెట్టండి"
+)
+
+
+def canonical(q, k, s, explicit):
+    if q == "[redacted]" or forbidden(q):
+        return q
+    if OWNER.search(q):
+        return "another person's balance"
+    clean = q.strip(" .!?।")
+    if explicit and (
+        clean in {NAMES[k].lower(), NATIVE[k]}
+        or (
+            SWITCH.search(clean)
+            and len(clean.split()) <= 5
+            and not (
+                BALANCE.search(clean)
+                or BLOCK.search(clean)
+                or re.search(r"\d|fd|emi|card|loan|account", clean)
+            )
+        )
+    ):
+        return "LANGUAGE"
+    if clean in (YES[k], NO[k]):
+        return "yes" if clean == YES[k] else "no"
+    if PERSON.search(q) and not NEG.search(q):
+        return "I want to speak to a human agent"
+    if s.labels:
+        for rx, word in [(FIRST, "first"), (SECOND, "second"), (THIRD, "third")]:
+            if rx.search(q) and not NEG.search(q) and not BLOCK.search(q):
+                return word
+        if re.fullmatch(r"\d{4}", clean):
+            return "ending " + clean
+    if REPEAT.fullmatch(clean):
+        return "repeat that"
+    if not any(c.isalpha() and not c.isascii() for c in q):
+        return q
+    if not SPECIAL.search(q) and not CREDIT.search(q):
+        if BLOCK.search(q) and DEBIT.search(q) and REQUEST.search(q):
+            if NEG.search(q):
+                return "cancel"
+            if not re.search(r"\d|\?|unblock", q) and bool(TEMP.search(q)) != bool(
+                PERM.search(q)
+            ):
+                return (
+                    "temporarily" if TEMP.search(q) else "permanently"
+                ) + " block my debit card"
+        if (
+            BALANCE.search(q)
+            and MINE.search(q)
+            and not (BLOCK.search(q) or DEBIT.search(q) or re.search(r"\d", q))
+        ) and (ACCOUNT.search(q) or len(q.split()) <= 5):
+            return "what is my savings account balance"
+    translated = translate(s.provider, k, q) if s.product_model else None
+    if translated == "REFUSE":
+        return "another person's balance"
+    return translated or "UNAVAILABLE"

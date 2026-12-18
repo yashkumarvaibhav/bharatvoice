@@ -62,6 +62,21 @@ def spoken_numbers(text, language):
 
     months = "|".join([*calendar.month_name[1:], *HINDI_MONTHS[1:]])
     if language in REGIONAL:
+        from dialogue.indic.phrases import MONTHS
+        from dialogue.indic_numbers import WORDS
+
+        # Amounts, years and masked labels have different pronunciations.
+        digits = WORDS[language].split()[:10]
+
+        def label(m):
+            return " ".join(digits[int(d)] for d in m[0])
+
+        names = "|".join(MONTHS[language].split())
+        text = re.sub(
+            rf"(\d{{1,2}} (?:{names}) \d{{4}})|(?<![₹\d,])\d{{4}}(?![\d,]\d)",
+            lambda m: m[1] or label(m),
+            text,
+        )
         return re.sub(
             r"₹(\d+(?:,\d+)*(?:\.\d+)?)",
             lambda m: m[1].replace(",", "") + " " + unit,

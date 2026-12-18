@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 
 import psycopg
 
-from app.languages import LANGUAGES
+from app.languages import LANGUAGES, REGIONAL
 from dialogue.answers import say
 from dialogue.teams import TEAMS, canonical_team
 
@@ -123,6 +123,17 @@ class Handoff:
                 receipt = None
         except psycopg.Error:
             receipt = None
+        if lang in REGIONAL:
+            from dialogue.answers import Reply
+            from dialogue.indic.phrases import ACK, RECEIPT
+
+            received = isinstance(receipt, UUID)
+            return Reply(
+                lang,
+                "acknowledged" if received else "receipt_pending",
+                (ACK if received else RECEIPT)[lang].format(team=team),
+                team,
+            )
         if not isinstance(receipt, UUID):
             return say(
                 lang,

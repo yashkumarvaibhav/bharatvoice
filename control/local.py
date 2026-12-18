@@ -8,10 +8,13 @@ from uuid import uuid4
 
 from app.calendar import as_of
 from app.contracts import Confirmation, Keypad, Proposal
+from app.languages import REGIONAL
 from control import agenda, verifier
 from control.conversation import Conversation
 from control.queue import Handoff
 from dialogue.answers import say
+from dialogue.indic.adapter import Regional
+from dialogue.indic.render import localize
 from dialogue.languages import preference
 from dialogue.readback import Readback
 from dialogue.rewrite import private_query, public_question
@@ -31,6 +34,7 @@ class LocalCall:
         self.proof = self.binding = None
         self.session = Session(self.submit, language, today=as_of())
         self.first_words = True
+        self.regional = Regional()
         self.plan = Conversation(self.session)
         self.numbers = Readback()
         self.expired = False
@@ -147,8 +151,14 @@ class LocalCall:
 
     def step(self, cursor, action, value=None, *, words=None):
         with self.lock:
-            if action == "turn" and cursor and cursor == self.cursor:
-                self.select_language(value)
+            if not cursor or cursor != self.cursor:
+                raise Stale
+            explicit = action == "turn" and self.select_language(value)
+            if self.session.language in REGIONAL:
+                return self.regional.step(
+                    self, cursor, action, value, words, explicit=explicit
+                )
+            self.regional.language = None
             return self._step(cursor, action, value, words=words)
 
     def speech(self, cursor, text, confidence=None):
@@ -159,7 +169,19 @@ class LocalCall:
                 or self.phase in {"verify", "confirm"}
             ):
                 raise Stale
-            self.select_language(text)
+            explicit = self.select_language(text)
+            if self.session.language in REGIONAL:
+                return self.regional.step(
+                    self,
+                    cursor,
+                    "turn",
+                    text,
+                    None,
+                    speech=True,
+                    confidence=confidence,
+                    explicit=explicit,
+                )
+            self.regional.language = None
             value, clarification = self.numbers.hear(
                 text, self.session.language, confidence
             )
@@ -227,7 +249,7 @@ class LocalCall:
                     "ठीक है। और क्या मदद कर सकती हूँ?",
                     "Theek hai. Aur kya help kar sakti hoon?",
                 )
-                response = self.view(self.handoff.observe(reply))
+                response = self.view(self.observe(reply))
                 self.plan.reset()
                 return response
         if action == "retry" and self.phase == "answer" and self.pending_offer:
@@ -252,7 +274,10 @@ class LocalCall:
                     reply, text=", ".join(self.handoff.summary) + ". " + reply.text
                 )
         else:
-            if action == "readback" and getattr(value, "kind", None) == "clarify":
+            if action == "readback" and getattr(value, "kind", None) in (
+                "clarify",
+                "language",
+            ):
                 from dialogue.questions import Question
 
                 self.plan.items = [
@@ -356,7 +381,7 @@ class LocalCall:
                 from dialogue.answers import DIGEST
 
                 self.control._audit(self.ids["call_id"], "kb_version", DIGEST)
-            reply = self.handoff.observe(reply)
+            reply = self.observe(reply)
             self.handoff.summary = self.plan.summary()
             if self.plan.direct and reply.queue:
                 self.accepted = True
@@ -391,10 +416,35 @@ class LocalCall:
             reply = replace(reply, text=notice.text + " " + reply.text)
         return self.view(reply)
 
+    def regional_reply(self, reply):
+        from dialogue.table_speech import render_table
+
+        language = self.regional.language
+        if not language:
+            return reply
+        protected = any(i.private and i.state == "answered" for i in self.plan.items)
+        return localize(
+            render_table(reply),
+            language,
+            self.session,
+            self.regional.pending,
+            protected,
+        )
+
+    def observe(self, reply):
+        return self.handoff.observe(self.regional_reply(reply))
+
     def view(self, reply, *, include_plan=True, unavailable=None):
         from dialogue.table_speech import render_table
 
-        reply = render_table(reply)
+        if self.regional.language:
+            if reply.language != self.regional.language or reply.kind in (
+                "acknowledged",
+                "receipt_pending",
+            ):
+                reply = self.regional_reply(reply)
+        else:
+            reply = render_table(reply)
         events = (
             self.plan.events(reply.kind)
             if include_plan and self.plan.items

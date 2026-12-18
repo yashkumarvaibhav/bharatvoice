@@ -309,7 +309,10 @@ class Stream:
                 or getattr(self.call.session, "pending", None)
             ):
                 return
-            language = self.call.session.language
+            language = (
+                getattr(getattr(self.call, "regional", None), "language", None)
+                or self.call.session.language
+            )
             kind = "long" if delay > 3 else self.wait_context
             phrase = select(language, kind, self.last_phrase)
             pcm = (
@@ -508,7 +511,10 @@ class Stream:
         # This is a voice prompt only. Do not advance the trusted adapter's
         # cursor, change pending choices, or accept a transfer on its behalf.
         self.end_wait()
-        language = self.call.session.language
+        language = (
+            getattr(getattr(self.call, "regional", None), "language", None)
+            or self.call.session.language
+        )
         await asyncio.to_thread(
             self.call.control._audit,
             self.call.ids["call_id"],
@@ -556,7 +562,10 @@ class Stream:
             yield Transcript("", "unknown", True)
 
         if hasattr(self.asr, "routes"):
-            self.asr.language = self.call.session.language
+            self.asr.language = (
+                getattr(getattr(self.call, "regional", None), "language", None)
+                or self.call.session.language
+            )
         async for hypothesis in hypotheses():
             if generation != self.generation:
                 continue
