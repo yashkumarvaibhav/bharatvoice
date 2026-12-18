@@ -6,6 +6,7 @@ import json
 
 import pytest
 
+from app.languages import REGIONAL
 from dialogue.budget import Limit
 from voice import gnani, routing, speech_usage
 from voice.providers import Transcript
@@ -251,3 +252,27 @@ def test_gnani_final_metadata(text, code, ledger, monkeypatch):
     if text:
         assert result.language == code
     assert ledger()["calls"][0]["status"] == "settled"
+
+
+@pytest.mark.parametrize("lang", REGIONAL)
+def test_regional_detected_code(lang, ledger, monkeypatch):
+    from app.languages import AGAIN
+    from voice.recognition import retry_reason
+
+    class Regional(Wire):
+        async def send(self, item):
+            if isinstance(item, str):
+                self.events.put_nowait(
+                    {
+                        "type": "transcript",
+                        "segment_index": 1,
+                        "text": AGAIN[lang],
+                        "detected_language_code": lang + "-IN",
+                    }
+                )
+
+    wire = Regional({"type": "connected"})
+    monkeypatch.setattr(gnani, "connect", lambda *a, **kw: wire)
+    final = asyncio.run(collect(gnani.GnaniRecogniser().listen(frames())))[-1]
+    assert final.language == lang and retry_reason(final, 12) is None
+    assert gnani.VOICES[lang] == ("timbre-v3.0", "Shruthi", lang + "-IN")

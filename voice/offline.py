@@ -4,6 +4,8 @@ import asyncio
 import re
 import sys
 
+from app.languages import REGIONAL, RUPEE
+
 
 class Stock:
     async def speak(self, text, language):
@@ -30,7 +32,7 @@ class Stock:
 
 def spoken_numbers(text, language):
     # Read labels digit by digit and keep monetary amounts whole.
-    unit = {"en": "rupees", "hi": "रुपये", "hinglish": "रुपये"}[language]
+    unit = {**RUPEE, "en": "rupees", "hi": "रुपये", "hinglish": "रुपये"}[language]
     import calendar
 
     from dialogue.personal_speech import HINDI_MONTHS
@@ -59,6 +61,12 @@ def spoken_numbers(text, language):
         return f"{value} {unit}"
 
     months = "|".join([*calendar.month_name[1:], *HINDI_MONTHS[1:]])
+    if language in REGIONAL:
+        return re.sub(
+            r"₹(\d+(?:,\d+)*(?:\.\d+)?)",
+            lambda m: m[1].replace(",", "") + " " + unit,
+            text,
+        )
     return re.sub(
         rf"₹(\d+(?:,\d+)*(?:\.\d+)?)|(\d{{1,2}} (?:{months}) \d{{4}})|\d+", speak, text
     )
@@ -72,7 +80,9 @@ if __name__ == "__main__":
 
     language = sys.argv[1]
     text = spoken_numbers(sys.stdin.read(), language)
-    audio = render("en" if language == "en" else "hi", text)
+    audio = render(
+        language if language in REGIONAL else ("en" if language == "en" else "hi"), text
+    )
     sys.stdout.buffer.write(
         audioop.ratecv(
             base64.b64decode(audio["pcm"]), 2, 1, audio["rate"], 16000, None

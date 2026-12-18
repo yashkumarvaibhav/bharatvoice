@@ -2,7 +2,15 @@
 
 import re
 
+from app.languages import REGIONAL, THANKS, WAIT
+
 PHRASES = {
+    **{
+        k: dict.fromkeys(
+            ("product", "verification", "transfer", "long"), (WAIT[k], THANKS[k])
+        )
+        for k in REGIONAL
+    },
     "en": {
         "product": ("Sure, one moment.", "Let me check that for you."),
         "verification": ("Just a moment, please.", "One moment, please."),

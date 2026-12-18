@@ -4,13 +4,14 @@ import asyncio
 import os
 from contextlib import aclosing
 
+from app.languages import LANGUAGES
 from dialogue.budget import Limit
 from voice.gnani import GnaniRecogniser, GnaniSynthesiser
 from voice.offline import Stock
 from voice.openai_speech import DemoMiniSpeech, Realtime
 from voice.timing import mark
 
-DEFAULTS = {"en": "gnani", "hi": "gnani", "hinglish": "gnani"}
+DEFAULTS = dict.fromkeys(LANGUAGES, "gnani")
 MAX_BYTES = 31 * 32000
 
 

@@ -5,6 +5,7 @@ from unittest.mock import Mock
 
 import pytest
 
+from app.languages import LEGACY, UNSUPPORTED
 from app.live import Stream
 from control.local import LocalCall
 from scripts.benchmark.pauses import LOUD, SILENCE
@@ -42,7 +43,7 @@ async def turn(stream, final, count=10):
     await stream.output
 
 
-@pytest.mark.parametrize("lang", RETRY)
+@pytest.mark.parametrize("lang", LEGACY)
 @pytest.mark.parametrize(
     ("text", "score", "reason"),
     [
@@ -70,8 +71,9 @@ def test_retry_before_any_dispatch(caller, db, lang, text, score, reason):
     try:
         asyncio.run(run())
         assert call.cursor == cursor and call.phase == "ready"
-        assert [v["text"] for v in phone.views] == [RETRY[lang]]
-        assert b" ".join(phone.pcm).decode() == RETRY[lang]
+        expected = UNSUPPORTED if reason == "language" else RETRY[lang]
+        assert [v["text"] for v in phone.views] == [expected]
+        assert b" ".join(phone.pcm).decode() == expected
         assert db.execute(
             "SELECT event,detail FROM audit_event WHERE call_id=%s",
             (call.ids["call_id"],),
@@ -82,7 +84,7 @@ def test_retry_before_any_dispatch(caller, db, lang, text, score, reason):
         call.close()
 
 
-@pytest.mark.parametrize("lang", RETRY)
+@pytest.mark.parametrize("lang", LEGACY)
 def test_short_replies_reset_streak_and_person_is_only_offered(caller, db, lang):
     call = LocalCall(caller.control, caller.entry.customer_id, lang)
     speech = call.speech
@@ -120,7 +122,7 @@ def test_short_replies_reset_streak_and_person_is_only_offered(caller, db, lang)
         call.close()
 
 
-@pytest.mark.parametrize("lang", RETRY)
+@pytest.mark.parametrize("lang", LEGACY)
 def test_keypad_stays_in_control(caller, lang):
     call = LocalCall(caller.control, caller.entry.customer_id, lang)
     phone = Phone()

@@ -10,6 +10,7 @@ import sqlite3
 from contextlib import AsyncExitStack, closing
 from pathlib import Path
 
+from app.languages import REGIONAL, script_language
 from dialogue.budget import Limit, provider_attempt
 from voice import speech_usage
 from voice.providers import Transcript, language
@@ -60,6 +61,8 @@ def reserve(samples=0, characters=0, *, path=LEDGER):
 
 
 def detect(text):
+    if regional := script_language(text):
+        return regional
     # The API has no reliable utterance-level language field.
     if re.search(
         r"\b(mera|mere|meri|mujhe|kya|hain?|karna|karo|nahi|batao|bataiye|chahiye)\b",
@@ -307,6 +310,8 @@ class MiniSpeech:
                 await asyncio.gather(*(prepare(k) for k in anchors[start : start + 3]))
 
     async def warm(self, language):
+        if language in REGIONAL:
+            return
         # Fixed public templates only, held in RAM. Never speculate about a
         # target, action, result or caller. Playback requires exact text.
         from dialogue.actions import switch_question

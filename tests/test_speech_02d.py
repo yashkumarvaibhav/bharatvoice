@@ -5,6 +5,7 @@ import json
 import pytest
 
 from app import live
+from app.languages import LANGUAGES, LEGACY
 from scripts.benchmark import interrupt
 from scripts.benchmark.speech_compare import OUT, aggregate, choose, inputs, lines
 from voice import routing, speech_usage
@@ -29,7 +30,7 @@ def test_owner_routes_override_english_benchmark(monkeypatch):
         asr.routes
         == tts.routes
         == routing.DEFAULTS
-        == {"en": "gnani", "hi": "gnani", "hinglish": "gnani"}
+        == dict.fromkeys(LANGUAGES, "gnani")
     )
     monkeypatch.setenv("SPEECH_HI", "openai")
     asr, tts = live.providers()
@@ -101,7 +102,7 @@ def test_fix1_product_receipts():
         s["id"] for s in interrupt.scenarios(interrupt.DEFAULT)
     ]
     assert all(
-        r["routes"] == routing.DEFAULTS
+        r["routes"] == dict.fromkeys(LEGACY, "gnani")
         and r["dialogue"] == "product"
         and 1 <= r["attempts"] <= 3
         and r["active_at_cut"]
@@ -128,7 +129,7 @@ def test_fix1_product_receipts():
 def test_fix2_onset():
     runs = OUT / "fix2"
     cases = lines(runs / "stop-local.jsonl")
-    assert {r["language"] for r in cases} == set(routing.DEFAULTS)
+    assert {r["language"] for r in cases} == set(LEGACY)
     for row in cases + lines(runs / "stop.jsonl"):
         assert row["active_at_cut"] and not row["explicit_stop"]
         assert 0 < row["stop_ms"] <= 200 and row["no_action_ran"]
@@ -140,7 +141,7 @@ def test_fix2_double_replies():
     for rapid in (True, False):
         assert {
             r["language"] for r in cases if ("second_onset_ms" in r) == rapid
-        } == set(routing.DEFAULTS)
+        } == set(LEGACY)
     for row in cases + lines(runs / "double.jsonl"):
         assert row["no_action_ran"] and row["active_at_cut"]
         final = (row["additional"] or [row])[-1]

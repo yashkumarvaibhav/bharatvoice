@@ -19,6 +19,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.demo import AccessDenied, Demo
+from app.languages import AGAIN, LANGUAGES, UNSUPPORTED
 from control.local import LocalCall
 from control.policy import Control, demo_customer
 from dialogue.budget import Limit
@@ -47,6 +48,7 @@ CAPTION_VOCABULARY = (
 WORDS = frozenset(CAPTION_VOCABULARY.split())
 PAUSED = {"verify", "confirm"}
 REPEAT = {
+    **AGAIN,
     "en": "Could you repeat your last question?",
     "hi": "क्या आप अपना आखिरी सवाल दोहरा सकते हैं?",
     "hinglish": "Apna last sawaal repeat karenge?",
@@ -155,7 +157,7 @@ async def lifespan(app):
                 [c async for c in Stock().speak(words, lang)]
             )
 
-        for language in ("en", "hi", "hinglish"):
+        for language in LANGUAGES:
             await asyncio.gather(*(prepare(language, t) for t in library(language)))
     app.state.key = secrets.token_bytes(32)
     try:
@@ -523,7 +525,7 @@ class Stream:
                 "cursor": self.call.cursor,
                 "kind": "clarify",
                 "language": language,
-                "text": prompts[language],
+                "text": UNSUPPORTED if reason == "language" else prompts[language],
                 "sources": [],
             },
             self.last_voice,
@@ -576,7 +578,7 @@ class Stream:
                         await self.recognition_retry(reason, generation)
                         return
                     self.recognition_failures = 0
-                    if hypothesis.language in {"en", "hi", "hinglish"}:
+                    if hypothesis.language in LANGUAGES:
                         self.call.session.detected = hypothesis.language
                     self.wait_context = context(spoken_turn(hypothesis.text))
                     # Never announce a lookup before we have a usable request.
@@ -781,7 +783,7 @@ class Stream:
                 self.greeted = True
                 self.recognition_failures = 0
                 lang = data["value"]
-                if lang not in ("en", "hi", "mix"):
+                if lang not in (*LANGUAGES, "mix"):
                     raise ValueError
                 chosen = "hinglish" if lang == "mix" else lang
                 self.call.session.language = chosen
@@ -794,7 +796,11 @@ class Stream:
                 await self.stop()
                 await self.ws.send_json({"type": "start"})
                 self.output = self.tasks.create_task(
-                    self.produce(self.speak, PROMPTS[lang][1], chosen)
+                    self.produce(
+                        self.speak,
+                        PROMPTS["mix" if lang == "hinglish" else lang][1],
+                        chosen,
+                    )
                 )
             elif action in {"verify", "cancel", "confirm", "accept", "retry"}:
                 self.turn()

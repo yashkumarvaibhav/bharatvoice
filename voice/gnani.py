@@ -9,6 +9,7 @@ from time import monotonic
 
 from websockets.asyncio.client import connect
 
+from app.languages import REGIONAL, code
 from voice import speech_usage
 from voice.openai_speech import detect, spoken_labels
 from voice.providers import Transcript
@@ -51,6 +52,7 @@ KEYTERMS = [
     "credit card",
 ]
 VOICES = {
+    **{k: ("timbre-v3.0", "Shruthi", k + "-IN") for k in REGIONAL},
     "en": ("timbre-v3.0", "Shruthi", "en-IN"),
     "hi": ("timbre-v3.0", "Shruthi", "hi-IN"),
     "hinglish": ("timbre-v2.5", "Poorvi", "hi-en"),
@@ -182,7 +184,18 @@ class GnaniRecogniser:
                 raise ValueError("Missing transcript")
             speech_usage.finish_asr(ticket, size)
             score = min((s for s in scores.values() if s is not None), default=None)
-            lang = next((c for c in languages.values() if unsupported(c)), detect(text))
+            regional = next(
+                (
+                    code(languages[i])
+                    for i in sorted(languages)
+                    if code(languages[i]) in REGIONAL
+                ),
+                None,
+            )
+            lang = next(
+                (c for c in languages.values() if unsupported(c)),
+                regional or detect(text),
+            )
             yield Transcript(text, lang, True, confidence=score)
 
 

@@ -4,12 +4,17 @@ import math
 import re
 import unicodedata
 
+from app.languages import AGAIN, HELP, LANGUAGES, SCRIPTS
+from app.languages import code as normal_code
+
 RETRY = {
+    **AGAIN,
     "en": "Sorry, I didn't catch that. Could you say it again?",
     "hi": "माफ़ कीजिए, मैं ठीक से सुन नहीं पाई। क्या आप दोबारा बोल सकते हैं?",
     "hinglish": "Sorry, main theek se sun nahi paayi. Kya aap dobara bol sakte hain?",
 }
 PERSON = {
+    **HELP,
     "en": "You can say ‘agent’ to speak to a person, or try again.",
     "hi": "किसी प्रतिनिधि से बात करने के लिए ‘प्रतिनिधि’ कहें या दोबारा कोशिश करें।",
     "hinglish": "Kisi se baat karne ke liye ‘agent’ boliye, ya dobara try kijiye.",
@@ -44,19 +49,7 @@ def confidence(event):
 
 
 def unsupported(code):
-    lang = (code or "").lower().replace("_", "-").split("-")[0]
-    return lang not in {
-        "",
-        "und",
-        "unknown",
-        "auto",
-        "indic",
-        "en",
-        "hi",
-        "hinglish",
-        "english",
-        "hindi",
-    }
+    return normal_code(code) not in (*LANGUAGES, "", "und", "unknown", "auto", "indic")
 
 
 def retry_reason(final, voiced_frames):
@@ -76,7 +69,9 @@ def retry_reason(final, voiced_frames):
     # All three modes accept code switching, Roman Hindi and banking terms.
     if unsupported(final.language) or any(
         c.isalpha()
-        and not unicodedata.name(c, "").startswith(("LATIN ", "DEVANAGARI "))
+        and not unicodedata.name(c, "").startswith(
+            ("LATIN ", "DEVANAGARI ", *[s + " " for s in SCRIPTS.values()])
+        )
         for c in text
     ):
         return "language"

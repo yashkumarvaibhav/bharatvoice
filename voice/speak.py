@@ -5,8 +5,11 @@ import ctypes as c
 import json
 import sys
 
+from app.languages import GREET
+
 # Only stock prompts or trusted Session replies.
 PROMPTS = {
+    **{k: (k, v) for k, v in GREET.items()},
     "caller-en": ("en", "Wait, please switch to Hindi."),
     "caller-hi": ("hi", "रुकिए, मुझे अंग्रेज़ी में बात करनी है।"),
     "caller-mix": ("hi", "नहीं, प्लीज़ हिंग्लिश में स्विच कीजिए।"),
