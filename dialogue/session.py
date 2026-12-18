@@ -1064,12 +1064,9 @@ class Session:
             )
         if self.asking:
             return replace(self.offer("Customer Support"), reason="Repeated confusion")
-        return self.ask(
-            "intent",
-            "Do you need an account balance or card help?",
-            "खाते का बैलेंस या कार्ड की मदद चाहिए?",
-            "Balance ya card help chahiye?",
-        )
+        from dialogue.personal import clarify_subject
+
+        return clarify_subject(self, q)
 
     @property
     def product_model(self):
@@ -1331,6 +1328,14 @@ class Session:
             self.labels = tuple(labels)
             self.asking = "label"
             options = ", ".join(labels)
+            if request.intent == "salary_labels":
+                self.active = Request(intent="balance")
+                return self.say(
+                    "clarify",
+                    f"Salary accounts aren't marked. Which account ending, {options}?",
+                    f"वेतन खाता चिह्नित नहीं है। कौन सा खाता, अंतिम अंक {options}?",
+                    f"Salary account marked nahi hai. Kaunsi account ending, {options}?",
+                )
             return self.say(
                 "clarify",
                 f"Which ending, {options}?",

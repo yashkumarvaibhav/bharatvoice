@@ -40,6 +40,7 @@ Intent = Literal[
     "account_opened",
     "fee_debit",
     "salary_card",
+    "salary_labels",
     "salary_selection",
     "fd_summary",
     "fd_active",

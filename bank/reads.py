@@ -263,6 +263,8 @@ def read(conn, customer, intent, e):
             "SELECT slot,last4,balance,account_type FROM savings_labels WHERE cif=%s ORDER BY slot",
             (cif,),
         ).fetchall()
+        if intent == "salary_labels":
+            return result("CHOOSE_ACCOUNT", labels=[a["last4"] for a in accounts])
         if intent in SAVINGS | HISTORY:
             accounts = [
                 a

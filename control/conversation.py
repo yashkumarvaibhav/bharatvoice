@@ -197,6 +197,13 @@ class Conversation:
         self.planned = False
         from dialogue.personal import card_question, dispute, personal_read
 
+        if (
+            not (s.uncertain or s.awaiting or s.pending or HUMAN_REQUEST.search(q))
+            and forbidden(q) == "owner"
+            and re.search("transfer|sent|भेज", q)
+            and re.search("receiv|recipient|beneficiary|मिले", q)
+        ):
+            return s.offer("Payments")
         if not s.uncertain and not HUMAN_REQUEST.search(q) and (route := dispute(q)):
             if s.pending or s.awaiting:
                 stopped = s.cancel()

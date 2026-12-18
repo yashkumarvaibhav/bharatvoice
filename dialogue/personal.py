@@ -33,6 +33,29 @@ def personal_read(q, plan):
         and not URGENT.search(q)
         and not re.search(r"\b(block|enable|disable|cancel)\b|ब्लॉक", q)
     ):
+        if re.search(
+            r"(?:salary|वेतन|तनख्वाह) (?:account|खात|अकाउंट)|(?:salary|वेतन) वाला", q
+        ) and not re.search("open|eligible|minimum|features|खोल", q):
+            return Request(intent="salary_labels")
+        if re.search("annual fee|वार्षिक शुल्क", q) and re.search(
+            "charged|why|लगी|क्यों", q
+        ):
+            return Request(intent="annual_fee")
+        if re.search("declin|अस्वीकृत", q) and re.search(
+            "notification|message|sms|संदेश", q
+        ):
+            return Request(intent="declines")
+        if (
+            re.search("maintain", q)
+            and re.search("balance", q)
+            and re.search("did|this month|इस महीने|मैंने", q)
+            and not re.search("emi", q)
+        ):
+            return Request(intent="maintenance")
+        if re.search("available balance|उपलब्ध बैलेंस", q) and re.search(
+            "lower|difference|कम|why|क्यों", q
+        ):
+            return Request(intent="available_difference")
         if scope := relationship(q, plan.session.today):
             return scope
         if kind := servicing(q, plan.holding):
@@ -172,6 +195,12 @@ def card_question(s, q):
     if re.search(
         r"contactless|tap to pay|domestic|international|विदेश", q
     ) and re.search(r"disable|enable|चालू|बंद कर|block", q):
+        return s.offer("Cards")
+    if (
+        re.search("blocked|ब्लॉक", q)
+        and re.search("again|दोबारा", q)
+        and not re.search("debit|डेबिट", q)
+    ):
         return s.offer("Cards")
     if not block or re.search(r"how (?:can|do) i|status|procedure|कैसे|kaise", q):
         return
@@ -320,6 +349,10 @@ def servicing(q, holding):
 
 
 MISSING = {
+    "maintenance": ("average balance or assessed charges", "औसत बैलेंस या शुल्क"),
+    "declines": ("declines or notifications", "अस्वीकृत भुगतान और संदेश"),
+    "cc_posting": ("card payment posting", "कार्ड भुगतान की पुष्टि"),
+    "inactive": ("inactive products", "निष्क्रिय उत्पाद"),
     "fd_payout": ("maturity proceeds", "परिपक्वता पर मिलने वाली रकम"),
     "fd_renewal": ("renewal instructions", "नवीनीकरण के निर्देश"),
     "fd_list": ("individual deposit values and dates", "अलग-अलग जमा का विवरण"),
@@ -338,6 +371,15 @@ MISSING = {
 def missing(lang, kind):
     from dialogue.answers import say
 
+    if kind == "annual_fee":
+        return say(
+            lang,
+            "clarify",
+            "Which card variant was charged? Fee history isn't on file.",
+            "किस कार्ड पर शुल्क लगा? शुल्क का रिकॉर्ड नहीं है।",
+            "Kaunse card par fee lagi? Fee history nahi hai.",
+            "Cards",
+        )
     if kind == "fd_active":
         return say(
             lang,
@@ -356,7 +398,13 @@ def missing(lang, kind):
         f"I have no record of the {en}.",
         f"{hi} दर्ज नहीं है।",
         f"{en} record mein nahi hai.",
-        "Deposits" if kind.startswith("fd_") else "Loans",
+        "Accounts"
+        if kind in {"inactive", "maintenance"}
+        else "Cards"
+        if kind in {"declines", "cc_posting"}
+        else "Deposits"
+        if kind.startswith("fd_")
+        else "Loans",
     )
 
 
@@ -440,3 +488,66 @@ def selection(q, holding):
         "pending|charge|लंबित", q
     ):
         return Request(intent="secondary_balance", entities=Entities(slot=2))
+
+
+def clarify_subject(s, q):
+    from control.capabilities import ACCOUNT, CARD, EMI, FD, LOAN, TXN
+
+    for pattern, topic, en, hi, mix, team in [
+        (
+            EMI,
+            "instalment",
+            "Do you need the schedule, the instalment count or a payment check?",
+            "किस्त की तारीख, गिनती या भुगतान की जाँच चाहिए?",
+            "EMI schedule, count ya payment check chahiye?",
+            "Loans",
+        ),
+        (
+            LOAN,
+            "loan",
+            "Which loan detail do you need?",
+            "लोन की कौन सी जानकारी चाहिए?",
+            "Loan ki kaunsi detail chahiye?",
+            "Loans",
+        ),
+        (
+            FD,
+            "deposit",
+            "Do you mean the principal, maturity date or payout?",
+            "मूलधन, परिपक्वता की तारीख या भुगतान की रकम चाहिए?",
+            "Principal, maturity date ya payout chahiye?",
+            "Deposits",
+        ),
+        (
+            TXN,
+            "activity",
+            "What date and amount should I check?",
+            "किस तारीख और रकम की जाँच करूँ?",
+            "Kaunsi date aur amount check karun?",
+            "Payments",
+        ),
+        (
+            CARD,
+            "card_type",
+            "Is this a debit or credit card?",
+            "डेबिट कार्ड या क्रेडिट कार्ड?",
+            "Debit ya credit card?",
+            "Cards",
+        ),
+        (
+            ACCOUNT,
+            "account",
+            "Which account detail do you need?",
+            "खाते की कौन सी जानकारी चाहिए?",
+            "Account ki kaunsi detail chahiye?",
+            "Accounts",
+        ),
+    ]:
+        if pattern.search(q):
+            return s.ask(topic, en, hi, mix, team)
+    return s.ask(
+        "intent",
+        "What would you like me to check?",
+        "आप क्या जाँचना चाहेंगे?",
+        "Kya check karun?",
+    )

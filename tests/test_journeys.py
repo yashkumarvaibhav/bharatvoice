@@ -142,3 +142,12 @@ def test_target_and_priority(ask, verified):
     assert ask("Show both savings account balances")["text"].count("₹") == 2
     r = ask("ATM and POS status on my debit card?")
     assert "POS" in r["text"] and "ATM" in r["text"] and "ECOM" not in r["text"]
+
+
+def test_targeted_questions(ask):
+    view = ask("Which of my accounts is the salary account?")
+    assert (
+        view["kind"] == "clarify" and "0001" in view["text"] and "0002" in view["text"]
+    )
+    assert ask("first")["kind"] == "read"
+    assert "card" in ask("Why was I charged an annual fee?")["text"]
