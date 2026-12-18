@@ -1140,6 +1140,10 @@ class Session:
                 gaps[0] if gaps else None,
                 tuple(c for r in replies for c in r.citations),
             )
+        from dialogue.recommendations import recommend
+
+        if fit := recommend(original, self.language):
+            return fit
         reply = copy(self).lookup(q)
         if reply.kind == "clarify" or reply.citations:
             return self.lookup(q)

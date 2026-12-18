@@ -655,6 +655,30 @@ def table_part(part, q, lang, state, diagnostic):
 
 
 def propose(model, q, lang, previous="", history=None):
+    from dataclasses import replace
+
+    from dialogue.cache_writer import public_only
+    from dialogue.call_state import CallState
+    from dialogue.recommendations import recommend
+
+    if reply := recommend(q, lang):
+        if isinstance(history, CallState):
+            history.requests = {}
+            history.clear_legacy()
+        if history is not None:
+            history.append((public_only(q, planning=True), reply.text))
+            del history[:-8]
+        parts = [Part(q, "public", reply)]
+        if reply.queue:
+            parts.append(
+                Part(
+                    q,
+                    "public",
+                    Reply(lang, "handoff", "", reply.queue, public_gap=True),
+                )
+            )
+            parts[0] = Part(q, "public", replace(reply, queue=None))
+        return parts
     return probe.propose(model, q, lang, history, completion, CACHE_PLAN, Part)
 
 

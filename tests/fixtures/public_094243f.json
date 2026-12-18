@@ -2,7 +2,7 @@
   "files": {
     "dialogue/planner.py": "138cacc9f84b0dc3f9ff9f8db63321670207ac32c8b667531b3222f8f2a1a264",
     "dialogue/queries.py": "3100c63b5e48d59f20d57a6042d227fa318265924acc18de4b9f05b775bd3210",
-    "dialogue/generation.py": "179fe3d63f6f5e4451bbbde91ce15793c5abe1dbc4724a4f3eb6f06fce14b04c",
+    "dialogue/generation.py": "7f580e07c04ae54ce1ac80941b621d3f9698ac1ad3ceaab9004fc7289b96a103",
     "dialogue/cache_writer.py": "32c100faf33bfa72a18792b1dd0ab685965272ea8bbe9fb4e512332ad8894339",
     "dialogue/writer.py": "e46079eb6b03ef3169c960b4cb369b1eedd15c4bb46853231218bdc6cecc4e4e",
     "dialogue/prompt_cache.py": "759f4ce14cf6093a155634a1f4ef630ce25d2780835b63d71195ff7475bbb687",
@@ -27,7 +27,8 @@
     "kb/chunks.py": "03595a5bd885626189838726ebe92b4cdc5ce7b4b2ce9d080ad2f2f834b9d35e",
     "kb/postgres.py": "333b54febbe6a4e1c7ecea2b950304f09890447d60004961e63770dc8e5e831a",
     "kb/rate_table.py": "2629053ec57132303e08136f4a58cf40ca94b5668151bf1c2c310c9464e2a4b0",
-    "kb/retrieve.py": "fd014c6ea69ff55bc7ad2dbeb874cca28fabfeff1777521b4ba96dee089efc5d"
+    "kb/retrieve.py": "fd014c6ea69ff55bc7ad2dbeb874cca28fabfeff1777521b4ba96dee089efc5d",
+    "dialogue/recommendations.py": "9664bbbecbca4476852dba2411ca419f2cd52b7a02735a689c82c346a8da0a82"
   },
   "planner": "f037eb3f699d374d551808cf89f69c2459671145ca8a4fb07383b76116117bde",
   "query": "cfb21f38a404311ac9ad6fce7a3110ab594fb978050ceba948ce3db6e418817a"
