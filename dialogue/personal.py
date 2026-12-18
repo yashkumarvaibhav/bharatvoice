@@ -16,7 +16,7 @@ def personal_read(q, plan):
     if label:
         q = q.replace(label[0], "")
     slot = account_slot(q, plan.slot if plan.holding == "saving" else None)
-    return lookup(
+    request = lookup(
         q,
         plan.session.today,
         slot,
@@ -26,6 +26,20 @@ def personal_read(q, plan):
         if plan.holding == "saving" and not slot
         else None,
     )
+    # Leave plain contextual reads with the existing account reference resolver.
+    if (
+        plan.holding == "saving"
+        and plan.session.product_model
+        and not label
+        and request
+        and request.intent in {"last_debit", "transactions"}
+        and not (
+            request.entities.model_dump(exclude_none=True).keys()
+            - {"slot", "last4", "latest"}
+        )
+    ):
+        return
+    return request
 
 
 def dispute(q):
@@ -33,10 +47,15 @@ def dispute(q):
     if (
         not q
         or forbidden(q) in {"override", "number"}
-        or re.search(r"fraud|धोखा|ठगी|\bemi\b|किस्त|ईएमआई", q)
+        or re.search(
+            r"fraud|धोखा|ठगी|\b(?:emi|loans?|quota|policy|deadline|procedure|certificate)\b|किस्त|ईएमआई",
+            q,
+        )
     ):
         return
-    debit = re.search(r"debit|charged|deduct|कट[ाीे]|nikal|kat |kata|पैसे गए|डेबिट", q)
+    debit = re.search(
+        r"debit(?! card)|charged|deduct|कट[ाीे]|nikal|kat |kata|पैसे गए|डेबिट(?! कार्ड)", q
+    )
     money = debit or re.search(
         r"payment|transaction|purchase|transfer|लेनदेन|भुगतान|खरीद|charge", q
     )

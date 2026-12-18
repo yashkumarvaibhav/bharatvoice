@@ -99,9 +99,9 @@ def lookup(q, today, slot, label):
         q,
     ):
         return
-    refund = re.search(r"refund|reversal|रिफंड|वापस", q)
+    refund = re.search(r"refund|रिफंड|पैसे वापस", q)
     charge = re.search(r"charge|fee|शुल्क", q) and re.search(
-        DEBIT + r"|charged|posted|कटा|लगा|₹|rupees", q
+        DEBIT + r"|charged|posted|कटा|लगा|bank charge|मेरे खाते", q
     )
     salary = re.search(SALARY, q) and not re.search(
         r"salary account|salary a/c|वेतन खाता|balance|बैलेंस", q
@@ -111,6 +111,11 @@ def lookup(q, today, slot, label):
     credit = re.search(CREDIT, q)
     latest = re.search(LATEST, q)
     txn = re.search(TRANSACTION, q)
+    if re.search(
+        r"ब्याज|charges? (?:for|to)|शुल्क|fees? for|policy|rules?|eligibility|how (?:do|can) i",
+        q,
+    ) and not (charge or salary):
+        return
     if re.search(r"\bcard\b|कार्ड", q) and not (upi and debit):
         return
     if re.search(r"balance|बैलेंस", q) and not charge:
@@ -198,6 +203,8 @@ def lookup(q, today, slot, label):
         q,
     ) and (txn or amount or re.search("payment|paid", q)):
         return Request(intent="merchant_status")
+    elif upi and not (txn or debit or credit or amount or start):
+        return
     elif upi:
         category = "upi"
     elif not (
@@ -311,7 +318,17 @@ def response(lang, request, decision):
             data = f"UPI debit ₹{int(f['recorded_upi_debits'])}"
         else:
             rows = f["transactions"]
-            if e.latest:
+            if e.latest or (
+                kind == "transactions"
+                and not (
+                    e.start
+                    or e.end
+                    or e.amount
+                    or e.above is not None
+                    or e.category
+                    or e.direction
+                )
+            ):
                 rows = rows[:1]
             lines = []
             for row in rows:
