@@ -27,3 +27,28 @@ def test_ordinary_and_mixed():
         == "Value doesn't include Lounge. Please confirm."
     )
     assert "6.35%" not in spoken("12 months | 6.35% | 6.85%", "en")
+
+
+@pytest.mark.parametrize("lang", ["en", "hi", "hinglish"])
+@pytest.mark.parametrize("separator", [" ", " | ", "; ", ". ", "\n"])
+def test_joined_coverage_rows(lang, separator):
+    sources = tuple(approved_passages()[f"casa-t2-{i}"] for i in (1, 2))
+    for rows in (
+        [p["text"] for p in sources],
+        ["Personal Accident Cover | Rs 2,00,000", "Air Accident Cover | Rs 5,00,000"],
+    ):
+        reply = render_table(
+            Reply(lang, "answer", separator.join(rows), citations=sources)
+        )
+        assert reply.citations == sources
+        assert (
+            "Personal Accident Cover" in reply.text
+            and "Air Accident Cover" in reply.text
+        )
+        assert reply.text.count("2,00,000") == reply.text.count("5,00,000") == 1
+        assert "|" not in reply.text and "=" not in reply.text
+
+
+def test_incomplete_cell_does_not_suppress_checked_siblings():
+    text = "Feature = Fee | Gold = Rs 200 | 400 | Silver = Rs 100"
+    assert spoken(text, "en") == "For Gold, Fee is Rs 200. For Silver, Fee is Rs 100."

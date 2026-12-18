@@ -8,6 +8,7 @@ FIELDS = re.compile(
 )
 GENERIC = {
     "benefit",
+    "coverage",
     "details",
     "availability",
     "requirement",
@@ -28,7 +29,7 @@ def row(line, lang):
         re.split(r"\s*=\s*", c.strip(" .।"), maxsplit=1)
         for c in re.split(r"\s*\|\s*", line)
     ]
-    if len(cells) < 2 or not all(len(c) == 2 and all(c) for c in cells):
+    if len(cells[0]) != 2 or not all(cells[0]):
         return UNKNOWN[lang]
     heading, feature = cells[0]
     product = heading.casefold() in {
@@ -38,7 +39,10 @@ def row(line, lang):
         "component",
     }
     lines = []
-    for name, value in cells[1:]:
+    for cell in cells[1:]:
+        if len(cell) != 2 or not all(cell) or any(FIELDS.search(v) for v in cell):
+            continue
+        name, value = cell
         subject, attribute = (feature, name) if product else (name, feature)
         if name.casefold() in GENERIC:
             subject, attribute = "", feature
@@ -97,11 +101,17 @@ def row(line, lang):
             hi = (f"{subject} में " if subject else "") + f"{attribute} {value} है।"
             mix = (f"{subject} mein " if subject else "") + f"{attribute} {value} hai."
         lines.append({"en": en, "hi": hi, "hinglish": mix}[lang])
-    result = " ".join(lines)
-    return UNKNOWN[lang] if FIELDS.search(result) else result
+    return " ".join(lines) or UNKNOWN[lang]
 
 
-def spoken(text, lang):
+# Writers may join checked rows with spaces, pipes or punctuation.
+ROW_START = re.compile(
+    r"(?:\s*[,;|]\s*|\s+)(?=(?:Benefit|Feature|Parameter|Product|Plan Type|Account Type)\s*=)",
+    re.IGNORECASE,
+)
+
+
+def spoken(text, lang, citations=()):
     if not FIELDS.search(text):
         return text
     # A raw section header may precede a fully rendered rate without punctuation.
@@ -115,13 +125,23 @@ def spoken(text, lang):
                 remainder = text[len(header) :].strip()
                 if re.match(r"The (?:rate|fee|charge) |दर |ब्याज |Rate ", remainder):
                     return spoken(remainder, lang)
-    # Preserve unrelated checked sentences (including verification and handoff).
-    return " ".join(
-        row(s, lang) if FIELDS.search(s) else s
-        for s in re.split(r"(?<=[?!।])\s+|(?<!Rs\.)(?<=\.)\s+(?=[A-Z])|\n+", text)
-    )
+    # Recover omitted column labels only for an exact value pair in a cited row.
+    for source in citations:
+        raw = source.get("text", "")
+        pair = re.fullmatch(r"Benefit = ([^|]+) \| Coverage = ([^|]+)", raw)
+        if pair:
+            text = text.replace(f"{pair[1]} | {pair[2]}", raw)
+    text = ROW_START.sub("\n", text)
+    lines = []
+    for sentence in re.split(r"(?<=[?!।])\s+|(?<!Rs\.)(?<=\.)\s+(?=[A-Z])|\n+", text):
+        if not sentence:
+            continue
+        rendered = row(sentence, lang) if FIELDS.search(sentence) else sentence
+        if rendered != UNKNOWN[lang]:
+            lines.append(rendered)
+    return " ".join(lines) or UNKNOWN[lang]
 
 
 def render_table(reply):
-    text = spoken(reply.text, reply.language)
+    text = spoken(reply.text, reply.language, reply.citations)
     return replace(reply, text=text) if text != reply.text else reply
