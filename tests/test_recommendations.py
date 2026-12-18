@@ -11,7 +11,7 @@ HOLDOUT = list(
 )
 
 
-@pytest.mark.parametrize("lang,q,product,condition,source", HOLDOUT[::3])
+@pytest.mark.parametrize("lang,q,product,condition,source", HOLDOUT)
 def test_selection(lang, q, product, condition, source):
     reply = propose(None, q, lang)[0].reply
     assert product in reply.text
@@ -59,3 +59,22 @@ def test_profile(q):
             and "₹2,000" in reply.text
             and reply.queue == "Loans"
         )
+
+
+@pytest.mark.parametrize(
+    "q,lang,expected",
+    [
+        ("Mujhe zero balance account chahiye", "hinglish", "Digital"),
+        ("मुझे लाउंज वाला कार्ड चाहिए", "hi", "5,000"),
+        ("Which card offers lounge access without any spend?", "en", "Cards"),
+        ("Flight lounge ke liye kaunsa card lu?", "hinglish", "1,399"),
+        ("Which loan can help me renovate a house?", "en", "Improvement"),
+        ("Which loan suits a wedding?", "en", "profile"),
+    ],
+)
+def test_other_needs(q, lang, expected):
+    assert expected in recommend(q, lang).text
+
+
+def test_mixed_read_is_not_a_recommendation():
+    assert recommend("मेरा बैलेंस कितना है और बच्चे का खाता कौन चलाता है?", "hi") is None

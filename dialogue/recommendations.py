@@ -56,6 +56,7 @@ SOURCES = {
     "green": "casa-p976 casa-p979 casa-p980",
     "foreign": "casa-p958 casa-p961 casa-p962 casa-p963 casa-p964 casa-p967 casa-p968",
     "liquid": "casa-p969 casa-p971 casa-p972 casa-p974 casa-p975",
+    "annual": "casa-p944 casa-p948 casa-p949 rates-2-0-9",
     "term": "casa-p944 casa-p948 casa-p949",
     "topup": "assets-p92 assets-p93",
     "renovate": "assets-p86 assets-p87",
@@ -74,6 +75,7 @@ EN = {
     "green": "The AU Planet First Green FD supports sustainable sectors and requires at least ₹5,000.",
     "foreign": "For NRIs, AU FCNR (B) keeps deposits in USD, EUR, GBP or CAD with a minimum of 500 units of the chosen currency.",
     "liquid": "An overdraft against an FD of at least ₹1,000 gives instant access to money without breaking the deposit. You pay interest only on what you use.",
+    "annual": "An AU FD starts at ₹1,000 for 7 days to 10 years, and the published one-year domestic callable rates below ₹3 crore are 6.35% for regular customers and 6.85% for seniors, without a guaranteed quote. Are you a resident or an NRI, and a regular or senior customer?",
     "term": "An AU fixed deposit starts at ₹1,000 for 7 days to 10 years, with no rate guaranteed here. Are you a resident or an NRI, and a regular or senior customer?",
     "topup": "AU Home Top-Up provides extra funds if you have an existing home loan.",
     "renovate": "AU Home Improvement Loan is for repairs or upgrades to an existing home.",
@@ -84,11 +86,97 @@ EN = {
     "quote": "Your terms depend on your profile — shall I connect you to Loans for an exact quote?",
     "missing": "I can't confirm a match for that need in the published terms. Would you like me to connect you to {team}?",
 }
-TEXT = {"en": EN}
+HI = {
+    "digital": "AU Digital Savings में न्यूनतम बैलेंस रखने की ज़रूरत नहीं है। इसके लिए आपकी उम्र कम से कम 18 साल होनी चाहिए, आप भारतीय नागरिक हों और आपके पास मान्य केवाईसी दस्तावेज़ हों।",
+    "kids": "AU Kids Savings में 10 साल से बड़े बच्चों को डेबिट कार्ड मिल सकता है और माता-पिता खर्च की सीमा तय कर सकते हैं। बच्चा भारत में रहता हो, 18 साल से छोटा हो और उसके केवाईसी दस्तावेज़ पूरे हों।",
+    "salary": "सिर्फ़ वेतन से सही खाता तय नहीं होता। आपको सैलरी खाता चाहिए या पात्रता पूरी होने पर बिना न्यूनतम बैलेंस वाला AU Digital Savings खाता ठीक रहेगा?",
+    "lounge": "आप डेबिट कार्ड चाहेंगे या क्रेडिट, और सालाना कितना शुल्क ठीक रहेगा? Royale डेबिट कार्ड पर पिछली कैलेंडर तिमाही में ₹5,000 खर्च करने पर साल में 8 बार घरेलू एयरपोर्ट लाउंज मुफ़्त है, और ₹1,399 के सामान्य सालाना शुल्क की पुष्टि अपने खाते के लिए Cards टीम से कर लें।",
+    "shopping": "प्रकाशित जानकारी से ऑनलाइन खरीदारी के लिए कार्डों की तुलना नहीं हो पाती। आप कैशबैक चाहेंगे या छूट, और क्या मैं Cards टीम से बात कराऊँ?",
+    "locker": "Royale Savings में परिवार के एक लॉकर का किराया आधा लगता है। परिवार का औसत मासिक बैलेंस ₹1 लाख या कम से कम 6 महीने की ₹20 लाख की एफडी होनी चाहिए।",
+    "monthly": "हर महीने थोड़ी बचत के लिए AU Recurring Deposit में आप ₹100 महीने से शुरुआत कर सकते हैं।",
+    "green": "AU Planet First ग्रीन एफडी से पर्यावरण के अनुकूल कामों को मदद मिलती है और न्यूनतम जमा ₹5,000 है।",
+    "foreign": "एनआरआई के लिए AU FCNR (B) में डॉलर, यूरो, ब्रिटिश पाउंड या कनाडाई डॉलर रख सकते हैं। चुनी हुई मुद्रा की कम से कम 500 इकाइयाँ जमा करनी होंगी।",
+    "liquid": "कम से कम ₹1,000 की एफडी पर ओवरड्राफ्ट लेकर आप एफडी तोड़े बिना तुरंत पैसे ले सकते हैं। ब्याज सिर्फ़ इस्तेमाल की गई रकम पर लगेगा।",
+    "annual": "AU में ₹1,000 से 7 दिन से 10 साल तक की एफडी कर सकते हैं, और एक साल की ₹3 करोड़ से कम की घरेलू कॉलेबल एफडी की प्रकाशित दर सामान्य ग्राहकों के लिए 6.35% और वरिष्ठ नागरिकों के लिए 6.85% है। दर की गारंटी नहीं है, आप निवासी हैं या एनआरआई और सामान्य ग्राहक हैं या वरिष्ठ नागरिक?",
+    "term": "AU की एफडी में 7 दिन से 10 साल के लिए कम से कम ₹1,000 जमा कर सकते हैं, लेकिन अभी किसी दर की गारंटी नहीं दे सकती। आप भारत में रहते हैं या एनआरआई हैं, और सामान्य श्रेणी में आते हैं या वरिष्ठ नागरिक हैं?",
+    "topup": "मौजूदा होम लोन पर अतिरिक्त रकम चाहिए तो AU Home Top-Up काम आ सकता है।",
+    "renovate": "मौजूदा घर की मरम्मत या उसमें सुधार के लिए AU Home Improvement Loan ले सकते हैं।",
+    "personal": "शादी, पढ़ाई या अचानक आए खर्च के लिए बिना गिरवी वाला AU Personal Loan एक विकल्प है, जिसे चुकाने की अवधि 12 से 60 महीने है।",
+    "profile": "आपकी असली दर आपकी प्रोफ़ाइल पर निर्भर करती है, इसलिए ज़रूरी नहीं कि अधिकतम दर ही लगे। आप किस उत्पाद की बात कर रहे हैं ताकि सही दर जानने के लिए मैं संबंधित टीम से बात करा सकूँ?",
+    "terms": "AU Personal Loan पर सालाना ब्याज 30% तक और प्रोसेसिंग शुल्क मंज़ूर रकम का 4% तक है, जिसमें न्यूनतम शुल्क ₹2,000 है। असली शर्तें आपकी प्रोफ़ाइल पर निर्भर हैं और Loans टीम सही दर और ज़रूरी कागज़ात बता सकती है।",
+    "housing": "घर या फ़्लैट के लिए AU Home Purchase Loan में ₹2 लाख से ₹500 लाख तक के ऋण पर तय ब्याज दर अधिकतम 22% है।",
+    "quote": "आपकी शर्तें आपकी प्रोफ़ाइल पर निर्भर हैं, क्या सही दर के लिए Loans टीम से बात कराऊँ?",
+    "missing": "उपलब्ध जानकारी में आपकी ज़रूरत से मेल खाता विकल्प नहीं मिला। क्या मैं {team} टीम से बात कराऊँ?",
+}
+MIX = {
+    "digital": "AU Digital Savings mein minimum balance rakhna zaroori nahi hai. Aap Indian citizen hon, kam se kam 18 saal ke hon aur valid KYC documents hon.",
+    "kids": "AU Kids Savings mein 10 saal se bade bachche ko debit card mil sakta hai aur parents spending limit tay kar sakte hain. Bachcha India mein rehta ho, 18 se chhota ho aur KYC documents poore hon.",
+    "salary": "Sirf salary se account decide nahi hota. Salary account chahiye ya eligible hone par zero balance wala AU Digital Savings chalega?",
+    "lounge": "Debit ya credit card chahiye, aur annual fee ka budget kya hai? Royale debit card par pichhle calendar quarter mein ₹5,000 spend kiya ho toh saal mein 8 domestic airport lounge visits free hain, aur standard annual fee ₹1,399 hai jo apne account ke liye Cards team se confirm kar lein.",
+    "shopping": "Online shopping ke liye cards ka comparison available nahi hai. Cashback chahiye ya discounts, aur kya Cards team se baat karaun?",
+    "locker": "Royale Savings mein family ke ek locker ka rent aadha hai. Family ka average monthly balance ₹1 lakh ho ya kam se kam 6 mahine ki ₹20 lakh ki FD ho.",
+    "monthly": "Har mahine thoda bachana hai toh AU Recurring Deposit mein ₹100 mahine se shuru kar sakte hain.",
+    "green": "AU Planet First Green FD sustainable projects ko support karti hai aur minimum deposit ₹5,000 hai.",
+    "foreign": "NRI hain toh AU FCNR (B) mein USD, EUR, GBP ya CAD rakh sakte hain. Jo currency chunein uski kam se kam 500 units jama karni hongi.",
+    "liquid": "Kam se kam ₹1,000 ki FD par overdraft se bina FD tode turant paise mil sakte hain. Interest sirf utne par lagega jitna aap use karein.",
+    "annual": "AU FD ₹1,000 se 7 din se 10 saal tak ke liye hai, aur ₹3 crore se kam ki one-year domestic callable FD ka published rate regular ke liye 6.35% aur seniors ke liye 6.85% hai. Rate guaranteed nahi hai, aap resident hain ya NRI aur regular hain ya senior citizen?",
+    "term": "AU FD mein ₹1,000 se shuru kar sakte hain, 7 din se 10 saal tak ke liye, lekin abhi rate guarantee nahi kar sakti. Aap resident hain ya NRI, aur regular customer hain ya senior citizen?",
+    "topup": "Agar pehle se home loan hai toh extra funds ke liye AU Home Top-Up dekh sakte hain.",
+    "renovate": "Apne maujooda ghar ki repairs ya upgrades ke liye AU Home Improvement Loan dekh sakte hain.",
+    "personal": "Shaadi, padhai ya emergency ke liye unsecured AU Personal Loan ek option hai, jise 12 se 60 mahine mein chuka sakte hain.",
+    "profile": "Actual rate aapki profile par depend karta hai, maximum rate zaroori nahi ki aapka ho. Kaunsa product hai, taaki exact quote ke liye sahi team se connect kar sakun?",
+    "terms": "AU Personal Loan ka interest saalana 30% tak aur processing fee approved amount ki 4% tak hai, minimum fee ₹2,000 hai. Actual terms aapki profile par depend karti hain aur Loans team exact quote aur documents confirm kar sakti hai.",
+    "housing": "Ghar ya flat ke liye AU Home Purchase Loan mein ₹2 lakh se ₹500 lakh tak ke loan par fixed rate 22% tak hai.",
+    "quote": "Terms aapki profile par depend karti hain, exact quote ke liye Loans team se connect karun?",
+    "missing": "Published details mein aapki zaroorat ka match nahi mila. Kya {team} team se baat karaun?",
+}
+TEXT = {"en": EN, "hi": HI, "hinglish": MIX}
+
+# Normalize only for the needs matcher. Neither the caller nor history is rewritten.
+ALIASES = {
+    "which": r"कौन\s*स[ाीे]|किस तरह|\bk[ao]u?n\s*s[aei]\b|चुन|सुझा|बेहतर|सही रहेगा|\bsahi\b",
+    "card": "कार्ड",
+    "account": "खात[ाे]|अकाउंट",
+    "deposit": "जमा योजना|डिपॉज़िट",
+    "fd": "एफडी|एफ़डी",
+    "loan": "लोन|ऋण",
+    "home": "होम|घर|मकान",
+    "extra": "और रकम|अतिरिक्त|aur pais[ae]",
+    "buy": "खरीद|kharid",
+    "renovate": "मरम्मत|marammat",
+    "personal": "पर्सनल",
+    "wedding": "शादी|shaadi",
+    "education": "पढ़ाई|padhai",
+    "child": "बेट[ीे]|बच्च|bachch|bacch",
+    "monthly": "हर महीने|हर माह|har mahine|har mahina",
+    "salary": "वेतन|सैलरी|tankhwa",
+    "zero balance": r"बैलेंस.{0,25}नहीं|balance.{0,25}(?:नहीं|nahi)|(?:बिना|शून्य|जीरो).{0,12}बैलेंस|bina balance",
+    "lounge": "लाउंज",
+    "online": "ऑनलाइन",
+    "green": "पर्यावरण|ग्रीन",
+    "foreign currency": "विदेशी मुद्रा|यूरो|डॉलर",
+    "before maturity": "maturity से पहले|maturity se pehle|बिना तोड़े|tode bina|तोड़ना नहीं",
+    "year": "साल|saal",
+    "rate": "ब्याज|दर",
+    "profile": "प्रोफ़ाइल|प्रोफाइल",
+    "need": "चाहिए|chahiye|चाहता|चाहती|ज़रूरत",
+    "document": "दस्तावेज|कागज़",
+    "credit": "क्रेडिट",
+    "locker": "लॉकर",
+}
+
+
+def normalize(q):
+    for term, pattern in ALIASES.items():
+        q = re.sub(pattern, " " + term + " ", q)
+    return " ".join(q.split())
+
+
 ASK = {
     "profile",
     "personal",
     "housing",
+    "annual",
     "term",
     "salary",
     "lounge",
@@ -104,7 +192,10 @@ def select(q):
     ):
         return "profile", "General"
     if (
-        re.search(r"need|want|apply|looking for|recommend", q)
+        re.search(
+            r"(?:need|want|apply for|looking for|recommend) (?:a |an )?personal loan|personal loan(?: hai)? need",
+            q,
+        )
         and "personal loan" in q
         and re.search(r"interest|rate|fee|document", q)
     ):
@@ -117,8 +208,15 @@ def select(q):
     ):
         return "housing", "Loans"
 
-    if not re.search(CHOICE, q) or re.search(
-        r"\b(?:rates?|included|variant|fd options|which of my)\b", q
+    if not (
+        re.search(CHOICE, q)
+        or re.search(r"\b(?:need|want)\b", q)
+        and re.search(
+            r"zero.balance|lounge|paperless|eco.friendly|green|monthly savings", q
+        )
+    ) or re.search(
+        r"\b(?:rates?|included|variant|fd options|which of my|kitni|kitna|how much)\b",
+        q,
     ):
         return None
     teams = [t for t, pattern in FAMILIES.items() if re.search(pattern, q)]
@@ -126,33 +224,41 @@ def select(q):
         return None
     team = teams[0]
     if re.search(
-        r"credit card|international lounge|without (?:any )?spend|guaranteed|crypto", q
+        r"credit card|international lounge|without (?:any )?spend|no spend|unlimited|guaranteed|crypto|no annual fee|free lounge.*no fee",
+        q,
     ):
         return "missing", team
     for key, (allowed, pattern) in NEEDS.items():
         if team in allowed.split() and re.search(pattern, q):
             if key == "topup" and "home" not in q:
                 continue
+            if key == "term" and re.search(r"\b(?:one|1|ek|एक)[ -]year|12 months", q):
+                return "annual", team
             return key, team
     # Ordinary lookups (e.g. which fees apply) stay with the public writer.
     if re.search(
-        r"recommend|suggest|suit|best|looking for|which (?:\w+ ){0,2}(?:card|account|loan|deposit|fd) (?:gives|offers|for|can|should|would)",
+        r"recommend|suggest|suit|best|looking for|which card|which (?:\w+ ){0,2}(?:card|account|loan|deposit|fd) (?:gives|offers|for|can|should|would)",
         q,
     ):
         return "missing", team
     return None
 
 
-def recommend(q, lang):
+def recommend(q, lang, *, standalone=False):
     if lang not in TEXT or len(q) > 600:
         return None
     caller = public_only(q, planning=True)
-    if not caller or re.search(
-        r"\b(?:block|unblock|disable|enable|outstanding|statement|transactions?|ending|my balance|my card|my account)\b",
+    if re.search(
+        r"मेर[ाीे] (?:बैलेंस|कार्ड|खात)|mera balance|meri emi|my (?:savings|loan) balance",
         caller,
     ):
         return None
-    match = select(caller)
+    if not caller or re.search(
+        r"\b(?:block|unblock|disable|enable|outstanding|emi|statement|transactions?|ending|my balance|my card|my account)\b",
+        caller,
+    ):
+        return None
+    match = select(normalize(caller))
     if not match:
         return None
     key, team = match
@@ -174,9 +280,15 @@ def recommend(q, lang):
             return Reply(lang, "clarify", TEXT[lang]["missing"].format(team=team))
     else:
         sources = ()
+    # The rules-only Session contract includes the publication date in speech
+    # and treats a sourced answer with a follow-up as an answer.
+    if standalone and any(p["page"] for p in sources):
+        text = f"{DATE} — {text}"
+    if standalone and key in {"missing", "shopping"}:
+        return Reply(lang, "handoff", text, queue=team)
     return Reply(
         lang,
-        "clarify" if key in ASK else "answer",
+        "clarify" if key in ASK and not (standalone and sources) else "answer",
         text,
         queue="Loans" if key == "terms" else None,
         citations=sources,

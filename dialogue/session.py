@@ -579,6 +579,25 @@ class Session:
             )
         ):
             general = True
+        # A prospective child's product can be described locally. Never expose
+        # a relative's account, forward this to a writer or resume pending work.
+        if (
+            denied == "owner"
+            and not (
+                self.pending
+                or self.awaiting
+                or self.card
+                or self.labels
+                or self.uncertain
+            )
+            and re.search(r"for (?:my )?(?:daughter|son)|बेट[ीे] के लिए", q)
+            and not re.search(r"balance|बैलेंस|block|ब्लॉक|transaction|लेनदेन|\d", q)
+        ):
+            from dialogue.recommendations import recommend
+
+            fit = recommend(q, self.language)
+            if fit and any(p["id"] == "casa-p401" for p in fit.citations):
+                return fit
         if denied == "owner" and general:
             # Force the public-only branch. Never turn a third-party mention
             # into a private read, even if the writer abstains.
@@ -1145,7 +1164,15 @@ class Session:
             )
         from dialogue.recommendations import recommend
 
-        if fit := recommend(original, self.language):
+        if fit := recommend(original, self.language, standalone=True):
+            # Keep the rules-only follow-up slots and repeated-clarification guard.
+            if topic(q) == "profile" and self.asking == "profile":
+                return self.offer("Customer Support")
+            self.clear()
+            if topic(q) == "profile":
+                self.asking = "profile"
+            if topic(q) in {"fd", "liquidity"}:
+                self.context, self.fd_months = "public_fd", months(q)
             return fit
         reply = copy(self).lookup(q)
         if reply.kind == "clarify" or reply.citations:
