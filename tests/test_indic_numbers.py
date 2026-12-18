@@ -60,3 +60,11 @@ def test_native(lang):
     assert numbers.hear(value, lang, speech=True)[1]
     assert numbers.hear(NO[lang], lang)[1].text == ASK[lang]
     assert numbers.hear(CASES[lang], lang) == ("[redacted]", None)
+
+
+@pytest.mark.parametrize("lang", REGIONAL)
+def test_frequency_is_not_a_duration(lang):
+    each = column(
+        "প্রতি মাসে|દર મહિને|ಪ್ರತಿ ತಿಂಗಳು|എല്ലാ മാസവും|दर महिन्याला|ਹਰ ਮਹੀਨੇ|ஒவ்வொரு மாதமும்|ప్రతి నెలా"
+    )
+    assert Numbers().hear(each[lang], lang) == ("monthly", None)

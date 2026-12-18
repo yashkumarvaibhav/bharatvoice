@@ -87,7 +87,9 @@ def translate(model, lang, text, *, sources=()):
         if not sources:
             # Reject invented or altered monetary and duration scales.
             units = r"\b(hundred|thousand|lakh|crore|day|month|year)s?\b"
-            if re.findall(units, text.lower()) != re.findall(units, value.lower()):
+            if (NUMBER.search(text) or NUMBER.search(value)) and re.findall(
+                units, text.lower()
+            ) != re.findall(units, value.lower()):
                 return "UNKNOWN_NUMBER"
         if NUMBER.findall(text) != NUMBER.findall(value):
             return None if sources else "UNKNOWN_NUMBER"

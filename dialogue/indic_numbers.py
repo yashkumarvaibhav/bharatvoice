@@ -135,8 +135,17 @@ def mapping(lang):
 def normalize(text, lang):
     words = mapping(lang)
     q = unicodedata.normalize("NFKC", digits(text)).casefold()
+    # Bengali দিন also means "please give" in a verb phrase.
+    if lang == "bn":
+        q = re.sub(r"করে দিন(?=[।.!? ]|$)", "করুন", q)
+    # Frequency is not a missing duration coefficient.
+    q = re.sub(
+        r"(?:প্রতি|દર|ಪ್ರತಿ|എല്ലാ|दर|ਹਰ|ஒவ்வொரு|ప్రతి)\s+(?:মাসে|મહિને|ತಿಂಗಳು|മാസവും|महिन्याला|ਮਹੀਨੇ|மாதமும்|నెలా)(?![\u0900-\u0dff])",
+        "monthly",
+        q,
+    )
     return re.sub(
-        r"[^\W\d_\s]+(?:[\u0900-\u0dff]+)*|[\u0900-\u0dff]+",
+        r"[\u0900-\u0963\u0970-\u0dff]+",
         lambda m: words.get(m[0], m[0]),
         q,
     )
@@ -171,6 +180,7 @@ class Numbers:
             SECRET.search(re.sub(r"\s", "", text))
             or SECRET.search(text)
             or not redact(q)
+            or redact(q) != q.strip()
             or re.search(r"(?:\b\d[ ,.-]+){3}\d", q)
         ):
             return "[redacted]", None
@@ -179,9 +189,11 @@ class Numbers:
         for m in re.finditer(r"\b(?:hundred|thousand|lakh|crore|day|month|year)\b", q):
             if not re.search(r"\d\s*$", q[: m.start()]):
                 ambiguous = True
-        if ambiguous or self.retry and not values:
+        if ambiguous:
             self.retry = True
             return "", Reply(lang, "clarify", ASK[lang])
+        if not values:
+            self.retry = False
         if values and (
             self.retry or speech and (confidence is None or confidence < 0.85)
         ):

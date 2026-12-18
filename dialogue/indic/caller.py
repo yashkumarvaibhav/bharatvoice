@@ -68,26 +68,32 @@ def canonical(q, k, s, explicit):
         return "yes" if clean == YES[k] else "no"
     if PERSON.search(q) and not NEG.search(q):
         return "I want to speak to a human agent"
-    if s.labels:
+    if s.labels and not NEG.search(q) and not BLOCK.search(q):
+        if match := re.fullmatch(r"[^0-9]{0,28}(\d{4})[^0-9]{0,12}", clean):
+            return "ending " + match[1]
         for rx, word in [(FIRST, "first"), (SECOND, "second"), (THIRD, "third")]:
-            if rx.search(q) and not NEG.search(q) and not BLOCK.search(q):
+            if rx.search(q):
                 return word
-        if re.fullmatch(r"\d{4}", clean):
-            return "ending " + clean
+
     if REPEAT.fullmatch(clean):
         return "repeat that"
     if not any(c.isalpha() and not c.isascii() for c in q):
         return q
+    if NEG.search(q) and BLOCK.search(q):
+        return "cancel"
     if not SPECIAL.search(q) and not CREDIT.search(q):
-        if BLOCK.search(q) and DEBIT.search(q) and REQUEST.search(q):
-            if NEG.search(q):
-                return "cancel"
-            if not re.search(r"\d|\?|unblock", q) and bool(TEMP.search(q)) != bool(
-                PERM.search(q)
-            ):
-                return (
-                    "temporarily" if TEMP.search(q) else "permanently"
-                ) + " block my debit card"
+        if (
+            BLOCK.search(q)
+            and DEBIT.search(q)
+            and REQUEST.search(q)
+            and (
+                not re.search(r"\d|\?|unblock", q)
+                and bool(TEMP.search(q)) != bool(PERM.search(q))
+            )
+        ):
+            return (
+                "temporarily" if TEMP.search(q) else "permanently"
+            ) + " block my debit card"
         if (
             BALANCE.search(q)
             and MINE.search(q)
@@ -95,6 +101,19 @@ def canonical(q, k, s, explicit):
         ) and (ACCOUNT.search(q) or len(q.split()) <= 5):
             return "what is my savings account balance"
     translated = translate(s.provider, k, q) if s.product_model else None
+    if translated and re.search(
+        r"\b(?:block|unblock|disable|enable|deactivate|activate)\b",
+        translated,
+        re.IGNORECASE,
+    ):
+        # An English paraphrase cannot introduce a new block, discard a
+        # negation, or silently switch a credit request to a debit action.
+        if NEG.search(q):
+            return "cancel"
+        if CREDIT.search(q) and "credit" not in translated.lower():
+            return "UNAVAILABLE"
+        if re.search(r"\bblock\b", translated, re.IGNORECASE) and not BLOCK.search(q):
+            return "UNAVAILABLE"
     if translated == "REFUSE":
         return "another person's balance"
     return translated or "UNAVAILABLE"
