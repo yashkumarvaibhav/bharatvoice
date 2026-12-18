@@ -1,11 +1,19 @@
 """Typed personal read intents and bounded formatting of Control projections."""
 
 import re
-from datetime import date
-from decimal import Decimal, InvalidOperation
+from decimal import InvalidOperation
 
 from app.contracts import Entities
 from dialogue.answers import say
+from dialogue.personal_speech import (
+    choose,
+    day,
+    holdings,
+    listing,
+    schedule,
+    totals,
+)
+from dialogue.personal_speech import number as grouped
 from dialogue.questions import ACTION, PRIVATE, URGENT
 from dialogue.refusals import forbidden
 from dialogue.rewrite import product_terms
@@ -150,10 +158,10 @@ def formatted(lang, request, decision):
         return say(lang, "read", en, hi, mix)
 
     def number(key):
-        v = Decimal(str(fields.get(key)))
-        if not v.is_finite() or v < 0:
-            raise ValueError
-        return format(v, "f").removesuffix(".00")
+        return grouped(fields[key])
+
+    def spoken(text, team=None):
+        return say(lang, "read", text, text, text, team)
 
     try:
         if kind == "balances":
@@ -163,98 +171,64 @@ def formatted(lang, request, decision):
                     r"\d+(?:\.\d+)?", str(item["balance"])
                 ):
                     raise ValueError
-                values.append(f"{item['last4']} ₹{item['balance']}")
-            text = ", ".join(values)
-            return read(
-                "Account endings and balances. " + text,
-                "खातों के अंतिम अंक और बैलेंस। " + text,
-                "Account endings aur balances. " + text,
-            )
+                label = item["last4"]
+                value = grouped(item["balance"])
+                values.append(
+                    choose(
+                        lang,
+                        f"Your account ending {label} has ₹{value}.",
+                        f"{label} वाले खाते में ₹{value} हैं।",
+                        f"{label} wale account mein ₹{value} hain.",
+                    )
+                )
+            return spoken(" ".join(values))
         if kind == "secondary_balance":
             amount = number("balance")
             return say(
                 lang,
                 "read",
-                f"Second account ₹{amount}. Pending charges aren't on file.",
-                f"दूसरे खाते में ₹{amount}। लंबित शुल्क दर्ज नहीं हैं।",
-                f"Doosre account mein ₹{amount}. Pending charges record mein nahi hain.",
+                f"Your second account has ₹{amount}. I can't see any details of pending charges.",
+                f"दूसरे खाते में ₹{amount} हैं। लंबित शुल्क की जानकारी नहीं है।",
+                f"Doosre account mein ₹{amount} hain. Pending charges ki details nahi dikh rahi hain.",
                 "Accounts",
             )
         if kind == "products":
-
-            def masked(label):
-                if not isinstance(label, str) or not re.fullmatch("[0-9]{4}", label):
-                    raise ValueError
-                return label
-
-            lines = []
-            for label, name in fields["savings"]:
-                if not re.fullmatch("[A-Za-z &-]{2,48}", name):
-                    raise ValueError
-                lines.append(f"{name} savings {masked(label)}")
-            if fields["fd"]:
-                lines.append("FD")
-            if fields["loan"]:
-                lines.append("loan")
-            lines.extend("debit card " + masked(v) for v in fields["debit"])
-            if fields["credit"]:
-                lines.append("credit card " + masked(fields["credit"]))
-            text = ", ".join(lines)
-            return read(
-                f"Recorded holdings, last four only. {text}.",
-                f"दर्ज उत्पाद, सिर्फ अंतिम अंक। {text}।",
-                f"Recorded holdings, sirf last four. {text}.",
-            )
+            return spoken(holdings(fields, lang))
         if kind in {"deposits", "deposits_loans", "masked_summary"}:
-            values = ["Savings + FD ₹" + number("recorded_deposits")]
-            if kind != "deposits" and fields.get("loan_balance") is not None:
-                values.append("Loan ₹" + number("loan_balance"))
-            if kind == "masked_summary" and fields.get("cc_outstanding") is not None:
-                values.append("Credit card outstanding ₹" + number("cc_outstanding"))
-            text = ". ".join(values)
-            return say(
-                lang,
-                "read",
-                f"Recorded amounts only. {text}.",
-                f"सिर्फ दर्ज रकम। {text}।",
-                f"Sirf recorded amounts. {text}.",
-                "Accounts" if decision.gaps else None,
-            )
+            return spoken(totals(fields, lang), "Accounts" if decision.gaps else None)
         if kind == "largest":
             value = number("balance")
             if not re.fullmatch("[0-9]{4}", fields["last4"]):
                 raise ValueError
-            text = f"{fields['last4']} ₹{value}"
+            label = fields["last4"]
             return say(
                 lang,
                 "read",
-                f"Highest savings balance, ending {text}. Loan ranking isn't recorded.",
-                f"सबसे अधिक बचत {text}। लोन की रैंकिंग दर्ज नहीं है।",
-                f"Sabse zyada savings {text}. Loan ranking record mein nahi hai.",
+                f"Your highest savings balance is ₹{value}, in the account ending {label}. I can't rank individual loans.",
+                f"{label} वाले बचत खाते में सबसे ज़्यादा पैसे हैं, ₹{value}। अलग-अलग लोन की जानकारी नहीं है।",
+                f"{label} wale account mein sabse zyada savings hain, ₹{value}. Alag alag loans ki details nahi hain.",
                 "Loans",
             )
         if kind == "upcoming":
-            names = {
-                "emi_due": "EMI",
-                "fd_maturity": "FD maturity",
-                "cc_due": "Credit card",
-            }
-            dates = ", ".join(
-                f"{names[k]} {date.fromisoformat(str(v))}"
-                for k, v in fields["recorded_dates"].items()
+            dates = " ".join(
+                schedule(lang, k, v) for k, v in fields["recorded_dates"].items()
             )
-            return say(
-                lang,
-                "read",
-                "Next seven days. "
-                + (dates or "No matching dates on file")
-                + ". Other schedules unavailable.",
-                "अगले सात दिन। "
-                + (dates or "कोई तारीख दर्ज नहीं")
-                + "। बाकी भुगतान की जानकारी नहीं है।",
-                "Agle saat din. "
-                + (dates or "Koi date nahi mili")
-                + ". Baaki schedule available nahi hai.",
+            return spoken(
+                (
+                    dates
+                    or choose(
+                        lang,
+                        "I can't see any dates coming up in the next seven days.",
+                        "अगले सात दिनों में कोई तारीख दर्ज नहीं है।",
+                        "Agle saat din mein koi date nahi dikh rahi.",
+                    )
+                )
+                + choose(
+                    lang,
+                    " I can't check other scheduled payments.",
+                    " बाकी भुगतानों की जानकारी नहीं है।",
+                    " Baaki payments ka schedule nahi dikh raha.",
+                ),
                 "Accounts",
             )
         if kind in {"cc_payment", "cc_dues", "cc_available"}:
@@ -264,82 +238,88 @@ def formatted(lang, request, decision):
                 return say(
                     lang,
                     "read",
-                    f"Assigned limit ₹{limit}. Outstanding ₹{value}. Usable limit isn't on file.",
-                    f"तय सीमा ₹{limit}। बकाया ₹{value}। उपलब्ध सीमा दर्ज नहीं है।",
-                    f"Assigned limit ₹{limit}. Outstanding ₹{value}. Usable limit record mein nahi hai.",
+                    f"Your assigned limit is ₹{limit} and your outstanding balance is ₹{value}. I can't see your available limit.",
+                    f"आपकी सीमा ₹{limit} है और ₹{value} बकाया हैं। उपलब्ध सीमा दर्ज नहीं है।",
+                    f"Aapki limit ₹{limit} hai aur ₹{value} baaki hain. Available limit nahi dikh rahi.",
                     "Cards",
                 )
-            when = (
-                date.fromisoformat(str(fields["cc_due"]))
+            due = (
+                schedule(lang, "cc_due", fields["cc_due"])
                 if fields.get("cc_due")
                 and "inconsistent_credit_dates" not in decision.gaps
-                else None
+                else choose(
+                    lang,
+                    "I can't confirm the due date.",
+                    "भुगतान की तारीख की पुष्टि नहीं हो पाई।",
+                    "Due date confirm nahi ho paayi.",
+                )
             )
             return say(
                 lang,
                 "read",
-                f"Credit card outstanding ₹{value}. "
-                + (f"Due date {when}." if when else "Due date unavailable.")
-                + " Statement total and minimum due aren't on file.",
-                f"क्रेडिट कार्ड का बकाया ₹{value}। "
-                + (f"देय तारीख {when}।" if when else "देय तारीख उपलब्ध नहीं है।")
-                + " बिल की कुल और न्यूनतम राशि दर्ज नहीं हैं।",
-                f"Credit card outstanding ₹{value}. "
-                + (f"Due date {when}." if when else "Due date unavailable.")
-                + " Statement total aur minimum due record mein nahi hain.",
+                f"Your credit card outstanding balance is ₹{value}. {due} I can't see the statement total or minimum due.",
+                f"आपके क्रेडिट कार्ड पर ₹{value} बाकी हैं। {due} बिल की कुल और न्यूनतम राशि दर्ज नहीं हैं।",
+                f"Aapke credit card par ₹{value} baaki hain. {due} Statement total aur minimum due nahi dikh rahe hain.",
                 "Cards",
             )
-        if kind in {
-            "fd_summary",
-            "fd_rate",
-            "loan_outstanding",
-        }:
-            key, label, unit = {
-                "fd_summary": ("fd_balance", "FD balance", "₹"),
-                "fd_rate": ("fd_rate_pct", "FD interest rate", "%"),
-                "loan_outstanding": ("loan_balance", "Loan outstanding", "₹"),
-            }[kind]
-            value = number(key)
-            amount = unit + value if unit == "₹" else value + unit
+        if kind == "fd_summary":
+            amount = number("fd_balance")
             return read(
-                f"Your recorded {label} is {amount}.",
-                f"आपका दर्ज {label} {amount} है।",
-                f"Aapka recorded {label} {amount} hai.",
+                f"Your fixed deposit balance is ₹{amount}.",
+                f"आपकी एफडी में ₹{amount} हैं।",
+                f"Aapki FD mein ₹{amount} hain.",
             )
-        if kind == "emi_funding":
+        if kind == "fd_rate":
+            rate = number("fd_rate_pct")
+            return read(
+                f"Your fixed deposit earns {rate}% interest.",
+                f"आपकी एफडी की ब्याज दर {rate}% है।",
+                f"Aapki FD ka interest rate {rate}% hai.",
+            )
+        if kind == "loan_outstanding":
+            amount = number("loan_balance")
+            return read(
+                f"Your outstanding loan balance is ₹{amount}.",
+                f"आपके लोन पर ₹{amount} बाकी हैं।",
+                f"Aapke loan par ₹{amount} baaki hain.",
+            )
+        if kind in {"emi_due", "emi_funding"} and "emi_amount" in fields:
             amount = number("emi_amount")
-            when = date.fromisoformat(str(fields["emi_due"]))
-            return say(
+            when = day(fields["emi_due"], lang)
+            sentence = choose(
                 lang,
-                "read",
-                f"EMI ₹{amount} due {when}. Settlement cannot be guaranteed.",
-                f"ईएमआई ₹{amount}, तारीख {when}। भुगतान की गारंटी नहीं है।",
-                f"EMI ₹{amount} due {when}. Payment guarantee nahi hai.",
-                "Loans",
+                f"Your EMI of ₹{amount} is scheduled for {when}.",
+                f"आपकी ₹{amount} की किस्त की तारीख {when} है।",
+                f"Aapki ₹{amount} ki EMI {when} ko due hai.",
             )
-        if kind == "emi_due" and "emi_amount" in fields:
-            amount = number("emi_amount")
-            when = date.fromisoformat(str(fields["emi_due"]))
-            return read(
-                f"Your EMI is ₹{amount}, due on {when}.",
-                f"आपकी ईएमआई ₹{amount} है, तारीख {when} है।",
-                f"Aapki EMI ₹{amount} hai, due date {when} hai.",
-            )
+            if kind == "emi_funding":
+                return spoken(
+                    sentence
+                    + choose(
+                        lang,
+                        " I can't guarantee that the payment will go through.",
+                        " भुगतान की गारंटी नहीं दे सकती।",
+                        " Payment ki guarantee nahi de sakti.",
+                    ),
+                    "Loans",
+                )
+            return spoken(sentence)
         if kind == "emi_counts":
             paid, left = number("emis_paid"), number("emis_left")
             return read(
-                f"{paid} EMIs paid, {left} remaining.",
-                f"{paid} किस्तें दी गई हैं, {left} बाकी हैं।",
-                f"{paid} EMIs paid hain, {left} baaki hain.",
+                f"You've paid {paid} EMIs and have {left} remaining.",
+                f"आपने {paid} किस्तें भर दी हैं और {left} बाकी हैं।",
+                f"Aapne {paid} EMIs bhar di hain aur {left} baaki hain.",
             )
         if kind == "statement":
-            when = date.fromisoformat(str(fields["cc_bill"]))
-            return say(
-                lang,
-                "read",
-                f"Recorded bill date {when}. Earlier payments aren't on file.",
-                f"बिल की तारीख {when} है। पिछला भुगतान दर्ज नहीं है।",
-                f"Bill date {when} hai. Previous payment record mein nahi hai.",
+            return spoken(
+                schedule(lang, "cc_bill", fields["cc_bill"])
+                + choose(
+                    lang,
+                    " I can't see earlier payments.",
+                    " पिछले भुगतान की जानकारी नहीं है।",
+                    " Pichhli payments nahi dikh rahi hain.",
+                ),
                 "Cards",
             )
         if kind == "account_type" and re.fullmatch(
@@ -360,33 +340,56 @@ def formatted(lang, request, decision):
                 "PERMANENT",
                 "UNBLOCKED",
             }:
-                state = fields["block_state"]
-                return read(
-                    f"Debit card ending {label}, block status {state}.",
-                    f"डेबिट कार्ड के आखिरी चार अंक {label} हैं, ब्लॉक स्थिति {state}।",
-                    f"Debit card ke last four {label} hain, block status {state}.",
+                state = choose(
+                    lang,
+                    *{
+                        "TEMPORARY": (
+                            "temporarily blocked",
+                            "कुछ समय के लिए ब्लॉक है",
+                            "temporarily blocked hai",
+                        ),
+                        "PERMANENT": (
+                            "permanently blocked",
+                            "स्थायी रूप से ब्लॉक है",
+                            "permanently blocked hai",
+                        ),
+                        "UNBLOCKED": ("unblocked", "ब्लॉक नहीं है", "block nahi hai"),
+                    }[fields["block_state"]],
                 )
-            flags = [
-                f"{channel.upper()} {'enabled' if fields[channel] else 'disabled'}"
-                for channel in ("pos", "atm", "ecom")
-                if type(fields.get(channel)) is bool
-            ]
+                return read(
+                    f"Your debit card ending {label} is {state}.",
+                    f"{label} वाला डेबिट कार्ड {state}।",
+                    f"{label} wala debit card {state}.",
+                )
+            flags = []
+            for channel in ("pos", "atm", "ecom"):
+                if type(fields.get(channel)) is bool:
+                    status = (
+                        choose(lang, "enabled", "चालू", "on")
+                        if fields[channel]
+                        else choose(lang, "disabled", "बंद", "off")
+                    )
+                    flags.append(f"{channel.upper()} {status}")
             if flags:
-                text = ", ".join(flags)
+                text = listing(flags, lang)
+                sentence = choose(
+                    lang,
+                    f"Your debit card ending {label} has {text}.",
+                    f"डेबिट कार्ड {label} पर {text} है।",
+                    f"Debit card {label} par {text} hai.",
+                )
                 if kind == "pos_status":
-                    return say(
-                        lang,
-                        "read",
-                        f"Debit card ending {label}. {text}. Decline reason unavailable.",
-                        f"डेबिट कार्ड {label}। {text}। वजह दर्ज नहीं है।",
-                        f"Debit card {label}. {text}. Decline reason nahi hai.",
+                    return spoken(
+                        sentence
+                        + choose(
+                            lang,
+                            " I can't see why the payment was declined.",
+                            " भुगतान रुकने की वजह दर्ज नहीं है।",
+                            " Payment decline hone ki wajah nahi dikh rahi.",
+                        ),
                         "Cards",
                     )
-                return read(
-                    f"Debit card ending {label}: {text}.",
-                    f"डेबिट कार्ड {label} पर {text}।",
-                    f"Debit card {label} par {text}.",
-                )
+                return spoken(sentence)
     except (ValueError, TypeError, KeyError, InvalidOperation, IndexError):
         return None
     return None

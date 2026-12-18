@@ -354,7 +354,7 @@ def test_ordered_queue_survives_retry_and_lost_session_slot(caller, monkeypatch)
         final = call.step(call.cursor, "verify", caller.entry.code)
         assert final["kind"] == "acknowledged" and final["team"] == "Payments"
         assert (
-            final["text"].index("FD balance")
+            final["text"].index("fixed deposit balance")
             < final["text"].index("EMI")
             < final["text"].index("cooling period")
         )

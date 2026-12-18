@@ -31,10 +31,36 @@ class Stock:
 def spoken_numbers(text, language):
     # Read labels digit by digit and keep monetary amounts whole.
     unit = {"en": "rupees", "hi": "रुपये", "hinglish": "रुपये"}[language]
+    import calendar
+
+    from dialogue.personal_speech import HINDI_MONTHS
+
+    def speak(m):
+        if m[2]:
+            return m[2]
+        if not m[1]:
+            return " ".join(m[0])
+        value = m[1].replace(",", "")
+        if language == "en" and "," in m[1]:
+            whole, dot, fraction = value.partition(".")
+            remaining = int(whole)
+            words = []
+            for magnitude, name in (
+                (10000000, "crore"),
+                (100000, "lakh"),
+                (1000, "thousand"),
+            ):
+                n, remaining = divmod(remaining, magnitude)
+                if n:
+                    words.append(f"{n} {name}")
+            if remaining or dot or not words:
+                words.append(f"{remaining}{dot}{fraction}")
+            value = " ".join(words)
+        return f"{value} {unit}"
+
+    months = "|".join([*calendar.month_name[1:], *HINDI_MONTHS[1:]])
     return re.sub(
-        r"₹(\d[\d,]*(?:\.\d+)?)|\d+",
-        lambda m: f"{m[1].replace(',', '')} {unit}" if m[1] else " ".join(m[0]),
-        text,
+        rf"₹(\d+(?:,\d+)*(?:\.\d+)?)|(\d{{1,2}} (?:{months}) \d{{4}})|\d+", speak, text
     )
 
 

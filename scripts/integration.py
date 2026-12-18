@@ -102,7 +102,9 @@ def check(db, call, name, view):
               WHERE customer_id=%s AND slot=1""",
             (call.ids["customer_id"],),
         ).fetchone()
-        assert view["text"] == f"Account ending {label} has ₹{balance}."
+        assert (
+            view["text"].replace(",", "") == f"Account ending {label} has ₹{balance}."
+        )
         assert pairs.index(("verification_result", "VERIFIED")) < pairs.index(
             ("bank_call", "balance")
         )

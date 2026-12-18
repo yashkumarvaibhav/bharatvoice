@@ -269,6 +269,26 @@ def relationship(q, today):
 
     if not (PRIVATE.search(q) or re.search(r"give me|tell me|milakar|मिलाकर|कुल|मुझे", q)):
         return
+    families = sum(
+        bool(re.search(pattern, q))
+        for pattern in (
+            r"accounts?|savings?|खात|बचत",
+            r"\bfds?\b|deposits?|एफडी|जमा",
+            r"loans?|लोन|ऋण",
+            r"cards?|कार्ड",
+        )
+    )
+    if (
+        families >= 2
+        and re.search(
+            r"which|what .*have|list|do i (?:have|hold)|कौन|kaun|kons[ae]|किन", q
+        )
+        and not re.search(
+            r"balance|amount|total|due|status|rate|interest|fees?|charges?|बैलेंस|कुल|ब्याज|शुल्क",
+            q,
+        )
+    ):
+        return Request(intent="products")
     if re.search(r"inactive|dormant|निष्क्रिय", q):
         return Request(intent="inactive")
     if re.search(
@@ -298,7 +318,8 @@ def relationship(q, today):
         re.search(r"savings?|बचत", q)
         and re.search(r"\bfds?\b|fixed deposits?|सावधि|एफडी", q)
         and re.search(
-            r"combined|total|across|together|मिलाकर|कुल|jod|milake|mila ?kar", q
+            r"combined|total|across|together|add |मिलाकर|जोड़|कुल|jod|mila ?ke|mila ?kar",
+            q,
         )
     ):
         return Request(

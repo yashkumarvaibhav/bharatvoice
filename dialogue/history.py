@@ -8,6 +8,7 @@ from decimal import Decimal, InvalidOperation
 from app.contracts import Entities
 from dialogue.amounts import STRICT, WEEK, mention
 from dialogue.answers import say
+from dialogue.personal_speech import HINDI_MONTHS, choose, day, listing, number
 from dialogue.session import Request
 
 MONTHS = {
@@ -15,21 +16,7 @@ MONTHS = {
     for names in (
         calendar.month_name,
         calendar.month_abbr,
-        [
-            "x",
-            "जनवरी",
-            "फरवरी",
-            "मार्च",
-            "अप्रैल",
-            "मई",
-            "जून",
-            "जुलाई",
-            "अगस्त",
-            "सितंबर",
-            "अक्टूबर",
-            "नवंबर",
-            "दिसंबर",
-        ],
+        HINDI_MONTHS,
     )
     for i, m in enumerate(names)
     if i
@@ -272,14 +259,17 @@ def lookup(q, today, slot, label):
             intent="upi_total",
             entities=Entities(**target, start=start or date.min, end=end or today),
         )
-    if latest and not (category or amount or start):
         # Unknown modifiers (for example a payee name) must not turn
         # a constrained request into an unqualified latest-row read.
-        if re.search(
+    if (
+        latest
+        and not (category or amount or start)
+        and re.search(
             r"\b(?!(?:last|recent|latest|credit|debit|a|the|my|account|savings|saving|incoming|outgoing|credited|debited|card|cash|which|what|was|that|only|me|mera|meri|mere|ka|ki)\b)[a-z]+ (?:transaction|debit|credit)\b",
             q,
-        ):
-            return Request(intent="history_details")
+        )
+    ):
+        return Request(intent="history_details")
     if latest and debit and not (amount or category or start):
         return Request(intent="last_debit", entities=Entities(**target))
     # "last seven days" describes a window, not a request for a single row.
@@ -371,18 +361,28 @@ def response(lang, request, decision):
         return say(
             lang,
             "read",
-            "No match on the dates recorded. This history is incomplete.",
-            "दर्ज तारीखों पर कोई मिलान नहीं मिला। रिकॉर्ड अधूरे हैं।",
-            "Recorded dates par match nahi mila. History incomplete hai.",
+            "I can't see a matching transaction in your recent history. I can only check the transactions on file.",
+            "हाल के लेनदेन में ऐसा कोई रिकॉर्ड नहीं दिख रहा। मेरे पास पूरी जानकारी नहीं है।",
+            "Recent transactions mein aisa koi record nahi dikh raha. Mere paas poori history nahi hai.",
             team,
         )
     try:
         if kind.startswith("salary_"):
-            data = "Salary Credit " + ", ".join(
-                str(date.fromisoformat(str(d))) for d in f["dates"]
+            dates = listing([day(d, lang) for d in f["dates"]], lang)
+            data = choose(
+                lang,
+                f"Your salary was credited on {dates}.",
+                f"आपका वेतन {dates} को जमा हुआ।",
+                f"Aapki salary {dates} ko credit hui.",
             )
         elif kind == "upi_total":
-            data = f"UPI debit ₹{int(f['recorded_upi_debits'])}"
+            total = number(f["recorded_upi_debits"])
+            data = choose(
+                lang,
+                f"Your recorded UPI payments total ₹{total}.",
+                f"दर्ज यूपीआई भुगतानों का कुल ₹{total} है।",
+                f"Record ke mutabik aapne UPI se ₹{total} kharch kiye.",
+            )
         else:
             rows = f["transactions"]
             if kind == "transactions" and not (
@@ -397,7 +397,7 @@ def response(lang, request, decision):
                 return response(lang, Request(intent="history_details"), decision)
             lines = []
             for row in rows:
-                when = date.fromisoformat(str(row["txn_date"]))
+                when = day(row["txn_date"], lang)
                 amount = Decimal(str(row["amount"]))
                 desc, direction = row["description"], row["txn_type"]
                 if (
@@ -407,10 +407,25 @@ def response(lang, request, decision):
                     or amount < 0
                 ):
                     return None
-                lines.append(f"{when}, {direction}, {desc}, ₹{amount}")
+                amount = number(amount)
+                incoming = direction == "Credit"
+                verb = choose(
+                    lang,
+                    "credited to" if incoming else "debited from",
+                    "जमा हुए" if incoming else "कटे",
+                    "credit hue" if incoming else "debit hue",
+                )
+                lines.append(
+                    choose(
+                        lang,
+                        f"On {when}, ₹{amount} was {verb} your account for {desc}.",
+                        f"{when} को {desc} के लिए ₹{amount} {verb}।",
+                        f"{when} ko {desc} ke liye ₹{amount} {verb}.",
+                    )
+                )
             if not lines:
                 return None
-            data = ". ".join(lines)
+            data = " ".join(lines)
             if (
                 kind == "last_debit"
                 or e.latest
@@ -422,9 +437,9 @@ def response(lang, request, decision):
         return say(
             lang,
             "read",
-            f"In the available records, {data}. History is incomplete.",
-            f"उपलब्ध रिकॉर्ड में {data}। रिकॉर्ड अधूरे हैं।",
-            f"Available records mein {data}. History incomplete hai.",
+            f"{data} I can only see your recent transactions.",
+            f"{data} मुझे सिर्फ़ हाल के लेनदेन दिखते हैं।",
+            f"{data} Mujhe sirf recent transactions dikh rahe hain.",
             team,
         )
     except (ValueError, TypeError, KeyError, InvalidOperation):

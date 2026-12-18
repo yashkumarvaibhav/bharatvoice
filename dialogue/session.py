@@ -1424,7 +1424,9 @@ class Session:
             ):
                 label = f["last4"]
                 self.active = Request(intent="balance", entities=Entities(last4=label))
-                amount = f["balance"]
+                from dialogue.personal_speech import number
+
+                amount = number(f["balance"])
                 return self.say(
                     "read",
                     f"Account ending {label} has ₹{amount}.",
@@ -1457,16 +1459,14 @@ class Session:
                     value = date.fromisoformat(str(f.get(key)))
                 except ValueError:
                     return self.offer("Customer Support")
-                name = {
-                    "fd_maturity": "FD maturity",
-                    "cc_due": "Credit card due",
-                    "emi_due": "EMI due",
-                }[key]
+                from dialogue.personal_speech import schedule
+
+                text = schedule(self.language, key, value)
                 return self.say(
                     "read",
-                    f"{name} on {value}.",
-                    f"{name} की तारीख {value} है।",
-                    f"{name} ki date {value} hai.",
+                    text,
+                    text,
+                    text,
                     "Loans" if request.intent == "emi_funding" else None,
                 )
         if request.intent.startswith("cc_") or request.intent == "statement":

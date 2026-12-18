@@ -394,7 +394,9 @@ def test_read_omitted_from_mixed_turn(call, caller, monkeypatch):
     assert first["kind"] == "verify" and not first["team"]
     last = call.step(call.cursor, "verify", caller.entry.code)
     assert last["kind"] == "acknowledged" and last["team"] == "Disputes"
-    assert last["text"].index("Credit card due") < last["text"].index("Disputes")
+    assert last["text"].index("due date on your credit card") < last["text"].index(
+        "Disputes"
+    )
 
 
 @pytest.mark.parametrize(

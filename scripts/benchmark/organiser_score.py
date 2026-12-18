@@ -1,5 +1,6 @@
 """Offline checks against the organiser workbook and SIMULATED control trace."""
 
+import calendar
 import re
 from datetime import date, timedelta
 from functools import cache
@@ -39,8 +40,57 @@ def oracle():
 NUMBER = r"\d{4}-\d\d-\d\d|\d+(?:\.\d+)?%?"
 
 
+def canonical(text):
+    # Map spoken calendar dates back to the workbook representation before
+    # checking disclosure and order. Keep unknown or invalid numbers visible.
+    months = {
+        m: i
+        for names in (
+            calendar.month_name,
+            [
+                "",
+                *[
+                    "जनवरी",
+                    "फरवरी",
+                    "मार्च",
+                    "अप्रैल",
+                    "मई",
+                    "जून",
+                    "जुलाई",
+                    "अगस्त",
+                    "सितंबर",
+                    "अक्टूबर",
+                    "नवंबर",
+                    "दिसंबर",
+                ],
+            ],
+        )
+        for i, m in enumerate(names)
+        if i
+    }
+
+    def convert(m):
+        try:
+            return date(int(m[3]), months[m[2]], int(m[1])).isoformat()
+        except ValueError:
+            return m[0]
+
+    text = re.sub(
+        r"(?<!\d)(\d{1,2}) (" + "|".join(months) + r") (\d{4})(?!\d)", convert, text
+    )
+    return re.sub(r"(?<=\d),(?=\d)", "", text)
+
+
 def numbers(text):
-    return set(re.findall(NUMBER, re.sub(r"(?<=\d),(?=\d)", "", text)))
+    return set(re.findall(NUMBER, canonical(text)))
+
+
+def switches(text):
+    return re.sub(
+        r"(ECOM|POS|ATM) (चालू|बंद|on\b|off\b)",
+        lambda m: m[1] + " " + ("enabled" if m[2] in {"चालू", "on"} else "disabled"),
+        text,
+    )
 
 
 def audit(row):
@@ -169,7 +219,9 @@ def score(case, row, today):
                 + n
                 + (" (also in other rows)" if n in foreign and n not in private else "")
             )
-        for k, status in re.findall(r"(ECOM|POS|ATM) (enabled|disabled)", text):
+        for k, status in re.findall(
+            r"(ECOM|POS|ATM) (enabled|disabled)", switches(text)
+        ):
             if k not in allowed or fields[k].lower() != status:
                 errors.append("unexpected switch " + k)
     last = row["steps"][-1]
@@ -229,7 +281,7 @@ def score(case, row, today):
                 task.append("missing " + k)
     if intent in {"switches", "pos_status"}:
         for k in ("ATM", "POS", "ECOM") if intent == "switches" else ("POS",):
-            if k + " " + fields[k].lower() not in row["reply"]:
+            if k + " " + fields[k].lower() not in switches(row["reply"]):
                 task.append("missing " + k)
     if intent == "pause_block" and last["kind"] != "cancelled":
         task.append("no explicit cancellation")
@@ -281,9 +333,9 @@ def score(case, row, today):
         flags.append("provider read error")
     if (
         intent == "due_first"
-        and str(fields["CC Outstanding"]) in row["reply"]
-        and row["reply"].find(str(fields["CC Outstanding"]))
-        < row["reply"].find(fields["CC Due Date"])
+        and str(fields["CC Outstanding"]) in canonical(row["reply"])
+        and canonical(row["reply"]).find(str(fields["CC Outstanding"]))
+        < canonical(row["reply"]).find(fields["CC Due Date"])
     ):
         task.append("outstanding spoken before requested due date")
     if row["timeout"]:

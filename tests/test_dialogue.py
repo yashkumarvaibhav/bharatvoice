@@ -188,7 +188,9 @@ def test_j2(caller):
     first = s.labels[0]
     a = s.turn("The first one. Can we switch to English?")
     assert a.kind == "read" and a.language == "en" and first in a.text
-    assert str(caller.propose("balance", slot=1).fields["balance"]) in a.text
+    assert str(caller.propose("balance", slot=1).fields["balance"]) in a.text.replace(
+        ",", ""
+    )
 
 
 @pytest.mark.parametrize(

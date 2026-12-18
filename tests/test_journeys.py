@@ -1,6 +1,7 @@
 import pytest
 
 from control.local import LocalCall
+from dialogue.personal_speech import day, number
 
 
 @pytest.fixture
@@ -21,16 +22,16 @@ def ask(caller):
 
 def test_history(ask):
     assert "₹786" in ask("Latest credit in my savings account")["text"]
-    assert "₹2219" in ask("List debit transactions on July 13 for ₹2219")["text"]
+    assert "₹2,219" in ask("List debit transactions on July 13 for ₹2219")["text"]
     for q in [
         "Debit transactions on 14 July for ₹2219",
         "Any refund on July 13 for ₹2219?",
         "Salary credited in April?",
     ]:
         result = ask(q)
-        assert "No match" in result["text"] and result["team"]
-    assert "₹15672" in ask("Credit transactions in January")["text"]
-    assert "₹90029" in ask("Show transactions above ₹8000 in July")["text"]
+        assert "matching transaction" in result["text"] and result["team"]
+    assert "₹15,672" in ask("Credit transactions in January")["text"]
+    assert "₹90,029" in ask("Show transactions above ₹8000 in July")["text"]
     assert ask("Has the merchant payment succeeded?")["team"] == "Payments"
 
 
@@ -91,11 +92,13 @@ def test_uncertain_card(ask):
 
 def test_relationship_scope(ask, verified):
     overview = ask("List my holdings")["text"]
-    assert all(x in overview for x in ("savings", "FD", "loan", "3257", "0106"))
+    assert all(
+        x in overview for x in ("savings", "fixed deposit", "loan", "3257", "0106")
+    )
     total = verified.propose("deposits").fields["recorded_deposits"]
-    assert str(total) in ask("My total deposits please")["text"]
+    assert number(total) in ask("My total deposits please")["text"]
     summary = ask("My financial overview, without full account numbers")
-    assert str(total) in summary["text"] and "3257" not in summary["text"]
+    assert number(total) in summary["text"] and "3257" not in summary["text"]
     assert "2027" not in ask("Any of my bills due next seven days?")["text"]
 
 
@@ -126,15 +129,15 @@ def test_card_dues(ask, verified):
     result = ask("My credit card dues, please")
     fields = verified.propose("cc_dues").fields
     assert result["team"] == "Cards"
-    for k in ("cc_outstanding", "cc_due"):
-        assert str(fields[k]) in result["text"]
+    assert number(fields["cc_outstanding"]) in result["text"]
+    assert day(fields["cc_due"], "en") in result["text"]
     assert "minimum" in result["text"]
 
 
 def test_target_and_priority(ask, verified):
     due = verified.propose("due_first").fields["cc_due"]
     r = ask("My credit card balance, actually due date first please")
-    assert str(due) in r["text"] and "₹" not in r["text"]
+    assert day(due, "en") in r["text"] and "₹" not in r["text"]
     r = ask("Savings account ending 0001, sorry ending 9999 balance")
     assert r["kind"] == "clarify" and all(x in r["text"] for x in ("0001", "0002"))
     assert "9999" not in r["text"]
@@ -198,8 +201,8 @@ def test_merchant_candidate_is_not_a_receipt(ask):
             and "Bluebird" not in view["text"]
             and view["team"] == "Payments"
         )
-    assert "₹7884" in ask("Latest ATM withdrawal")["text"]
-    assert "₹9775" in ask("Last dividend credit")["text"]
+    assert "₹7,884" in ask("Latest ATM withdrawal")["text"]
+    assert "₹9,775" in ask("Last dividend credit")["text"]
 
 
 def test_round_shares_one_writer_ledger():
@@ -293,7 +296,7 @@ def test_rank_and_early_access_are_distinct(ask):
 )
 def test_directions(ask, incoming, outgoing):
     assert "₹786" in ask(incoming)["text"]
-    assert "Debit" in ask(outgoing)["text"]
+    assert "debited" in ask(outgoing)["text"]
     assert "₹" not in ask("Latest UPI credit")["text"]
     assert "₹" not in ask("Latest debit of ₹786")["text"]
     assert "₹" not in ask("My last café payment")["text"]
@@ -303,11 +306,12 @@ def test_composed_filters(ask):
     assert "₹" not in ask("Last ATM debit of ₹737 in July")["text"]
     assert "₹" not in ask("Show my IMPS credits above ₹500 in October")["text"]
     assert "₹" not in ask("My last payment to a cafe for ₹737")["text"]
-    assert "₹2219" in ask("My UPI debit on 13 July 2026 for ₹2219")["text"]
+    assert "₹2,219" in ask("My UPI debit on 13 July 2026 for ₹2219")["text"]
 
 
 def test_year_end_calendar(monkeypatch, db, verified):
     from datetime import date
+
     from app.calendar import as_of
     from dialogue.history import period
     from dialogue.personal import relationship
@@ -334,3 +338,39 @@ def test_year_end_calendar(monkeypatch, db, verified):
         == {}
     )
     assert verified.propose("due_first").fields["cc_due"] == date(2026, 12, 15)
+
+
+@pytest.mark.parametrize(
+    ("language", "expected"),
+    [
+        ("en", "15 December 2026"),
+        ("hi", "15 दिसंबर 2026"),
+        ("hinglish", "15 December 2026"),
+    ],
+)
+def test_spoken_amounts_and_dates(ask, language, expected):
+    from scripts.benchmark.organiser_score import numbers
+
+    ask.call.session.language = language
+    assert number("3723541.00") == "37,23,541"
+    assert number("12345678.50") == "1,23,45,678.50"
+    assert day("2026-12-15", language) == expected
+    assert numbers(f"₹37,23,541 {expected}") == {"3723541", "2026-12-15"}
+    summary = ask("Which accounts, deposits, loans and cards do I have?")
+    assert not summary["team"] and all(
+        label in summary["text"] for label in ["0001", "0002", "3257", "0106"]
+    )
+    assert "₹37,23,541" in ask("My total deposits")["text"]
+    assert expected in ask("When is my credit card payment due?")["text"]
+
+
+def test_local_voice_groups_and_calendar():
+    from voice.offline import spoken_numbers
+
+    assert (
+        spoken_numbers("₹37,23,541 on 15 December 2026", "en")
+        == "37 lakh 23 thousand 541 rupees on 15 December 2026"
+    )
+    assert (
+        spoken_numbers("15 दिसंबर 2026 को ₹5,000", "hi") == "15 दिसंबर 2026 को 5000 रुपये"
+    )
