@@ -156,19 +156,26 @@ class LocalCall:
             return None
         if change := accessibility.match(text, accessibility.SLOW):
             table = accessibility.SLOW
-            cue, self.slow = change
+            slow, simple = change[1], self.simple
         elif change := accessibility.match(text, accessibility.SIMPLE):
             table = accessibility.SIMPLE
-            cue, self.simple = change
+            slow, simple = self.slow, change[1]
         else:
             return None
+        cue, enabled = change
+        self.control._audit(
+            self.ids["call_id"],
+            "accessibility",
+            f"slow={int(slow)} simple={int(simple)}",
+        )
+        self.slow, self.simple = slow, simple
         s = self.session
         if self.first_words and s.language == "en" and cue != "en":
             s.language = cue
         self.first_words = False
         s.detected = None
         self.regional.language = s.language if s.language in REGIONAL else None
-        message = table[s.language][2 if change[1] else 3]
+        message = table[s.language][2 if enabled else 3]
         # Keep outstanding selections and clarification context intact.
         phase = self.phase
         view = self.view(Reply(s.language, "language", message), include_plan=False)

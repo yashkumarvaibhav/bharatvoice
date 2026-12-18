@@ -1,5 +1,7 @@
 # Requirement coverage
 
+[10b](reports/10b-accessibility.md) covers accessibility bonus B3, T1–T3 and M7 with [call preferences](../tests/test_accessibility.py), [speech](../tests/test_gnani.py), [writer checks](../tests/test_live_correctness.py) and [default parity](../tests/test_legacy_languages.py).
+
 [10a](reports/10a-languages.md) covers T1–T6, M1–M6, G1–G5 and E1–E2 with [regional selection](../tests/test_languages.py), [quantities](../tests/test_indic_numbers.py), [SIMULATED controls](../tests/test_regional_control.py) and [legacy prompt and reply checks](../tests/test_legacy_languages.py). Fix 1 adds the Marathi first-turn guard and [SIMULATED call screens](reports/10a-sheet.jpg) for T2 and M1.
 
 [11c Fix 1](reports/07z-organiser-cases.md#11c-fix-1) covers T3, TC8 and E2 with [general-path questions](../tests/fixtures/general_11c.jsonl), [coverage and availability checks](../tests/test_table_speech.py) and [paired replay results](../bench/results-11c/fix1.json).

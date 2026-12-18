@@ -78,3 +78,22 @@ def test_simple(call, lang):
     assert call.speech(call.cursor, off.split("|")[0])["text"] == normal
     assert not call.simple and call.slow
     assert not access.simple_answers.get()
+
+
+def test_audit_transitions(call, db):
+    def records():
+        return db.execute(
+            "SELECT detail FROM audit_event WHERE call_id=%s AND event='accessibility' ORDER BY event_id",
+            (call.ids["call_id"],),
+        ).fetchall()
+
+    assert records() == []
+    for cue in ("please speak slowly", "simple words please", "normal speed", "normal"):
+        call.speech(call.cursor, cue)
+    call.close()
+    assert records() == [
+        ("slow=1 simple=0",),
+        ("slow=1 simple=1",),
+        ("slow=0 simple=1",),
+        ("slow=0 simple=0",),
+    ]
