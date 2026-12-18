@@ -114,15 +114,25 @@ def named_schedule(frame, attrs, q):
             and all(bound.identity(r) not in bound.contradictions() for r in pool)
         ):
             return pool
+    # A quoted price is a comparison cue, never the source of the price.
+    contrast = re.search(
+        r"₹|\b(?:rs|inr|rupees?|rupay[ae]|standard|regular|usual|normal|base)\b|रुपय|सामान्य",
+        q,
+    )
     # A holder may ask whether payment is due without using the fee label.
     # Require a single published exception in the same cell as its base fee.
     if (
         "debit card" in products
         and len(names) == 1
-        and attrs <= {"annual fee"}
-        and re.search(
-            r"\b(?:pay|fees?|cost|waiv\w*|exempt\w*|charges?|paise|dena|lagega|lagenge)\b|₹|शुल्क|फीस|देना|देनी|देने|लगेंगे|लगेगा|माफ|छूट",
-            q,
+        and (
+            contrast
+            and attrs <= {"annual fee"}
+            and re.search(r"₹|fees?|cost|शुल्क|फीस|pay|charg|dena|देने|रुपय|waiv", q)
+            or not attrs
+            and re.search(
+                r"\b(?:pay|waiv\w*|exempt\w*|charges?|paise|dena|lagega|lagenge)\b|देना|देनी|देने|लगेंगे|लगेगा|माफ|छूट",
+                q,
+            )
         )
         and not re.search(
             r"replace|reissue|lost|duplicate|बदल|खोया|atm|pos|transaction|forex|withdraw|purchase|भुगतान|निकासी",
@@ -145,11 +155,7 @@ def named_schedule(frame, attrs, q):
         ]
         if len(exceptions) == 1:
             waiver = exceptions[0]
-            # A quoted price is a comparison cue, never the source of the price.
-            if re.search(
-                r"₹|\b(?:rs|inr|rupees?|rupay[ae]|standard|regular|usual|normal|base)\b|रुपय|सामान्य",
-                q,
-            ):
+            if contrast:
                 bases = [
                     r
                     for r in bound.index()[1][waiver["source_passages"][0]]
