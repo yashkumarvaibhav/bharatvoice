@@ -380,6 +380,12 @@ def test_local_voice_groups_and_calendar():
     "q",
     [
         "What charge applies when I close my gold loan?",
+        "If I close a gold loan in 60 days, on what amount is the foreclosure charge and what percent?",
+        "गोल्ड लोन 60 दिन में बंद करने पर फोरक्लोज़र किस राशि पर और कितने प्रतिशत है?",
+        "Agar gold loan 60 din mein close karu, foreclosure kis amount pe aur kitna percent?",
+        "Gold loan foreclosure kis amount par aur kitna percent?",
+        "On what amount is foreclosure calculated when closing my loan?",
+        "FD todne par penalty kitna percent hai?",
         "How much will my FD earn if I open it for nine months?",
         "What does my existing policy cover?",
         "मेरे एटीएम से ₹500 की निकासी का शुल्क कितना है?",
@@ -991,3 +997,21 @@ def test_outage_still_uses_control(
     assert not db.execute("select 1 from card_write").fetchone()
     assert call.step(call.cursor, "confirm")["kind"] == "applied"
     assert db.execute("select count(*) from card_write").fetchone() == (1,)
+
+
+@pytest.mark.parametrize(
+    "q,expected",
+    [
+        ("How much will I get if I break my FD?", "fd_break"),
+        ("अगर मैं अपनी एफडी तोड़ूँ तो मुझे कितना मिलेगा?", "fd_break"),
+        ("Meri FD todne par mujhe kitna milega?", "fd_break"),
+        ("How much will I have to pay if I close my loan?", "closure_quote"),
+        ("अगर मैं अपना लोन बंद करूँ तो मुझे कितना चुकाना होगा?", "closure_quote"),
+        ("Agar main apna loan band karun to mujhe kitna dena padega?", "closure_quote"),
+    ],
+)
+def test_personal_closure_requires_verification(ask, q, expected):
+    call = ask.call
+    view = call.step(call.cursor, "turn", q)
+    assert view["kind"] == "verify" and not view["protected_speech"]
+    assert call.plan.current.field == expected

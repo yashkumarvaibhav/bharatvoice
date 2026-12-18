@@ -44,6 +44,38 @@ def transfer_policy(q):
     )
 
 
+def closure_request(q):
+    """Distinguish the basis of a published fee from a caller's settlement amount."""
+    from control.capabilities import LOAN
+    from dialogue.questions import PRIVATE
+
+    loan = LOAN.search(q)
+    if not (loan or re.search(r"\bfd\b|fixed deposit|एफडी|सावधि जमा", q)):
+        return
+    if not re.search(
+        r"break|encash|clos|repay.*early|payoff|prepay|तोड़|बंद कर|फोरक्लो|tod(?:na|ne| du)|band kar",
+        q,
+    ):
+        return
+    if TERMS.search(q) or re.search(
+        r"percent|%|प्रतिशत|फीसदी|(?:on|of) (?:what|which) amount|kis (?:amount|rakam) (?:pe|par)|किस (?:राशि|रकम) पर|how (?:is|are).*calculat|calculated (?:on|as)",
+        q,
+    ):
+        return "published"
+    if (
+        re.search(
+            r"\b(?:receive|proceeds|payoff|quote|owe)\b|(?:will|would|do|must|should) i (?:get|pay|have to pay)|मिले|mileg|चुकाना|देना होगा|dena padega|amount required to close",
+            q,
+        )
+        or (
+            PRIVATE.search(q)
+            or re.search(r"\b(?:current|today|now|mujhe|abhi)\b|मुझे|अभी|आज", q)
+        )
+        and re.search(r"how much|amount|राशि|कितन|kitn", q)
+    ):
+        return "closure_quote" if loan else "fd_break"
+
+
 def published(q, plan):
     from dialogue.questions import PRIVATE
     from dialogue.routing import public_followup
@@ -54,13 +86,8 @@ def published(q, plan):
         and not TERMS.search(q)
     ):
         return False
-    if (
-        re.search(r"\bfd\b|fixed deposit|एफडी|सावधि जमा", q)
-        and re.search(r"break|encash|clos|तोड़|बंद कर|todna|band kar|tod du", q)
-        and re.search(r"receive|proceeds|how much|मिल|kitn|mileg", q)
-        and not TERMS.search(q)
-    ):
-        return False
+    if closure := closure_request(q):
+        return closure == "published"
     # Posted activity and a specific account's pending charges are
     # distinct from pricing, hypothetical examples and advertised terms.
     if not re.search(
@@ -80,10 +107,6 @@ def published(q, plan):
         and re.search(r"spent|gaya|खर्च", q)
         or re.search(r"refund|रिफंड", q)
         and re.search(r"arrived|received|credited|दिख|आया", q)
-        or re.search(r"loan|लोन|ऋण", q)
-        and re.search(r"foreclos|बंद कर|close", q)
-        and re.search(r"amount|quote|राशि", q)
-        and not TERMS.search(q)
     ):
         return False
     if (
@@ -560,9 +583,7 @@ def servicing(q, holding):
             r"auto|अपने आप|will|instruction|set|status|मेरी|my|हो|hai", q
         ):
             return "fd_renewal"
-        if re.search(
-            r"break|तोड़|encash|clos|बंद कर|todna|band kar|tod du", q
-        ) and re.search("receive|मिल|my|this|मेरी|how much|kitn|mileg", q):
+        if closure_request(q) == "fd_break":
             return "fd_break"
         if re.search(r"active|चालू|सक्रिय", q) and re.search(
             "made|करवाई|my|मेरी|existing", q
@@ -653,11 +674,7 @@ def servicing(q, holding):
     if LOAN.search(q):
         if re.search("split|both|दोनों|अलग", q) and re.search(r"outstanding|बकाया", q):
             return "loan_split"
-        if (
-            re.search("foreclos|repay.*early|close|बंद कर|payoff|prepay", q)
-            and re.search("amount|quote|राशि|कितन|how much", q)
-            and not re.search("fees?|charges?|शुल्क", q)
-        ):
+        if closure_request(q) == "closure_quote":
             return "closure_quote"
         if re.search("late|bounce", q) and re.search("added|charged|लगा|लगी", q):
             return "loan_charges"
