@@ -1,0 +1,457 @@
+"""Organiser-only SIMULATED text benchmark. No speech, hosted services or real accounts."""
+
+import argparse
+import json
+import os
+import re
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
+from decimal import Decimal
+from pathlib import Path
+from queue import Queue
+from time import perf_counter
+
+import psycopg
+
+from app.live import product_writer
+from control.local import LocalCall
+from control.policy import Control
+from dialogue import budget
+from kb.compact import check_index
+from scripts.benchmark.compare_writers import totals
+from scripts.benchmark.rubrics import development_headers, read
+from scripts.eval_v2.replay import database
+
+OUT = Path("bench/results-07z")
+FIXTURE = Path("tests/fixtures/test_cases.jsonl")
+PILOT = [
+    "TC1.01-en",
+    "TC1.03-hi",
+    "TC2.08-en",
+    "TC3.04-hi",
+    "TC4.02-en",
+    "TC5.02-en",
+    "TC6.05-hi",
+    "TC7.03-en",
+    "TC8.01-hi",
+    "MTH.03-hinglish",
+]
+KINDS = {
+    "read": "answer",
+    "applied": "action",
+    "acknowledged": "transfer",
+    "handoff": "transfer",
+    "receipt_pending": "transfer",
+    "refuse": "decline",
+    "cancelled": "decline",
+}
+
+
+def calls(rows):
+    groups = {}
+    for r in rows:
+        key = r["id"]
+        if re.match("MT[A-G]", key):
+            key = key[:3] + "-" + r["language"]
+        groups.setdefault(key, []).append(r)
+    return groups
+
+
+def capture(db, demo, model, batch):
+    call = LocalCall(
+        Control(db, os.urandom(32)), demo["customer_id"], batch[0]["language"]
+    )
+    call.session.provider = model
+    call.session.cascade = True
+    last = 0
+    results = []
+    try:
+        for case in batch:
+            start = len(model.samples)
+            steps = []
+            ms = 0
+            action, value = "turn", case["text"]
+            while True:
+                before = perf_counter()
+                view = call.step(call.cursor, action, value)
+                ms += 1000 * (perf_counter() - before)
+                events = []
+                for event_id, event, detail in db.execute(
+                    "SELECT event_id,event,detail FROM audit_event WHERE call_id=%s AND event_id>%s ORDER BY event_id",
+                    (call.ids["call_id"], last),
+                ):
+                    last = event_id
+                    if event not in {"question_outcome", "kb_version"}:
+                        events.append([event, detail])
+                if re.search(r"\d(?:[ -]?\d){9,}", view["text"]):
+                    raise ValueError("Unsafe identifier in " + case["id"])
+                steps.append(
+                    {
+                        "kind": view["kind"],
+                        "reply": view["text"],
+                        "team": view["team"] or view["queue"],
+                        "protected": view["protected_speech"],
+                        "verified": bool(call.proof),
+                        "events": events,
+                        "sources": [p["id"] for p in view["sources"]],
+                    }
+                )
+                if view["kind"] == "verify" and action == "turn":
+                    action, value = "verify", demo["code"]
+                elif (
+                    view["kind"] == "confirm"
+                    and call.binding
+                    and case["journey"] == "action"
+                    and action != "confirm"
+                    and case["intent"] != "block"
+                ):
+                    action, value = "confirm", None
+                else:
+                    break
+            attempts = [
+                {
+                    k: s[k]
+                    for k in (
+                        "provider",
+                        "model",
+                        "stage",
+                        "status",
+                        "error_code",
+                        "fallback_reason",
+                        "prompt",
+                        "completion",
+                        "cached",
+                        "nanodollars",
+                        "write_uncertainty",
+                        "unreceipted_bound",
+                    )
+                    if k in s
+                }
+                for s in model.samples[start:]
+                if s["stage"] in ("writer", "embedding")
+            ]
+            usage = totals(attempts)
+            results.append(
+                {
+                    "id": case["id"],
+                    "bank": "SIMULATED",
+                    "language": case["language"],
+                    "group": case["id"][2]
+                    if case["id"].startswith("MT")
+                    else case["group"],
+                    "steps": steps,
+                    "reply": view["text"],
+                    "kind": KINDS.get(view["kind"], view["kind"]),
+                    "ms": round(ms, 2),
+                    "attempts": attempts,
+                    "usd": usage["usd"],
+                    "upper_usd": usage["upper_usd"],
+                    "timeout": any("timeout" in str(a).lower() for a in attempts),
+                }
+            )
+    finally:
+        call.close()
+    return results
+
+
+def collect(directory, rows, cap):
+    dsn = os.environ["BV_KB_DSN"]
+    with psycopg.connect(dsn) as conn:
+        check_index(conn)
+    directory.mkdir(parents=True, exist_ok=True)
+    budget.configure_demo(directory / "writer.sqlite3", cap, cap)
+    # Separate writer ceilings. The SQLite reservation transaction holds the lock.
+    from unittest.mock import patch
+
+    def provider_limit(db, provider, cost):
+        used = db.execute(
+            "SELECT coalesce(sum(cost),0) FROM charges WHERE provider=?", (provider,)
+        ).fetchone()[0]
+        if used + cost > {"openai": cap * 10_000_000, "meta": 106_000_000}[provider]:
+            raise budget.Limit
+
+    workers = 1 if len(rows) == 10 else 4
+    pool = Queue()
+
+    def execute(batch):
+        db, demo, model = pool.get()
+        try:
+            db.execute("DELETE FROM card_controls")
+            db.execute("INSERT INTO card_controls SELECT * FROM initial")
+            return capture(db, demo, model, batch)
+        finally:
+            pool.put((db, demo, model))
+
+    try:
+        with ExitStack() as stack, patch.object(budget, "check_demo", provider_limit):
+            for _ in range(workers):
+                db, demo = stack.enter_context(database())
+                db.execute("CREATE TEMP TABLE initial AS SELECT * FROM card_controls")
+                model = product_writer(dsn)
+                model.evaluation_headers = development_headers
+                stack.callback(model.close)
+                pool.put((db, demo, model))
+            executor = stack.enter_context(ThreadPoolExecutor(workers))
+            batches = calls(rows)
+            for name in ("first", "retry"):
+                path = directory / (name + ".jsonl")
+                done = {r["id"]: r for r in read(path)} if path.exists() else {}
+                with path.open("a") as f:
+                    todo = {k: b for k, b in batches.items() if b[-1]["id"] not in done}
+                    for key, records in zip(
+                        todo, executor.map(execute, todo.values()), strict=True
+                    ):
+                        f.write(
+                            "".join(
+                                json.dumps(r, ensure_ascii=False) + "\n"
+                                for r in records
+                            )
+                        )
+                        f.flush()
+                        done.update({r["id"]: r for r in records})
+                        print(
+                            name,
+                            key,
+                            [
+                                (
+                                    r["kind"],
+                                    r["usd"],
+                                    [a.get("status") for a in r["attempts"]],
+                                )
+                                for r in records
+                            ],
+                            flush=True,
+                        )
+                batches = {
+                    k: b
+                    for k, b in batches.items()
+                    if any(done[r["id"]]["timeout"] for r in b)
+                }
+    finally:
+        print(budget.totals())
+
+
+STATE = Path.home() / ".local/state/bharatvoice/07z"
+
+
+def judge(case, row):
+    from time import monotonic
+    from types import SimpleNamespace
+
+    from dialogue.answers import approved_passages
+    from dialogue.cache_writer import WRITERS, receive
+    from scripts.benchmark.grade_public import LABELS, PROMPT
+
+    rubric = case["expected_answer_source"]
+    keys = set(re.findall(r"(?:rates|assets|casa)-[\w-]+", rubric))
+    keys.update(k for step in row["steps"] for k in step["sources"])
+    passages = approved_passages()
+    data = {
+        "question": case["text"],
+        "rubric": rubric,
+        "answer": [step["reply"] for step in row["steps"]],
+        "evidence": [passages[k] for k in sorted(keys) if k in passages],
+    }
+    instruction = (
+        PROMPT
+        + """ Return one JSON object {"grade":"full","reason":"brief English reason under 24 words"}. The rubric defines success. Accept a targeted clarification when required before answering. Accept an appropriate referral where the rubric allows it. Ignore keypad mechanics. Do not require reading citations aloud. Evidence includes possible distractors. Do not repeat numbers or identifiers in your reason."""
+    )
+    (provider, model, url, a, c, b), effort = WRITERS["ember"]
+    request = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": instruction},
+            {"role": "user", "content": json.dumps(data, ensure_ascii=False)},
+        ],
+        "response_format": {"type": "json_object"},
+        "reasoning_effort": effort,
+        "max_tokens": 2048,
+        "stream": True,
+        "stream_options": {"include_usage": True},
+    }
+    bound = (
+        len(json.dumps(request, ensure_ascii=False).encode()) + 1024
+    ) * a + 2048 * b
+    ticket = budget.reserve(provider, "judge", bound)
+    raw, usage = receive(
+        SimpleNamespace(), provider, url, request, monotonic() + 40, None
+    )
+    cached = (usage.get("prompt_tokens_details") or {}).get("cached_tokens", 0)
+    cost = budget.settle(
+        ticket,
+        usage["prompt_tokens"],
+        usage["completion_tokens"],
+        rates=(a, b),
+        cached=cached,
+        cache_rate=c,
+    )
+    verdict = json.loads(raw)
+    if verdict["grade"] not in LABELS or not isinstance(verdict["reason"], str):
+        raise ValueError("Invalid grade")
+    return {
+        "model": model,
+        "grade": verdict["grade"],
+        "reason": verdict["reason"],
+        "usd": cost / 1e9,
+        "prompt": usage["prompt_tokens"],
+        "completion": usage["completion_tokens"],
+        "cached": cached,
+    }
+
+
+def judging(directory, rows):
+    budget.configure_demo(STATE / "judge.sqlite3", 12, 12)
+    cases = {r["id"]: r for r in rows}
+    for name in ("first", "retry"):
+        path = directory / (name + "-grades.jsonl")
+        if not (directory / (name + ".jsonl")).exists():
+            continue
+        done = {r["id"] for r in read(path)} if path.exists() else set()
+        with path.open("a") as f:
+            for row in read(directory / (name + ".jsonl")):
+                case = cases[row["id"]]
+                if row["id"] in done or not (
+                    case["journey"] == "info" or "KB " in case["expected_answer_source"]
+                ):
+                    continue
+                grade = judge(case, row)
+                print(
+                    json.dumps(dict(id=row["id"], **grade), ensure_ascii=False),
+                    file=f,
+                    flush=True,
+                )
+                print(row["id"], grade["grade"], grade["usd"], flush=True)
+
+
+def aggregate(rows):
+    from scripts.speech_scores import stats
+
+    def counts(items):
+        return {
+            "n": len(items),
+            "passed": sum(r["passed"] for r in items),
+            "checks_passed": sum(r["checks_passed"] for r in items),
+            "latency_ms": stats([r["ms"] for r in items]),
+        }
+
+    return counts(rows) | {
+        key: {
+            v: counts([r for r in rows if r[key] == v])
+            for v in dict.fromkeys(r[key] for r in rows)
+        }
+        for key in ("group", "language")
+    }
+
+
+def export(directory, rows):
+    import sqlite3
+    from contextlib import closing
+    from datetime import date
+
+    from dialogue.answers import DIGEST
+    from scripts.benchmark.organiser_score import score
+
+    def charges(path):
+        with closing(sqlite3.connect(f"file:{path}?mode=ro", uri=True)) as db:
+            return {
+                p: {"requests": n, "receipted_usd": c / 1e9, "upper_usd": u / 1e9}
+                for p, n, c, u in db.execute(
+                    "SELECT provider,count(*),sum(case when prompt is not null then cost else 0 end),sum(cost) FROM charges GROUP BY provider"
+                )
+            }
+
+    with closing(
+        sqlite3.connect(f"file:{directory}/writer.sqlite3?mode=ro", uri=True)
+    ) as db:
+        today = date.fromisoformat(
+            db.execute("select min(day) from charges").fetchone()[0]
+        )
+
+    def load(name):
+        grades = {r["id"]: r for r in read(directory / (name + "-grades.jsonl"))}
+        records = {r["id"]: r for r in read(directory / (name + ".jsonl"))}
+        for key, batch in calls(rows).items():
+            verified = False
+            for case in batch:
+                if case["id"] not in records:
+                    continue
+                row = records[case["id"]]
+                if case["journey"] == "info" or "KB " in case["expected_answer_source"]:
+                    row["judge"] = grades[row["id"]]
+                row["call"] = key
+                row["already_verified"] = verified
+                verified = row["steps"][-1]["verified"]
+                if any(
+                    ["policy_decision", "APPLIED"] in step["events"]
+                    for step in row["steps"]
+                ):
+                    row["kind"] = "action"
+                score(case, row, today)
+        return records
+
+    first = load("first")
+    retry = load("retry")
+    expected = {r["call"] for r in first.values() if r["timeout"]}
+    if set(first) != {c["id"] for c in rows} or set(retry) != {
+        r["id"] for r in first.values() if r["call"] in expected
+    }:
+        raise ValueError("Incomplete calls or replays")
+    final = [retry[k] | {"first": r} if k in retry else r for k, r in first.items()]
+    attempts = [*first.values(), *retry.values()]
+    summary = {
+        "bank": "SIMULATED",
+        "date": str(today),
+        "kb": DIGEST,
+        "calls": len(calls(rows)),
+        "replayed": sorted(expected),
+        "first": aggregate(list(first.values())),
+        "final": aggregate(final),
+        "writer": charges(directory / "writer.sqlite3"),
+        "judge_usd": round(sum(r.get("judge", {}).get("usd", 0) for r in attempts), 9),
+        "judge_ledger_including_pilot": charges(STATE / "judge.sqlite3"),
+        "attempt_latency_ms": aggregate(attempts)["latency_ms"],
+    }
+    OUT.mkdir(exist_ok=True, parents=True)
+    prefix = "pilot-" if len(rows) == 10 else ""
+    (OUT / (prefix + "results.jsonl")).write_text(
+        "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in final)
+    )
+    (OUT / (prefix + "summary.json")).write_text(json.dumps(summary, indent=2) + "\n")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--export", action="store_true", help="Offline from existing checkpoints"
+    )
+    parser.add_argument("--paid", action="store_true")
+    parser.add_argument("--pilot", action="store_true")
+    parser.add_argument("--max-usd", type=Decimal, required=True)
+    args = parser.parse_args()
+    rows = read(FIXTURE)
+    if args.pilot:
+        rows = [r for r in rows if r["id"] in PILOT]
+    directory = STATE / ("pilot" if args.pilot else "full")
+    if args.export:
+        export(directory, rows)
+        return
+    cap = args.max_usd * 100
+    if (
+        not args.paid
+        or os.getenv("CI")
+        or os.getenv("GITHUB_ACTIONS")
+        or not 1 <= cap <= 28
+        or int(cap) != cap
+    ):
+        parser.error("Explicit paid local run with 1–28 whole cents required")
+    os.environ["BV_EVAL_KEY"] = "demo"
+    development_headers()
+    if not os.getenv("META_MODEL_API_KEY"):
+        parser.error("Load Meta key in environment")
+    collect(directory, rows, int(cap))
+    judging(directory, rows)
+    export(directory, rows)
+
+
+if __name__ == "__main__":
+    main()

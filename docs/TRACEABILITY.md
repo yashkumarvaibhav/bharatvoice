@@ -1,5 +1,7 @@
 # Requirement coverage
 
+[07z organiser evaluation](reports/07z-organiser-cases.md) measures TC1–TC8 and appendices A–H, T2–T6, M2–M6, E1–E2 and D5 on the frozen text path. [SIMULATED turn results](../bench/results-07z/results.jsonl) include first attempts and timeout replacements. [Offline scoring checks](../tests/test_organiser_cases.py) replay the committed evidence.
+
 [08a submission guide](reports/08a-docs.md) covers D3–D7 at `094243f`. Earlier step reports record their own provider settings, test populations and timings. Use the [architecture](ARCHITECTURE.md) and [evaluation](EVALUATION.md) for the submission.
 [07x accuracy round 1 and FIX1](reports/07x-round1.md) covers T2, T3, T6, M2, M3, M6, G3 and G5 with [public amount, per-part evidence, mixed-request receipt and condition tests](../tests/test_round1.py).
 
