@@ -254,6 +254,17 @@ def formatted(lang, request, decision):
                 f"आपका दर्ज {label} {amount} है।",
                 f"Aapka recorded {label} {amount} hai.",
             )
+        if kind == "emi_funding":
+            amount = number("emi_amount")
+            when = date.fromisoformat(str(fields["emi_due"]))
+            return say(
+                lang,
+                "read",
+                f"EMI ₹{amount} due {when}. Settlement cannot be guaranteed.",
+                f"ईएमआई ₹{amount}, तारीख {when}। भुगतान की गारंटी नहीं है।",
+                f"EMI ₹{amount} due {when}. Payment guarantee nahi hai.",
+                "Loans",
+            )
         if kind == "emi_due" and "emi_amount" in fields:
             amount = number("emi_amount")
             when = date.fromisoformat(str(fields["emi_due"]))

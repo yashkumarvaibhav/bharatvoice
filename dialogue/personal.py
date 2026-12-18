@@ -22,10 +22,17 @@ def personal_read(q, plan):
             and scope.intent == "masked_summary"
         ):
             return scope
+    if (
+        not denied
+        and not URGENT.search(q)
+        and not re.search(r"\b(block|enable|disable|cancel)\b|ब्लॉक", q)
+    ):
+        if scope := relationship(q, plan.session.today):
+            return scope
+        if kind := servicing(q, plan.holding):
+            return Request(intent=kind)
     if denied or URGENT.search(q) or ACTION.search(q):
         return
-    if scope := relationship(q, plan.session.today):
-        return scope
     label = re.search(r"(?:ending|ends in|last four|अंतिम) (?:in )?(\d{4})", q)
     if label:
         q = q.replace(label[0], "")
@@ -208,3 +215,113 @@ def relationship(q, today):
         return Request(
             intent="deposits_loans" if re.search("loan|ऋण|लोन", q) else "deposits"
         )
+
+
+def servicing(q, holding):
+    """Prefer the requested fact over a related field from the same product."""
+    from control.capabilities import EMI, LOAN
+    from dialogue.questions import PRIVATE
+
+    fd = re.search(r"\bfds?\b|fixed deposits?|एफडी|सावधि जमा", q)
+    if re.search(
+        r"policy|eligib|compare|would earn|tenure|if i open|new fd|premature|penalt|prospective|conversion|instant emi|नया|खोलना|जुर्माना",
+        q,
+    ):
+        return
+    if (fd and not (EMI.search(q) or LOAN.search(q))) or (
+        holding == "fd"
+        and re.search(r"\b(it|its|that|this|uski|woh)\b|उस|वह|renew|payout", q)
+        and not re.search("loan|emi|card|account|खाता", q)
+    ):
+        if re.search(r"renew|roll.?over|नवीनी|अपने आप", q) and re.search(
+            r"auto|अपने आप|will|instruction|set|status|मेरी|my|हो|hai", q
+        ):
+            return "fd_renewal"
+        if re.search(r"break|तोड़|encash", q) and re.search("receive|मिल|my|this", q):
+            return "fd_break"
+        if re.search(r"active|चालू|सक्रिय", q) and re.search(
+            "made|करवाई|my|मेरी|existing", q
+        ):
+            return "fd_active"
+        if re.search("matur|परिपक्व", q) and re.search(r"earliest|first|पहले", q):
+            return "fd_first"
+        if re.search(r"multiple|more than one|all my|एक से|सभी", q):
+            return "fd_list"
+        if re.search(
+            r"payout|proceeds|receive|maturity (?:amount|value)|मिलें|मिलेग|milega", q
+        ) and (PRIVATE.search(q) or holding == "fd" or re.search("मुझे|this fd", q)):
+            return "fd_payout"
+        if re.search("principal|मूलधन|original amount", q) and (
+            PRIVATE.search(q) or holding == "fd"
+        ):
+            return "fd_summary"
+    if EMI.search(q) and not fd:
+        if re.search(r"bounce|fail|विफल|असफल|फेल", q):
+            if re.search("avoid|prevent|maintain|na ho|बच|न हो", q):
+                return "emi_funding"
+            if re.search("fee|charges?|शुल्क", q):
+                return "loan_charges" if PRIVATE.search(q) else None
+            return "emi_failure"
+        if re.search(
+            r"how many|remaining|count|left|कितनी.{0,20}(?:भर|चुक|बाकी|बची)|baaki|baki|kitni.{0,20}(?:bhar|chuka)",
+            q,
+        ):
+            return "emi_counts"
+        if re.search("increas|decreas|changed|बढ़|घट", q):
+            return "emi_change"
+        if re.search(
+            r"paid|cleared|settle|success|debited|कट गई|कटी|भुगतान हुआ|भर दी|paid hua", q
+        ):
+            return "emi_paid"
+    if LOAN.search(q):
+        if re.search("split|both|दोनों|अलग", q) and re.search(r"outstanding|बकाया", q):
+            return "loan_split"
+        if (
+            re.search("foreclos|repay.*early|close|बंद कर|payoff|prepay", q)
+            and re.search("amount|quote|राशि|कितन|how much", q)
+            and not re.search("fees?|charges?|शुल्क", q)
+        ):
+            return "closure_quote"
+        if re.search("late|bounce", q) and re.search("added|charged|लगा|लगी", q):
+            return "loan_charges"
+
+
+MISSING = {
+    "fd_payout": ("maturity proceeds", "परिपक्वता पर मिलने वाली रकम"),
+    "fd_renewal": ("renewal instructions", "नवीनीकरण के निर्देश"),
+    "fd_list": ("individual deposit values and dates", "अलग-अलग जमा का विवरण"),
+    "fd_first": ("individual maturity dates", "अलग-अलग जमा की तारीखें"),
+    "fd_break": ("early closure quote", "समय से पहले बंद करने की राशि"),
+    "emi_paid": ("EMI settlement status", "किस्त के भुगतान की पुष्टि"),
+    "emi_failure": ("EMI failure reason", "किस्त न कटने की वजह"),
+    "emi_change": ("prior EMI schedule or change reason", "पिछली किस्त और बदलाव की वजह"),
+    "loan_split": ("balances by loan type", "अलग-अलग लोन का बकाया"),
+    "loan_charges": ("loan fee history", "लोन शुल्क का रिकॉर्ड"),
+    "closure_quote": ("loan payoff amount", "लोन बंद करने की राशि"),
+    "foreclosure": ("loan payoff amount", "लोन बंद करने की राशि"),
+}
+
+
+def missing(lang, kind):
+    from dialogue.answers import say
+
+    if kind == "fd_active":
+        return say(
+            lang,
+            "clarify",
+            "Individual status is unavailable. Which deposit date do you mean?",
+            "अलग स्थिति दर्ज नहीं है। किस एफडी की तारीख है?",
+            "Status nahi hai. Kaunsi FD ki date hai?",
+            "Deposits",
+        )
+    if kind not in MISSING:
+        return
+    en, hi = MISSING[kind]
+    return say(
+        lang,
+        "read",
+        f"The {en} is not on file.",
+        f"{hi} दर्ज नहीं है।",
+        f"{en} record mein nahi hai.",
+        "Deposits" if kind.startswith("fd_") else "Loans",
+    )

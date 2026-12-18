@@ -97,3 +97,26 @@ def test_relationship_scope(ask, verified):
     summary = ask("My financial overview, without full account numbers")
     assert str(total) in summary["text"] and "3257" not in summary["text"]
     assert "2027" not in ask("Any of my bills due next seven days?")["text"]
+
+
+def test_deposit_and_loan_gaps(ask):
+    assert "₹" in ask("My FD principal")["text"]
+    for q, word in [
+        ("What's the payout on it?", "proceeds"),
+        ("Is it set to auto renew?", "renewal"),
+    ]:
+        view = ask(q)
+        assert (
+            word in view["text"]
+            and "₹" not in view["text"]
+            and view["team"] == "Accounts & Deposits"
+        )
+    assert "remaining" in ask("How many instalments are left on my loan?")["text"]
+    for q, word in [
+        ("My EMI failed", "failure"),
+        ("Was my instalment settled?", "settlement"),
+    ]:
+        view = ask(q)
+        assert (
+            view["team"] == "Loans" and word in view["text"] and "₹" not in view["text"]
+        )

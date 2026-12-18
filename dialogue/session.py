@@ -1380,6 +1380,10 @@ class Session:
                 f"{question} कार्ड {label} पर भुगतान और एटीएम निकासी बंद होंगे। कीपैड से पुष्टि करें।",
                 f"{question} Card {label} par payments aur ATM withdrawals band honge. Keypad par confirm kijiye.",
             )
+        from dialogue.personal import missing
+
+        if code == "DATA_GAP" and (reply := missing(self.language, request.intent)):
+            return reply
         from dialogue.history import response
 
         if result := response(self.language, request, decision):
