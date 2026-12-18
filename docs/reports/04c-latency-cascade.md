@@ -66,7 +66,7 @@ Nearest-rank p50/p95 use the last loud 100 ms caller frame to first reply PCM (f
 
 One invalid OpenAI proposal out of 511 requests (0.20%) compares with 107/713 in 04b. The comparison alone had one failure out of 489. Reuse contributes no request. Validation is separate from semantic correctness and latency. Of the initial development requests, 25 exceeded the 1.6 s cutoff. Input groups overlap across engines. Info cited counts answers with evidence, while the re-used holdout requires the specified citations. Single-turn coverage remains limited even with the selected default.
 
-Rebuild the tables without provider access using `.venv/bin/python -m scripts.summary_04c`. [Regression checks](../../tests/test_comparison_04c.py) reconcile tables, token totals, spend ceilings, action evidence and socket profiles. See the [offline setup](../../README.md#04c-latency-and-dialogue--simulated-banking).
+Rebuild the tables without provider access using `.venv/bin/python -m scripts.summary_04c`. [Regression checks](../../tests/test_comparison_04c.py) reconcile tables, token totals, spend ceilings, action evidence and socket profiles. See the [offline setup](https://github.com/yashkumarvaibhav/bharatvoice/blob/094243f95013ae2ffda81632e108d696b5669626/README.md#04c-latency-and-dialogue--simulated-banking).
 
 ## Measured results
 

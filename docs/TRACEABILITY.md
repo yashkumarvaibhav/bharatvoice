@@ -1,9 +1,11 @@
 # Requirement coverage
+
+[08a submission guide](reports/08a-docs.md) covers D3–D7 at `094243f`. Earlier step reports record their own provider settings, test populations and timings. Use the [architecture](ARCHITECTURE.md) and [evaluation](EVALUATION.md) for the submission.
 [07x accuracy round 1 and FIX1](reports/07x-round1.md) covers T2, T3, T6, M2, M3, M6, G3 and G5 with [public amount, per-part evidence, mixed-request receipt and condition tests](../tests/test_round1.py).
 
 
 01 bootstrap · 02 voice · 03 bank and controls · 04 dialogue and KB · 05 escalation and audit ·
-05a local integration · 06 deployment · 07 evaluation · 08 package. All integrations are SIMULATED.
+05a local integration · 06 deployment · 07 evaluation · 08 package. Banking, verification and queues are SIMULATED. Paid model and speech calls are real.
 Paths in planned rows and items marked “later” are proposed. Step 03 covers the internal SIMULATED service. See [policy results](reports/03-policy-cases.md).
 “Mapped” means the fixture and fallback were checked against inputs. [05a](reports/05a-local-integration.md) covers integrated synthetic turns with a browser keypad.
 [02b](reports/02b-live-speech.md) adds loopback PCM, speech evaluation and rechecked J6 wording. [OpenAI socket smoke](../bench/results/smoke-openai.json) passed. Transcribe retry failed before the final pause fix. Human evaluation remains pending.
@@ -148,14 +150,14 @@ D-063 links the [index build](../kb/chunks.py), [PostgreSQL retrieval](../kb/pos
 | G3 | 03,04,04a,07 | control/policy.py, bank/writes.py, dialogue/ | tests/test_dialogue.py, tests/test_control.py | Partial, offline text and outcomes before speech |
 | G4 | 03,04a,07 | control/, app/main.py | tests/test_control.py, tests/test_internal.py | Verified, service boundary |
 | G5 | 04,04a,05,07 | dialogue/session.py, control/queue.py | tests/test_dialogue.py, tests/test_queue.py | Named offline offers and accepted transfers |
-| G6 | 01,08 | data/organiser/README.md, later release inventory | provenance and manifest review | Partial, data |
+| G6 | 08a | [Disclosures](../README.md#disclosures) | Provider and data review | Limitations documented |
 | D1 | 02–05,05a,06b | integrated prototype, control/local.py | J1–J6, [browser replay](../scripts/integration.js). [06b hosted journeys](reports/06b-aws-deploy.md#internet-rehearsal) | [Synthetic J1–J6](reports/05a-local-integration.md) verified, separate 02b speech smoke |
 | D2 | 08 | live and recorded demo | rehearsal and playback | Planned |
-| D3 | 01,03,06a,06b,08 | README.md, Dockerfile, compose.yaml, compose.production.yaml, Makefile, uv.lock, .github/workflows/ci.yml | tests/test_health.py, Compose smoke and CI | Verified for 01, 03 and local 06a. Hosted restart verified in 06b |
-| D4 | 06a,06b,08 | [deployment boundaries](DEPLOY.md) | trust boundary walkthrough | Local and hosted topology verified, final diagram pending |
-| D5 | 02b,04a,06b,07,08 | [Evaluation](EVALUATION.md), scripts/benchmark/ | tests/test_benchmark.py | Measured replay, limitations and rerun instructions |
-| D6 | 05,05a,07,08 | [Live J4](../bench/results-07/d6.json), [SIMULATED trace](reports/05-d6.json), scripts/queue_demo.py, control/local.py | tests/test_console.py, [browser replay](../scripts/integration.js) | [Integrated redacted export](reports/05a-traces.json) matched in replay, packaging later |
-| D7 | 08 | disclosures | G6 review | Planned |
+| D3 | 08a | [Quick start](../README.md#quick-start), [runbook](DEPLOY.md) | Local rehearsal and CI instructions | Documented |
+| D4 | 08a | [Architecture](ARCHITECTURE.md) | Call flow and retrieval | Both diagrams rendered |
+| D5 | 08a | [Evaluation](EVALUATION.md) | Speech, cost and text methodology | Final text values pending |
+| D6 | 08a | [Audit trail](reports/d6-audit-trail.md) | Local typed call, fake speech and Luna | SIMULATED receipt recorded |
+| D7 | 08a | [Disclosures](../README.md#disclosures) | G6 review | Documented |
 | D8 | 08 | HackerEarth form | owner receipt | Planned |
 | TC1 | 01,03,04,05,07 | docs/TEST-CASES.md, docs/reports/03-policy-cases.md, dialogue/ | tests/test_dialogue.py, tests/test_cases.py, tests/test_policy_cases.py | Partial, offline text and auth-required annotations |
 | TC2 | 01,03,04,05,07 | docs/TEST-CASES.md, docs/reports/03-policy-cases.md, dialogue/ | tests/test_dialogue.py, tests/test_cases.py, tests/test_policy_cases.py | Partial, offline text and auth-required annotations |

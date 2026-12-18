@@ -11,7 +11,7 @@
 
 ## SIMULATED queue and trust boundary
 
-Follow the [README replay](../../README.md#agent-console-and-d6--simulated). The [adapter](../../control/queue.py)
+Follow the [README replay](https://github.com/yashkumarvaibhav/bharatvoice/blob/094243f95013ae2ffda81632e108d696b5669626/README.md#agent-console-and-d6--simulated). The [adapter](../../control/queue.py)
 takes a trusted call UUID and a closed reply category. It persists language, reason and decision events.
 Reply text, citations, keypad data, customer identifiers and signatures are excluded. The console replaces
 the mock quote with a fixed next step. Verification describes the session at request time and conveys no bank authority.

@@ -5,7 +5,7 @@
 **Deployed, rehearsed and stopped.** All six SIMULATED journeys passed with Alloy, including two concurrent calls. First meaningful reply audio arrived in 1,398 ms p50 and 7,029 ms p95 across 14 Alloy speech turns. OpenAI reserved USD 0.277060098. AWS Budgets showed USD 0.244 account-wide. The [operator runbook](../DEPLOY.md) covers the next window. IAM tag permissions remain unresolved.
 
 - Started on task/06b-aws-deploy from f6e1bf7. Reviewed SPEC, TRACEABILITY, DEPLOY, 06a, the hosting advice and organiser manual. M-02 and M-04–M-07 apply to identity and deployment, M-09–M-16 to cost and resources, M-17–M-20 to data and M-22–M-25 to exceptions and cleanup.
-- TeamDeveloper SSO confirmed team account 232680382413. The manual header refers to the admin account per the owner's infrastructure notes. Initial Team-Budget-100USD actual USD 0.244. Confirmed the pre-tagged EIP, default VPC and no stacks or parameters. Initial absolute DNS lookup returned NXDOMAIN.
+- TeamDeveloper SSO confirmed team account [account redacted]. The manual header refers to the admin account per the owner's infrastructure notes. Initial Team-Budget-100USD actual USD 0.244. Confirmed the pre-tagged EIP, default VPC and no stacks or parameters. Initial absolute DNS lookup returned NXDOMAIN.
 - Provisioned five SecureStrings using file:// from temporary memory-backed files. Created GitHub read-only deploy key 173252017. Owner invitation saved outside Git with mode 600. Installed the Session Manager plugin under the laptop user's local bin.
 - CloudFormation validate-template and cfn-lint passed. Stack uses a pinned partial checkout, no CloudWatch shipment and a single persistent 50-cent ledger. Initial CI run 49436445550 was blocked before execution by GitHub billing.
 - CREATE_COMPLETE at 01:18:49 UTC. Verified IMDSv2 required, hop limit 1, encrypted 20 GB gp3 and SSM online. Applied missing tags to the primary interface and three group rules. Separate permissions for profile tag listing and application were denied. No retry or alternate role. Dry run resolved the exact stack, five parameter names and retained allocation.
@@ -62,9 +62,9 @@ Team-Budget-100USD reported **USD 0.244 actual** for the account before deployme
 
 ## Resource inventory and tags
 
-Snapshot for account 232680382413 on 2026-12-15. The table below lists every entry returned by the Mumbai Resource Explorer view after shutdown, cross-checked against the live snapshot, regional tagging API, stack, EC2 and SSM. The stopped view had 44 entries. The live view also showed the SSM managed-instance record for the same host with no separate tags. No extra compute host. See the supplemental global and stack entries below. Resource Explorer coverage and IAM restrictions limit claims about resources outside this inventory.
+Snapshot for account [account redacted] on 2026-12-15. The table below lists every entry returned by the Mumbai Resource Explorer view after shutdown, cross-checked against the live snapshot, regional tagging API, stack, EC2 and SSM. The stopped view had 44 entries. The live view also showed the SSM managed-instance record for the same host with no separate tags. No extra compute host. See the supplemental global and stack entries below. Resource Explorer coverage and IAM restrictions limit claims about resources outside this inventory.
 
-**Demo** means all three user tags, `Owner=yashkumarvaibhav`, `Project=GitBooster` and `App=bharatvoice`. **CF** adds the AWS-managed logical ID shown, stack name bharatvoice-demo and stack ID arn:aws:cloudformation:ap-south-1:232680382413:stack/bharatvoice-demo/153e9f60-f825-11f1-bc12-0affe3cab217. A dash means the view returned no tags.
+**Demo** means all three user tags, `Owner=yashkumarvaibhav`, `Project=GitBooster` and `App=bharatvoice`. **CF** adds the AWS-managed logical ID shown, stack name bharatvoice-demo and stack ID arn:aws:cloudformation:ap-south-1:[account redacted]:stack/bharatvoice-demo/153e9f60-f825-11f1-bc12-0affe3cab217. A dash means the view returned no tags.
 
 | Service | Resource | Tags |
 |---|---|---|

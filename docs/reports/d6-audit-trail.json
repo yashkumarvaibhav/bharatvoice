@@ -1,0 +1,162 @@
+{
+  "queue": "SIMULATED",
+  "call": "D6",
+  "events": [
+    {
+      "at": "2026-12-18T08:02:23.732790+00:00",
+      "event": "proposal",
+      "detail": "balance"
+    },
+    {
+      "at": "2026-12-18T08:02:23.733302+00:00",
+      "event": "policy_decision",
+      "detail": "DENIED_UNVERIFIED"
+    },
+    {
+      "at": "2026-12-18T08:02:23.736785+00:00",
+      "event": "dialogue",
+      "detail": "verify",
+      "language": "en",
+      "reason": "Verification needed"
+    },
+    {
+      "at": "2026-12-18T08:02:23.737264+00:00",
+      "event": "question_outcome",
+      "detail": "1 balance enquiry waiting_verification"
+    },
+    {
+      "at": "2026-12-18T08:02:23.738023+00:00",
+      "event": "verification_attempt"
+    },
+    {
+      "at": "2026-12-18T08:02:23.782470+00:00",
+      "event": "verification_result",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-18T08:02:23.782874+00:00",
+      "event": "policy_decision",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-18T08:02:23.783733+00:00",
+      "event": "proposal",
+      "detail": "balance"
+    },
+    {
+      "at": "2026-12-18T08:02:23.784168+00:00",
+      "event": "bank_call",
+      "detail": "balance"
+    },
+    {
+      "at": "2026-12-18T08:02:23.785376+00:00",
+      "event": "bank_result",
+      "detail": "CHOOSE_ACCOUNT"
+    },
+    {
+      "at": "2026-12-18T08:02:23.785564+00:00",
+      "event": "policy_decision",
+      "detail": "CHOOSE_ACCOUNT"
+    },
+    {
+      "at": "2026-12-18T08:02:23.786319+00:00",
+      "event": "dialogue",
+      "detail": "clarify",
+      "language": "en",
+      "reason": "Clarification needed"
+    },
+    {
+      "at": "2026-12-18T08:02:23.786685+00:00",
+      "event": "question_outcome",
+      "detail": "1 balance enquiry clarify"
+    },
+    {
+      "at": "2026-12-18T08:02:23.795033+00:00",
+      "event": "proposal",
+      "detail": "balance"
+    },
+    {
+      "at": "2026-12-18T08:02:23.795711+00:00",
+      "event": "bank_call",
+      "detail": "balance"
+    },
+    {
+      "at": "2026-12-18T08:02:23.796540+00:00",
+      "event": "bank_result",
+      "detail": "OK"
+    },
+    {
+      "at": "2026-12-18T08:02:23.796722+00:00",
+      "event": "policy_decision",
+      "detail": "OK"
+    },
+    {
+      "at": "2026-12-18T08:02:23.797501+00:00",
+      "event": "dialogue",
+      "detail": "read",
+      "language": "en",
+      "reason": "read"
+    },
+    {
+      "at": "2026-12-18T08:02:23.797682+00:00",
+      "event": "question_outcome",
+      "detail": "1 general enquiry answered"
+    },
+    {
+      "at": "2026-12-18T08:02:28.803579+00:00",
+      "event": "kb_version",
+      "detail": "a505b168466ab6f8a7f7189c2f3650068ae1e205e983db2936e4c41262cd30cf"
+    },
+    {
+      "at": "2026-12-18T08:02:28.804462+00:00",
+      "event": "dialogue",
+      "detail": "answer",
+      "language": "en",
+      "reason": "answer"
+    },
+    {
+      "at": "2026-12-18T08:02:28.804941+00:00",
+      "event": "question_outcome",
+      "detail": "1 fd enquiry answered"
+    },
+    {
+      "at": "2026-12-18T08:02:28.807928+00:00",
+      "event": "dialogue",
+      "detail": "handoff",
+      "language": "en",
+      "reason": "Card assistance"
+    },
+    {
+      "at": "2026-12-18T08:02:28.808071+00:00",
+      "event": "transfer_offered",
+      "detail": "Cards"
+    },
+    {
+      "at": "2026-12-18T08:02:28.810629+00:00",
+      "event": "transfer_requested",
+      "detail": "Cards",
+      "reference": "R1"
+    },
+    {
+      "at": "2026-12-18T08:02:28.812033+00:00",
+      "event": "delivery_attempt",
+      "detail": "Cards",
+      "reference": "R1"
+    },
+    {
+      "at": "2026-12-18T08:02:28.812657+00:00",
+      "event": "queue_acknowledged",
+      "detail": "Cards",
+      "reference": "R2"
+    },
+    {
+      "at": "2026-12-18T08:02:28.813420+00:00",
+      "event": "question_outcome",
+      "detail": "1 card enquiry transferred"
+    },
+    {
+      "at": "2026-12-18T08:02:28.814663+00:00",
+      "event": "call_ended"
+    }
+  ]
+}

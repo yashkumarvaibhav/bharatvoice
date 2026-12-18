@@ -25,7 +25,7 @@ At 1440×900 the approved 390×844 frame uses 80% scale. At 1280×720 it uses 74
 | Hindi | 10 | 151.3 | 182.8 | 60.0 | 75.9 |
 | Hinglish | 10 | 161.3 | 197.7 | 58.5 | 74.0 |
 
-Run the [README setup](../../README.md#browser-softphone--simulated), then use the commands below from the repository root. The three evidence scripts replace their corresponding outputs.
+Run the [README setup](https://github.com/yashkumarvaibhav/bharatvoice/blob/094243f95013ae2ffda81632e108d696b5669626/README.md#browser-softphone--simulated), then use the commands below from the repository root. The three evidence scripts replace their corresponding outputs.
 
 ```sh
 npm test

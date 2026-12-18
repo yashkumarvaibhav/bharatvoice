@@ -11,7 +11,7 @@
 
 ## Reproduction and trust boundary
 
-Follow [README](../../README.md#local-integrated-replay--simulated). The [Python harness](../../scripts/integration.py)
+Follow [README](https://github.com/yashkumarvaibhav/bharatvoice/blob/094243f95013ae2ffda81632e108d696b5669626/README.md#local-integrated-replay--simulated). The [Python harness](../../scripts/integration.py)
 owns a fresh schema, random signing key, synthetic inputs and fault settings. The [browser driver](../../scripts/integration.js)
 launches the approved offline softphone and the existing loopback console. Every attempt gets a fresh
 page, call UUID and [Session adapter](../../control/local.py). The agent sees only transferred calls.
