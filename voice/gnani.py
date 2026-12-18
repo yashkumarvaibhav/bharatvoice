@@ -10,6 +10,7 @@ from time import monotonic
 from websockets.asyncio.client import connect
 
 from app.languages import REGIONAL, code
+from dialogue import accessibility
 from voice import speech_usage
 from voice.openai_speech import detect, spoken_labels
 from voice.providers import Transcript
@@ -213,6 +214,7 @@ class GnaniSynthesiser:
                     {
                         "model": model,
                         "voice": voice,
+                        **accessibility.speed(language),
                         "language": code,
                         "text": text,
                         "audio_config": {

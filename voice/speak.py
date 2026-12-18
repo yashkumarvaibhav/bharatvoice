@@ -22,12 +22,14 @@ PROMPTS = {
 }
 
 
-def render(language, reply=None):
+def render(language, reply=None, *, slow=False):
     voice, prompt = PROMPTS[language]
     lib = c.CDLL("libespeak-ng.so.1")
     rate = lib.espeak_Initialize(2, 0, None, 0)  # AUDIO_OUTPUT_SYNCHRONOUS
     if rate <= 0 or lib.espeak_SetVoiceByName(voice.encode()):
         raise RuntimeError("Missing voice")
+    if slow:
+        lib.espeak_SetParameter(1, 140, 0)  # espeakRATE, 80% of 175 words/min
     audio = bytearray()
 
     @c.CFUNCTYPE(c.c_int, c.c_void_p, c.c_int, c.c_void_p)

@@ -117,6 +117,7 @@ def test_timbre(lang, code, monkeypatch, ledger):
     result = asyncio.run(collect(gnani.GnaniSynthesiser().speak("Hello", lang)))
     assert result == [b"abcd"] and wire.closed
     msg = json.loads(wire.sent[0])
+    assert "speed" not in msg
     assert msg["language"] == code and msg["audio_config"]["container"] == "raw"
     assert ledger()["nano_totals"] == {"gnani": 9000000}
 
@@ -276,3 +277,19 @@ def test_regional_detected_code(lang, ledger, monkeypatch):
     final = asyncio.run(collect(gnani.GnaniRecogniser().listen(frames())))[-1]
     assert final.language == lang and retry_reason(final, 12) is None
     assert gnani.VOICES[lang] == ("timbre-v3.0", "Shruthi", lang + "-IN")
+
+
+@pytest.mark.parametrize("lang", ["en", "hi", "hinglish", *REGIONAL])
+def test_slow_payload(lang, ledger, monkeypatch):
+    from dialogue.accessibility import slow_voice
+
+    wire = Wire({"type": "audio", "data": {"audio": "YWJjZA=="}}, {"type": "complete"})
+    monkeypatch.setattr(gnani, "connect", lambda *a, **k: wire)
+    token = slow_voice.set(True)
+    try:
+        asyncio.run(collect(gnani.GnaniSynthesiser().speak("Hello", lang)))
+        assert json.loads(wire.sent[0])["speed"] == (
+            0.85 if lang == "hinglish" else 0.8
+        )
+    finally:
+        slow_voice.reset(token)

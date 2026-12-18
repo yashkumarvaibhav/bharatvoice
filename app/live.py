@@ -22,6 +22,7 @@ from app.demo import AccessDenied, Demo
 from app.languages import AGAIN, LANGUAGES, UNSUPPORTED
 from control.local import LocalCall
 from control.policy import Control, demo_customer
+from dialogue import accessibility
 from dialogue.budget import Limit
 from dialogue.cache_writer import LIMIT as WRITER_LIMIT
 from dialogue.llm import Model
@@ -279,6 +280,7 @@ class Stream:
         await self.ws.send_json({"type": "stop"})
 
     async def produce(self, play, *args, **kwargs):
+        token = accessibility.slow_voice.set(getattr(self.call, "slow", False))
         try:
             await play(*args, **kwargs)
         except Limit:
@@ -289,6 +291,9 @@ class Stream:
             if self.output is asyncio.current_task():
                 raise
 
+        finally:
+            accessibility.slow_voice.reset(token)
+
     async def close_opening(self, opening, output):
         # The output may itself be consuming the opening generator.
         if output:
@@ -297,6 +302,8 @@ class Stream:
         await opening.close()
 
     async def acknowledge(self, generation, ready=None):
+        if getattr(self.call, "slow", False):
+            return  # Waiting clips are pre-recorded at normal speed.
         # Preserve the spacing of both cues if recognition itself ran late.
         end = self.last_voice if ready is None else max(self.last_voice, ready - 1.3)
         for delay in (1.3, 3.1):
@@ -594,8 +601,10 @@ class Stream:
                     self.ack = self.tasks.create_task(
                         self.acknowledge(generation, monotonic())
                     )
-                    if hasattr(self.tts, "verified_audio") and getattr(
-                        self.tts, "capped", False
+                    if (
+                        not getattr(self.call, "slow", False)
+                        and hasattr(self.tts, "verified_audio")
+                        and getattr(self.tts, "capped", False)
                     ):
                         self.early = Opening(self.tts)
                         current_opening.set(self.early)

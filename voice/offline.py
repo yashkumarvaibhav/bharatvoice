@@ -5,6 +5,7 @@ import re
 import sys
 
 from app.languages import REGIONAL, RUPEE
+from dialogue import accessibility
 
 
 class Stock:
@@ -14,6 +15,7 @@ class Stock:
             "-m",
             "voice.offline",
             language,
+            *(["slow"] if accessibility.slow_voice.get() else []),
             stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE,
         )
@@ -96,7 +98,9 @@ if __name__ == "__main__":
     language = sys.argv[1]
     text = spoken_numbers(sys.stdin.read(), language)
     audio = render(
-        language if language in REGIONAL else ("en" if language == "en" else "hi"), text
+        language if language in REGIONAL else ("en" if language == "en" else "hi"),
+        text,
+        slow=sys.argv[2:] == ["slow"],
     )
     sys.stdout.buffer.write(
         audioop.ratecv(

@@ -11,6 +11,7 @@ from contextlib import AsyncExitStack, closing
 from pathlib import Path
 
 from app.languages import REGIONAL, script_language
+from dialogue import accessibility
 from dialogue.budget import Limit, provider_attempt
 from voice import speech_usage
 from voice.providers import Transcript, language
@@ -407,7 +408,9 @@ class MiniSpeech:
 
     async def speak(self, text, language):
 
-        if cached := self.prompts.get((language, text)):
+        if not accessibility.slow_voice.get() and (
+            cached := self.prompts.get((language, text))
+        ):
             mark("cached")
             for part in cached:
                 yield part
@@ -424,13 +427,16 @@ class MiniSpeech:
         else:
             reserve(characters=len(text) + len(prompt))
         with provider_attempt(ticket if self.capped else None):
-            async for pcm in self._synthesize(auth, prompt, text):
+            async for pcm in self._synthesize(
+                auth, prompt, text, **accessibility.speed(language)
+            ):
                 yield pcm
 
-    async def _synthesize(self, auth, prompt, text):
+    async def _synthesize(self, auth, prompt, text, **options):
         import httpx
 
         body = {
+            **options,
             "model": "gpt-4o-mini-tts",
             "voice": "coral",
             "instructions": prompt,
@@ -476,6 +482,8 @@ class DemoMiniSpeech(MiniSpeech):
             "Read exactly as written, clearly in Indian English, Hindi or Hinglish."
         )
         ticket = speech_usage.reserve("openai", "tts", len(text))
-        async for pcm in self._synthesize(auth, prompt, text):
+        async for pcm in self._synthesize(
+            auth, prompt, text, **accessibility.speed(language)
+        ):
             yield pcm
         speech_usage.finish_tts(ticket)

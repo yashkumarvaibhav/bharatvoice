@@ -12,7 +12,8 @@ from app.languages import REGIONAL
 from control import agenda, verifier
 from control.conversation import Conversation
 from control.queue import Handoff
-from dialogue.answers import say
+from dialogue import accessibility
+from dialogue.answers import Reply, say
 from dialogue.indic.adapter import Regional
 from dialogue.indic.render import localize
 from dialogue.languages import preference
@@ -33,6 +34,7 @@ class LocalCall:
         self.handoff = Handoff(control, self.ids["call_id"])
         self.proof = self.binding = None
         self.session = Session(self.submit, language, today=as_of())
+        self.slow = False
         self.first_words = True
         self.regional = Regional()
         self.plan = Conversation(self.session)
@@ -149,10 +151,32 @@ class LocalCall:
             self.first_words = False
         return explicit
 
+    def preference_reply(self, text):
+        if self.phase in {"verify", "confirm", "acknowledged", "receipt_pending"}:
+            return None
+        change = accessibility.match(text, accessibility.SLOW)
+        if not change:
+            return None
+        cue, self.slow = change
+        s = self.session
+        if self.first_words and s.language == "en" and cue != "en":
+            s.language = cue
+        self.first_words = False
+        s.detected = None
+        self.regional.language = s.language if s.language in REGIONAL else None
+        message = accessibility.SLOW[s.language][2 if self.slow else 3]
+        # Keep outstanding selections and clarification context intact.
+        phase = self.phase
+        view = self.view(Reply(s.language, "language", message), include_plan=False)
+        self.phase = phase
+        return view
+
     def step(self, cursor, action, value=None, *, words=None):
         with self.lock:
             if not cursor or cursor != self.cursor:
                 raise Stale
+            if action == "turn" and (reply := self.preference_reply(value)):
+                return reply
             explicit = action == "turn" and self.select_language(value)
             if self.session.language in REGIONAL:
                 return self.regional.step(
@@ -169,6 +193,8 @@ class LocalCall:
                 or self.phase in {"verify", "confirm"}
             ):
                 raise Stale
+            if reply := self.preference_reply(text):
+                return reply
             explicit = self.select_language(text)
             if self.session.language in REGIONAL:
                 return self.regional.step(

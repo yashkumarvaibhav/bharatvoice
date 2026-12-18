@@ -1,0 +1,68 @@
+import pytest
+
+from app.languages import LANGUAGES
+from control.local import LocalCall, Stale
+from dialogue import accessibility as access
+
+
+@pytest.fixture
+def call(caller):
+    c = LocalCall(caller.control, caller.entry.customer_id, "en")
+    try:
+        yield c
+    finally:
+        c.close()
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_speed(call, lang):
+    on, off, slow, normal = access.SLOW[lang]
+    old = call.cursor
+    reply = call.speech(old, on.split("|")[0] + "!")
+    assert (reply["language"], reply["text"]) == (lang, slow)
+    assert call.slow
+    with pytest.raises(Stale):
+        call.step(old, "turn", "normal speed")
+    assert call.step(call.cursor, "turn", off.split("|")[0])["text"] == normal
+    assert not call.slow
+
+
+def test_mixed_speed(call):
+    for cue in ("slow karke bolo", "dheere boliye", "please speak slowly"):
+        call.speech(call.cursor, cue)
+        assert call.slow
+        call.speech(call.cursor, "Theek hai, normal bolo.")
+        assert not call.slow
+    assert not access.match("please speak slowly and block my card", access.SLOW)
+
+
+def test_fallback_speed_scoped_to_playback(call, monkeypatch):
+    import asyncio
+    from types import SimpleNamespace
+    from app.live import Stream
+    from voice import openai_speech as speech
+
+    engine = speech.DemoMiniSpeech()
+    seen = []
+
+    async def capture(*args, **kwargs):
+        seen.append(kwargs)
+        yield b"pcm"
+
+    monkeypatch.setattr(speech, "headers", lambda: {})
+    monkeypatch.setattr(speech.speech_usage, "reserve", lambda *_: None)
+    monkeypatch.setattr(speech.speech_usage, "finish_tts", lambda *_: None)
+    monkeypatch.setattr(engine, "_synthesize", capture)
+
+    async def play(lang):
+        assert [part async for part in engine.speak("Hello", lang)] == [b"pcm"]
+
+    async def run():
+        for cue in ("please speak slowly", "normal speed"):
+            call.step(call.cursor, "turn", cue)
+            for lang in ("en", "hinglish"):
+                await Stream.produce(SimpleNamespace(call=call), play, lang)
+                assert not access.slow_voice.get()
+
+    asyncio.run(run())
+    assert seen == [{"speed": 0.8}, {"speed": 0.85}, {}, {}]
