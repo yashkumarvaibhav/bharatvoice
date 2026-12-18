@@ -18,7 +18,7 @@ from dialogue.holdings import intent
 from dialogue.incremental import assistance
 from dialogue.legacy_checks import check, condition_state, conditions, source_rows  # noqa: F401
 from dialogue.planner import ACTIONS, READS, instructions
-from dialogue.questions import declined_lookup, missing_public, split
+from dialogue.questions import assumption, declined_lookup, missing_public, split
 from dialogue.routing import (
     clarify,
     public_attribute,
@@ -1304,6 +1304,25 @@ def propose(model, q, lang, history, complete, schema, make_part):
                 and not any(s.private for s in spans)
                 and not missing_public(spans, answered)
             ):
+                # A proposed clarification may echo only the hypothetical
+                # condition, or combine it with an excluded read. Neither
+                # represents an additional request on the caller's agenda.
+                context_only = [
+                    c.strip(" ?।.")
+                    for c in CLAUSES.split(caller)
+                    if assumption(c) or declined_lookup(c)
+                ]
+
+                def context_echo(question):
+                    clauses = [
+                        c.strip(" ?।.")
+                        for c in CLAUSES.split(question)
+                        if c.strip(" ?।.")
+                    ]
+                    return bool(clauses) and all(
+                        any(c in context for context in context_only) for c in clauses
+                    )
+
                 for p in result.copy():
                     if p.reply == clarify(lang, followup) and (
                         any(
@@ -1311,6 +1330,7 @@ def propose(model, q, lang, history, complete, schema, make_part):
                             for a in answered
                         )
                         or p.question.strip(" ?।.") == caller.strip(" ?।.")
+                        or context_echo(p.question)
                     ):
                         result.remove(p)
                         state.requests[p.origin] = (p.question, "answer")

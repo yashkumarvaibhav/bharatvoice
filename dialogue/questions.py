@@ -288,6 +288,22 @@ def declined_lookup(text):
     )
 
 
+def assumption(text):
+    """A stated hypothetical condition modifies the request it accompanies."""
+    q = text.casefold().strip(" .,?।!")
+    return bool(
+        re.match(
+            r"(?:assum(?:e|ing)|suppose|say that|maan (?:lo|lijiye|le)|man lo)\b|मान (?:लो|लीजिए|लीजिये|लें)|मानकर",
+            q,
+        )
+        and not ACTION.search(q)
+        and not re.search(
+            r"\b(?:how|what|which|when|why|tell|check|show|kitn\w*|kya|bata\w*)\b|कितन|क्या|बताइ|बताओ|कौन|कब",
+            q,
+        )
+    )
+
+
 def account_context(text):
     """A stated account type can qualify a subsequent public tariff."""
     q = canonical(text)
@@ -331,6 +347,9 @@ def split(raw):
             parts.append(fragment)
             continue
         left = parts[-1]
+        if assumption(fragment) and not personal(left) and not ACTION.search(left):
+            parts[-1] += " " + fragment
+            continue
         if (
             account_context(left)
             and "debit card" in canonical(fragment)

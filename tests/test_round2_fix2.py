@@ -53,7 +53,9 @@ def test_published(live, monkeypatch):  # noqa: F811
             )
         ],
     )
-    view = live.step(live.cursor, "turn", "What was deducted from my transfer and " + public + "?")
+    view = live.step(
+        live.cursor, "turn", "What was deducted from my transfer and " + public + "?"
+    )
     assert (
         view["kind"] == "verify" and "Published" in view["text"] and view["sources"]
     ), view

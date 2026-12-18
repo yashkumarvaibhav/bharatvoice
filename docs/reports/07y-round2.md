@@ -4,6 +4,14 @@
 
 Started from 094243f. All banking, verification and queues are SIMULATED.
 
+### FIX3 · Ownership, waiver comparisons and hypothetical conditions
+
+[Offline controller tests](../../tests/test_round2_fix3.py) cover English, Hindi and Hinglish. A completed deduction needs evidence linking it to the caller or a past transaction. The old Hindi pattern matched the start of future verbs. The FIX2 mixed-request fixture now explicitly identifies the caller’s transfer, and a separate control checks unowned wording. A hypothetical general tariff stays public.
+
+For a quoted or explicitly standard debit-card fee, select the positive base and the applicable zero-fee exception from one published cell. The caller's number never supplies the charge. A simple qualified waiver request still gets the scoped answer.
+
+The synthetic reproduction sends a checked schedule and a clarification proposal for the assumption, alone or combined with a declined lookup. In dialogue/probe.py, ask() creates the generic fallback. FIX2 compared the proposed question literally to the answer or whole turn, so the condition survived. In control/conversation.py, advance() queued the clarification and joined it to the spoken schedule. The splitter now attaches assumptions to the request. After checking citations and public coverage, the planner suppresses a generic echo of those conditions or exclusions. A genuine unresolved second request still prompts. No paid calls or private replay in FIX3.
+
 ### FIX2 · Transaction scope and public follow-ups
 
 [Offline regressions](../../tests/test_round2_fix2.py) exercise each mechanism in English, Hindi and Hinglish, including controls for fresh amounts, regular deposits, paid tiers, changed attributes and unresolved requests.

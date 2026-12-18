@@ -90,3 +90,61 @@ def test_contrast(live, monkeypatch, q):  # noqa: F811
     ), text
     assert "777" not in text
     assert {p["id"] for p in view["sources"]} == {"rates-6-0-6"}
+
+
+@pytest.mark.parametrize(
+    "question,condition,exclude",
+    [
+        (
+            "Tell me the general rule for personal loan foreclosure",
+            "assume the loan is 14 months old",
+            "don't check my account",
+        ),
+        (
+            "पर्सनल लोन फोरक्लोजर का सामान्य नियम बताओ",
+            "मान लो लोन 14 महीने पुराना है",
+            "मेरा खाता चेक मत करना",
+        ),
+        (
+            "Personal loan foreclosure ka general rule batao",
+            "assume karo loan 14 months purana hai",
+            "mere account ko check mat karo",
+        ),
+        (
+            "General rule batao personal loan foreclosure ka",
+            "maan lo loan 14 mahine purana hai",
+            "mera account check mat karna",
+        ),
+    ],
+)
+@pytest.mark.parametrize("extra", ["condition", "combined", "none"])
+def test_rule(live, monkeypatch, question, condition, exclude, extra):  # noqa: F811
+    q = f"{question}, {condition}, {exclude}"
+    parts = [draft(question, "assets-p57:1", "assets-p58:1")]
+    if extra != "none":
+        parts.append(
+            {
+                "type": "clarify",
+                "question": condition
+                if extra == "condition"
+                else condition + ", " + exclude,
+            }
+        )
+    fake(monkeypatch, [raw(*parts)])
+    view = live.step(live.cursor, "turn", q)
+    assert (
+        view["kind"] == "answer" and "3%" in view["text"] and "?" not in view["text"]
+    ), view["text"]
+    assert all(i["state"] == "answered" for i in view["outcomes"])
+
+
+def test_real_extra_question(live, monkeypatch):  # noqa: F811
+    main = "Personal loan foreclosure ka general rule batao"
+    other = "what is the locker fee"
+    q = main + ", assume loan 14 months old, mera account check mat karna, " + other
+    fake(
+        monkeypatch,
+        [raw(draft(main, "assets-p58:1"), {"type": "clarify", "question": other})],
+    )
+    view = live.step(live.cursor, "turn", q)
+    assert view["kind"] == "clarify" and "3%" in view["text"], view["text"]
