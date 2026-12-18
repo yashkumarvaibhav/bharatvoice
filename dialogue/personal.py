@@ -336,7 +336,12 @@ def servicing(q, holding):
             "made|करवाई|my|मेरी|existing", q
         ):
             return "fd_active"
-        if re.search("matur|परिपक्व", q) and re.search(r"earliest|first|पहले", q):
+        if (
+            (PRIVATE.search(q) or holding == "fd")
+            and re.search("matur|परिपक्व", q)
+            and re.search(r"earliest|first|सबसे पहले", q)
+            and not re.search("before|से पहले|flexib|option|विकल्प|लचील", q)
+        ):
             return "fd_first"
         if re.search(r"multiple|more than one|all my|एक से|सभी", q):
             return "fd_list"

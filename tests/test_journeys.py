@@ -236,3 +236,31 @@ def test_personal_card_limits_are_not_public_allowances(ask):
             and not view["sources"]
             and "no record" in view["text"]
         )
+
+
+def test_public_boundary_on_organiser_and_liquidity_questions(ask):
+    from dialogue.personal import card_question, dispute, personal_read
+    from dialogue.session import redact
+    from scripts.benchmark.organiser_cases import FIXTURE, read
+
+    plan = ask.call.plan
+    public = [
+        c["text"]
+        for c in read(FIXTURE)
+        if c["journey"] == "info" or "KB " in c["expected_answer_source"]
+    ]
+    assert len(public) == 26
+    for raw in public + [
+        "I might need cash before my first FD matures. What are my options?",
+        "एफडी की maturity से पहले पैसे की जरूरत हो तो क्या विकल्प हैं?",
+    ]:
+        q = redact(raw)
+        assert (
+            not personal_read(q, plan)
+            and not dispute(q)
+            and not card_question(plan.session, q)
+        ), raw
+    assert (
+        personal_read("which of my fixed deposits matures first?", plan).intent
+        == "fd_first"
+    )
