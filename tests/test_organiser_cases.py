@@ -115,3 +115,19 @@ def test_shared_fix1_reservations():
         fix_limit(db, "openai", 1)
         with pytest.raises(Limit):
             fix_limit(db, "openai", 2)
+
+
+def test_ungraded_is_never_an_implicit_pass(monkeypatch):
+    from scripts.benchmark import organiser_cases as bench
+
+    def denied(*args):
+        raise bench.budget.Limit
+
+    monkeypatch.setattr(bench, "judge", denied)
+    case = next(c for c in read(FIXTURE) if c["journey"] == "info")
+    row = next(r for r in read(OUT / "results.jsonl") if r["id"] == case["id"])
+    row.pop("judge")
+    row.update(bench.bounded_grade(case, row))
+    assert row["ungraded"] == "reservation refused"
+    assert not score(case, row, date.today())["passed"]
+    assert "Ember ungraded — reservation refused" in row["failures"]

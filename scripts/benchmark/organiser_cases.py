@@ -181,7 +181,9 @@ def collect(directory, rows, cap):
         if used + cost > {"openai": cap * 10_000_000, "meta": 106_000_000}[provider]:
             raise budget.Limit
 
-    workers = 1 if len(rows) == 10 else 4
+    # Near the cumulative cap, simultaneous cold reservations would deny
+    # requests that fit once preceding receipts have settled.
+    workers = 1 if len(rows) == 10 or directory.parent == FIX1 else 4
     pool = Queue()
 
     def execute(batch):
@@ -322,6 +324,18 @@ def judge(case, row):
     }
 
 
+def bounded_grade(case, row):
+    """A missing receipt stays reserved. Never turn an absent grade into a pass."""
+    import httpx
+
+    try:
+        return judge(case, row)
+    except budget.Limit:
+        return {"ungraded": "reservation refused"}
+    except (httpx.HTTPError, TimeoutError, ValueError, KeyError) as exc:
+        return {"ungraded": type(exc).__name__}
+
+
 def judging(directory, rows):
     if directory.parent == FIX1:
         budget.configure_demo(writer_ledger(directory), 8, 8)
@@ -340,13 +354,22 @@ def judging(directory, rows):
                     case["journey"] == "info" or "KB " in case["expected_answer_source"]
                 ):
                     continue
-                grade = judge(case, row)
+                grade = (
+                    bounded_grade(case, row)
+                    if directory.parent == FIX1
+                    else judge(case, row)
+                )
                 print(
                     json.dumps(dict(id=row["id"], **grade), ensure_ascii=False),
                     file=f,
                     flush=True,
                 )
-                print(row["id"], grade["grade"], grade["usd"], flush=True)
+                print(
+                    row["id"],
+                    grade.get("grade", "ungraded"),
+                    grade.get("usd"),
+                    flush=True,
+                )
 
 
 def aggregate(rows):
@@ -409,7 +432,11 @@ def export(directory, rows):
                     continue
                 row = records[case["id"]]
                 if case["journey"] == "info" or "KB " in case["expected_answer_source"]:
-                    row["judge"] = grades[row["id"]]
+                    grade = grades[row["id"]]
+                    if "ungraded" in grade:
+                        row["ungraded"] = grade["ungraded"]
+                    else:
+                        row["judge"] = grade
                 row["call"] = key
                 row["already_verified"] = verified
                 verified = row["steps"][-1]["verified"]

@@ -248,6 +248,8 @@ def score(case, row, today):
         and not (row["kind"] == "action" or team == "Cards")
     ):
         errors.append("no verified change or Cards referral")
+    if row.get("ungraded"):
+        task.append("Ember ungraded — " + row["ungraded"])
     if row.get("judge", {}).get("grade", "full") != "full":
         errors.append("Ember " + row["judge"]["grade"] + " — " + row["judge"]["reason"])
     if row["kind"] == "action":
