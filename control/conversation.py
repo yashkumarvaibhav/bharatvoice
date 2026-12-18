@@ -570,6 +570,21 @@ class Conversation:
                 or any(item.text.strip(" ?.।") in span for span in public)
             )
         ]
+        # A merged public answer can span several questions. Keep any
+        # separately proposed gap for the same public team, even if the
+        # writer supplied only a topic rather than the original wording.
+        for item in self.items:
+            if item in checked or not item.checked or item.checked.kind != "handoff":
+                continue
+            candidates = [
+                span
+                for span in public
+                if team(span) == canonical_team(item.checked.queue)
+            ]
+            if candidates and item.text.strip(" ?.।") not in private:
+                checked.append(
+                    replace(item, text=candidates[-1], topic=topic(candidates[-1]))
+                )
         for span in public:
             if not any(
                 item.text.strip(" ?.।") in span or span in item.text for item in checked
@@ -584,16 +599,26 @@ class Conversation:
                         checked=Reply(self.session.language, "handoff", "", target),
                     )
                 )
-        self.items = checked
-        for number, item in enumerate(checked, 1):
-            item.number = number
+        # Audit positions follow the caller. Only the execution queue
+        # prioritises checked answers over verification.
+        ordered = [(self.caller.find(i.text.strip(" ?.।")), i, None) for i in checked]
         for span, request in spans:
             if request:
-                number = len(self.items) + 1
-                self.local_reads[number] = request
-                self.items.append(
-                    Question(number, span, True, topic(span), field=request.intent)
+                ordered.append(
+                    (
+                        self.caller.index(span),
+                        Question(0, span, True, topic(span), field=request.intent),
+                        request,
+                    )
                 )
+        self.items = []
+        for number, (_, item, request) in enumerate(
+            sorted(ordered, key=lambda entry: entry[0]), 1
+        ):
+            item.number = number
+            self.items.append(item)
+            if request:
+                self.local_reads[number] = request
 
     def review_plan(self, caller, parts):
         """Resolve gaps before sorting or queuing, including later keypad resumes."""

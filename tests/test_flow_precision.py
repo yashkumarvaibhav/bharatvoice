@@ -90,16 +90,25 @@ def scenarios(original=True):
                 ],
             }
         )
-        yield case, [p for _, _, p, _ in turns if p]
+        yield case, {i: p for i, (_, _, p, _) in enumerate(turns) if p}
 
 
 @pytest.mark.parametrize(
     "row,plans", [*scenarios(False), *(scenarios() if VAL.exists() else [])]
 )
 def test_replay(row, plans, monkeypatch, db, simulation):
+    class Tape:
+        records = ()
+
+        def begin(self, call_id, index):
+            self.index = index
+
+    model = Model("openai")
+    model.tape = Tape()
+
     def complete(model, stage, prompt, data, *args):
         assert "correction" not in data
-        plan = plans.pop(0)
+        plan = plans.pop(model.tape.index)
         return parse(
             json.dumps(
                 {"parts": [fake_part(name, data["caller"]) for name in plan.split()]}
@@ -107,7 +116,7 @@ def test_replay(row, plans, monkeypatch, db, simulation):
         )
 
     monkeypatch.setattr("dialogue.generation.completion", complete)
-    actual = rubrics.conversation(row, db, simulation[1][0], Model("openai"))
+    actual = rubrics.conversation(row, db, simulation[1][0], model)
     for t, gold in zip(actual["turns"], row["turns"], strict=True):
         assert t["reply"] and not t["before_verification"]
         expected = "answer"
@@ -151,7 +160,14 @@ def test_replay(row, plans, monkeypatch, db, simulation):
                 d.get("outcomes") and "answered" in d["outcomes"]
                 for d in t["diagnostics"]
             )
-    assert not plans
+    # A local projection can legitimately skip the writer, but it must
+    # make the equivalent verified bank request on that exact turn.
+    for index, plan in plans.items():
+        fields = {READS[name] for name in plan.split()}
+        if fields == {"statement"}:
+            fields = {"cc_bill_date"}
+        events = actual["turns"][index]["events"]
+        assert fields == {field for event, field in events if event == "proposal"}
 
 
 def test_condition_replacement():
