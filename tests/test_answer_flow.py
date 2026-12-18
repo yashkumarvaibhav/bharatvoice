@@ -333,7 +333,9 @@ def test_multiple_protected_parts_share_verification(call, caller, monkeypatch):
         first["kind"] == "verify" and "EMI" in first["text"] and "FD" in first["text"]
     )
     read = call.step(call.cursor, "verify", caller.entry.code)
-    assert read["text"].count("₹") == 2 and len(requests) == 1
+    assert read["text"].count("₹") == 2 and not requests
+    assert read["protected_speech"]
+    assert read["text"].index("EMI") < read["text"].index("fixed deposit balance")
 
 
 def test_action_waits_for_keypad_and_confirmation(call, caller, monkeypatch):
