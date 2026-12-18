@@ -140,14 +140,13 @@ class Control:
                 outcome = facts("fd_identifier")
             elif p.entities.last4 and not self._owns_label(p):
                 # Identical decision for foreign and absent labels.
-                if p.intent == "balance":
-                    labels = self.conn.execute(
-                        "SELECT last4 FROM savings_labels JOIN keypad_credential USING(cif) WHERE customer_id=%s ORDER BY slot",
-                        (p.customer_id,),
-                    )
-                    outcome = result("CHOOSE_ACCOUNT", labels=[v for (v,) in labels])
-                else:
-                    outcome = result("NOT_FOUND")
+                outcome = result("NOT_FOUND")
+            elif p.intent == "account_choices":
+                labels = self.conn.execute(
+                    "SELECT last4 FROM savings_labels JOIN keypad_credential USING(cif) WHERE customer_id=%s ORDER BY slot",
+                    (p.customer_id,),
+                )
+                outcome = result("CHOOSE_ACCOUNT", labels=[v for (v,) in labels])
             else:
                 outcome = self._read(p)
             return self._decision(call, outcome)

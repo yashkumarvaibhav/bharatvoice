@@ -1306,7 +1306,15 @@ class Session:
                 reason="Service unavailable",
             )
         code, f = decision.code, decision.fields
-        if code == "NOT_FOUND" and request.entities.last4:
+        if (
+            code == "NOT_FOUND"
+            and request.intent == "balance"
+            and request.entities.last4
+        ):
+            return self.send(Request(intent="account_choices"))
+        if code == "NOT_FOUND" and (
+            request.entities.last4 or request.intent == "account_choices"
+        ):
             return self.decline("owner")
         if code == "DENIED_UNVERIFIED":
             self.awaiting = True
@@ -1328,6 +1336,14 @@ class Session:
             self.labels = tuple(labels)
             self.asking = "label"
             options = ", ".join(labels)
+            if request.intent == "account_choices":
+                self.active = Request(intent="balance")
+                return self.say(
+                    "clarify",
+                    f"I couldn't match that ending. Which account ending, {options}?",
+                    f"ये अंक नहीं मिले। किस खाते के अंतिम अंक, {options}?",
+                    f"Ending match nahi hui. Kaunsi account ending, {options}?",
+                )
             if request.intent == "salary_labels":
                 self.active = Request(intent="balance")
                 return self.say(
