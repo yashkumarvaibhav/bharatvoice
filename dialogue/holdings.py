@@ -156,6 +156,83 @@ def formatted(lang, request, decision):
         return format(v, "f").removesuffix(".00")
 
     try:
+        if kind == "products":
+
+            def masked(label):
+                if not isinstance(label, str) or not re.fullmatch("[0-9]{4}", label):
+                    raise ValueError
+                return label
+
+            lines = []
+            for label, name in fields["savings"]:
+                if not re.fullmatch("[A-Za-z &-]{2,48}", name):
+                    raise ValueError
+                lines.append(f"{name} savings {masked(label)}")
+            if fields["fd"]:
+                lines.append("FD")
+            if fields["loan"]:
+                lines.append("loan")
+            lines.extend("debit card " + masked(v) for v in fields["debit"])
+            if fields["credit"]:
+                lines.append("credit card " + masked(fields["credit"]))
+            text = ", ".join(lines)
+            return read(
+                f"Recorded holdings, last four only. {text}.",
+                f"दर्ज उत्पाद, सिर्फ अंतिम अंक। {text}।",
+                f"Recorded holdings, sirf last four. {text}.",
+            )
+        if kind in {"deposits", "deposits_loans", "masked_summary"}:
+            values = ["Savings + FD ₹" + number("recorded_deposits")]
+            if kind != "deposits" and fields.get("loan_balance") is not None:
+                values.append("Loan ₹" + number("loan_balance"))
+            if kind == "masked_summary" and fields.get("cc_outstanding") is not None:
+                values.append("Credit card outstanding ₹" + number("cc_outstanding"))
+            text = ". ".join(values)
+            return say(
+                lang,
+                "read",
+                f"Recorded amounts only. {text}.",
+                f"सिर्फ दर्ज रकम। {text}।",
+                f"Sirf recorded amounts. {text}.",
+                "Accounts" if decision.gaps else None,
+            )
+        if kind == "largest":
+            value = number("balance")
+            if not re.fullmatch("[0-9]{4}", fields["last4"]):
+                raise ValueError
+            text = f"{fields['last4']} ₹{value}"
+            return say(
+                lang,
+                "read",
+                f"Highest savings balance, ending {text}. Loan ranking isn't recorded.",
+                f"सबसे अधिक बचत {text}। लोन की रैंकिंग दर्ज नहीं है।",
+                f"Sabse zyada savings {text}. Loan ranking record mein nahi hai.",
+                "Loans",
+            )
+        if kind == "upcoming":
+            names = {
+                "emi_due": "EMI",
+                "fd_maturity": "FD maturity",
+                "cc_due": "Credit card",
+            }
+            dates = ", ".join(
+                f"{names[k]} {date.fromisoformat(str(v))}"
+                for k, v in fields["recorded_dates"].items()
+            )
+            return say(
+                lang,
+                "read",
+                "Next seven days. "
+                + (dates or "No matching dates on file")
+                + ". Other schedules unavailable.",
+                "अगले सात दिन। "
+                + (dates or "कोई तारीख दर्ज नहीं")
+                + "। बाकी भुगतान की जानकारी नहीं है।",
+                "Agle saat din. "
+                + (dates or "Koi date nahi mili")
+                + ". Baaki schedule available nahi hai.",
+                "Accounts",
+            )
         if kind in {
             "fd_summary",
             "fd_rate",

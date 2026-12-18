@@ -1448,6 +1448,7 @@ class Session:
             return gap(self.language, "Deposits")
         return self.offer(
             {
+                "inactive": "Accounts",
                 "balance": "Accounts",
                 "unclear_debit": "Payments",
                 "due_first": "Cards",

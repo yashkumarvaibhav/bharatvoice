@@ -10,8 +10,22 @@ from dialogue.session import Request
 
 
 def personal_read(q, plan):
-    if forbidden(q) or URGENT.search(q) or ACTION.search(q):
+    denied = forbidden(q)
+    if denied == "number" and re.search(
+        r"don.t|do not|hide|mask|without|मत |छुपा|नहीं", q
+    ):
+        from dialogue.refusals import OWNER
+
+        if (
+            not OWNER.search(q)
+            and (scope := relationship(q, plan.session.today))
+            and scope.intent == "masked_summary"
+        ):
+            return scope
+    if denied or URGENT.search(q) or ACTION.search(q):
         return
+    if scope := relationship(q, plan.session.today):
+        return scope
     label = re.search(r"(?:ending|ends in|last four|अंतिम) (?:in )?(\d{4})", q)
     if label:
         q = q.replace(label[0], "")
@@ -148,4 +162,49 @@ def card_question(s, q):
             "कौन सा कार्ड ब्लॉक करना है, डेबिट या क्रेडिट?",
             "Kaunsa card block karun, debit ya credit?",
             "Cards",
+        )
+
+
+def relationship(q, today):
+    from datetime import timedelta
+
+    from app.contracts import Entities
+    from dialogue.questions import PRIVATE
+
+    if not (PRIVATE.search(q) or re.search(r"give me|tell me|milakar|मिलाकर|कुल|मुझे", q)):
+        return
+    if re.search(r"inactive|dormant|निष्क्रिय", q):
+        return Request(intent="inactive")
+    if re.search(
+        r"(?:next|अगले|agle) (?:seven|7|सात|saat) (?:days|दिन|din)", q
+    ) and re.search("payment|matur|due|bill|emi|किस्त|भुगतान", q):
+        return Request(
+            intent="upcoming",
+            entities=Entities(
+                start=today + timedelta(days=1), end=today + timedelta(days=7)
+            ),
+        )
+    if (
+        re.search(r"highest|largest|सबसे (?:ज्यादा|अधिक|बड़ा)", q)
+        and re.search(r"accounts?|खात", q)
+        and re.search(r"balance|बैलेंस", q)
+    ):
+        return Request(intent="largest")
+    if re.search(r"summary|overview|सारांश|ब्योरा|सार ", q) and re.search(
+        r"financial|amount|balance|mask|number|वित्तीय|राशि|नंबर|रकम", q
+    ):
+        return Request(intent="masked_summary")
+    if re.search(
+        r"holdings|portfolio|relationship summary|products|प्रोडक्ट|उत्पाद|संबंध", q
+    ) and re.search(r"have|hold|my |mere|meri|summary|मेरे|मेरी|सारांश", q):
+        return Request(intent="products")
+    if re.search(r"total deposits?|कुल जमा", q) or (
+        re.search(r"savings?|बचत", q)
+        and re.search(r"\bfds?\b|fixed deposits?|सावधि|एफडी", q)
+        and re.search(
+            r"combined|total|across|together|मिलाकर|कुल|jod|milake|mila ?kar", q
+        )
+    ):
+        return Request(
+            intent="deposits_loans" if re.search("loan|ऋण|लोन", q) else "deposits"
         )

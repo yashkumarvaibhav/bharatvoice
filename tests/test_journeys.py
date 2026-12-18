@@ -87,3 +87,13 @@ def test_pause_reissues_binding(ask, db):
 def test_uncertain_card(ask):
     assert ask("Not sure where my card is. Block it temporarily.")["kind"] == "clarify"
     assert ask("Credit card")["team"] == "Cards"
+
+
+def test_relationship_scope(ask, verified):
+    overview = ask("List my holdings")["text"]
+    assert all(x in overview for x in ("savings", "FD", "loan", "3257", "0106"))
+    total = verified.propose("deposits").fields["recorded_deposits"]
+    assert str(total) in ask("My total deposits please")["text"]
+    summary = ask("My financial overview, without full account numbers")
+    assert str(total) in summary["text"] and "3257" not in summary["text"]
+    assert "2027" not in ask("Any of my bills due next seven days?")["text"]

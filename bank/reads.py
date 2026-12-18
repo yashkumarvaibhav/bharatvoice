@@ -196,7 +196,7 @@ def _relationship(cur, cif, c, accounts, intent, e):
             "SELECT last4 FROM debit_card WHERE cif=%s ORDER BY last4", (cif,)
         )
         return facts(
-            savings=[a["last4"] for a in accounts],
+            savings=[(a["last4"], a["account_type"]) for a in accounts],
             debit=[r["last4"] for r in debit],
             credit=c["cc_last4"],
             fd=c["fd_balance"] is not None,
