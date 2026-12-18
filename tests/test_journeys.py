@@ -151,3 +151,37 @@ def test_targeted_questions(ask):
     )
     assert ask("first")["kind"] == "read"
     assert "card" in ask("Why was I charged an annual fee?")["text"]
+
+
+def test_public_answer_freeze():
+    import json
+    from hashlib import sha256
+    from pathlib import Path
+
+    from dialogue import planner, queries
+
+    frozen = json.loads(Path("tests/fixtures/public_094243f.json").read_text())
+    for name, digest in frozen["files"].items():
+        assert sha256(Path(name).read_bytes()).hexdigest() == digest, name
+    assert sha256(planner.instructions().encode()).hexdigest() == frozen["planner"]
+    assert sha256(queries.instructions().encode()).hexdigest() == frozen["query"]
+
+
+def test_frozen_holdout():
+    import json
+    from collections import Counter
+    from hashlib import sha256
+    from pathlib import Path
+
+    path = Path("tests/fixtures/holdout_11a.jsonl")
+    assert (
+        sha256(path.read_bytes()).hexdigest()
+        == "126be45d6a3631f18761cfe27be3e07cce2cde8cee04c37ea70b59defd217f04"
+    )
+    rows = list(map(json.loads, path.read_text().splitlines()))
+    assert Counter(r["language"] for r in rows) == {"en": 16, "hi": 16, "hinglish": 16}
+    assert len({r["id"] for r in rows}) == 48
+    example = json.loads(
+        Path("tests/fixtures/test_cases.jsonl").read_text().splitlines()[0]
+    )
+    assert all(r.keys() == example.keys() for r in rows)
