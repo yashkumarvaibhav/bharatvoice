@@ -304,6 +304,13 @@ def formatted(lang, request, decision):
                     "Loans",
                 )
             return spoken(sentence)
+        if kind == "emi_remaining":
+            left = number("emis_left")
+            return read(
+                f"You have {left} EMIs remaining.",
+                f"आपकी {left} किस्तें बाकी हैं।",
+                f"Aapki {left} EMIs baaki hain.",
+            )
         if kind == "emi_counts":
             paid, left = number("emis_paid"), number("emis_left")
             return read(

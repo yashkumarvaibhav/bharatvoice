@@ -490,3 +490,21 @@ def test_replace_subject_before_resolving_field(local_only, replacement):
     assert ask.call.plan.last_read == "loan_outstanding"
     assert "EMI" in ask("When's that next instalment due?")["text"]
     assert ask.call.plan.last_read == "emi_due"
+
+
+@pytest.mark.parametrize(
+    "correction",
+    [
+        "Not paid — remaining",
+        "Paid nahi, kitni baaki hain?",
+        "भरी हुई नहीं, कितनी बाकी हैं?",
+    ],
+)
+def test_rejected_paid_count(local_only, verified, correction):
+    ask = local_only
+    ask("Was my EMI paid?")
+    result = ask(correction)
+    remaining = verified.propose("emi_remaining").fields
+    assert list(remaining) == ["emis_left"]
+    assert f"{remaining['emis_left']} EMIs remaining" in result["text"]
+    assert "paid" not in result["text"] and not result["team"]

@@ -457,6 +457,17 @@ def servicing(q, holding):
             PRIVATE.search(q) or holding == "fd"
         ):
             return "fd_summary"
+    # A rejected paid count isn't a request to check payment settlement.
+    if (
+        (holding == "loan" or EMI.search(q))
+        and not re.search("card|कार्ड|account|खात|fd|एफडी|balance|amount|राशि", q)
+        and re.search(r"remaining|left|बाकी|बची|baaki|baki|bachi", q)
+        and re.search(
+            r"\bnot (?:the )?(?:ones )?(?:i )?(?:paid|settled)|paid nahi|भरी.{0,8}नहीं|चुकाई.{0,8}नहीं",
+            q,
+        )
+    ):
+        return "emi_remaining"
     if holding == "loan" and not re.search("card|कार्ड|account|खात|fd|एफडी", q):
         if re.search(r"remaining|left|बाकी|बची|baaki|baki", q) and re.search(
             r"paid|count|how many|कितनी|भरी|kitni|किस्त|emi", q

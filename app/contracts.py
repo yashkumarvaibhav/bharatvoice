@@ -57,6 +57,7 @@ Intent = Literal[
     "loan_split",
     "emi_due",
     "emi_counts",
+    "emi_remaining",
     "emi_change",
     "emi_failure",
     "loan_charges",

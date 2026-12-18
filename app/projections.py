@@ -9,6 +9,7 @@ PERSONAL = {
     "emi_due": ("emi_due", "emi_amount"),
     "emi_funding": ("emi_due", "emi_amount"),
     "emi_counts": ("emis_paid", "emis_left"),
+    "emi_remaining": ("emis_left",),
     "cc_summary": ("cc_type", "cc_outstanding", "cc_limit", "cc_due", "cc_bill"),
     "cc_payment": ("cc_outstanding", "cc_due"),
     "cc_dues": ("cc_due", "cc_outstanding"),

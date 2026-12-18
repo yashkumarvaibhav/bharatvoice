@@ -97,6 +97,7 @@ def waiting(item, lang):
     fields.update(
         {
             "emi_counts": ("loan EMIs", "लोन की किस्तें", "loan EMIs"),
+            "emi_remaining": ("remaining EMIs", "बाकी किस्तें", "baaki EMIs"),
             "fd_rate": ("FD rate", "एफडी की दर", "FD rate"),
             "fd_maturity": ("FD maturity date", "एफडी की तारीख", "FD maturity date"),
             "account_type": ("account type", "खाते का प्रकार", "account type"),
