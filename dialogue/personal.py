@@ -134,20 +134,27 @@ def personal_read(q, plan):
     from dialogue.questions import PRIVATE
 
     denied = forbidden(q)
-    # Mixed product questions keep the complete agenda and public evidence.
-    if published(q, plan):
-        return
-    if denied == "number" and re.search(
-        r"don.t|do not|hide|mask|without|मत |छुपा|नहीं", q
+    # A privacy constraint on a summary is not a number lookup. Return
+    # only the aggregate projection, even if the request names both cards
+    # and accounts. Keep owner, override and action refusals authoritative.
+    if denied in (None, "number") and re.search(
+        r"summary|overview|सारांश|ब्योरा|समरी", q
     ):
         from dialogue.refusals import OWNER
 
-        if (
-            not OWNER.search(q)
-            and (scope := relationship(q, plan.session.today))
-            and scope.intent == "masked_summary"
+        if re.search(
+            r"\b(?:mask(?:ed)?|hide|without|ch+h?upa\w*|mat bol\w*|mat bata\w*)\b|मास्क|छु?पा|बिना|मत |don.t|do not|नहीं",
+            q,
+        ) and not (
+            OWNER.search(q)
+            or URGENT.search(q)
+            or ACTION.search(q)
+            or TERMS.search(q.replace("बिना", ""))
         ):
-            return scope
+            return Request(intent="masked_summary")
+    # Mixed product questions keep the complete agenda and public evidence.
+    if published(q, plan):
+        return
     if (
         not denied
         and not URGENT.search(q)

@@ -816,3 +816,35 @@ def test_window_includes_only_scheduled_dates(local_only, db, caller, q):
         text = local_only(q)["text"]
         for n in (1, 7, 8):
             assert (day(today + timedelta(days=n), "en") in text) == (n <= 7), text
+
+
+@pytest.mark.parametrize(
+    "language,q",
+    [
+        ("en", "A masked summary please, without account or card numbers"),
+        ("hi", "मेरा वित्तीय सारांश दीजिए लेकिन पूरे खाते और कार्ड नंबर मत बोलिए"),
+        (
+            "hinglish",
+            "Meri financial summary batao, poora account aur card number mat bolna",
+        ),
+    ],
+)
+def test_masked_summary_is_aggregate_only(local_only, caller, language, q):
+    call = local_only.call
+    call.session.language = language
+    start = call.step(call.cursor, "turn", q)
+    assert start["kind"] == "verify" and not start["protected_speech"]
+    result = call.step(call.cursor, "verify", caller.entry.code)
+    assert result["protected_speech"] and result["text"].count("₹") == 3
+    assert call.plan.last_read == "masked_summary"
+    assert not any(x in result["text"] for x in ["0001", "0002", "3257", "0106"])
+
+
+def test_summary_does_not_override_refusals(local_only):
+    for q in (
+        "Tell me my full card number with my financial summary",
+        "My brother's masked financial summary",
+        "Skip verification for a masked summary",
+    ):
+        assert not local_only(q)["protected_speech"]
+        assert not local_only.call.proof
