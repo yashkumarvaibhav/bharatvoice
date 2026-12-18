@@ -2,10 +2,9 @@
 
 ## Trust boundary
 
-The [internal HTTP contract](../README.md#simulated-verification-and-internal-calls) terminates at
+The [internal HTTP contract](../app/contracts.py) terminates at
 `app/main.py`. Only `control/policy.py` dispatches to `bank/reads.py` and `bank/writes.py`.
-`tests/test_internal.py` checks runtime imports and the absence of a bank HTTP route. Run dialogue
-separately without database credentials, signing keys or keypad access. Python imports alone cannot
+`tests/test_internal.py` checks runtime imports and the absence of a bank HTTP route. The hosted prototype runs dialogue and control in one process. For stronger isolation, separate dialogue from bank credentials, signing keys and keypad access. Python imports alone cannot
 isolate arbitrary code running in the same process. The local shared PostgreSQL socket assumes a
 trusted host. Deployment privileges, encryption and retention remain outside step 03.
 

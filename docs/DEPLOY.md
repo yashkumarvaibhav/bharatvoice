@@ -77,7 +77,7 @@ Do not rerun the initial provisioning command on this host.
 
 ## D-063 public KB index
 
-Use [the ingestion and call pipeline](ARCHITECTURE.md) for the OpenAI cascade. Both Compose files and CI use `pgvector/pgvector:pg16`. The Python image includes the approved passages, index job and DDL. It excludes historical compiled facts and local vector archives. No new cloud service is required.
+Use [the ingestion and call pipeline](ARCHITECTURE.md) for compact retrieval, Luna and Ember failover. Both Compose files and CI use `pgvector/pgvector:pg16`. The Python image includes the approved passages, index job and DDL. It excludes historical compiled facts and local vector archives. No new cloud service is required.
 
 For a fresh volume, the PostgreSQL initialization scripts enable `vector` in the target database. On an existing PostgreSQL 16 volume, back up first, check compatibility with the new image and have the database administrator run `CREATE EXTENSION IF NOT EXISTS vector;` once in the application database. The normal app role needs no superuser privileges. Use a schema owner to run the index build.
 
@@ -110,7 +110,7 @@ python3 infra/demo.py up
 python3 infra/demo.py console
 ```
 
-Status reports the EC2 state and delayed Team-Budget-100USD actual. While online it also reads the shared ledger by UTC day and stage in nanodollars. Divide the sum of the fourth column by 1,000,000,000 for USD reserved. The helper verifies account 232680382413 and the tagged stack. Start waits for SSM, the systemd service, app health and certificate-verified HTTPS at the retained IP. It warns separately if the laptop resolver disagrees. A failed check can leave the host running. Use the stop command below even after a failed start.
+Status reports the EC2 state and delayed Team-Budget-100USD actual. While online it also reads the shared ledger by UTC day and stage in nanodollars. Divide the sum of the fourth column by 1,000,000,000 for USD reserved. The helper verifies the configured team account and the tagged stack. Start waits for SSM, the systemd service, app health and certificate-verified HTTPS at the retained IP. It warns separately if the laptop resolver disagrees. A failed check can leave the host running. Use the stop command below even after a failed start.
 
 Leave the console command running. Visit **http://127.0.0.1:8011/** on the laptop. The Session Manager tunnel targets the app's current Docker bridge address on 8011. Ctrl+C closes it. Reopen after replacing the app. Keep the console and internal API private. Enter the invitation from the owner's mode-600 file through the phone's access field. Never enter the invitation as a verification code. SIMULATED keypad verification and action confirmation are separate steps. On disconnect start a new call and verify again.
 
@@ -151,7 +151,7 @@ Preview only with `python3 infra/demo.py teardown`. The default path performs re
 python3 infra/demo.py down
 python3 infra/demo.py teardown --execute
 gh api --method DELETE repos/yashkumarvaibhav/bharatvoice/keys/173252017
-aws budgets describe-budget --account-id 232680382413 --budget-name Team-Budget-100USD --query Budget.CalculatedSpend
+aws budgets describe-budget --account-id "$(aws sts get-caller-identity --query Account --output text)" --budget-name Team-Budget-100USD --query Budget.CalculatedSpend
 ```
 
 ### Historical 06b initial deployment record
@@ -195,7 +195,7 @@ docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt ./local-demo.
 curl --cacert ./local-demo.crt "https://$SITE/healthz"
 ```
 
-Use that public CA only in a disposable browser profile. Discard the profile and local certificate when finished. Never copy the CA key. The automated test avoids manual trust entirely.
+Use that public CA only in a disposable browser profile. Open `https://bharatvoice.localhost/softphone` and enter the invitation. Run `docker compose down` in the same shell after this local session. Discard the profile and local certificate when finished. Never copy the CA key. The automated test avoids manual trust entirely.
 
 ## Production environment reference
 
@@ -206,7 +206,7 @@ Inject secrets into the app environment at runtime through the 06c launcher. No 
 | Variable | Value or default |
 |---|---|
 | HMAC_KEY, KEYPAD_KEY | Required independent random keys of at least 32 bytes each for private Control |
-| DEMO_ACCESS_CODE | Required high-entropy invitation, e.g. 20 random bytes encoded as hex. Send privately in the submission. Rotate by replacing the app |
+| DEMO_ACCESS_CODE | Required high-entropy invitation, e.g. 20 random bytes encoded as hex. Share only through a private channel. Rotate by replacing the app |
 | DEMO_EXPIRES_AT | Required ISO 8601 timestamp with offset or Z. The deadline also terminates open calls |
 | SPEECH | Compose defaults to `fake`. For approved live operation set `gnani`. With `BV_HOSTED=1`, the old `openai` launch value also selects the D-101 router. Recognition and synthesis use Gnani for English, Hindi and Hinglish, with per-turn OpenAI fallback on error or timeout. |
 | GNANI_API_KEY | Required in the runtime environment for hosted live speech. Compose passes it to the app only. A missing or blank value prevents startup. Leave unset with fakes. |
@@ -243,6 +243,6 @@ Expect a healthy app, JSON with status ok and bank SIMULATED, and 1742 transacti
 
 ## Data and cost boundaries
 
-Every socket has a fresh SIMULATED identity and private PostgreSQL temporary tables. The verifier digest is copied from the first seed. All debit switches start enabled for the change-of-mind demo. Hang-up discards proofs, pending actions and control changes. Only synthetic bank rows, scoped write receipts, categorical audit and queue events, verifier material, certificates and cost metadata persist. There is no application audio or transcript archive. In paid mode, Gnani receives microphone audio including unsolicited speech and trusted speech text. OpenAI receives redacted product requests and can receive the audio or trusted speech text on a speech fallback. The existing browser disclosure still names only OpenAI. Review that disclosure before a hosted release. For cache-tier fallback, Meta receives the public KB, filtered product question and recent public exchanges. Provider retention is outside this app's control.
+Every socket has a fresh SIMULATED identity and private PostgreSQL temporary tables. The verifier digest is copied from the first seed. All debit switches start enabled for the change-of-mind demo. Hang-up discards proofs, pending actions and control changes. Only synthetic bank rows, scoped write receipts, categorical audit and queue events, verifier material, certificates and cost metadata persist. There is no application audio or transcript archive. In paid mode, Gnani receives microphone audio including unsolicited speech and trusted speech text. OpenAI receives redacted product requests and can receive the audio or trusted speech text on a speech fallback. The existing browser disclosure still names only OpenAI. Review that disclosure before a hosted release. On fallback or a parallel backup request, Meta can receive selected public evidence, the filtered question and recent public context. Protected reads use local speech. Provider retention is outside this app's control.
 
-The shared USD ledger reserves before provider requests, in integer nanodollars. It retains failed and uncertain charges. See the [04c rate assumptions](reports/04c-latency-cascade.md#provider-preflight). Model usage settles against a conservative token bound. Recognition reserves 31 seconds per stream and synthesis reserves by character, including prefetch. Caps apply to this app's reservations. Recheck rates before paid operation and keep the provider project exclusive. A quota or session limit ends the call with a friendly message. Other failures offer reconnect. Reconnecting always starts unverified.
+The shared USD ledger reserves before provider requests, in integer nanodollars. Uncertain charges can remain reserved. See the [current writer](../dialogue/cache_writer.py) and [speech assumptions](reports/02d-gnani-speech.md). Model usage settles against a conservative token bound. Recognition reserves 31 seconds per stream and synthesis reserves by character, including prefetch. Caps apply to this app's reservations. Recheck rates before paid operation and keep the provider project exclusive. A quota or session limit ends the call with a friendly message. Other failures offer reconnect. Reconnecting always starts unverified.
