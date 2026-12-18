@@ -340,7 +340,7 @@ def servicing(q, holding):
             (PRIVATE.search(q) or holding == "fd")
             and re.search("matur|परिपक्व", q)
             and re.search(r"earliest|first|सबसे पहले", q)
-            and not re.search("before|से पहले|flexib|option|विकल्प|लचील", q)
+            and not re.search(r"before|(?:^|\s)से पहले|flexib|option|विकल्प|लचील", q)
         ):
             return "fd_first"
         if re.search(r"multiple|more than one|all my|एक से|सभी", q):

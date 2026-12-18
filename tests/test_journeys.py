@@ -264,3 +264,20 @@ def test_public_boundary_on_organiser_and_liquidity_questions(ask):
         personal_read("which of my fixed deposits matures first?", plan).intent
         == "fd_first"
     )
+
+
+def test_rank_and_early_access_are_distinct(ask):
+    from dialogue.personal import personal_read
+
+    assert (
+        personal_read(
+            "मेरी जमा की maturity से पहले रकम चाहिए, कौन सा fd सही है?", ask.call.plan
+        )
+        is None
+    )
+    assert (
+        personal_read(
+            "मेरे deposits में सबसे पहले कौन सी fd mature होगी?", ask.call.plan
+        ).intent
+        == "fd_first"
+    )
