@@ -28,6 +28,7 @@ from dialogue.routing import (
     reference_question,
     resolve_team,
 )
+from kb.retrieve import canonical
 from voice.early import current_claim
 from voice.timing import mark
 
@@ -374,6 +375,49 @@ def propose(model, q, lang, history, complete, schema, make_part):
         else:
             instruction = prefix()
         parts = complete(model, "writer", instruction, data, schema, 1800)["parts"]
+        from dialogue import subproducts
+
+        if (
+            structured
+            and (row := subproducts.selected(active))
+            and parts[0].get("type") != "action"
+        ):
+            if subproducts.minimum(caller, prior):
+                parts = [
+                    {
+                        "type": "public",
+                        "question": caller,
+                        "claims": [
+                            {
+                                "passage_id": row["id"],
+                                "quote": row["text"],
+                                "say": row["text"],
+                            }
+                        ],
+                    }
+                ]
+            else:
+                # A family tariff never establishes terms for a named sub-product.
+                data["no_recovery"] = True
+                aliases = subproducts.catalogue()[active["variants"][0]][0]
+                if any(p.get("query") for p in parts) or any(
+                    not any(
+                        alias
+                        in canonical(
+                            str(approved_passages().get(c.get("passage_id"), {}))
+                        )
+                        for alias in aliases
+                    )
+                    for p in parts
+                    for c in p.get("claims", [])
+                ):
+                    parts = [
+                        {
+                            "type": "not_in_kb",
+                            "question": caller,
+                            "team": resolve_team(caller),
+                        }
+                    ]
         from dialogue.recovery import fee_followup, partition_gap, recover
 
         # Ignore proposed work for a lookup the caller explicitly excluded.

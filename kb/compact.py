@@ -146,7 +146,11 @@ def search(db, data):
     spans = split(data["caller"])[:12]
     public = [s for s in spans if not s.private]
     # Reserve the first round for a section from each independent public question.
+    from dialogue.subproducts import selected
+
     primary = []
+    if row := selected(frame):
+        primary.append([row["id"]])
     for span in public or spans:
         query = (span.text + " " + context).strip()
         extra = {

@@ -55,3 +55,40 @@ def test_published(live, monkeypatch):  # noqa: F811
     assert (
         view["kind"] == "verify" and "Published" in view["text"] and view["sources"]
     ), view
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "And the Planet First FD?",
+        "What about Green Fixed Deposit?",
+        "और ग्रीन एफडी?",
+        "Planet First FD में?",
+        "Aur AU Planet First ka?",
+        "Green FD mein?",
+        "And COVID Shield Deposit?",
+        "What is the regular FD minimum amount?",
+    ],
+)
+def test_product(monkeypatch, q):
+    from tests.test_round2 import run, checked
+    from dialogue.call_state import CallState
+
+    state = CallState(
+        [("FD rates", "OK"), ("FD tenure", "OK"), ("minimum amount for an FD", "OK")]
+    )
+    pid = (
+        "casa-p949"
+        if "regular" in q
+        else "casa-t28-6"
+        if "COVID" in q
+        else "casa-t28-5"
+    )
+    parts, frame = run(monkeypatch, state, q, "en", [checked(q, "casa-p949")], [pid])
+    reply = parts[0].reply
+    assert reply.kind == "answer" and {p["id"] for p in reply.citations} == {pid}, (
+        reply,
+        frame,
+    )
+    if pid.endswith("5"):
+        assert "5,000" in reply.text and "1,000" not in reply.text

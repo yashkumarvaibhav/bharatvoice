@@ -241,6 +241,12 @@ def product_frame(previous, q):
     products = list(dict.fromkeys(family(v) for v in PRODUCT.findall(q)))
     if "savings" in products and not any(p.endswith("card") for p in products):
         q = re.sub(r"\bsenior\b(?! citizen)", "senior citizen", q)
+    from dialogue.subproducts import named, selected
+
+    if variant := named(q):
+        return previous, {"products": ["fd"], "variants": [variant]}
+    if selected(previous) and "fd" in products:
+        previous = {}
     variants = card_variants(q, previous)
     if (
         "debit card" in previous.get("products", [])
