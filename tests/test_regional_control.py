@@ -48,3 +48,40 @@ def test_first_words_and_legacy_switch(caller, k):
         assert read["language"] == "en" and "0001" in read["text"]
     finally:
         c.close()
+
+
+@pytest.mark.parametrize("k", REGIONAL)
+@pytest.mark.parametrize("event", ["spoken", "replay", "expiry", "failure"])
+def test_only_one_verified_write(caller, db, k, event, monkeypatch):
+    from app.contracts import result
+    from dialogue.indic.phrases import APPLIED
+    from dialogue.indic_numbers import YES
+
+    c = LocalCall(caller.control, caller.entry.customer_id, k)
+    try:
+        assert c.step(c.cursor, "turn", BLOCK[k])["kind"] == "verify"
+        assert c.step(c.cursor, "verify", caller.entry.code)["kind"] == "confirm"
+        before = c.cursor
+        if event == "spoken":
+            with pytest.raises(Stale):
+                c.speech(c.cursor, YES[k])
+            assert c.step(c.cursor, "cancel")["kind"] == "cancelled"
+        elif event == "replay":
+            assert c.step(c.cursor, "confirm")["kind"] == "applied"
+            with pytest.raises(Stale):
+                c.step(before, "confirm")
+            assert c.step(c.cursor, "confirm")["kind"] != "applied"
+        else:
+            if event == "expiry":
+                db.execute(
+                    "UPDATE pending_action SET expires_at=clock_timestamp()-interval '1 minute' WHERE call_id=%s",
+                    (c.ids["call_id"],),
+                )
+            else:
+                monkeypatch.setattr(c.control, "confirm", lambda *_: result("FAILED"))
+            assert APPLIED[k] not in c.step(c.cursor, "confirm")["text"]
+        assert db.execute("SELECT count(*) FROM card_write").fetchone()[0] == int(
+            event == "replay"
+        )
+    finally:
+        c.close()

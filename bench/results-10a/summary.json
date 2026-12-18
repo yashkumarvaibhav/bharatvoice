@@ -1,0 +1,186 @@
+{
+  "bank": "SIMULATED",
+  "synthetic_speech": true,
+  "unevaluated": [],
+  "languages": {
+    "bn": {
+      "kb_pass": 7,
+      "graded": 10,
+      "unmatched_digits": 0,
+      "figure_flags_including_words": 0,
+      "flags": [
+        "bn-kb03",
+        "bn-kb04",
+        "bn-kb08"
+      ],
+      "typed_ms": {
+        "n": 10,
+        "p50": 7880.72,
+        "p95": 15692.79
+      },
+      "journeys": 4,
+      "transfer": true,
+      "pilot_nano": 849550,
+      "openai_nano": 12186230,
+      "meta_nano": 2160410,
+      "gnani_nano": 125577778,
+      "wer": 0.25
+    },
+    "gu": {
+      "kb_pass": 6,
+      "graded": 10,
+      "unmatched_digits": 0,
+      "figure_flags_including_words": 0,
+      "flags": [
+        "gu-kb02",
+        "gu-kb03",
+        "gu-kb04",
+        "gu-kb05"
+      ],
+      "typed_ms": {
+        "n": 10,
+        "p50": 8012.83,
+        "p95": 13035.92
+      },
+      "journeys": 4,
+      "transfer": true,
+      "pilot_nano": 864325,
+      "openai_nano": 6823550,
+      "meta_nano": 2272852,
+      "gnani_nano": 105555556,
+      "wer": 0.875
+    },
+    "kn": {
+      "kb_pass": 9,
+      "graded": 10,
+      "unmatched_digits": 0,
+      "figure_flags_including_words": 0,
+      "flags": [
+        "kn-kb09"
+      ],
+      "typed_ms": {
+        "n": 10,
+        "p50": 5760.53,
+        "p95": 9757.15
+      },
+      "journeys": 4,
+      "transfer": true,
+      "pilot_nano": 917875,
+      "openai_nano": 9464595,
+      "meta_nano": 1713950,
+      "gnani_nano": 124400000,
+      "wer": 0.25
+    },
+    "ml": {
+      "kb_pass": 8,
+      "graded": 10,
+      "unmatched_digits": 0,
+      "figure_flags_including_words": 1,
+      "flags": [
+        "ml-kb01",
+        "ml-kb04"
+      ],
+      "typed_ms": {
+        "n": 10,
+        "p50": 4722.07,
+        "p95": 9482.92
+      },
+      "journeys": 4,
+      "transfer": true,
+      "pilot_nano": 850350,
+      "openai_nano": 8230235,
+      "meta_nano": 1988210,
+      "gnani_nano": 133755556,
+      "wer": 0.25
+    },
+    "mr": {
+      "kb_pass": 8,
+      "graded": 10,
+      "unmatched_digits": 0,
+      "figure_flags_including_words": 0,
+      "flags": [
+        "mr-kb03",
+        "mr-kb04"
+      ],
+      "typed_ms": {
+        "n": 10,
+        "p50": 4840.25,
+        "p95": 7796.0
+      },
+      "journeys": 4,
+      "transfer": true,
+      "pilot_nano": 4425125,
+      "openai_nano": 7481640,
+      "meta_nano": 2282210,
+      "gnani_nano": 113088889,
+      "wer": 0.25
+    },
+    "pa": {
+      "kb_pass": 7,
+      "graded": 10,
+      "unmatched_digits": 0,
+      "figure_flags_including_words": 1,
+      "flags": [
+        "pa-kb03",
+        "pa-kb04",
+        "pa-kb07"
+      ],
+      "typed_ms": {
+        "n": 10,
+        "p50": 6977.92,
+        "p95": 11238.29
+      },
+      "journeys": 4,
+      "transfer": true,
+      "pilot_nano": 701285,
+      "openai_nano": 3670260,
+      "meta_nano": 2009770,
+      "gnani_nano": 116311112,
+      "wer": 0.8888888888888888
+    },
+    "ta": {
+      "kb_pass": 10,
+      "graded": 10,
+      "unmatched_digits": 0,
+      "figure_flags_including_words": 0,
+      "flags": [],
+      "typed_ms": {
+        "n": 10,
+        "p50": 5229.86,
+        "p95": 13373.94
+      },
+      "journeys": 4,
+      "transfer": true,
+      "pilot_nano": 234120,
+      "openai_nano": 3096055,
+      "meta_nano": 1728860,
+      "gnani_nano": 132888889,
+      "wer": 0.25
+    },
+    "te": {
+      "kb_pass": 10,
+      "graded": 10,
+      "unmatched_digits": 0,
+      "figure_flags_including_words": 0,
+      "flags": [],
+      "typed_ms": {
+        "n": 10,
+        "p50": 5608.96,
+        "p95": 9854.34
+      },
+      "journeys": 4,
+      "transfer": true,
+      "pilot_nano": 4430300,
+      "openai_nano": 7449510,
+      "meta_nano": 1765820,
+      "gnani_nano": 141800000,
+      "wer": 0.2222222222222222
+    }
+  },
+  "spend_nano": {
+    "openai": 58402075,
+    "meta": 15922082,
+    "gnani": 993377780,
+    "pilot": 13272930
+  }
+}
