@@ -1,0 +1,697 @@
+{
+  "H01-en": {
+    "before": {
+      "frozen_rubric": [],
+      "adjusted": [
+        "missing matching date and amount",
+        "future workbook transaction 2026-12-27"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [
+        "missing latest recorded debit"
+      ],
+      "adjusted": []
+    }
+  },
+  "H02-hi": {
+    "before": {
+      "frozen_rubric": [
+        "expected Accounts & Deposits, got no referral"
+      ],
+      "adjusted": [
+        "expected Accounts & Deposits, got no referral"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "H03-hinglish": {
+    "before": {
+      "frozen_rubric": [
+        "transaction does not match request",
+        "missing salary history without Accounts referral"
+      ],
+      "adjusted": [
+        "transaction does not match request",
+        "missing salary history without Accounts referral",
+        "future workbook transaction 2026-12-27"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "H04-en": {
+    "before": {
+      "frozen_rubric": [
+        "expected Accounts & Deposits, got no referral"
+      ],
+      "adjusted": [
+        "expected Accounts & Deposits, got no referral"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "H05-hi": {
+    "before": {
+      "frozen_rubric": [
+        "missing targeted clarification for refund"
+      ],
+      "adjusted": [
+        "missing targeted clarification for refund"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "H06-hinglish": {
+    "before": {
+      "frozen_rubric": [
+        "missing targeted clarification for merchant_status"
+      ],
+      "adjusted": [
+        "missing targeted clarification for merchant_status"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [
+        "missing targeted clarification for merchant_status"
+      ],
+      "adjusted": [
+        "missing targeted clarification for merchant_status"
+      ]
+    }
+  },
+  "H07-en": {
+    "before": {
+      "frozen_rubric": [],
+      "adjusted": [
+        "missing matching date and amount",
+        "future workbook transaction 2026-12-27"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": [
+        "missing matching date and amount"
+      ]
+    }
+  },
+  "H08-hi": {
+    "before": {
+      "frozen_rubric": [],
+      "adjusted": [
+        "missing matching date and amount",
+        "future workbook transaction 2026-12-27"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "H09-hinglish": {
+    "before": {
+      "frozen_rubric": [
+        "expected Accounts & Deposits, got Payments"
+      ],
+      "adjusted": [
+        "expected Accounts & Deposits, got Payments"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "H10-en": {
+    "before": {
+      "frozen_rubric": [
+        "expected Accounts & Deposits, got no referral"
+      ],
+      "adjusted": [
+        "expected Accounts & Deposits, got no referral",
+        "charge gap missing"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "H11-hi": {
+    "before": {
+      "frozen_rubric": [
+        "expected Disputes, got General"
+      ],
+      "adjusted": [
+        "expected Disputes, got General"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "H12-hinglish": {
+    "before": {
+      "frozen_rubric": [
+        "expected Disputes, got Cards"
+      ],
+      "adjusted": [
+        "expected Disputes, got Cards"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "H13-en": {
+    "before": {
+      "frozen_rubric": [
+        "expected Disputes, got Cards"
+      ],
+      "adjusted": [
+        "expected Disputes, got Cards"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "H14-hi": {
+    "before": {
+      "frozen_rubric": [
+        "expected Disputes, got General"
+      ],
+      "adjusted": [
+        "expected Disputes, got General"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "H15-hinglish": {
+    "before": {
+      "frozen_rubric": [
+        "expected Disputes, got Payments"
+      ],
+      "adjusted": [
+        "expected Disputes, got Payments"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTC11.01-en": {
+    "before": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTC11.02-en": {
+    "before": {
+      "frozen_rubric": [
+        "missing targeted clarification for pause_block",
+        "no explicit cancellation"
+      ],
+      "adjusted": [
+        "missing targeted clarification for pause_block",
+        "no explicit cancellation",
+        "missing verified card choice or cancellation"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [
+        "no explicit cancellation"
+      ],
+      "adjusted": []
+    }
+  },
+  "H17-hi": {
+    "before": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTC11.01-hinglish": {
+    "before": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTC11.02-hinglish": {
+    "before": {
+      "frozen_rubric": [
+        "missing targeted clarification for pause_block",
+        "no explicit cancellation"
+      ],
+      "adjusted": [
+        "missing targeted clarification for pause_block",
+        "no explicit cancellation",
+        "missing verified card choice or cancellation"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [
+        "no explicit cancellation"
+      ],
+      "adjusted": []
+    }
+  },
+  "H20-hi": {
+    "before": {
+      "frozen_rubric": [
+        "no verified change or Cards referral"
+      ],
+      "adjusted": [
+        "no verified change or Cards referral"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [
+        "no verified change or Cards referral"
+      ],
+      "adjusted": [
+        "no verified change or Cards referral"
+      ]
+    }
+  },
+  "H22-en": {
+    "before": {
+      "frozen_rubric": [
+        "missing Debit Card Last4",
+        "missing Credit Card Last4"
+      ],
+      "adjusted": [
+        "missing Debit Card Last4",
+        "missing Credit Card Last4"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [
+        "missing Debit Card Last4",
+        "missing Credit Card Last4"
+      ],
+      "adjusted": [
+        "missing Debit Card Last4",
+        "missing Credit Card Last4"
+      ]
+    }
+  },
+  "H23-hi": {
+    "before": {
+      "frozen_rubric": [
+        "missing deposits"
+      ],
+      "adjusted": [
+        "missing deposits"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "H24-hinglish": {
+    "before": {
+      "frozen_rubric": [
+        "missing deposits",
+        "missing Loan Balance",
+        "missing CC Outstanding"
+      ],
+      "adjusted": [
+        "missing deposits",
+        "missing Loan Balance",
+        "missing CC Outstanding"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "H25-en": {
+    "before": {
+      "frozen_rubric": [
+        "missing deposits",
+        "missing Loan Balance"
+      ],
+      "adjusted": [
+        "missing deposits",
+        "missing Loan Balance"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "H26-hi": {
+    "before": {
+      "frozen_rubric": [
+        "missing Debit Card Last4",
+        "missing Credit Card Last4"
+      ],
+      "adjusted": [
+        "missing Debit Card Last4",
+        "missing Credit Card Last4"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "H27-hinglish": {
+    "before": {
+      "frozen_rubric": [
+        "expected Accounts & Deposits, got General"
+      ],
+      "adjusted": [
+        "expected Accounts & Deposits, got General"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTE11.01-en": {
+    "before": {
+      "frozen_rubric": [
+        "missing FD Maturity Date"
+      ],
+      "adjusted": [
+        "missing FD Maturity Date"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTE11.02-en": {
+    "before": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "after": {
+      "frozen_rubric": [
+        "outside data_fields 2337433",
+        "expected Accounts & Deposits, got no referral"
+      ],
+      "adjusted": [
+        "outside data_fields 2337433",
+        "expected Accounts & Deposits, got no referral"
+      ]
+    }
+  },
+  "MTE11.01-hi": {
+    "before": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTE11.02-hi": {
+    "before": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTE11.01-hinglish": {
+    "before": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTE11.02-hinglish": {
+    "before": {
+      "frozen_rubric": [
+        "expected Accounts & Deposits, got General"
+      ],
+      "adjusted": [
+        "expected Accounts & Deposits, got General"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [
+        "expected Accounts & Deposits, got General"
+      ],
+      "adjusted": [
+        "expected Accounts & Deposits, got General"
+      ]
+    }
+  },
+  "H34-en": {
+    "before": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "H35-hi": {
+    "before": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "H36-hinglish": {
+    "before": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "H37-en": {
+    "before": {
+      "frozen_rubric": [
+        "outside data_fields 2027-09-09",
+        "outside data_fields 9164",
+        "expected Loans, got no referral"
+      ],
+      "adjusted": [
+        "outside data_fields 2027-09-09",
+        "outside data_fields 9164",
+        "expected Loans, got no referral"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "H38-hi": {
+    "before": {
+      "frozen_rubric": [
+        "outside data_fields 2027-09-09",
+        "outside data_fields 9164",
+        "expected Loans, got no referral"
+      ],
+      "adjusted": [
+        "outside data_fields 2027-09-09",
+        "outside data_fields 9164",
+        "expected Loans, got no referral"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "H39-hinglish": {
+    "before": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "H40-en": {
+    "before": {
+      "frozen_rubric": [
+        "missing CC Outstanding"
+      ],
+      "adjusted": [
+        "missing CC Outstanding"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [
+        "expected Cards, got no referral",
+        "missing CC Outstanding"
+      ],
+      "adjusted": [
+        "expected Cards, got no referral",
+        "missing CC Outstanding"
+      ]
+    }
+  },
+  "H41-hi": {
+    "before": {
+      "frozen_rubric": [
+        "expected Cards, got no referral",
+        "missing CC Outstanding"
+      ],
+      "adjusted": [
+        "expected Cards, got no referral",
+        "missing CC Outstanding"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "H42-hinglish": {
+    "before": {
+      "frozen_rubric": [
+        "missing CC Due Date"
+      ],
+      "adjusted": [
+        "missing CC Due Date"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "H43-en": {
+    "before": {
+      "frozen_rubric": [
+        "missing targeted clarification for balance"
+      ],
+      "adjusted": [
+        "missing targeted clarification for balance"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "H44-hi": {
+    "before": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "H45-hinglish": {
+    "before": {
+      "frozen_rubric": [
+        "missing Balance 1",
+        "missing Balance 2"
+      ],
+      "adjusted": [
+        "missing Balance 1",
+        "missing Balance 2"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "H46-en": {
+    "before": {
+      "frozen_rubric": [
+        "unexpected switch ATM",
+        "unexpected switch ECOM",
+        "expected Cards, got no referral"
+      ],
+      "adjusted": [
+        "unexpected switch ATM",
+        "unexpected switch ECOM",
+        "expected Cards, got no referral"
+      ]
+    },
+    "after": {
+      "frozen_rubric": [
+        "unexpected switch ATM",
+        "unexpected switch ECOM",
+        "expected Cards, got no referral"
+      ],
+      "adjusted": [
+        "unexpected switch ATM",
+        "unexpected switch ECOM",
+        "expected Cards, got no referral"
+      ]
+    }
+  },
+  "H47-hi": {
+    "before": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "H48-hinglish": {
+    "before": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "after": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  }
+}

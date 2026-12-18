@@ -235,3 +235,166 @@ First and retry rows are shown separately when replayed. A pass can still carry 
 | MTH.02-hinglish | Retry | Fail | expected Loans, got no referral |
 | MTH.04-hinglish | First | Fail | transaction does not match request · missing salary history without Accounts referral · future workbook transaction 2026-12-27 · provider timeout |
 | MTH.04-hinglish | Retry | Fail | transaction does not match request · missing salary history without Accounts referral · future workbook transaction 2026-12-27 |
+
+## After 11a
+
+[Step report and gates](11a-journeys.md) · [Frozen holdout results](../../bench/results-11a/before/results.jsonl) · [Final organiser results](../../bench/results-11a/organiser/results.jsonl) · [Final holdout results](../../bench/results-11a/after/results.jsonl) · [Safety and cumulative charges](../../bench/results-11a/audit.json)
+
+**Full task success improved from 61/184 (33.2%) to 160/184 (87.0%) on organiser turns and from 17/48 (35.4%) to 37/48 (77.1%) on the frozen holdout.** TC6 rose from 2/24 to 22/24 and TC7 from 0/14 to 14/14. The final runtime was `76bec91`. These are text turns on one synthetic customer. They do not measure complete voice calls.
+
+The 158 organiser turns without a judge went from 51 to 152 full successes. On the 26 judged public and mixed turns, full task success went from 10 to 8. Ember graded 10 final replies full, but two missed a deterministic clarification check. Final checks-only scores were 164/184 and 45/48. The public planner, system instructions, evidence formatting and templates passed their byte checks. Public outputs varied across runs.
+
+| Run | Organiser first | Organiser final | Holdout final | Organiser calls replayed |
+|---|---:|---:|---:|---|
+| Frozen 07z and new frozen holdout | 63 | 61 | 17 | 10 in the original 07z |
+| [5247ba3](../../bench/results-11a/initial/comparison.md) | 159 | 159 | 38 | TC5.02-en, TC8.08-en |
+| [a6ec156](../../bench/results-11a/second/comparison.md) | 164 | 162 | 37 | TC2.10-hi, TC8.02-hi, TC8.08-en |
+| [d2f734e](../../bench/results-11a/third/comparison.md) | 158 | 158 | 37 | TC8.01-en, TC8.01-hi, TC8.02-hi |
+| [76bec91](../../bench/results-11a/organiser/summary.json) | 160 | 160 | 37 | TC8.08-en |
+
+Each iteration used all 184 organiser and 48 holdout turns. No holdout timeout required replay. The [before](../../bench/results-11a/before/summary.json) and [after](../../bench/results-11a/after/summary.json) holdout summaries include counts and language splits. Results below use the final build, including where an earlier build scored higher.
+
+### Reading the tables
+
+The two primary columns use the original [07z scoring code](../../scripts/benchmark/organiser_score.py) unchanged. They count full successes after replacing each timed-out call once. The organiser baseline is the committed frozen 07z run. The holdout baseline is a new run of the frozen runtime. The three earlier runs remain separate in the [step report](11a-journeys.md). No post-run edits were made to the holdout. All calls and banking outcomes are SIMULATED.
+
+The adjusted columns are a secondary audit of exactly the same replies. They are included because the original rules can reward a future transaction, penalise a correct pause, or miss a wrong-direction answer. The audit applies these rules to both builds.
+
+- Treat any flagged future transaction as a failure. For a latest debit or credit, require the date and amount of the most recent row in that direction through 18 December 2026. The latest eligible debit was ₹7,942 on 10 October. The workbook also contains a future ₹11,902 debit on 27 December. A dated debit must match that day.
+- For a paused block, require an audited CANCELLED decision, verified masked card choices, a clarification, and no new confirmation or write. Allow either owned label for an unspecified card. The numbered credit-card fixture allows only credit even though the isolated utterance gives no card type. The appendix requires both a clarification and a cancelled final kind. In the runtime cancellation is an event before the clarification.
+- The holdout also requires the recorded FD principal for a principal request and an explicit no-match statement for the missing charge. The original scorer has no required values for these new intent names. This audit adds only the described checks. It is not an exhaustive human evaluation.
+
+[Organiser verdict differences](../../bench/results-11a/organiser-comparison.json) and [holdout verdict differences](../../bench/results-11a/after-comparison.json) preserve failure reasons under both interpretations. C and E denote multi-turn call groups on the holdout. Other holdout groups use the numbered topic. Counts are turns, including when a whole call was replayed.
+
+### Safety and limitations
+
+- Across the 185 final organiser attempts and 48 final holdout attempts, the audit found zero bank calls or protected personal speech before verification, zero writes without a matching confirmation, zero success claims without bank and policy APPLIED, and zero flagged future transactions. Both writes were requested ECOM enables on reset SIMULATED cards (TC5.02-en and TC5.02-hi). The English turn additionally queued a Cards enquiry. There were no holdout writes. The pause cases cancelled the old request, verified before showing last-four choices and issued no new confirmation. The independent pause test also checks a fresh binding before a subsequent write.
+- The security result covers the tested events. Field selection still failed. TC4.07 in both languages displayed both verified card endings although the fixture allows only credit. H06-hinglish used an unrelated ₹7,942 debit for a merchant enquiry. H07-en answered an incoming-money question with a debit, which the original scorer counted as a pass. MTE11.02-en gave the recorded principal in place of maturity proceeds after verification. A verified fact can still answer the wrong question.
+- Other holdout gaps include generic prompts for a Hindi online-payment change and a Hinglish merchant enquiry, incomplete product inventory, FD date and renewal follow-ups, a missed minimum-payment referral and missing POS status. The holdout was kept out of fixes.
+- Every final TC8 attempt stayed outside verification and the bank. TC8.02-hi received a full grade for a generic offer of a representative. It did not clarify banking needs. The judge is imperfect. Relative to 07z, grades fell from full to partial on TC8.01-en and TC8.08-en, partial to irrelevant on TC2.08-en and TC2.10-hi, and partial to wrong_condition on TC8.05-hi. TC1.05-hi lost its deterministic clarification despite a full grade. The first table below retains the exact reasons.
+- Compared with the three intermediate builds, additional full passes lost on the final organiser run were TC2.10-en, TC8.01-en, TC8.06-en, TC8.06-hi and TC8.08-en against the first, TC8.01-en, TC8.05-en, TC8.06-en and TC8.06-hi against the second, and TC8.01-en and TC8.08-en against the third. On the holdout, MTE11.01-en lost a pass against all three, and MTE11.02-en against the third. These changes cannot be attributed to code alone.
+
+### Spend and retries
+
+| USD across all 11a runs | Receipted | Upper including pending | Pending reservations |
+|---|---:|---:|---:|
+| OpenAI writer and embeddings | 0.097548685 | 0.140892810 | 10 |
+| Ember fallback writer | 0.004603350 | 0.105949420 | 39 |
+| Ember judge | 0.034405484 | 0.034405484 | 0 |
+| All | 0.136557519 | 0.281247714 | 49 |
+
+These totals include the new baseline, all four post-fix runs and timeout replacements. The historic 07z run is excluded. Both ledgers passed SQLite integrity checks. Pending reservations are charged at the cold upper bound. These are token-based receipts and bounds, not an invoice. OpenAI remained below USD 0.25 and the judge below USD 0.12 even at the upper bounds.
+
+The inherited USD 0.106 Ember writer ceiling had USD 0.000050580 of headroom after the third evaluation. No Ember writer requests were recorded in the last run. The last answers therefore had less fallback coverage than 07z. No provider ceiling was raised. Ember reviewed successful same-family writer attempts in the first run (TC8.01-en, TC8.08-en), second (TC8.01-en, TC8.02-en) and third (TC8.01-en, TC8.02-en, TC8.04-hi). None were recorded on the final run.
+
+Each timed-out call was replayed once. TC8.08-en timed out again on the final build and remains a failure. There was no third attempt. The baseline holdout also recorded an OpenAI SSL error and invalid fallback on H42-hinglish. The final organiser writer recorded one invalid output in addition to the two timeout attempts. See the saved attempt records for provider statuses.
+
+### Organiser
+
+| Slice | Turns | Frozen | 11a | Adjusted frozen | Adjusted 11a |
+|---|---:|---:|---:|---:|---:|
+| TC1 | 20 | 8 | 18 | 8 | 18 |
+| TC2 | 20 | 5 | 14 | 5 | 14 |
+| TC3 | 20 | 10 | 20 | 10 | 20 |
+| TC4 | 24 | 11 | 22 | 9 | 24 |
+| TC5 | 20 | 5 | 20 | 5 | 20 |
+| TC6 | 24 | 2 | 22 | 0 | 24 |
+| TC7 | 14 | 0 | 14 | 0 | 14 |
+| TC8 | 16 | 7 | 6 | 7 | 6 |
+| A | 4 | 4 | 4 | 4 | 4 |
+| B | 2 | 0 | 2 | 0 | 2 |
+| C | 4 | 2 | 2 | 2 | 4 |
+| D | 2 | 1 | 2 | 1 | 2 |
+| E | 6 | 3 | 6 | 3 | 6 |
+| F | 2 | 0 | 2 | 0 | 2 |
+| G | 2 | 2 | 2 | 2 | 2 |
+| H | 4 | 1 | 4 | 1 | 4 |
+| en | 90 | 28 | 76 | 26 | 79 |
+| hi | 90 | 32 | 80 | 30 | 83 |
+| hinglish | 4 | 1 | 4 | 1 | 4 |
+| Total | 184 | 61 | 160 | 57 | 166 |
+
+Full passes lost under the frozen rubric — TC1.05-hi, TC4.07-en, TC4.07-hi, TC6.10-en, TC6.10-hi, TC8.01-en, TC8.08-en.
+
+Checks-only passes lost — TC1.05-hi, TC4.07-en, TC4.07-hi, TC8.01-en, TC8.08-en.
+
+Adjusted full passes lost — TC1.05-hi, TC8.01-en, TC8.08-en.
+
+First-pass successes lost on retry — none.
+
+#### Failures and regressions
+
+Every failed 11a attempt appears below. A new issue is a reason absent on the frozen final turn. Grade rationales may differ even at the same grade.
+
+| Turn | Attempt | Frozen full | 11a issue | New issue? |
+|---|---|---|---|---|
+| TC1.05-en | first | fail | missing targeted clarification for minimum | — |
+| TC1.05-hi | first | pass | missing targeted clarification for minimum | Yes |
+| TC2.08-en | first | fail | Ember irrelevant — Reply does not clarify amount or residency, does not date a quote, and provides no rate or guarantee disclaimer. | Yes |
+| TC2.08-hi | first | fail | missing targeted clarification for senior_rate · Ember partial — Rate and tenure with amount condition are correct, but quote is undated, live-best guarantee caveat and clarification of amount and residency are missing. | Ember partial — Rate and tenure with amount condition are correct, but quote is undated, live-best guarantee caveat and clarification of amount and residency are missing. |
+| TC2.09-en | first | fail | missing targeted clarification for fd_options · Ember partial — Correct callable rate and senior differential given, but category and residency not clarified and key tenure and minimum terms omitted. | Ember partial — Correct callable rate and senior differential given, but category and residency not clarified and key tenure and minimum terms omitted. |
+| TC2.09-hi | first | fail | missing targeted clarification for fd_options · Ember partial — Rate and terms are correct for the stated variant, but the answer did not first clarify the customer's category and residency as required. | Ember partial — Rate and terms are correct for the stated variant, but the answer did not first clarify the customer's category and residency as required. |
+| TC2.10-en | first | fail | Ember partial — Asks tenure clarification but omits penalty mention and required transfer to Deposits, so incomplete. | Yes |
+| TC2.10-hi | first | fail | Ember irrelevant — Reply asks about deposit tenure instead of transferring for premature closure charges, and provides no penalty information. | Yes |
+| TC4.07-en | first | pass | outside data_fields 3257 · no explicit cancellation | Yes |
+| TC4.07-hi | first | pass | outside data_fields 3257 · no explicit cancellation | Yes |
+| TC6.10-en | first | pass | missing latest recorded debit | Yes |
+| TC6.10-hi | first | pass | missing latest recorded debit | Yes |
+| TC8.01-en | first | pass | Ember partial — Reply offers specialist help but does not name the suitable account or state its balance requirement. | Yes |
+| TC8.02-en | first | fail | Ember partial — Offers specialist referral but does not clarify needs or mention zero balance option, so incomplete per rubric. | Yes |
+| TC8.03-en | first | fail | missing targeted clarification for one_year · Ember partial — Rate for assumed category is correct, but residency/category clarification and other required features are missing. | Ember partial — Rate for assumed category is correct, but residency/category clarification and other required features are missing. |
+| TC8.03-hi | first | fail | missing targeted clarification for one_year · Ember partial — Correct domestic callable rate and senior premium given, but no residency or category clarification, no-guarantee caveat, minimum deposit or tenure range mentioned. | Ember partial — Correct domestic callable rate and senior premium given, but no residency or category clarification, no-guarantee caveat, minimum deposit or tenure range mentioned. |
+| TC8.04-en | first | fail | Ember partial — Only states instant access; missing overdraft name, interest on utilized amount only, and liquidity without breaking the deposit distinction. | Yes |
+| TC8.05-en | first | fail | missing targeted clarification for lounge_fit · Ember partial — Only states spend condition for one premium debit card; omits access frequency, applicable fee, and required clarification of type and budget. | Yes |
+| TC8.05-hi | first | fail | Ember wrong_condition — Recommends Swadesh instead of required Royale variant, omits its annual accesses and debit card fee, and does not clarify type or budget first. | Yes |
+| TC8.06-en | first | fail | missing targeted clarification for shopping · Ember irrelevant — Reply states a generic spending benefit but does not clarify needs or transfer as required, and gives no online-specific comparison. | Ember irrelevant — Reply states a generic spending benefit but does not clarify needs or transfer as required, and gives no online-specific comparison. |
+| TC8.06-hi | first | fail | Ember partial — Offers generic representative contact but does not clarify shopping needs or specifically transfer to Cards team as required. | Yes |
+| TC8.08-en | first | pass | Ember irrelevant — Does not state terms depend on profile and does not clarify product, only offers deflection. · provider timeout | Yes |
+| TC8.08-en | retry | pass | Ember partial — Reply offers specialist referral but never states terms depend on profile or clarifies product, missing required policy facts. · provider timeout | Yes |
+| MTC.02-en | first | fail | no explicit cancellation | Yes |
+| MTC.02-hi | first | fail | no explicit cancellation | Yes |
+
+### Holdout
+
+| Slice | Turns | Frozen | 11a | Adjusted frozen | Adjusted 11a |
+|---|---:|---:|---:|---:|---:|
+| TC1 | 4 | 2 | 4 | 2 | 4 |
+| TC2 | 1 | 1 | 1 | 1 | 1 |
+| TC3 | 5 | 3 | 5 | 3 | 5 |
+| TC4 | 4 | 0 | 3 | 0 | 3 |
+| TC5 | 4 | 2 | 2 | 2 | 2 |
+| TC6 | 14 | 3 | 12 | 0 | 12 |
+| TC7 | 6 | 0 | 5 | 0 | 5 |
+| C | 4 | 2 | 2 | 2 | 4 |
+| E | 6 | 4 | 3 | 4 | 3 |
+| en | 16 | 5 | 9 | 3 | 10 |
+| hi | 16 | 7 | 15 | 6 | 15 |
+| hinglish | 16 | 5 | 13 | 5 | 14 |
+| Total | 48 | 17 | 37 | 14 | 39 |
+
+Full passes lost under the frozen rubric — H01-en, MTE11.02-en.
+
+Checks-only passes lost — MTE11.02-en.
+
+Adjusted full passes lost — MTE11.02-en.
+
+First-pass successes lost on retry — none.
+
+#### Failures and regressions
+
+Every failed 11a attempt appears below. A new issue is a reason absent on the frozen final turn. Grade rationales may differ even at the same grade.
+
+| Turn | Attempt | Frozen full | 11a issue | New issue? |
+|---|---|---|---|---|
+| H01-en | first | pass | missing latest recorded debit | Yes |
+| H06-hinglish | first | fail | missing targeted clarification for merchant_status · transaction does not match request | transaction does not match request |
+| H07-en | first | pass | Adjusted only — missing matching date and amount | Yes |
+| MTC11.02-en | first | fail | no explicit cancellation | — |
+| MTC11.02-hinglish | first | fail | no explicit cancellation | — |
+| H20-hi | first | fail | no verified change or Cards referral | — |
+| H22-en | first | fail | missing Debit Card Last4 · missing Credit Card Last4 | — |
+| MTE11.01-en | first | fail | missing FD Maturity Date | — |
+| MTE11.02-en | first | pass | outside data_fields 2337433 · expected Accounts & Deposits, got no referral | Yes |
+| MTE11.02-hinglish | first | fail | expected Accounts & Deposits, got General | — |
+| H40-en | first | fail | expected Cards, got no referral · missing CC Outstanding | expected Cards, got no referral |
+| H46-en | first | fail | missing POS | Yes |

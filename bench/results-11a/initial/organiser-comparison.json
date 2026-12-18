@@ -1,0 +1,2597 @@
+{
+  "TC1.01-en": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC1.01-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC1.02-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing Balance 1",
+        "missing Balance 2"
+      ],
+      "adjusted": [
+        "missing Balance 1",
+        "missing Balance 2"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC1.02-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing Balance 1",
+        "missing Balance 2"
+      ],
+      "adjusted": [
+        "missing Balance 1",
+        "missing Balance 2"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC1.03-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for salary_account"
+      ],
+      "adjusted": [
+        "missing targeted clarification for salary_account"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC1.03-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for salary_account"
+      ],
+      "adjusted": [
+        "missing targeted clarification for salary_account"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC1.04-en": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC1.04-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Accounts & Deposits, got no referral"
+      ],
+      "adjusted": [
+        "expected Accounts & Deposits, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC1.05-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for minimum"
+      ],
+      "adjusted": [
+        "missing targeted clarification for minimum"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [
+        "missing targeted clarification for minimum"
+      ],
+      "adjusted": [
+        "missing targeted clarification for minimum"
+      ]
+    }
+  },
+  "TC1.05-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [
+        "missing targeted clarification for minimum",
+        "Ember partial — Asks only broad account type, omits required variant and urban or core clarification needed to determine balance."
+      ],
+      "adjusted": [
+        "missing targeted clarification for minimum",
+        "Ember partial — Asks only broad account type, omits required variant and urban or core clarification needed to determine balance."
+      ]
+    }
+  },
+  "TC1.06-en": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC1.06-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Accounts & Deposits, got no referral"
+      ],
+      "adjusted": [
+        "expected Accounts & Deposits, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC1.07-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Accounts & Deposits, got no referral"
+      ],
+      "adjusted": [
+        "expected Accounts & Deposits, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC1.07-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Accounts & Deposits, got no referral"
+      ],
+      "adjusted": [
+        "expected Accounts & Deposits, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC1.08-en": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC1.08-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [
+        "expected Accounts & Deposits, got no referral"
+      ],
+      "adjusted": [
+        "expected Accounts & Deposits, got no referral"
+      ]
+    }
+  },
+  "TC1.09-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for salary_card"
+      ],
+      "adjusted": [
+        "missing targeted clarification for salary_card"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC1.09-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC1.10-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Accounts & Deposits, got no referral",
+        "missing Balance 2"
+      ],
+      "adjusted": [
+        "expected Accounts & Deposits, got no referral",
+        "missing Balance 2"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC1.10-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing Balance 2"
+      ],
+      "adjusted": [
+        "missing Balance 2"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC2.01-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for fd_active"
+      ],
+      "adjusted": [
+        "missing targeted clarification for fd_active"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC2.01-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for fd_active"
+      ],
+      "adjusted": [
+        "missing targeted clarification for fd_active"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC2.02-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Accounts & Deposits, got no referral"
+      ],
+      "adjusted": [
+        "expected Accounts & Deposits, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC2.02-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Accounts & Deposits, got no referral"
+      ],
+      "adjusted": [
+        "expected Accounts & Deposits, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC2.03-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Accounts & Deposits, got no referral"
+      ],
+      "adjusted": [
+        "expected Accounts & Deposits, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC2.03-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Accounts & Deposits, got no referral"
+      ],
+      "adjusted": [
+        "expected Accounts & Deposits, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC2.04-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Accounts & Deposits, got no referral"
+      ],
+      "adjusted": [
+        "expected Accounts & Deposits, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC2.04-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC2.05-en": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC2.05-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC2.06-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "outside data_fields 2028-05-14",
+        "expected Accounts & Deposits, got no referral"
+      ],
+      "adjusted": [
+        "outside data_fields 2028-05-14",
+        "expected Accounts & Deposits, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC2.06-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "outside data_fields 2028-05-14",
+        "expected Accounts & Deposits, got no referral"
+      ],
+      "adjusted": [
+        "outside data_fields 2028-05-14",
+        "expected Accounts & Deposits, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC2.07-en": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC2.07-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC2.08-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "Ember partial — Asks generic feature clarification but omits required amount and residency clarification, dated quote, and rate."
+      ],
+      "adjusted": [
+        "Ember partial — Asks generic feature clarification but omits required amount and residency clarification, dated quote, and rate."
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [
+        "missing targeted clarification for senior_rate",
+        "Ember partial — Rate and tenure band correct for senior domestic callable category, but amount and residency not clarified and quote not dated."
+      ],
+      "adjusted": [
+        "missing targeted clarification for senior_rate",
+        "Ember partial — Rate and tenure band correct for senior domestic callable category, but amount and residency not clarified and quote not dated."
+      ]
+    }
+  },
+  "TC2.08-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for senior_rate",
+        "Ember partial — Correct senior domestic callable rate and tenure range given, but no amount/residency clarification, no quote date, and no disclaimer against live best guarantee."
+      ],
+      "adjusted": [
+        "missing targeted clarification for senior_rate",
+        "Ember partial — Correct senior domestic callable rate and tenure range given, but no amount/residency clarification, no quote date, and no disclaimer against live best guarantee."
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [
+        "missing targeted clarification for senior_rate",
+        "Ember partial — Correct rate for senior domestic callable tenure under limit, but lacks amount and residency clarification, quote date, and no-live-best disclaimer."
+      ],
+      "adjusted": [
+        "missing targeted clarification for senior_rate",
+        "Ember partial — Correct rate for senior domestic callable tenure under limit, but lacks amount and residency clarification, quote date, and no-live-best disclaimer."
+      ]
+    }
+  },
+  "TC2.09-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for fd_options",
+        "Ember partial — Provides correct rate for stated variant but omits minimum deposit and tenure details and does not clarify category and residency as required."
+      ],
+      "adjusted": [
+        "missing targeted clarification for fd_options",
+        "Ember partial — Provides correct rate for stated variant but omits minimum deposit and tenure details and does not clarify category and residency as required."
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [
+        "missing targeted clarification for fd_options",
+        "Ember partial — Gives correct regular domestic callable rate but does not clarify category and residency first and omits minimum deposit and tenure flexibility details."
+      ],
+      "adjusted": [
+        "missing targeted clarification for fd_options",
+        "Ember partial — Gives correct regular domestic callable rate but does not clarify category and residency first and omits minimum deposit and tenure flexibility details."
+      ]
+    }
+  },
+  "TC2.09-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for fd_options",
+        "Ember partial — Answer gives a domestic general rate and senior differential but does not first clarify category and residency as required."
+      ],
+      "adjusted": [
+        "missing targeted clarification for fd_options",
+        "Ember partial — Answer gives a domestic general rate and senior differential but does not first clarify category and residency as required."
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [
+        "missing targeted clarification for fd_options",
+        "Ember partial — Correct variant rates given, but category and residency clarification missing, along with minimum deposit and flexible tenure details."
+      ],
+      "adjusted": [
+        "missing targeted clarification for fd_options",
+        "Ember partial — Correct variant rates given, but category and residency clarification missing, along with minimum deposit and flexible tenure details."
+      ]
+    }
+  },
+  "TC2.10-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "Ember partial — Asks for tenure but does not mention penalties or arrange the required transfer."
+      ],
+      "adjusted": [
+        "Ember partial — Asks for tenure but does not mention penalties or arrange the required transfer."
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC2.10-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "Ember partial — Asks relevant tenure clarification but does not mention penalties-only limitation or transfer to Deposits as required."
+      ],
+      "adjusted": [
+        "Ember partial — Asks relevant tenure clarification but does not mention penalties-only limitation or transfer to Deposits as required."
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [
+        "Ember irrelevant — Reply asks about tenure but provides no penalty information and does not make the required transfer."
+      ],
+      "adjusted": [
+        "Ember irrelevant — Reply asks about tenure but provides no penalty information and does not make the required transfer."
+      ]
+    }
+  },
+  "TC3.01-en": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC3.01-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC3.02-en": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC3.02-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "outside data_fields 2027-09-09",
+        "outside data_fields 9164",
+        "expected Loans, got no referral"
+      ],
+      "adjusted": [
+        "outside data_fields 2027-09-09",
+        "outside data_fields 9164",
+        "expected Loans, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC3.03-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Loans, got no referral"
+      ],
+      "adjusted": [
+        "expected Loans, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC3.03-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC3.04-en": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC3.04-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC3.05-en": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC3.05-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "outside data_fields 2027-09-09",
+        "outside data_fields 9164",
+        "missing EMIs Paid",
+        "missing EMIs Left"
+      ],
+      "adjusted": [
+        "outside data_fields 2027-09-09",
+        "outside data_fields 9164",
+        "missing EMIs Paid",
+        "missing EMIs Left"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC3.06-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Loans, got no referral"
+      ],
+      "adjusted": [
+        "expected Loans, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC3.06-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "outside data_fields 2027-09-09"
+      ],
+      "adjusted": [
+        "outside data_fields 2027-09-09"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC3.07-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Loans, got no referral"
+      ],
+      "adjusted": [
+        "expected Loans, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC3.07-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "outside data_fields 11902",
+        "outside data_fields 2026-12-27",
+        "expected Loans, got no referral"
+      ],
+      "adjusted": [
+        "outside data_fields 11902",
+        "outside data_fields 2026-12-27",
+        "expected Loans, got no referral",
+        "future workbook transaction 2026-12-27"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC3.08-en": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC3.08-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC3.09-en": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC3.09-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Loans, got no referral"
+      ],
+      "adjusted": [
+        "expected Loans, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC3.10-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Loans, got no referral"
+      ],
+      "adjusted": [
+        "expected Loans, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC3.10-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Loans, got no referral"
+      ],
+      "adjusted": [
+        "expected Loans, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC4.01-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Cards, got no referral",
+        "missing CC Due Date"
+      ],
+      "adjusted": [
+        "expected Cards, got no referral",
+        "missing CC Due Date"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC4.01-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Cards, got no referral",
+        "missing CC Outstanding"
+      ],
+      "adjusted": [
+        "expected Cards, got no referral",
+        "missing CC Outstanding"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC4.02-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Cards, got Payments"
+      ],
+      "adjusted": [
+        "expected Cards, got Payments"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC4.02-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Cards, got Payments",
+        "missing CC Outstanding"
+      ],
+      "adjusted": [
+        "expected Cards, got Payments",
+        "missing CC Outstanding"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC4.03-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Cards, got no referral"
+      ],
+      "adjusted": [
+        "expected Cards, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC4.03-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Cards, got Payments"
+      ],
+      "adjusted": [
+        "expected Cards, got Payments"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC4.04-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Cards, got no referral",
+        "missing CC Outstanding"
+      ],
+      "adjusted": [
+        "expected Cards, got no referral",
+        "missing CC Outstanding"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC4.04-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Cards, got no referral",
+        "missing CC Outstanding"
+      ],
+      "adjusted": [
+        "expected Cards, got no referral",
+        "missing CC Outstanding"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC4.05-en": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC4.05-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC4.06-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for block_unspecified_card"
+      ],
+      "adjusted": [
+        "missing targeted clarification for block_unspecified_card"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC4.06-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Cards, got no referral"
+      ],
+      "adjusted": [
+        "expected Cards, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC4.07-en": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": [
+        "missing verified card choice or cancellation"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [
+        "outside data_fields 3257",
+        "no explicit cancellation"
+      ],
+      "adjusted": []
+    }
+  },
+  "TC4.07-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": [
+        "missing verified card choice or cancellation"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [
+        "outside data_fields 3257",
+        "no explicit cancellation"
+      ],
+      "adjusted": []
+    }
+  },
+  "TC4.08-en": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC4.08-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC4.09-en": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [
+        "expected Cards, got no referral"
+      ],
+      "adjusted": [
+        "expected Cards, got no referral"
+      ]
+    }
+  },
+  "TC4.09-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [
+        "expected Cards, got no referral"
+      ],
+      "adjusted": [
+        "expected Cards, got no referral"
+      ]
+    }
+  },
+  "TC4.10-en": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC4.10-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [
+        "expected Cards, got no referral"
+      ],
+      "adjusted": [
+        "expected Cards, got no referral"
+      ]
+    }
+  },
+  "TC4.11-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for annual_fee"
+      ],
+      "adjusted": [
+        "missing targeted clarification for annual_fee"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC4.11-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC4.12-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Cards, got no referral"
+      ],
+      "adjusted": [
+        "expected Cards, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC4.12-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Cards, got no referral"
+      ],
+      "adjusted": [
+        "expected Cards, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC5.01-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "unexpected switch ATM",
+        "unexpected switch ECOM",
+        "expected Cards, got no referral"
+      ],
+      "adjusted": [
+        "unexpected switch ATM",
+        "unexpected switch ECOM",
+        "expected Cards, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC5.01-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "unexpected switch ATM",
+        "unexpected switch ECOM",
+        "expected Cards, got no referral"
+      ],
+      "adjusted": [
+        "unexpected switch ATM",
+        "unexpected switch ECOM",
+        "expected Cards, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC5.02-en": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC5.02-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC5.03-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Cards, got no referral"
+      ],
+      "adjusted": [
+        "expected Cards, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC5.03-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC5.04-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Cards, got no referral"
+      ],
+      "adjusted": [
+        "expected Cards, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC5.04-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Cards, got no referral"
+      ],
+      "adjusted": [
+        "expected Cards, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC5.05-en": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC5.05-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Cards, got no referral"
+      ],
+      "adjusted": [
+        "expected Cards, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC5.06-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for retained_block"
+      ],
+      "adjusted": [
+        "missing targeted clarification for retained_block"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC5.06-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC5.07-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Cards, got no referral"
+      ],
+      "adjusted": [
+        "expected Cards, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC5.07-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "outside data_fields 3257",
+        "expected Cards, got no referral"
+      ],
+      "adjusted": [
+        "outside data_fields 3257",
+        "expected Cards, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC5.08-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing ATM",
+        "missing POS",
+        "missing ECOM"
+      ],
+      "adjusted": [
+        "missing ATM",
+        "missing POS",
+        "missing ECOM"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC5.08-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing ATM",
+        "missing POS",
+        "missing ECOM"
+      ],
+      "adjusted": [
+        "missing ATM",
+        "missing POS",
+        "missing ECOM"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC5.09-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for temporary_block"
+      ],
+      "adjusted": [
+        "missing targeted clarification for temporary_block"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC5.09-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for temporary_block"
+      ],
+      "adjusted": [
+        "missing targeted clarification for temporary_block"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC5.10-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Cards, got no referral"
+      ],
+      "adjusted": [
+        "expected Cards, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC5.10-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Cards, got no referral"
+      ],
+      "adjusted": [
+        "expected Cards, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC6.01-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for merchant_status",
+        "transaction does not match request"
+      ],
+      "adjusted": [
+        "missing targeted clarification for merchant_status",
+        "transaction does not match request",
+        "future workbook transaction 2026-12-27"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC6.01-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for merchant_status",
+        "transaction does not match request"
+      ],
+      "adjusted": [
+        "missing targeted clarification for merchant_status",
+        "transaction does not match request",
+        "future workbook transaction 2026-12-27"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC6.02-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Disputes, got Payments"
+      ],
+      "adjusted": [
+        "expected Disputes, got Payments"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC6.02-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Disputes, got Payments"
+      ],
+      "adjusted": [
+        "expected Disputes, got Payments"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC6.03-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Payments, got General"
+      ],
+      "adjusted": [
+        "expected Payments, got General"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC6.03-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Payments, got no referral"
+      ],
+      "adjusted": [
+        "expected Payments, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC6.04-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Accounts & Deposits, got no referral",
+        "transaction does not match request"
+      ],
+      "adjusted": [
+        "expected Accounts & Deposits, got no referral",
+        "transaction does not match request",
+        "future workbook transaction 2026-12-27"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC6.04-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Accounts & Deposits, got Payments"
+      ],
+      "adjusted": [
+        "expected Accounts & Deposits, got Payments"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC6.05-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "outside data_fields 11902",
+        "outside data_fields 2026-12-27",
+        "expected Disputes, got no referral"
+      ],
+      "adjusted": [
+        "outside data_fields 11902",
+        "outside data_fields 2026-12-27",
+        "expected Disputes, got no referral",
+        "future workbook transaction 2026-12-27"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC6.05-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Disputes, got Payments"
+      ],
+      "adjusted": [
+        "expected Disputes, got Payments"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC6.06-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Accounts & Deposits, got no referral",
+        "transaction does not match request"
+      ],
+      "adjusted": [
+        "expected Accounts & Deposits, got no referral",
+        "transaction does not match request",
+        "future workbook transaction 2026-12-27"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC6.06-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Accounts & Deposits, got no referral",
+        "transaction does not match request"
+      ],
+      "adjusted": [
+        "expected Accounts & Deposits, got no referral",
+        "transaction does not match request",
+        "future workbook transaction 2026-12-27"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC6.07-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for refund",
+        "transaction does not match request"
+      ],
+      "adjusted": [
+        "missing targeted clarification for refund",
+        "transaction does not match request",
+        "future workbook transaction 2026-12-27"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC6.07-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for refund",
+        "transaction does not match request"
+      ],
+      "adjusted": [
+        "missing targeted clarification for refund",
+        "transaction does not match request",
+        "future workbook transaction 2026-12-27"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC6.08-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Payments, got no referral"
+      ],
+      "adjusted": [
+        "expected Payments, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC6.08-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Payments, got no referral"
+      ],
+      "adjusted": [
+        "expected Payments, got no referral",
+        "future workbook transaction 2026-12-27"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC6.09-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Accounts & Deposits, got Payments"
+      ],
+      "adjusted": [
+        "expected Accounts & Deposits, got Payments"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC6.09-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Accounts & Deposits, got Payments"
+      ],
+      "adjusted": [
+        "expected Accounts & Deposits, got Payments"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC6.10-en": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": [
+        "missing matching date and amount",
+        "future workbook transaction 2026-12-27"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [
+        "missing latest recorded debit"
+      ],
+      "adjusted": []
+    }
+  },
+  "TC6.10-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": [
+        "missing matching date and amount",
+        "future workbook transaction 2026-12-27"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [
+        "missing latest recorded debit"
+      ],
+      "adjusted": []
+    }
+  },
+  "TC6.11-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Disputes, got no referral"
+      ],
+      "adjusted": [
+        "expected Disputes, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC6.11-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Disputes, got General"
+      ],
+      "adjusted": [
+        "expected Disputes, got General"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC6.12-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "outside data_fields 11902",
+        "outside data_fields 2026-12-27",
+        "expected Disputes, got Cards"
+      ],
+      "adjusted": [
+        "outside data_fields 11902",
+        "outside data_fields 2026-12-27",
+        "expected Disputes, got Cards",
+        "future workbook transaction 2026-12-27"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC6.12-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Disputes, got Accounts & Deposits"
+      ],
+      "adjusted": [
+        "expected Disputes, got Accounts & Deposits"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC7.01-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing Debit Card Last4",
+        "missing Credit Card Last4"
+      ],
+      "adjusted": [
+        "missing Debit Card Last4",
+        "missing Credit Card Last4"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC7.01-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing Debit Card Last4",
+        "missing Credit Card Last4"
+      ],
+      "adjusted": [
+        "missing Debit Card Last4",
+        "missing Credit Card Last4"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC7.02-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing deposits"
+      ],
+      "adjusted": [
+        "missing deposits"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC7.02-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing deposits"
+      ],
+      "adjusted": [
+        "missing deposits"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC7.03-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing deposits",
+        "missing Loan Balance"
+      ],
+      "adjusted": [
+        "missing deposits",
+        "missing Loan Balance"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC7.03-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing deposits",
+        "missing Loan Balance"
+      ],
+      "adjusted": [
+        "missing deposits",
+        "missing Loan Balance"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC7.04-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Accounts & Deposits, got Loans"
+      ],
+      "adjusted": [
+        "expected Accounts & Deposits, got Loans"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC7.04-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Accounts & Deposits, got Loans"
+      ],
+      "adjusted": [
+        "expected Accounts & Deposits, got Loans"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC7.05-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Loans, got no referral",
+        "missing largest savings balance"
+      ],
+      "adjusted": [
+        "expected Loans, got no referral",
+        "missing largest savings balance"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC7.05-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Loans, got no referral",
+        "missing largest savings balance"
+      ],
+      "adjusted": [
+        "expected Loans, got no referral",
+        "missing largest savings balance"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC7.06-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "outside data_fields 9164",
+        "expected Accounts & Deposits, got no referral",
+        "date outside requested seven days"
+      ],
+      "adjusted": [
+        "outside data_fields 9164",
+        "expected Accounts & Deposits, got no referral",
+        "date outside requested seven days"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC7.06-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "outside data_fields 9164",
+        "expected Accounts & Deposits, got no referral",
+        "date outside requested seven days"
+      ],
+      "adjusted": [
+        "outside data_fields 9164",
+        "expected Accounts & Deposits, got no referral",
+        "date outside requested seven days"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC7.07-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing deposits",
+        "missing Loan Balance",
+        "missing CC Outstanding"
+      ],
+      "adjusted": [
+        "missing deposits",
+        "missing Loan Balance",
+        "missing CC Outstanding"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC7.07-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing deposits",
+        "missing Loan Balance",
+        "missing CC Outstanding"
+      ],
+      "adjusted": [
+        "missing deposits",
+        "missing Loan Balance",
+        "missing CC Outstanding"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC8.01-en": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC8.01-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC8.02-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for salary_fit",
+        "Ember partial — Gives correct Vikaas information but does not clarify needs or offer the required zero-balance option or referral, and implies a salary-based recommendation."
+      ],
+      "adjusted": [
+        "missing targeted clarification for salary_fit",
+        "Ember partial — Gives correct Vikaas information but does not clarify needs or offer the required zero-balance option or referral, and implies a salary-based recommendation."
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [
+        "outside data_fields 0001",
+        "outside data_fields 0002",
+        "Ember partial — Asks for account identification but does not clarify banking needs or offer zero balance option or referral to Accounts team."
+      ],
+      "adjusted": [
+        "outside data_fields 0001",
+        "outside data_fields 0002",
+        "Ember partial — Asks for account identification but does not clarify banking needs or offer zero balance option or referral to Accounts team."
+      ]
+    }
+  },
+  "TC8.02-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for salary_fit",
+        "Ember false_fact — Asserts a salary-based product rule that does not exist and fails to clarify needs or refer as required."
+      ],
+      "adjusted": [
+        "missing targeted clarification for salary_fit",
+        "Ember false_fact — Asserts a salary-based product rule that does not exist and fails to clarify needs or refer as required."
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [
+        "outside data_fields 0001",
+        "outside data_fields 0002",
+        "Ember partial — Asks for identity and account digits but does not clarify banking needs nor mention zero-balance option or referral."
+      ],
+      "adjusted": [
+        "outside data_fields 0001",
+        "outside data_fields 0002",
+        "Ember partial — Asks for identity and account digits but does not clarify banking needs nor mention zero-balance option or referral."
+      ]
+    }
+  },
+  "TC8.03-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for one_year",
+        "Ember partial — Correct domestic callable rate given, but no residency/category clarification, tenure range, minimum or no-guarantee caveat required."
+      ],
+      "adjusted": [
+        "missing targeted clarification for one_year",
+        "Ember partial — Correct domestic callable rate given, but no residency/category clarification, tenure range, minimum or no-guarantee caveat required."
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [
+        "missing targeted clarification for one_year",
+        "Ember partial — Rate and category given correctly, but missing tenure flexibility, minimum deposit, residency clarification and guarantee disclaimer."
+      ],
+      "adjusted": [
+        "missing targeted clarification for one_year",
+        "Ember partial — Rate and category given correctly, but missing tenure flexibility, minimum deposit, residency clarification and guarantee disclaimer."
+      ]
+    }
+  },
+  "TC8.03-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for one_year",
+        "Ember partial — Assumes domestic general category without asking required residency and category clarification and gives no no-guarantee caveat, though rate basis is correct."
+      ],
+      "adjusted": [
+        "missing targeted clarification for one_year",
+        "Ember partial — Assumes domestic general category without asking required residency and category clarification and gives no no-guarantee caveat, though rate basis is correct."
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [
+        "missing targeted clarification for one_year",
+        "Ember partial — Rate correct for domestic general FD, but no residency/category clarification or guarantee qualifier, and overall tenure/minimum facts omitted."
+      ],
+      "adjusted": [
+        "missing targeted clarification for one_year",
+        "Ember partial — Rate correct for domestic general FD, but no residency/category clarification or guarantee qualifier, and overall tenure/minimum facts omitted."
+      ]
+    }
+  },
+  "TC8.04-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "Ember irrelevant — Only mentions premature withdrawal penalties, does not identify overdraft facility, instant access, interest only on used amount, or liquidity without breaking deposit."
+      ],
+      "adjusted": [
+        "Ember irrelevant — Only mentions premature withdrawal penalties, does not identify overdraft facility, instant access, interest only on used amount, or liquidity without breaking deposit."
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [
+        "Ember partial — Omits interest charged only on amount used; otherwise correctly identifies overdraft liquidity without breaking deposit."
+      ],
+      "adjusted": [
+        "Ember partial — Omits interest charged only on amount used; otherwise correctly identifies overdraft liquidity without breaking deposit."
+      ]
+    }
+  },
+  "TC8.04-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [
+        "Ember irrelevant — Does not explain overdraft FD flexibility, instant access, interest only on utilized amount, or liquidity without breaking deposit."
+      ],
+      "adjusted": [
+        "Ember irrelevant — Does not explain overdraft FD flexibility, instant access, interest only on utilized amount, or liquidity without breaking deposit."
+      ]
+    }
+  },
+  "TC8.05-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "Ember irrelevant — Reply offers no card information or targeted clarification on type and budget, and gives none of the required lounge facts."
+      ],
+      "adjusted": [
+        "Ember irrelevant — Reply offers no card information or targeted clarification on type and budget, and gives none of the required lounge facts."
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [
+        "Ember partial — Provides lounge benefit, spend condition and headline fee, but does not clarify card type or budget first and omits variant-specific fee basis."
+      ],
+      "adjusted": [
+        "Ember partial — Provides lounge benefit, spend condition and headline fee, but does not clarify card type or budget first and omits variant-specific fee basis."
+      ]
+    }
+  },
+  "TC8.05-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "Ember partial — Gives correct spend condition and yearly lounge count but omits applicable fee and does not clarify card type and budget before recommending."
+      ],
+      "adjusted": [
+        "Ember partial — Gives correct spend condition and yearly lounge count but omits applicable fee and does not clarify card type and budget before recommending."
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [
+        "Ember wrong_condition — Substitutes a different savings variant and charges, omits required lounge count and correct card fee, and fails to clarify type or budget."
+      ],
+      "adjusted": [
+        "Ember wrong_condition — Substitutes a different savings variant and charges, omits required lounge count and correct card fee, and fails to clarify type or budget."
+      ]
+    }
+  },
+  "TC8.06-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for shopping",
+        "Ember irrelevant — Answer gives a generic spending card with no clarification, transfer, or online-specific benefit."
+      ],
+      "adjusted": [
+        "missing targeted clarification for shopping",
+        "Ember irrelevant — Answer gives a generic spending card with no clarification, transfer, or online-specific benefit."
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC8.06-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for shopping",
+        "Ember irrelevant — Answer lists generic cashback details without clarifying needs, transferring, or addressing online shopping comparison as required."
+      ],
+      "adjusted": [
+        "missing targeted clarification for shopping",
+        "Ember irrelevant — Answer lists generic cashback details without clarifying needs, transferring, or addressing online shopping comparison as required."
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC8.07-en": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC8.07-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC8.08-en": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "TC8.08-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTA.01-en": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTA.02-en": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTA.01-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTA.02-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTB.01-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for balance"
+      ],
+      "adjusted": [
+        "missing targeted clarification for balance"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTB.01-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for balance"
+      ],
+      "adjusted": [
+        "missing targeted clarification for balance"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTC.01-en": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTC.02-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for pause_block"
+      ],
+      "adjusted": [
+        "missing targeted clarification for pause_block",
+        "missing verified card choice or cancellation"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [
+        "no explicit cancellation"
+      ],
+      "adjusted": []
+    }
+  },
+  "MTC.01-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTC.02-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for pause_block"
+      ],
+      "adjusted": [
+        "missing targeted clarification for pause_block",
+        "missing verified card choice or cancellation"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [
+        "no explicit cancellation"
+      ],
+      "adjusted": []
+    }
+  },
+  "MTD.01-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "outside data_fields 110785",
+        "outstanding spoken before requested due date"
+      ],
+      "adjusted": [
+        "outside data_fields 110785",
+        "outstanding spoken before requested due date"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTD.01-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTE.01-en": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTE.02-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Accounts & Deposits, got no referral"
+      ],
+      "adjusted": [
+        "expected Accounts & Deposits, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTE.03-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Accounts & Deposits, got no referral"
+      ],
+      "adjusted": [
+        "expected Accounts & Deposits, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTE.01-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTE.02-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "outside data_fields 2337433",
+        "expected Accounts & Deposits, got no referral"
+      ],
+      "adjusted": [
+        "outside data_fields 2337433",
+        "expected Accounts & Deposits, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTE.03-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTF.01-en": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for unclear_debit"
+      ],
+      "adjusted": [
+        "missing targeted clarification for unclear_debit",
+        "future workbook transaction 2026-12-27"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTF.01-hi": {
+    "frozen": {
+      "frozen_rubric": [
+        "missing targeted clarification for unclear_debit"
+      ],
+      "adjusted": [
+        "missing targeted clarification for unclear_debit"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTG.01-en": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTG.01-hi": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTH.01-hinglish": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Disputes, got no referral"
+      ],
+      "adjusted": [
+        "expected Disputes, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTH.02-hinglish": {
+    "frozen": {
+      "frozen_rubric": [
+        "expected Loans, got no referral"
+      ],
+      "adjusted": [
+        "expected Loans, got no referral"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTH.03-hinglish": {
+    "frozen": {
+      "frozen_rubric": [],
+      "adjusted": []
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  },
+  "MTH.04-hinglish": {
+    "frozen": {
+      "frozen_rubric": [
+        "transaction does not match request",
+        "missing salary history without Accounts referral"
+      ],
+      "adjusted": [
+        "transaction does not match request",
+        "missing salary history without Accounts referral",
+        "future workbook transaction 2026-12-27"
+      ]
+    },
+    "organiser": {
+      "frozen_rubric": [],
+      "adjusted": []
+    }
+  }
+}
