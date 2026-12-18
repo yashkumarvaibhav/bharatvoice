@@ -264,6 +264,7 @@ class Conversation:
             ]
             self.current = self.items[0]
             return card_reply
+        mixed_parts = []
         if q and not (
             s.pending
             or s.awaiting
@@ -286,7 +287,9 @@ class Conversation:
                 ):
                     return clarify_subject(s, q)
             parts = personal_parts(q, self)
-            if not parts and (single := personal_read(q, self)):
+            if any(request is None for _, request in parts):
+                mixed_parts, parts = parts, []
+            elif not parts and (single := personal_read(q, self)):
                 parts = [(q, single)]
             for n, (span, request) in enumerate(parts, 1):
                 self.local_reads[n] = request
@@ -417,6 +420,11 @@ class Conversation:
                             origin=part.origin,
                         )
                     )
+                if mixed_parts:
+                    # Keep the checked public answers. Neither the writer's order
+                    # nor its field names can select a different personal read.
+                    self.bind_mixed(mixed_parts)
+                    requests = {}
                 represented = {i.origin for i in self.items}
                 for origin, (span, result) in requests.items():
                     if origin not in represented:
@@ -529,6 +537,44 @@ class Conversation:
             return s.finish(result)
         return result
 
+    def bind_mixed(self, spans):
+        public = [span for span, request in spans if request is None]
+        private = [span for span, request in spans if request]
+        checked = [
+            item
+            for item in self.items
+            if item.checked
+            and item.text.strip(" ?.।") not in private
+            and (
+                item.checked.kind == "answer"
+                or any(item.text.strip(" ?.।") in span for span in public)
+            )
+        ]
+        for span in public:
+            if not any(
+                item.text.strip(" ?.।") in span or span in item.text for item in checked
+            ):
+                target = resolve_team(span, self.state)
+                checked.append(
+                    Question(
+                        0,
+                        span,
+                        False,
+                        topic(span),
+                        checked=Reply(self.session.language, "handoff", "", target),
+                    )
+                )
+        self.items = checked
+        for number, item in enumerate(checked, 1):
+            item.number = number
+        for span, request in spans:
+            if request:
+                number = len(self.items) + 1
+                self.local_reads[number] = request
+                self.items.append(
+                    Question(number, span, True, topic(span), field=request.intent)
+                )
+
     def review_plan(self, caller, parts):
         """Resolve gaps before sorting or queuing, including later keypad resumes."""
         from dialogue.cache_writer import CLAUSES
@@ -619,10 +665,10 @@ class Conversation:
         """Use only closed context for references. Never give personal results to the writer."""
         s = self.session
         q = item.text
-        if self.local_reads:
-            return self.read(self.local_reads[item.number], q, item)
         if item.checked:
             return item.checked
+        if item.number in self.local_reads:
+            return self.read(self.local_reads[item.number], q, item)
         if self.planned:
             if forbidden(self.caller) or forbidden(q):
                 return s.decline("owner")

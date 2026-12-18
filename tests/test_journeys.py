@@ -557,3 +557,57 @@ def test_incomplete_card_schedule(local_only, db, verified, missing):
         WHERE k.cif=customer.cif AND k.customer_id=%s""",
             (dates["cc_bill"], dates["cc_due"], verified.entry.customer_id),
         )
+
+
+@pytest.mark.parametrize(
+    ("personal", "public", "expected"),
+    [
+        (
+            ["My card due date", "my loan balance"],
+            ["dispute deadline", "UPI hold period"],
+            ["due_first", "loan_outstanding"],
+        ),
+        (
+            ["मेरे कार्ड का बिल", "मेरे लोन का बैलेंस"],
+            ["म्यूचुअल फंड की न्यूनतम राशि", "मातृत्व की प्रतीक्षा अवधि"],
+            ["cc_payment", "loan_outstanding"],
+        ),
+    ],
+)
+def test_mixed_uses_caller_fields(
+    local_only, caller, monkeypatch, personal, public, expected
+):
+    from dialogue.answers import Reply
+    from dialogue.generation import Part
+    from dialogue.session import redact
+
+    call = local_only.call
+    q = (
+        " और ".join([public[0], personal[0], public[1], personal[1]])
+        if "बिल" in personal[0]
+        else " + ".join([personal[0], public[0], public[1], personal[1]])
+    )
+
+    def propose(model, text, lang, *args):
+        assert text == redact(q)
+        return [
+            Part(redact(public[0]), "public", Reply(lang, "answer", "SIMULATED A.")),
+            Part(redact(public[1]), "public", Reply(lang, "answer", "SIMULATED B.")),
+            Part(text, "personal", None, "cc_international"),
+        ]
+
+    monkeypatch.setattr("dialogue.generation.propose", propose)
+    start = call.step(call.cursor, "turn", q)
+    assert start["kind"] == "verify" and not start["protected_speech"]
+    assert (
+        start["text"].startswith("SIMULATED A. SIMULATED B.")
+        and "₹" not in start["text"]
+    )
+    assert [item.field for item, _ in call.plan.pending_reads] == expected
+    end = call.step(call.cursor, "verify", caller.entry.code)
+    assert end["protected_speech"] and "permissions" not in end["text"]
+    assert [
+        item.field
+        for item in call.plan.items
+        if item.private and item.outcome == "answer"
+    ] == expected

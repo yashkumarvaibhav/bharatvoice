@@ -52,6 +52,58 @@
     },
     {
       "source": "conv",
+      "turn": "C03.1",
+      "baseline": [
+        "planner",
+        [
+          "public",
+          "",
+          "mutual enquiry",
+          "pending",
+          null
+        ],
+        [
+          "public",
+          "",
+          "card enquiry",
+          "pending",
+          null
+        ],
+        [
+          "public",
+          "",
+          "mutual pause period",
+          "pending",
+          null
+        ]
+      ],
+      "current": [
+        "planner",
+        [
+          "public",
+          "",
+          "mutual enquiry",
+          "pending",
+          null
+        ],
+        [
+          "public",
+          "",
+          "mutual pause period",
+          "pending",
+          null
+        ],
+        [
+          "private",
+          "cc_payment",
+          "card enquiry",
+          "pending",
+          null
+        ]
+      ]
+    },
+    {
+      "source": "conv",
       "turn": "C05.3",
       "baseline": [
         "planner",
@@ -91,6 +143,29 @@
           "private",
           "switches",
           "payment enquiry",
+          "pending",
+          null
+        ]
+      ]
+    },
+    {
+      "source": "conv",
+      "turn": "C33.1",
+      "baseline": [
+        "planner",
+        [
+          "public",
+          "",
+          "card enquiry",
+          "pending",
+          null
+        ]
+      ],
+      "current": [
+        [
+          "private",
+          "cc_bill_date",
+          "card enquiry",
           "pending",
           null
         ]

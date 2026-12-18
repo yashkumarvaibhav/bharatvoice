@@ -45,6 +45,11 @@ def published(q, plan):
         and not re.search("fees?|charges?|rates?|policy|शुल्क", q)
     ):
         return False
+    if re.search(r"disput|chargeback|विवाद", q) and re.search(
+        r"deadline|how (?:many days|long)|time (?:limit|frame)|calendar days|kitne din|कितने दिन|समय सीमा",
+        q,
+    ):
+        return True
     if (
         TERMS.search(q)
         or re.search(r"\b(?:interest|byaaj|byaj)\b|ब्याज", q)
@@ -515,7 +520,9 @@ def servicing(q, holding):
         if (
             (PRIVATE.search(q) or holding == "loan")
             and re.search(r"balance|outstanding|owe|बैलेंस|बकाया", q)
-            and not re.search(r"card|account|deposit|emi|कार्ड|खात|किस्त|जमा", q)
+            and not re.search(
+                r"card|account|savings?|deposit|emi|कार्ड|खात|बचत|किस्त|जमा", q
+            )
         ):
             return "loan_outstanding"
 
@@ -601,7 +608,7 @@ def credit_read(q, holding):
         return "cc_posting"
     # Match generation and payment separately, removing a negated date
     # before testing conjunctions. A bill's due date alone isn't two facts.
-    bill = r"(?:bill(?:ing)?|statement|बिल|स्टेटमेंट) (?:की |ki )?(?:date|day|तारीख|कब|kab|(?:is |was |gets? )?(?:generat|issu|produc)\w*)|बिलिंग|बिल (?:बन|जारी)"
+    bill = r"(?:bill(?:ing)?|statement|बिल|स्टेटमेंट) (?:की |ki |किस |kis )?(?:date|day|तारीख|कब|kab|(?:is |was |gets? )?(?:generat|issu|produc)\w*)|बिलिंग|बिल (?:बन|जारी)"
     payment = r"(?:payment|pay|भुगतान) (?:की |ki )?(?:date|day|deadline|तारीख|कब|kab)|(?:payment |pay |भुगतान )?(?:is )?(?:due|देय)(?: date)?"
     dates = re.sub(
         rf"\bnot (?:the )?(?:{payment}|{bill})|(?:{payment}|{bill}) (?:nahi|नहीं)", "", q
@@ -620,7 +627,15 @@ def credit_read(q, holding):
         return "cc_available"
     if re.search(r"minimum (?:amount )?due|न्यूनतम देय", q):
         return "cc_dues"
-    if re.search(r"credit card|क्रेडिट कार्ड", q) or holding == "credit":
+    if (
+        re.search(r"credit card|क्रेडिट कार्ड", q)
+        or holding == "credit"
+        or (
+            re.search(r"card|कार्ड", q)
+            and not re.search(r"debit|डेबिट", q)
+            and re.search(r"bill|due|payment date|बिल|देय|बकाया", q)
+        )
+    ):
         if re.search(r"first|पहले|pehle|pehlay", q) and re.search(
             "due|तारीख|when|date|kab", q
         ):
@@ -635,6 +650,8 @@ def credit_read(q, holding):
         if re.search(
             r"outstanding|owe|dues?|pay|बकाया|भुगतान|चुकाना|भरना", q
         ) and re.search(r"my|i |मुझे|मेर|meri|mera|mere|this month|इस महीने|due", q):
+            return "cc_payment"
+        if re.search(r"bill|बिल", q) and re.search(r"my|mer[aie]|मेर|अपन", q):
             return "cc_payment"
 
 
@@ -773,29 +790,44 @@ def loan_correction(q):
 
 
 def personal_parts(q, plan):
-    """Bind independent read-only parts in caller order. Leave mixed requests intact."""
+    """Bind independent reads to caller spans. None reserves a public clause."""
     from app.contracts import Entities
     from control.capabilities import capability
     from dialogue.planner import READS
 
-    if forbidden(q) or ACTION.search(q) or URGENT.search(q) or published(q, plan):
+    if forbidden(q) or ACTION.search(q) or URGENT.search(q):
         return []
     if re.search(r"actually|sorry|instead|first please|pehle|पहले|नहीं|\bnot\b", q):
         return []
     parts = [
         x.strip(" ?.।")
         for x in re.split(
-            r"\b(?:and then|and|then|aur|phir|also)\b|और|फिर|[?।;]|,(?!\d)", q
+            r"\b(?:and then|and|then|aur|phir|also)\b|और|फिर|[?।;+]|,(?!\d)|(?<!\d)\.(?=\s)",
+            q,
         )
         if x.strip(" ?.।")
     ]
-    if len(parts) < 2 or not re.search(r"my |mine|mere|meri|mera|मेर|अपन", q):
+    if len(parts) < 2:
         return []
     # One bank projection checks consistency across a paired schedule.
     if credit_read(q, plan.holding) == "cc_dates" and len(parts) == 2:
         return []
     requests = []
     for part in parts:
+        if (
+            TERMS.search(part)
+            and published(part, plan)
+            or re.search(
+                r"deadline|disput|विवाद|collateral|girvi|गिरवी|waiting period|cooling|time limit|maternity|mutual fund|म्यूचुअल|मातृत्व|प्रतीक्षा|समय सीमा|वेटिंग|न्यूनतम|\bminimum\b|(?:upi|यूपीआई).{0,40}(?:hold|रोक|होल्ड)",
+                part,
+            )
+        ) and not re.search(
+            r"payment deadline|pay by|minimum (?:amount )?due|न्यूनतम देय", part
+        ):
+            requests.append((part, None))
+            continue
+        if re.search(r"don.t remember|not sure|uncertain|याद नहीं", part):
+            return []
         request = personal_read(part, plan)
         if not request:
             field = capability(part, plan.holding, plan.last_read)
@@ -822,6 +854,20 @@ def personal_parts(q, plan):
         }:
             return []
         requests.append((part, request))
-    if len({r.intent for _, r in requests}) != len(requests):
+    reads = [r for _, r in requests if r]
+    if not reads or len({r.intent for r in reads}) != len(reads):
+        return []
+    if len(reads) != len(requests) and not any(
+        re.search(
+            r"my |mine|mere|meri|mera|मेर|अपन|card (?:payment )?due|card bill|कार्ड का बिल",
+            span,
+        )
+        for span, request in requests
+        if request
+    ):
+        return []
+    if len(reads) == len(requests) and (
+        published(q, plan) or not re.search(r"my |mine|mere|meri|mera|मेर|अपन", q)
+    ):
         return []
     return requests
