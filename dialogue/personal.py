@@ -24,10 +24,32 @@ PROSPECTIVE = re.compile(
 )
 
 
+def transfer_policy(q):
+    """Generic transfer time guarantees are terms, even for a hypothetical failure."""
+    return bool(
+        re.search(r"\b(?:upi|neft|imps|rtgs|transfers?|payments?)\b|यूपीआई|भुगतान", q)
+        and re.search(r"revers|refund|return|credit back|वापस|रिफंड|रिवर्स", q)
+        and re.search(
+            r"guarante|how (?:long|soon|many)|time|deadline|within|maximum|kitn|कितन|समय|गारंटी",
+            q,
+        )
+        and not re.search(
+            r"\b(?:sent|debited|deducted|yesterday|today|last|pending|status|track|trace|actual|still|where|why)\b|कट[ेाी]|भेजा|कल |आज|अटका|अब तक|₹",
+            q,
+        )
+        and not re.search(
+            r"(?:my|mere|mera|meri|मेर[ेीा]).{0,30}(?:was|has|is stuck|failed|फेल|असफल)", q
+        )
+        and not (forbidden(q) or URGENT.search(q) or ACTION.search(q))
+    )
+
+
 def published(q, plan):
     from dialogue.questions import PRIVATE
     from dialogue.routing import public_followup
 
+    if transfer_policy(q):
+        return True
     # A specific assessed fee or a verified balance-maintenance enquiry
     # is distinct from a published schedule.
     if (

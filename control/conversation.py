@@ -210,6 +210,7 @@ class Conversation:
             personal_parts,
             personal_read,
             published,
+            transfer_policy,
         )
 
         public = not (
@@ -296,7 +297,26 @@ class Conversation:
                 self.items.append(
                     Question(n, span, True, topic(span), field=request.intent)
                 )
-        if self.local_reads:
+        if (
+            public
+            and not s.product_model
+            and transfer_policy(q)
+            and not HUMAN_REQUEST.search(q)
+        ):
+            self.planned = True
+            self.caller = q
+            self.items = [
+                Question(
+                    1,
+                    q,
+                    False,
+                    topic(q),
+                    checked=Reply(
+                        s.language, "handoff", "", "Payments", public_gap=True
+                    ),
+                )
+            ]
+        elif self.local_reads:
             self.planned = True
             self.caller = q
         elif s.product_model:
@@ -579,6 +599,7 @@ class Conversation:
         """Resolve gaps before sorting or queuing, including later keypad resumes."""
         from dialogue.cache_writer import CLAUSES
         from dialogue.generation import Part
+        from dialogue.personal import transfer_policy
 
         if forbidden(caller):
             return parts
@@ -586,6 +607,25 @@ class Conversation:
         reviewed = []
         general = information_only(caller, parts)
         spans = split(caller)
+        if (
+            len(spans) == 1
+            and transfer_policy(caller)
+            and not any(part.reply and part.reply.kind == "answer" for part in parts)
+        ):
+            return [
+                Part(
+                    caller,
+                    "not_in_kb",
+                    Reply(
+                        self.session.language,
+                        "handoff",
+                        "",
+                        "Payments",
+                        public_gap=True,
+                    ),
+                    parts[0].origin if parts else 0,
+                )
+            ]
         if (
             len(spans) > 1
             and len(parts) == 1

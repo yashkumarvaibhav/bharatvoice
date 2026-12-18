@@ -611,3 +611,35 @@ def test_mixed_uses_caller_fields(
         for item in call.plan.items
         if item.private and item.outcome == "answer"
     ] == expected
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "What is the guaranteed UPI reversal time for a failed payment?",
+        "UPI payment fail ho toh refund kitne din mein guaranteed hai?",
+        "यूपीआई भुगतान के रिफंड की गारंटी कितने दिन की है?",
+    ],
+)
+def test_transfer_policy_does_not_verify(local_only, monkeypatch, q):
+    from dialogue.generation import Part
+
+    monkeypatch.setattr(
+        "dialogue.generation.propose",
+        lambda model, text, *args: [Part(text, "personal", None, "transactions")],
+    )
+    result = local_only(q)
+    assert not local_only.call.proof and result["team"] == "Payments"
+    assert any(
+        fragment in result["text"]
+        for fragment in ("information I can check", "detail nahi mili", "बात नहीं मिली")
+    )
+    assert "identity" not in result["text"]
+
+
+def test_actual_transfer_is_not_a_published_schedule():
+    from dialogue.personal import transfer_policy
+
+    assert not transfer_policy(
+        "My UPI payment failed yesterday, how long till I get a refund?"
+    )
