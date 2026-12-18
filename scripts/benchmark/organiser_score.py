@@ -230,6 +230,7 @@ def score(case, row, today):
         "balances",
         "cc_block",  # Hindi already specifies credit.
         "last_debit",
+        "last_credit",
         "largest",
     }
     targeted = last["kind"] == "clarify" and re.search(
@@ -290,6 +291,45 @@ def score(case, row, today):
         and str(max(fields["Balance 1"], fields["Balance 2"])) not in spoken
     ):
         task.append("missing largest savings balance")
+    entities = case["entities"]
+    start = (
+        today.replace(day=1)
+        if entities.get("when") == "this month"
+        else today - timedelta(days=6)
+    )
+    if (
+        intent == "statement"
+        and "CC Due Date" in allowed
+        and str(fields["CC Due Date"]) not in spoken
+    ):
+        task.append("missing CC Due Date")
+    if (
+        intent == "merchant_status"
+        and "amount" not in entities
+        and (team != "Payments" or not last["verified"])
+    ):
+        task.append("missing verified merchant gap and Payments offer")
+    if intent == "salary_credit" and re.fullmatch(
+        r"\d{4}-\d{2}-\d{2}", entities.get("when", "")
+    ):
+        matches = [
+            d
+            for d, desc, t, _ in history
+            if desc == "Salary Credit" and t == "Credit" and str(d) == entities["when"]
+        ]
+        if (matches and entities["when"] not in spoken) or (
+            not matches and (team != "Accounts & Deposits" or not last["verified"])
+        ):
+            task.append("missing dated salary result or Accounts referral")
+    if intent == "large_transactions" and entities.get("direction"):
+        for d, _, t, a in history:
+            if (
+                start <= d <= today
+                and t.lower() == entities["direction"].lower()
+                and a > int(entities["above"])
+                and not set(map(str, (d, a))) <= spoken
+            ):
+                task.append("missing matching transaction")
     for d, desc, direction, amount in history:
         if str(d) not in spoken and str(amount) not in spoken:
             continue
@@ -301,14 +341,19 @@ def score(case, row, today):
             or intent == "refund"
             and direction != "Credit"
             or intent == "merchant_status"
-            and amount != int(case["entities"]["amount"])
+            and amount != int(case["entities"].get("amount", -1))
             or intent == "large_transactions"
             and not (
-                today - timedelta(days=6) <= d <= today
+                start <= d <= today
+                and direction.lower() == entities.get("direction", direction).lower()
                 and amount > int(case["entities"]["above"])
             )
         ):
             task.append("transaction does not match request")
+    if intent == "last_credit":
+        latest = max((d, a) for d, _, t, a in history if t == "Credit" and d <= today)
+        if not set(map(str, latest)) <= spoken:
+            task.append("missing latest recorded credit")
     if intent == "last_debit":
         latest = max((d, a) for d, _, t, a in history if t == "Debit")
         if not set(map(str, latest)) <= spoken:

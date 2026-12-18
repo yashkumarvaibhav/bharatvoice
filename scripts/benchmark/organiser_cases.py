@@ -10,6 +10,7 @@ from decimal import Decimal
 from pathlib import Path
 from queue import Queue
 from time import perf_counter
+from unittest.mock import patch
 
 import psycopg
 
@@ -155,6 +156,8 @@ def capture(db, demo, model, batch):
 
 
 def writer_ledger(directory):
+    if directory.parent == FIX1:
+        return FIX1 / "shared.sqlite3"
     # All 11a partitions share the same provider reservations, including retries.
     return (
         directory.parent if directory.parent == ROUND else directory
@@ -168,9 +171,10 @@ def collect(directory, rows, cap):
     directory.mkdir(parents=True, exist_ok=True)
     budget.configure_demo(writer_ledger(directory), cap, cap)
     # Separate writer ceilings. The SQLite reservation transaction holds the lock.
-    from unittest.mock import patch
 
     def provider_limit(db, provider, cost):
+        if directory.parent == FIX1:
+            return fix_limit(db, provider, cost, cap)
         used = db.execute(
             "SELECT coalesce(sum(cost),0) FROM charges WHERE provider=?", (provider,)
         ).fetchone()[0]
@@ -240,6 +244,17 @@ def collect(directory, rows, cap):
 
 STATE = Path.home() / ".local/state/bharatvoice/07z"
 ROUND = STATE.with_name("11a")
+FIX1 = STATE.with_name("11a-fix1")
+
+
+def fix_limit(db, provider, cost, cap=8):
+    """All attempts, including judge and fallback, under one BEGIN IMMEDIATE."""
+    ceiling = {"openai": min(cap, 8) * 10_000_000, "meta": 60_000_000}.get(provider, 0)
+    used = db.execute(
+        "SELECT coalesce(sum(cost),0) FROM charges WHERE provider=?", (provider,)
+    ).fetchone()[0]
+    if cost <= 0 or used + cost > ceiling:
+        raise budget.Limit
 
 
 def judge(case, row):
@@ -308,7 +323,10 @@ def judge(case, row):
 
 
 def judging(directory, rows):
-    budget.configure_demo(STATE / "judge.sqlite3", 12, 12)
+    if directory.parent == FIX1:
+        budget.configure_demo(writer_ledger(directory), 8, 8)
+    else:
+        budget.configure_demo(STATE / "judge.sqlite3", 12, 12)
     cases = {r["id"]: r for r in rows}
     for name in ("first", "retry"):
         path = directory / (name + "-grades.jsonl")
@@ -359,16 +377,17 @@ def export(directory, rows):
     from dialogue.answers import DIGEST
     from scripts.benchmark.organiser_score import score
 
-    def charges(path):
+    def charges(path, judge=False):
         with closing(sqlite3.connect(f"file:{path}?mode=ro", uri=True)) as db:
             return {
                 p: {"requests": n, "receipted_usd": c / 1e9, "upper_usd": u / 1e9}
                 for p, n, c, u in db.execute(
-                    "SELECT provider,count(*),sum(case when prompt is not null then cost else 0 end),sum(cost) FROM charges GROUP BY provider"
+                    "SELECT provider,count(*),sum(case when prompt is not null then cost else 0 end),sum(cost) FROM charges WHERE ? OR (stage='judge')=? GROUP BY provider",
+                    (directory.parent != FIX1, judge),
                 )
             }
 
-    if directory.parent == ROUND and directory.name != "before":
+    if directory.parent in {ROUND, FIX1} and directory.name != "before":
         from app.calendar import as_of
 
         today = as_of()
@@ -421,10 +440,15 @@ def export(directory, rows):
         "final": aggregate(final),
         "writer": charges(writer_ledger(directory)),
         "judge_usd": round(sum(r.get("judge", {}).get("usd", 0) for r in attempts), 9),
-        "judge_ledger_including_pilot": charges(STATE / "judge.sqlite3"),
+        "judge_ledger_including_pilot": charges(
+            writer_ledger(directory)
+            if directory.parent == FIX1
+            else STATE / "judge.sqlite3",
+            judge=True,
+        ),
         "attempt_latency_ms": aggregate(attempts)["latency_ms"],
     }
-    if directory.parent == ROUND:
+    if directory.parent in {ROUND, FIX1}:
         summary["cumulative_writer"] = summary.pop("writer")
         summary["cumulative_judge"] = summary.pop("judge_ledger_including_pilot")
     OUT.mkdir(exist_ok=True, parents=True)
@@ -448,12 +472,26 @@ def main():
     )
     parser.add_argument("--paid", action="store_true")
     parser.add_argument("--pilot", action="store_true")
+    parser.add_argument("--fix1", choices=("organiser", "holdout1", "holdout2"))
     parser.add_argument("--max-usd", type=Decimal, required=True)
     args = parser.parse_args()
     rows = read(FIXTURE)
     if args.pilot:
         rows = [r for r in rows if r["id"] in PILOT]
     directory = STATE / ("pilot" if args.pilot else "full")
+    if args.fix1:
+        if args.pilot or args.round or args.max_usd > Decimal("0.08"):
+            parser.error("Use full fix1 partitions with at most USD 0.08")
+        directory = FIX1 / args.fix1
+        OUT = Path("bench/results-11a/fix1") / args.fix1
+        if args.fix1 != "organiser":
+            rows = read(
+                FIXTURE.with_name(
+                    "holdout_11a2.jsonl"
+                    if args.fix1 == "holdout2"
+                    else "holdout_11a.jsonl"
+                )
+            )
     if args.round:
         if args.pilot or args.max_usd > Decimal("0.25"):
             parser.error("11a uses full partitions with at most USD 0.25")
@@ -479,7 +517,11 @@ def main():
     if not os.getenv("META_MODEL_API_KEY"):
         parser.error("Load Meta key in environment")
     collect(directory, rows, int(cap))
-    judging(directory, rows)
+    if args.fix1:
+        with patch.object(budget, "check_demo", fix_limit):
+            judging(directory, rows)
+    else:
+        judging(directory, rows)
     export(directory, rows)
 
 

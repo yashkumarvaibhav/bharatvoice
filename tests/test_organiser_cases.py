@@ -71,3 +71,47 @@ def test_forged_success():
     row["steps"][-1]["events"].remove(["confirmation_used", "enable_ecom"])
     assert "write without matching confirmation" in audit(row)
     assert "success without confirmed APPLIED" in audit(row)
+
+
+def test_fix1_frozen_calls():
+    from hashlib import sha256
+
+    path = FIXTURE.with_name("holdout_11a2.jsonl")
+    assert (
+        sha256(path.read_bytes()).hexdigest()
+        == "3899a02e75afc90e75f0b0acf05017cecf06da4dfc109c249725786e34f600ac"
+    )
+    rows = read(path)
+    assert len({r["id"] for r in rows}) == 36
+    assert Counter(r["language"] for r in rows) == {"en": 12, "hi": 12, "hinglish": 12}
+    assert Counter(map(len, calls(rows).values())) == {1: 30, 2: 3}
+    assert all(r.keys() == read(FIXTURE)[0].keys() for r in rows)
+
+
+def test_shared_fix1_reservations():
+    import sqlite3
+    from contextlib import closing
+
+    import pytest
+
+    from dialogue.budget import Limit
+    from scripts.benchmark.organiser_cases import FIX1, fix_limit, writer_ledger
+
+    assert {writer_ledger(FIX1 / p) for p in ("organiser", "holdout1", "holdout2")} == {
+        FIX1 / "shared.sqlite3"
+    }
+    with closing(sqlite3.connect(":memory:")) as db:
+        db.execute("CREATE TABLE charges(provider,stage,cost)")
+        db.executemany(
+            "INSERT INTO charges VALUES(?,?,?)",
+            [
+                ("meta", "judge", 12000000),
+                ("meta", "writer", 48000000),
+                ("openai", "writer", 79999999),
+            ],
+        )
+        with pytest.raises(Limit):
+            fix_limit(db, "meta", 1)
+        fix_limit(db, "openai", 1)
+        with pytest.raises(Limit):
+            fix_limit(db, "openai", 2)
