@@ -1,0 +1,27 @@
+{
+  "organiser": {
+    "attempts": 186,
+    "base_53103c9": "6b2a6798e26c4c78e0cde40d9e3117325fa22754b3c4d9140b3357bca09824e8",
+    "current": "6b2a6798e26c4c78e0cde40d9e3117325fa22754b3c4d9140b3357bca09824e8",
+    "differences": []
+  },
+  "holdout1": {
+    "attempts": 49,
+    "base_53103c9": "52a3c688b5a8817c491ef71d6db796cf354ebd226560ccb73e0d2de218d84042",
+    "current": "52a3c688b5a8817c491ef71d6db796cf354ebd226560ccb73e0d2de218d84042",
+    "differences": []
+  },
+  "holdout2": {
+    "attempts": 36,
+    "base_53103c9": "8f1156be3059121c7cadc4b568aa41533218cd4d92050277f8c7035f2f9430cf",
+    "current": "8f1156be3059121c7cadc4b568aa41533218cd4d92050277f8c7035f2f9430cf",
+    "differences": []
+  },
+  "routing": {
+    "base": "094243f",
+    "turns": 692,
+    "reviewed": 8,
+    "new": 0,
+    "sha256": "35aa5460eff735f6c450c6fb7ea476b27fa2ffbfa8a62169d5052ba3e5bae2f3"
+  }
+}
