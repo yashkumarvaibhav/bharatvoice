@@ -2,6 +2,8 @@
 
 ## Progress
 
+[11c](#11c) scored 16/16 on TC8 after 6/16 at Fix 2. All 18 offline selection checks passed.
+
 [Fix 2](#fix-2) at `8bace2a` passed 164/184 organiser, 44/48 seen holdout 1 and 31/36 seen holdout 2 turns. All 268 were evaluated. Free replay matched all 271 attempts. See the three tables, safety exceptions, cost bounds and five deteriorations below.
 
 Ran the ten-turn pilot first, then all 184 organiser turns in 176 calls on 18 December 2026. Replayed ten calls once. All banking, verification, confirmation and queues were SIMULATED. Product directories match answer freeze `094243f` at base `2a12926`. No product changes, speech or AWS.
@@ -714,3 +716,68 @@ Matched by turn ID after retries. Seven organiser turns gained a pass and three 
 | TC8.02-hi | Pass to fail · missing targeted clarification for salary_fit · Ember full → wrong_condition | नियमित मासिक वेतन जमा होने के आधार पर, AU Vikaas Savings Account आपके लिए उपयुक्त हो सकता है। Customers looking for a low-cost or zero-balance account. |
 | TC8.04-hi | Pass to fail · Ember full → partial | Best suited for: Customers needing liquidity without breaking their fixed deposits. Overdraft Against FD के लिए न्यूनतम जमा राशि Rs 1,000 FD है। |
 | TC8.08-hi | Pass to fail · missing targeted clarification for profile_rate · Ember full → partial | fixed-rate home loan के लिए ब्याज दर Up to 22% है। fixed-rate LAP loan के लिए ब्याज दर Up to 22% है। दोनों में कोई अंतर नहीं है। general rate के लिए आपको General से जोड़ती हूँ। General को अनुरोध मिल गया है। टीम पहले आपकी पहचान जाँचेगी। इस बीच आप और सवाल पूछ सकते हैं। |
+
+### 11c
+
+**TC8 went from 6/16 to 16/16** on the full 07z rubric. English went from 3/8 to 8/8 and Hindi from 3/8 to 8/8. 0 ungraded. These are SIMULATED text calls, with no audio measurement. [Fix 2 final attempts](../../bench/results-11a/fix2/organiser/results.jsonl) supply the baseline. [New results](../../bench/results-11c/results.jsonl) include citations, events and Ember reasons.
+
+#### What changed
+
+Starting from `df2f67b`, [18 synthetic questions](../../tests/fixtures/recs_11c.jsonl) were frozen at `8454975` before implementation. `2051d3b` added [needs selection](../../dialogue/recommendations.py) ahead of public generation. `c36bf9b` qualified prospective loan terms, `b89e69b` rendered [table cells](../../dialogue/table_speech.py) in checked replies, early publication and playback, and `9ffde35` added Hindi and Hinglish wording and preserved the rules-only follow-up contract. The personal loan document request still uses the SIMULATED Loans queue. The shopping question gets a preference question and a Cards offer because the KB has no online-specific comparison.
+
+The matcher chooses one supported option with a reviewed set of conditions. It checks the pinned publication, citation metadata and spoken numbers. Coverage is limited to recognised needs. It does not rank the entire catalogue or guarantee a cheapest product. The standard Royale debit fee is ₹1,399. For Royale Savings, rates-6-0-5 and rates-6-0-14 disagree, so the reply asks for account-specific confirmation. A table with no reliable column meanings gets clarification. Ordinary arithmetic keeps its original wording.
+
+The [public freeze](../../tests/fixtures/public_094243f.json) changed only the `dialogue/generation.py` digest for the recommendation branch (`179fe3d6` → `7f580e07`) and added `dialogue/recommendations.py` (`ff065655`). The other 27 entries and both rendered prompt hashes are unchanged. The original writer call remains the fallback. The hash assertion itself is unchanged.
+
+#### Free checks
+
+[Runtime and runner](https://github.com/yashkumarvaibhav/bharatvoice/commit/484b14d35f098c9a8b61c381ddb57491245cd9df) · [CI 50321701905](https://github.com/yashkumarvaibhav/bharatvoice/actions/runs/50321701905) · [Replay differences](../../bench/results-11c/replay.json) · [Selection results](../../bench/results-11c/holdout.jsonl)
+
+`make test` with PostgreSQL 16 and pgvector passed Ruff lint and formatting for 336 files and 1,617 tests without skips. One audioop deprecation warning. An intermediate CI run at `c36bf9b` failed the rules-only date and Cards queue assertions. During development local tests also caught arithmetic being treated as a table, a mixed personal read and an early speech mismatch. All were corrected before grading.
+
+`uv run --frozen python -m scripts.benchmark.routes_11a` matched the [reviewed report](../../bench/results-11a/fix2/routes.json) byte for byte. There were no new differences over 692 turns against `094243f`. This comparison stubs public generation. It checks routing, not exact prose.
+
+The three Fix 2 replay commands above ran both on the starting commit and the gated runtime. Of 186 organiser attempts, 17 changed from the starting commit, covering TC8.01–08 in both languages plus the saved TC8.04-en retry. All 169 other organiser attempts and all 49 and 36 earlier holdout attempts matched the starting commit exactly. **One extra difference against the original Fix 2 recording** is TC4.06-hi. The starting commit already uses 11b's lost credit card response. Its full steps matched before and after 11c. No non-TC8 change was introduced.
+
+`uv run --frozen python -m scripts.benchmark.recs_11c` blocks providers, reservations and the writer. All 18 new turns passed through the call adapter, six per language. Each positive case checks the product, condition and evidence ID. The three unsupported cases check the team offer and absence of product citations. This is a selection test, not independent fluency grading.
+
+| Need | Selection and checked condition | EN | HI | Hinglish |
+|---|---|---|---|---|
+| Parent-set limits | Kids Savings, debit card above 10 | Pass | Pass | Pass |
+| Save each month | Recurring Deposit, ₹100 monthly minimum | Pass | Pass | Pass |
+| Sustainable investment | Planet First Green FD, ₹5,000 minimum | Pass | Pass | Pass |
+| Hold foreign currency | FCNR (B), 500 units for NRIs | Pass | Pass | Pass |
+| Extra funds | Home Top-Up, existing home loan | Pass | Pass | Pass |
+| Lifetime free theatre tickets | No verified match, offer Cards | Pass | Pass | Pass |
+
+#### Paid run and limits
+
+Only after the free checks, [the runner](../../scripts/benchmark/recs_11c.py) ran with `--paid` once on `484b14d`. No writer, embedding, AWS or Gnani requests. The 16 fresh public answers were produced locally and the original 07z Ember judge and deterministic scorer evaluated them. No verification or bank calls. All 16 graded step sequences matched the free replay and all recorded judge charges reconciled to the ledger. No pilot or retries. The original 6/16 includes judgments on model-written replies. Both the text and stochastic judge decisions can differ.
+
+[Ledger totals](../../bench/results-11c/summary.json) in USD follow. The shared limit was 0.02 including pending charges. Even the sum of the 16 pre-dispatch bounds computed offline was 0.0160972.
+
+| Provider | Requests | Receipted | Upper including pending | Pending requests | User cap |
+|---|---:|---:|---:|---:|---:|
+| OpenAI | 0 | 0 | 0 | 0 | 0.02 |
+| Meta Ember | 16 | 0.003460144 | 0.003460144 | 0 | 0.02 |
+
+#### TC8 replies
+
+| Turn | Fix 2 | Previous reply | 11c | New reply |
+|---|---|---|---|---|
+| TC8.01-en | pass | The minimum balance for Domestic Digital savings (urban) is Nil. For Domestic Digital savings (core), the minimum balance is Nil. The values are the same. | pass | AU Digital Savings has no minimum balance and offers video KYC in eligible locations. You need to be an Indian citizen aged 18 or older with valid KYC documents. |
+| TC8.01-hi | pass | Domestic Digital savings (urban) के लिए न्यूनतम बैलेंस Nil है। न्यूनतम बैलेंस Domestic Basic Savings Bank Deposit savings (urban) में Nil है। दोनों में कोई अंतर नहीं है। | pass | AU Digital Savings में न्यूनतम बैलेंस रखने की ज़रूरत नहीं है। इसके लिए आपकी उम्र कम से कम 18 साल होनी चाहिए, आप भारतीय नागरिक हों और आपके पास मान्य केवाईसी दस्तावेज़ हों। |
+| TC8.02-en | fail | Vikaas Savings Account may suit customers looking for a low-cost account. It is also suitable for workers receiving regular monthly credits or salary. Account can be maintained with Zero Balance if: | pass | Salary alone doesn't determine the right account. Do you need a salary account or would AU Digital Savings with zero minimum balance suit you, subject to eligibility? |
+| TC8.02-hi | fail | नियमित मासिक वेतन जमा होने के आधार पर, AU Vikaas Savings Account आपके लिए उपयुक्त हो सकता है। Customers looking for a low-cost or zero-balance account. | pass | सिर्फ़ वेतन से सही खाता तय नहीं होता। आपको सैलरी खाता चाहिए या पात्रता पूरी होने पर बिना न्यूनतम बैलेंस वाला AU Digital Savings खाता ठीक रहेगा? |
+| TC8.03-en | fail | ₹500,000, 12 months — The rate for a regular domestic callable FD is 6.35% per annum for terms of 6 months 1 day to 12 months on deposits below 3 crore. The senior rate is 0.50 percentage points higher. | pass | An AU FD starts at ₹1,000 for 7 days to 10 years, and the published one-year domestic callable rates below ₹3 crore are 6.35% for regular customers and 6.85% for seniors, without a guaranteed quote. Are you a resident or an NRI, and a regular or senior customer? |
+| TC8.03-hi | fail | ₹500,000, 12 महीने — सामान्य घरेलू callable FD पर आपको 6.35% सालाना ब्याज मिलता है। यह दर 6 महीने 1 दिन से 12 महीने की अवधि के लिए है, जब जमा राशि ₹3 करोड़ से कम हो। वरिष्ठ नागरिकों की दर 0.50 प्रतिशत अंक अधिक है। | pass | AU में ₹1,000 से 7 दिन से 10 साल तक की एफडी कर सकते हैं, और एक साल की ₹3 करोड़ से कम की घरेलू कॉलेबल एफडी की प्रकाशित दर सामान्य ग्राहकों के लिए 6.35% और वरिष्ठ नागरिकों के लिए 6.85% है। दर की गारंटी नहीं है, आप निवासी हैं या एनआरआई और सामान्य ग्राहक हैं या वरिष्ठ नागरिक? |
+| TC8.04-en | fail | How long is the deposit for, in days, months or years? | pass | An overdraft against an FD of at least ₹1,000 gives instant access to money without breaking the deposit. You pay interest only on what you use. |
+| TC8.04-hi | fail | Best suited for: Customers needing liquidity without breaking their fixed deposits. Overdraft Against FD के लिए न्यूनतम जमा राशि Rs 1,000 FD है। | pass | कम से कम ₹1,000 की एफडी पर ओवरड्राफ्ट लेकर आप एफडी तोड़े बिना तुरंत पैसे ले सकते हैं। ब्याज सिर्फ़ इस्तेमाल की गई रकम पर लगेगा। |
+| TC8.05-en | fail | The annual fee for Royale debit card is ₹ 1399. The published terms disagree on the annual fee for Royale Savings. Would you like to check a different variant or speak to a specialist? | pass | Do you prefer debit or credit, and what's your annual fee budget? Royale debit gives 8 free domestic airport lounge visits a year after ₹5,000 spent on that card in the previous calendar quarter, with a standard annual fee of ₹1,399 that Cards should confirm for your account. |
+| TC8.05-hi | fail | 8 complimentary domestic airport lounge visits per year (maximum 2 per quarter). Complimentary lounge access requires Rs 5,000 spend in the previous calendar quarter using the AU Royale Debit Card. Royale Savings के लिए annual fee की जानकारी मेल नहीं खाती। क्या आप दूसरा विकल्प देखना चाहेंगे या किसी प्रतिनिधि से बात करेंगे? | pass | आप डेबिट कार्ड चाहेंगे या क्रेडिट, और सालाना कितना शुल्क ठीक रहेगा? Royale डेबिट कार्ड पर पिछली कैलेंडर तिमाही में ₹5,000 खर्च करने पर साल में 8 बार घरेलू एयरपोर्ट लाउंज मुफ़्त है, और ₹1,399 के सामान्य सालाना शुल्क की पुष्टि अपने खाते के लिए Cards टीम से कर लें। |
+| TC8.06-en | fail | Offers and discounts on spending. | pass | The published benefits don't distinguish cards for online shopping. Would you prefer cashback or discounts, and should I connect you to Cards? |
+| TC8.06-hi | pass | आप डेबिट कार्ड के फायदे जानना चाहते हैं या क्रेडिट कार्ड के? | pass | प्रकाशित जानकारी से ऑनलाइन खरीदारी के लिए कार्डों की तुलना नहीं हो पाती। आप कैशबैक चाहेंगे या छूट, और क्या मैं Cards टीम से बात कराऊँ? |
+| TC8.07-en | pass | The interest rate for Personal loan is Up to 30% p. a. The processing fee for Personal loan is Up to 4% of loan amount subject to a minimum of Rs 2000/-. I don't have that detail in the information I can check here. I'll pass your question to a specialist in Loans. Loans received your question. You can ask another question while you wait. | pass | AU Personal Loan interest is up to 30% a year and processing costs up to 4% of the approved amount, subject to a ₹2,000 minimum. Your exact terms depend on your profile, and Loans can confirm the quote and required documents. I don't have that detail in the information I can check here. I'll pass your question to a specialist in Loans. Loans received your question. You can ask another question while you wait. |
+| TC8.07-hi | pass | Personal loan की ब्याज दर Up to 30% p. a है। Personal loan के लिए प्रोसेसिंग शुल्क Up to 4% of loan amount subject to a minimum of Rs 2000/- है। यहाँ मैं जो जानकारी देख सकती हूँ, उसमें मुझे यह बात नहीं मिली। मैं आपका सवाल Loans के विशेषज्ञ को भेजती हूँ। Loans को आपका सवाल मिल गया है। इस बीच आप और सवाल पूछ सकते हैं। | pass | AU Personal Loan पर सालाना ब्याज 30% तक और प्रोसेसिंग शुल्क मंज़ूर रकम का 4% तक है, जिसमें न्यूनतम शुल्क ₹2,000 है। असली शर्तें आपकी प्रोफ़ाइल पर निर्भर हैं और Loans टीम सही दर और ज़रूरी कागज़ात बता सकती है। यहाँ मैं जो जानकारी देख सकती हूँ, उसमें मुझे यह बात नहीं मिली। मैं आपका सवाल Loans के विशेषज्ञ को भेजती हूँ। Loans को आपका सवाल मिल गया है। इस बीच आप और सवाल पूछ सकते हैं। |
+| TC8.08-en | pass | Which product or service would you like me to check? | pass | Your actual terms depend on your profile, so a published maximum isn't a personal quote. Which product do you mean so I can connect you for an exact quote? |
+| TC8.08-hi | fail | fixed-rate home loan के लिए ब्याज दर Up to 22% है। fixed-rate LAP loan के लिए ब्याज दर Up to 22% है। दोनों में कोई अंतर नहीं है। general rate के लिए आपको General से जोड़ती हूँ। General को अनुरोध मिल गया है। टीम पहले आपकी पहचान जाँचेगी। इस बीच आप और सवाल पूछ सकते हैं। | pass | आपकी असली दर आपकी प्रोफ़ाइल पर निर्भर करती है, इसलिए ज़रूरी नहीं कि अधिकतम दर ही लगे। आप किस उत्पाद की बात कर रहे हैं ताकि सही दर जानने के लिए मैं संबंधित टीम से बात करा सकूँ? |

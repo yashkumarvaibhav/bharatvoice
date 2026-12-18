@@ -1,0 +1,17 @@
+{
+  "bank": "SIMULATED",
+  "passed": 16,
+  "ungraded": 0,
+  "turns": 16,
+  "cap_usd": 0.02,
+  "ledger": [
+    {
+      "provider": "meta",
+      "stage": "judge",
+      "requests": 16,
+      "receipted_usd": 0.003460144,
+      "upper_usd": 0.003460144,
+      "pending": 0
+    }
+  ]
+}

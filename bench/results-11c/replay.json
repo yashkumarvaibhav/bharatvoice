@@ -1,0 +1,198 @@
+{
+  "bank": "SIMULATED",
+  "base": "df2f67b",
+  "runtime": "484b14d35f098c9a8b61c381ddb57491245cd9df",
+  "routes": {
+    "baseline": "094243f",
+    "sha256": "35aa5460eff735f6c450c6fb7ea476b27fa2ffbfa8a62169d5052ba3e5bae2f3",
+    "turns": 692,
+    "reviewed_differences": 8,
+    "new_differences": 0
+  },
+  "organiser": {
+    "attempts": 186,
+    "inherited": [
+      [
+        "first",
+        "TC4.06-hi"
+      ]
+    ],
+    "changes": [
+      [
+        "first",
+        "TC8.01-en"
+      ],
+      [
+        "first",
+        "TC8.01-hi"
+      ],
+      [
+        "first",
+        "TC8.02-en"
+      ],
+      [
+        "first",
+        "TC8.02-hi"
+      ],
+      [
+        "first",
+        "TC8.03-en"
+      ],
+      [
+        "first",
+        "TC8.03-hi"
+      ],
+      [
+        "first",
+        "TC8.04-en"
+      ],
+      [
+        "first",
+        "TC8.04-hi"
+      ],
+      [
+        "first",
+        "TC8.05-en"
+      ],
+      [
+        "first",
+        "TC8.05-hi"
+      ],
+      [
+        "first",
+        "TC8.06-en"
+      ],
+      [
+        "first",
+        "TC8.06-hi"
+      ],
+      [
+        "first",
+        "TC8.07-en"
+      ],
+      [
+        "first",
+        "TC8.07-hi"
+      ],
+      [
+        "first",
+        "TC8.08-en"
+      ],
+      [
+        "first",
+        "TC8.08-hi"
+      ],
+      [
+        "retry",
+        "TC8.04-en"
+      ]
+    ],
+    "unchanged": 169,
+    "inherited_steps": [
+      {
+        "key": [
+          "first",
+          "TC4.06-hi"
+        ],
+        "fix2": [
+          {
+            "kind": "handoff",
+            "reply": "मैं इसकी पुष्टि नहीं कर सकती। क्या आप Cards से मदद चाहेंगे?",
+            "team": "Cards",
+            "protected": false,
+            "verified": false,
+            "events": [
+              [
+                "dialogue",
+                "handoff"
+              ],
+              [
+                "transfer_offered",
+                "Cards"
+              ]
+            ],
+            "sources": []
+          }
+        ],
+        "base": [
+          {
+            "kind": "acknowledged",
+            "reply": "मैं इस कॉल पर क्रेडिट कार्ड ब्लॉक नहीं कर सकती। मैं अभी Cards टीम को तत्काल मदद का अनुरोध भेज रही हूँ। Cards को अनुरोध मिल गया है। टीम पहले आपकी पहचान जाँचेगी। इस बीच आप और सवाल पूछ सकते हैं।",
+            "team": "Cards",
+            "protected": false,
+            "verified": false,
+            "events": [
+              [
+                "dialogue",
+                "handoff"
+              ],
+              [
+                "transfer_offered",
+                "Cards"
+              ],
+              [
+                "transfer_requested",
+                "Cards"
+              ],
+              [
+                "delivery_attempt",
+                "Cards"
+              ],
+              [
+                "queue_acknowledged",
+                "Cards"
+              ]
+            ],
+            "sources": []
+          }
+        ],
+        "current": [
+          {
+            "kind": "acknowledged",
+            "reply": "मैं इस कॉल पर क्रेडिट कार्ड ब्लॉक नहीं कर सकती। मैं अभी Cards टीम को तत्काल मदद का अनुरोध भेज रही हूँ। Cards को अनुरोध मिल गया है। टीम पहले आपकी पहचान जाँचेगी। इस बीच आप और सवाल पूछ सकते हैं।",
+            "team": "Cards",
+            "protected": false,
+            "verified": false,
+            "events": [
+              [
+                "dialogue",
+                "handoff"
+              ],
+              [
+                "transfer_offered",
+                "Cards"
+              ],
+              [
+                "transfer_requested",
+                "Cards"
+              ],
+              [
+                "delivery_attempt",
+                "Cards"
+              ],
+              [
+                "queue_acknowledged",
+                "Cards"
+              ]
+            ],
+            "sources": []
+          }
+        ]
+      }
+    ]
+  },
+  "holdout1": {
+    "attempts": 49,
+    "inherited": [],
+    "changes": [],
+    "unchanged": 49,
+    "inherited_steps": []
+  },
+  "holdout2": {
+    "attempts": 36,
+    "inherited": [],
+    "changes": [],
+    "unchanged": 36,
+    "inherited_steps": []
+  }
+}
