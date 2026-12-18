@@ -3,7 +3,7 @@
 import pytest
 
 from dialogue.questions import recorded_charge, split
-from tests.test_binding import raw
+from tests.test_binding import draft, raw
 from tests.test_cache_stream import fake
 from tests.test_live_correctness import live  # noqa: F401
 
@@ -61,3 +61,32 @@ def test_actual(live, monkeypatch, q):  # noqa: F811
     calls = fake(monkeypatch, [])
     view = live.step(live.cursor, "turn", q)
     assert view["kind"] == "verify" and not calls and not view["sources"]
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "Does the usual ₹777 fee apply to a Platinum debit card with a Platinum Business Current Account?",
+        "With a Platinum Business Current Account, do I also have to pay ₹499 for the Platinum debit card?",
+        "I have a Platinum Business Current Account, is the standard Platinum debit card fee waived?",
+        "Platinum Business Current Account पर Platinum debit card के लिए ₹499 देने होंगे?",
+        "Platinum Business Current Account है, Platinum debit card का सामान्य शुल्क लगेगा?",
+        "Platinum Business Current Account hai, Platinum debit card ke liye ₹499 dena hoga?",
+        "Platinum Business Current Account par Platinum debit card ki standard fee lagegi?",
+    ],
+)
+def test_contrast(live, monkeypatch, q):  # noqa: F811
+    fake(monkeypatch, [raw(draft(q, "rates-6-0-6:2"))])
+    view = live.step(live.cursor, "turn", q)
+    text = view["text"]
+    assert (
+        view["kind"] == "answer"
+        and "499" in text
+        and "Platinum Business Current Account" in text
+        and any(
+            s in text
+            for s in ("zero", "शून्य", "no charge", "कोई शुल्क नहीं", "koi charge nahi")
+        )
+    ), text
+    assert "777" not in text
+    assert {p["id"] for p in view["sources"]} == {"rates-6-0-6"}

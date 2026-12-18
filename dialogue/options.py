@@ -119,9 +119,9 @@ def named_schedule(frame, attrs, q):
     if (
         "debit card" in products
         and len(names) == 1
-        and not attrs
+        and attrs <= {"annual fee"}
         and re.search(
-            r"\b(?:pay|waiv\w*|exempt\w*|charges?|paise|dena|lagega|lagenge)\b|देना|देनी|पैसे देने|लगेंगे|लगेगा|माफ|छूट",
+            r"\b(?:pay|fees?|cost|waiv\w*|exempt\w*|charges?|paise|dena|lagega|lagenge)\b|₹|शुल्क|फीस|देना|देनी|देने|लगेंगे|लगेगा|माफ|छूट",
             q,
         )
         and not re.search(
@@ -144,6 +144,22 @@ def named_schedule(frame, attrs, q):
             )
         ]
         if len(exceptions) == 1:
+            waiver = exceptions[0]
+            # A quoted price is a comparison cue, never the source of the price.
+            if re.search(
+                r"₹|\b(?:rs|inr|rupees?|rupay[ae]|standard|regular|usual|normal|base)\b|रुपय|सामान्य",
+                q,
+            ):
+                bases = [
+                    r
+                    for r in bound.index()[1][waiver["source_passages"][0]]
+                    if r["value"]
+                    and bound.exception_pair(r, waiver)
+                    and r["effective_date"] == waiver["effective_date"]
+                    and bound.identity(r) not in bound.contradictions()
+                ]
+                if len(bases) == 1:
+                    return [bases[0], waiver]
             return exceptions
     if (
         "debit card" in products
