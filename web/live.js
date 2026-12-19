@@ -156,7 +156,7 @@ const live = {
       if (!invitation.hidden) {
         const disclosure = demoMode === 'fake'
           ? 'Offline rehearsal. Any speech simulates a permanent debit block request.'
-          : 'OpenAI processes microphone audio and replies. Use synthetic examples only. Never speak private details.'
+          : 'Gnani processes microphone audio and speech; OpenAI and Meta models write replies. Use synthetic examples only. Never speak private details.'
         $('#detail').textContent = disclosure
         $('#prompt').textContent = ({
           limit: 'Thanks for trying the demo. Please try again later or ask the team for access.',

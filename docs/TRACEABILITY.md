@@ -1,5 +1,7 @@
 # Requirement coverage
 
+[08d softphone disclosure](reports/08d-disclosure.md) covers G6 with [desktop and mobile screenshots](reports/08d-sheet.jpg).
+
 [08c final documentation](reports/08c-final-docs.md) covers G6 and D4–D5, D7–D8 for `1eb8f66`. See the [typed results](EVALUATION.md) and [deck contact sheet](reports/08c-deck-sheet.jpg).
 
 [10b](reports/10b-accessibility.md) covers accessibility bonus B3, T1–T3 and M7 with [call preferences](../tests/test_accessibility.py), [speech](../tests/test_gnani.py), [writer checks](../tests/test_live_correctness.py) and [default parity](../tests/test_legacy_languages.py).
