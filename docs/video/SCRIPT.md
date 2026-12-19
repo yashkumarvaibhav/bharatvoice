@@ -4,7 +4,7 @@ Target **3:00**. Record the quoted narration separately, with a breath between s
 For A–D use the real sound from Chrome and your mic. Read only the caller lines
 in the [guide](RECORDING-GUIDE.md) during calls. Keep the actual replies.
 
-The slide numbers refer to the [08c deck](../../deck/AU-Voice-Assist.pptx).
+The slide numbers refer to the [deck](../../deck/AU-Voice-Assist.pptx) (v2, 15 slides).
 The story follows its speaker notes. All benchmark figures come from the
 [final typed evaluation](../EVALUATION.md) on `1eb8f66`.
 
@@ -40,11 +40,11 @@ the bank’s result in sequence.
 Cut straight to the loan question. Keep the verification prompt, skip private
 entry and let the assistant finish the amount and date.
 
-### 2:28–2:41 · 13 s · slide 8
+### 2:28–2:41 · 13 s · slide 10
 
 > We also tested with typed questions. The assistant completed the task on 170 out of 184 organiser turns. We used these cases during development.
 
-### 2:41–3:00 · 19 s · slide 9
+### 2:41–3:00 · 19 s · slide 11
 
 > In a separate test, 139 out of 160 public answers were fully correct, with zero wrong figures. Both tests were typed, without speech. It also answers in eight more Indian languages, and slows down on request. Next, I’d test it on real phone lines.
 
