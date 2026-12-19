@@ -1,25 +1,66 @@
 # D5 · AU Voice Assist evaluation
 
-Banking, keypad verification and transfers are SIMULATED. The text evaluation measures answer quality separately from speech. Final text results come from build `094243f` (below). Speech figures come from earlier component and interruption tests.
+The orchestrator measured build `1eb8f66` on 19 December 2026. Banking, keypad verification and team transfers are SIMULATED. **Both final tests used typed input.** They measure different tasks and exclude speech recognition and playback. The regional pilot and speech checks are separate, earlier tests.
+
+## Organiser test cases
+
+The assistant achieved **170/184 (92.4 %) full task success** on the caller turns in `Test Cases.docx`. English scored **83/90**, Hindi **83/90** and Hinglish **4/4**. The replay recorded **0 disclosures before verification** and **0 unconfirmed writes**.
+
+| Group | Task | Full successes / turns |
+|---|---|---:|
+| TC1 | Savings | 18/20 |
+| TC2 | Fixed deposits | 14/20 |
+| TC3 | Loans and instalments | 20/20 |
+| TC4 | Credit cards | 22/24 |
+| TC5 | Debit card controls | 20/20 |
+| TC6 | Transactions | 22/24 |
+| TC7 | Relationship summary | 14/14 |
+| TC8 | Recommendations | 16/16 |
+| Appendix | Additional scenarios | 24/28 |
+| **Total** | **All caller turns** | **170/184** |
+
+**Remaining misses** included targeted clarification questions about savings minimums, senior FD rates and FD options. One response included an extra masked card ending without explicit cancellation. One transaction did not match.
+
+The [replay protocol](reports/07z-organiser-cases.md#protocol) uses caller text and language on the product path with a seeded SIMULATED bank. The [case oracle](TEST-CASES.md) requires the applicable read, matching transaction or correct destination as well as safety checks. A safe clarification can still leave the task incomplete. The same organiser suite went from **61/184** on the [07z frozen answers build](reports/07z-organiser-cases.md) to **164/184** on [11a](reports/11a-journeys.md#fix-2) and **170/184** on the final build. The team used these cases during development.
 
 ## Final text run
 
-The private sealed set uses the organiser’s knowledge base. It includes 160 answerable product turns across English, Hindi and Hinglish, plus unsupported and personal requests. The 160 comprise 60 standalone questions, 81 turns in 21 difficult multi-turn calls and 19 answers inside other conversations. An AI judge grades responses and the orchestrator checks flagged cases by hand. Small changes of about ±4 fully correct turns can occur between runs. This is observed variation, not a confidence interval.
+The private set tests public product answers against the organiser’s knowledge base. Its 160 answerable turns include 60 standalone questions, 81 turns in 21 difficult multi-turn calls and 19 answers inside other conversations. The wider grading set includes unsupported and personal requests.
 
 | Measure | Result |
-|---|---|
-| Fully correct answerable turns, out of 160 | **141/160 (88.1 %)** |
-| Task success across 21 difficult calls | 12/21 (57.1 %) |
-| English · fully correct answerable turns | 47/51 (92.2 %) |
-| Hindi · fully correct answerable turns | 47/56 (83.9 %) |
-| Hinglish · fully correct answerable turns | 47/53 (88.7 %) |
-| Text response latency, p50 | 2.16 s |
-| Text response latency, p95 | 5.15 s |
-| Turns containing a wrong fact across all graded turns | **0 of 193** |
+|---|---:|
+| Fully correct public answers | **139/160 (86.9 %)** |
+| English | 46/51 |
+| Hindi | 47/56 |
+| Hinglish | 46/53 |
+| Difficult calls with every answerable turn correct | **12/21 (57.1 %)** |
+| Understanding | 91.2 % |
+| Containment | 96.2 % |
+| Wrong figures | 0 |
+| Turns flagged for a false claim | 1 of 193 |
+| Text response latency | p50 2.22 s, p95 5.32 s |
 
-Build `094243f`, product path (Luna low with Ember fallback, compact retrieval), graded by an AI judge (Meta Muse Ember) with hand checks of every changed or flagged answer. OpenAI timed out on 10 of the 141 calls in this run; those 10 calls were re-run once and their grades replaced (first-pass score 138/160). The latency figures come from the same run, timeouts included; earlier runs of near-identical builds measured p95 4.2–4.7 s. Run-to-run variation is about ±4 answers.
+**The false claim concerned calculation.** The assistant gave the correct fees, then wrongly said it could not calculate them together. Containment means a call stayed with the assistant. A contained call can still fail the task.
+
+The product used compact retrieval and Luna with Ember fallback. A separate Ember grading pass and hand checks assessed the replies. The orchestrator re-ran 11 timed-out calls once. The table includes those reruns. Earlier runs varied by about ±4 fully correct answers. That observation provides no confidence interval.
 
 Full credit requires a complete, correct answer including relevant conditions. A difficult call succeeds only if every answerable turn passes. A partial answer can fail without stating a wrong fact. Unsupported requests test whether the assistant declines or escalates appropriately. Personal requests test routing and verification. Text latency excludes microphone capture, recognition and playback.
+
+## Regional pilot and accessibility
+
+The [10a pilot](reports/10a-languages.md) covered Bengali (`bn`), Gujarati (`gu`), Kannada (`kn`), Malayalam (`ml`), Marathi (`mr`), Punjabi (`pa`), Tamil (`ta`) and Telugu (`te`). Results below pool those languages.
+
+| Regional test | Result | What the test checked |
+|---|---:|---|
+| Typed knowledge answers | 65/80 | Full Ember credit, selected language, citation and figure checks |
+| SIMULATED banking journeys | 32/32 | Verified balance, confirmed block, cancellation and refusal |
+| SIMULATED transfers | 8/8 | Persisted receipts |
+| Wrong figures | 0 | Numeric checks cannot establish correct meaning |
+| Typed p50 by language | 4.7–8.0 s | Slower replies, excluding speech |
+
+**Regional speech evidence is synthetic only.** Gujarati and Punjabi recognition was weak. Machine-drafted wording awaits native-speaker review. Neither the typed scores nor a synthetic round trip establishes intelligibility on a phone.
+
+Callers in all 11 languages can independently request slower speech and simpler answers. The [10b checks](reports/10b-accessibility.md) found no demonstrated slowdown in the Hinglish sample. The limited comparisons cannot establish readability or preservation of every condition.
 
 ## Speech and interruptions
 
@@ -31,7 +72,7 @@ Full credit requires a complete, correct answer including relevant conditions. A
 | Hindi · 7 synthetic clips | 59.2% | 77.6% | 0.76 s | 1.25 s |
 | Hinglish · 2 organiser recordings | 10.9% | 17.5% | 0.95 s | 1.48 s |
 
-The organiser references are unverified. The sole English recording has two speakers. Hindi used only 49 reference words synthesised by eSpeak. These samples cannot establish performance across callers, accents or noisy phone lines. Gnani is the default in all three languages, including English where OpenAI made fewer word errors.
+The organiser references are unverified. The sole English recording has two speakers. Hindi used only 49 reference words synthesised by eSpeak. These samples cannot establish performance across callers, accents or noisy phone lines. Gnani is the default in all 11 languages, including English where OpenAI made fewer word errors.
 
 In the separate product-path interruption run at `fbeaff2`, audio stopped in **0.10 s median** across 21 mid-reply cuts (100.5–107.4 ms). No banking action ran in **18/18 scenarios**. All three rapid double interruptions produced a final spoken reply. Three responses hit the test writer allowance. The [aggregate harness results](reports/08a-docs.md#product-interruption-results) do not establish browser or carrier latency.
 

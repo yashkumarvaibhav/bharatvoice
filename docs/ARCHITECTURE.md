@@ -1,14 +1,14 @@
 # D4 · How AU Voice Assist handles a call
 
-This describes the 10a branch with the public answer path frozen at `094243f` and the 11a–11c journeys. Banking, verification and queues are SIMULATED. The [browser](../web/) streams microphone audio over WSS to [FastAPI](../app/live.py). [LocalCall](../control/local.py) owns a call’s state, including its language, active question, verification proof and pending confirmation.
+This describes build `1eb8f66`. Banking, verification and queues are SIMULATED. The [browser](../web/) streams microphone audio over WSS to [FastAPI](../app/live.py). [LocalCall](../control/local.py) owns a call’s state, including its language, active question, verification proof and pending confirmation.
 
 ## Call flow
 
 ```mermaid
 flowchart TD
     Phone["Browser softphone"] -->|PCM| ASR["Gnani Prisma STT · OpenAI fallback"]
-    ASR --> Filter["Recognition and privacy checks"]
-    Filter --> State["Call state machine and control layer"]
+    ASR --> Filter["Recognition, privacy and language selection"]
+    Filter --> State["Call state, preferences and regional adapter"]
     Phone -->|Silent keypad| Verify["Verifier or bound confirmation"]
     Verify --> State
     State -->|Filtered request| Plan["Planner and writer · Luna with Ember fallback"]
@@ -19,7 +19,7 @@ flowchart TD
     Plan -->|Typed operation| Policy["Control policy"]
     State -->|Direct operation| Policy
     Policy --> Bank["SIMULATED bank"]
-    Bank -->|Verified result via control| Render["Reviewed templates and checked speech"]
+    Bank -->|Verified result via control| Render["Local templates or checked public translation"]
     State --> Queue["SIMULATED team queue"]
     Queue -->|Receipt or pending| Render
     Check --> Render
@@ -29,9 +29,17 @@ flowchart TD
     Local --> Phone
 ```
 
-[Speech routing](../voice/routing.py) uses Gnani for English, Hindi, Hinglish, Bengali, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Tamil and Telugu. Prisma uses automatic detection. Its language code distinguishes Marathi from Hindi. Timbre v3 speaks regional replies. An explicit switch changes the session. Speech onset interrupts playback and invalidates stale output. Unusable recognition triggers a repeat prompt before planning. Repeated failure offers human help. Speech providers can receive unsolicited audio before transcript filtering. The app keeps no audio or transcript archive.
+## Language selection and speech
 
-For the eight additions, the [regional adapter](../dialogue/indic/adapter.py) recognises common requests locally. Luna translates other filtered requests to English for the existing planner, checks and control path. Fixed regional templates render recommendations and protected results locally. For other cited answers, Luna translates the checked public reply. Code compares the ordered figures and checks the citations again. Translation may still change meaning. Early English speech is suppressed. See [10a evidence and limitations](reports/10a-languages.md).
+The [language registry](../app/languages.py) defines 11 call modes. English, Hindi and Hinglish use the original dialogue path. On the first nonempty turn, the service can select a regional language from the script and recognition result. Marathi shares Devanagari with Hindi, so automatic selection requires both an `mr` tag and Marathi words. An explicit request can switch languages later in the call.
+
+[Speech routing](../voice/routing.py) uses Gnani for English, Hindi, Hinglish, Bengali, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Tamil and Telugu. Prisma uses automatic detection. Timbre v3 speaks regional replies. Speech onset interrupts playback and invalidates stale output. Unusable recognition triggers a repeat prompt before planning. Repeated failure offers human help. Speech providers can receive unsolicited audio before transcript filtering. The app keeps no audio or transcript archive.
+
+For the eight additions, the [regional adapter](../dialogue/indic/adapter.py) recognises common requests locally. Luna translates other filtered requests to English for the existing planner, checks and control path. The [regional catalogue](../dialogue/indic/catalogue.py) supplies fixed wording for recommendations. Local templates render protected results without sending bank data to a translator. For other cited answers, Luna translates the checked public reply. Code compares the ordered figures and checks the citations again. Translation may still change meaning. Early English speech is suppressed. See [10a evidence and limitations](reports/10a-languages.md).
+
+### Accessibility on request
+
+[Call preferences](../dialogue/accessibility.py) let callers request slower speech and simpler answers independently in all 11 languages. Each setting lasts until reset or hang-up. The audit records the flags without caller text. Slow mode adjusts synthesis speed, including local protected speech, and skips normal-speed clips, cached audio and speculative openings. Simple mode guides the public writer, its backup and regional translation. Fixed templates, evidence requirements and confirmation rules stay unchanged. The [listening checks](reports/10b-accessibility.md) did not demonstrate a slowdown for Hinglish.
 
 ## Verification and authority
 
@@ -40,7 +48,18 @@ For the eight additions, the [regional adapter](../dialogue/indic/adapter.py) re
 - [Policy](../control/policy.py) checks the operation, proof, ownership and allowed fields. Multiple matches prompt selection by masked label. Before a debit block or channel change, the caller hears the action and consequence. A separate single-use confirmation binds the request, call, customer, action and card for 60 seconds. A changed request invalidates it.
 - On timeout, control checks the original request’s status. Only a verified result permits success wording. An unresolved outcome stays pending. Hang-up discards proof and pending state. These are application boundaries within the demo process. See the [control contract](CONTROL-LAYER.md).
 
+## Personal journeys
+
+[Personal requests](reports/11a-journeys.md) use typed operations through control. After verification the caller can select an owned account by its masked ending, change language or correct a filter. A pause revokes a pending card confirmation.
+
+- **Savings and relationships.** The assistant reports recorded balances and holdings. Deposit totals exclude loan liabilities.
+- **Fixed deposits and loans.** Recorded principal, dates and scheduled instalments are distinct from actual proceeds or payoff quotes. Published closure charges stay public.
+- **Cards.** Outstanding credit and billed dues are distinct. Debit blocks and changes to ATM, online or point-of-sale access require confirmation. A lost credit card goes to the SIMULATED Cards queue for urgent help.
+- **Transactions.** The bank filters owned records by date, direction, category and amount. A match cannot prove receipt, settlement or complete history. Disputes can go to the SIMULATED Disputes queue with consent.
+
 ## Retrieval and answers
+
+For a request to choose a product, the [recommendation catalogue](../dialogue/recommendations.py) can select one supported option before general generation. It checks the pinned publication, citations and spoken figures and includes the conditions for that choice. It cannot rank every option or guarantee the lowest cost. Named product facts and unmatched needs follow the general path below. Scoped FD rate requests retain the tariff lookup. [Selection tests](reports/07z-organiser-cases.md#11c-fix-1) distinguish routing from answer quality.
 
 ```mermaid
 flowchart TD

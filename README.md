@@ -6,9 +6,30 @@
 
 ## In 30 seconds
 
-Call from a browser in English, Hindi or Hinglish. The [regional pilot](docs/reports/10a-languages.md) adds Bengali, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Tamil and Telugu. Speak your language on the first turn or request a switch. Regional phrasing is machine-drafted and awaits native-speaker review. Ask about a deposit, interrupt to change the question, then check a balance or block a debit card. Public answers cite the organiser’s knowledge base. Personal requests go through keypad verification. Card changes require a separate confirmation. If a person is needed, the assistant sends a short summary to a named team and checks for a receipt.
+Call from a browser in **11 languages**. Choose English, Hindi or Hinglish, or try the [regional pilot](docs/reports/10a-languages.md) in Bengali, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Tamil or Telugu.
+
+- Ask about fees or compare deposits. The assistant cites organiser documents and can suggest a product for a recognised need.
+- Interrupt, switch languages or [request slower speech or simpler answers](docs/reports/10b-accessibility.md).
+- Verify by silent keypad to check balances, holdings, deposits, loan instalments, card dues or filtered transactions.
+- Block a debit card or change its payment settings after a masked readback and separate confirmation.
+- Request a named team. The assistant sends a short summary and checks for a receipt.
 
 **Banking, identity verification and team queues are SIMULATED.** Use synthetic scenarios only. Never speak credentials or enter real banking details.
+
+## Results
+
+The orchestrator measured the **typed** product path on `1eb8f66` on 19 December 2026. These scores exclude speech recognition and playback.
+
+| Test | Result |
+|---|---|
+| Organiser full task success | **170/184 (92.4 %)**, with 0 disclosures before verification and 0 unconfirmed writes |
+| Private public-answer set | **139/160 (86.9 %)** fully correct after one rerun of 11 timed-out calls |
+| Difficult calls | **12/21 (57.1 %)** passed every answerable turn |
+| Private factual checks | 0 wrong figures, 1 of 193 graded turns flagged for a false claim |
+| Private text latency | p50 2.22 s, p95 5.32 s |
+| Earlier regional pilot | 65/80 typed knowledge answers, 32/32 banking journeys and 8/8 transfers |
+
+See the [evaluation and limitations](docs/EVALUATION.md) and [presentation](deck/AU-Voice-Assist.pptx).
 
 ## Quick start
 
@@ -54,9 +75,11 @@ The [six acceptance scripts](docs/SPEC.md#demo-scripts) also cover refusal and t
 ## Disclosures
 
 - **Data** comes from the [organiser package](data/organiser/README.md), including synthetic banking records, CASA and term deposits, assets, investments and insurance, the 23 April 2026 rates sheet, test cases and three recordings. Additional fixtures and speech samples are synthetic.
-- **Live services** include Gnani Prisma and Timbre, OpenAI gpt-live-transcribe and gpt-4o-mini-tts speech fallback, OpenAI GPT-6 Luna with Meta Muse Ember 1.1 fallback for structured proposals, and OpenAI text-embedding-3-small for indexing. Protected reads use local eSpeak NG. Audio can reach speech providers before filtering. Older experiments used other providers and models.
+- **Live services** include Gnani Prisma recognition and Timbre synthesis for all 11 languages, OpenAI gpt-live-transcribe and gpt-4o-mini-tts speech fallback, OpenAI GPT-6 Luna with Meta Muse Ember 1.1 fallback for structured proposals, and OpenAI text-embedding-3-small for indexing. Protected reads use local eSpeak NG. Audio can reach speech providers before filtering. Older experiments used other providers and models.
+- **Regional wording** is machine-drafted and has had no native-speaker review. Regional speech evidence is synthetic only.
+- **SIMULATED integrations** include the bank, keypad verification and team queues. A receipt confirms delivery only.
 - **Hosting** uses AWS Mumbai, Caddy, Docker, PostgreSQL and pgvector. The hosted phone requires a private invitation during an active window. No real bank or human contact centre is connected.
 
 ## Known limitations
 
-The projected cost exceeds ₹2 per connected minute. Hindi speech tests used synthetic clips. Multi-part questions, changing subjects and implied amounts can produce incomplete or incorrect replies. The browser disclosure still names only OpenAI. Review [provider exposure](docs/ARCHITECTURE.md) and [measurement limits](docs/EVALUATION.md) before a live demonstration.
+The projected ₹2.33 per connected minute excludes hosting, carrier fees, taxes and retries. Multi-part questions, changing subjects and implied amounts can produce incomplete or incorrect replies. Regional replies are slower (typed p50 4.7–8.0 s). Gujarati and Punjabi recognition was weak. The Hinglish sample did not demonstrate slower playback. The browser disclosure still names only OpenAI. Review [provider exposure](docs/ARCHITECTURE.md) and [measurement limits](docs/EVALUATION.md) before a live demonstration.
