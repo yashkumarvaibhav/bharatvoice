@@ -83,3 +83,37 @@ The [six acceptance scripts](docs/SPEC.md#demo-scripts) also cover refusal and t
 ## Known limitations
 
 The projected ₹2.33 per connected minute excludes hosting, carrier fees, taxes and retries. Multi-part questions, changing subjects and implied amounts can produce incomplete or incorrect replies. Regional replies are slower (typed p50 4.7–8.0 s). Gujarati and Punjabi recognition was weak. The Hinglish sample did not demonstrate slower playback. The browser disclosure still names only OpenAI. Review [provider exposure](docs/ARCHITECTURE.md) and [measurement limits](docs/EVALUATION.md) before a live demonstration.
+
+## Walkthrough edit
+
+Follow the [recording guide](docs/video/RECORDING-GUIDE.md) and [script](docs/video/SCRIPT.md).
+Install LibreOffice Impress, Poppler utilities, FFmpeg with libass and libx264,
+and a Devanagari font such as Noto Sans Devanagari. Keep media outside Git.
+Save a plan like this as `~/Videos/aureka/cuts.json`.
+
+```json
+{
+  "captions": "manual.srt",
+  "cuts": [
+    {"slide": 1, "duration": 12, "audio": "narration.mp4", "in": 2},
+    {"file": "A.mp4", "in": 4.2, "out": 24.2},
+    {"file": "B.mp4", "in": 3, "out": 14},
+    {"slide": 5, "duration": 2}
+  ]
+}
+```
+
+Run from the repo root with a fresh output name.
+
+```sh
+python3 scripts/video/edit.py ~/Videos/aureka/cuts.json ~/Videos/aureka/final.mp4
+```
+
+Times are seconds within each source. Paths resolve beside the JSON. Repeat a file
+to cut around pauses. Use the first mixed audio track. Slides are numbered from 1
+in the 08c deck and rendered via LibreOffice PDF and Poppler PNG. Optional slide
+audio starts at `in` (default 0), padded with silence or trimmed to duration.
+Write or export a UTF-8 SRT against the **finished timeline**. Short fades sit
+inside each cut. The editor burns captions and applies loudnorm across the mix
+(target −16 LUFS) for 1080p30 H.264/AAC MP4. Check the final playback for
+readable captions, clear speech and private input before sharing.

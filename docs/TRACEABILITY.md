@@ -174,7 +174,7 @@ D-063 links the [index build](../kb/chunks.py), [PostgreSQL retrieval](../kb/pos
 | G5 | 04,04a,05,07 | dialogue/session.py, control/queue.py | tests/test_dialogue.py, tests/test_queue.py | Named offline offers and accepted transfers |
 | G6 | 08c | [Disclosures](../README.md#disclosures) | Provider and data review | Limitations documented |
 | D1 | 02–05,05a,06b | integrated prototype, control/local.py | J1–J6, [browser replay](../scripts/integration.js). [06b hosted journeys](reports/06b-aws-deploy.md#internet-rehearsal) | [Synthetic J1–J6](reports/05a-local-integration.md) verified, separate 02b speech smoke |
-| D2 | 08 | live and recorded demo | rehearsal and playback | Planned |
+| D2 | 08e | [Script](video/SCRIPT.md), [guide](video/RECORDING-GUIDE.md), [typed rehearsal and synthetic edit](reports/08e-rehearsal.md) | Four typed calls and synthetic pipeline passed | Partial. Live recording, adverse traces and playback pending |
 | D3 | 08a | [Quick start](../README.md#quick-start), [runbook](DEPLOY.md) | Local rehearsal and CI instructions | Documented |
 | D4 | 08c | [Architecture](ARCHITECTURE.md) | Call flow and retrieval | Both diagrams rendered |
 | D5 | 08c | [Evaluation](EVALUATION.md) | Speech, cost and text methodology | Final typed results and limitations documented |
