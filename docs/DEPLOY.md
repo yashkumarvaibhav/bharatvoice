@@ -67,9 +67,13 @@ python3 infra/demo.py down
 python3 infra/demo.py status
 ```
 
+For judging, append `--expires-at 2027-01-31T18:29:59Z` to `up` with a future UTC time
+at most 60 days away. Each `up` replaces the invitation expiry even on a running host.
+Omitting the flag or restarting the service independently restores two hours from boot.
+
 `up` interrupts active calls. It sends the nonsecret launcher from the committed stack template
 over SSM, fetches the pinned public Git commit over HTTPS, rebuilds before decrypting credentials,
-enables vector in the demo database and recreates the app with Gnani speech and a two-hour
+enables vector in the demo database and recreates the app with Gnani speech and the configured
 invitation. It checks the revision, running image, required key presence, caps and public health.
 The root-only window file under /run is consumed once. An ordinary subsequent service start
 defaults to zero. A failed start may leave EC2 running. Always run `down` and verify stopped.

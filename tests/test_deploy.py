@@ -161,3 +161,89 @@ def test_hosted_index_uses_demo_ledger(monkeypatch):
     monkeypatch.setattr(index_kb, "build", build)
     index_kb.main()
     assert calls[-1] == "indexed"
+
+
+@pytest.fixture
+def fixed_clock(ops, monkeypatch):
+    class Clock(ops.datetime):
+        @classmethod
+        def now(cls, tz):
+            return cls(2027, 1, 1, tzinfo=tz)
+
+    monkeypatch.setattr(ops, "datetime", Clock)
+
+
+@pytest.mark.parametrize(
+    "action,value,message",
+    [
+        ("status", "2027-01-02T00:00:00Z", "only apply to up"),
+        ("up", "invalid", "ISO-8601 UTC"),
+        ("up", "2027-02-30T00:00:00Z", "valid UTC"),
+        ("up", "2027-01-02T00:00:00", "ISO-8601 UTC"),
+        ("up", "2027-01-02T00:00:00+05:30", "ISO-8601 UTC"),
+        ("up", "2026-12-31T23:59:59Z", "future"),
+        ("up", "2027-01-01T00:00:00Z", "future"),
+        ("up", "2027-03-02T00:00:00.000001Z", "60 days"),
+    ],
+)
+def test_invalid_expiry_precedes_identity(
+    ops, fixed_clock, monkeypatch, capsys, action, value, message
+):
+    monkeypatch.setattr("sys.argv", ["demo.py", action, "--expires-at", value])
+    monkeypatch.setattr(
+        ops, "identity", lambda: pytest.fail("Unexpected cloud request")
+    )
+    with pytest.raises(SystemExit) as error:
+        ops.main()
+    assert error.value.code == 2
+    assert message in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "value,expected",
+    [
+        (None, "boot-plus-two"),
+        ("2027-01-31T18:29:59Z", "2027-01-31T18:29:59Z"),
+        ("2027-03-02T00:00:00+00:00", "2027-03-02T00:00:00Z"),
+    ],
+)
+def test_running_window_expiry(
+    ops, fixed_clock, monkeypatch, tmp_path, value, expected
+):
+    import subprocess
+
+    argv = ["demo.py", "up", "--daily-cents", "3", "--total-cents", "7"]
+    if value:
+        argv.extend(["--expires-at", value])
+    monkeypatch.setattr("sys.argv", argv)
+    monkeypatch.setattr(ops, "identity", lambda: None)
+    monkeypatch.setattr(ops, "host", lambda: "i-demo")
+    monkeypatch.setattr(ops, "state", lambda instance: "running")
+    calls = []
+    monkeypatch.setattr(ops, "up", lambda *args: calls.append(args))
+    ops.main()
+    assert calls == [("i-demo", "running", 3, 7, False, value)]
+    command = ops.deployment("a" * 40, *calls[0][2:])
+    # Execute only the window writer, reader and expiry fallback in a local directory.
+    writer = next(
+        line for line in command.splitlines() if line.endswith(" >/run/bv-window")
+    )
+    reader = command[command.index("DAILY_CENTS=0") : command.index("HMAC_KEY=$(get")]
+    fallback = command[
+        command.index('if test -z "$DEMO_EXPIRES_AT"') : command.index(
+            "export HMAC_KEY"
+        )
+    ]
+    script = f"""
+date() {{ test "$*" = "-u -d +2 hours +%FT%TZ" || exit 1; echo boot-plus-two; }}
+{writer}
+{reader}
+{fallback}
+echo "$DAILY_CENTS $TOTAL_CENTS $index $DEMO_EXPIRES_AT"
+""".replace("/run/bv-window", "./window")
+    assert (
+        subprocess.check_output(
+            ["bash", "-euc", script], cwd=tmp_path, text=True
+        ).strip()
+        == f"3 7 no {expected}"
+    )

@@ -7,6 +7,7 @@ import re
 import socket
 import subprocess
 import time
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from textwrap import dedent
 
@@ -76,16 +77,37 @@ def online(instance):
     return any(row["PingStatus"] == "Online" for row in data["InstanceInformationList"])
 
 
-def validate_window(daily, total, index):
+def validate_window(daily, total, index, expires_at=None):
     if not 0 <= daily <= total <= 100_000:
         raise ValueError("Require 0 <= daily cents <= total cents <= 100000")
     if index and not daily:
         raise ValueError("Indexing requires approved positive caps")
 
+    if expires_at is None:
+        return ""
+    if not re.fullmatch(
+        r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,6})?)?(?:Z|\+00:00)",
+        expires_at,
+    ):
+        raise ValueError(
+            "--expires-at requires ISO-8601 UTC, e.g. 2027-01-31T18:29:59Z"
+        )
+    try:
+        expiry = datetime.fromisoformat(expires_at)
+    except ValueError as exc:
+        raise ValueError("--expires-at must be a valid UTC date and time") from exc
+    now = datetime.now(UTC)
+    if not now < expiry <= now + timedelta(days=60):
+        raise ValueError("--expires-at must be in the future and at most 60 days ahead")
+    return expiry.isoformat().replace("+00:00", "Z")
 
-def deployment(revision, daily=0, total=0, index=False):
+
+def deployment(revision, daily=0, total=0, index=False, expires_at=None):
     """Install the same launcher on retained hosts where cloud-init will not rerun."""
-    validate_window(daily, total, index)
+    expiry = validate_window(daily, total, index, expires_at)
+    window = f"{daily} {total} {'yes' if index else 'no'}"
+    if expiry:
+        window += f" {expiry}"
     if not re.fullmatch("[a-f0-9]{40}", revision):
         raise ValueError("Expected full commit SHA")
     template = Path(__file__).with_name("stack.yaml").read_text()
@@ -105,7 +127,7 @@ cat >/usr/local/sbin/bv-boot.new <<'BOOT'
 BOOT
 chmod 700 /usr/local/sbin/bv-boot.new
 mv /usr/local/sbin/bv-boot.new /usr/local/sbin/bv-boot
-echo '{daily} {total} {"yes" if index else "no"}' >/run/bv-window
+echo '{window}' >/run/bv-window
 trap 'rm -f /run/bv-window' EXIT
 systemctl start bharatvoice
 test "$(cat /opt/bharatvoice/REVISION)" = {revision}
@@ -115,8 +137,8 @@ docker exec {APP} python -c 'import os; assert (os.environ["SPEECH"],os.environ[
 """
 
 
-def up(instance, current, daily=0, total=0, index=False):
-    validate_window(daily, total, index)
+def up(instance, current, daily=0, total=0, index=False, expires_at=None):
+    validate_window(daily, total, index, expires_at)
     if budget() >= 80:
         raise SystemExit("Budget freeze")
     revision = subprocess.check_output(
@@ -128,7 +150,7 @@ def up(instance, current, daily=0, total=0, index=False):
         check=False,
     ).returncode:
         raise SystemExit("Use the committed launcher")
-    command = deployment(revision, daily, total, index)
+    command = deployment(revision, daily, total, index, expires_at)
     if current == "stopped":
         aws("ec2", "start-instances", "--instance-ids", instance)
     elif current not in {"pending", "running"}:
@@ -216,8 +238,11 @@ def main():
     parser.add_argument(
         "--index-kb", action="store_true", help="Allow paid KB build on up"
     )
+    parser.add_argument(
+        "--expires-at", help="UTC invitation expiry within 60 days (ISO-8601)"
+    )
     args = parser.parse_args()
-    window = args.daily_cents, args.total_cents, args.index_kb
+    window = args.daily_cents, args.total_cents, args.index_kb, args.expires_at
     if args.action != "up" and any(window):
         parser.error("Window flags only apply to up")
     try:

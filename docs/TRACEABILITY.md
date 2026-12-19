@@ -71,6 +71,8 @@ M3–M5, M7, G1–G4, D3 and D4. See the [06b runbook](DEPLOY.md),
 [real browser with fake providers](../scripts/demo_check.js) and [screens](reports/06a-sheet.jpg).
 Native EC2, public ACME issuance, SSM delivery, disk encryption and paid speech remain outside this check.
 
+[08f invitation expiry](reports/08f-expiry.md) covers D3 with the [runbook](DEPLOY.md) and [offline launcher tests](../tests/test_deploy.py).
+
 [06b public SIMULATED rehearsal](reports/06b-aws-deploy.md) covers T1, T4–T6, M3–M7,
 J1–J6, G1–G4, D1, D3–D5 and E2 in part. See the [stack](../infra/stack.yaml),
 [operator checks](../tests/test_deploy.py), [WSS harness](../infra/rehearse.py),

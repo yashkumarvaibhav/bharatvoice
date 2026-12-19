@@ -153,9 +153,9 @@ Resources:
           git -c core.filemode=false diff --quiet HEAD --
           export COMPOSE_PROJECT_NAME=bharatvoice COMPOSE_FILE=compose.production.yaml
           docker build -q -t bharatvoice-app . >/dev/null
-          DAILY_CENTS=0 TOTAL_CENTS=0 index=no
+          DAILY_CENTS=0 TOTAL_CENTS=0 index=no DEMO_EXPIRES_AT=""
           if test -f /run/bv-window; then
-            read -r DAILY_CENTS TOTAL_CENTS index </run/bv-window
+            read -r DAILY_CENTS TOTAL_CENTS index DEMO_EXPIRES_AT </run/bv-window
             rm /run/bv-window
           fi
           (( 0 <= DAILY_CENTS && DAILY_CENTS <= TOTAL_CENTS && TOTAL_CENTS <= 100000 ))
@@ -166,7 +166,10 @@ Resources:
           GNANI_API_KEY=$(get gnani-api-key)
           META_MODEL_API_KEY=$(get meta-model-api-key)
           test -n "$META_MODEL_API_KEY"
-          export DEMO_EXPIRES_AT="$(date -u -d '+2 hours' +%FT%TZ)"
+          if test -z "$DEMO_EXPIRES_AT"; then
+            DEMO_EXPIRES_AT="$(date -u -d '+2 hours' +%FT%TZ)"
+          fi
+          export DEMO_EXPIRES_AT
           export HMAC_KEY KEYPAD_KEY DEMO_ACCESS_CODE OPENAI_API_KEY_DEMO GNANI_API_KEY META_MODEL_API_KEY
           export SPEECH=gnani DAILY_CENTS TOTAL_CENTS
           docker compose up --no-build -d --wait --wait-timeout 240 db
