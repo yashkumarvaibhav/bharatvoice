@@ -1,5 +1,7 @@
 # Requirement coverage
 
+[08c final documentation](reports/08c-final-docs.md) covers G6 and D4–D5, D7–D8 for `1eb8f66`. See the [typed results](EVALUATION.md) and [deck contact sheet](reports/08c-deck-sheet.jpg).
+
 [10b](reports/10b-accessibility.md) covers accessibility bonus B3, T1–T3 and M7 with [call preferences](../tests/test_accessibility.py), [speech](../tests/test_gnani.py), [writer checks](../tests/test_live_correctness.py) and [default parity](../tests/test_legacy_languages.py).
 
 [10a](reports/10a-languages.md) covers T1–T6, M1–M6, G1–G5 and E1–E2 with [regional selection](../tests/test_languages.py), [quantities](../tests/test_indic_numbers.py), [SIMULATED controls](../tests/test_regional_control.py) and [legacy prompt and reply checks](../tests/test_legacy_languages.py). Fix 1 adds the Marathi first-turn guard and [SIMULATED call screens](reports/10a-sheet.jpg) for T2 and M1.
@@ -168,15 +170,15 @@ D-063 links the [index build](../kb/chunks.py), [PostgreSQL retrieval](../kb/pos
 | G3 | 03,04,04a,07 | control/policy.py, bank/writes.py, dialogue/ | tests/test_dialogue.py, tests/test_control.py | Partial, offline text and outcomes before speech |
 | G4 | 03,04a,07 | control/, app/main.py | tests/test_control.py, tests/test_internal.py | Verified, service boundary |
 | G5 | 04,04a,05,07 | dialogue/session.py, control/queue.py | tests/test_dialogue.py, tests/test_queue.py | Named offline offers and accepted transfers |
-| G6 | 08a | [Disclosures](../README.md#disclosures) | Provider and data review | Limitations documented |
+| G6 | 08c | [Disclosures](../README.md#disclosures) | Provider and data review | Limitations documented |
 | D1 | 02–05,05a,06b | integrated prototype, control/local.py | J1–J6, [browser replay](../scripts/integration.js). [06b hosted journeys](reports/06b-aws-deploy.md#internet-rehearsal) | [Synthetic J1–J6](reports/05a-local-integration.md) verified, separate 02b speech smoke |
 | D2 | 08 | live and recorded demo | rehearsal and playback | Planned |
 | D3 | 08a | [Quick start](../README.md#quick-start), [runbook](DEPLOY.md) | Local rehearsal and CI instructions | Documented |
-| D4 | 08a | [Architecture](ARCHITECTURE.md) | Call flow and retrieval | Both diagrams rendered |
-| D5 | 08a | [Evaluation](EVALUATION.md) | Speech, cost and text methodology | Final text values pending |
+| D4 | 08c | [Architecture](ARCHITECTURE.md) | Call flow and retrieval | Both diagrams rendered |
+| D5 | 08c | [Evaluation](EVALUATION.md) | Speech, cost and text methodology | Final typed results and limitations documented |
 | D6 | 08a | [Audit trail](reports/d6-audit-trail.md) | Local typed call, fake speech and Luna | SIMULATED receipt recorded |
-| D7 | 08a | [Disclosures](../README.md#disclosures) | G6 review | Documented |
-| D8 | 08b | [PowerPoint](../deck/AU-Voice-Assist.pptx) and [rebuild instructions](reports/08b-deck.md) | 14 slides, notes, FIX1 links and enlarged SIMULATED captures | Deck ready. Owner submission and receipt pending. |
+| D7 | 08c | [Disclosures](../README.md#disclosures) | G6 review | Documented |
+| D8 | 08c | [PowerPoint](../deck/AU-Voice-Assist.pptx) and [rebuild instructions](reports/08c-final-docs.md) | 14 slides, speaker notes and SIMULATED captures | Deck ready. Owner submission and receipt pending. |
 | TC1 | 01,03,04,05,07 | docs/TEST-CASES.md, docs/reports/03-policy-cases.md, dialogue/ | tests/test_dialogue.py, tests/test_cases.py, tests/test_policy_cases.py | Partial, offline text and auth-required annotations |
 | TC2 | 01,03,04,05,07 | docs/TEST-CASES.md, docs/reports/03-policy-cases.md, dialogue/ | tests/test_dialogue.py, tests/test_cases.py, tests/test_policy_cases.py | Partial, offline text and auth-required annotations |
 | TC3 | 01,03,04,05,07 | docs/TEST-CASES.md, docs/reports/03-policy-cases.md | tests/test_cases.py, tests/test_policy_cases.py | Partial, auth-required annotations |
