@@ -46,7 +46,7 @@ entry and let the assistant finish the amount and date.
 
 ### 2:41–3:00 · 19 s · slide 9
 
-> In a separate test, 139 out of 160 public answers were fully correct. We saw zero wrong figures, but a mistake about combining fees. Both tests excluded speech. Next up is testing on noisy phone lines.
+> In a separate test, 139 out of 160 public answers were fully correct, with zero wrong figures. Both tests were typed, without speech. It also answers in eight more Indian languages, and slows down on request. Next, I’d test it on real phone lines.
 
 ## Edit notes
 
