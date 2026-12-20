@@ -2,12 +2,13 @@
 
 import os
 import sqlite3
-from contextlib import closing, contextmanager
 from contextvars import ContextVar
 from pathlib import Path
+from time import time_ns
 
 from dialogue import budget
 from dialogue.budget import Limit
+from dialogue.ledger import Ledger, transaction
 
 PATH = Path.home() / ".local/state/bharatvoice/02d.sqlite3"
 CAPS = {"gnani": 500_000_000_000, "openai": 300_000_000}
@@ -16,23 +17,31 @@ CAPS = {"gnani": 500_000_000_000, "openai": 300_000_000}
 allowance = ContextVar("speech_allowance", default=None)
 
 
-@contextmanager
+def _create(db):
+    db.execute("""CREATE TABLE IF NOT EXISTS speech(
+        ticket INTEGER PRIMARY KEY, provider TEXT, stage TEXT,
+        units INTEGER, reserved INTEGER, cost INTEGER)""")
+    columns = {row[1] for row in db.execute("PRAGMA table_info(speech)")}
+    for name in ("scope TEXT", "status TEXT", "demo_ticket INTEGER"):
+        if name.split()[0] not in columns:
+            db.execute(f"ALTER TABLE speech ADD COLUMN {name}")
+
+
+def _restore(db, spend):
+    ticket = time_ns()
+    for provider, cap in CAPS.items():
+        cost = spend.get(provider, 0) if spend else cap // 2
+        db.execute(
+            """INSERT INTO speech(ticket,provider,stage,units,reserved,cost,status)
+               VALUES(?,?,'recovery',0,?,?,'retained')""",
+            (ticket, provider, cost, cost),
+        )
+        ticket += 1
+
+
 def ledger(shared=False):
-    PATH.parent.mkdir(parents=True, exist_ok=True)
-    with closing(sqlite3.connect(PATH, timeout=10)) as db, db:
-        if shared:
-            # Lock both files before checking either cap. The demo writer uses
-            # the same charges table. Commit or roll back both records together.
-            db.execute("ATTACH DATABASE ? AS demo", (str(budget.PATH),))
-        db.execute("BEGIN IMMEDIATE")
-        db.execute("""CREATE TABLE IF NOT EXISTS speech(
-            ticket INTEGER PRIMARY KEY, provider TEXT, stage TEXT,
-            units INTEGER, reserved INTEGER, cost INTEGER)""")
-        columns = {row[1] for row in db.execute("PRAGMA table_info(speech)")}
-        for name in ("scope TEXT", "status TEXT", "demo_ticket INTEGER"):
-            if name.split()[0] not in columns:
-                db.execute(f"ALTER TABLE speech ADD COLUMN {name}")
-        yield db
+    speech = Ledger(PATH, "speech", "provider", _create, _restore)
+    return transaction(speech, budget.database() if shared else None)
 
 
 def totals(db):
@@ -69,7 +78,7 @@ def reserve(provider, stage, units):
             scope, credits = allowance.get()
             if provider == "gnani":
                 used = db.execute(
-                    "SELECT coalesce(sum(cost),0) FROM speech WHERE scope=? AND provider='gnani'",
+                    "SELECT coalesce(sum(cost),0) FROM speech WHERE (scope=? OR stage='recovery') AND provider='gnani'",
                     (scope,),
                 ).fetchone()[0]
                 if used + cost > credits:
@@ -87,10 +96,14 @@ def reserve(provider, stage, units):
 def finish_asr(reservation, size):
     ticket, demo = reservation
     with ledger(demo is not None) as db:
-        provider, limit = db.execute(
+        row = db.execute(
             "SELECT provider,units FROM speech WHERE ticket=? AND stage='asr'",
             (ticket,),
         ).fetchone()
+        if row is None:
+            # Recovery retained the reservation in aggregate.
+            return
+        provider, limit = row
         if not 0 < size <= limit:
             raise Limit("ASR length")
         cost = price(provider, "asr", size)

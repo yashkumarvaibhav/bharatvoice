@@ -2,9 +2,11 @@
 
 import os
 import re
-import sqlite3
-from contextlib import closing, contextmanager
+from contextlib import contextmanager
 from pathlib import Path
+from time import time_ns
+
+from dialogue.ledger import Ledger, transaction
 
 PATH = Path.home() / ".local/state/bharatvoice/04c.sqlite3"
 CAP = 500_000_000
@@ -61,19 +63,50 @@ def reserve_demo(db, provider, stage, cost):
     ).lastrowid
 
 
-@contextmanager
+def _create(db):
+    if DEMO_CAPS is not None:
+        db.execute("""CREATE TABLE IF NOT EXISTS charges(
+            ticket INTEGER PRIMARY KEY, day TEXT NOT NULL DEFAULT CURRENT_DATE,
+            provider TEXT, stage TEXT, cost INTEGER, prompt INTEGER, completion INTEGER)""")
+    else:
+        db.execute("""CREATE TABLE IF NOT EXISTS charges(
+            provider TEXT, stage TEXT, cost INTEGER, prompt INTEGER, completion INTEGER)""")
+
+
+def _restore(db, spend):
+    # Keep old in-flight tickets from releasing or settling new reservations.
+    ticket = time_ns()
+    if DEMO_CAPS is not None:
+        today = db.execute("SELECT CURRENT_DATE").fetchone()[0]
+        for day, cost in (spend or {today: DEMO_CAPS[0] // 2}).items():
+            db.execute(
+                """INSERT INTO charges(ticket,day,provider,stage,cost,prompt,completion)
+                   VALUES(?,?,'shared','recovery',?,0,0)""",
+                (ticket, day, cost),
+            )
+            ticket += 1
+    else:
+        for provider, cap in CAPS.items():
+            cost = spend.get(provider, 0) if spend else cap // 2
+            db.execute(
+                "INSERT INTO charges(rowid,provider,stage,cost,prompt,completion) VALUES(?,?,'recovery',?,0,0)",
+                (ticket, provider, cost),
+            )
+            ticket += 1
+
+
+def database():
+    return Ledger(
+        PATH,
+        "charges",
+        "day" if DEMO_CAPS is not None else "provider",
+        _create,
+        _restore,
+    )
+
+
 def ledger():
-    PATH.parent.mkdir(parents=True, exist_ok=True)
-    with closing(sqlite3.connect(PATH, timeout=10)) as db, db:
-        db.execute("BEGIN IMMEDIATE")
-        if DEMO_CAPS is not None:
-            db.execute("""CREATE TABLE IF NOT EXISTS charges(
-                ticket INTEGER PRIMARY KEY, day TEXT NOT NULL DEFAULT CURRENT_DATE,
-                provider TEXT, stage TEXT, cost INTEGER, prompt INTEGER, completion INTEGER)""")
-        else:
-            db.execute("""CREATE TABLE IF NOT EXISTS charges(
-                provider TEXT, stage TEXT, cost INTEGER, prompt INTEGER, completion INTEGER)""")
-        yield db
+    return transaction(database())
 
 
 def reserve(provider, stage, cost, *, limit=None):
@@ -161,10 +194,14 @@ def settle(
     if any(type(n) is not int or n < 0 for n in (prompt, completion)) or not prompt:
         raise ValueError("Missing usage")
     with ledger() as db:
-        provider, cost = db.execute(
+        row = db.execute(
             "SELECT provider,cost FROM charges WHERE rowid=? AND prompt IS NULL",
             (ticket,),
         ).fetchone()
+        if row is None:
+            # A rebuilt ledger retains the bound and has no individual receipt.
+            return None
+        provider, cost = row
         a, b = rates or RATES[provider]
         if (
             type(cached) is not int

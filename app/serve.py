@@ -11,7 +11,7 @@ from starlette.applications import Starlette
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app import console, main
-from dialogue import budget, prompt_cache
+from dialogue import budget, ledger, prompt_cache
 from dialogue.answers import approved
 
 
@@ -57,6 +57,10 @@ def application():
 
 class SafeLog(logging.Formatter):
     def format(self, record):
+        if record.name == ledger.LOG.name:
+            table = getattr(record, "ledger_table", None)
+            if table in ("speech", "charges"):
+                return f"SIMULATED service {record.levelname} recovered {table} ledger"
         # This is the sole numeric exception to the level-only allowlist.
         # Never interpolate a log message, arbitrary extra field or exception.
         if record.name == prompt_cache.LOG.name:
