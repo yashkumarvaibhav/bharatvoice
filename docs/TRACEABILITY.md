@@ -1,5 +1,7 @@
 # Requirement coverage
 
+[13b judge access](reports/13b-wording-admin.md) covers T4–T5, G1–G2 and D3 with [conditional SIMULATED viewer tests](../tests/test_demo.py) and the [local HTTPS rehearsal](../scripts/demo_check.sh).
+
 [12-regional-text](reports/12-regional-text.md) covers T2, T5–T6, M2–M3, M5, G4–G5 and D5 in part with [saved Gujarati and Punjabi routes](../tests/test_regional_evidence.py) and [SIMULATED paraphrase, negation, wrong-intent, keypad and transfer consent checks](../tests/test_regional_text.py). Five clean references changed. Ambiguous Gujarati dues still clarify. Speech evidence is unchanged.
 
 [12-regional](reports/12-regional.md) covers T1–T2, T5–T6, M2–M3, M5, E1, G4–G5 and D5 in part with [paired synthetic decoding](../bench/results-12-regional/pairs.json), [replay of the saved finals](../tests/test_regional_evidence.py) and [SIMULATED refusal, consent and keypad regressions](../tests/test_regional_pairs.py). Gujarati and Punjabi listening and real task completion remain open.

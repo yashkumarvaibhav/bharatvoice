@@ -39,6 +39,17 @@ keys after the build. Only the app service receives them. Keep Docker access pri
 The original five-parameter teardown leaves these two separately managed keys in place.
 Include both in owner-approved final retirement.
 
+### Optional judge access to SIMULATED records
+
+The boot script reads the optional SecureString `/bharatvoice/admin-key` into
+`BV_ADMIN_KEY` for the app only. Use a separate random password of at least 32
+characters, distinct from the invitation and both control keys. With no valid
+key at startup, `/admin/` returns 404. With a key, open `https://<site>/admin/`
+in a private window and sign in as `admin` over HTTPS. Close the window after
+use to clear cached Basic authentication. This read-only viewer has separate
+access from the phone invitation and remains available after invitation expiry
+while the app runs. The agent console remains private.
+
 ### Start, smoke and stop
 
 From a clean checkout at the approved SHA, check the current lifetime ledger before setting

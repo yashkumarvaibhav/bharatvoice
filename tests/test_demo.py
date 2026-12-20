@@ -269,3 +269,70 @@ def test_fallback_and_writer_share_demo_budget(monkeypatch, tmp_path):
     assert [r["status"] for r in bill["calls"]] == ["settled", "settled"]
     assert sum(row[3] for row in budget.totals()) == 11_028_334
     budget.reserve("openai", "writer", 1_000_000)
+
+
+@pytest.fixture
+def public_app(monkeypatch):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from app import live, serve
+
+    monkeypatch.setenv("SPEECH", "fake")
+    monkeypatch.setenv("DAILY_CENTS", "0")
+    monkeypatch.setenv("TOTAL_CENTS", "0")
+    monkeypatch.setenv("DIALOGUE", "rules")
+    monkeypatch.setenv("BV_HOSTED", "1")
+    monkeypatch.setattr(serve.budget, "configure_demo", lambda *args: None)
+    monkeypatch.setattr(live, "demo", object())
+    monkeypatch.setattr(live, "app", FastAPI(redirect_slashes=False))
+    monkeypatch.setattr(serve.main, "app", serve.Starlette())
+
+    def client():
+        return TestClient(
+            serve.application(), base_url="https://bharatvoice.yashkumarvaibhav.in:8000"
+        )
+
+    return client
+
+
+@pytest.mark.parametrize("key", [None, "x" * 31, "shared" * 6])
+def test_no_admin_mount_with_missing_short_or_shared_key(public_app, monkeypatch, key):
+    monkeypatch.setenv("DEMO_ACCESS_CODE", "shared" * 6)
+    monkeypatch.delenv("BV_ADMIN_KEY", raising=False)
+    if key:
+        monkeypatch.setenv("BV_ADMIN_KEY", key)
+    client = public_app()
+    for path in ("/admin/", "/admin/customers", "/admin/records/12"):
+        assert client.get(path).status_code == 404
+
+
+def test_public_admin_mount(public_app, monkeypatch, simulation):
+    import secrets
+    from urllib.parse import urljoin
+
+    key = secrets.token_hex(16)
+    monkeypatch.setenv("BV_ADMIN_KEY", key)
+    monkeypatch.setenv("DATABASE_URL", simulation[0])
+    client = public_app()
+    for path in ("", "admin.js", "admin.css", "customers", "records/12"):
+        url = "/admin/" + path
+        denied = client.get(url)
+        assert denied.status_code == 401
+        assert denied.headers["www-authenticate"].startswith("Basic ")
+        assert client.get(url, auth=("admin", "wrong")).status_code == 401
+    client.auth = ("admin", key)
+    home = client.get("/admin/")
+    assert home.status_code == 200
+    assert home.headers["cache-control"] == "no-store"
+    assert "frame-ancestors 'none'" in home.headers["content-security-policy"]
+    for asset in ("admin.js", "admin.css"):
+        assert f'="{asset}"' in home.text
+        assert client.get(urljoin(str(home.url), asset)).status_code == 200
+    js = client.get("/admin/admin.js").text
+    assert "fetch('customers'" in js and "fetch('records/'" in js
+    assert client.get("/admin/customers").json()["customers"][11]["number"] == 12
+    assert client.get("/admin/records/12").json()["number"] == 12
+    assert client.get("/admin/", headers={"Host": "example.org"}).status_code == 400
+    monkeypatch.delenv("BV_ADMIN_KEY")
+    assert client.get("/admin/").status_code == 503

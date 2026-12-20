@@ -171,7 +171,7 @@ async function refresh() {
   const controller = request = new AbortController()
   const timeout = setTimeout(()=>controller.abort(),4500)
   try {
-    const response = await fetch('/records/'+selected,{signal:controller.signal,cache:'no-store'})
+    const response = await fetch('records/'+selected,{signal:controller.signal,cache:'no-store'})
     if (request !== controller) return
     if (response.status===401 || response.status===403) {
       clearRecord()
@@ -213,7 +213,7 @@ $('#find').onclick = async () => {
   const controller = searchRequest = new AbortController()
   const timeout = setTimeout(()=>controller.abort(),4500)
   try {
-    const response = await fetch('/customers',{signal:controller.signal,cache:'no-store'})
+    const response = await fetch('customers',{signal:controller.signal,cache:'no-store'})
     if (controller !== searchRequest) return
     if (response.status===401 || response.status===403) {
       clearRecord()

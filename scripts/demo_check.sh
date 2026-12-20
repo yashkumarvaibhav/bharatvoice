@@ -7,6 +7,7 @@ export DEMO_ORIGINS=https://$SITE DEMO_TURNS=3 DEMO_SECONDS=90 DEMO_CONCURRENCY=
 export SPEECH=fake DAILY_CENTS=0 TOTAL_CENTS=0 OPENAI_API_KEY_DEMO= GNANI_API_KEY= META_MODEL_API_KEY=
 export DEMO_EXPIRES_AT=$(date -u -d '+1 hour' +%FT%TZ)
 export DEMO_ACCESS_CODE=$(openssl rand -hex 20) HMAC_KEY=$(openssl rand -hex 32) KEYPAD_KEY=$(openssl rand -hex 32)
+export BV_ADMIN_KEY=$(openssl rand -hex 32)
 tmp=$(mktemp -d)
 cleanup() {
   docker compose down --volumes --rmi local
@@ -40,7 +41,12 @@ PY
 test "$(curl -sS --retry 10 --retry-connrefused -o /dev/null -w '%{redirect_url}' "http://$SITE/")" = "$DEMO_ORIGINS/"
 docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt "$tmp/ca.crt"
 curl --cacert "$tmp/ca.crt" -fsS "$DEMO_ORIGINS/healthz" | grep -q SIMULATED
-for path in admin admin.js admin.css customers records/1 web/admin.html web/admin.js console console.html console.js web/console.html web/console.js queue internal/calls/demo/keypad docs openapi.json; do
+test "$(curl --cacert "$tmp/ca.crt" -sS -o /dev/null -w '%{redirect_url}' "$DEMO_ORIGINS/admin")" = "$DEMO_ORIGINS/admin/"
+for path in admin/ admin/admin.css admin/admin.js admin/customers admin/records/12; do
+  test "$(curl --cacert "$tmp/ca.crt" -sS -o /dev/null -w '%{http_code}' "$DEMO_ORIGINS/$path")" = 401
+  printf 'user = "admin:%s"\n' "$BV_ADMIN_KEY" | curl --config - --cacert "$tmp/ca.crt" -fsS -o /dev/null "$DEMO_ORIGINS/$path"
+done
+for path in admin.js admin.css customers records/1 web/admin.html web/admin.js console console.html console.js web/console.html web/console.js queue internal/calls/demo/keypad docs openapi.json; do
   test "$(curl --cacert "$tmp/ca.crt" -sS -o /dev/null -w '%{http_code}' "$DEMO_ORIGINS/$path")" = 404
 done
 uv run --frozen python - "$tmp/ca.crt" <<'PY'
@@ -67,7 +73,7 @@ docker compose logs > "$tmp/logs"
 docker compose exec -T app cat /state/.demo-codes.json | uv run --frozen python -c '
 import json,os,sys
 logs = open(sys.argv[1]).read()
-assert all(os.environ[name] not in logs for name in ["DEMO_ACCESS_CODE","HMAC_KEY","KEYPAD_KEY"])
+assert all(os.environ[name] not in logs for name in ["DEMO_ACCESS_CODE","HMAC_KEY","KEYPAD_KEY","BV_ADMIN_KEY"])
 assert all(row["code"] not in logs for row in json.load(sys.stdin))
 from openpyxl import load_workbook
 assert all(str(row[1]) not in logs for row in list(load_workbook("data/organiser/Inbound_Voice_Agent_Dummy_Data.xlsx",read_only=True)["Customer_Master"].values)[1:])
