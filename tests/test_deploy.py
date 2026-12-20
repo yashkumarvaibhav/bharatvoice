@@ -78,6 +78,8 @@ def test_retained_host_refreshes_before_opening(ops):
         assert f"echo '{daily} {total} {'yes' if index else 'no'}'" in command
         assert "DAILY_CENTS=0 TOTAL_CENTS=0" in boot
         assert "export SPEECH=gnani DAILY_CENTS TOTAL_CENTS" in boot
+        assert "BV_ADMIN_KEY=$(get admin-key 2>/dev/null || true)" in boot
+        assert boot.index("export BV_ADMIN_KEY") < boot.index("240 app")
         assert "set -x" not in boot and "--with-decryption" in boot
         for key in ("gnani-api-key", "meta-model-api-key", "openai-api-key-demo"):
             assert boot.index("docker build") < boot.index(f"$(get {key})")
