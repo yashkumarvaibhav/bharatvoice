@@ -1,78 +1,78 @@
 {
   "date": "2026-12-20",
   "build": "6989626",
-  "method": "scripts/benchmark/speech_compare.py --paid asr; one speaker (the author), 20 read lines from bench/owner/SCRIPT.md, laptop microphone, quiet room, 16 kHz mono; aggregate counts only, audio and transcripts kept local",
+  "method": "One speaker (the author) read the 20 lines of bench/owner/SCRIPT.md on a laptop microphone in a quiet room; Gnani and OpenAI recognition through scripts/benchmark/speech_compare.py engines; scored with scripts/speech_scores.py. script_insensitive: listed English loan words written in Devanagari are mapped to Latin in both reference and transcript before scoring (spelling-equivalents.json). Fillers still count. Aggregate counts only; audio and transcripts stay local.",
   "languages": {
     "en": {
       "gnani": {
         "files": 7,
         "words": 50,
-        "word_errors": 2,
-        "wer_pct": 4.0,
-        "cer_pct": 5.2,
-        "final_ms_p50": 1173
+        "raw_errors": 2,
+        "script_insensitive_errors": 2,
+        "raw_wer_pct": 4.0,
+        "script_insensitive_wer_pct": 4.0
       },
       "openai": {
         "files": 7,
         "words": 50,
-        "word_errors": 0,
-        "wer_pct": 0.0,
-        "cer_pct": 0.0,
-        "final_ms_p50": 1392
+        "raw_errors": 0,
+        "script_insensitive_errors": 0,
+        "raw_wer_pct": 0.0,
+        "script_insensitive_wer_pct": 0.0
       }
     },
     "hi": {
       "gnani": {
         "files": 7,
         "words": 49,
-        "word_errors": 4,
-        "wer_pct": 8.2,
-        "cer_pct": 10.2,
-        "final_ms_p50": 673
+        "raw_errors": 4,
+        "script_insensitive_errors": 1,
+        "raw_wer_pct": 8.2,
+        "script_insensitive_wer_pct": 2.0
       },
       "openai": {
         "files": 7,
         "words": 49,
-        "word_errors": 2,
-        "wer_pct": 4.1,
-        "cer_pct": 2.8,
-        "final_ms_p50": 782
+        "raw_errors": 2,
+        "script_insensitive_errors": 2,
+        "raw_wer_pct": 4.1,
+        "script_insensitive_wer_pct": 4.1
       }
     },
     "hinglish": {
       "gnani": {
         "files": 6,
         "words": 39,
-        "word_errors": 2,
-        "wer_pct": 5.1,
-        "cer_pct": 3.1,
-        "final_ms_p50": 994
+        "raw_errors": 2,
+        "script_insensitive_errors": 2,
+        "raw_wer_pct": 5.1,
+        "script_insensitive_wer_pct": 5.1
       },
       "openai": {
         "files": 6,
         "words": 39,
-        "word_errors": 11,
-        "wer_pct": 28.2,
-        "cer_pct": 43.8,
-        "final_ms_p50": 1200
+        "raw_errors": 9,
+        "script_insensitive_errors": 0,
+        "raw_wer_pct": 23.1,
+        "script_insensitive_wer_pct": 0.0
       }
     },
     "all": {
       "gnani": {
         "files": 20,
         "words": 138,
-        "word_errors": 8,
-        "wer_pct": 5.8,
-        "cer_pct": 6.2,
-        "final_ms_p50": 998
+        "raw_errors": 8,
+        "script_insensitive_errors": 5,
+        "raw_wer_pct": 5.8,
+        "script_insensitive_wer_pct": 3.6
       },
       "openai": {
         "files": 20,
         "words": 138,
-        "word_errors": 13,
-        "wer_pct": 9.4,
-        "cer_pct": 14.1,
-        "final_ms_p50": 1316
+        "raw_errors": 11,
+        "script_insensitive_errors": 2,
+        "raw_wer_pct": 8.0,
+        "script_insensitive_wer_pct": 1.4
       }
     }
   }

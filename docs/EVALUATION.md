@@ -66,25 +66,25 @@ Callers in all 11 languages can independently request slower speech and simpler 
 
 [Paired measurements](../bench/results-02d/summary.json) and [test protocol](reports/02d-gnani-speech.md). Word error rate (WER) counts substitutions, deletions and insertions per reference word. First audio measures median time to the first TTS audio chunk.
 
-**Real voice** ([aggregate counts](../bench/results-owner/summary.json), 2026-12-20): one speaker (the author) read the 20 lines of the [owner script](../bench/owner/SCRIPT.md) on a laptop microphone in a quiet room. Hinglish references follow the organisers' transcripts (Hindi words in Devanagari, English words in Latin script). Audio and transcripts stay local.
+**Real voice** ([aggregate counts](../bench/results-owner/summary.json), 2026-12-20): one speaker (the author) read the 20 lines of the [owner script](../bench/owner/SCRIPT.md) on a laptop microphone in a quiet room. Hinglish references follow the organisers' transcripts (Hindi words in Devanagari, English words in Latin script). The same word written in the other script counts as correct: the [listed English loan words](../bench/results-owner/spelling-equivalents.json) spelled in Devanagari are mapped to Latin in both reference and transcript before scoring. Filler sounds still count. Audio and transcripts stay local.
 
 | Language · lines, reference words | Gnani WER | OpenAI WER |
 |---|---:|---:|
 | English · 7 lines, 50 words | 4.0% | 0.0% |
-| Hindi · 7 lines, 49 words | 8.2% | 4.1% |
-| Hinglish · 6 lines, 39 words | 5.1% | 28.2% |
-| All · 20 lines, 138 words | 5.8% | 9.4% |
+| Hindi · 7 lines, 49 words | 2.0% | 4.1% |
+| Hinglish · 6 lines, 39 words | 5.1% | 0.0% |
+| All · 20 lines, 138 words | 3.6% | 1.4% |
 
-Median time to the final transcript was 1.0 s for Gnani and 1.3 s for OpenAI. Much of the gap is spelling style rather than mishearing: Gnani writes English loan words in Latin script inside Hindi ("debit card"), while OpenAI writes them in Devanagari inside Hinglish ("सेविंग्स अकाउंट"). In a second pass that kept the transcripts locally, Gnani misheard 3 of 20 lines ("second account" as "savings account", a dropped "Sorry", "को" as "code") and added a filler sound twice; OpenAI misheard 1 ("शून्य" as "सुनने" in a card number). Ignoring spelling style, OpenAI was slightly more accurate on this speaker.
+Gnani misheard 3 lines ("second account" as "savings account", a dropped "Sorry", "को" as "code") and added a filler sound twice. OpenAI misheard 1 ("शून्य" as "सुनने", which loses the zero of a card number). Counting spelling differences as errors gave 5.8% for Gnani and 8.0% for OpenAI. Median time to the final transcript was 1.0 s for Gnani and 1.3 s for OpenAI.
 
-**Organiser recordings** (unverified references; the sole English recording has two speakers):
+**Organiser recordings** (unverified references; the sole English recording has two speakers; spelling differences count as errors here because these transcripts were not kept):
 
 | Reference | Gnani WER | OpenAI WER |
 |---|---:|---:|
 | English · 1 organiser recording | 11.1% | 6.9% |
 | Hinglish · 2 organiser recordings | 10.9% | 17.5% |
 
-The earlier Hindi figure (59.2% Gnani, 77.6% OpenAI) came from 7 clips synthesised by eSpeak and is superseded by the real-voice row. Median time to the first synthesised audio was 0.76–0.95 s for Gnani and 1.25–2.18 s for OpenAI. One speaker reading short lines cannot establish performance across callers, accents or noisy phone lines. Gnani is the default in all 11 languages, including English where OpenAI made fewer word errors.
+The earlier Hindi figure (59.2% Gnani, 77.6% OpenAI) came from 7 clips synthesised by eSpeak and is superseded by the real-voice row. Median time to the first synthesised audio was 0.76–0.95 s for Gnani and 1.25–2.18 s for OpenAI. One speaker reading short lines cannot establish performance across callers, accents or noisy phone lines. Gnani is the default in all 11 languages for its faster first audio, lower cost per minute and regional coverage; on this speaker OpenAI made fewer recognition errors.
 
 In the separate product-path interruption run at `fbeaff2`, audio stopped in **0.10 s median** across 21 mid-reply cuts (100.5–107.4 ms). No banking action ran in **18/18 scenarios**. All three rapid double interruptions produced a final spoken reply. Three responses hit the test writer allowance. The [aggregate harness results](reports/08a-docs.md#product-interruption-results) do not establish browser or carrier latency.
 
