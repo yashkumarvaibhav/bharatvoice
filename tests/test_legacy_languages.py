@@ -211,8 +211,8 @@ def test_default_53103c9():
     expected["strings"]["dialogue/session.py"] = BANKING_LITERALS[
         "dialogue/session.py"
     ][0]
-    # 12-regional changes only the NEG pattern for Gujarati in this file.
+    # 12-regional-text adds Gujarati and Punjabi request patterns after the NEG fix.
     expected["strings"]["dialogue/indic/caller.py"] = (
-        "3e15afff6ed6f2a2fcf8ac210fcc6a7a6fa6c45621c35711b88d579bb5c3e09d"
+        "793b00f8757d0d3bde47bd97cbca0dab9c611ac93e6ecef8c2ea51aace807de2"
     )
     assert accessibility_baseline() == expected

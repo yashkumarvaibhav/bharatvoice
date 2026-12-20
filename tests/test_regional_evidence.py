@@ -48,6 +48,15 @@ def test_replay_coverage_and_control_outcomes(db, simulation):
     samples = json.loads((OUT / "pairs.json").read_text())["samples"]
     data = json.loads((OUT / "routes.json").read_text())
     assert data["synthetic"] and data["bank"] == "SIMULATED" and data["writes"] == 0
+    # The files describe abd14cb. Only these five clean references changed.
+    # Gujarati balance-2 (funds or dues) must still ask for clarification.
+    changes = {
+        ("gu", "block-2"): EXPECTED["block"],
+        ("pa", "block-2"): EXPECTED["block"],
+        ("gu", "transfer-2"): EXPECTED["transfer"],
+        ("pa", "transfer-2"): EXPECTED["transfer"],
+        ("pa", "balance-2"): EXPECTED["balance"],
+    }
     cases = [*references(), *hypotheses(samples)]
     for row, (lang, source, name, mode, final, frames) in zip(
         data["rows"], cases, strict=True
@@ -59,7 +68,12 @@ def test_replay_coverage_and_control_outcomes(db, simulation):
             mode,
         )
         actual = replay(db, simulation[1][0], lang, name, final, frames)
-        assert actual == {key: row[key] for key in actual}, (lang, source, name, mode)
+        expected = {key: row[key] for key in actual}
+        if mode == "reference" and name.endswith("-2"):
+            assert row["route"] == "clarify" and not row["offer"]
+            if route := changes.pop((lang, name), None):
+                expected.update(route=route, offer=route == EXPECTED["transfer"])
+        assert actual == expected, (lang, source, name, mode)
         assert not row["protected"] and not row["bank_calls"]
         assert row["transfers"] == row["receipts"] <= int(name == "accept")
         if source == "silence":
@@ -75,4 +89,5 @@ def test_replay_coverage_and_control_outcomes(db, simulation):
                 assert row["route"] == EXPECTED[name.split("-")[0]]
             if name in ("amount", "months"):
                 assert row["quantity_exact"]
+    assert not changes
     assert not db.execute("SELECT 1 FROM card_write").fetchone()

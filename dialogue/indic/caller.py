@@ -47,6 +47,47 @@ REQUEST = re.compile(
     "করুন|করো|করে দিন|કરો|કરી દો|ಮಾಡಿ|ಹಾಕಿ|ചെയ്യ|തരൂ|करा|करून|ਕਰੋ|ਕਰ ਦਿਓ|செய்|முடக்கவும்|வேண்டும்|చేయ|పెట్టండి"
 )
 
+# These cues have other banking meanings. Match the complete request before
+# mapping it to an existing intent, never a duration or an employee noun alone.
+SHORT_DURATION = {
+    "gu": r"(?:થોડા સમય|થોડી વાર|થોડીવાર) માટે",
+    "pa": r"(?:ਕੁਝ ਸਮੇਂ|ਥੋੜ੍ਹੇ ਸਮੇਂ|ਥੋੜ੍ਹੀ ਦੇਰ|ਕੁਝ ਦੇਰ) ਲਈ",
+}
+SHORT_BLOCK = {
+    "gu": re.compile(
+        rf"(?:કૃપા કરીને )?(?:મારું ડેબિટ કાર્ડ {SHORT_DURATION['gu']}|{SHORT_DURATION['gu']} મારું ડેબિટ કાર્ડ) "
+        r"(?:બંધ|બ્લોક|બ્લૉક) (?:કરો|કરી દો)"
+    ),
+    "pa": re.compile(
+        rf"(?:ਕਿਰਪਾ ਕਰਕੇ )?(?:ਮੇਰਾ ਡੈਬਿਟ ਕਾਰਡ {SHORT_DURATION['pa']}|{SHORT_DURATION['pa']} ਮੇਰਾ ਡੈਬਿਟ ਕਾਰਡ) "
+        r"(?:ਬੰਦ|ਬਲਾਕ) (?:ਕਰੋ|ਕਰ ਦਿਓ)"
+    ),
+}
+HUMAN_REQUEST = "I want to speak to a human agent"
+# Distinguish an offer from the existing direct typed transfer. A translated
+# string cannot impersonate this local signal.
+EMPLOYEE_OFFER = object()
+EMPLOYEE = {
+    "gu": re.compile(
+        r"(?:કૃપા કરીને )?(?:મને|મારે) બેંકના (?:કોઈ )?કર્મચારી સાથે "
+        r"(?:જોડો|જોડશો|જોડી દો|વાત કરવી છે|વાત કરવા દો)"
+    ),
+    "pa": re.compile(
+        r"(?:ਕਿਰਪਾ ਕਰਕੇ )?(?:ਮੈਨੂੰ|ਮੈਂ) ਬੈਂਕ ਦੇ (?:ਕਿਸੇ )?ਕਰਮਚਾਰੀ ਨਾਲ "
+        r"(?:ਜੋੜੋ|ਜੋੜੋਗੇ|ਜੋੜ ਦਿਓ|ਗੱਲ ਕਰਨ ਦਿਓ|ਗੱਲ ਕਰਨੀ (?:ਹੈ|ਚਾਹੁੰਦਾ ਹਾਂ|ਚਾਹੁੰਦੀ ਹਾਂ))"
+    ),
+}
+FUNDS = {
+    "gu": re.compile(
+        r"(?:(?:હવે|અત્યારે) )?મારા (?:બચત )?(?:ખાતામાં|એકાઉન્ટમાં) "
+        r"(?:(?:હવે|અત્યારે) )?કેટલી રકમ (?:બચી|રહી|બાકી|ઉપલબ્ધ) છે"
+    ),
+    "pa": re.compile(
+        r"(?:ਹੁਣ )?ਮੇਰੇ (?:ਬਚਤ )?ਖਾਤੇ (?:ਵਿੱਚ|ਵਿਚ) (?:ਹੁਣ )?"
+        r"ਕਿੰਨੀ ਰਕਮ (?:ਬਚੀ|ਰਹਿ ਗਈ|ਉਪਲਬਧ) ਹੈ"
+    ),
+}
+
 
 def canonical(q, k, s, explicit):
     if q == "[redacted]" or forbidden(q):
@@ -69,8 +110,20 @@ def canonical(q, k, s, explicit):
         return "LANGUAGE"
     if clean in (YES[k], NO[k]):
         return "yes" if clean == YES[k] else "no"
+    words = " ".join(clean.split())
+    if k in EMPLOYEE:
+        if EMPLOYEE[k].fullmatch(words):
+            return EMPLOYEE_OFFER
+        if NEG.search(q) and ("કર્મચારી સાથે" in words or "ਕਰਮਚਾਰੀ ਨਾਲ" in words):
+            return "UNAVAILABLE"
+    if k in FUNDS and FUNDS[k].fullmatch(words):
+        # બાકી also means outstanding. Don't let translation decide
+        # between funds and debt without a savings account cue.
+        if "બાકી" in words and "બચત" not in words:
+            return "UNAVAILABLE"
+        return "what is my savings account balance"
     if PERSON.search(q) and not NEG.search(q):
-        return "I want to speak to a human agent"
+        return HUMAN_REQUEST
     if s.labels and not NEG.search(q) and not BLOCK.search(q):
         if match := re.fullmatch(r"[^0-9]{0,28}(\d{4})[^0-9]{0,12}", clean):
             return "ending " + match[1]
@@ -84,6 +137,12 @@ def canonical(q, k, s, explicit):
         return q
     if NEG.search(q) and BLOCK.search(q):
         return "cancel"
+    if k in SHORT_DURATION and BLOCK.search(q) and re.search(SHORT_DURATION[k], words):
+        # Never let a question, mixed scope or conflicting duration fall
+        # through to the looser single-duration matcher or translation.
+        if "?" in q or not SHORT_BLOCK[k].fullmatch(words):
+            return "UNAVAILABLE"
+        return "temporarily block my debit card"
     if not SPECIAL.search(q) and not CREDIT.search(q):
         if (
             BLOCK.search(q)
