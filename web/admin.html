@@ -8,25 +8,54 @@
 <script src="/admin.js" defer></script>
 </head>
 <body>
-<main>
-  <header><span>AU Voice Assist &nbsp; / &nbsp; Bank records</span><small>ADMIN &nbsp; · &nbsp; READ ONLY</small></header>
-  <section>
-    <strong>SIMULATED BANK</strong>
-    <div class="selection">
-      <h1>Customer</h1>
-      <label>Change customer<select aria-label="Change customer" disabled></select></label>
-    </div>
-    <p id="summary"></p>
-    <div id="cards"></div>
-    <h2>Committed changes</h2>
-    <div id="changes"></div>
-    <details hidden>
-      <summary>Legacy receipts</summary>
-      <p>Earlier calls could use temporary controls. These receipts do not establish current bank state.</p>
-      <div id="legacy"></div>
-    </details>
-    <footer><span role="status">Checking database…</span><button>Refresh</button></footer>
-  </section>
+<header><div class="wrap">
+  <span>AU Voice Assist &nbsp; / &nbsp; Bank records</span>
+  <small>SIMULATED &nbsp; · &nbsp; READ ONLY</small>
+</div></header>
+<main class="wrap">
+  <div class="selection">
+    <div><h1>Customer 001</h1><p id="summary"></p></div>
+    <button id="find" aria-haspopup="dialog">Find customer</button>
+  </div>
+  <div id="records" hidden>
+    <section id="holdings" aria-label="Customer holdings"></section>
+    <section class="panel">
+      <div class="toolbar">
+        <h2 id="ledger">Account transactions</h2>
+        <select id="account" aria-label="Filter by account"><option value="">All accounts</option></select>
+        <select id="direction" aria-label="Filter by direction">
+          <option value="">Debits + credits</option>
+          <option value="Debit">Debits</option>
+          <option value="Credit">Credits</option>
+        </select>
+      </div>
+      <div id="scroll" tabindex="0" role="region" aria-labelledby="ledger">
+        <table id="transactions" aria-labelledby="ledger">
+          <thead><tr><th>Date</th><th>Account</th><th>Description</th><th>Debit (INR)</th><th>Credit (INR)</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p id="empty" hidden>No matching transactions.</p>
+      </div>
+      <div class="totals"><p id="count" aria-live="polite"></p><span id="more" hidden>Scroll for more ↓</span></div>
+    </section>
+    <section class="panel">
+      <h2>Committed changes</h2>
+      <div id="changes"></div>
+      <details hidden>
+        <summary>Legacy receipts</summary>
+        <p>Earlier calls could use temporary controls. These receipts do not establish current bank state.</p>
+        <div id="legacy"></div>
+      </details>
+    </section>
+  </div>
+  <footer><span role="status">Checking database…</span><button id="refresh">Refresh</button></footer>
 </main>
+<dialog aria-labelledby="find-title">
+  <div class="toolbar"><h2 id="find-title">Find customer</h2><button id="close">Close</button></div>
+  <label for="query">Search by name, customer number or last four digits</label>
+  <input type="search" id="query" autofocus autocomplete="off" spellcheck="false" maxlength="40">
+  <p id="matches" aria-live="polite"></p>
+  <div id="results"></div>
+</dialog>
 </body>
 </html>

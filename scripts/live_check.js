@@ -1,6 +1,7 @@
 const fs = require('node:fs')
 const assert = require('node:assert/strict')
 const {launch} = require('./phone')
+const records = require('./records_check')
 const {installMic} = require('../tests/voice-fixture')
 const capture = process.env.CAPTURE === '1'
 const fixtures = JSON.parse(fs.readFileSync(0,'utf8'))
@@ -93,11 +94,8 @@ async function check(browser,width,lang) {
   await evidence(p,width,'03-confirm')
   let admin
   if ([360,1280].includes(width)) {
-    admin = await browser.newPage({viewport:{width,height:900},httpCredentials:{username:'admin',password:process.env.BV_ADMIN_KEY}})
-    await admin.goto(process.argv[3])
-    await admin.locator('article').getByText('Temporarily blocked',{exact:true}).waitFor()
-    await evidence(admin,width,'04-block')
-    await admin.selectOption('select',String(number))
+    admin = await records.openRecords(browser,process.argv[3],width,evidence)
+    await records.choose(admin,number)
     await admin.locator('#changes').getByText('No committed changes.').waitFor()
   }
   await p.waitForFunction(()=>performance.getEntriesByName('end-of-speech-to-reply').length===2)
@@ -109,19 +107,7 @@ async function check(browser,width,lang) {
   await p.click('#end')
   await shot('ended')
   assert.ok(await p.isDisabled('#start'))
-  if (admin) {
-    await admin.locator('#changes tbody').waitFor({timeout:9000})
-    await admin.getByText('Off',{exact:true}).first().waitFor()
-    const checked = admin.waitForResponse(r=>r.url().endsWith('/records/'+number) && r.ok())
-    await admin.getByRole('button',{name:'Refresh'}).click()
-    await checked
-    await evidence(admin,width,'05-records')
-    await admin.route('**/records/*', route=>route.abort())
-    await admin.getByRole('button',{name:'Refresh'}).click()
-    await admin.getByText(/Stale data/).waitFor()
-    await evidence(admin,width,'06-stale')
-    await admin.close()
-  }
+  if (admin) await records.checkRefresh(admin,number,width,evidence)
   await p.close()
   return {width,lang,stopMs,scheduledMs}
 }
