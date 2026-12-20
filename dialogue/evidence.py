@@ -86,8 +86,11 @@ def turn_language(q, selected):
         if not (
             roman
             or english
-            or re.search(r"क्या|कितन|कौन|कब|बताइ|बताएं|बताओ|कैसे|मुझे|चाहिए|है|करो|करना", q)
-            or (words and re.search(r"दीजिए|कीजिए|\b(?:block|freeze)\b", q))
+            or re.search(r"क्या|कितन|कौन|बताइ|बताएं|कैसे|मुझे|चाहिए|है", q)
+            or (
+                words
+                and re.search(r"कब|बताओ|करो|करना|दीजिए|कीजिए|\b(?:block|freeze)\b", q)
+            )
         ):
             return selected
         if words and (
