@@ -1,5 +1,7 @@
 # Requirement coverage
 
+[12-accuracy](reports/12-accuracy.md) covers T2–T3, T5–T6, M2–M3, M6, TC1–TC2, TC8, G1/G3/G5 and E2/D5 with [SIMULATED clarification, fee and recovery tests](../tests/test_accuracy.py), [offline replay](../scripts/benchmark/accuracy.py) and [normal, simple, regional and retry evidence](reports/12-accuracy-replay.json). Independent semantic and speech evaluation remain open.
+
 [12-recovery](reports/12-recovery.md) covers T1–T2, T5–T6, M1–M5, J2–J3 and G2/G4/G5 with [synthetic speech, refusal, consent and keypad replays](../tests/test_recovery.py), [recognition retries](../tests/test_recognition_retry.py), [SIMULATED account checks](../tests/test_caller.py) and [banking regressions](../tests/test_banking.py). Real microphone capture remains unverified.
 
 [12-banking](reports/12-banking.md) covers T4–T6, M2–M6, G4, TC4.07, MTC.02 and TC6.04 with [SIMULATED cancellation, confirmation replay, seeded transaction checks and Accounts handoff](../tests/test_banking.py), [before and after traces](reports/12-banking-replay.json) and [calendar and cancellation checks](../tests/test_organiser_cases.py).

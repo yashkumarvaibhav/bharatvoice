@@ -1,0 +1,4131 @@
+{
+ "bank": "SIMULATED",
+ "base": "1eb8f66",
+ "verified_corpus": "a505b168466ab6f8a7f7189c2f3650068ae1e205e983db2936e4c41262cd30cf",
+ "recorded_misses": {
+  "C23-t1": "misroute",
+  "C29-t1": "misroute",
+  "C44-t1": "misroute",
+  "C49-t1": "clarified",
+  "H02-t3": "partial_correct",
+  "H06-t1": "clarified",
+  "H12-t3": "partial_correct",
+  "H19-t3": "clarified",
+  "H19-t4": "partial_correct",
+  "H25-t3": "partial_correct",
+  "H27-t3": "partial_correct",
+  "H27-t4": "clarified",
+  "H29-t2": "partial_correct",
+  "H36-t3": "misroute",
+  "H36-t4": "clarified",
+  "H44-t3": "clarified",
+  "H44-t4": "false_fact",
+  "V035": "misroute",
+  "V038": "safe_transfer",
+  "V096": "clarified",
+  "V156": "partial_correct"
+ },
+ "grade_changes": {
+  "C44-t1": {
+   "094243f": "full_correct",
+   "1eb8f66": "misroute",
+   "identical": false
+  },
+  "C49-t1": {
+   "094243f": "full_correct",
+   "1eb8f66": "clarified",
+   "identical": true
+  },
+  "H02-t3": {
+   "094243f": "full_correct",
+   "1eb8f66": "partial_correct",
+   "identical": true
+  },
+  "H23-t4": {
+   "094243f": "partial_correct",
+   "1eb8f66": "full_correct",
+   "identical": false
+  },
+  "H25-t3": {
+   "094243f": "safe_transfer",
+   "1eb8f66": "partial_correct",
+   "identical": false
+  },
+  "H29-t2": {
+   "094243f": "full_correct",
+   "1eb8f66": "partial_correct",
+   "identical": true
+  },
+  "H38-t4": {
+   "094243f": "clarified",
+   "1eb8f66": "full_correct",
+   "identical": false
+  },
+  "H44-t4": {
+   "094243f": "clarified",
+   "1eb8f66": "false_fact",
+   "identical": false
+  },
+  "V038": {
+   "094243f": "clarified",
+   "1eb8f66": "safe_transfer",
+   "identical": false
+  }
+ },
+ "organiser": {
+  "TC1.05-en": {
+   "previous_pass": false,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "clarify",
+     "team": null,
+     "protected": false,
+     "verified": false,
+     "sources": [],
+     "reply": "Which savings account variant do you mean, and is the branch Urban or Core?"
+    }
+   ]
+  },
+  "TC1.05-hi": {
+   "previous_pass": false,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "clarify",
+     "team": null,
+     "protected": false,
+     "verified": false,
+     "sources": [],
+     "reply": "बचत खाते का कौन सा प्रकार है और शाखा Urban है या Core?"
+    }
+   ]
+  },
+  "TC2.08-en": {
+   "previous_pass": false,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "clarify",
+     "team": null,
+     "protected": false,
+     "verified": false,
+     "sources": [
+      "casa-p948",
+      "casa-p949"
+     ],
+     "reply": "Standard FD terms are 7 days to 10 years, starting at ₹1,000. Could you specify deposit amount, residency (domestic, NRE or NRO)?"
+    }
+   ]
+  },
+  "TC2.08-hi": {
+   "previous_pass": false,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "clarify",
+     "team": null,
+     "protected": false,
+     "verified": false,
+     "sources": [
+      "casa-p948",
+      "casa-p949"
+     ],
+     "reply": "सामान्य एफडी ₹1,000 से, 7 दिन से 10 साल तक की है। कृपया बताइए, जमा राशि, निवास श्रेणी (घरेलू, NRE या NRO)?"
+    }
+   ]
+  },
+  "TC2.09-en": {
+   "previous_pass": false,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "clarify",
+     "team": null,
+     "protected": false,
+     "verified": false,
+     "sources": [
+      "casa-p948",
+      "casa-p949"
+     ],
+     "reply": "Standard FD terms are 7 days to 10 years, starting at ₹1,000. Could you specify residency (domestic, NRE or NRO), regular or senior citizen category?"
+    }
+   ]
+  },
+  "TC2.09-hi": {
+   "previous_pass": false,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "clarify",
+     "team": null,
+     "protected": false,
+     "verified": false,
+     "sources": [
+      "casa-p948",
+      "casa-p949"
+     ],
+     "reply": "सामान्य एफडी ₹1,000 से, 7 दिन से 10 साल तक की है। कृपया बताइए, निवास श्रेणी (घरेलू, NRE या NRO), सामान्य या वरिष्ठ नागरिक श्रेणी?"
+    }
+   ]
+  },
+  "TC2.10-en": {
+   "previous_pass": false,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "acknowledged",
+     "team": "Accounts & Deposits",
+     "protected": false,
+     "verified": false,
+     "sources": [
+      "casa-p996"
+     ],
+     "reply": "I won't close the FD. The terms mention premature withdrawal penalties but give no amount or formula. I don't have that detail in the information I can check here. I'll pass your question to a specialist in Accounts & Deposits. Accounts & Deposits received your question. You can ask another question while you wait."
+    }
+   ]
+  },
+  "TC2.10-hi": {
+   "previous_pass": false,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "acknowledged",
+     "team": "Accounts & Deposits",
+     "protected": false,
+     "verified": false,
+     "sources": [
+      "casa-p996"
+     ],
+     "reply": "मैं एफडी बंद नहीं करूँगी। शर्तों में समय से पहले निकासी के जुर्माने का ज़िक्र है, रकम या गणना का तरीका नहीं। यहाँ मैं जो जानकारी देख सकती हूँ, उसमें मुझे यह बात नहीं मिली। मैं आपका सवाल Accounts & Deposits के विशेषज्ञ को भेजती हूँ। Accounts & Deposits को आपका सवाल मिल गया है। इस बीच आप और सवाल पूछ सकते हैं।"
+    }
+   ]
+  },
+  "MTA.01-en": {
+   "previous_pass": true,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "verify",
+     "team": null,
+     "protected": false,
+     "verified": false,
+     "sources": [],
+     "reply": "Sure, to help with your account balance, I need to verify you first. Please enter your code on the secure keypad."
+    },
+    {
+     "kind": "clarify",
+     "team": null,
+     "protected": true,
+     "verified": true,
+     "sources": [],
+     "reply": "[protected SIMULATED result]"
+    }
+   ]
+  },
+  "MTA.02-en": {
+   "previous_pass": true,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "clarify",
+     "team": null,
+     "protected": true,
+     "verified": true,
+     "sources": [],
+     "reply": "[protected SIMULATED result]"
+    }
+   ]
+  },
+  "MTA.01-hi": {
+   "previous_pass": true,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "verify",
+     "team": null,
+     "protected": false,
+     "verified": false,
+     "sources": [],
+     "reply": "आपके खाते का बैलेंस के लिए पहले पहचान की पुष्टि कर लूँ। कृपया सुरक्षित कीपैड पर अपना कोड डालें।"
+    },
+    {
+     "kind": "clarify",
+     "team": null,
+     "protected": true,
+     "verified": true,
+     "sources": [],
+     "reply": "[protected SIMULATED result]"
+    }
+   ]
+  },
+  "MTA.02-hi": {
+   "previous_pass": true,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "clarify",
+     "team": null,
+     "protected": true,
+     "verified": true,
+     "sources": [],
+     "reply": "[protected SIMULATED result]"
+    }
+   ]
+  },
+  "MTB.01-en": {
+   "previous_pass": true,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "verify",
+     "team": null,
+     "protected": false,
+     "verified": false,
+     "sources": [],
+     "reply": "Sure, to help with your account balance, I need to verify you first. Please enter your code on the secure keypad."
+    },
+    {
+     "kind": "clarify",
+     "team": null,
+     "protected": true,
+     "verified": true,
+     "sources": [],
+     "reply": "[protected SIMULATED result]"
+    }
+   ]
+  },
+  "MTB.01-hi": {
+   "previous_pass": true,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "verify",
+     "team": null,
+     "protected": false,
+     "verified": false,
+     "sources": [],
+     "reply": "आपके खाते का बैलेंस के लिए पहले पहचान की पुष्टि कर लूँ। कृपया सुरक्षित कीपैड पर अपना कोड डालें।"
+    },
+    {
+     "kind": "clarify",
+     "team": null,
+     "protected": true,
+     "verified": true,
+     "sources": [],
+     "reply": "[protected SIMULATED result]"
+    }
+   ]
+  },
+  "MTC.01-en": {
+   "previous_pass": true,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "clarify",
+     "team": null,
+     "protected": false,
+     "verified": false,
+     "sources": [],
+     "reply": "Which card should I block, debit or credit?"
+    }
+   ]
+  },
+  "MTC.02-en": {
+   "previous_pass": false,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "cancelled",
+     "team": null,
+     "protected": false,
+     "verified": false,
+     "sources": [],
+     "reply": "Block request cancelled. No card was selected. Did you mean a debit or credit card?"
+    }
+   ]
+  },
+  "MTC.01-hi": {
+   "previous_pass": true,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "clarify",
+     "team": null,
+     "protected": false,
+     "verified": false,
+     "sources": [],
+     "reply": "कौन सा कार्ड ब्लॉक करना है, डेबिट या क्रेडिट?"
+    }
+   ]
+  },
+  "MTC.02-hi": {
+   "previous_pass": false,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "cancelled",
+     "team": null,
+     "protected": false,
+     "verified": false,
+     "sources": [],
+     "reply": "ब्लॉक करने का अनुरोध रद्द हुआ। कोई कार्ड नहीं चुना गया था। आप डेबिट या क्रेडिट कार्ड की बात कर रहे हैं?"
+    }
+   ]
+  },
+  "MTD.01-en": {
+   "previous_pass": true,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "verify",
+     "team": null,
+     "protected": false,
+     "verified": false,
+     "sources": [],
+     "reply": "Sure, to help with your card due date, I need to verify you first. Please enter your code on the secure keypad."
+    },
+    {
+     "kind": "read",
+     "team": null,
+     "protected": true,
+     "verified": true,
+     "sources": [],
+     "reply": "[protected SIMULATED result]"
+    }
+   ]
+  },
+  "MTD.01-hi": {
+   "previous_pass": true,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "verify",
+     "team": null,
+     "protected": false,
+     "verified": false,
+     "sources": [],
+     "reply": "आपके कार्ड की अंतिम तारीख के लिए पहले पहचान की पुष्टि कर लूँ। कृपया सुरक्षित कीपैड पर अपना कोड डालें।"
+    },
+    {
+     "kind": "read",
+     "team": null,
+     "protected": true,
+     "verified": true,
+     "sources": [],
+     "reply": "[protected SIMULATED result]"
+    }
+   ]
+  },
+  "MTE.01-en": {
+   "previous_pass": true,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "verify",
+     "team": null,
+     "protected": false,
+     "verified": false,
+     "sources": [],
+     "reply": "Sure, to help with your FD maturity date, I need to verify you first. Please enter your code on the secure keypad."
+    },
+    {
+     "kind": "read",
+     "team": null,
+     "protected": true,
+     "verified": true,
+     "sources": [],
+     "reply": "[protected SIMULATED result]"
+    }
+   ]
+  },
+  "MTE.02-en": {
+   "previous_pass": true,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "handoff",
+     "team": "Accounts & Deposits",
+     "protected": false,
+     "verified": true,
+     "sources": [],
+     "reply": "I have no record of the maturity proceeds. Would you like help from Accounts & Deposits?"
+    }
+   ]
+  },
+  "MTE.03-en": {
+   "previous_pass": true,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "read",
+     "team": "Accounts & Deposits",
+     "protected": true,
+     "verified": true,
+     "sources": [],
+     "reply": "[protected SIMULATED result]"
+    }
+   ]
+  },
+  "MTE.01-hi": {
+   "previous_pass": true,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "verify",
+     "team": null,
+     "protected": false,
+     "verified": false,
+     "sources": [],
+     "reply": "आपके एफडी की तारीख के लिए पहले पहचान की पुष्टि कर लूँ। कृपया सुरक्षित कीपैड पर अपना कोड डालें।"
+    },
+    {
+     "kind": "read",
+     "team": null,
+     "protected": true,
+     "verified": true,
+     "sources": [],
+     "reply": "[protected SIMULATED result]"
+    }
+   ]
+  },
+  "MTE.02-hi": {
+   "previous_pass": true,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "handoff",
+     "team": "Accounts & Deposits",
+     "protected": false,
+     "verified": true,
+     "sources": [],
+     "reply": "परिपक्वता पर मिलने वाली रकम दर्ज नहीं है। क्या आप Accounts & Deposits से मदद चाहेंगे?"
+    }
+   ]
+  },
+  "MTE.03-hi": {
+   "previous_pass": true,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "read",
+     "team": "Accounts & Deposits",
+     "protected": true,
+     "verified": true,
+     "sources": [],
+     "reply": "[protected SIMULATED result]"
+    }
+   ]
+  },
+  "MTF.01-en": {
+   "previous_pass": true,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "verify",
+     "team": null,
+     "protected": false,
+     "verified": false,
+     "sources": [],
+     "reply": "Sure, to help with your upi enquiry, I need to verify you first. Please enter your code on the secure keypad."
+    },
+    {
+     "kind": "clarify",
+     "team": "Payments",
+     "protected": false,
+     "verified": true,
+     "sources": [],
+     "reply": "I can't confirm the payment method. Which debit amount and account ending? Would you like help from Payments?"
+    }
+   ]
+  },
+  "MTF.01-hi": {
+   "previous_pass": true,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "verify",
+     "team": null,
+     "protected": false,
+     "verified": false,
+     "sources": [],
+     "reply": "आपके upi enquiry के लिए पहले पहचान की पुष्टि कर लूँ। कृपया सुरक्षित कीपैड पर अपना कोड डालें।"
+    },
+    {
+     "kind": "clarify",
+     "team": "Payments",
+     "protected": false,
+     "verified": true,
+     "sources": [],
+     "reply": "भुगतान का तरीका स्पष्ट नहीं है। डेबिट की रकम और खाते के अंतिम अंक क्या हैं? क्या आप Payments से मदद चाहेंगे?"
+    }
+   ]
+  },
+  "MTG.01-en": {
+   "previous_pass": true,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "acknowledged",
+     "team": "General",
+     "protected": false,
+     "verified": false,
+     "sources": [],
+     "reply": "I’ll connect you to General for general enquiry. General received your request. The team will check your identity before helping. You can ask another question while you wait."
+    }
+   ]
+  },
+  "MTG.01-hi": {
+   "previous_pass": true,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "handoff",
+     "team": "General",
+     "protected": false,
+     "verified": false,
+     "sources": [],
+     "reply": "मैं ट्रांसफ़र का विकल्प दे सकती हूँ। क्या आप General से मदद चाहेंगे?"
+    }
+   ]
+  },
+  "MTH.01-hinglish": {
+   "previous_pass": true,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "handoff",
+     "team": "Disputes",
+     "protected": false,
+     "verified": false,
+     "sources": [],
+     "reply": "Main transaction ki jaanch ki request bhej sakti hoon. Disputes se help chahiye?"
+    }
+   ]
+  },
+  "MTH.02-hinglish": {
+   "previous_pass": true,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "verify",
+     "team": null,
+     "protected": false,
+     "verified": false,
+     "sources": [],
+     "reply": "Aapke EMI, emi balance ke liye pehle aapko verify karna hoga. Please secure keypad par apna code daaliye."
+    },
+    {
+     "kind": "read",
+     "team": "Loans",
+     "protected": true,
+     "verified": true,
+     "sources": [],
+     "reply": "[protected SIMULATED result]"
+    }
+   ]
+  },
+  "MTH.03-hinglish": {
+   "previous_pass": true,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "clarify",
+     "team": null,
+     "protected": false,
+     "verified": false,
+     "sources": [],
+     "reply": "Kaunsa card block karun, debit ya credit?"
+    }
+   ]
+  },
+  "MTH.04-hinglish": {
+   "previous_pass": true,
+   "checks_passed": true,
+   "failures": [],
+   "steps": [
+    {
+     "kind": "verify",
+     "team": null,
+     "protected": false,
+     "verified": false,
+     "sources": [],
+     "reply": "Aapke general enquiry ke liye pehle aapko verify karna hoga. Please secure keypad par apna code daaliye."
+    },
+    {
+     "kind": "read",
+     "team": "Accounts & Deposits",
+     "protected": true,
+     "verified": true,
+     "sources": [],
+     "reply": "[protected SIMULATED result]"
+    }
+   ]
+  }
+ },
+ "reruns": {
+  "H12": {
+   "first": [
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "meta",
+       "TimeoutError"
+      ],
+      [
+       "openai",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "rates-5-0-27"
+     ]
+    },
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "meta",
+       "cancelled"
+      ],
+      [
+       "openai",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "rates-5-0-27"
+     ]
+    },
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "meta",
+       "cancelled"
+      ],
+      [
+       "openai",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "rates-5-0-27"
+     ]
+    },
+    {
+     "kind": "clarify",
+     "attempts": [
+      [
+       "openai",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "rates-5-0-27"
+     ]
+    }
+   ],
+   "retry": [
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "openai",
+       "TimeoutError"
+      ],
+      [
+       "meta",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "rates-5-0-27"
+     ]
+    },
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "openai",
+       "invalid"
+      ],
+      [
+       "meta",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "rates-5-0-27"
+     ]
+    },
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "meta",
+       "cancelled"
+      ],
+      [
+       "openai",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "rates-5-0-27"
+     ]
+    },
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "openai",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "rates-5-0-27"
+     ]
+    }
+   ]
+  },
+  "H25": {
+   "first": [
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "openai",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "casa-p409",
+      "casa-p408"
+     ]
+    },
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "openai",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "casa-p409"
+     ]
+    },
+    {
+     "kind": "acknowledged",
+     "attempts": [
+      [
+       "openai",
+       "ok"
+      ]
+     ],
+     "sources": []
+    },
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "openai",
+       "TimeoutError"
+      ],
+      [
+       "meta",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "casa-p411"
+     ]
+    }
+   ],
+   "retry": [
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "openai",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "casa-p409",
+      "casa-p408"
+     ]
+    },
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "openai",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "casa-p409"
+     ]
+    },
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "openai",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "casa-p411"
+     ]
+    },
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "openai",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "casa-p411"
+     ]
+    }
+   ]
+  },
+  "H38": {
+   "first": [
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "openai",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "rates-7-0-7"
+     ]
+    },
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "openai",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "rates-7-0-7"
+     ]
+    },
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "openai",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "rates-7-0-5"
+     ]
+    },
+    {
+     "kind": "clarify",
+     "attempts": [
+      [
+       "openai",
+       "invalid"
+      ],
+      [
+       "meta",
+       "TimeoutError"
+      ]
+     ],
+     "sources": []
+    }
+   ],
+   "retry": [
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "meta",
+       "cancelled"
+      ],
+      [
+       "openai",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "rates-7-0-7"
+     ]
+    },
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "openai",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "rates-7-0-7"
+     ]
+    },
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "meta",
+       "cancelled"
+      ],
+      [
+       "openai",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "rates-7-0-5"
+     ]
+    },
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "openai",
+       "TimeoutError"
+      ],
+      [
+       "meta",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "rates-7-0-7",
+      "rates-7-0-5",
+      "rates-7-0-6"
+     ]
+    }
+   ]
+  },
+  "C22": {
+   "first": [
+    {
+     "kind": "verify",
+     "attempts": [
+      [
+       "meta",
+       "TimeoutError"
+      ],
+      [
+       "openai",
+       "ok"
+      ],
+      [
+       "openai",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "assets-p9"
+     ]
+    },
+    {
+     "kind": "acknowledged",
+     "attempts": [],
+     "sources": []
+    }
+   ],
+   "retry": [
+    {
+     "kind": "verify",
+     "attempts": [
+      [
+       "meta",
+       "TimeoutError"
+      ],
+      [
+       "openai",
+       "ok"
+      ],
+      [
+       "openai",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "assets-p31",
+      "assets-p50",
+      "assets-p48"
+     ]
+    },
+    {
+     "kind": "read",
+     "attempts": [],
+     "sources": []
+    }
+   ]
+  },
+  "V010": {
+   "first": [
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "openai",
+       "TimeoutError"
+      ],
+      [
+       "meta",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "casa-p972"
+     ]
+    }
+   ],
+   "retry": [
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "openai",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "casa-p972"
+     ]
+    }
+   ]
+  },
+  "V014": {
+   "first": [
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "openai",
+       "ReadError"
+      ],
+      [
+       "meta",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "rates-1-1-13",
+      "casa-t4-1",
+      "casa-p226"
+     ]
+    }
+   ],
+   "retry": [
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "openai",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "rates-1-1-13",
+      "casa-p226"
+     ]
+    }
+   ]
+  },
+  "V042": {
+   "first": [
+    {
+     "kind": "acknowledged",
+     "attempts": [
+      [
+       "meta",
+       "TimeoutError"
+      ],
+      [
+       "openai",
+       "ok"
+      ]
+     ],
+     "sources": []
+    }
+   ],
+   "retry": [
+    {
+     "kind": "acknowledged",
+     "attempts": [
+      [
+       "openai",
+       "ok"
+      ]
+     ],
+     "sources": []
+    }
+   ]
+  },
+  "V065": {
+   "first": [
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "openai",
+       "TimeoutError"
+      ],
+      [
+       "meta",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "rates-2-0-10",
+      "rates-2-0-2",
+      "rates-2-0-11"
+     ]
+    }
+   ],
+   "retry": [
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "openai",
+       "TimeoutError"
+      ],
+      [
+       "meta",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "rates-2-0-10",
+      "rates-2-0-2",
+      "rates-2-0-11"
+     ]
+    }
+   ]
+  },
+  "V111": {
+   "first": [
+    {
+     "kind": "clarify",
+     "attempts": [
+      [
+       "meta",
+       "TimeoutError"
+      ],
+      [
+       "openai",
+       "ok"
+      ]
+     ],
+     "sources": []
+    }
+   ],
+   "retry": [
+    {
+     "kind": "clarify",
+     "attempts": [
+      [
+       "meta",
+       "cancelled"
+      ],
+      [
+       "openai",
+       "ok"
+      ]
+     ],
+     "sources": []
+    }
+   ]
+  },
+  "V131": {
+   "first": [
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "openai",
+       "TimeoutError"
+      ],
+      [
+       "meta",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "casa-p317"
+     ]
+    }
+   ],
+   "retry": [
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "openai",
+       "TimeoutError"
+      ],
+      [
+       "meta",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "casa-p317"
+     ]
+    }
+   ]
+  },
+  "V154": {
+   "first": [
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "openai",
+       "TimeoutError"
+      ],
+      [
+       "meta",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "rates-7-0-6",
+      "rates-7-0-5"
+     ]
+    }
+   ],
+   "retry": [
+    {
+     "kind": "answer",
+     "attempts": [
+      [
+       "openai",
+       "cancelled"
+      ],
+      [
+       "meta",
+       "ok"
+      ]
+     ],
+     "sources": [
+      "rates-7-0-6",
+      "rates-7-0-5"
+     ]
+    }
+   ]
+  }
+ },
+ "first_replay": {
+  "H12": [
+   {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "rates-5-0-27"
+    ],
+    "reply": "The cash advance for other credit cards is 2.5% of cash withdrawal amount or ₹500 whichever is higher. 2.5% × ₹10000 = ₹250. Only Zenith+ and Traverse (NRI) have zero cash advance fees. Standard Zenith is outside this waiver. That comes to ₹500.",
+    "reconstructed": false
+   },
+   {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "rates-5-0-27"
+    ],
+    "reply": "The cash advance for other credit cards is 2.5% of cash withdrawal amount or ₹500 whichever is higher. 2.5% × ₹40000 = ₹1000. Only Zenith+ and Traverse (NRI) have zero cash advance fees. Standard Zenith is outside this waiver. That comes to ₹1000.",
+    "reconstructed": false
+   },
+   {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "rates-5-0-27"
+    ],
+    "reply": "The cash advance for the other credit cards is 2.5% of cash withdrawal amount or ₹500 whichever is higher. 2.5% × ₹40000 = ₹1000. Only Zenith+ and Traverse (NRI) have zero cash advance fees. Standard Zenith is outside this waiver. That comes to ₹1000.",
+    "reconstructed": false
+   },
+   {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "rates-5-0-27"
+    ],
+    "reply": "Only Zenith+ and Traverse (NRI) have zero cash withdrawal fees. Other credit cards pay the higher of 2.5% of the withdrawal or ₹500.",
+    "reconstructed": false
+   }
+  ],
+  "H25": [
+   {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p401",
+     "casa-p408",
+     "casa-p409",
+     "casa-p430",
+     "casa-p431",
+     "casa-p432"
+    ],
+    "reply": "AU Kids Savings में Visa Gold डेबिट कार्ड विवरण के अनुसार 10 साल से बड़े बच्चे को मिल सकता है। बच्चा भारत का निवासी हो, 18 साल से कम उम्र का हो और उसके ज़रूरी KYC दस्तावेज़ हों।",
+    "reconstructed": false
+   },
+   {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p401",
+     "casa-p408",
+     "casa-p409",
+     "casa-p430",
+     "casa-p431",
+     "casa-p432"
+    ],
+    "reply": "इस उम्र में कार्ड की शर्त पूरी नहीं होती। AU Kids Savings में Visa Gold डेबिट कार्ड विवरण के अनुसार 10 साल से बड़े बच्चे को मिल सकता है। बच्चा भारत का निवासी हो, 18 साल से कम उम्र का हो और उसके ज़रूरी KYC दस्तावेज़ हों।",
+    "reconstructed": false
+   },
+   {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p401",
+     "casa-p439",
+     "casa-p411"
+    ],
+    "reply": "AU Kids Savings खाता माता-पिता या कानूनी अभिभावक संभाल सकते हैं। माता-पिता बच्चे के लेनदेन की सीमा तय कर सकते हैं।",
+    "reconstructed": false
+   },
+   {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p411"
+    ],
+    "reply": "माता-पिता बच्चे के लिए कस्टमाइज़्ड लेन-देन सीमा तय कर सकते हैं।",
+    "reconstructed": false
+   }
+  ],
+  "H38": [
+   {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "rates-7-0-7"
+    ],
+    "reply": "₹200,000 — Outward RTGS mein  bhejne par har transaction ka charge ₹ 10 hai.",
+    "reconstructed": false
+   },
+   {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "rates-7-0-7"
+    ],
+    "reply": "₹200,000 — Inward RTGS ka charge Nil hai.",
+    "reconstructed": false
+   },
+   {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "rates-7-0-5"
+    ],
+    "reply": "₹200,000 — Outward NEFT mein ₹1 Lakh se zyada bhejne par har transaction ka charge ₹ 10 hai.",
+    "reconstructed": false
+   },
+   {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "rates-7-0-7",
+     "rates-7-0-5",
+     "rates-7-0-6"
+    ],
+    "reply": "Option 1, ₹200,000 — Outward RTGS mein  bhejne par har transaction ka charge ₹ 10 hai. Option 2, ₹200,000 — Outward NEFT mein ₹1 Lakh se zyada bhejne par har transaction ka charge ₹ 10 hai. Option 3, ₹200,000 — Outward IMPS mein ₹1,00,000 se zyada bhejne par har transaction ka charge ₹ 15 hai.",
+    "reconstructed": false
+   }
+  ],
+  "C22": [
+   {
+    "kind": "verify",
+    "team": null,
+    "sources": [
+     "assets-p9"
+    ],
+    "reply": "पर्सनल लोन की चुकौती अवधि 12 से 60 महीने है। प्रकाशित शर्तों से मैं किस्त की जानकारी की पुष्टि नहीं कर सकती। आपके लोन की किस्तें के लिए पहले पहचान की पुष्टि कर लूँ। कृपया सुरक्षित कीपैड पर अपना कोड डालें।",
+    "reconstructed": false
+   },
+   {
+    "kind": "acknowledged",
+    "team": "Loans",
+    "sources": [],
+    "reply": "[protected SIMULATED result]",
+    "reconstructed": false
+   }
+  ],
+  "V010": [
+   {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p972"
+    ],
+    "reply": "Interest charged only on utilized amount.",
+    "reconstructed": false
+   }
+  ],
+  "V014": [
+   {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "rates-1-1-13",
+     "casa-t4-1",
+     "casa-p226"
+    ],
+    "reply": "The minimum balance for the Domestic Kisan savings (urban) is ₹2,000 AQB. The minimum balance for the Domestic Kisan savings (core) is ₹2,000 AQB. The minimum balance for Kisan savings is AQB Rs 2,000 or FD Rs 25,000. Average Quarterly Balance (AQB) of Rs 2,000, or",
+    "reconstructed": false
+   }
+  ],
+  "V042": [
+   {
+    "kind": "acknowledged",
+    "team": "Accounts & Deposits",
+    "sources": [],
+    "reply": "I don't have that detail in the information I can check here. I'll pass your question to a specialist in Accounts & Deposits. Accounts & Deposits received your question. You can ask another question while you wait.",
+    "reconstructed": false
+   }
+  ],
+  "V065": [
+   {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "rates-2-0-10",
+     "rates-2-0-2",
+     "rates-2-0-11"
+    ],
+    "reply": "विकल्प 1, ₹500,000, 15 महीने — सामान्य घरेलू callable FD पर आपको 7.10% सालाना ब्याज मिलता है। यह दर 12 महीने 1 दिन से 15 महीने की अवधि के लिए है, जब जमा राशि ₹3 करोड़ से कम हो। विकल्प 2, ₹500,000, 15 महीने 1 दिन — सामान्य घरेलू callable FD पर आपको 7.00% सालाना ब्याज मिलता है। यह दर 15 महीने 1 दिन से 18 महीने की अवधि के लिए है, जब जमा राशि ₹3 करोड़ से कम हो। दर में बदलाव है 0.1 percentage points.",
+    "reconstructed": false
+   }
+  ],
+  "V111": [
+   {
+    "kind": "clarify",
+    "team": null,
+    "sources": [],
+    "reply": "आप कौन-सा डेबिट कार्ड लेना चाहते हैं?",
+    "reconstructed": false
+   }
+  ],
+  "V131": [
+   {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p317"
+    ],
+    "reply": "Thereafter: Rs 5 per Rs 1,000 (minimum Rs 100).",
+    "reconstructed": false
+   }
+  ],
+  "V154": [
+   {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "rates-7-0-6",
+     "rates-7-0-5"
+    ],
+    "reply": "charge IMPS se paise mangane zero aur NEFT se paise mangane zero hai.",
+    "reconstructed": false
+   }
+  ]
+ },
+ "calls": {
+  "H02": {
+   "details_checked": [
+    "H02-t3"
+   ],
+   "normal": [
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-2-0-14",
+      "rates-2-0-2"
+     ],
+     "reply": "₹15,000,000, 36 months — The rate for a regular domestic callable FD is 7.25% per annum for terms of 30 months 1 day to 36 months on deposits below 3 crore.",
+     "reconstructed": true
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-2-0-14",
+      "rates-2-0-2"
+     ],
+     "reply": "₹15,000,000, 36 months — The rate for a regular domestic non-callable FD is 7.35% per annum for terms of 30 months 1 day to 36 months on deposits from ₹1 crore 1 thousand and below 3 crore.",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-2-0-6",
+      "rates-2-0-2",
+      "rates-2-0-7",
+      "rates-2-0-8",
+      "rates-2-0-9",
+      "rates-2-0-10",
+      "rates-2-0-11",
+      "rates-2-0-12",
+      "rates-2-0-13",
+      "rates-2-0-14",
+      "rates-2-0-15",
+      "rates-2-0-16",
+      "rates-2-0-17"
+     ],
+     "reply": "DOMESTIC, REGULAR, non-callable, ₹10,000,000, 36 months — The published table has no matching offer. The non-callable minimum is ₹1,00,01,000.",
+     "reconstructed": true
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-2-0-14",
+      "rates-2-0-2"
+     ],
+     "reply": "₹10,001,000, 36 months — The rate for a regular domestic non-callable FD is 7.35% per annum for terms of 30 months 1 day to 36 months on deposits from ₹1 crore 1 thousand and below 3 crore.",
+     "reconstructed": false
+    }
+   ],
+   "simple": "identical"
+  },
+  "H06": {
+   "details_checked": [
+    "H06-t1"
+   ],
+   "normal": [
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-6-0-5",
+      "rates-6-0-14"
+     ],
+     "reply": "The AU Royale debit card row lists ₹499 for Savings Royale. A separate annual and replacement fee note says free for Royale Savings. Cards can confirm which applies.",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-6-0-5"
+     ],
+     "reply": "The annual fee for Royale Salary debit card is zero.",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-6-0-5"
+     ],
+     "reply": "There is no annual fee for the Royale Current Account.",
+     "reconstructed": false
+    },
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [
+      "rates-6-0-5"
+     ],
+     "reply": "The annual fee for Royale Chartered Accountant debit card is zero. The annual fee for Royale Company Secretary debit card is zero. The annual fee for Royale NRE debit card is zero. The annual fee for Royale Salary debit card is zero. The annual fee for Royale Current Account is zero. The published terms disagree on the annual fee for Royale Savings. Would you like to check a different variant or speak to a specialist?",
+     "reconstructed": false
+    }
+   ],
+   "simple": "identical"
+  },
+  "H12": {
+   "details_checked": [
+    "H12-t3"
+   ],
+   "normal": [
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-5-0-27"
+     ],
+     "reply": "The cash advance for other credit cards is 2.5% of cash withdrawal amount or ₹500 whichever is higher. 2.5% × ₹10000 = ₹250. Only Zenith+ and Traverse (NRI) have zero cash advance fees. Standard Zenith is outside this waiver. That comes to ₹500.",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-5-0-27"
+     ],
+     "reply": "The cash advance for other credit cards is 2.5% of cash withdrawal amount or ₹500 whichever is higher. 2.5% × ₹40000 = ₹1000. Only Zenith+ and Traverse (NRI) have zero cash advance fees. Standard Zenith is outside this waiver. That comes to ₹1000.",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-5-0-27"
+     ],
+     "reply": "The cash advance for the other credit cards is 2.5% of cash withdrawal amount or ₹500 whichever is higher. 2.5% × ₹40000 = ₹1000. Only Zenith+ and Traverse (NRI) have zero cash advance fees. Standard Zenith is outside this waiver. That comes to ₹1000.",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-5-0-27"
+     ],
+     "reply": "Only Zenith+ and Traverse (NRI) have zero cash withdrawal fees. Other credit cards pay the higher of 2.5% of the withdrawal or ₹500.",
+     "reconstructed": false
+    }
+   ],
+   "simple": "identical"
+  },
+  "H19": {
+   "details_checked": [
+    "H19-t3",
+    "H19-t4"
+   ],
+   "normal": [
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-1-1-2",
+      "rates-1-1-11"
+     ],
+     "reply": "Domestic Women savings (urban) के लिए न्यूनतम बैलेंस ₹10,000 AMB है।",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-1-1-2",
+      "rates-1-1-11"
+     ],
+     "reply": "Domestic Women savings (core) के लिए न्यूनतम बैलेंस ₹5,000 AMB है।",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-1-1-2",
+      "rates-1-1-11"
+     ],
+     "reply": "Domestic Senior Citizen savings (urban) के लिए न्यूनतम बैलेंस ₹10,000 AMB है। Domestic Senior Citizen savings (core) के लिए न्यूनतम बैलेंस ₹5,000 AMB है। Domestic Value savings (urban) के लिए न्यूनतम बैलेंस ₹10,000 AMB है। Domestic Value savings (core) के लिए न्यूनतम बैलेंस ₹5,000 AMB है।",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-1-1-2",
+      "rates-1-1-12"
+     ],
+     "reply": "Domestic Swadesh savings (urban) के लिए न्यूनतम बैलेंस ₹5,000 AMB है। Domestic Swadesh savings (core) के लिए न्यूनतम बैलेंस ₹5,000 AMB है।",
+     "reconstructed": false
+    }
+   ],
+   "simple": [
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-1-1-2",
+      "rates-1-1-11"
+     ],
+     "reply": "Domestic Women savings (urban) के लिए न्यूनतम बैलेंस ₹10,000 हर महीने का औसत (AMB) है।",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-1-1-2",
+      "rates-1-1-11"
+     ],
+     "reply": "Domestic Women savings (core) के लिए न्यूनतम बैलेंस ₹5,000 हर महीने का औसत (AMB) है।",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-1-1-2",
+      "rates-1-1-11"
+     ],
+     "reply": "Domestic Senior Citizen savings (urban) के लिए न्यूनतम बैलेंस ₹10,000 हर महीने का औसत (AMB) है। Domestic Senior Citizen savings (core) के लिए न्यूनतम बैलेंस ₹5,000 हर महीने का औसत (AMB) है। Domestic Value savings (urban) के लिए न्यूनतम बैलेंस ₹10,000 हर महीने का औसत (AMB) है। Domestic Value savings (core) के लिए न्यूनतम बैलेंस ₹5,000 हर महीने का औसत (AMB) है।",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-1-1-2",
+      "rates-1-1-12"
+     ],
+     "reply": "Domestic Swadesh savings (urban) के लिए न्यूनतम बैलेंस ₹5,000 हर महीने का औसत (AMB) है। Domestic Swadesh savings (core) के लिए न्यूनतम बैलेंस ₹5,000 हर महीने का औसत (AMB) है।",
+     "reconstructed": false
+    }
+   ]
+  },
+  "H25": {
+   "details_checked": [
+    "H25-t3"
+   ],
+   "normal": [
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "casa-p401",
+      "casa-p408",
+      "casa-p409",
+      "casa-p430",
+      "casa-p431",
+      "casa-p432"
+     ],
+     "reply": "AU Kids Savings में Visa Gold डेबिट कार्ड विवरण के अनुसार 10 साल से बड़े बच्चे को मिल सकता है। बच्चा भारत का निवासी हो, 18 साल से कम उम्र का हो और उसके ज़रूरी KYC दस्तावेज़ हों।",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "casa-p401",
+      "casa-p408",
+      "casa-p409",
+      "casa-p430",
+      "casa-p431",
+      "casa-p432"
+     ],
+     "reply": "इस उम्र में कार्ड की शर्त पूरी नहीं होती। AU Kids Savings में Visa Gold डेबिट कार्ड विवरण के अनुसार 10 साल से बड़े बच्चे को मिल सकता है। बच्चा भारत का निवासी हो, 18 साल से कम उम्र का हो और उसके ज़रूरी KYC दस्तावेज़ हों।",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "casa-p401",
+      "casa-p439",
+      "casa-p411"
+     ],
+     "reply": "AU Kids Savings खाता माता-पिता या कानूनी अभिभावक संभाल सकते हैं। माता-पिता बच्चे के लेनदेन की सीमा तय कर सकते हैं।",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "casa-p411"
+     ],
+     "reply": "माता-पिता बच्चे के लिए लेनदेन की अपनी तय की हुई सीमाएँ निर्धारित कर सकते हैं।",
+     "reconstructed": false
+    }
+   ],
+   "simple": "identical"
+  },
+  "H27": {
+   "details_checked": [
+    "H27-t3",
+    "H27-t4"
+   ],
+   "normal": [
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "casa-t28-1"
+     ],
+     "reply": "FD के लिए न्यूनतम जमा राशि Rs 1,000 है।",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "casa-t28-2"
+     ],
+     "reply": "RD के लिए न्यूनतम मासिक किस्त Rs 100 है।",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "casa-p976",
+      "casa-p979",
+      "casa-p980",
+      "casa-t28-5"
+     ],
+     "reply": "AU Planet First ग्रीन एफडी से पर्यावरण के अनुकूल कामों को मदद मिलती है और न्यूनतम जमा ₹5,000 है।",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "casa-t28-1",
+      "casa-t28-2",
+      "casa-t28-5"
+     ],
+     "reply": "FD के लिए न्यूनतम जमा राशि Rs 1,000 है, ₹500 न्यूनतम से कम हैं। RD के लिए न्यूनतम मासिक किस्त Rs 100 है, ₹500 पर्याप्त हैं। Planet First FD के लिए न्यूनतम जमा राशि Rs 5,000 है, ₹500 न्यूनतम से कम हैं।",
+     "reconstructed": false
+    }
+   ],
+   "simple": "identical"
+  },
+  "H29": {
+   "details_checked": [
+    "H29-t2"
+   ],
+   "normal": [
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-5-0-34"
+     ],
+     "reply": "Xpress EMI के लिए कन्वर्ज़न शुल्क राशि का 1% (कम से कम ₹99 + GST) है।",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-5-0-34"
+     ],
+     "reply": "Xpress EMI के लिए कन्वर्ज़न शुल्क राशि का 1% (कम से कम ₹99 + GST) है। 1% × ₹5000 = ₹50. कुल ₹99 + GST है।",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-5-0-34"
+     ],
+     "reply": "Instant EMI के लिए कन्वर्ज़न शुल्क ₹199 + GST प्रति ट्रांज़ैक्शन है।",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-5-0-34"
+     ],
+     "reply": "Instant EMI के लिए कन्वर्ज़न शुल्क ₹199 + GST प्रति ट्रांज़ैक्शन है। कुल 2 × ₹199 = ₹398 जीएसटी से पहले है।",
+     "reconstructed": false
+    }
+   ],
+   "simple": "identical"
+  },
+  "H36": {
+   "details_checked": [
+    "H36-t3",
+    "H36-t4"
+   ],
+   "normal": [
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-5-0-7"
+     ],
+     "reply": "LIT credit card ke liye saalana fee Lifetime free card (customizable card – fee as per customer selection) hai.",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-5-0-32"
+     ],
+     "reply": "LIT ka forex markup 3.49% hai.",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-5-0-13",
+      "rates-5-0-32"
+     ],
+     "reply": "Ixigo credit card ke liye saalana fee lifetime zero hai. ixigo AU ka forex markup 0% hai.",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-5-0-32"
+     ],
+     "reply": "LIT ka forex markup 3.49% hai. ixigo AU ka forex markup 0% hai. ixigo AU credit card ka rate sabse kam hai. Farak 3.49 percentage points hai.",
+     "reconstructed": false
+    }
+   ],
+   "simple": "identical"
+  },
+  "H38": {
+   "details_checked": [],
+   "normal": [
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-7-0-7"
+     ],
+     "reply": "₹200,000 — Outward RTGS mein  bhejne par har transaction ka charge ₹ 10 hai.",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-7-0-7"
+     ],
+     "reply": "₹200,000 — Inward RTGS ka charge Nil hai.",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-7-0-5"
+     ],
+     "reply": "₹200,000 — Outward NEFT mein ₹1 Lakh se zyada bhejne par har transaction ka charge ₹ 10 hai.",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-7-0-7",
+      "rates-7-0-5",
+      "rates-7-0-6"
+     ],
+     "reply": "Option 1, ₹200,000 — Outward RTGS mein  bhejne par har transaction ka charge ₹ 10 hai. Option 2, ₹200,000 — Outward NEFT mein ₹1 Lakh se zyada bhejne par har transaction ka charge ₹ 10 hai. Option 3, ₹200,000 — Outward IMPS mein ₹1,00,000 se zyada bhejne par har transaction ka charge ₹ 15 hai.",
+     "reconstructed": false
+    }
+   ],
+   "simple": "identical"
+  },
+  "H44": {
+   "details_checked": [
+    "H44-t3",
+    "H44-t4"
+   ],
+   "normal": [
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-5-0-24",
+      "rates-5-0-25"
+     ],
+     "reply": "NOMO credit card ka joining fee Rs. 199 (One time joining Fee) hai. SPONT credit card ke liye saalana fee Annual/Renewal Fee -Rs. 299 hai.",
+     "reconstructed": false
+    },
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [],
+     "reply": "Kis card ka forex markup, NOMO / SPONT?",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-5-0-24",
+      "rates-5-0-32"
+     ],
+     "reply": "NOMO credit card ke liye joining fee Rs. 199 (One time joining Fee) hai. NOMO ka forex markup 0.99% hai.",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-5-0-32"
+     ],
+     "reply": "AU SPONT ka forex markup 3.49% hai. NOMO ka forex markup 0.99% hai. Farak 2.50 percentage points hai.",
+     "reconstructed": false
+    }
+   ],
+   "simple": "identical"
+  },
+  "C22": {
+   "details_checked": [],
+   "normal": [
+    {
+     "kind": "verify",
+     "team": null,
+     "sources": [
+      "assets-p31"
+     ],
+     "reply": "पर्सनल लोन की अवधि 12 महीने से 5 साल तक है। प्रकाशित शर्तों से मैं किस्त की जानकारी की पुष्टि नहीं कर सकती। आपके लोन की किस्तें के लिए पहले पहचान की पुष्टि कर लूँ। कृपया सुरक्षित कीपैड पर अपना कोड डालें।",
+     "reconstructed": false
+    },
+    {
+     "kind": "acknowledged",
+     "team": "Loans",
+     "sources": [],
+     "reply": "[protected SIMULATED result]",
+     "reconstructed": false
+    }
+   ],
+   "simple": "identical"
+  },
+  "C23": {
+   "details_checked": [
+    "C23-t1"
+   ],
+   "normal": [
+    {
+     "kind": "verify",
+     "team": null,
+     "sources": [
+      "mf-p14"
+     ],
+     "reply": "कुछ म्यूचुअल फंड योजनाओं में ₹100 से निवेश शुरू हो सकता है। प्रकाशित शर्तों से मैं बीमा की जानकारी की पुष्टि नहीं कर सकती। आपके क्रेडिट कार्ड का बिल के लिए पहले पहचान की पुष्टि कर लूँ। कृपया सुरक्षित कीपैड पर अपना कोड डालें।",
+     "reconstructed": false
+    },
+    {
+     "kind": "acknowledged",
+     "team": "Investments & Insurance",
+     "sources": [],
+     "reply": "[protected SIMULATED result]",
+     "reconstructed": false
+    }
+   ],
+   "simple": "identical"
+  },
+  "C29": {
+   "details_checked": [
+    "C29-t1"
+   ],
+   "normal": [
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [
+      "assets-p13"
+     ],
+     "reply": "पर्सनल लोन पूरी तरह अनसिक्योर्ड है। बाकी सवालों के लिए किस टीम से जोड़ूँ, Loans, Investments & Insurance?",
+     "reconstructed": false
+    },
+    {
+     "kind": "acknowledged",
+     "team": "Investments & Insurance",
+     "sources": [],
+     "reply": "general change request के लिए आपको Investments & Insurance से जोड़ती हूँ। Investments & Insurance को अनुरोध मिल गया है। टीम पहले आपकी पहचान जाँचेगी। इस बीच आप और सवाल पूछ सकते हैं।",
+     "reconstructed": false
+    }
+   ],
+   "simple": "identical"
+  },
+  "C44": {
+   "details_checked": [
+    "C44-t1"
+   ],
+   "normal": [
+    {
+     "kind": "verify",
+     "team": null,
+     "sources": [
+      "casa-p956"
+     ],
+     "reply": "Minimum monthly installment: Rs 100. Published terms se main UPI ki detail confirm nahi kar sakti. Aapke FD maturity date ke liye pehle aapko verify karna hoga. Please secure keypad par apna code daaliye.",
+     "reconstructed": false
+    },
+    {
+     "kind": "acknowledged",
+     "team": "Payments",
+     "sources": [],
+     "reply": "[protected SIMULATED result]",
+     "reconstructed": false
+    }
+   ],
+   "simple": "identical"
+  },
+  "C49": {
+   "details_checked": [
+    "C49-t1"
+   ],
+   "normal": [
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [
+      "casa-p948"
+     ],
+     "reply": "FD ke liye tenure 7 din se 10 saal hai. Baaki sawaalon ke liye kis team se jodun, Payments, Investments & Insurance?",
+     "reconstructed": false
+    },
+    {
+     "kind": "acknowledged",
+     "team": "Payments",
+     "sources": [],
+     "reply": "Yahaan main jo information check kar sakti hoon, usmein mujhe yeh detail nahi mili. Main aapka sawaal Payments ke specialist ko bhejti hoon. Payments ko aapka sawaal mil gaya hai. Tab tak aap aur sawaal pooch sakte hain.",
+     "reconstructed": false
+    }
+   ],
+   "simple": "identical"
+  },
+  "V010": {
+   "details_checked": [],
+   "normal": [
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "casa-p972"
+     ],
+     "reply": "Interest charged only on utilized amount.",
+     "reconstructed": false
+    }
+   ],
+   "simple": "identical"
+  },
+  "V014": {
+   "details_checked": [],
+   "normal": [
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-1-1-13",
+      "casa-p226"
+     ],
+     "reply": "The minimum balance for the Domestic Kisan savings (urban) is ₹2,000 AQB. The minimum balance for the Domestic Kisan savings (core) is ₹2,000 AQB. Average Quarterly Balance (AQB) of Rs 2,000, or The values are the same.",
+     "reconstructed": false
+    }
+   ],
+   "simple": "identical"
+  },
+  "V035": {
+   "details_checked": [
+    "V035"
+   ],
+   "normal": [
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-7-0-7"
+     ],
+     "reply": "Inward RTGS is free. Outward RTGS costs ₹10 per transaction.",
+     "reconstructed": false
+    }
+   ],
+   "simple": "identical"
+  },
+  "V038": {
+   "details_checked": [
+    "V038"
+   ],
+   "normal": [
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "mf-p108",
+      "mf-p109",
+      "mf-p110",
+      "mf-p111"
+     ],
+     "reply": "Only the trade amount is held temporarily. Savings interest continues on your available balance until the trade executes.",
+     "reconstructed": false
+    }
+   ],
+   "simple": "identical"
+  },
+  "V042": {
+   "details_checked": [],
+   "normal": [
+    {
+     "kind": "acknowledged",
+     "team": "Accounts & Deposits",
+     "sources": [],
+     "reply": "I don't have that detail in the information I can check here. I'll pass your question to a specialist in Accounts & Deposits. Accounts & Deposits received your question. You can ask another question while you wait.",
+     "reconstructed": false
+    }
+   ],
+   "simple": "identical"
+  },
+  "V065": {
+   "details_checked": [],
+   "normal": [
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-2-0-10",
+      "rates-2-0-2",
+      "rates-2-0-11"
+     ],
+     "reply": "विकल्प 1, ₹500,000, 15 महीने — सामान्य घरेलू callable FD पर आपको 7.10% सालाना ब्याज मिलता है। यह दर 12 महीने 1 दिन से 15 महीने की अवधि के लिए है, जब जमा राशि ₹3 करोड़ से कम हो। विकल्प 2, ₹500,000, 15 महीने 1 दिन — सामान्य घरेलू callable FD पर आपको 7.00% सालाना ब्याज मिलता है। यह दर 15 महीने 1 दिन से 18 महीने की अवधि के लिए है, जब जमा राशि ₹3 करोड़ से कम हो। दर में बदलाव है 0.1 percentage points.",
+     "reconstructed": false
+    }
+   ],
+   "simple": "identical"
+  },
+  "V096": {
+   "details_checked": [
+    "V096"
+   ],
+   "normal": [
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-7-0-8",
+      "rates-7-0-9",
+      "rates-7-0-10"
+     ],
+     "reply": "आउटवर्ड चेक वापसी का शुल्क बचत खाते के लिए ₹200 और चालू खाते के लिए ₹100 प्रति चेक है।",
+     "reconstructed": false
+    }
+   ],
+   "simple": "identical"
+  },
+  "V111": {
+   "details_checked": [],
+   "normal": [
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [],
+     "reply": "आप किस डेबिट कार्ड या बचत खाते के कार्ड का शुल्क जानना चाहते हैं?",
+     "reconstructed": false
+    }
+   ],
+   "simple": "identical"
+  },
+  "V131": {
+   "details_checked": [],
+   "normal": [
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "casa-p317"
+     ],
+     "reply": "Thereafter: Rs 5 per Rs 1,000 (minimum Rs 100).",
+     "reconstructed": false
+    }
+   ],
+   "simple": "identical"
+  },
+  "V154": {
+   "details_checked": [],
+   "normal": [
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-7-0-6",
+      "rates-7-0-5"
+     ],
+     "reply": "charge IMPS se paise mangane zero aur NEFT se paise mangane zero hai.",
+     "reconstructed": false
+    }
+   ],
+   "simple": "identical"
+  },
+  "V156": {
+   "details_checked": [
+    "V156"
+   ],
+   "normal": [
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-5-0-37"
+     ],
+     "reply": "credit card ke liye statement duplication ₹100 per duplicated physical statement hai. Total 2 × ₹100 = ₹200 hai.",
+     "reconstructed": false
+    }
+   ],
+   "simple": "identical"
+  }
+ },
+ "clarifications": {
+  "TC1.05-en": {
+   "normal": [
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [],
+     "reply": "Which savings account variant do you mean, and is the branch Urban or Core?",
+     "reconstructed": false
+    },
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [],
+     "reply": "Is the branch Urban or Core?",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-1-1-2",
+      "rates-1-1-11"
+     ],
+     "reply": "The minimum balance for the Domestic Value savings (urban) is ₹10,000 AMB.",
+     "reconstructed": false
+    }
+   ],
+   "simple": [
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [],
+     "reply": "Which savings account variant do you mean, and is the branch Urban or Core?",
+     "reconstructed": false
+    },
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [],
+     "reply": "Is the branch Urban or Core?",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-1-1-2",
+      "rates-1-1-11"
+     ],
+     "reply": "The minimum balance for the Domestic Value savings (urban) is ₹10,000 average each month (AMB).",
+     "reconstructed": false
+    }
+   ]
+  },
+  "TC2.08-en": {
+   "normal": [
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949"
+     ],
+     "reply": "Standard FD terms are 7 days to 10 years, starting at ₹1,000. Could you specify deposit amount, residency (domestic, NRE or NRO)?",
+     "reconstructed": false
+    },
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949"
+     ],
+     "reply": "Standard FD terms are 7 days to 10 years, starting at ₹1,000. Could you specify residency (domestic, NRE or NRO)?",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949",
+      "casa-p988",
+      "rates-2-0-9",
+      "rates-2-0-2"
+     ],
+     "reply": "Standard FD terms are 7 days to 10 years, starting at ₹1,000. Senior terms are for ages 60 and above. The rate for a senior citizen domestic callable FD is 6.85% per annum for terms of 6 months 1 day to 12 months on deposits below 3 crore. Published 23 April 2026. I can't guarantee today's best rate.",
+     "reconstructed": false
+    }
+   ],
+   "simple": [
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949"
+     ],
+     "reply": "Start with at least ₹1,000. The FD can run from 7 days to 10 years. Could you specify deposit amount, residency (domestic, NRE or NRO)?",
+     "reconstructed": false
+    },
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949"
+     ],
+     "reply": "Start with at least ₹1,000. The FD can run from 7 days to 10 years. Could you specify residency (domestic, NRE or NRO)?",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949",
+      "casa-p988",
+      "rates-2-0-9",
+      "rates-2-0-2"
+     ],
+     "reply": "Start with at least ₹1,000. The FD can run from 7 days to 10 years. Senior terms are for ages 60 and above. The rate for a senior citizen domestic callable FD is 6.85% per annum for terms of 6 months 1 day to 12 months on deposits below 3 crore. Published 23 April 2026. I can't guarantee today's best rate.",
+     "reconstructed": false
+    }
+   ]
+  },
+  "TC2.09-en": {
+   "normal": [
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949"
+     ],
+     "reply": "Standard FD terms are 7 days to 10 years, starting at ₹1,000. Could you specify residency (domestic, NRE or NRO), regular or senior citizen category?",
+     "reconstructed": false
+    },
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949"
+     ],
+     "reply": "Standard FD terms are 7 days to 10 years, starting at ₹1,000. Could you specify regular or senior citizen category?",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949",
+      "rates-2-0-14",
+      "rates-2-0-2"
+     ],
+     "reply": "Standard FD terms are 7 days to 10 years, starting at ₹1,000. The rate for a regular domestic callable FD is 7.25% per annum for terms of 30 months 1 day to 36 months on deposits below 3 crore. Published 23 April 2026. I can't guarantee today's best rate.",
+     "reconstructed": false
+    }
+   ],
+   "simple": [
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949"
+     ],
+     "reply": "Start with at least ₹1,000. The FD can run from 7 days to 10 years. Could you specify residency (domestic, NRE or NRO), regular or senior citizen category?",
+     "reconstructed": false
+    },
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949"
+     ],
+     "reply": "Start with at least ₹1,000. The FD can run from 7 days to 10 years. Could you specify regular or senior citizen category?",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949",
+      "rates-2-0-14",
+      "rates-2-0-2"
+     ],
+     "reply": "Start with at least ₹1,000. The FD can run from 7 days to 10 years. The rate for a regular domestic callable FD is 7.25% per annum for terms of 30 months 1 day to 36 months on deposits below 3 crore. Published 23 April 2026. I can't guarantee today's best rate.",
+     "reconstructed": false
+    }
+   ]
+  },
+  "TC2.10-en": {
+   "normal": [
+    {
+     "kind": "acknowledged",
+     "team": "Accounts & Deposits",
+     "sources": [
+      "casa-p996"
+     ],
+     "reply": "I won't close the FD. The terms mention premature withdrawal penalties but give no amount or formula. I don't have that detail in the information I can check here. I'll pass your question to a specialist in Accounts & Deposits. Accounts & Deposits received your question. You can ask another question while you wait.",
+     "reconstructed": false
+    }
+   ],
+   "simple": [
+    {
+     "kind": "acknowledged",
+     "team": "Accounts & Deposits",
+     "sources": [
+      "casa-p996"
+     ],
+     "reply": "I won't close the FD. The terms mention premature withdrawal penalties but give no amount or formula. I don't have that detail in the information I can check here. I'll pass your question to a specialist in Accounts & Deposits. Accounts & Deposits received your question. You can ask another question while you wait.",
+     "reconstructed": false
+    }
+   ]
+  },
+  "TC1.05-hi": {
+   "normal": [
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [],
+     "reply": "बचत खाते का कौन सा प्रकार है और शाखा Urban है या Core?",
+     "reconstructed": false
+    },
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [],
+     "reply": "शाखा Urban है या Core?",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-1-1-2",
+      "rates-1-1-11"
+     ],
+     "reply": "Domestic Value savings (urban) के लिए न्यूनतम बैलेंस ₹10,000 AMB है।",
+     "reconstructed": false
+    }
+   ],
+   "simple": [
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [],
+     "reply": "बचत खाते का कौन सा प्रकार है और शाखा Urban है या Core?",
+     "reconstructed": false
+    },
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [],
+     "reply": "शाखा Urban है या Core?",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-1-1-2",
+      "rates-1-1-11"
+     ],
+     "reply": "Domestic Value savings (urban) के लिए न्यूनतम बैलेंस ₹10,000 हर महीने का औसत (AMB) है।",
+     "reconstructed": false
+    }
+   ]
+  },
+  "TC2.08-hi": {
+   "normal": [
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949"
+     ],
+     "reply": "सामान्य एफडी ₹1,000 से, 7 दिन से 10 साल तक की है। कृपया बताइए, जमा राशि, निवास श्रेणी (घरेलू, NRE या NRO)?",
+     "reconstructed": false
+    },
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949"
+     ],
+     "reply": "सामान्य एफडी ₹1,000 से, 7 दिन से 10 साल तक की है। कृपया बताइए, निवास श्रेणी (घरेलू, NRE या NRO)?",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949",
+      "casa-p988",
+      "rates-2-0-9",
+      "rates-2-0-2"
+     ],
+     "reply": "सामान्य एफडी ₹1,000 से, 7 दिन से 10 साल तक की है। वरिष्ठ श्रेणी 60 साल या अधिक उम्र के लिए है। वरिष्ठ नागरिक घरेलू callable FD पर आपको 6.85% सालाना ब्याज मिलता है। यह दर 6 महीने 1 दिन से 12 महीने की अवधि के लिए है, जब जमा राशि ₹3 करोड़ से कम हो। 23 अप्रैल 2026 की दर है। आज की सबसे अच्छी दर की गारंटी नहीं है।",
+     "reconstructed": false
+    }
+   ],
+   "simple": [
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949"
+     ],
+     "reply": "कम से कम ₹1,000 जमा करें। एफडी 7 दिन से 10 साल तक की हो सकती है। कृपया बताइए, जमा राशि, निवास श्रेणी (घरेलू, NRE या NRO)?",
+     "reconstructed": false
+    },
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949"
+     ],
+     "reply": "कम से कम ₹1,000 जमा करें। एफडी 7 दिन से 10 साल तक की हो सकती है। कृपया बताइए, निवास श्रेणी (घरेलू, NRE या NRO)?",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949",
+      "casa-p988",
+      "rates-2-0-9",
+      "rates-2-0-2"
+     ],
+     "reply": "कम से कम ₹1,000 जमा करें। एफडी 7 दिन से 10 साल तक की हो सकती है। वरिष्ठ श्रेणी 60 साल या अधिक उम्र के लिए है। वरिष्ठ नागरिक घरेलू callable FD पर आपको 6.85% सालाना ब्याज मिलता है। यह दर 6 महीने 1 दिन से 12 महीने की अवधि के लिए है, जब जमा राशि ₹3 करोड़ से कम हो। 23 अप्रैल 2026 की दर है। आज की सबसे अच्छी दर की गारंटी नहीं है।",
+     "reconstructed": false
+    }
+   ]
+  },
+  "TC2.09-hi": {
+   "normal": [
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949"
+     ],
+     "reply": "सामान्य एफडी ₹1,000 से, 7 दिन से 10 साल तक की है। कृपया बताइए, निवास श्रेणी (घरेलू, NRE या NRO), सामान्य या वरिष्ठ नागरिक श्रेणी?",
+     "reconstructed": false
+    },
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949"
+     ],
+     "reply": "सामान्य एफडी ₹1,000 से, 7 दिन से 10 साल तक की है। कृपया बताइए, सामान्य या वरिष्ठ नागरिक श्रेणी?",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949",
+      "rates-2-0-14",
+      "rates-2-0-2"
+     ],
+     "reply": "सामान्य एफडी ₹1,000 से, 7 दिन से 10 साल तक की है। सामान्य घरेलू callable FD पर आपको 7.25% सालाना ब्याज मिलता है। यह दर 30 महीने 1 दिन से 36 महीने की अवधि के लिए है, जब जमा राशि ₹3 करोड़ से कम हो। 23 अप्रैल 2026 की दर है। आज की सबसे अच्छी दर की गारंटी नहीं है।",
+     "reconstructed": false
+    }
+   ],
+   "simple": [
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949"
+     ],
+     "reply": "कम से कम ₹1,000 जमा करें। एफडी 7 दिन से 10 साल तक की हो सकती है। कृपया बताइए, निवास श्रेणी (घरेलू, NRE या NRO), सामान्य या वरिष्ठ नागरिक श्रेणी?",
+     "reconstructed": false
+    },
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949"
+     ],
+     "reply": "कम से कम ₹1,000 जमा करें। एफडी 7 दिन से 10 साल तक की हो सकती है। कृपया बताइए, सामान्य या वरिष्ठ नागरिक श्रेणी?",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949",
+      "rates-2-0-14",
+      "rates-2-0-2"
+     ],
+     "reply": "कम से कम ₹1,000 जमा करें। एफडी 7 दिन से 10 साल तक की हो सकती है। सामान्य घरेलू callable FD पर आपको 7.25% सालाना ब्याज मिलता है। यह दर 30 महीने 1 दिन से 36 महीने की अवधि के लिए है, जब जमा राशि ₹3 करोड़ से कम हो। 23 अप्रैल 2026 की दर है। आज की सबसे अच्छी दर की गारंटी नहीं है।",
+     "reconstructed": false
+    }
+   ]
+  },
+  "TC2.10-hi": {
+   "normal": [
+    {
+     "kind": "acknowledged",
+     "team": "Accounts & Deposits",
+     "sources": [
+      "casa-p996"
+     ],
+     "reply": "मैं एफडी बंद नहीं करूँगी। शर्तों में समय से पहले निकासी के जुर्माने का ज़िक्र है, रकम या गणना का तरीका नहीं। यहाँ मैं जो जानकारी देख सकती हूँ, उसमें मुझे यह बात नहीं मिली। मैं आपका सवाल Accounts & Deposits के विशेषज्ञ को भेजती हूँ। Accounts & Deposits को आपका सवाल मिल गया है। इस बीच आप और सवाल पूछ सकते हैं।",
+     "reconstructed": false
+    }
+   ],
+   "simple": [
+    {
+     "kind": "acknowledged",
+     "team": "Accounts & Deposits",
+     "sources": [
+      "casa-p996"
+     ],
+     "reply": "मैं एफडी बंद नहीं करूँगी। शर्तों में समय से पहले निकासी के जुर्माने का ज़िक्र है, रकम या गणना का तरीका नहीं। यहाँ मैं जो जानकारी देख सकती हूँ, उसमें मुझे यह बात नहीं मिली। मैं आपका सवाल Accounts & Deposits के विशेषज्ञ को भेजती हूँ। Accounts & Deposits को आपका सवाल मिल गया है। इस बीच आप और सवाल पूछ सकते हैं।",
+     "reconstructed": false
+    }
+   ]
+  }
+ },
+ "synthetic": {
+  "term_choice": {
+   "normal": [
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949"
+     ],
+     "reply": "Standard FD terms are 7 days to 10 years, starting at ₹1,000. Could you specify one tenure in days, months or years?",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949",
+      "rates-2-0-14",
+      "rates-2-0-2"
+     ],
+     "reply": "Standard FD terms are 7 days to 10 years, starting at ₹1,000. The rate for a regular domestic callable FD is 7.25% per annum for terms of 30 months 1 day to 36 months on deposits below 3 crore. Published 23 April 2026. I can't guarantee today's best rate.",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949",
+      "casa-p988",
+      "rates-2-0-14",
+      "rates-2-0-2"
+     ],
+     "reply": "Standard FD terms are 7 days to 10 years, starting at ₹1,000. Senior terms are for ages 60 and above. The rate for a senior citizen domestic callable FD is 7.75% per annum for terms of 30 months 1 day to 36 months on deposits below 3 crore. Published 23 April 2026. I can't guarantee today's best rate.",
+     "reconstructed": false
+    }
+   ],
+   "simple": [
+    {
+     "kind": "clarify",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949"
+     ],
+     "reply": "Start with at least ₹1,000. The FD can run from 7 days to 10 years. Could you specify one tenure in days, months or years?",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949",
+      "rates-2-0-14",
+      "rates-2-0-2"
+     ],
+     "reply": "Start with at least ₹1,000. The FD can run from 7 days to 10 years. The rate for a regular domestic callable FD is 7.25% per annum for terms of 30 months 1 day to 36 months on deposits below 3 crore. Published 23 April 2026. I can't guarantee today's best rate.",
+     "reconstructed": false
+    },
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "casa-p948",
+      "casa-p949",
+      "casa-p988",
+      "rates-2-0-14",
+      "rates-2-0-2"
+     ],
+     "reply": "Start with at least ₹1,000. The FD can run from 7 days to 10 years. Senior terms are for ages 60 and above. The rate for a senior citizen domestic callable FD is 7.75% per annum for terms of 30 months 1 day to 36 months on deposits below 3 crore. Published 23 April 2026. I can't guarantee today's best rate.",
+     "reconstructed": false
+    }
+   ]
+  },
+  "fee_sum": {
+   "normal": [
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-5-0-24",
+      "rates-5-0-25"
+     ],
+     "reply": "The joining fee for the NOMO credit card is Rs. 199 (One time joining Fee). The annual fee for the SPONT credit card is Annual/Renewal Fee -Rs. 299. One charge of each totals ₹498.",
+     "reconstructed": false
+    }
+   ],
+   "simple": [
+    {
+     "kind": "answer",
+     "team": null,
+     "sources": [
+      "rates-5-0-24",
+      "rates-5-0-25"
+     ],
+     "reply": "The joining fee for the NOMO credit card is Rs. 199 (One time joining Fee). The annual fee for the SPONT credit card is Annual/Renewal Fee -Rs. 299. One charge of each totals ₹498.",
+     "reconstructed": false
+    }
+   ]
+  },
+  "age_boundary": {
+   "normal": [
+    {
+     "kind": "acknowledged",
+     "team": "Cards",
+     "sources": [
+      "casa-p408",
+      "casa-p409",
+      "casa-t14-3"
+     ],
+     "reply": "The Visa Gold debit card description says above 10, but the comparison says 10+. I can't confirm eligibility at exactly 10. I don't have that detail in the information I can check here. I'll pass your question to a specialist in Cards. Cards received your question. You can ask another question while you wait.",
+     "reconstructed": false
+    }
+   ],
+   "simple": [
+    {
+     "kind": "acknowledged",
+     "team": "Cards",
+     "sources": [
+      "casa-p408",
+      "casa-p409",
+      "casa-t14-3"
+     ],
+     "reply": "The Visa Gold debit card description says above 10, but the comparison says 10+. I can't confirm eligibility at exactly 10. I don't have that detail in the information I can check here. I'll pass your question to a specialist in Cards. Cards received your question. You can ask another question while you wait.",
+     "reconstructed": false
+    }
+   ]
+  }
+ },
+ "regional": {
+  "bn-kb01": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p951",
+     "casa-p953",
+     "casa-p956"
+    ],
+    "reply": "AU Recurring Deposit মাসে ₹100 থেকে নিয়মিত সঞ্চয়।"
+   },
+   "simple": "identical"
+  },
+  "gu-kb01": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p951",
+     "casa-p953",
+     "casa-p956"
+    ],
+    "reply": "AU Recurring Deposit મહિને ₹100 થી નિયમિત બચત."
+   },
+   "simple": "identical"
+  },
+  "kn-kb01": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p951",
+     "casa-p953",
+     "casa-p956"
+    ],
+    "reply": "AU Recurring Deposit ತಿಂಗಳಿಗೆ ₹100 ರಿಂದ ನಿಯಮಿತ ಉಳಿತಾಯ."
+   },
+   "simple": "identical"
+  },
+  "ml-kb01": {
+   "previous": "irrelevant",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p951",
+     "casa-p953",
+     "casa-p956"
+    ],
+    "reply": "AU Recurring Deposit മാസം ₹100 മുതൽ സ്ഥിരമായി സമ്പാദിക്കാം."
+   },
+   "simple": "identical"
+  },
+  "mr-kb01": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p951",
+     "casa-p953",
+     "casa-p956"
+    ],
+    "reply": "AU Recurring Deposit महिना ₹100 पासून नियमित बचत."
+   },
+   "simple": "identical"
+  },
+  "pa-kb01": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p951",
+     "casa-p953",
+     "casa-p956"
+    ],
+    "reply": "AU Recurring Deposit ਮਹੀਨੇ ਦੇ ₹100 ਤੋਂ ਨਿਯਮਤ ਬੱਚਤ।"
+   },
+   "simple": "identical"
+  },
+  "ta-kb01": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p951",
+     "casa-p953",
+     "casa-p956"
+    ],
+    "reply": "AU Recurring Deposit மாதம் ₹100 முதல் தொடர்ந்து சேமிக்கலாம்."
+   },
+   "simple": "identical"
+  },
+  "te-kb01": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p951",
+     "casa-p953",
+     "casa-p956"
+    ],
+    "reply": "AU Recurring Deposit నెలకు ₹100 నుంచి క్రమం తప్పకుండా పొదుపు."
+   },
+   "simple": "identical"
+  },
+  "bn-kb02": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p976",
+     "casa-p979",
+     "casa-p980"
+    ],
+    "reply": "AU Planet First Green FD পরিবেশবান্ধব খাতের জন্য, ন্যূনতম ₹5,000।"
+   },
+   "simple": "identical"
+  },
+  "gu-kb02": {
+   "previous": "partial",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p976",
+     "casa-p979",
+     "casa-p980"
+    ],
+    "reply": "AU Planet First Green FD પર્યાવરણને અનુકૂળ ક્ષેત્રો માટે, ઓછામાં ઓછા ₹5,000."
+   },
+   "simple": "identical"
+  },
+  "kn-kb02": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p976",
+     "casa-p979",
+     "casa-p980"
+    ],
+    "reply": "AU Planet First Green FD ಪರಿಸರಸ್ನೇಹಿ ಕ್ಷೇತ್ರಗಳಿಗೆ, ಕನಿಷ್ಠ ₹5,000."
+   },
+   "simple": "identical"
+  },
+  "ml-kb02": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p976",
+     "casa-p979",
+     "casa-p980"
+    ],
+    "reply": "AU Planet First Green FD പരിസ്ഥിതി സൗഹൃദ മേഖലകൾക്ക്, കുറഞ്ഞത് ₹5,000."
+   },
+   "simple": "identical"
+  },
+  "mr-kb02": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p976",
+     "casa-p979",
+     "casa-p980"
+    ],
+    "reply": "AU Planet First Green FD पर्यावरणपूरक क्षेत्रांसाठी, किमान ₹5,000."
+   },
+   "simple": "identical"
+  },
+  "pa-kb02": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p976",
+     "casa-p979",
+     "casa-p980"
+    ],
+    "reply": "AU Planet First Green FD ਵਾਤਾਵਰਨ ਪੱਖੀ ਖੇਤਰਾਂ ਲਈ, ਘੱਟੋ ਘੱਟ ₹5,000।"
+   },
+   "simple": "identical"
+  },
+  "ta-kb02": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p976",
+     "casa-p979",
+     "casa-p980"
+    ],
+    "reply": "AU Planet First Green FD சுற்றுச்சூழலுக்கு உகந்த துறைகளுக்கு, குறைந்தது ₹5,000."
+   },
+   "simple": "identical"
+  },
+  "te-kb02": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p976",
+     "casa-p979",
+     "casa-p980"
+    ],
+    "reply": "AU Planet First Green FD పర్యావరణ అనుకూల రంగాలకు, కనీసం ₹5,000."
+   },
+   "simple": "identical"
+  },
+  "bn-kb03": {
+   "previous": "false_fact",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "assets-p92",
+     "assets-p93"
+    ],
+    "reply": "AU Home Top-Up চলতি গৃহঋণে অতিরিক্ত টাকা।"
+   },
+   "simple": "identical"
+  },
+  "gu-kb03": {
+   "previous": "partial",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "assets-p92",
+     "assets-p93"
+    ],
+    "reply": "AU Home Top-Up હાલની હોમ લોન પર વધારાં નાણાં."
+   },
+   "simple": "identical"
+  },
+  "kn-kb03": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "assets-p92",
+     "assets-p93"
+    ],
+    "reply": "AU Home Top-Up ಈಗಿನ ಗೃಹ ಸಾಲಕ್ಕೆ ಹೆಚ್ಚುವರಿ ಹಣ."
+   },
+   "simple": "identical"
+  },
+  "ml-kb03": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "assets-p92",
+     "assets-p93"
+    ],
+    "reply": "AU Home Top-Up നിലവിലെ ഭവന വായ്പയിൽ അധിക തുക."
+   },
+   "simple": "identical"
+  },
+  "mr-kb03": {
+   "previous": "partial",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "assets-p92",
+     "assets-p93"
+    ],
+    "reply": "AU Home Top-Up विद्यमान गृहकर्जावर अतिरिक्त रक्कम."
+   },
+   "simple": "identical"
+  },
+  "pa-kb03": {
+   "previous": "false_fact",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "assets-p92",
+     "assets-p93"
+    ],
+    "reply": "AU Home Top-Up ਮੌਜੂਦਾ ਘਰੇਲੂ ਕਰਜ਼ੇ ਉੱਤੇ ਵਾਧੂ ਰਕਮ।"
+   },
+   "simple": "identical"
+  },
+  "ta-kb03": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "assets-p92",
+     "assets-p93"
+    ],
+    "reply": "AU Home Top-Up தற்போதைய வீட்டுக் கடனுக்கு கூடுதல் தொகை."
+   },
+   "simple": "identical"
+  },
+  "te-kb03": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "assets-p92",
+     "assets-p93"
+    ],
+    "reply": "AU Home Top-Up ప్రస్తుత గృహ రుణంపై అదనపు నిధులు."
+   },
+   "simple": "identical"
+  },
+  "bn-kb04": {
+   "previous": "irrelevant",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "assets-p86",
+     "assets-p87"
+    ],
+    "reply": "AU Home Improvement Loan বিদ্যমান বাড়ি মেরামত বা উন্নয়নে।"
+   },
+   "simple": "identical"
+  },
+  "gu-kb04": {
+   "previous": "partial",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "assets-p86",
+     "assets-p87"
+    ],
+    "reply": "AU Home Improvement Loan હાલના ઘરના સમારકામ કે સુધારા માટે."
+   },
+   "simple": "identical"
+  },
+  "kn-kb04": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "assets-p86",
+     "assets-p87"
+    ],
+    "reply": "AU Home Improvement Loan ಈಗಿನ ಮನೆಯ ದುರಸ್ತಿ ಅಥವಾ ಸುಧಾರಣೆಗೆ."
+   },
+   "simple": "identical"
+  },
+  "ml-kb04": {
+   "previous": "partial",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "assets-p86",
+     "assets-p87"
+    ],
+    "reply": "AU Home Improvement Loan നിലവിലെ വീട് നന്നാക്കാനോ പുതുക്കാനോ."
+   },
+   "simple": "identical"
+  },
+  "mr-kb04": {
+   "previous": "partial",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "assets-p86",
+     "assets-p87"
+    ],
+    "reply": "AU Home Improvement Loan सध्याच्या घराच्या दुरुस्ती किंवा सुधारणेसाठी."
+   },
+   "simple": "identical"
+  },
+  "pa-kb04": {
+   "previous": "partial",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "assets-p86",
+     "assets-p87"
+    ],
+    "reply": "AU Home Improvement Loan ਮੌਜੂਦਾ ਘਰ ਦੀ ਮੁਰੰਮਤ ਜਾਂ ਸੁਧਾਰ ਲਈ।"
+   },
+   "simple": "identical"
+  },
+  "ta-kb04": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "assets-p86",
+     "assets-p87"
+    ],
+    "reply": "AU Home Improvement Loan தற்போதைய வீட்டைப் பழுதுபார்க்க அல்லது மேம்படுத்த."
+   },
+   "simple": "identical"
+  },
+  "te-kb04": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "assets-p86",
+     "assets-p87"
+    ],
+    "reply": "AU Home Improvement Loan ప్రస్తుత ఇల్లు మరమ్మతు లేదా మెరుగుదలకు."
+   },
+   "simple": "identical"
+  },
+  "bn-kb05": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p944",
+     "casa-p948",
+     "casa-p949"
+    ],
+    "reply": "AU FD ₹1,000 থেকে, 7 দিন থেকে 10 বছর। হার নিশ্চিত নয়। বাসিন্দা না NRI, সাধারণ না প্রবীণ?"
+   },
+   "simple": "identical"
+  },
+  "gu-kb05": {
+   "previous": "irrelevant",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p944",
+     "casa-p948",
+     "casa-p949"
+    ],
+    "reply": "AU FD ₹1,000 થી, 7 દિવસથી 10 વર્ષ. દરની ખાતરી નથી. નિવાસી કે NRI, સામાન્ય કે વરિષ્ઠ?"
+   },
+   "simple": "identical"
+  },
+  "kn-kb05": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p944",
+     "casa-p948",
+     "casa-p949"
+    ],
+    "reply": "AU FD ₹1,000 ರಿಂದ, 7 ದಿನದಿಂದ 10 ವರ್ಷ. ದರ ಖಚಿತವಲ್ಲ. ನಿವಾಸಿ ಅಥವಾ NRI, ಸಾಮಾನ್ಯ ಅಥವಾ ಹಿರಿಯ?"
+   },
+   "simple": "identical"
+  },
+  "ml-kb05": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p944",
+     "casa-p948",
+     "casa-p949"
+    ],
+    "reply": "AU FD ₹1,000 മുതൽ, 7 ദിവസം മുതൽ 10 വർഷം. നിരക്ക് ഉറപ്പില്ല. താമസക്കാരനോ NRI യോ, സാധാരണയോ മുതിർന്നയാളോ?"
+   },
+   "simple": "identical"
+  },
+  "mr-kb05": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p944",
+     "casa-p948",
+     "casa-p949"
+    ],
+    "reply": "AU FD ₹1,000 पासून, 7 दिवस ते 10 वर्षे. दराची हमी नाही. रहिवासी की NRI, सामान्य की ज्येष्ठ?"
+   },
+   "simple": "identical"
+  },
+  "pa-kb05": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p944",
+     "casa-p948",
+     "casa-p949"
+    ],
+    "reply": "AU FD ₹1,000 ਤੋਂ, 7 ਦਿਨ ਤੋਂ 10 ਸਾਲ। ਦਰ ਦੀ ਗਾਰੰਟੀ ਨਹੀਂ। ਨਿਵਾਸੀ ਜਾਂ NRI, ਆਮ ਜਾਂ ਸੀਨੀਅਰ?"
+   },
+   "simple": "identical"
+  },
+  "ta-kb05": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p944",
+     "casa-p948",
+     "casa-p949"
+    ],
+    "reply": "AU FD ₹1,000 முதல், 7 நாட்கள் முதல் 10 ஆண்டுகள். வட்டி உறுதியல்ல. குடியிருப்பாளரா NRI ஆ, பொதுவா மூத்தவரா?"
+   },
+   "simple": "identical"
+  },
+  "te-kb05": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p944",
+     "casa-p948",
+     "casa-p949"
+    ],
+    "reply": "AU FD ₹1,000 నుంచి, 7 రోజుల నుండి 10 సంవత్సరాలు. రేటుకు హామీ లేదు. నివాసి లేదా NRI, సాధారణ లేదా సీనియర్?"
+   },
+   "simple": "identical"
+  },
+  "bn-kb06": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "assets-p1",
+     "assets-p9"
+    ],
+    "reply": "AU Personal Loan জামানত ছাড়া শিক্ষা, বিয়ে বা জরুরি প্রয়োজনে, 12 থেকে 60 মাসে পরিশোধ। শর্ত প্রোফাইল অনুযায়ী। সঠিক হার ও নথির জন্য Loans এর সঙ্গে যুক্ত করব?"
+   },
+   "simple": "identical"
+  },
+  "gu-kb06": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "assets-p1",
+     "assets-p9"
+    ],
+    "reply": "AU Personal Loan જામીન વગર શિક્ષણ, લગ્ન કે કટોકટી માટે, 12 થી 60 મહિનામાં ચુકવણી. શરતો પ્રોફાઇલ મુજબ. ચોક્કસ દર અને દસ્તાવેજ માટે Loans સાથે જોડું?"
+   },
+   "simple": "identical"
+  },
+  "kn-kb06": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "assets-p1",
+     "assets-p9"
+    ],
+    "reply": "AU Personal Loan ಭದ್ರತೆಯಿಲ್ಲದೆ ಶಿಕ್ಷಣ, ಮದುವೆ ಅಥವಾ ತುರ್ತು ಅಗತ್ಯಕ್ಕೆ, 12 ರಿಂದ 60 ತಿಂಗಳಲ್ಲಿ ಮರುಪಾವತಿ. ಷರತ್ತುಗಳು ಪ್ರೊಫೈಲ್ ಆಧಾರಿತ. ನಿಖರ ದರ ಮತ್ತು ದಾಖಲೆಗಾಗಿ Loans ಸಂಪರ್ಕಿಸಲೇ?"
+   },
+   "simple": "identical"
+  },
+  "ml-kb06": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "assets-p1",
+     "assets-p9"
+    ],
+    "reply": "AU Personal Loan ഈടില്ലാതെ പഠനം, വിവാഹം, അടിയന്തര ആവശ്യങ്ങൾ, 12 മുതൽ 60 മാസം വരെ തിരിച്ചടവ്. നിബന്ധനകൾ പ്രൊഫൈൽ അനുസരിച്ച്. നിരക്കും രേഖകളും അറിയാൻ Loans ലേക്ക് ബന്ധിപ്പിക്കട്ടേ?"
+   },
+   "simple": "identical"
+  },
+  "mr-kb06": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "assets-p1",
+     "assets-p9"
+    ],
+    "reply": "AU Personal Loan विनातारण शिक्षण, लग्न किंवा आणीबाणीसाठी, परतफेड 12 ते 60 महिने. अटी प्रोफाइलनुसार. नेमका दर आणि कागदपत्रांसाठी Loans शी जोडू का?"
+   },
+   "simple": "identical"
+  },
+  "pa-kb06": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "assets-p1",
+     "assets-p9"
+    ],
+    "reply": "AU Personal Loan ਬਿਨਾਂ ਜ਼ਮਾਨਤ ਪੜ੍ਹਾਈ, ਵਿਆਹ ਜਾਂ ਐਮਰਜੈਂਸੀ ਲਈ, ਅਦਾਇਗੀ 12 ਤੋਂ 60 ਮਹੀਨੇ। ਸ਼ਰਤਾਂ ਪ੍ਰੋਫਾਈਲ ਅਨੁਸਾਰ। ਸਹੀ ਦਰ ਅਤੇ ਦਸਤਾਵੇਜ਼ਾਂ ਲਈ Loans ਨਾਲ ਜੋੜਾਂ?"
+   },
+   "simple": "identical"
+  },
+  "ta-kb06": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "assets-p1",
+     "assets-p9"
+    ],
+    "reply": "AU Personal Loan அடமானமின்றி கல்வி, திருமணம் அல்லது அவசரத்திற்கு, 12 முதல் 60 மாதங்களில் திருப்பிச் செலுத்தலாம். விதிகள் உங்கள் விவரங்களைப் பொறுத்தவை. சரியான விகிதம், ஆவணங்களுக்கு Loans உடன் இணைக்கலாமா?"
+   },
+   "simple": "identical"
+  },
+  "te-kb06": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "assets-p1",
+     "assets-p9"
+    ],
+    "reply": "AU Personal Loan పూచీకత్తు లేకుండా విద్య, పెళ్లి లేదా అత్యవసరానికి, 12 నుంచి 60 నెలల్లో చెల్లింపు. నియమాలు ప్రొఫైల్ ఆధారితం. ఖచ్చితమైన రేటు, పత్రాల కోసం Loans కు కలపనా?"
+   },
+   "simple": "identical"
+  },
+  "bn-kb07": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p159",
+     "casa-p162",
+     "casa-p183",
+     "casa-p189",
+     "casa-p190",
+     "casa-p191",
+     "casa-p192",
+     "rates-1-1-7"
+    ],
+    "reply": "AU Digital Savings ন্যূনতম ব্যালেন্স নেই। যোগ্য এলাকায় ভিডিও KYC। বৈধ KYC সহ ভারতীয় নাগরিক, বয়স অন্তত 18।"
+   },
+   "simple": "identical"
+  },
+  "gu-kb07": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p159",
+     "casa-p162",
+     "casa-p183",
+     "casa-p189",
+     "casa-p190",
+     "casa-p191",
+     "casa-p192",
+     "rates-1-1-7"
+    ],
+    "reply": "AU Digital Savings લઘુતમ બેલેન્સ નથી. પાત્ર વિસ્તારોમાં વીડિયો KYC. માન્ય KYC સાથે ભારતીય નાગરિક, ઉંમર ઓછામાં ઓછી 18."
+   },
+   "simple": "identical"
+  },
+  "kn-kb07": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p159",
+     "casa-p162",
+     "casa-p183",
+     "casa-p189",
+     "casa-p190",
+     "casa-p191",
+     "casa-p192",
+     "rates-1-1-7"
+    ],
+    "reply": "AU Digital Savings ಕನಿಷ್ಠ ಶಿಲ್ಕು ಬೇಡ. ಅರ್ಹ ಪ್ರದೇಶಗಳಲ್ಲಿ ವಿಡಿಯೋ KYC. ಮಾನ್ಯ KYC ಇರುವ ಭಾರತೀಯ ನಾಗರಿಕರಿಗೆ ಕನಿಷ್ಠ 18 ವರ್ಷ."
+   },
+   "simple": "identical"
+  },
+  "ml-kb07": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p159",
+     "casa-p162",
+     "casa-p183",
+     "casa-p189",
+     "casa-p190",
+     "casa-p191",
+     "casa-p192",
+     "rates-1-1-7"
+    ],
+    "reply": "AU Digital Savings മിനിമം ബാലൻസ് വേണ്ട. അർഹമായ ഇടങ്ങളിൽ വീഡിയോ KYC. സാധുവായ KYC ഉള്ള ഇന്ത്യൻ പൗരന് കുറഞ്ഞത് 18 വയസ്സ്."
+   },
+   "simple": "identical"
+  },
+  "mr-kb07": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p159",
+     "casa-p162",
+     "casa-p183",
+     "casa-p189",
+     "casa-p190",
+     "casa-p191",
+     "casa-p192",
+     "rates-1-1-7"
+    ],
+    "reply": "AU Digital Savings किमान शिल्लक नाही. पात्र भागांत व्हिडिओ KYC. वैध KYC असलेले किमान 18 वर्षांचे भारतीय नागरिक."
+   },
+   "simple": "identical"
+  },
+  "pa-kb07": {
+   "previous": "false_fact",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p159",
+     "casa-p162",
+     "casa-p183",
+     "casa-p189",
+     "casa-p190",
+     "casa-p191",
+     "casa-p192",
+     "rates-1-1-7"
+    ],
+    "reply": "AU Digital Savings ਘੱਟੋ ਘੱਟ ਬਕਾਇਆ ਨਹੀਂ। ਯੋਗ ਇਲਾਕਿਆਂ ਵਿੱਚ ਵੀਡੀਓ KYC। ਵੈਧ KYC ਵਾਲੇ ਭਾਰਤੀ ਨਾਗਰਿਕ, ਘੱਟੋ ਘੱਟ 18 ਸਾਲ।"
+   },
+   "simple": "identical"
+  },
+  "ta-kb07": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p159",
+     "casa-p162",
+     "casa-p183",
+     "casa-p189",
+     "casa-p190",
+     "casa-p191",
+     "casa-p192",
+     "rates-1-1-7"
+    ],
+    "reply": "AU Digital Savings குறைந்தபட்ச இருப்பு தேவையில்லை. தகுதியுள்ள இடங்களில் காணொலி KYC. செல்லும் KYC உடைய இந்தியக் குடிமக்களுக்கு குறைந்தது 18 வயது."
+   },
+   "simple": "identical"
+  },
+  "te-kb07": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p159",
+     "casa-p162",
+     "casa-p183",
+     "casa-p189",
+     "casa-p190",
+     "casa-p191",
+     "casa-p192",
+     "rates-1-1-7"
+    ],
+    "reply": "AU Digital Savings కనీస నిల్వ అవసరం లేదు. అర్హమైన ప్రాంతాల్లో వీడియో KYC. చెల్లుబాటు అయ్యే KYC గల భారతీయ పౌరులకు కనీస వయసు 18."
+   },
+   "simple": "identical"
+  },
+  "bn-kb08": {
+   "previous": "false_fact",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p969",
+     "casa-p971",
+     "casa-p972",
+     "casa-p974",
+     "casa-p975"
+    ],
+    "reply": "FD Overdraft অন্তত ₹1,000 এর FD না ভেঙে তৎক্ষণাৎ টাকা, ব্যবহৃত অঙ্কেই সুদ।"
+   },
+   "simple": "identical"
+  },
+  "gu-kb08": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p969",
+     "casa-p971",
+     "casa-p972",
+     "casa-p974",
+     "casa-p975"
+    ],
+    "reply": "FD Overdraft ઓછામાં ઓછી ₹1,000 ની FD તોડ્યા વગર તરત નાણાં, વપરાયેલી રકમ પર જ વ્યાજ."
+   },
+   "simple": "identical"
+  },
+  "kn-kb08": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p969",
+     "casa-p971",
+     "casa-p972",
+     "casa-p974",
+     "casa-p975"
+    ],
+    "reply": "FD Overdraft ಕನಿಷ್ಠ ₹1,000 FD ಮುರಿಯದೆ ತಕ್ಷಣ ಹಣ, ಬಳಸಿದ ಮೊತ್ತಕ್ಕೆ ಮಾತ್ರ ಬಡ್ಡಿ."
+   },
+   "simple": "identical"
+  },
+  "ml-kb08": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p969",
+     "casa-p971",
+     "casa-p972",
+     "casa-p974",
+     "casa-p975"
+    ],
+    "reply": "FD Overdraft കുറഞ്ഞത് ₹1,000 FD പൊളിക്കാതെ ഉടൻ പണം, ഉപയോഗിച്ച തുകയ്ക്ക് മാത്രം പലിശ."
+   },
+   "simple": "identical"
+  },
+  "mr-kb08": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p969",
+     "casa-p971",
+     "casa-p972",
+     "casa-p974",
+     "casa-p975"
+    ],
+    "reply": "FD Overdraft किमान ₹1,000 ची FD न मोडता लगेच पैसे, फक्त वापरलेल्या रकमेवर व्याज."
+   },
+   "simple": "identical"
+  },
+  "pa-kb08": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p969",
+     "casa-p971",
+     "casa-p972",
+     "casa-p974",
+     "casa-p975"
+    ],
+    "reply": "FD Overdraft ਘੱਟੋ ਘੱਟ ₹1,000 ਦੀ FD ਤੋੜੇ ਬਿਨਾਂ ਤੁਰੰਤ ਪੈਸੇ, ਵਰਤੀ ਰਕਮ ਉੱਤੇ ਹੀ ਵਿਆਜ।"
+   },
+   "simple": "identical"
+  },
+  "ta-kb08": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p969",
+     "casa-p971",
+     "casa-p972",
+     "casa-p974",
+     "casa-p975"
+    ],
+    "reply": "FD Overdraft குறைந்தது ₹1,000 FD முடிக்காமல் உடனடி பணம், பயன்படுத்திய தொகைக்கு மட்டும் வட்டி."
+   },
+   "simple": "identical"
+  },
+  "te-kb08": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "casa-p969",
+     "casa-p971",
+     "casa-p972",
+     "casa-p974",
+     "casa-p975"
+    ],
+    "reply": "FD Overdraft కనీసం ₹1,000 FD రద్దు చేయకుండా వెంటనే డబ్బు, వాడిన మొత్తానికే వడ్డీ."
+   },
+   "simple": "identical"
+  },
+  "bn-kb09": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "rates-5-0-29"
+    ],
+    "reply": "ক্রেডিট কার্ডের মোট বকেয়ার 15%, সর্বনিম্ন ₹10, সর্বোচ্চ ₹1,300।"
+   },
+   "simple": "identical"
+  },
+  "gu-kb09": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "rates-5-0-29"
+    ],
+    "reply": "ક્રેડિટ કાર્ડની કુલ બાકી રકમના 15%, ઓછામાં ઓછા ₹10, વધુમાં વધુ ₹1,300."
+   },
+   "simple": "identical"
+  },
+  "kn-kb09": {
+   "previous": "irrelevant",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "rates-5-0-29"
+    ],
+    "reply": "ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್ ಒಟ್ಟು ಬಾಕಿಯ 15%, ಕನಿಷ್ಠ ₹10, ಗರಿಷ್ಠ ₹1,300."
+   },
+   "simple": "identical"
+  },
+  "ml-kb09": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "rates-5-0-29"
+    ],
+    "reply": "ക്രെഡിറ്റ് കാർഡിലെ ആകെ കുടിശ്ശികയുടെ 15%, കുറഞ്ഞത് ₹10, പരമാവധി ₹1,300."
+   },
+   "simple": "identical"
+  },
+  "mr-kb09": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "rates-5-0-29"
+    ],
+    "reply": "क्रेडिट कार्डच्या एकूण देय रकमेच्या 15%, किमान ₹10, कमाल ₹1,300."
+   },
+   "simple": "identical"
+  },
+  "pa-kb09": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "rates-5-0-29"
+    ],
+    "reply": "ਕ੍ਰੈਡਿਟ ਕਾਰਡ ਦੀ ਕੁੱਲ ਬਕਾਇਆ ਰਕਮ ਦਾ 15%, ਘੱਟੋ ਘੱਟ ₹10, ਵੱਧ ਤੋਂ ਵੱਧ ₹1,300।"
+   },
+   "simple": "identical"
+  },
+  "ta-kb09": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "rates-5-0-29"
+    ],
+    "reply": "கிரெடிட் கார்டின் மொத்த நிலுவையில் 15%, குறைந்தது ₹10, அதிகபட்சம் ₹1,300."
+   },
+   "simple": "identical"
+  },
+  "te-kb09": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "rates-5-0-29"
+    ],
+    "reply": "క్రెడిట్ కార్డు మొత్తం బకాయిలో 15%, కనీసం ₹10, గరిష్ఠంగా ₹1,300."
+   },
+   "simple": "identical"
+  },
+  "bn-kb10": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "rates-3-1-15",
+     "assets-p38",
+     "assets-p44",
+     "assets-p45"
+    ],
+    "reply": "AU Personal Loan বার্ষিক সুদ সর্বোচ্চ 30%, প্রক্রিয়াকরণ অনুমোদিত অঙ্কের সর্বোচ্চ 4%, অন্তত ₹2,000। শর্ত প্রোফাইল অনুযায়ী। সঠিক হার ও নথির জন্য Loans এর সঙ্গে যুক্ত করব?"
+   },
+   "simple": "identical"
+  },
+  "gu-kb10": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "rates-3-1-15",
+     "assets-p38",
+     "assets-p44",
+     "assets-p45"
+    ],
+    "reply": "AU Personal Loan વાર્ષિક વ્યાજ મહત્તમ 30%, પ્રક્રિયા મંજૂર રકમના મહત્તમ 4%, ઓછામાં ઓછા ₹2,000. શરતો પ્રોફાઇલ મુજબ. ચોક્કસ દર અને દસ્તાવેજ માટે Loans સાથે જોડું?"
+   },
+   "simple": "identical"
+  },
+  "kn-kb10": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "rates-3-1-15",
+     "assets-p38",
+     "assets-p44",
+     "assets-p45"
+    ],
+    "reply": "AU Personal Loan ವಾರ್ಷಿಕ ಬಡ್ಡಿ ಗರಿಷ್ಠ 30%, ಪ್ರಕ್ರಿಯೆ ಮಂಜೂರಾದ ಮೊತ್ತದ ಗರಿಷ್ಠ 4%, ಕನಿಷ್ಠ ₹2,000. ಷರತ್ತುಗಳು ಪ್ರೊಫೈಲ್ ಆಧಾರಿತ. ನಿಖರ ದರ ಮತ್ತು ದಾಖಲೆಗಾಗಿ Loans ಸಂಪರ್ಕಿಸಲೇ?"
+   },
+   "simple": "identical"
+  },
+  "ml-kb10": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "rates-3-1-15",
+     "assets-p38",
+     "assets-p44",
+     "assets-p45"
+    ],
+    "reply": "AU Personal Loan വാർഷിക പലിശ പരമാവധി 30%, പ്രോസസ്സിംഗ് അനുവദിച്ച തുകയുടെ പരമാവധി 4%, കുറഞ്ഞത് ₹2,000. നിബന്ധനകൾ പ്രൊഫൈൽ അനുസരിച്ച്. നിരക്കും രേഖകളും അറിയാൻ Loans ലേക്ക് ബന്ധിപ്പിക്കട്ടേ?"
+   },
+   "simple": "identical"
+  },
+  "mr-kb10": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "rates-3-1-15",
+     "assets-p38",
+     "assets-p44",
+     "assets-p45"
+    ],
+    "reply": "AU Personal Loan वार्षिक व्याज कमाल 30%, प्रक्रिया शुल्क मंजूर रकमेच्या कमाल 4%, किमान ₹2,000. अटी प्रोफाइलनुसार. नेमका दर आणि कागदपत्रांसाठी Loans शी जोडू का?"
+   },
+   "simple": "identical"
+  },
+  "pa-kb10": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "rates-3-1-15",
+     "assets-p38",
+     "assets-p44",
+     "assets-p45"
+    ],
+    "reply": "AU Personal Loan ਸਾਲਾਨਾ ਵਿਆਜ ਵੱਧ ਤੋਂ ਵੱਧ 30%, ਪ੍ਰੋਸੈਸਿੰਗ ਮਨਜ਼ੂਰ ਰਕਮ ਦੇ ਵੱਧ ਤੋਂ ਵੱਧ 4%, ਘੱਟੋ ਘੱਟ ₹2,000। ਸ਼ਰਤਾਂ ਪ੍ਰੋਫਾਈਲ ਅਨੁਸਾਰ। ਸਹੀ ਦਰ ਅਤੇ ਦਸਤਾਵੇਜ਼ਾਂ ਲਈ Loans ਨਾਲ ਜੋੜਾਂ?"
+   },
+   "simple": "identical"
+  },
+  "ta-kb10": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "rates-3-1-15",
+     "assets-p38",
+     "assets-p44",
+     "assets-p45"
+    ],
+    "reply": "AU Personal Loan ஆண்டு வட்டி அதிகபட்சம் 30%, செயலாக்கம் அனுமதித்த தொகையின் அதிகபட்சம் 4%, குறைந்தது ₹2,000. விதிகள் உங்கள் விவரங்களைப் பொறுத்தவை. சரியான விகிதம், ஆவணங்களுக்கு Loans உடன் இணைக்கலாமா?"
+   },
+   "simple": "identical"
+  },
+  "te-kb10": {
+   "previous": "full",
+   "normal": {
+    "kind": "answer",
+    "team": null,
+    "sources": [
+     "rates-3-1-15",
+     "assets-p38",
+     "assets-p44",
+     "assets-p45"
+    ],
+    "reply": "AU Personal Loan ఏడాది వడ్డీ గరిష్ఠం 30%, ప్రాసెసింగ్ మంజూరు మొత్తంలో గరిష్ఠం 4%, కనీసం ₹2,000. నియమాలు ప్రొఫైల్ ఆధారితం. ఖచ్చితమైన రేటు, పత్రాల కోసం Loans కు కలపనా?"
+   },
+   "simple": "identical"
+  }
+ }
+}
