@@ -4,7 +4,8 @@
 
 - Started on `task/12-speech` from `971dfae`. All bank reads, verification and transfers are SIMULATED. All speech samples are synthetic. No owner recordings, provider requests, AWS operations, deployment or UI changes.
 - `3e4096a` added a Hinglish pronunciation hint and local tempo control. [Initial CI passed](https://github.com/yashkumarvaibhav/bharatvoice/actions/runs/50636153729).
-- `dd5aa6d` prestarts an empty Piper process during verification. `aa88d01` separately assessed Gujarati and Punjabi and caught malformed decoder output. [Latest branch gate](https://github.com/yashkumarvaibhav/bharatvoice/actions/workflows/ci.yml?query=branch%3Atask%2F12-speech).
+- `dd5aa6d` prestarts an empty Piper process during verification. `aa88d01` separately assessed Gujarati and Punjabi and caught malformed decoder output.
+- [CI on bfe915e](https://github.com/yashkumarvaibhav/bharatvoice/actions/runs/50636833095) passed unit and integration tests but the browser replay timed out before confirmation. Its fake private voice took two arguments and the stream now supplies a third for the prestarted process. Updated the [fake](../../scripts/live_check.py) to accept that argument and keep real voice startup out of the synthetic browser harness. All keypad, mic and bank assertions are unchanged. [Latest branch gate](https://github.com/yashkumarvaibhav/bharatvoice/actions/workflows/ci.yml?query=branch%3Atask%2F12-speech).
 - The offline checks demonstrate the pronunciation input, timing and duration changes. The two regional recognition failures remain open. Human listening and real regional task completion remain unmeasured.
 
 ## #9 · “Mahine” in FD and EMI replies

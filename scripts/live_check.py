@@ -55,7 +55,10 @@ def run():
     fake = Fake()
     live.providers = lambda: (fake, fake)
     live.Stock = FakeAcknowledgement
-    live.private_audio = fake.speak
+    # The synthetic socket harness owns both sides of local speech. Avoid
+    # starting an installed voice while the fake is producing test PCM.
+    live.Standby = lambda tasks: None
+    live.private_audio = lambda text, language, standby: fake.speak(text, language)
     os.environ["DIALOGUE"] = "rules"
     os.environ["BV_ADMIN_KEY"] = secrets.token_urlsafe(32)
     with (
