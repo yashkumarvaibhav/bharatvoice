@@ -9,7 +9,7 @@ from contextlib import aclosing
 from dialogue import accessibility
 from dialogue.personal_speech import HINDI_MONTHS
 from voice.install_piper import MODELS, directory
-from voice.offline import Stock, spoken_numbers, stop_process
+from voice.offline import Stock, speech_hint, spoken_numbers, stop_process
 from voice.timing import mark
 
 # Match median Gnani cue levels without buffering or profiling callers.
@@ -128,6 +128,7 @@ PRONUNCIATIONS = {
     "hone": "होने",
     "wajah": "वजह",
     "agle": "अगले",
+    "har": "हर",
     "saat": "सात",
     "din": "दिन",
 }
@@ -143,7 +144,7 @@ def local_script(text, language):
     return re.sub(
         "[a-zA-Z]+",
         lambda m: PRONUNCIATIONS.get(m[0].lower(), m[0]),
-        text,
+        speech_hint(text, language),
     )
 
 

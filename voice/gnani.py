@@ -12,9 +12,11 @@ from websockets.asyncio.client import connect
 from app.languages import REGIONAL, code
 from dialogue import accessibility
 from voice import speech_usage
+from voice.offline import speech_hint
 from voice.openai_speech import detect, spoken_labels
 from voice.providers import Transcript
 from voice.recognition import confidence, unsupported
+from voice.tempo import tempo
 from voice.timing import mark
 
 # Disable handshake and frame logging even with application debug logging.
@@ -203,42 +205,54 @@ class GnaniRecogniser:
 class GnaniSynthesiser:
     async def speak(self, text, language):
         model, voice, code = VOICES[language]
-        text = spoken_labels(text)
+        text = spoken_labels(speech_hint(text, language))
         if not 0 < len(text) <= 2048:
             raise ValueError("Invalid TTS length")
         connection = socket("/api/v1/tts")
         ticket = speech_usage.reserve("gnani", "tts", len(text))
+        speed = accessibility.speed(language)
+        # The Hinglish provider returned a shorter clip at 0.85. Stretch
+        # normal PCM once locally when possible, never stack the two.
         async with connection as ws:
-            await ws.send(
-                json.dumps(
-                    {
-                        "model": model,
-                        "voice": voice,
-                        **accessibility.speed(language),
-                        "language": code,
-                        "text": text,
-                        "audio_config": {
-                            "sample_rate": 16000,
-                            "container": "raw",
-                            "encoding": "linear_pcm",
-                        },
-                    }
+            with tempo(
+                speed.get("speed") if language == "hinglish" else None
+            ) as convert:
+                await ws.send(
+                    json.dumps(
+                        {
+                            "model": model,
+                            "voice": voice,
+                            **({} if convert else speed),
+                            "language": code,
+                            "text": text,
+                            "audio_config": {
+                                "sample_rate": 16000,
+                                "container": "raw",
+                                "encoding": "linear_pcm",
+                            },
+                        }
+                    )
                 )
-            )
-            odd = b""
-            played = False
-            while True:
-                msg = json.loads(await asyncio.wait_for(ws.recv(), 5))
-                if msg["type"] == "audio":
-                    data = odd + base64.b64decode(msg["data"]["audio"], validate=True)
-                    size = len(data) // 2 * 2
-                    odd = data[size:]
-                    if size:
-                        mark("tts_byte")
-                        played = True
-                        yield data[:size]
-                elif msg["type"] == "complete" and played and not odd:
-                    speech_usage.finish_tts(ticket)
-                    return
-                elif msg["type"] not in ("start", "connected"):
-                    raise RuntimeError("Gnani synthesis failed")
+                odd = b""
+                played = False
+                while True:
+                    msg = json.loads(await asyncio.wait_for(ws.recv(), 5))
+                    if msg["type"] == "audio":
+                        data = odd + base64.b64decode(
+                            msg["data"]["audio"], validate=True
+                        )
+                        size = len(data) // 2 * 2
+                        odd = data[size:]
+                        if size:
+                            mark("tts_byte")
+                            played = True
+                            pcm = convert(data[:size]) if convert else data[:size]
+                            if pcm:
+                                yield pcm
+                    elif msg["type"] == "complete" and played and not odd:
+                        speech_usage.finish_tts(ticket)
+                        if convert and (tail := convert()):
+                            yield tail
+                        return
+                    elif msg["type"] not in ("start", "connected"):
+                        raise RuntimeError("Gnani synthesis failed")

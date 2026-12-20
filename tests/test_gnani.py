@@ -281,6 +281,7 @@ def test_regional_detected_code(lang, ledger, monkeypatch):
 
 @pytest.mark.parametrize("lang", ["en", "hi", "hinglish", *REGIONAL])
 def test_slow_payload(lang, ledger, monkeypatch):
+    monkeypatch.setattr("voice.tempo.library", lambda: None)
     from dialogue.accessibility import slow_voice
 
     wire = Wire({"type": "audio", "data": {"audio": "YWJjZA=="}}, {"type": "complete"})
@@ -293,3 +294,73 @@ def test_slow_payload(lang, ledger, monkeypatch):
         )
     finally:
         slow_voice.reset(token)
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "18 mahine ki FD, ₹1,00,000 par 6.35%?",
+        "Aapki EMI har mahine ₹9,164 hai. Due date 9 September 2027.",
+    ],
+)
+def test_month_hint_only_in_hinglish_synthesis(reply, ledger, monkeypatch):
+    from voice import openai_speech, private
+
+    wire = Wire({"type": "audio", "data": {"audio": "YWJjZA=="}}, {"type": "complete"})
+    monkeypatch.setattr(gnani, "connect", lambda *a, **k: wire)
+    asyncio.run(collect(gnani.GnaniSynthesiser().speak(reply, "hinglish")))
+    sent = json.loads(wire.sent[0])
+    assert sent["language"] == "hi-en"
+    assert sent["text"] == reply.replace("mahine", "महीने")
+    assert ledger()["calls"][0]["units"] == len(sent["text"])
+    assert "महीने" in private.pronunciation(reply, "hinglish")
+    assert private.pronunciation("Mahine Mahines", "hinglish") == "महीने Mahines"
+    for other in ("hi", "en", *REGIONAL):
+        assert private.local_script("mahine", other) == "mahine"
+
+    async def synthesize(auth, prompt, text, **kw):
+        assert text == sent["text"]
+        yield b"ab"
+
+    fallback = openai_speech.DemoMiniSpeech()
+    monkeypatch.setattr(openai_speech, "headers", dict)
+    monkeypatch.setattr(fallback, "_synthesize", synthesize)
+    assert asyncio.run(collect(fallback.speak(reply, "hinglish"))) == [b"ab"]
+
+
+def test_local_tempo_once_and_flush(monkeypatch, ledger):
+    from contextlib import contextmanager
+
+    from dialogue.accessibility import slow_voice
+
+    calls = []
+
+    @contextmanager
+    def tempo(speed):
+        assert speed == 0.85
+
+        def stretch(data=None):
+            calls.append(data)
+            return b"tail" if data is None else b""
+
+        try:
+            yield stretch
+        finally:
+            calls.append("closed")
+
+    wire = Wire(
+        {"type": "audio", "data": {"audio": "YQ=="}},
+        {"type": "audio", "data": {"audio": "YmNk"}},
+        {"type": "complete"},
+    )
+    monkeypatch.setattr(gnani, "connect", lambda *a, **k: wire)
+    monkeypatch.setattr(gnani, "tempo", tempo)
+
+    async def run():
+        slow_voice.set(True)
+        return await collect(gnani.GnaniSynthesiser().speak("EMI", "hinglish"))
+
+    assert asyncio.run(run()) == [b"tail"]
+    assert "speed" not in json.loads(wire.sent[0])
+    assert calls == [b"abcd", None, "closed"]
+    assert wire.closed and ledger()["calls"][0]["status"] == "settled"

@@ -14,6 +14,7 @@ from app.languages import REGIONAL, script_language
 from dialogue import accessibility
 from dialogue.budget import Limit, provider_attempt
 from voice import speech_usage
+from voice.offline import speech_hint
 from voice.providers import Transcript, language
 from voice.recognition import confidence
 from voice.timing import mark
@@ -419,6 +420,7 @@ class MiniSpeech:
             return
 
         auth = headers()
+        text = speech_hint(text, language)
         prompt = "Read the supplied reply exactly, clearly in Indian English, Hindi or Hinglish as written. Read numeric strings digit by digit."
         if self.capped:
             from dialogue.budget import reserve as charge
@@ -479,7 +481,7 @@ class DemoMiniSpeech(MiniSpeech):
 
     async def speak(self, text, language):
         auth = headers()
-        text = spoken_labels(text)
+        text = spoken_labels(speech_hint(text, language))
         prompt = (
             "Read exactly as written, clearly in Indian English, Hindi or Hinglish."
         )

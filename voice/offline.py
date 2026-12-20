@@ -9,6 +9,13 @@ from app.languages import REGIONAL, RUPEE
 from dialogue import accessibility
 
 
+def speech_hint(text, language):
+    # Preserve the final long vowel in Roman Hindi. Only change TTS input.
+    if language == "hinglish":
+        return re.sub(r"(?i)\bmahine\b", "महीने", text)
+    return text
+
+
 async def stop_process(proc):
     if proc.returncode is None:
         with suppress(ProcessLookupError):
@@ -107,7 +114,7 @@ if __name__ == "__main__":
     from voice.speak import render
 
     language = sys.argv[1]
-    text = spoken_numbers(sys.stdin.read(), language)
+    text = spoken_numbers(speech_hint(sys.stdin.read(), language), language)
     audio = render(
         language if language in REGIONAL else ("en" if language == "en" else "hi"),
         text,

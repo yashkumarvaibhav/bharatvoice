@@ -177,3 +177,16 @@ def test_reject_unverified_asset_before_install(monkeypatch, tmp_path):
     with pytest.raises(ValueError, match="SHA256"):
         install_piper.install(target)
     assert not target.exists()
+
+
+def test_month_tenure_and_due_amount():
+    assert (
+        private.pronunciation("18 mahine ki FD. Account 0123.", "hinglish")
+        == "18 महीने की एफ डी. अकाउंट 0 1 2 3."
+    )
+    assert (
+        private.pronunciation(
+            "Aapki EMI har mahine ₹9,164 hai. Due date 9 September 2027.", "hinglish"
+        )
+        == "आपकी ई एम आई हर महीने 9164 रुपये है. ड्यू डेट 9 सितंबर 2027."
+    )
