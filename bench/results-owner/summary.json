@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-20",
+  "build": "6989626",
+  "method": "scripts/benchmark/speech_compare.py --paid asr; one speaker (the author), 20 read lines from bench/owner/SCRIPT.md, laptop microphone, quiet room, 16 kHz mono; aggregate counts only, audio and transcripts kept local",
+  "languages": {
+    "en": {
+      "gnani": {
+        "files": 7,
+        "words": 50,
+        "word_errors": 2,
+        "wer_pct": 4.0,
+        "cer_pct": 5.2,
+        "final_ms_p50": 1173
+      },
+      "openai": {
+        "files": 7,
+        "words": 50,
+        "word_errors": 0,
+        "wer_pct": 0.0,
+        "cer_pct": 0.0,
+        "final_ms_p50": 1392
+      }
+    },
+    "hi": {
+      "gnani": {
+        "files": 7,
+        "words": 49,
+        "word_errors": 4,
+        "wer_pct": 8.2,
+        "cer_pct": 10.2,
+        "final_ms_p50": 673
+      },
+      "openai": {
+        "files": 7,
+        "words": 49,
+        "word_errors": 2,
+        "wer_pct": 4.1,
+        "cer_pct": 2.8,
+        "final_ms_p50": 782
+      }
+    },
+    "hinglish": {
+      "gnani": {
+        "files": 6,
+        "words": 39,
+        "word_errors": 2,
+        "wer_pct": 5.1,
+        "cer_pct": 3.1,
+        "final_ms_p50": 994
+      },
+      "openai": {
+        "files": 6,
+        "words": 39,
+        "word_errors": 11,
+        "wer_pct": 28.2,
+        "cer_pct": 43.8,
+        "final_ms_p50": 1200
+      }
+    },
+    "all": {
+      "gnani": {
+        "files": 20,
+        "words": 138,
+        "word_errors": 8,
+        "wer_pct": 5.8,
+        "cer_pct": 6.2,
+        "final_ms_p50": 998
+      },
+      "openai": {
+        "files": 20,
+        "words": 138,
+        "word_errors": 13,
+        "wer_pct": 9.4,
+        "cer_pct": 14.1,
+        "final_ms_p50": 1316
+      }
+    }
+  }
+}

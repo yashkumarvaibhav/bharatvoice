@@ -3,6 +3,7 @@
 Use only the text below. No personal details or keypad codes. Record one mono WAV per line as
 `bench/owner/audio/01.wav` through `20.wav` on the laptop. Keep the audio directory local and
 outside sync tools. Use the CPU scorer only. Commit aggregate scores only.
+Hinglish lines follow the organisers' transcripts: Hindi words in Devanagari, English words in Latin script.
 
 | Clip | Language | Read aloud |
 |---|---|---|
@@ -20,9 +21,9 @@ outside sync tools. Use the CPU scorer only. Commit aggregate scores only.
 | 12 | hi | नहीं, मेरा मतलब पहले खाते से था। |
 | 13 | hi | तीन साल की सावधि जमा पर कितना ब्याज मिलेगा? |
 | 14 | hi | अगली किस्त कब देनी है? |
-| 15 | hinglish | Mere savings account ka balance batao. |
-| 16 | hinglish | Debit card ending zero four two seven ko temporarily block karo. |
-| 17 | hinglish | Nahi, permanent block mat karna. |
-| 18 | hinglish | Do saal ki FD ka rate kya hai? |
-| 19 | hinglish | Meri next EMI kab due hai? |
-| 20 | hinglish | Ab English mein continue karte hain. |
+| 15 | hinglish | मेरे savings account का balance बताओ. |
+| 16 | hinglish | Debit card ending zero four two seven को temporarily block करो. |
+| 17 | hinglish | नहीं, permanent block मत करना. |
+| 18 | hinglish | दो साल की FD का rate क्या है? |
+| 19 | hinglish | मेरी next EMI कब due है? |
+| 20 | hinglish | अब English में continue करते हैं. |

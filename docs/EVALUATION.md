@@ -66,13 +66,25 @@ Callers in all 11 languages can independently request slower speech and simpler 
 
 [Paired measurements](../bench/results-02d/summary.json) and [test protocol](reports/02d-gnani-speech.md). Word error rate (WER) counts substitutions, deletions and insertions per reference word. First audio measures median time to the first TTS audio chunk.
 
-| Reference | Gnani WER | OpenAI WER | Gnani first audio | OpenAI first audio |
-|---|---:|---:|---:|---:|
-| English · 1 organiser recording | 11.1% | 6.9% | 0.80 s | 2.18 s |
-| Hindi · 7 synthetic clips | 59.2% | 77.6% | 0.76 s | 1.25 s |
-| Hinglish · 2 organiser recordings | 10.9% | 17.5% | 0.95 s | 1.48 s |
+**Real voice** ([aggregate counts](../bench/results-owner/summary.json), 2026-12-20): one speaker (the author) read the 20 lines of the [owner script](../bench/owner/SCRIPT.md) on a laptop microphone in a quiet room. Hinglish references follow the organisers' transcripts (Hindi words in Devanagari, English words in Latin script). Audio and transcripts stay local.
 
-The organiser references are unverified. The sole English recording has two speakers. Hindi used only 49 reference words synthesised by eSpeak. These samples cannot establish performance across callers, accents or noisy phone lines. Gnani is the default in all 11 languages, including English where OpenAI made fewer word errors.
+| Language · lines, reference words | Gnani WER | OpenAI WER |
+|---|---:|---:|
+| English · 7 lines, 50 words | 4.0% | 0.0% |
+| Hindi · 7 lines, 49 words | 8.2% | 4.1% |
+| Hinglish · 6 lines, 39 words | 5.1% | 28.2% |
+| All · 20 lines, 138 words | 5.8% | 9.4% |
+
+Median time to the final transcript was 1.0 s for Gnani and 1.3 s for OpenAI.
+
+**Organiser recordings** (unverified references; the sole English recording has two speakers):
+
+| Reference | Gnani WER | OpenAI WER |
+|---|---:|---:|
+| English · 1 organiser recording | 11.1% | 6.9% |
+| Hinglish · 2 organiser recordings | 10.9% | 17.5% |
+
+The earlier Hindi figure (59.2% Gnani, 77.6% OpenAI) came from 7 clips synthesised by eSpeak and is superseded by the real-voice row. Median time to the first synthesised audio was 0.76–0.95 s for Gnani and 1.25–2.18 s for OpenAI. One speaker reading short lines cannot establish performance across callers, accents or noisy phone lines. Gnani is the default in all 11 languages, including English where OpenAI made fewer word errors.
 
 In the separate product-path interruption run at `fbeaff2`, audio stopped in **0.10 s median** across 21 mid-reply cuts (100.5–107.4 ms). No banking action ran in **18/18 scenarios**. All three rapid double interruptions produced a final spoken reply. Three responses hit the test writer allowance. The [aggregate harness results](reports/08a-docs.md#product-interruption-results) do not establish browser or carrier latency.
 
