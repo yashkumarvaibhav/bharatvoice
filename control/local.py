@@ -1,18 +1,20 @@
 """Serial, in-memory SIMULATED adapter. No raw text or keypad values in call state."""
 
 import re
+import unicodedata
 from dataclasses import replace
 from secrets import token_urlsafe
 from threading import Lock
 from uuid import uuid4
 
 from app.calendar import as_of
-from app.contracts import Confirmation, Keypad, Proposal
+from app.contracts import Confirmation, Keypad, Proposal, result
 from app.languages import REGIONAL
 from control import agenda, verifier
 from control.conversation import Conversation
 from control.queue import Handoff
 from dialogue import accessibility
+from dialogue.amounts import DIGITS
 from dialogue.answers import Reply, say
 from dialogue.indic.adapter import Regional
 from dialogue.indic.render import localize
@@ -49,6 +51,11 @@ class LocalCall:
 
     def submit(self, request):
         self.binding = None
+        if self.ids["customer_id"] is None:
+            if request.intent in {"cancel", "correction", "pause_block"}:
+                return result("CANCELLED")
+            self.control._audit(self.ids["call_id"], "policy_decision", "PUBLIC_ONLY")
+            return result("PUBLIC_ONLY")
         proposal = Proposal(**self.ids, **request.model_dump())
         decision = self.control.propose(proposal, self.proof)
         if decision.code == "DENIED_UNVERIFIED" and self.proof:
@@ -182,10 +189,49 @@ class LocalCall:
         self.phase = phase
         return view
 
+    def choice_input(self, text):
+        """Never send an unoffered digit sequence to numeric readback."""
+        if selected := self.offered_choice(text):
+            return selected
+        value = text.casefold().strip(" .!?।")
+        if re.fullmatch(
+            r"(?:(?:ending(?: in)?|last four|आखिरी|अंतिम चार) +)?(?:\d[ ,.-]*){4,}",
+            value,
+        ):
+            return "[redacted]"
+        return text
+
+    def offered_choice(self, text):
+        """Only an entire offered suffix may bypass generic number suppression.
+        Translate locally to an ordinal, never forward the digits to a writer.
+        """
+        labels = self.session.labels
+        if not labels or self.phase != "clarify" or not self.proof:
+            return None
+        value = unicodedata.normalize("NFKC", text).casefold().strip(" .!?।")
+        value = re.sub(r"^(?:ending(?: in)?|last four|आखिरी|अंतिम चार) +", "", value)
+        parts = re.split(r"[ ,.-]+", value)
+        if len(parts) == 1 and re.fullmatch(r"\d{4}", value):
+            parts = list(value)
+        if len(parts) != 4:
+            return None
+        units = DIGITS | {"छः": "6", "char": "4"}
+        digits = "".join(
+            str(unicodedata.decimal(w))
+            if len(w) == 1 and w.isdecimal()
+            else units.get(w, "?")
+            for w in parts
+        )
+        if digits not in labels or len(labels) > 3:
+            return None
+        return ("first", "second", "third")[labels.index(digits)]
+
     def step(self, cursor, action, value=None, *, words=None):
         with self.lock, accessibility.writing(self.simple):
             if not cursor or cursor != self.cursor:
                 raise Stale
+            if action == "turn":
+                value = self.choice_input(value)
             if action == "turn" and (reply := self.preference_reply(value)):
                 return reply
             explicit = action == "turn" and self.select_language(value)
@@ -204,6 +250,7 @@ class LocalCall:
                 or self.phase in {"verify", "confirm"}
             ):
                 raise Stale
+            text = self.choice_input(text)
             if reply := self.preference_reply(text):
                 return reply
             explicit = self.select_language(text)
@@ -323,7 +370,9 @@ class LocalCall:
                 reply = value
             elif action == "turn":
                 self.numbers.pending = None
-                if self.session.last_result and not verifier.authenticated(
+                if (
+                    self.session.last_result or self.session.labels
+                ) and not verifier.authenticated(
                     self.control.conn,
                     self.control.key,
                     self.ids["call_id"],
@@ -331,6 +380,19 @@ class LocalCall:
                     self.proof,
                 ):
                     self.session.last_result = None
+                    if self.session.labels:
+                        self.session.clear()
+                        self.proof = None
+                        self.plan.slot = self.plan.account_label = None
+                        self.plan.reset()
+                        return self.view(
+                            self.session.say(
+                                "clarify",
+                                "Verification expired. Please repeat your request.",
+                                "सत्यापन समाप्त हो गया। कृपया अपना सवाल दोहराएँ।",
+                                "Verification expire ho gaya. Apna sawaal repeat kijiye.",
+                            )
+                        )
                 # The microphone is paused in these phases. A replacement
                 # public text turn must void the old cursor and binding first.
                 q = redact(value)

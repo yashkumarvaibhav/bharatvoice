@@ -137,7 +137,7 @@ function render({state, language, endpoint, mic, muted}) {
     else session.connect(false)
   }
   $('#start').hidden = active || connecting
-  $('#start span:last-child').textContent = state === 'idle' ? 'Start call' : 'Reconnect'
+  if (!window.liveMode) $('#start span:last-child').textContent = state === 'idle' ? 'Start call' : 'Reconnect'
   $('#end').hidden = !active && !connecting
   $('#mute').hidden = !active || !mic || pad
   $('#mute').setAttribute('aria-pressed', muted)

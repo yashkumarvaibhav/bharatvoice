@@ -8,7 +8,7 @@ from uuid import uuid4
 import psycopg
 
 from app.contracts import Confirmation, Decision, Keypad, Proposal, facts, result
-from bank import reads, writes
+from bank import caller, reads, records, writes
 from control import verifier
 
 CONFIRM_TTL = timedelta(seconds=60)
@@ -250,21 +250,24 @@ class Control:
                     raise TimeoutError
                 if self.fault == "fail":
                     raise RuntimeError
-                response = writes.apply(self.conn, event, expected_revision=row[5])
-                if not isinstance(response, Decision):
-                    raise TypeError("missing write result")
-                if response.code == "APPLIED":
-                    field, expected = writes.TARGETS[event.action]
-                    if (
-                        response.fields
-                        != {
-                            "last4": event.last4,
-                            "action": event.action,
-                            field: expected,
-                        }
-                        or writes.reconcile(self.conn, event).code != "RECORDED"
-                    ):
-                        raise RuntimeError("unverified write result")
+                # Keep consumption outside the savepoint. A mismatched
+                # result or missing receipt must roll back the state change.
+                with self.conn.transaction():
+                    response = writes.apply(self.conn, event, expected_revision=row[5])
+                    if not isinstance(response, Decision):
+                        raise TypeError("missing write result")
+                    if response.code == "APPLIED":
+                        field, expected = writes.TARGETS[event.action]
+                        if (
+                            response.fields
+                            != {
+                                "last4": event.last4,
+                                "action": event.action,
+                                field: expected,
+                            }
+                            or writes.reconcile(self.conn, event).code != "RECORDED"
+                        ):
+                            raise RuntimeError("unverified write result")
             except (TimeoutError, RuntimeError, TypeError, psycopg.Error) as exc:
                 failure = "TIMEOUT" if isinstance(exc, TimeoutError) else "WRITE_ERROR"
             else:
@@ -302,3 +305,16 @@ class Control:
                     **status.fields,
                 ),
             )
+
+
+def lookup_key(mobile):
+    return caller.lookup_key(mobile)
+
+
+def identify(conn, key):
+    return caller.match(conn, key)
+
+
+def admin_records(conn, number):
+    """Only for the separately authenticated read-only operator service."""
+    return records.snapshot(conn, number)

@@ -1049,7 +1049,13 @@ class Session:
                 and (not positions or self.labels.index(label) == positions[0])
             ):
                 return self.send(
-                    self.active.model_copy(update={"entities": Entities(last4=label)})
+                    self.active.model_copy(
+                        update={
+                            "entities": self.active.entities.model_copy(
+                                update={"last4": label, "slot": None}
+                            )
+                        }
+                    )
                 )
             return self.offer("Cards" if self.active.action else "Accounts")
         if BLOCK.search(q) or self.card:
@@ -1352,6 +1358,15 @@ class Session:
             request.entities.last4 or request.intent == "account_choices"
         ):
             return self.decline("owner")
+        if code == "PUBLIC_ONLY":
+            self.clear()
+            return self.say(
+                "handoff",
+                "I can help with general questions. For personal requests, I can connect you to support.",
+                "मैं सामान्य सवालों में मदद कर सकती हूँ। निजी अनुरोध के लिए सहायता टीम से जोड़ सकती हूँ।",
+                "Main general sawaalon mein help kar sakti hoon. Personal request ke liye support se connect kar sakti hoon.",
+                "General",
+            )
         if code == "DENIED_UNVERIFIED":
             self.awaiting = True
             return self.say(

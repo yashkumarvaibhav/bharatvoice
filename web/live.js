@@ -9,12 +9,65 @@ if (demoMode) {
   invitation.setAttribute('aria-label', invitation.placeholder)
   invitation.autocomplete = 'off'
   invitation.maxLength = 256
-  document.querySelector('#prompt').after(invitation)
+  document.querySelector('#notice').before(invitation)
   invitation.onkeydown = event => {
     if (event.key === 'Enter') document.querySelector('#start').click()
   }
   invitation.focus({preventScroll:true})
 }
+// The raw value lives only in this closure until its single socket send.
+// No form field, browser storage, event feed or audio channel receives it.
+const caller = (() => {
+  const panel = document.querySelector('#caller')
+  const mask = document.querySelector('#mobile-mask')
+  const start = document.querySelector('#start')
+  const language = document.querySelector('#language')
+  const notice = document.querySelector('#notice')
+  start.textContent = 'Start call'
+  panel.append(start)
+  let mobile = ''
+  function paint() {
+    mask.textContent = Array.from({length:10}, (_,i) => i < mobile.length ? '•' : '_').join(' ')
+    mask.setAttribute('aria-label', mobile.length + ' of 10 digits entered')
+    start.disabled = mobile.length !== 10
+  }
+  for (const key of [...'123456789','Clear','0','Delete']) {
+    const button = document.createElement('button')
+    button.textContent = key
+    button.onclick = () => {
+      if (panel.hidden) return
+      if (key === 'Delete') mobile = mobile.slice(0,-1)
+      else if (key === 'Clear') mobile = ''
+      else if (mobile.length < 10) mobile += key
+      paint()
+    }
+    panel.querySelector('#dial').append(button)
+  }
+  language.onchange = () => session.select(language.value)
+  function clear() { mobile = ''; paint() }
+  window.addEventListener('pagehide', clear)
+  return {
+    send(socket) {
+      if (mobile.length !== 10) throw Error()
+      try { socket.send(mobile) } finally { clear() }
+    },
+    show(current) {
+      const hidden = !!current.endpoint || current.state === 'connecting'
+      if (panel.hidden && !hidden) clear()
+      panel.hidden = hidden
+      if (hidden) return
+      language.value = current.language
+      start.textContent = current.state === 'idle' ? 'Start call' : 'Reconnect'
+      const message = {
+        idle:'', ended:'Call ended.', denied:'Microphone unavailable. Check browser permissions.',
+        lost:'Microphone disconnected.', access:'Check your invitation code.',
+        limit:'Demo limit reached. Please try again later.'
+      }[current.state] ?? 'Call interrupted. Please try again.'
+      notice.textContent = [message, demoMode ? document.querySelector('#detail').textContent : ''].filter(Boolean).join(' ')
+      paint()
+    }
+  }
+})()
 const live = {
   async open(mic, lost, signal) {
     if (demoMode && !invitation.value) {
@@ -54,10 +107,12 @@ const live = {
     signal.addEventListener('abort', close, {once:true})
     const ready = new Promise((resolve,reject) => {
       socket.onopen = () => {
-        if (!demoMode) return resolve()
         if (signal.aborted) return close()
-        socket.send(invitation.value)
-        invitation.value = ''
+        if (demoMode) {
+          socket.send(invitation.value)
+          invitation.value = ''
+        }
+        caller.send(socket)
       }
       socket.onmessage = ({data}) => {
         if (JSON.parse(data).type === 'admitted') resolve()
@@ -175,7 +230,15 @@ const live = {
         })[current.state] || 'Enter your demo access code. Choose a language and start a call.'
       }
     }
+    caller.show(current)
     if (!active) return
+    if (!localPhone.current()) {
+      $('#prompt').textContent = ({
+        en: 'Hello. I’m AU’s automated assistant. How can I help?',
+        hi: 'नमस्ते। मैं ए यू की स्वचालित सहायक हूँ। मैं आपकी क्या मदद कर सकती हूँ?',
+        mix: 'नमस्ते। मैं AU की automated assistant हूँ। मैं आपकी क्या help कर सकती हूँ?'
+      })[current.language] || 'AU Voice Assist'
+    }
     if (!localPhone.current()) {
       $('#detail').textContent = !current.mic ? 'Listen only.' : current.muted ? 'Muted.' : 'Listening · Speak to interrupt.'
       if (['ready','interrupted'].includes(current.state)) $('.status').textContent = chips[2].textContent

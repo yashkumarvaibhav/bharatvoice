@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AU Voice Assist · Bank records</title>
+<link rel="stylesheet" href="/admin.css">
+<script src="/admin.js" defer></script>
+</head>
+<body>
+<main>
+  <header><span>AU Voice Assist &nbsp; / &nbsp; Bank records</span><small>ADMIN &nbsp; · &nbsp; READ ONLY</small></header>
+  <section>
+    <strong>SIMULATED BANK</strong>
+    <div class="selection">
+      <h1>Customer</h1>
+      <label>Change customer<select aria-label="Change customer" disabled></select></label>
+    </div>
+    <p id="summary"></p>
+    <div id="cards"></div>
+    <h2>Committed changes</h2>
+    <div id="changes"></div>
+    <details hidden>
+      <summary>Legacy receipts</summary>
+      <p>Earlier calls could use temporary controls. These receipts do not establish current bank state.</p>
+      <div id="legacy"></div>
+    </details>
+    <footer><span role="status">Checking database…</span><button>Refresh</button></footer>
+  </section>
+</main>
+</body>
+</html>

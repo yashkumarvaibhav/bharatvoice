@@ -155,3 +155,31 @@ body[data-reply="confirm"] #action{background:var(--orange);color:white;box-shad
 #access{width:100%;font:inherit;font-size:16px;border:1px solid var(--purple-2);color:var(--purple);padding:12px;border-radius:var(--r-sm)}
 main:has(#access:not([hidden])) .orbx{width:94px;height:94px}
 @media(max-height:790px){main:has(#access:not([hidden])) .orbx{display:none}}
+
+/* The live caller keypad is separate from in-call verification. */
+body:has(#caller:not([hidden])){display:grid;min-height:100svh;place-items:center;background:#f3f0f8;padding:18px 10px}
+#caller:not([hidden]) ~ .bar,#caller:not([hidden]) ~ .page{display:none}
+#caller{width:min(100%,375px);padding:26px;border-radius:24px;background:white;color:var(--purple);font-size:16px}
+#caller header,#caller label{display:flex;align-items:center;justify-content:space-between}
+#caller header{font-size:19px;font-weight:700;margin-bottom:24px}
+#caller header span{font-size:12px;color:var(--orange)}
+#caller h2{font-size:27px;color:inherit;margin-bottom:12px}
+#caller p,#caller label{color:#635b74;font-size:15.5px}
+#mobile-mask,#dial button,#caller #start{border:0;border-radius:14px;background:#f7f5fa;font:700 20px var(--font);color:inherit}
+#mobile-mask{display:grid;place-items:center;min-height:62px;margin:17px 0 19px;white-space:pre;font:700 18px monospace}
+#dial{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+#dial button{height:51px}
+#dial button:nth-child(10),#dial button:last-child{font-size:14px}
+#dial button:hover,#dial button:active{background:#ede8f4}
+#caller label{margin:16px 0 12px}
+#language{border:0;background:white;color:var(--purple);font:700 16px var(--font);text-align:right;padding:8px;cursor:pointer}
+#caller #start{display:block;width:100%;min-height:58px;color:white;font-size:17px;background:var(--orange)}
+#caller #start:disabled{cursor:not-allowed;opacity:.65}
+#caller #notice:not(:empty){font-size:13px;line-height:1.45;margin:10px 0}
+@media(max-width:400px),(max-height:740px){
+  #caller{padding:20px 16px}
+  #caller header{margin-bottom:16px}
+  #caller p{font-size:14px}
+  #dial button{height:46px}
+  #mobile-mask{min-height:52px;margin-block:14px}
+}

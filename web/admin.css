@@ -1,0 +1,53 @@
+*{box-sizing:border-box}
+body{margin:0;padding:clamp(12px,6vh,70px) 12px;background:#f3f0f8;color:#42265e;font:16px/1.5 "Noto Sans",system-ui,sans-serif}
+main{max-width:740px;background:white;border-radius:16px;overflow:hidden;margin:auto}
+header,.selection,article>div,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{background:#42265e;color:white;font-weight:700;font-size:20px;padding:22px 28px}
+small{font-size:14px}
+section{padding:22px 28px 28px}
+strong{font-size:13px;color:#bf4015}
+.selection{margin-top:4px}
+h1,h2,h3,p,dl,dd{margin:0}
+h1{font-size:28px}
+label,button,summary{font-size:15px;cursor:pointer;font-weight:700}
+label{position:relative;padding:14px 40px;border-radius:16px;background:#f7f5fa;font-size:15px}
+select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font:inherit}
+label:focus-within,button:focus-visible{outline:3px solid #8154af;outline-offset:3px}
+p,dt,th{color:#635b74}
+p{margin:10px 0}
+article{margin-top:23px;padding:16px 22px 24px;border-radius:15px;background:#f7f5fa}
+h3{font-size:19px}
+b{border-radius:16px;padding:9px 24px;font-size:15px}
+b,footer{background:#e5f4ee;color:#086944}
+b.blocked,footer.stale{color:#9f3104;background:#fce6da}
+dl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:24px}
+dt,th{font-size:14px;font-weight:400}
+dd{font-size:20px;font-weight:700;margin-top:12px}
+h2{font-size:21px;margin:26px 0 6px}
+table{border-collapse:collapse;width:100%;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:9px 6px 9px 0;border-bottom:1px solid #e1d9ec;vertical-align:top}
+td{font-size:16px;font-weight:700}
+td span{white-space:nowrap}
+td small{display:block;font-size:12px;color:#635b74;font-weight:400}
+details{margin-top:22px}
+footer{border-radius:16px;padding:15px 20px;margin-top:18px;font-size:15px;font-weight:bold}
+button{color:inherit;background:none;border:none;font:inherit;padding:4px}
+@media(max-width:610px){
+  body{font-size:14px;padding:10px}
+  header,section{padding:18px 14px}
+  header{font-size:17px;gap:4px}
+  small{font-size:12px}
+  h1{font-size:20px}
+  h2{font-size:18px}
+  h3{font-size:16px}
+  label,b{padding:10px;font-size:12px}
+  article{padding:16px 12px;margin-top:16px}
+  dl{margin-top:18px}
+  dt{font-size:12px;min-height:36px}
+  dd{font-size:16px;margin-top:2px}
+  th,td,td small{font-size:12px;padding-right:3px}
+  td small{font-size:11px}
+  th:first-child{width:24%}
+  footer{font-size:13px;padding:12px;flex-wrap:nowrap}
+  button{padding:8px}
+}

@@ -19,9 +19,9 @@ from fastapi.responses import FileResponse, HTMLResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.demo import AccessDenied, Demo
-from app.languages import AGAIN, LANGUAGES, UNSUPPORTED
+from app.languages import AGAIN, GREET, LANGUAGES, UNSUPPORTED
 from control.local import LocalCall
-from control.policy import Control, demo_customer
+from control.policy import Control, identify, lookup_key
 from dialogue import accessibility
 from dialogue.budget import Limit
 from dialogue.cache_writer import LIMIT as WRITER_LIMIT
@@ -35,7 +35,6 @@ from voice.playback import sentences
 from voice.private import private_audio
 from voice.providers import Recogniser, Synthesiser, Transcript, Whisper
 from voice.recognition import PERSON, RETRY, retry_reason
-from voice.speak import PROMPTS
 from voice.timing import current, mark, relative
 from voice.waiting import context, library, select
 
@@ -49,6 +48,12 @@ CAPTION_VOCABULARY = (
     "कितना क्रेडिट खाते डेबिट पैसा बचत बताओ बैलेंस ब्लॉक में मेरे हिंदी है"
 )
 WORDS = frozenset(CAPTION_VOCABULARY.split())
+WELCOME = {
+    **GREET,
+    "en": "Hello. I'm A U's automated assistant. How can I help?",
+    "hi": "नमस्ते। मैं ए यू की स्वचालित सहायक हूँ। मैं आपकी क्या मदद कर सकती हूँ?",
+    "hinglish": "नमस्ते। मैं AU की automated assistant हूँ। मैं आपकी क्या help कर सकती हूँ?",
+}
 PAUSED = {"verify", "confirm"}
 REPEAT = {
     **AGAIN,
@@ -208,6 +213,10 @@ def phone():
     html = (
         Path("web/softphone.html")
         .read_text()
+        .replace(
+            '<header class="bar">',
+            Path("web/caller.html").read_text() + '<header class="bar">',
+        )
         .replace("connect-src 'none'", "connect-src 'self' " + connect)
     )
     if demo:
@@ -638,8 +647,11 @@ class Stream:
                         None if self.cancel_notice else self.claim_stream(generation)
                     )
                     mark("worker")
-                    safe = spoken_turn(hypothesis.text) or (
-                        "[redacted]" if hypothesis.text.strip() else ""
+                    choice = getattr(self.call, "offered_choice", None)
+                    safe = (
+                        (choice and choice(hypothesis.text))
+                        or spoken_turn(hypothesis.text)
+                        or ("[redacted]" if hypothesis.text.strip() else "")
                     )
                     if hasattr(self.call, "speech"):
                         view = await asyncio.to_thread(
@@ -843,7 +855,7 @@ class Stream:
                 self.output = self.tasks.create_task(
                     self.produce(
                         self.speak,
-                        PROMPTS["mix" if lang == "hinglish" else lang][1],
+                        WELCOME[chosen],
                         chosen,
                     )
                 )
@@ -865,7 +877,11 @@ class Stream:
                 if msg.get("bytes") is not None:
                     await self.frame(msg["bytes"])
                 else:
-                    await self.event(json.loads(msg["text"]))
+                    data = json.loads(msg.pop("text"))
+                    if not isinstance(data, dict) or "action" not in data:
+                        raise ValueError("Invalid SIMULATED call event")
+                    await self.event(data)
+                    del data
 
 
 def product_writer(dsn):
@@ -877,13 +893,13 @@ def product_writer(dsn):
     return provider
 
 
-def open_call(key):
+def open_call(key, caller_key=None):
     with ExitStack() as cleanup:
         conn = psycopg.connect(
             os.environ["DATABASE_URL"], autocommit=True, connect_timeout=3
         )
         cleanup.callback(conn.close)
-        customer = demo_customer(conn)
+        customer = identify(conn, caller_key) if caller_key is not None else None
         call = LocalCall(Control(conn, key), customer, "en")
         name = os.getenv(
             "DIALOGUE",
@@ -940,7 +956,14 @@ async def serve_call(ws):
             from voice.openai_speech import ASR_COST
 
             await asyncio.to_thread(check_available, ASR_COST)
-        opening = asyncio.create_task(asyncio.to_thread(open_call, app.state.key))
+        # Exactly one caller frame, after invitation and before capture. Do
+        # not hold the frame or its lookup key in the streaming coroutine.
+        async with asyncio.timeout(10):
+            caller_key = lookup_key(await ws.receive_text())
+        opening = asyncio.create_task(
+            asyncio.to_thread(open_call, app.state.key, caller_key)
+        )
+        del caller_key
         try:
             call = await asyncio.shield(opening)
         except asyncio.CancelledError:
@@ -952,8 +975,7 @@ async def serve_call(ws):
         if owned:
             asr = asr.for_call()
         try:
-            if demo:
-                await ws.send_json({"type": "admitted"})
+            await ws.send_json({"type": "admitted"})
             stream = Stream(ws, call, asr, tts)
             try:
                 await stream.run()
