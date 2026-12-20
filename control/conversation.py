@@ -1227,7 +1227,13 @@ class Conversation:
                     if (
                         len(self.items) == 1
                         and not item.checked
-                        and (not self.planned or self.local_reads)
+                        and (
+                            not self.planned
+                            or self.local_reads
+                            # Keep Session's PUBLIC_ONLY instructions when a
+                            # writer-routed personal request cannot be served.
+                            or (item.private and reply.queue == "General")
+                        )
                     ):
                         return reply
                     continue

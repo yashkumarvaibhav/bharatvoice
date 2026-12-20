@@ -11,3 +11,13 @@
   The HTTPS rehearsal also exercises the redirect and nested routes.
 - No AWS changes or deployment. The orchestrator supplies the optional
   `/bharatvoice/admin-key` separately.
+
+## Guest wording on the product path
+
+The first typed rehearsal reached the correct `PUBLIC_ONLY` decision but the
+conversation planner replaced its reply with “I can't confirm that part
+(balance enquiry). Would you like help from Accounts & Deposits?” The planner
+now preserves the original General offer on a single protected request,
+including the registered-mobile instruction from `cefa3c1`. Verification,
+routing of mixed requests and transfer consent are unchanged. A mocked writer
+regression and a second OpenAI rehearsal both reached the instruction.
