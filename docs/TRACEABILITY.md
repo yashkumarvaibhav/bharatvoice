@@ -1,5 +1,7 @@
 # Requirement coverage
 
+[12c ledger reliability](reports/12c-ledger.md) covers T1, E2 and D3 with [spend recovery and cap checks](../tests/test_ledger_recovery.py), [writer and audio cleanup](../tests/test_stream_lifetimes.py) and [SIMULATED barge-in during ledger writes](../tests/test_ledger_stress.py).
+
 [12b voices](reports/12b-voices.md) covers T1, T5, M4–M5, G6 and D4–D5 with [waiting clips and cancellation](../tests/test_waiting.py), [Chrome playback](../tests/voice.test.js), [offline privacy checks](../tests/test_private_voice.py), [third-party disclosures](THIRD-PARTY.md) and [measured costs and timings](../bench/results-12b/).
 
 [12a mixed-script replies](reports/12a-hinglish.md) covers T2 and M1 with zero English and Hindi routing changes against `061c0f1`, [Gnani transcript tests](../tests/test_evidence.py) and a [SIMULATED lost-card transfer](../tests/test_journeys.py).
