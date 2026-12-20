@@ -29,8 +29,10 @@ from dialogue.llm import Model
 from dialogue.session import redact
 from voice.cloud import StreamFailure, Transcribe
 from voice.early import Opening, current_claim, current_opening
+from voice.fake import Rehearsal
 from voice.offline import Stock
 from voice.playback import sentences
+from voice.private import private_audio
 from voice.providers import Recogniser, Synthesiser, Transcript, Whisper
 from voice.recognition import PERSON, RETRY, retry_reason
 from voice.speak import PROMPTS
@@ -123,8 +125,6 @@ def speech_mode():
 def providers():
     name = speech_mode()
     if name == "fake":
-        from voice.fake import Rehearsal
-
         return Rehearsal(), Rehearsal()
     if name == "gnani":
         from voice.routing import providers as routed
@@ -353,22 +353,25 @@ class Stream:
         self, text, language, ended=None, *, private_read=False, deferred=None
     ):
         mark("tts_start")
-        engine = self.tts
-        if private_read and (
-            getattr(engine, "local_reads", False) or os.getenv("SPEECH") == "openai"
-        ):
-            # Verified amounts stay local. No prefetch or shared prompt cache.
-            mark("stock")
-            engine = Stock()
-        async with aclosing(
-            sentences(
-                engine,
+        if private_read:
+            mark("local_reads")
+            # No opening, public cache, sentence prefetch or provider fallback.
+            audio = (
+                self.tts.speak("", language)
+                if isinstance(self.tts, Rehearsal)
+                else private_audio(text, language)
+            )
+        else:
+            if isinstance(self.tts, Stock):
+                mark("stock")
+            audio = sentences(
+                self.tts,
                 text,
                 language,
                 public=deferred is not None,
                 opening=self.early if deferred else None,
             )
-        ) as pcm:
+        async with aclosing(audio) as pcm:
             async for chunk in pcm:
                 if self.output is not asyncio.current_task():
                     return
@@ -403,6 +406,7 @@ class Stream:
         deferred = (
             view
             if ended
+            and not view.get("protected_speech")
             and view.get("kind") == "answer"
             and view.get("sources")
             and self.ack

@@ -52,6 +52,7 @@ def run():
     capture = os.getenv("CAPTURE") == "1"
     live.providers = lambda: (fake, fake)
     live.Stock = FakeAcknowledgement
+    live.private_audio = fake.speak
     os.environ["DIALOGUE"] = "rules"
     with sandbox() as (db, demo), socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))

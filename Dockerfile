@@ -4,7 +4,13 @@ WORKDIR /service
 COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev --extra demo --no-cache --no-build
 
+FROM python:3.12-slim AS voices
+COPY voice/install_piper.py /install_piper.py
+RUN PIPER_DIR=/opt/piper python /install_piper.py
+
 FROM python:3.12-slim
+COPY --from=voices /opt/piper /opt/piper
+ENV PIPER_DIR=/opt/piper
 RUN apt-get update && apt-get install -y --no-install-recommends libespeak-ng1 ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
     && install -d -m 700 -o 10001 -g 10001 /state

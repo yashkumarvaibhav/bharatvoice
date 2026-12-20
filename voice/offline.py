@@ -43,7 +43,8 @@ def spoken_numbers(text, language):
         if m[2]:
             return m[2]
         if not m[1]:
-            return " ".join(m[0])
+            # Only masked endings have four digits. Counts and rates stay whole.
+            return " ".join(m[0]) if len(m[0]) == 4 else m[0]
         value = m[1].replace(",", "")
         if language == "en" and "," in m[1]:
             whole, dot, fraction = value.partition(".")

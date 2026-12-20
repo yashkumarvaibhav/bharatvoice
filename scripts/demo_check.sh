@@ -19,7 +19,17 @@ for service in app db; do
   test "$(docker inspect -f '{{len .HostConfig.PortBindings}}' "$(docker compose ps -q "$service")")" = 0
 done
 docker compose exec -T app python - <<'PY'
+import asyncio
 from urllib.request import urlopen
+from voice.private import piper, pronunciation
+
+# Exercise the installed models as the read-only, non-root app. No fallback.
+async def voices():
+    for language, text in (("en", "Your balance is ₹500."), ("hi", "आपके खाते में ₹500 हैं।")):
+        pcm = b"".join([part async for part in piper(pronunciation(text, language), language)])
+        assert len(pcm) > 16000 and len(pcm) % 2 == 0 and any(pcm)
+
+asyncio.run(voices())
 from dialogue.answers import answer
 from kb.rate_table import publication
 assert publication()["rows"]
