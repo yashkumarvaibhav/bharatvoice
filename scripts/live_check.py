@@ -3,6 +3,7 @@
 import asyncio
 import json
 import os
+import secrets
 import socket
 import subprocess
 import threading
@@ -11,8 +12,11 @@ from pathlib import Path
 
 import uvicorn
 
-from app import live
-from scripts.integration import sandbox
+from app import admin, live
+from control.local import LocalCall
+from control.policy import Control, identify, lookup_key
+from scripts.callers import fixtures, mobile_for
+from scripts.integration import console, sandbox
 from voice.providers import Transcript
 
 
@@ -49,12 +53,27 @@ class FakeAcknowledgement:
 
 def run():
     fake = Fake()
-    capture = os.getenv("CAPTURE") == "1"
     live.providers = lambda: (fake, fake)
     live.Stock = FakeAcknowledgement
     live.private_audio = fake.speak
     os.environ["DIALOGUE"] = "rules"
-    with sandbox() as (db, demo), socket.socket() as sock:
+    os.environ["BV_ADMIN_KEY"] = secrets.token_urlsafe(32)
+    with (
+        sandbox() as (db, demo),
+        console(admin.app) as records,
+        socket.socket() as sock,
+    ):
+        # The mock's admin example uses customer 001 after a confirmed block.
+        # Exercise the normal verifier and confirmation, then hang up.
+        customer = identify(db, lookup_key(mobile_for(db, demo[0])))
+        call = LocalCall(Control(db, secrets.token_bytes(32)), customer, "en")
+        assert (
+            call.step(call.cursor, "turn", "Temporarily block my debit card")["kind"]
+            == "verify"
+        )
+        assert call.step(call.cursor, "verify", demo[0]["code"])["kind"] == "confirm"
+        assert call.step(call.cursor, "confirm")["kind"] == "applied"
+        call.close()
         sock.bind(("127.0.0.1", 0))
         server = uvicorn.Server(
             uvicorn.Config(live.app, access_log=False, log_level="error")
@@ -64,21 +83,28 @@ def run():
         try:
             while not server.started and thread.is_alive():
                 time.sleep(0.02)
+            callers = fixtures(db, demo)
             child = subprocess.run(
-                ["node", "scripts/live_check.js", str(sock.getsockname()[1])],
-                input=demo[0]["code"],
+                ["node", "scripts/live_check.js", str(sock.getsockname()[1]), records],
+                input=json.dumps(callers),
                 capture_output=True,
                 check=False,
                 text=True,
             )
             if child.returncode:
-                raise RuntimeError(child.stderr.replace(demo[0]["code"], "REDACTED"))
+                diagnostic = child.stderr.replace(
+                    os.environ["BV_ADMIN_KEY"], "REDACTED"
+                )
+                for row in callers:
+                    for key in ("mobile", "code"):
+                        diagnostic = diagnostic.replace(row[key], "REDACTED")
+                raise RuntimeError(diagnostic)
             timings = json.loads(child.stdout)
             assert db.execute(
                 "SELECT count(*) FROM card_write WHERE action='disable_ecom'"
             ).fetchone() == (len(timings),)
             assert fake.turns == 2 * len(timings) and fake.cancelled >= len(timings)
-            if capture or os.getenv("TIMINGS") == "1":
+            if os.getenv("TIMINGS") == "1":
                 Path("docs/reports/04c-barge.json").write_text(
                     json.dumps(timings, indent=2) + "\n"
                 )

@@ -5,6 +5,7 @@ from contextlib import ExitStack
 import pytest
 
 from app.live import open_call
+from bank.caller import lookup_key
 from control import verifier
 from control.local import Stale
 
@@ -17,14 +18,20 @@ def test_isolated_calls(monkeypatch, simulation, db):
     with ExitStack() as stack:
 
         def start():
-            call = open_call(key)
+            (mobile,) = db.execute(
+                "SELECT mobile FROM customer JOIN keypad_credential USING(cif) WHERE customer_id=%s",
+                (entries[0]["customer_id"],),
+            ).fetchone()
+            call = open_call(key, lookup_key(mobile))
             stack.callback(call.control.conn.close)
             stack.callback(call.close)
             return call
 
         def state(call):
             return call.control.conn.execute(
-                "SELECT block_state FROM card_controls"
+                """SELECT block_state FROM card_controls JOIN debit_card USING(card_id)
+                JOIN keypad_credential USING(cif) WHERE customer_id=%s""",
+                (call.ids["customer_id"],),
             ).fetchone()[0]
 
         def verify(call):
@@ -42,28 +49,31 @@ def test_isolated_calls(monkeypatch, simulation, db):
             )
 
         first, second = start(), start()
-        assert first.ids["customer_id"] != second.ids["customer_id"]
+        assert first.ids["customer_id"] == second.ids["customer_id"]
+        assert first.ids["call_id"] != second.ids["call_id"]
         verify(first)
         verify(second)
         cursor = first.cursor
         with pytest.raises(Stale):
             second.step(cursor, "confirm")
         assert not verifier.authenticated(
-            second.control.conn, key, *first.ids.values(), first.proof
+            second.control.conn, key, *second.ids.values(), first.proof
         )
         assert first.step(cursor, "confirm")["kind"] == "applied"
         assert state(first) == "PERMANENT"
-        assert state(second) == "UNBLOCKED"
+        assert state(second) == "PERMANENT"
         second.control.conn.execute("UPDATE verified_call SET expires_at=now()")
         assert second.step(second.cursor, "confirm")["kind"] != "applied"
-        assert state(second) == "UNBLOCKED"
+        assert state(second) == "PERMANENT"
         first.close()
         first.control.conn.close()
         fresh = start()
-        assert state(fresh) == "UNBLOCKED" and fresh.proof is None
+        assert state(fresh) == "PERMANENT" and fresh.proof is None
         with pytest.raises(Stale):
             fresh.step(cursor, "confirm")
         verify(fresh)
+        fresh.close()
+        second.close()
         assert db.execute("SELECT count(*) FROM verified_call").fetchone() == (0,)
 
 

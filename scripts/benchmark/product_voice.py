@@ -16,6 +16,7 @@ from scripts.benchmark.grounded import OUT, configure, usage
 from scripts.benchmark.multilingual import development_headers
 from scripts.benchmark.products import read
 from scripts.benchmark.socket import Fake
+from scripts.callers import identify
 from scripts.profile_04c import exchange, run
 from scripts.speech_scores import stats
 from voice.openai_speech import MiniSpeech
@@ -87,6 +88,7 @@ async def replay(port, ctx):
             async with connect(
                 f"ws://127.0.0.1:{port}/call", origin=f"http://127.0.0.1:{port}"
             ) as ws:
+                await identify(ws, ctx["db"], ctx["demo"])
                 await exchange(
                     ws,
                     {"action": "greet", "value": "mix" if lang == "hinglish" else lang},

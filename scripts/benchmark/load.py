@@ -7,6 +7,7 @@ import time
 from websockets.asyncio.client import connect
 
 from scripts.benchmark import OUT
+from scripts.callers import identify
 from scripts.profile_04c import exchange, run
 from scripts.socket_04c import Fake
 from voice.offline import Stock
@@ -29,6 +30,7 @@ async def wave(port, width, ctx):
         origin = f"http://127.0.0.1:{port}"
         start = time.monotonic()
         async with connect(f"ws://127.0.0.1:{port}/call", origin=origin) as ws:
+            await identify(ws, ctx["db"], ctx["demo"])
             await ws.send(json.dumps({"action": "greet", "value": "en"}))
             while not isinstance(await ws.recv(), bytes):
                 pass

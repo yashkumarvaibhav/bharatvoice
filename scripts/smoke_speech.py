@@ -10,14 +10,17 @@ import uvicorn
 from websockets.asyncio.client import connect
 
 from app.live import app
+from scripts.callers import identify
 from scripts.integration import sandbox
 
 
-async def replay(port, pcm):
+async def replay(port, args):
+    db, entry, pcm = args
     count = 0
     async with connect(
         f"ws://127.0.0.1:{port}/call", origin=f"http://127.0.0.1:{port}"
     ) as ws:
+        await identify(ws, db, entry)
         await ws.send(json.dumps({"action": "greet", "value": "en"}))
         audio_bytes = 0
         while True:
@@ -71,6 +74,6 @@ async def smoke(sock, audio, *, timeout=60):
 
 if __name__ == "__main__":
     audio = Path("../logs/evidence-02b/tts-kajal-pcm/TC1.02-en.pcm").read_bytes()
-    with sandbox(), socket.socket() as sock:
+    with sandbox() as (db, demo), socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
-        print(json.dumps(asyncio.run(smoke(sock, audio))))
+        print(json.dumps(asyncio.run(smoke(sock, (db, demo[0], audio)))))

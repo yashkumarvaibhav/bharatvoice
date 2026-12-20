@@ -8,10 +8,12 @@ import httpx
 import pytest
 
 from app.live import open_call
+from control.policy import lookup_key
 from dialogue import cache_writer
 from dialogue.grounding import Rejected
 from dialogue.probe import COMPACT_SYSTEM
 from kb import compact
+from scripts.callers import mobile_for
 from tests.test_binding import draft, raw
 from tests.test_cache_stream import QUESTION, VALID, fake
 from tests.test_inherit import LANGS, SCRIPTS
@@ -19,12 +21,12 @@ from voice.early import current_claim
 
 
 @pytest.fixture
-def live(simulation, monkeypatch):
+def live(simulation, monkeypatch, db):
     monkeypatch.setenv("DATABASE_URL", simulation[0])
     monkeypatch.setenv("SPEECH", "openai")
     monkeypatch.delenv("DIALOGUE", raising=False)
     monkeypatch.delenv("BV_KB_DSN", raising=False)
-    call = open_call(bytes(32))
+    call = open_call(bytes(32), lookup_key(mobile_for(db, simulation[1][0])))
     try:
         assert call.session.provider.kb_dsn == simulation[0]
         assert call.session.provider.knowledge_mode == "compact"

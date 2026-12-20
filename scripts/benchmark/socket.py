@@ -8,6 +8,7 @@ from websockets.asyncio.client import connect
 
 from dialogue import budget
 from scripts.benchmark import OUT, configure, usage
+from scripts.callers import identify
 from scripts.integration import TURNS
 from scripts.profile_04c import exchange, run
 from voice.openai_speech import MiniSpeech
@@ -119,6 +120,7 @@ async def replay(port, ctx):
                 async with connect(
                     f"ws://127.0.0.1:{port}/call", origin=f"http://127.0.0.1:{port}"
                 ) as ws:
+                    await identify(ws, ctx["db"], ctx["demo"])
                     connected = time.monotonic()
                     timed = Timed(ws, result)
                     timed.since = start

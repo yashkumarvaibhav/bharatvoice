@@ -3,7 +3,8 @@ const {chromium} = require('playwright-core')
 const fs = require('node:fs')
 const assert = require('node:assert/strict')
 const {installMic} = require('../tests/voice-fixture')
-const digits = JSON.parse(fs.readFileSync(0,'utf8'))[0].code
+const fixtures = JSON.parse(fs.readFileSync(0,'utf8'))
+let digits, mobile
 const {DEMO_ACCESS_CODE:code,DEMO_ORIGINS:origin,DEMO_PIN:pin} = process.env
 const widths = process.env.CAPTURE ? [360,390,768,1024,1280,1440,1920] : [390]
 const errors = []
@@ -34,6 +35,7 @@ async function shot(p,name,fullPage=true) {
 
 async function dial(p,key=code) {
   await p.fill('#access',key)
+  for (const d of mobile) await p.locator('#dial').getByText(d,{exact:true}).click()
   await p.click('#start')
 }
 const state = (p,name)=>p.waitForSelector('body[data-state="'+name+'"]')
@@ -52,6 +54,7 @@ async function verify(p) {
 }
 
 async function check(browser,width) {
+  ;({mobile,code:digits}=fixtures.shift())
   const p = await page(browser,width)
   const response = await p.goto(origin)
   assert.equal(response.status(),200)
@@ -101,7 +104,7 @@ async function check(browser,width) {
     await reply(second,'verify')
     await verify(second)
     await second.click('#action')
-    await reply(second,'applied')
+    await reply(second,'pending')
     await second.close()
   }
   await p.click('#end')
@@ -112,7 +115,7 @@ async function check(browser,width) {
   await reply(p,'verify')
   await verify(p)
   await p.click('#action')
-  await reply(p,'applied')
+  await reply(p,'pending')
   await p.evaluate(()=>{fake.volume.gain.value=.4})
   await state(p,'limit')
   assert.equal(await p.evaluate(()=>fake.tracks.at(-1).readyState),'ended')
@@ -128,6 +131,6 @@ async function check(browser,width) {
     for (const width of widths) await check(browser,width)
   } finally { await browser.close() }
 })().catch(e=>{
-  console.error(e.message.replaceAll(code,'REDACTED').replaceAll(digits,'REDACTED'))
+  console.error(e.message.replaceAll(code,'REDACTED').replaceAll(digits,'REDACTED').replaceAll(mobile,'REDACTED'))
   process.exitCode=1
 })

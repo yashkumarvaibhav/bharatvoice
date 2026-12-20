@@ -182,14 +182,16 @@ test('live player cuts queued and playing cues before reply PCM and on barge-in'
     body:''
   }))
   await page.goto('https://phone.test/')
+  await page.setContent(require('node:fs').readFileSync('web/caller.html','utf8')+'<button id="start"></button>')
   await page.addScriptTag({path:'web/live.js'})
+  await page.evaluate(()=>{for(let n=0;n<10;n++) document.querySelector('#dial button').click()})
   const result = await page.evaluate(async () => {
     let wire
     // No microphone in this playback test. Keep the real AudioContext and sources.
     AudioWorklet.prototype.addModule = async () => {}
     window.WebSocket = class {
       constructor() { wire = this; queueMicrotask(() => this.onopen()) }
-      send() {}
+      send() { queueMicrotask(()=>this.onmessage({data:JSON.stringify({type:'admitted'})})) }
       close() {}
     }
     window.session = {state:'ready', show(state) { this.state = state }}

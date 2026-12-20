@@ -5,6 +5,7 @@ import argparse
 from websockets.asyncio.client import connect
 
 from dialogue import budget
+from scripts.callers import identify
 from scripts.change_smoke import TURNS as ORIGINAL
 from scripts.eval_v2.replay import state
 from scripts.profile_04c import OUT, exchange, run
@@ -83,6 +84,7 @@ async def replay(port, ctx):
         if not ctx.get("repeat"):
             try:
                 async with connection() as ws:
+                    await identify(ws, db, demo)
                     await key("greet")
                     view = await say("block", TURNS[0])
                     assert view["kind"] == "verify"
@@ -115,6 +117,7 @@ async def replay(port, ctx):
                 report["journey_failed"] = True
         if probes := ctx.get("probes", PROBES):
             async with connection() as ws:
+                await identify(ws, db, demo)
                 await key("greet")
                 for name, text in probes:
                     view = await say(name, text)

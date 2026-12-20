@@ -86,11 +86,30 @@ def literals(path):
     }
 
 
+# 12d removes the temporary customer SQL and changes the pending action
+# and provisioning columns. Exempt just those six statements, keeping the
+# original language fixture immutable and checking every other literal.
+RETIRED_SQL = {
+    "control/policy.py": [
+        "0cd4175a6c499c7fdce24aebd1dcb30be45ba37288bdf817fb8110bc85029e12",
+        "6ca8d402028296d99494b7f389e14a21b54558517e7d8dcce3f14c3d4650ce3f",
+        "83262e1c5d2475945dc1b5c45afe2a095b4f30682cf1f782379043820d09757a",
+        "bef0611677ca1aa08c1a058008d4aba66331e52c088bc562555d0c5856b85464",
+    ],
+    "control/verifier.py": [
+        "12c49839d067b0cbf2f3fa4df3aa464cdfb6d76e14a9fb8ac19c1d66a6c0e95e",
+        "e7c3dddf6576ea00933c79c83798ac791cab1fdbbb479723d49edf27e21ff0ff",
+    ],
+}
+
+
 def test_golden():
     expected = json.loads(GOLD.read_text())
     assert render() == expected["rendered"]
     for path, frozen in expected["literals"].items():
-        assert not (missing := set(frozen) - literals(path)), (path, missing)
+        assert not (
+            missing := set(frozen) - literals(path) - set(RETIRED_SQL.get(path, ()))
+        ), (path, missing)
 
 
 if __name__ == "__main__":
@@ -138,6 +157,10 @@ def accessibility_baseline():
 
 
 def test_default_53103c9():
-    assert accessibility_baseline() == json.loads(
-        Path("tests/fixtures/default_53103c9.json").read_text()
+    expected = json.loads(Path("tests/fixtures/default_53103c9.json").read_text())
+    # The 12d PUBLIC_ONLY response adds a localized support offer. The
+    # golden check above still requires all the previous session literals.
+    expected["strings"]["dialogue/session.py"] = (
+        "8f09695f4b5a14362b777f382b20aa37e9633cf684176737f370e1b957ff2e5d"
     )
+    assert accessibility_baseline() == expected

@@ -3,9 +3,18 @@ const assert = require('node:assert/strict')
 const {launch} = require('./phone')
 const {installMic} = require('../tests/voice-fixture')
 const capture = process.env.CAPTURE === '1'
-const digits = fs.readFileSync(0,'utf8')
+const fixtures = JSON.parse(fs.readFileSync(0,'utf8'))
+
+async function evidence(page,width,name) {
+  if (!capture || ![360,1280].includes(width)) return
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  const dir = 'docs/reports/12d-screens/'+width
+  fs.mkdirSync(dir,{recursive:true})
+  await page.screenshot({path:dir+'/'+name+'.jpg',quality:90,fullPage:true})
+}
 
 async function check(browser,width,lang) {
+  const {mobile,number,code:digits} = fixtures.shift()
   const p = await browser.newPage({viewport:{width,height:960},reducedMotion:'reduce'})
   p.setDefaultTimeout(12000)
   p.on('pageerror', e=>console.error(e.message))
@@ -21,7 +30,17 @@ async function check(browser,width,lang) {
   }
   const state = name=>p.waitForSelector('body[data-state="'+name+'"]')
   await shot('idle')
-  await p.click('[data-lang='+lang+']')
+  await p.selectOption('#language',lang)
+  assert.ok(await p.isDisabled('#start'))
+  await p.locator('#dial button').first().click()
+  await p.getByText('Delete',{exact:true}).click()
+  for (const [index,d] of [...mobile].entries()) {
+    await p.locator('#dial').getByText(d,{exact:true}).click()
+    if (index===5) await evidence(p,width,'01-caller')
+  }
+  assert.equal(await p.evaluate(()=>fake.tracks.length),0)
+  assert.ok(!(await p.content()).includes(mobile))
+  assert.ok(!(await p.isDisabled('#start')))
   await p.evaluate(()=>fake.mode='pending')
   await p.click('#start')
   await state('connecting')
@@ -54,6 +73,8 @@ async function check(browser,width,lang) {
   await p.evaluate(()=>fake.volume.gain.value=.4)
   for (const digit of digits) await p.evaluate(d=>[...document.querySelectorAll('.keys button')].find(b=>b.textContent===d).click(),digit)
   await shot('masked')
+  await evidence(p,width,'02-verify')
+  assert.ok(!(await p.content()).includes(digits))
   await p.getByRole('button',{name:'✓'}).click()
   await p.waitForSelector('body[data-reply=confirm]')
   assert.equal(await p.evaluate(()=>fake.tracks[0].enabled),false)
@@ -69,6 +90,16 @@ async function check(browser,width,lang) {
   await p.waitForSelector('body[data-reply=confirm]')
   assert.equal(await p.evaluate(()=>fake.tracks[0].enabled),false)
   await shot('online-only')
+  await evidence(p,width,'03-confirm')
+  let admin
+  if ([360,1280].includes(width)) {
+    admin = await browser.newPage({viewport:{width,height:900},httpCredentials:{username:'admin',password:process.env.BV_ADMIN_KEY}})
+    await admin.goto(process.argv[3])
+    await admin.locator('article').getByText('Temporarily blocked',{exact:true}).waitFor()
+    await evidence(admin,width,'04-block')
+    await admin.selectOption('select',String(number))
+    await admin.locator('#changes').getByText('No committed changes.').waitFor()
+  }
   await p.waitForFunction(()=>performance.getEntriesByName('end-of-speech-to-reply').length===2)
   const scheduledMs = await p.evaluate(()=>performance.getEntriesByName('end-of-speech-to-reply').map(e=>Math.round(e.duration)))
   await p.click('#action')
@@ -77,6 +108,20 @@ async function check(browser,width,lang) {
   await shot('applied')
   await p.click('#end')
   await shot('ended')
+  assert.ok(await p.isDisabled('#start'))
+  if (admin) {
+    await admin.locator('#changes tbody').waitFor({timeout:9000})
+    await admin.getByText('Off',{exact:true}).first().waitFor()
+    const checked = admin.waitForResponse(r=>r.url().endsWith('/records/'+number) && r.ok())
+    await admin.getByRole('button',{name:'Refresh'}).click()
+    await checked
+    await evidence(admin,width,'05-records')
+    await admin.route('**/records/*', route=>route.abort())
+    await admin.getByRole('button',{name:'Refresh'}).click()
+    await admin.getByText(/Stale data/).waitFor()
+    await evidence(admin,width,'06-stale')
+    await admin.close()
+  }
   await p.close()
   return {width,lang,stopMs,scheduledMs}
 }

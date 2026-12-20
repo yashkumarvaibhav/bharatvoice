@@ -19,11 +19,13 @@ import httpx
 import psycopg
 
 from app.live import Stream, open_call
+from bank.caller import lookup_key
 from control.local import LocalCall
 from control.policy import Control
 from dialogue import budget
 from dialogue.session import redact
 from kb.compact import check_index
+from scripts.callers import mobile_for
 from scripts.integration import sandbox
 from voice import routing, speech_usage
 from voice.gnani import GnaniSynthesiser
@@ -223,8 +225,7 @@ async def play(db, entry, row, paid, tts, dialogue="rules"):
     asr = routing.RoutedRecogniser(tts.routes) if paid else Scripted()
     product = dialogue == "product"
     if product:
-        # The live adapter owns temporary, connection-local verification and action tables.
-        call = open_call(token_bytes(32))
+        call = open_call(token_bytes(32), lookup_key(mobile_for(db, entry)))
         db = call.control.conn
         call.session.language = lang
     else:

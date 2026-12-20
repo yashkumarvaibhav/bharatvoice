@@ -56,11 +56,11 @@ def sandbox():
 
 
 @contextmanager
-def console():
+def console(application=app):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         server = uvicorn.Server(
-            uvicorn.Config(app, access_log=False, log_level="error")
+            uvicorn.Config(application, access_log=False, log_level="error")
         )
         thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]})
         thread.start()

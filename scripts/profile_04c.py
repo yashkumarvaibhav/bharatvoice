@@ -12,6 +12,7 @@ from websockets.asyncio.client import connect
 
 from app import live
 from scripts import smoke_speech
+from scripts.callers import identify
 from scripts.eval_v2.replay import database
 from scripts.speech_scores import stats
 from voice.providers import Transcript
@@ -101,6 +102,7 @@ async def replay(port, context):
     async with connect(
         f"ws://127.0.0.1:{port}/call", origin=f"http://127.0.0.1:{port}"
     ) as ws:
+        await identify(ws, context["db"], context["demo"])
         for _ in DELAYS:
             view = await exchange(ws, b"\x00\x10" * 32000 + bytes(9600), rows)
             assert view["kind"] == "verify"
@@ -121,11 +123,6 @@ def run(path, replay_fn=replay, *, paid=False, fake=None, timeout=300):
                 self.call.session.provider = fake
                 self.call.session.cascade = True
 
-    # Frozen 04c/04d instrumentation inspects pending rows from a second
-    # connection in its disposable, single-caller database.
-    live.demo_customer = lambda conn: conn.execute(
-        "SELECT customer_id FROM keypad_credential ORDER BY cif LIMIT 1"
-    ).fetchone()[0]
     live.Stream = Observed
     if not paid:
         fake = fake or Delayed()

@@ -76,6 +76,9 @@ class Socket:
     async def accept(self):
         pass
 
+    async def receive_text(self):
+        return "0" * 10
+
     async def receive(self):
         return await self.queue.get()
 
@@ -134,7 +137,7 @@ def test_transcribe_socket(monkeypatch, fail, caplog, tmp_path):
         return stream
 
     monkeypatch.setattr(engine, "client", client)
-    monkeypatch.setattr(live, "open_call", lambda _: Call())
+    monkeypatch.setattr(live, "open_call", lambda *_: Call())
     monkeypatch.setattr(live.app.state, "key", None, raising=False)
     monkeypatch.setattr(live.app.state, "engines", (engine, Call()), raising=False)
 
@@ -158,6 +161,7 @@ def test_transcribe_socket(monkeypatch, fail, caplog, tmp_path):
     if not fail:
         assert stream.closed.is_set() and stream.count == 60
         assert [m["type"] for m in socket.messages if isinstance(m, dict)] == [
+            "admitted",
             "stop",
             "partial",
             "stop",

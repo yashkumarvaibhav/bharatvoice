@@ -48,7 +48,7 @@ def test_unmatched_results(caller, db, monkeypatch):
     monkeypatch.setattr(
         writes,
         "apply",
-        lambda conn, event: result(
+        lambda conn, event, **kwargs: result(
             "APPLIED", action=event.action, last4=event.last4, block_state="TEMPORARY"
         ),
     )

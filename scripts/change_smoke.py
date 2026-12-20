@@ -14,6 +14,7 @@ from websockets.asyncio.client import connect
 from app import live
 from dialogue import budget
 from scripts import smoke_speech
+from scripts.callers import identify
 from scripts.eval_v2.replay import database, state
 from scripts.integration import sandbox
 from voice.offline import Stock
@@ -98,6 +99,7 @@ async def run(port, context):
     async with connect(
         f"ws://127.0.0.1:{port}/call", origin=f"http://127.0.0.1:{port}"
     ) as ws:
+        await identify(ws, db, demo)
         await exchange(ws, "greet", {"action": "greet", "value": "en"}, report)
         cursor = await exchange(ws, "verify", await speak(TURNS[0]), report)
         cursor = await exchange(
@@ -142,8 +144,8 @@ def main(paid):
     original = live.open_call
     providers = []
 
-    def observe(key):
-        call = original(key)
+    def observe(key, caller_key):
+        call = original(key, caller_key)
         if not paid:
             call.session.provider = fake
         providers.append(call.session.provider)
