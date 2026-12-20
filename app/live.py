@@ -32,7 +32,7 @@ from voice.early import Opening, current_claim, current_opening
 from voice.fake import Rehearsal
 from voice.offline import Stock
 from voice.playback import sentences
-from voice.private import private_audio
+from voice.private import Standby, private_audio
 from voice.providers import Recogniser, Synthesiser, Transcript, Whisper
 from voice.recognition import PERSON, RETRY, retry_reason
 from voice.timing import current, mark, relative
@@ -263,6 +263,7 @@ class Stream:
         self.profiles = []
         self.history = []
         self.guard = None
+        self.standby = None
         self.warm = None
         self.connecting = None
         self.remaining = demo.turns if demo else None
@@ -368,9 +369,14 @@ class Stream:
             audio = (
                 self.tts.speak("", language)
                 if isinstance(self.tts, Rehearsal)
-                else private_audio(text, language)
+                else private_audio(text, language, self.standby)
             )
         else:
+            if self.standby:
+                if self.call.phase == "verify":
+                    await self.standby.prepare(language)
+                else:
+                    await self.standby.close()
             if isinstance(self.tts, Stock):
                 mark("stock")
             audio = sentences(
@@ -874,19 +880,28 @@ class Stream:
                 await self.reply(view)
 
     async def run(self):
-        async with asyncio.TaskGroup() as self.tasks:
-            while True:
-                msg = await self.ws.receive()
-                if msg["type"] == "websocket.disconnect":
-                    raise WebSocketDisconnect
-                if msg.get("bytes") is not None:
-                    await self.frame(msg["bytes"])
-                else:
-                    data = json.loads(msg.pop("text"))
-                    if not isinstance(data, dict) or "action" not in data:
-                        raise ValueError("Invalid SIMULATED call event")
-                    await self.event(data)
-                    del data
+        try:
+            async with asyncio.TaskGroup() as self.tasks:
+                if not isinstance(self.tts, Rehearsal):
+                    self.standby = Standby(self.tasks)
+                await self.receive_events()
+        finally:
+            if self.standby:
+                await self.standby.close()
+
+    async def receive_events(self):
+        while True:
+            msg = await self.ws.receive()
+            if msg["type"] == "websocket.disconnect":
+                raise WebSocketDisconnect
+            if msg.get("bytes") is not None:
+                await self.frame(msg["bytes"])
+            else:
+                data = json.loads(msg.pop("text"))
+                if not isinstance(data, dict) or "action" not in data:
+                    raise ValueError("Invalid SIMULATED call event")
+                await self.event(data)
+                del data
 
 
 def product_writer(dsn):

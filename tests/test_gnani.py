@@ -364,3 +364,35 @@ def test_local_tempo_once_and_flush(monkeypatch, ledger):
     assert "speed" not in json.loads(wire.sent[0])
     assert calls == [b"abcd", None, "closed"]
     assert wire.closed and ledger()["calls"][0]["status"] == "settled"
+
+
+def test_sonic_streaming_duration_when_installed(monkeypatch, ledger):
+    import math
+    from array import array
+
+    from dialogue.accessibility import slow_voice
+    from voice.tempo import library
+
+    if library() is None:
+        pytest.skip("optional system libsonic0 unavailable")
+    pcm = array("h", (int(3000 * math.sin(i * 0.2)) for i in range(16000))).tobytes()
+    wire = Wire(
+        *[
+            {
+                "type": "audio",
+                "data": {"audio": base64.b64encode(pcm[i : i + 999]).decode()},
+            }
+            for i in range(0, len(pcm), 999)
+        ],
+        {"type": "complete"},
+    )
+    monkeypatch.setattr(gnani, "connect", lambda *a, **k: wire)
+
+    async def run():
+        slow_voice.set(True)
+        return await collect(gnani.GnaniSynthesiser().speak("18 mahine", "hinglish"))
+
+    chunks = asyncio.run(run())
+    assert len(chunks) > 1 and all(c and len(c) % 2 == 0 for c in chunks)
+    assert len(b"".join(chunks)) / len(pcm) == pytest.approx(1 / 0.85, abs=0.05)
+    assert "speed" not in json.loads(wire.sent[0])

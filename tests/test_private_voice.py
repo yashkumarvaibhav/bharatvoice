@@ -190,3 +190,127 @@ def test_month_tenure_and_due_amount():
         )
         == "आपकी ई एम आई हर महीने 9164 रुपये है. ड्यू डेट 9 सितंबर 2027."
     )
+
+
+class Child:
+    def __init__(self):
+        self.inputs = []
+        self.returncode = None
+        self.stdin = SimpleNamespace(write=self.inputs.append, close=lambda: None)
+        self.stdout = asyncio.StreamReader()
+        self.stdout.feed_data(b"abcd")
+        self.stdout.feed_eof()
+
+    def kill(self):
+        self.returncode = -1
+
+    async def wait(self):
+        if self.returncode is None:
+            self.returncode = 0
+        return self.returncode
+
+
+@pytest.mark.parametrize("change", ["language", "speed", "expired", "dead", "cancel"])
+def test_unused_standby_has_empty_stdin_and_is_reaped(change, monkeypatch):
+    async def run():
+        child = Child()
+
+        async def spawn(language):
+            assert language == "hi"
+            return child
+
+        monkeypatch.setattr(private, "spawn", spawn)
+        async with asyncio.TaskGroup() as tasks:
+            idle = private.Standby(tasks)
+            await idle.prepare("gu")
+            assert idle.proc is None
+            await idle.prepare("hi", ttl=0 if change == "expired" else 15)
+            if change == "expired":
+                await idle.timer
+            if change == "speed":
+                accessibility.slow_voice.set(True)
+            if change == "dead":
+                child.returncode = 1
+            if change == "cancel":
+                await idle.close()
+            assert await idle.take("hinglish" if change == "language" else "hi") is None
+            assert child.returncode is not None and not child.inputs
+            assert child.stdout.at_eof()
+
+    asyncio.run(run())
+
+
+def test_standby_only_receives_verified_reply(caller, monkeypatch):
+    from control.local import LocalCall
+    from scripts.benchmark.pauses import LOUD
+    from tests.test_recognition_retry import Phone
+
+    async def run():
+        call = LocalCall(caller.control, caller.entry.customer_id, "en")
+        phone = Phone()
+        child = Child()
+        starts = []
+
+        async def spawn(language):
+            starts.append(language)
+            return child
+
+        monkeypatch.setattr(private, "spawn", spawn)
+        monkeypatch.setattr(private.Stock, "speak", forbidden)
+        stream = live.Stream(phone, call, phone, phone)
+        try:
+            async with asyncio.TaskGroup() as tasks:
+                stream.tasks = tasks
+                stream.standby = private.Standby(tasks)
+                prompt = call.step(call.cursor, "turn", "What is my next EMI?")
+                assert prompt["kind"] == "verify"
+                await stream.reply(prompt)
+                await stream.output
+                assert starts == ["en"] and not child.inputs and stream.paused
+                await stream.frame(LOUD)
+                assert stream.input is None and not stream.pre
+                phone.speak = forbidden
+                await stream.event(
+                    {
+                        "action": "verify",
+                        "cursor": call.cursor,
+                        "value": caller.entry.code,
+                    }
+                )
+                await stream.output
+                view = phone.views[-1]
+                assert (
+                    call.proof and view["kind"] == "read" and view["protected_speech"]
+                )
+                assert starts == ["en"]
+                assert child.inputs == [
+                    (private.pronunciation(view["text"], "en") + "\n").encode()
+                ]
+                assert child.returncode == 0 and await stream.standby.take("en") is None
+        finally:
+            call.close()
+
+    asyncio.run(run())
+
+
+def test_disconnect_during_verification_reaps_idle_child(monkeypatch):
+    async def run():
+        child = Child()
+
+        async def spawn(language):
+            return child
+
+        monkeypatch.setattr(private, "spawn", spawn)
+        stream = live.Stream(None, SimpleNamespace(phase="verify"), None, None)
+
+        async def disconnect():
+            await stream.standby.prepare("hinglish")
+            raise live.WebSocketDisconnect
+
+        monkeypatch.setattr(stream, "receive_events", disconnect)
+        with pytest.raises(ExceptionGroup) as result:
+            await stream.run()
+        assert isinstance(result.value.exceptions[0], live.WebSocketDisconnect)
+        assert child.returncode == -1 and not child.inputs
+
+    asyncio.run(run())

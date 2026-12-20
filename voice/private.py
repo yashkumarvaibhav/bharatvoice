@@ -165,8 +165,8 @@ def command(language):
     ]
 
 
-async def piper(text, language):
-    proc = await asyncio.create_subprocess_exec(
+async def spawn(language):
+    return await asyncio.create_subprocess_exec(
         *command(language),
         "--quiet",
         stdin=asyncio.subprocess.PIPE,
@@ -174,6 +174,59 @@ async def piper(text, language):
         stderr=asyncio.subprocess.DEVNULL,
         env={"LANG": "C.UTF-8"},
     )
+
+
+class Standby:
+    """One empty, call-scoped Piper process while the verifier waits."""
+
+    def __init__(self, tasks):
+        self.tasks = tasks
+        self.proc = None
+        self.timer = None
+
+    async def prepare(self, language, ttl=15):
+        if language not in GAIN or self.proc is not None:
+            return
+        self.key = language, accessibility.slow_voice.get()
+        try:
+            self.proc = await spawn(language)
+        except OSError:
+            return  # Normal cold path (including local fallback) still works.
+        self.timer = self.tasks.create_task(self.expire(ttl))
+
+    async def expire(self, ttl):
+        await asyncio.sleep(ttl)
+        self.timer = None
+        await self.close()
+
+    async def take(self, language):
+        if self.proc is None:
+            return None
+        if (
+            self.key != (language, accessibility.slow_voice.get())
+            or self.proc.returncode is not None
+        ):
+            await self.close()
+            return None
+        self.timer.cancel()
+        self.timer = None
+        proc, self.proc = self.proc, None
+        mark("piper_prestarted")
+        return proc
+
+    async def close(self):
+        if self.timer:
+            self.timer.cancel()
+            self.timer = None
+        if self.proc is not None:
+            proc, self.proc = self.proc, None
+            await stop_process(proc)
+
+
+async def piper(text, language, standby=None):
+    proc = await standby.take(language) if standby else None
+    if proc is None:
+        proc = await spawn(language)
     complete = False
     try:
         proc.stdin.write((" ".join(text.split()) + "\n").encode())
@@ -196,13 +249,15 @@ async def piper(text, language):
             await stop_process(proc)
 
 
-async def private_audio(text, language):
+async def private_audio(text, language, standby=None):
     if language in ("en", "hi", "hinglish"):
         played = False
         try:
-            async with aclosing(
-                piper(pronunciation(text, language), language)
-            ) as stream:
+            words = pronunciation(text, language)
+            audio = (
+                piper(words, language, standby) if standby else piper(words, language)
+            )
+            async with aclosing(audio) as stream:
                 async for chunk in stream:
                     played = True
                     mark("piper")
