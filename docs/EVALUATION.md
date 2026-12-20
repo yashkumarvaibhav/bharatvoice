@@ -1,6 +1,6 @@
 # D5 · AU Voice Assist evaluation
 
-The orchestrator measured build `1eb8f66` on 19 December 2026. Banking, keypad verification and team transfers are SIMULATED. **Both final tests used typed input.** They measure different tasks and exclude speech recognition and playback. The regional pilot and speech checks are separate, earlier tests.
+The orchestrator measured build `1eb8f66` on 19 December 2026. Banking, keypad verification and team transfers are SIMULATED. **Both final tests used typed input.** They measure different tasks and exclude speech recognition and playback. The regional pilot and speech checks are separate. The 12b speech measurements below date from 20 December 2026.
 
 ## Organiser test cases
 
@@ -87,6 +87,20 @@ Gnani misheard 3 lines ("second account" as "savings account", a dropped "Sorry"
 The earlier Hindi figure (59.2% Gnani, 77.6% OpenAI) came from 7 clips synthesised by eSpeak and is superseded by the real-voice row. Median time to the first synthesised audio was 0.76–0.95 s for Gnani and 1.25–2.18 s for OpenAI. One speaker reading short lines cannot establish performance across callers, accents or noisy phone lines. Gnani is the default in all 11 languages for its faster first audio, lower cost per minute and regional coverage; on this speaker OpenAI made fewer recognition errors.
 
 In the separate product-path interruption run at `fbeaff2`, audio stopped in **0.10 s median** across 21 mid-reply cuts (100.5–107.4 ms). No banking action ran in **18/18 scenarios**. All three rapid double interruptions produced a final spoken reply. Three responses hit the test writer allowance. The [aggregate harness results](reports/08a-docs.md#product-interruption-results) do not establish browser or carrier latency.
+
+### 12b speech checks on 20 December 2026
+
+The [Gnani ledger](../bench/results-12b/fillers.json) records 37 successful waiting clips across 11 languages. The 705 submitted characters cost **1.269 credits** at the ledger rate. A second router recovered all clips with zero requests. This is a one-time warmup with an intact state volume. It is separate from the per-minute projection below.
+
+[Offline Piper trials](../bench/results-12b/piper.json) used 20-word SIMULATED protected reads on an x86_64 laptop. Each cell is the median of three fresh processes. Load comes from separate empty-input runs. Peak RSS is for the synthesiser alone. First PCM includes startup, speech generation and conversion to the client format.
+
+| Language | Load | Peak RSS | First 16 kHz PCM |
+|---|---:|---:|---:|
+| English | 1,044 ms | 226.24 MiB | 1,493 ms |
+| Hindi | 835 ms | 234.31 MiB | 1,684 ms |
+| Hinglish | 842 ms | 245.00 MiB | 1,816 ms |
+
+The [Chrome regression](../tests/voice.test.js) requires the player to stop current and queued waiting audio within 50 ms and before scheduling a reply. It also checks barge-in and late cues. These checks exclude device drain, network delay and human judgements of clarity. See [12b methods and samples](reports/12b-voices.md). No hosted performance claim follows from the laptop results.
 
 ## Cost per connected minute
 

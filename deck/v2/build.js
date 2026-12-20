@@ -178,7 +178,7 @@ sec("Solution");
   });
   T(s, [
     { text: "Privacy by design: ", options: { bold: true, color: C.accent1 } },
-    { text: "balances and other protected results are spoken by a local voice (eSpeak NG), never sent to a speech provider; no audio or transcript is stored.", options: {} },
+    { text: "Gnani voices waiting phrases. Piper reads private results offline, with eSpeak NG as backup.", options: {} },
   ], { x: 0.6, y: 6.15, w: 12.1, h: 0.4, fontSize: 14 });
 }
 

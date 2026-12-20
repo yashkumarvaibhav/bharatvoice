@@ -214,7 +214,8 @@ Inject secrets into the app environment at runtime through the 06c launcher. No 
 | DEMO_EXPIRES_AT | Required ISO 8601 timestamp with offset or Z. The deadline also terminates open calls |
 | SPEECH | Compose defaults to `fake`. For approved live operation set `gnani`. With `BV_HOSTED=1`, the old `openai` launch value also selects the D-101 router. Recognition and synthesis use Gnani for English, Hindi and Hinglish, with per-turn OpenAI fallback on error or timeout. |
 | GNANI_API_KEY | Required in the runtime environment for hosted live speech. Compose passes it to the app only. A missing or blank value prevents startup. Leave unset with fakes. |
-| LOCAL_MONEY_VOICE | Private reads stay on local eSpeak NG in the D-101 router regardless of this legacy setting. |
+| LOCAL_MONEY_VOICE | This legacy flag does not change protected speech routing. English, Hindi and Hinglish use local Piper, with eSpeak NG for other languages and failures before playback. |
+| PIPER_DIR | The image sets `/opt/piper`. Local installation outside Docker defaults to `~/.local/share/bharatvoice/piper`. See [verified files and licences](THIRD-PARTY.md). |
 | META_MODEL_API_KEY | Demo SSM SecureString for public answer failover. Leave unset with fakes |
 | OPENAI_API_KEY_DEMO | Required for the hosted product writer and OpenAI speech fallback. Leave unset with fakes. No laptop file fallback in the hosted app |
 | DAILY_CENTS, TOTAL_CENTS | Integer USD cents. Both default to zero. Set approved caps before live use, daily ≤ cumulative. UTC day boundary |
@@ -225,9 +226,11 @@ Inject secrets into the app environment at runtime through the 06c launcher. No 
 
 OpenAI fallback reservations and the writer share `/state/demo.sqlite3` and its daily and lifetime USD caps. All routed speech, including the same OpenAI charges, is recorded in `/state/.local/state/bharatvoice/02d.sqlite3` with the existing 500-credit Gnani ceiling. Preserve the state volume between restarts.
 
+A Gnani startup fills missing public waiting clips in `/state/.local/state/bharatvoice/waiting/`. A full render used 705 characters and 1.269 credits in [12b](reports/12b-voices.md). Removing the volume or changing voices, phrases or format can incur new charges. Unavailable cues stay silent. The Docker build downloads the pinned Piper runtime and voices, verifies each SHA256 and copies them into the read-only app image. Runtime synthesis needs no model download.
+
 ## Host internals for a manually configured rehearsal
 
-Run from the private checkout with the inputs above. Keep the project name stable. The build uses the host architecture. For a two-platform offline build on a compatible builder use `docker buildx build --platform linux/amd64,linux/arm64 --output type=oci,dest=/tmp/bv-images.tar .` and protect the archive.
+Run from the private checkout with the inputs above. Keep the project name stable. The build uses the host architecture. To create a two-platform archive on a compatible networked builder use `docker buildx build --platform linux/amd64,linux/arm64 --output type=oci,dest=/tmp/bv-images.tar .` and protect the archive.
 
 ```sh
 export COMPOSE_FILE=compose.production.yaml COMPOSE_PROJECT_NAME=bharatvoice
@@ -247,6 +250,6 @@ Expect a healthy app, JSON with status ok and bank SIMULATED, and 1742 transacti
 
 ## Data and cost boundaries
 
-Every socket has a fresh SIMULATED identity and private PostgreSQL temporary tables. The verifier digest is copied from the first seed. All debit switches start enabled for the change-of-mind demo. Hang-up discards proofs, pending actions and control changes. Only synthetic bank rows, scoped write receipts, categorical audit and queue events, verifier material, certificates and cost metadata persist. There is no application audio or transcript archive. In paid mode, Gnani receives microphone audio including unsolicited speech and trusted speech text. OpenAI receives redacted product requests and can receive the audio or trusted speech text on a speech fallback. The existing browser disclosure still names only OpenAI. Review that disclosure before a hosted release. On fallback or a parallel backup request, Meta can receive selected public evidence, the filtered question and recent public context. Protected reads use local speech. Provider retention is outside this app's control.
+Every socket has a fresh SIMULATED identity and private PostgreSQL temporary tables. The verifier digest is copied from the first seed. All debit switches start enabled for the change-of-mind demo. Hang-up discards proofs, pending actions and control changes. Synthetic bank rows, scoped write receipts, categorical audit and queue events, verifier material, certificates, cost metadata and fixed public waiting clips persist. The application keeps no call recordings, protected audio or transcripts. In paid mode, Gnani receives microphone audio including unsolicited speech, plus public reply text and reviewed waiting phrases. OpenAI receives redacted product requests and can receive the microphone audio or public reply text on a speech fallback. On fallback or a parallel backup request, Meta can receive selected public evidence, the filtered question and recent public context. Protected reads use local speech. Provider retention is outside this app's control.
 
 The shared USD ledger reserves before provider requests, in integer nanodollars. Uncertain charges can remain reserved. See the [current writer](../dialogue/cache_writer.py) and [speech assumptions](reports/02d-gnani-speech.md). Model usage settles against a conservative token bound. Recognition reserves 31 seconds per stream and synthesis reserves by character, including prefetch. Caps apply to this app's reservations. Recheck rates before paid operation and keep the provider project exclusive. A quota or session limit ends the call with a friendly message. Other failures offer reconnect. Reconnecting always starts unverified.

@@ -54,6 +54,12 @@ uv run --frozen python -m scripts.integration
 
 The [CI workflow](.github/workflows/ci.yml) lists the full checks. Live speech and KB indexing incur charges and require [operator setup](docs/DEPLOY.md).
 
+### Speech setup
+
+The app image includes [Piper and two pinned voices](docs/THIRD-PARTY.md). The first build needs GitHub Releases and Hugging Face access. To run **outside Docker** on Linux x86_64 or aarch64, install the same verified files once with `uv run --frozen python -m voice.install_piper`. The default location is `~/.local/share/bharatvoice/piper`. Set `PIPER_DIR` for both installation and runtime to change it. Keep the system eSpeak NG library for fallback.
+
+In live Gnani mode, the server prepares 37 public waiting clips across 11 languages and reuses them across calls and restarts. One full render cost [1.269 ledger credits](docs/reports/12b-voices.md). Missing clips leave silence. The phone cuts waiting audio as the reply starts or the caller interrupts. Free rehearsal uses a fixed tone and makes no provider requests.
+
 ## Demo journeys
 
 | Try in a live demo | Watch for |
@@ -75,14 +81,14 @@ The [six acceptance scripts](docs/SPEC.md#demo-scripts) also cover refusal and t
 ## Disclosures
 
 - **Data** comes from the [organiser package](data/organiser/README.md), including synthetic banking records, CASA and term deposits, assets, investments and insurance, the 23 April 2026 rates sheet, test cases and three recordings. Additional fixtures and speech samples are synthetic.
-- **Live services** include Gnani Prisma recognition and Timbre synthesis for all 11 languages, OpenAI gpt-live-transcribe and gpt-4o-mini-tts speech fallback, OpenAI GPT-6 Luna with Meta Muse Ember 1.1 fallback for structured proposals, and OpenAI text-embedding-3-small for indexing. Protected reads use local eSpeak NG. Audio can reach speech providers before filtering. Older experiments used other providers and models.
+- **Live services** include Gnani Prisma recognition and Timbre synthesis for all 11 languages, OpenAI gpt-live-transcribe and gpt-4o-mini-tts speech fallback, OpenAI GPT-6 Luna with Meta Muse Ember 1.1 fallback for structured proposals, and OpenAI text-embedding-3-small for indexing. Gnani voices public answers and waiting phrases. For protected results the server runs Piper offline in English, Hindi and Hinglish, with local eSpeak NG for other languages or failure before the first audio. No private response goes to a speech or language model provider. Microphone audio can reach speech providers before filtering. Older experiments used other providers and models.
 - **Regional wording** is machine-drafted and has had no native-speaker review. Regional speech evidence is synthetic only.
 - **SIMULATED integrations** include the bank, keypad verification and team queues. A receipt confirms delivery only.
 - **Hosting** uses AWS Mumbai, Caddy, Docker, PostgreSQL and pgvector. The hosted phone requires a private invitation during an active window. No real bank or human contact centre is connected.
 
 ## Known limitations
 
-The projected ₹2.33 per connected minute excludes hosting, carrier fees, taxes and retries. Multi-part questions, changing subjects and implied amounts can produce incomplete or incorrect replies. Regional replies are slower (typed p50 4.7–8.0 s). Gujarati and Punjabi recognition was weak. The Hinglish sample did not demonstrate slower playback. The browser disclosure still names only OpenAI. Review [provider exposure](docs/ARCHITECTURE.md) and [measurement limits](docs/EVALUATION.md) before a live demonstration.
+The projected ₹2.33 per connected minute excludes hosting, carrier fees, taxes and retries. Multi-part questions, changing subjects and implied amounts can produce incomplete or incorrect replies. Regional replies are slower (typed p50 4.7–8.0 s). Gujarati and Punjabi recognition was weak. The Hinglish sample did not demonstrate slower playback. Piper and Gnani use different female voices. The [listening samples](docs/reports/12b-voices.md#local-listening-files) need human review. Review [provider exposure](docs/ARCHITECTURE.md) and [measurement limits](docs/EVALUATION.md) before a live demonstration.
 
 ## Walkthrough edit
 

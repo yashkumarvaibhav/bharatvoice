@@ -1,6 +1,6 @@
 # D4 · How AU Voice Assist handles a call
 
-This describes build `1eb8f66`. Banking, verification and queues are SIMULATED. The [browser](../web/) streams microphone audio over WSS to [FastAPI](../app/live.py). [LocalCall](../control/local.py) owns a call’s state, including its language, active question, verification proof and pending confirmation.
+This describes the `1eb8f66` baseline with [12a language selection](reports/12a-hinglish.md) and [12b speech changes](reports/12b-voices.md). Banking, verification and queues are SIMULATED. The [browser](../web/) streams microphone audio over WSS to [FastAPI](../app/live.py). [LocalCall](../control/local.py) owns a call’s state, including its language, active question, verification proof and pending confirmation.
 
 ## Call flow
 
@@ -24,7 +24,9 @@ flowchart TD
     Queue -->|Receipt or pending| Render
     Check --> Render
     Render -->|Public| TTS["Gnani Timbre TTS · OpenAI fallback"]
-    Render -->|Protected read| Local["Local eSpeak NG"]
+    Render -->|Protected read| Local["Offline Piper · local eSpeak NG fallback"]
+    Wait["Fixed public waiting phrases"] --> Clips["Cached Gnani clips"]
+    Clips --> Phone
     TTS --> Phone
     Local --> Phone
 ```
@@ -33,13 +35,19 @@ flowchart TD
 
 The [language registry](../app/languages.py) defines 11 call modes. English, Hindi and Hinglish use the original dialogue path. On the first nonempty turn, the service can select a regional language from the script and recognition result. Marathi shares Devanagari with Hindi, so automatic selection requires both an `mr` tag and Marathi words. An explicit request can switch languages later in the call.
 
-[Speech routing](../voice/routing.py) uses Gnani for English, Hindi, Hinglish, Bengali, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Tamil and Telugu. Prisma uses automatic detection. Timbre v3 speaks regional replies. Speech onset interrupts playback and invalidates stale output. Unusable recognition triggers a repeat prompt before planning. Repeated failure offers human help. Speech providers can receive unsolicited audio before transcript filtering. The app keeps no audio or transcript archive.
+[Speech routing](../voice/routing.py) uses Gnani for English, Hindi, Hinglish, Bengali, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Tamil and Telugu. Prisma uses automatic detection. Timbre v3 speaks regional replies. Speech onset interrupts playback and invalidates stale output. Unusable recognition triggers a repeat prompt before planning. Repeated failure offers human help. Speech providers can receive unsolicited audio before transcript filtering. The app keeps no call audio or transcript archive.
+
+**Waiting phrases.** At startup, one background task prepares the [reviewed phrases](../voice/waiting.py) with up to three concurrent Gnani requests. English, Hindi and the regional modes use Shruthi on Timbre v3.0. Hinglish uses Poorvi on v2.5. The cache key includes model, voice, language, provider locale, exact text and PCM format. Only complete public clips enter memory and the persistent waiting directory. A missing clip means silence, including during warmup. A failed cue never goes to OpenAI or eSpeak NG.
+
+**Playback.** The [stream](../app/live.py) cancels waiting timers and blocks subsequent cues on the first reply audio, including streamed claims. Only a new speech turn enables waiting again. The [browser](../web/live.js) stops and disconnects playing and queued sources, resets its playback clock and drops late cues. It keeps already checked claims playing when the final view follows. Barge-in flushes audio locally without waiting for a round trip.
+
+**Protected speech.** Control flags private reads, masked choices, confirmations, action results and mixed replies containing protected results. They bypass remote synthesis, public audio caches, speculative openings and sentence prefetch. The [local synthesiser](../voice/private.py) passes text on stdin to a fresh offline Piper process per read. It streams mono PCM16 from 22,050 Hz to 16,000 Hz and kills unfinished work on cancellation. English uses LJ Speech. Hindi and Hinglish use Priyamvada with local Devanagari pronunciations for Roman template words and month names. Masked endings are spoken digit by digit. Monetary quantities stay whole. The system eSpeak NG library handles the other eight languages and failures before Piper emits audio. A partial amount is never repeated by a fallback voice. No protected speech is written to disk by the app.
 
 For the eight additions, the [regional adapter](../dialogue/indic/adapter.py) recognises common requests locally. Luna translates other filtered requests to English for the existing planner, checks and control path. The [regional catalogue](../dialogue/indic/catalogue.py) supplies fixed wording for recommendations. Local templates render protected results without sending bank data to a translator. For other cited answers, Luna translates the checked public reply. Code compares the ordered figures and checks the citations again. Translation may still change meaning. Early English speech is suppressed. See [10a evidence and limitations](reports/10a-languages.md).
 
 ### Accessibility on request
 
-[Call preferences](../dialogue/accessibility.py) let callers request slower speech and simpler answers independently in all 11 languages. Each setting lasts until reset or hang-up. The audit records the flags without caller text. Slow mode adjusts synthesis speed, including local protected speech, and skips normal-speed clips, cached audio and speculative openings. Simple mode guides the public writer, its backup and regional translation. Fixed templates, evidence requirements and confirmation rules stay unchanged. The [listening checks](reports/10b-accessibility.md) did not demonstrate a slowdown for Hinglish.
+[Call preferences](../dialogue/accessibility.py) let callers request slower speech and simpler answers independently in all 11 languages. Each setting lasts until reset or hang-up. The audit records the flags without caller text. Slow mode adjusts synthesis speed, including a Piper length scale of 1.25 for protected speech, and skips normal-speed clips, cached audio and speculative openings. Simple mode guides the public writer, its backup and regional translation. Fixed templates, evidence requirements and confirmation rules stay unchanged. The [listening checks](reports/10b-accessibility.md) did not demonstrate a slowdown for Hinglish.
 
 ## Verification and authority
 

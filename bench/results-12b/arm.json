@@ -1,0 +1,15 @@
+{
+  "bank": "SIMULATED",
+  "emulator": "qemu-aarch64 8.2",
+  "format": "s16le mono 22050",
+  "outputs": {
+    "en": {
+      "bytes": 115316,
+      "sha256": "16795c785c006cc3e051dbe11aa44c340f7f27a521788f1a845ff69d2085768e"
+    },
+    "hi": {
+      "bytes": 122484,
+      "sha256": "beb9fbdabc957908741ed8a7ec12d4563c136660514107336bd4be6bc4e6df76"
+    }
+  }
+}
