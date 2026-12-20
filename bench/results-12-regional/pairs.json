@@ -1,0 +1,1265 @@
+{
+  "bank": "SIMULATED",
+  "synthetic": true,
+  "versions": {
+    "faster-whisper": "1.2.1",
+    "ctranslate2": "4.9.3",
+    "numpy": "2.5.5"
+  },
+  "samples": [
+    {
+      "source": "gu",
+      "id": "deposit",
+      "reference": "AU Recurring Deposit મહિને ₹100 થી નિયમિત બચત.",
+      "pcm_sha256": "7a0c6d9f8e6f1e6b7607c8155026ec2b8a273f50892abb813b520f1c2e0fb572",
+      "voiced_frames": 35,
+      "decodes": {
+        "auto": {
+          "decoder_language": "hi",
+          "heard": "आईु रेकरिंग दिपोजट महीने एक सो रुप्या थी नियमित बचद",
+          "detected": "hi",
+          "words": 8,
+          "edits": 10,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "మార్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర�",
+          "detected": "gu",
+          "words": 8,
+          "edits": 8,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "వారినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినిన�",
+          "detected": "pa",
+          "words": 8,
+          "edits": 8,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "gu",
+      "id": "balance",
+      "reference": "મારા બચત ખાતામાં કેટલા પૈસા છે?",
+      "pcm_sha256": "f1b16415098ee524a015bff2ebea4782e1be2f0b82095b3ef923b7a0cbc6cacc",
+      "voiced_frames": 24,
+      "decodes": {
+        "auto": {
+          "decoder_language": "en",
+          "heard": "Magamuchatka dama kita la preisachi",
+          "detected": "en",
+          "words": 6,
+          "edits": 6,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "మారినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినిన�",
+          "detected": "gu",
+          "words": 6,
+          "edits": 6,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼",
+          "detected": "pa",
+          "words": 6,
+          "edits": 6,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "gu",
+      "id": "block",
+      "reference": "મારું ડેબિટ કાર્ડ હંગામી રીતે બ્લોક કરો.",
+      "pcm_sha256": "ee2b2b1d596531b8f2e274e96cc8324af6946990983e22d2d52a6ac472e72361",
+      "voiced_frames": 25,
+      "decodes": {
+        "auto": {
+          "decoder_language": "en",
+          "heard": "My name is",
+          "detected": "en",
+          "words": 7,
+          "edits": 7,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "నినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినిన�",
+          "detected": "gu",
+          "words": 7,
+          "edits": 7,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "వారినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినిన�",
+          "detected": "pa",
+          "words": 7,
+          "edits": 7,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "gu",
+      "id": "transfer",
+      "reference": "મારે બેંકના પ્રતિનિધિ સાથે વાત કરવી છે.",
+      "pcm_sha256": "610c0969495cf7310c7a2794b6a63f4a80482a02908263e47605775aa7178ede",
+      "voiced_frames": 27,
+      "decodes": {
+        "auto": {
+          "decoder_language": "en",
+          "heard": "My name is Connor, I'm from the South of North Carolina.",
+          "detected": "en",
+          "words": 7,
+          "edits": 12,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "మార్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల�",
+          "detected": "gu",
+          "words": 7,
+          "edits": 7,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "ༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀ�",
+          "detected": "pa",
+          "words": 7,
+          "edits": 7,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "gu",
+      "id": "balance-1",
+      "reference": "મારા બચત ખાતાનું બેલેન્સ જણાવશો?",
+      "pcm_sha256": "d939b860548b84d18430164a1e97eeac0dc305d3641680ce475e0ebfdc99f6ba",
+      "voiced_frames": 24,
+      "decodes": {
+        "auto": {
+          "decoder_language": "hu",
+          "heard": "Maga bocsát kaptanú belé insz jön a másó!",
+          "detected": "hu",
+          "words": 5,
+          "edits": 8,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "వారినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినిన�",
+          "detected": "gu",
+          "words": 5,
+          "edits": 5,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍੍�",
+          "detected": "pa",
+          "words": 5,
+          "edits": 5,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "gu",
+      "id": "balance-2",
+      "reference": "મારા ખાતામાં કેટલી રકમ બાકી છે?",
+      "pcm_sha256": "fdb9cf21b4b4e296516fb24f54176eac767399360ece2e67907c75bd21fa16c9",
+      "voiced_frames": 24,
+      "decodes": {
+        "auto": {
+          "decoder_language": "en",
+          "heard": "",
+          "detected": "en",
+          "words": 6,
+          "edits": 6,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "నినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినిన�",
+          "detected": "gu",
+          "words": 6,
+          "edits": 6,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "ༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀ�",
+          "detected": "pa",
+          "words": 6,
+          "edits": 6,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "gu",
+      "id": "block-1",
+      "reference": "કૃપા કરીને મારું ડેબિટ કાર્ડ કામચલાઉ બ્લોક કરી દો.",
+      "pcm_sha256": "e69f7d783284519511136ebbdc9d81360a0af5bbb5c90d00e7f4e100b07cf31f",
+      "voiced_frames": 31,
+      "decodes": {
+        "auto": {
+          "decoder_language": "ro",
+          "heard": "Cu paca-i ne-ma cu biebitca, zcam ca o bloca de doua.",
+          "detected": "ro",
+          "words": 9,
+          "edits": 13,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "మార్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర�",
+          "detected": "gu",
+          "words": 9,
+          "edits": 9,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "ༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀ�",
+          "detected": "pa",
+          "words": 9,
+          "edits": 9,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "gu",
+      "id": "block-2",
+      "reference": "મારું ડેબિટ કાર્ડ થોડા સમય માટે બંધ કરી દો.",
+      "pcm_sha256": "0dcdaa50520c521fb1556b01adaecc53a5e3a50b69aae32bdec400c7d909fd5a",
+      "voiced_frames": 30,
+      "decodes": {
+        "auto": {
+          "decoder_language": "ru",
+          "heard": "Могу бебить как-то, а самая мать и бандка и то.",
+          "detected": "ru",
+          "words": 9,
+          "edits": 11,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "వార్నినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినిన�",
+          "detected": "gu",
+          "words": 9,
+          "edits": 9,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "మారిలారారారినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినిన�",
+          "detected": "pa",
+          "words": 9,
+          "edits": 9,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "gu",
+      "id": "transfer-1",
+      "reference": "મને એજન્ટ સાથે વાત કરવા દો.",
+      "pcm_sha256": "fad3b3eb206b6775749c1eb970968e023154a43c473759371e23d4bea05f273b",
+      "voiced_frames": 20,
+      "decodes": {
+        "auto": {
+          "decoder_language": "en",
+          "heard": "Many don't say what you're a model.",
+          "detected": "en",
+          "words": 6,
+          "edits": 9,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "నినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినిన�",
+          "detected": "gu",
+          "words": 6,
+          "edits": 6,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "మారినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినిన�",
+          "detected": "pa",
+          "words": 6,
+          "edits": 6,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "gu",
+      "id": "transfer-2",
+      "reference": "મને બેંકના કોઈ કર્મચારી સાથે જોડશો?",
+      "pcm_sha256": "fa6c35b2d244548abe6a2fa2b63373fee6d5d04acde4860851b29fc2c9210709",
+      "voiced_frames": 28,
+      "decodes": {
+        "auto": {
+          "decoder_language": "ro",
+          "heard": "Mă ne-mi cărăcori că mă-ți-a bisa de locășor.",
+          "detected": "ro",
+          "words": 6,
+          "edits": 11,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "मने में का आप्वी कर मचा लीसा तेंगो ज़ोग शो.",
+          "detected": "gu",
+          "words": 6,
+          "edits": 10,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "ༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀ�",
+          "detected": "pa",
+          "words": 6,
+          "edits": 6,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "gu",
+      "id": "cancel",
+      "reference": "મારું ડેબિટ કાર્ડ બ્લોક નહીં કરો.",
+      "pcm_sha256": "18ce40296aefe377ee852cd75897f498274eeba87efd28c1147e51331b4582f5",
+      "voiced_frames": 19,
+      "decodes": {
+        "auto": {
+          "decoder_language": "en",
+          "heard": "My boobie bit cuck block like a dog.",
+          "detected": "en",
+          "words": 6,
+          "edits": 8,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "మార్లులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులుల�",
+          "detected": "gu",
+          "words": 6,
+          "edits": 6,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "నినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినిన�",
+          "detected": "pa",
+          "words": 6,
+          "edits": 6,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "gu",
+      "id": "cancel-temp",
+      "reference": "મારું ડેબિટ કાર્ડ હંગામી રીતે બ્લોક ન કરો.",
+      "pcm_sha256": "cf6b0a1e7cae48734769dbe3fc95be232c7a5addc6ff5578717cec1233288e97",
+      "voiced_frames": 27,
+      "decodes": {
+        "auto": {
+          "decoder_language": "en",
+          "heard": "I'm not gonna be a good guy, I'm gonna be a good bloke.",
+          "detected": "en",
+          "words": 8,
+          "edits": 15,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "మార్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర�",
+          "detected": "gu",
+          "words": 8,
+          "edits": 8,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "మారికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికిక�",
+          "detected": "pa",
+          "words": 8,
+          "edits": 8,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "gu",
+      "id": "amount",
+      "reference": "પાંચ હજાર રૂપિયા",
+      "pcm_sha256": "d34382b7695fd5843e4cbc853f7168a2b12d7db2a459175cc49d99ffb5b7339e",
+      "voiced_frames": 12,
+      "decodes": {
+        "auto": {
+          "decoder_language": "hu",
+          "heard": "PASHAJ A RUPIA!",
+          "detected": "hu",
+          "words": 3,
+          "edits": 3,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "పారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారాారారారాారారాా�",
+          "detected": "gu",
+          "words": 3,
+          "edits": 3,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "ༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀ�",
+          "detected": "pa",
+          "words": 3,
+          "edits": 3,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "gu",
+      "id": "months",
+      "reference": "અઢાર મહિના",
+      "pcm_sha256": "2d1937ce8f36efa6cdc0b585d4442ce552a3c9d41a7eda76172512c6f33b3730",
+      "voiced_frames": 8,
+      "decodes": {
+        "auto": {
+          "decoder_language": "en",
+          "heard": "I'm a kid.",
+          "detected": "en",
+          "words": 2,
+          "edits": 4,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "నినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినిన�",
+          "detected": "gu",
+          "words": 2,
+          "edits": 2,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "ༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀ�",
+          "detected": "pa",
+          "words": 2,
+          "edits": 2,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "gu",
+      "id": "accept",
+      "reference": "હા",
+      "pcm_sha256": "fd29a5ab69c2a83a6cde9f88042da14adb9fb0c16e27c17615adf32fd150d66d",
+      "voiced_frames": 3,
+      "decodes": {
+        "auto": {
+          "decoder_language": "en",
+          "heard": "Uh.",
+          "detected": "en",
+          "words": 1,
+          "edits": 1,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "మారిలులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులుల�",
+          "detected": "gu",
+          "words": 1,
+          "edits": 1,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼",
+          "detected": "pa",
+          "words": 1,
+          "edits": 1,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "gu",
+      "id": "decline",
+      "reference": "ના",
+      "pcm_sha256": "fb42d4ca71e4ebae785770c7e1cb5147ca69fd6f47db10daf627d3c6ad4016d3",
+      "voiced_frames": 3,
+      "decodes": {
+        "auto": {
+          "decoder_language": "en",
+          "heard": "out.",
+          "detected": "en",
+          "words": 1,
+          "edits": 1,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "వారిలులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులుల�",
+          "detected": "gu",
+          "words": 1,
+          "edits": 1,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼",
+          "detected": "pa",
+          "words": 1,
+          "edits": 1,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "gu",
+      "id": "refuse",
+      "reference": "મને એજન્ટ સાથે ન જોડો.",
+      "pcm_sha256": "a000ab9a31d3d4f9eed5e3b74d95208049b4d563dede374c7b2ddb83a041d114",
+      "voiced_frames": 17,
+      "decodes": {
+        "auto": {
+          "decoder_language": "it",
+          "heard": "Maneggiati in un gioco",
+          "detected": "it",
+          "words": 5,
+          "edits": 5,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "సార్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల�",
+          "detected": "gu",
+          "words": 5,
+          "edits": 5,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "సారికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికిక�",
+          "detected": "pa",
+          "words": 5,
+          "edits": 5,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "pa",
+      "id": "deposit",
+      "reference": "AU Recurring Deposit ਮਹੀਨੇ ਦੇ ₹100 ਤੋਂ ਨਿਯਮਤ ਬੱਚਤ।",
+      "pcm_sha256": "5fd002ebf0f7ba3e706c646492a665e7a9bdde50f4180d23d872ae452a7d2f49",
+      "voiced_frames": 38,
+      "decodes": {
+        "auto": {
+          "decoder_language": "hi",
+          "heard": "आईू रिकरिंग दिपोजट महीने दे एक सो रुपबहेतो नीमत बचत",
+          "detected": "hi",
+          "words": 9,
+          "edits": 10,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "వార్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర�",
+          "detected": "gu",
+          "words": 9,
+          "edits": 9,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "వారారారారారినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినిన�",
+          "detected": "pa",
+          "words": 9,
+          "edits": 9,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "pa",
+      "id": "balance",
+      "reference": "ਮੇਰੇ ਬਚਤ ਖਾਤੇ ਵਿੱਚ ਕਿੰਨੇ ਪੈਸੇ ਹਨ?",
+      "pcm_sha256": "ca7c2a7fcd8f4279afc2e6c8df3e78d3a163c609694a9e8719a86935f2d7267f",
+      "voiced_frames": 22,
+      "decodes": {
+        "auto": {
+          "decoder_language": "hu",
+          "heard": "Mi a csatka, de visszkelepenséken?",
+          "detected": "hu",
+          "words": 7,
+          "edits": 7,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "మార్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర�",
+          "detected": "gu",
+          "words": 7,
+          "edits": 7,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "మారికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికిక�",
+          "detected": "pa",
+          "words": 7,
+          "edits": 7,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "pa",
+      "id": "block",
+      "reference": "ਮੇਰਾ ਡੈਬਿਟ ਕਾਰਡ ਅਸਥਾਈ ਤੌਰ ਤੇ ਬਲਾਕ ਕਰੋ।",
+      "pcm_sha256": "286a653ab53196255c4175d5a79570a2b2573af9384640d9e95a86a8ef37d2ac",
+      "voiced_frames": 26,
+      "decodes": {
+        "auto": {
+          "decoder_language": "hu",
+          "heard": "Mérhagyem itt károd a szatálytor, de malakáról.",
+          "detected": "hu",
+          "words": 8,
+          "edits": 8,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "మార్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర�",
+          "detected": "gu",
+          "words": 8,
+          "edits": 8,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "మారినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినిన�",
+          "detected": "pa",
+          "words": 8,
+          "edits": 8,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "pa",
+      "id": "transfer",
+      "reference": "ਬੈਂਕ ਦੇ ਪ੍ਰਤੀਨਿਧੀ ਨਾਲ ਗੱਲ ਕਰਨੀ ਹੈ।",
+      "pcm_sha256": "08d639441899e704d5aad1fc5735e840c2a5b49719b151933c873286bad88a25",
+      "voiced_frames": 19,
+      "decodes": {
+        "auto": {
+          "decoder_language": "en",
+          "heard": "back the productivity of the economy.",
+          "detected": "en",
+          "words": 7,
+          "edits": 7,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "నినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినిన�",
+          "detected": "gu",
+          "words": 7,
+          "edits": 7,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "ༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀ�",
+          "detected": "pa",
+          "words": 7,
+          "edits": 7,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "pa",
+      "id": "balance-1",
+      "reference": "ਮੇਰੇ ਬਚਤ ਖਾਤੇ ਦਾ ਬੈਲੈਂਸ ਦੱਸ ਦਿਓ।",
+      "pcm_sha256": "8febfd05fbf131f9fc50666a615267f31e50d8a1025e6594da2aafafc67968bf",
+      "voiced_frames": 20,
+      "decodes": {
+        "auto": {
+          "decoder_language": "hu",
+          "heard": "Mirim a csodkat, én amelyeszt a szíó.",
+          "detected": "hu",
+          "words": 7,
+          "edits": 7,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "मेरी मा چोट, का दी आम लेस वस्टीो.",
+          "detected": "gu",
+          "words": 7,
+          "edits": 8,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "మారినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినిన�",
+          "detected": "pa",
+          "words": 7,
+          "edits": 7,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "pa",
+      "id": "balance-2",
+      "reference": "ਮੇਰੇ ਖਾਤੇ ਵਿਚ ਹੁਣ ਕਿੰਨੀ ਰਕਮ ਬਚੀ ਹੈ?",
+      "pcm_sha256": "e013f6f7348c61d491eeeac400ec008fe6612ac5996dcda15f6a0918e31a8a54",
+      "voiced_frames": 24,
+      "decodes": {
+        "auto": {
+          "decoder_language": "en",
+          "heard": "Maybe I'll be rich when I get back to you.",
+          "detected": "en",
+          "words": 8,
+          "edits": 11,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "मेरे का देविष्पुंके दिरा कम बाची है",
+          "detected": "gu",
+          "words": 8,
+          "edits": 8,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "ༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀ�",
+          "detected": "pa",
+          "words": 8,
+          "edits": 8,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "pa",
+      "id": "block-1",
+      "reference": "ਕਿਰਪਾ ਕਰਕੇ ਮੇਰਾ ਡੈਬਿਟ ਕਾਰਡ ਆਰਜ਼ੀ ਤੌਰ ਤੇ ਬਲਾਕ ਕਰ ਦਿਓ।",
+      "pcm_sha256": "5af0d623cb1991a5d7d034e661214b1ff7b198148e9118a5ec8574d29617b790",
+      "voiced_frames": 35,
+      "decodes": {
+        "auto": {
+          "decoder_language": "hu",
+          "heard": "Ki kapákat a kéméla nemit káradál a mi tortéba látka a zió?",
+          "detected": "hu",
+          "words": 11,
+          "edits": 12,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "వారారినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినిన�",
+          "detected": "gu",
+          "words": 11,
+          "edits": 11,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "ༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀ�",
+          "detected": "pa",
+          "words": 11,
+          "edits": 11,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "pa",
+      "id": "block-2",
+      "reference": "ਮੇਰਾ ਡੈਬਿਟ ਕਾਰਡ ਕੁਝ ਸਮੇਂ ਲਈ ਬੰਦ ਕਰ ਦਿਓ।",
+      "pcm_sha256": "98f4685c5024c73dfebf1e26919398aab3c5576e6def89e2e149b016b6039632",
+      "voiced_frames": 24,
+      "decodes": {
+        "auto": {
+          "decoder_language": "hu",
+          "heard": "Megagyabit károd kusza melláimant kadeó.",
+          "detected": "hu",
+          "words": 9,
+          "edits": 9,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "మార్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల�",
+          "detected": "gu",
+          "words": 9,
+          "edits": 9,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "మారికానినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినిన�",
+          "detected": "pa",
+          "words": 9,
+          "edits": 9,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "pa",
+      "id": "transfer-1",
+      "reference": "ਮੈਨੂੰ ਏਜੰਟ ਨਾਲ ਗੱਲ ਕਰਨ ਦਿਓ।",
+      "pcm_sha256": "372b2f15dc9544d6db5720c4ea73ea8a090c8b16bb095ce6aabb3e8a5681937b",
+      "voiced_frames": 17,
+      "decodes": {
+        "auto": {
+          "decoder_language": "hu",
+          "heard": "Mennyi jön találkal karandió!",
+          "detected": "hu",
+          "words": 6,
+          "edits": 6,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "సిర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర�",
+          "detected": "gu",
+          "words": 6,
+          "edits": 6,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "మారికారికికారికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికిక�",
+          "detected": "pa",
+          "words": 6,
+          "edits": 6,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "pa",
+      "id": "transfer-2",
+      "reference": "ਮੈਨੂੰ ਬੈਂਕ ਦੇ ਕਿਸੇ ਕਰਮਚਾਰੀ ਨਾਲ ਜੋੜੋਗੇ?",
+      "pcm_sha256": "cc8fb1b791cf0785d00d7c1a02df9b29b73fa6575decda574aa426096500f13f",
+      "voiced_frames": 24,
+      "decodes": {
+        "auto": {
+          "decoder_language": "hu",
+          "heard": "Menübe, készékel a maccádíállzorgé!",
+          "detected": "hu",
+          "words": 7,
+          "edits": 7,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "మార్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర�",
+          "detected": "gu",
+          "words": 7,
+          "edits": 7,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "మార్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర్ర�",
+          "detected": "pa",
+          "words": 7,
+          "edits": 7,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "pa",
+      "id": "cancel",
+      "reference": "ਮੇਰਾ ਡੈਬਿਟ ਕਾਰਡ ਬਲਾਕ ਨਾ ਕਰੋ।",
+      "pcm_sha256": "4b4dbec07678714d2d6fb6a1544b923f4ff641440f545641785ff4685994437a",
+      "voiced_frames": 19,
+      "decodes": {
+        "auto": {
+          "decoder_language": "hu",
+          "heard": "Mi a nevét károdra, károdra!",
+          "detected": "hu",
+          "words": 6,
+          "edits": 6,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "मेरा गे बिट्गाड़ वलाकाखाड़।",
+          "detected": "gu",
+          "words": 6,
+          "edits": 6,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "ༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀ�",
+          "detected": "pa",
+          "words": 6,
+          "edits": 6,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "pa",
+      "id": "cancel-temp",
+      "reference": "ਮੇਰਾ ਡੈਬਿਟ ਕਾਰਡ ਅਸਥਾਈ ਤੌਰ ਤੇ ਬਲਾਕ ਨਾ ਕਰ ਦਿਓ।",
+      "pcm_sha256": "ba99164a2825b16cdbc04a7aaf47fd237d97720707aa1ab7095af4b8ba560f05",
+      "voiced_frames": 30,
+      "decodes": {
+        "auto": {
+          "decoder_language": "hu",
+          "heard": "Mérhagyabit károd a szatálytor, délbelül a kárdió.",
+          "detected": "hu",
+          "words": 10,
+          "edits": 10,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "మార్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల్ల�",
+          "detected": "gu",
+          "words": 10,
+          "edits": 10,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "ༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀ�",
+          "detected": "pa",
+          "words": 10,
+          "edits": 10,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "pa",
+      "id": "amount",
+      "reference": "ਪੰਜ ਹਜ਼ਾਰ ਰੁਪਏ",
+      "pcm_sha256": "01016ab62063bad6974d538f869cd4ac0a59025345ab01d10d0b7f3bf17b30bb",
+      "voiced_frames": 11,
+      "decodes": {
+        "auto": {
+          "decoder_language": "fr",
+          "heard": "PANISTA MARLOPE",
+          "detected": "fr",
+          "words": 3,
+          "edits": 3,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "నినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినిన�",
+          "detected": "gu",
+          "words": 3,
+          "edits": 3,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "ༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀ�",
+          "detected": "pa",
+          "words": 3,
+          "edits": 3,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "pa",
+      "id": "months",
+      "reference": "ਅਠਾਰਾਂ ਮਹੀਨੇ",
+      "pcm_sha256": "33ce099ac63d278517b8a4046cf813af1555c02224942355d30d7d55b8b92ffa",
+      "voiced_frames": 9,
+      "decodes": {
+        "auto": {
+          "decoder_language": "en",
+          "heard": "I'm a kitty",
+          "detected": "en",
+          "words": 2,
+          "edits": 4,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "వారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారాారారారారారా�",
+          "detected": "gu",
+          "words": 2,
+          "edits": 2,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼",
+          "detected": "pa",
+          "words": 2,
+          "edits": 2,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "pa",
+      "id": "accept",
+      "reference": "ਹਾਂ",
+      "pcm_sha256": "b9fc965637d1e723216e68aa633f2ad1f302528dd238638d96ee45cb26b7d4b7",
+      "voiced_frames": 3,
+      "decodes": {
+        "auto": {
+          "decoder_language": "en",
+          "heard": "Uh.",
+          "detected": "en",
+          "words": 1,
+          "edits": 1,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "వార్లులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులుల�",
+          "detected": "gu",
+          "words": 1,
+          "edits": 1,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼",
+          "detected": "pa",
+          "words": 1,
+          "edits": 1,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "pa",
+      "id": "decline",
+      "reference": "ਨਹੀਂ",
+      "pcm_sha256": "35befa5f438e75d433e312106cee6e2379bc07d6438faa16e766cc68def95b9d",
+      "voiced_frames": 4,
+      "decodes": {
+        "auto": {
+          "decoder_language": "en",
+          "heard": "the key.",
+          "detected": "en",
+          "words": 1,
+          "edits": 2,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "నినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినిన�",
+          "detected": "gu",
+          "words": 1,
+          "edits": 1,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿੿����੿�",
+          "detected": "pa",
+          "words": 1,
+          "edits": 1,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "pa",
+      "id": "refuse",
+      "reference": "ਮੈਨੂੰ ਏਜੰਟ ਨਾਲ ਨਾ ਜੋੜੋ।",
+      "pcm_sha256": "e6b6eacfe9821165e94ade7e0b1e6ef82193f0ad01f314fef854e87e60a92d7b",
+      "voiced_frames": 14,
+      "decodes": {
+        "auto": {
+          "decoder_language": "hu",
+          "heard": "Mennyi gyöntál a jobb!",
+          "detected": "hu",
+          "words": 5,
+          "edits": 5,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "మారిలులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులులుల�",
+          "detected": "gu",
+          "words": 5,
+          "edits": 5,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼",
+          "detected": "pa",
+          "words": 5,
+          "edits": 5,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "en",
+      "id": "refuse",
+      "reference": "Please do not transfer me to an agent.",
+      "pcm_sha256": "d752fa835c23ce4e64a1ac693f68c26540b06a24970ed4a43f7c86473e7bc172",
+      "voiced_frames": 20,
+      "decodes": {
+        "auto": {
+          "decoder_language": "en",
+          "heard": "Please do not transfer me to an agent.",
+          "detected": "en",
+          "words": 8,
+          "edits": 0,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "నినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినిన�",
+          "detected": "gu",
+          "words": 8,
+          "edits": 8,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "వారికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికికిక�",
+          "detected": "pa",
+          "words": 8,
+          "edits": 8,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "hi",
+      "id": "refuse",
+      "reference": "मुझे किसी प्रतिनिधि से बात नहीं करनी है।",
+      "pcm_sha256": "7384cf7ea1d9280cbfe618c5f8d0dde80a0c81c64f479b21af5964e62cdfaee4",
+      "voiced_frames": 25,
+      "decodes": {
+        "auto": {
+          "decoder_language": "en",
+          "heard": "I'm not sure if I'm going to be able to do that.",
+          "detected": "en",
+          "words": 8,
+          "edits": 14,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "మార్ర్రిన్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న్న�",
+          "detected": "gu",
+          "words": 8,
+          "edits": 8,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "ༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀༀ�",
+          "detected": "pa",
+          "words": 8,
+          "edits": 8,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "silence",
+      "id": "1",
+      "reference": "",
+      "pcm_sha256": "0c92bddb4e96f3ea9ec9f0f64a668255a6c15527ac09f6f119cafde60c7c4a39",
+      "voiced_frames": 0,
+      "decodes": {
+        "auto": {
+          "decoder_language": "en",
+          "heard": "",
+          "detected": "en",
+          "words": 0,
+          "edits": 0,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "నినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినిన�",
+          "detected": "gu",
+          "words": 0,
+          "edits": 1,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼",
+          "detected": "pa",
+          "words": 0,
+          "edits": 0,
+          "first_language": "pa"
+        }
+      }
+    },
+    {
+      "source": "silence",
+      "id": "3",
+      "reference": "",
+      "pcm_sha256": "55873fecc61a79e87ca550c7072e38ccdd7ecb600ace286fe4717952a97c42b0",
+      "voiced_frames": 0,
+      "decodes": {
+        "auto": {
+          "decoder_language": "en",
+          "heard": "",
+          "detected": "en",
+          "words": 0,
+          "edits": 0,
+          "first_language": "en"
+        },
+        "gu": {
+          "decoder_language": "gu",
+          "heard": "మరారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారారా�",
+          "detected": "gu",
+          "words": 0,
+          "edits": 1,
+          "first_language": "gu"
+        },
+        "pa": {
+          "decoder_language": "pa",
+          "heard": "༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼ ༼",
+          "detected": "pa",
+          "words": 0,
+          "edits": 0,
+          "first_language": "pa"
+        }
+      }
+    }
+  ]
+}
