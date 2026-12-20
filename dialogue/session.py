@@ -1410,24 +1410,26 @@ class Session:
                 f"Kaunsi ending, {options}?",
             )
         if request.intent == "card_labels":
-            mode, target = self.paused or (None, None)
-            self.paused = None
-            if code != "OK" or not isinstance(f.get("debit"), list):
-                return self.offer("Cards")
-            cards = [("debit", x) for x in f["debit"] if not target or target == x]
-            if not target and f.get("credit"):
-                cards.append(("credit", f["credit"]))
-            if not cards or not all(
-                isinstance(x, str) and LABEL.fullmatch(x) for _, x in cards
+            mode, self.paused = self.paused, None
+            label = f.get("last4")
+            if (
+                code != "OK"
+                or not isinstance(label, str)
+                or not LABEL.fullmatch(label)
+                or request.entities.last4 not in (None, label)
             ):
                 return self.offer("Cards")
-            text = ", ".join(f"{kind} {x}" for kind, x in cards)
-            self.duration, self.target, self.card = mode, target, "unknown"
+            debit = request.entities.card_kind == "debit"
+            if mode and debit:
+                # A subsequent explicit selection still requires fresh confirmation.
+                self.duration, self.target, self.card = mode, label, "unknown"
+            card = "debit" if debit else "credit"
+            hindi = "डेबिट" if debit else "क्रेडिट"
             return self.say(
-                "clarify",
-                f"No block applied. Card endings are {text}. Which card do you mean?",
-                f"ब्लॉक नहीं किया। कार्ड के अंतिम अंक {text} हैं। कौन सा कार्ड?",
-                f"Block nahi kiya. Card endings {text} hain. Kaunsa card?",
+                "cancelled",
+                f"Block request cancelled. No block was applied. The {card} card ends in {label}.",
+                f"ब्लॉक करने का अनुरोध रद्द हुआ। कार्ड ब्लॉक नहीं किया गया। {hindi} कार्ड के अंतिम अंक {label} हैं।",
+                f"Block request cancel ho gayi. Card block nahi kiya. {card.title()} card ke last four digits {label} hain.",
             )
         if request.action:
             label = f.get("last4")

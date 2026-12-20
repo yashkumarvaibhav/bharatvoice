@@ -1,6 +1,7 @@
 """Deterministic personal requests from redacted caller words only."""
 
 import re
+from dataclasses import replace
 
 from control.capabilities import account_slot
 from dialogue.history import lookup
@@ -439,27 +440,71 @@ def card_question(s, q):
     """A paused block remembers intent only. Never carry a keypad binding forward."""
     if not q or s.uncertain or forbidden(q) or re.search(r"fraud|agent|human|धोखा", q):
         return
+    from app.contracts import Entities
+
+    # Answer a type clarification as a read. It is never consent to a block.
+    if s.asking == "paused_kind":
+        s.asking = None
+        if choice := re.fullmatch(
+            r"(?:the |my |मेरा )?(debit|credit|डेबिट|क्रेडिट)(?: card| कार्ड)?[.!?। ]*", q
+        ):
+            kind = "debit" if choice[1] in {"debit", "डेबिट"} else "credit"
+            return s.send(
+                Request(intent="card_labels", entities=Entities(card_kind=kind))
+            )
+
     block = re.search(BLOCK_REQUEST, q)
     which = re.search(r"which|what card|kaun|किस|कौन", q)
     pause = re.search(
-        r"don't|don’t|do not|wait|hold|pause|not yet|मत |रुक|mat |ruko|पहले|first", q
+        r"don't|don’t|do not|wait|hold|pause|cancel|stop|not yet|मत |रुक|रद्द|mat |ruko|पहले|first",
+        q,
     )
-    if (
-        which
-        and (block or s.card or s.pending and s.pending[0].endswith("_block"))
-        and (pause or s.pending or s.card)
-    ):
-        mode, target = s.pending or (s.duration, s.target)
-        if s.active and s.awaiting and s.active.action:
-            mode, target = s.active.action, s.active.entities.last4
-        if s.cancel().kind != "cancelled":
-            return s.offer("Cards")
-        s.paused = (
-            (mode or "temporary_block", target)
-            if mode in {None, "temporary_block", "permanent_block"}
-            else None
+    action = s.pending
+    if s.active and s.awaiting and s.active.action:
+        action = (s.active.action, s.active.entities.last4)
+    bound = action and action[0] in {"temporary_block", "permanent_block"}
+    if which and (block or s.card or bound) and (pause or bound or s.card):
+        # A bound target outranks wording in the interruption. Don't infer a
+        # card from the fixture group, or list every card when none was chosen.
+        if action and not bound:
+            return s.cancel()
+        mode, target = action or (None, None)
+        kind = "debit" if bound or s.card == "debit" else None
+        if not kind:
+            debit = re.search(r"\bdebit\b|डेबिट", q)
+            credit = re.search(r"\bcredit\b|क्रेडिट", q)
+            if bool(debit) != bool(credit):
+                kind = "debit" if debit else "credit"
+            elif (
+                not debit
+                and not s.card
+                and s.active
+                and (
+                    s.active.intent.startswith("cc_")
+                    or s.active.intent in {"due_first", "statement"}
+                )
+            ):
+                kind = "credit"
+        stopped = s.cancel()
+        if stopped.kind != "cancelled":
+            return stopped
+        if not kind:
+            s.asking = "paused_kind"
+            return s.say(
+                "cancelled",
+                "Block request cancelled. No card was selected. Did you mean a debit or credit card?",
+                "ब्लॉक करने का अनुरोध रद्द हुआ। कोई कार्ड नहीं चुना गया था। आप डेबिट या क्रेडिट कार्ड की बात कर रहे हैं?",
+                "Block request cancel ho gayi. Koi card select nahi hua tha. Debit ya credit card?",
+            )
+        s.paused = mode
+        reply = s.send(
+            Request(
+                intent="card_labels", entities=Entities(card_kind=kind, last4=target)
+            )
         )
-        return s.send(Request(intent="card_labels"))
+        if reply.kind == "cancelled":
+            return reply
+        return replace(reply, text=stopped.text + " " + reply.text)
     if s.pending or s.awaiting or s.labels:
         return
     if (

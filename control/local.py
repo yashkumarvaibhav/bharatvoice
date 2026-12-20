@@ -588,7 +588,7 @@ class LocalCall:
             "bank": reply.bank,
             "protected_speech": reply.kind in {"read", "confirm", "applied"}
             or bool(
-                reply.kind == "clarify"
+                reply.kind in {"clarify", "cancelled"}
                 and self.proof
                 and (
                     self.session.labels

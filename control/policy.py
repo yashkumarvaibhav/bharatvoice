@@ -26,6 +26,10 @@ def _valid_shape(p):
         allowed.add("last4")
     if intent in reads.HISTORY | {"upcoming"}:
         allowed.update(("start", "end"))
+    if intent == "card_labels":
+        if not e.card_kind:
+            return False
+        allowed.update(("card_kind", "last4"))
     if intent == "switches":
         allowed.add("channels")
     if intent == "transactions":
@@ -157,9 +161,9 @@ class Control:
         # Only consult this verified principal's masked entitlement projection.
         source = (
             "debit_card"
-            if p.intent in reads.DEBIT
+            if p.intent in reads.DEBIT or p.entities.card_kind == "debit"
             else "customer"
-            if p.intent in reads.CREDIT
+            if p.intent in reads.CREDIT or p.entities.card_kind == "credit"
             else "savings_labels"
         )
         field = "cc_last4" if source == "customer" else "last4"

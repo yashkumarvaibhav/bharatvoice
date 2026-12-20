@@ -1,5 +1,7 @@
 # Requirement coverage
 
+[12-banking](reports/12-banking.md) covers T4–T5, M2–M5, G4, TC4.07 and MTC.02 with [SIMULATED card cancellation, masked scope and confirmation replay](../tests/test_banking.py).
+
 [12d expanded SIMULATED records](reports/12d-caller.md#expanded-records) covers T4–T5, M4–M6, TC1–TC7 and G1/G4 with [masked snapshots](../bank/records.py), [authenticated routes](../app/admin.py), [full workbook reconciliation and duplicate test](../tests/test_records.py), [Chrome filters, switching and stale data](../scripts/records_check.js) and [360/1280 captures](reports/12d-sheet.jpg).
 
 [12d Fix 1](reports/12d-caller.md#fix-1--verified-balance-follow-ups) covers M2–M4, J2, TC1 and G4 with [live-adapter balance, ownership, expiry and topic-change cases](../tests/test_caller.py).

@@ -120,6 +120,7 @@ class Closed(BaseModel):
 
 
 class Entities(Closed):
+    card_kind: Literal["debit", "credit"] | None = None
     last4: Last4 | None = None
     slot: StrictInt | None = Field(None, ge=1, le=3)
     channels: tuple[Literal["pos", "atm", "ecom"], ...] | None = Field(

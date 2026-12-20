@@ -267,10 +267,22 @@ def read(conn, customer, intent, e):
             return result("NOT_FOUND")
         cif = c["cif"]
         if intent == "card_labels":
-            debit = cur.execute(
-                "SELECT last4 FROM debit_card WHERE cif=%s ORDER BY last4", (cif,)
-            )
-            return facts(debit=[r["last4"] for r in debit], credit=c["cc_last4"])
+            if e.card_kind == "credit":
+                labels = [c["cc_last4"]] if c["cc_last4"] else []
+            elif e.card_kind == "debit":
+                labels = [
+                    row["last4"]
+                    for row in cur.execute(
+                        "SELECT last4 FROM debit_card WHERE cif=%s", (cif,)
+                    )
+                ]
+            else:
+                return result("DENIED_INPUT")
+            if e.last4:
+                labels = [label for label in labels if label == e.last4]
+            if len(labels) != 1:
+                return result("CLARIFY" if labels else "NOT_FOUND")
+            return facts(last4=labels[0])
         if intent in DEBIT:
             return _debit(cur, cif, intent, e.last4, e.channels)
         if intent in CREDIT and (
