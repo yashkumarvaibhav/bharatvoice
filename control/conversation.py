@@ -175,7 +175,49 @@ class Conversation:
         self.choices = []
         self.local_reads = {}
 
-    def start(self, text):
+    def balance_target(self, q):
+        """Resolve only the immediately preceding, completed savings read."""
+        from dialogue.personal import balance_reference
+
+        s = self.session
+        if not (
+            self.last_read == "balance"
+            and self.account_label
+            and s.active
+            and s.active.intent == "balance"
+            and s.active.entities.last4 == self.account_label
+        ):
+            return None
+        return balance_reference(q)
+
+    def balance_followup(self, target):
+        s = self.session
+        if target != "other":
+            return Request(intent="balance", entities=Entities(slot=target))
+
+        # Recheck ownership through policy, including when the previous read
+        # named a slot directly and the caller never saw an account menu.
+        choices = s.submit(Request(intent="account_choices"))
+        labels = choices.fields.get("labels", [])
+        if choices.code != "CHOOSE_ACCOUNT" or labels.count(self.account_label) != 1:
+            return s.offer("Accounts")
+        others = [label for label in labels if label != self.account_label]
+        if not others:
+            s.clear()
+            return s.say(
+                "read",
+                "I couldn't find another savings account.",
+                "मुझे कोई और बचत खाता नहीं मिला।",
+                "Mujhe koi aur savings account nahi mila.",
+            )
+        # With multiple alternatives use the ordinary menu in its original
+        # order, so “second” still denotes the second owned account.
+        return Request(
+            intent="balance",
+            entities=Entities(last4=others[0] if len(others) == 1 else None),
+        )
+
+    def start(self, text, *, balance_target=None):
         s = self.session
         q = redact(text)
         if (
@@ -316,7 +358,19 @@ class Conversation:
                     q,
                 ):
                     return clarify_subject(s, q)
-            parts = personal_parts(q, self)
+            followup = (
+                self.balance_followup(balance_target)
+                if balance_target and not public
+                else None
+            )
+            if isinstance(followup, Reply):
+                self.items = [
+                    Question(
+                        1, "", True, "balance enquiry", outcome=status(followup.kind)
+                    )
+                ]
+                return s.finish(followup)
+            parts = [(q, followup)] if followup else personal_parts(q, self)
             if any(request is None for _, request in parts):
                 mixed_parts, parts = parts, []
             elif not parts and (single := personal_read(q, self)):

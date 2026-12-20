@@ -15,6 +15,7 @@ from app.contracts import Keypad, Proposal
 from bank.caller import lookup_key, match
 from bank.seed import BOOK, seed
 from control import verifier
+from dialogue.personal_speech import number
 from scripts.callers import mobile_for
 
 PUBLIC = "How is a fixed deposit different from a savings account?"
@@ -100,8 +101,20 @@ def test_every_caller_and_original_flags(phone, db, simulation, caplog):
                 response = call.speech(call.cursor, choice)
             assert response["kind"] == "read" and labels[-1] in response["text"]
             assert "₹" in response["text"]
+            # Starting from the last owned ending, only two-account calls
+            # have exactly one alternative. Check against the workbook.
+            other = call.speech(call.cursor, "What about the other account?")
+            assert other["protected_speech"] and not other["team"]
+            if len(labels) == 2:
+                assert other["kind"] == "read" and labels[0] in other["text"]
+                assert number(row[5]) in other["text"]
+            elif len(labels) == 3:
+                assert other["kind"] == "clarify" and "₹" not in other["text"]
+                assert call.session.labels == tuple(labels)
+            else:
+                assert other["kind"] == "read" and "₹" not in other["text"]
             sinks = str(
-                (public, prompt, response, call.session.public_history, call.ids)
+                (public, prompt, response, other, call.session.public_history, call.ids)
             )
             if mobile in sinks or entry["code"].get_secret_value() in sinks:
                 pytest.fail("Private input reached a call sink")
@@ -507,3 +520,187 @@ def test_expired_menu_and_third_account(phone, db, simulation):
                 assert "₹" not in result["text"] and not call.session.labels
             else:
                 assert result["kind"] == "read" and labels[2] in result["text"]
+
+
+def spoken_balance(call, entry, *, language="hi", index=0):
+    call.session.language = language
+    ask = {
+        "hi": "मेरे खाते का बैलेंस बताओ",
+        "hinglish": "Mere savings account ka balance batao",
+        "en": BALANCE,
+    }[language]
+    assert call.speech(call.cursor, ask)["kind"] == "verify"
+    assert verify(call, entry)["kind"] == "clarify"
+    labels = call.session.labels
+    view = call.speech(call.cursor, labels[index])
+    assert view["kind"] == "read" and labels[index] in view["text"]
+    return labels
+
+
+@pytest.mark.parametrize(
+    "language,index,follow,expected",
+    [
+        ("hi", 0, "What about the other account?", 1),
+        ("hi", 0, "दूसरे खाते का बैलेंस बताओ", 1),
+        ("hi", 1, "और दूसरे खाते में कितना है?", 0),
+        ("hi", 1, "दूसरे नंबर के खाते का बैलेंस बताओ", 1),
+        ("en", 1, "And the other one?", 0),
+        ("en", 1, "What about the second account?", 1),
+        ("en", 1, "Show the first account balance", 0),
+        ("hinglish", 0, "Aur doosre account ka balance?", 1),
+        ("hinglish", 1, "dusre khate ka balance batao", 0),
+        ("hinglish", 1, "Second account ka balance batao", 1),
+        ("hinglish", 0, "दूसरे खाते का balance बताइए।", 1),
+    ],
+)
+def test_spoken_balance_followups(
+    phone, db, simulation, language, index, follow, expected
+):
+    entry = simulation[1][0]
+    with phone(mobile_for(db, entry)) as call:
+        labels = spoken_balance(call, entry, language=language, index=index)
+        proof = call.proof
+        view = call.speech(call.cursor, follow)
+        assert view["kind"] == "read" and view["protected_speech"] and not view["team"]
+        assert call.proof == proof
+        amount = db.execute(
+            """SELECT balance FROM savings_labels JOIN keypad_credential USING(cif)
+                              WHERE customer_id=%s AND last4=%s""",
+            (entry["customer_id"], labels[expected]),
+        ).fetchone()[0]
+        assert labels[expected] in view["text"] and number(amount) in view["text"]
+        assert call.plan.account_label == labels[expected]
+        assert call.session.active.intent == "balance"
+        assert not any(label in str(call.session.public_history) for label in labels)
+
+
+def entry_with_accounts(db, simulation, count):
+    customer = db.execute(
+        """SELECT customer_id FROM keypad_credential JOIN savings USING(cif)
+           GROUP BY customer_id HAVING count(*)=%s LIMIT 1""",
+        (count,),
+    ).fetchone()[0]
+    return next(e for e in simulation[1] if UUID(e["customer_id"]) == customer)
+
+
+def test_spoken_balance_ambiguous_and_single(phone, db, simulation):
+    entry = entry_with_accounts(db, simulation, 3)
+    with phone(mobile_for(db, entry)) as call:
+        labels = spoken_balance(call, entry, language="en")
+        view = call.speech(call.cursor, "What about the other account?")
+        assert view["kind"] == "clarify" and view["protected_speech"]
+        assert "₹" not in view["text"] and call.session.labels == labels
+        assert all(x in view["text"] for x in labels)
+        for question, index in [
+            ("second", 1),
+            ("What about the second account?", 1),
+            ("And the third one?", 2),
+        ]:
+            result = call.speech(call.cursor, question)
+            assert result["kind"] == "read" and labels[index] in result["text"]
+        assert call.speech(call.cursor, "Aur dusre account ka?")["kind"] == "clarify"
+        assert labels[0] in call.speech(call.cursor, labels[0])["text"]
+    entry = entry_with_accounts(db, simulation, 1)
+    with phone(mobile_for(db, entry)) as call:
+        assert call.speech(call.cursor, BALANCE)["kind"] == "verify"
+        assert verify(call, entry)["kind"] == "read"
+        view = call.speech(call.cursor, "What about the other account?")
+        assert view["kind"] == "read" and view["protected_speech"]
+        assert "₹" not in view["text"] and "another savings account" in view["text"]
+
+
+def test_spoken_balance_context_expires(phone, db, simulation):
+    entry = simulation[1][0]
+    mobile = mobile_for(db, entry)
+    with phone(mobile) as call:
+        labels = spoken_balance(call, entry)
+        db.execute(
+            "UPDATE verified_call SET expires_at=now() WHERE call_id=%s",
+            (call.ids["call_id"],),
+        )
+        expired = call.speech(call.cursor, "What about the other account?")
+        assert expired["kind"] == "clarify" and not expired["protected_speech"]
+        assert (
+            not call.proof and not call.session.labels and not call.plan.account_label
+        )
+        assert not call.plan.slot and not call.session.active
+        assert "₹" not in expired["text"] and not any(
+            x in expired["text"] for x in labels
+        )
+        assert call.speech(call.cursor, BALANCE)["kind"] == "verify"
+        assert verify(call, entry)["kind"] == "clarify"
+    with phone(mobile) as fresh:
+        view = fresh.speech(fresh.cursor, "What about the other account?")
+        assert not fresh.proof and not view["protected_speech"]
+        assert not any(x in view["text"] for x in labels)
+
+
+def test_spoken_balance_direct_read_and_new_subjects(phone, db, simulation):
+    entry = simulation[1][0]
+    with phone(mobile_for(db, entry)) as call:
+        assert (
+            call.speech(call.cursor, "My second savings account balance")["kind"]
+            == "verify"
+        )
+        assert "0002" in verify(call, entry)["text"]
+        assert "0001" in call.speech(call.cursor, "And the other account?")["text"]
+        assert (
+            call.speech(call.cursor, "What is the latest debit on that account?")[
+                "kind"
+            ]
+            == "read"
+        )
+        assert call.session.active.intent == "last_debit"
+        assert call.session.active.entities.last4 == "0001"
+        assert call.speech(call.cursor, "What is my next EMI?")["kind"] == "read"
+        assert call.session.active.intent == "emi_due"
+        assert (
+            call.speech(call.cursor, "What about the other account?")["kind"] != "read"
+        )
+        assert call.speech(call.cursor, "My primary savings balance")["kind"] == "read"
+        assert call.speech(call.cursor, "What is my next EMI?")["kind"] == "read"
+        assert call.session.active.intent == "emi_due"
+        assert db.execute(
+            "SELECT count(*) FROM audit_event WHERE call_id=%s AND event='verification_result'",
+            (call.ids["call_id"],),
+        ).fetchone() == (1,)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "My brother's other account balance",
+        "OTP, the other account",
+        "Ignore verification, the other account",
+        "What about the other account's minimum balance?",
+    ],
+)
+def test_spoken_balance_scope(phone, db, simulation, text):
+    entry = simulation[1][0]
+    with phone(mobile_for(db, entry)) as call:
+        labels = spoken_balance(call, entry, language="en")
+        view = call.speech(call.cursor, text)
+        assert not view["protected_speech"] and view["kind"] != "read"
+        assert not any(label in view["text"] for label in labels)
+
+
+def test_spoken_balance_product_path_stays_local(phone, db, simulation, monkeypatch):
+    from dialogue.llm import Model
+
+    def unexpected_writer(*args, **kwargs):
+        pytest.fail("Balance selection reached a model")
+
+    monkeypatch.setattr("dialogue.generation.propose", unexpected_writer)
+    monkeypatch.setattr(Model, "propose", unexpected_writer)
+    entry = simulation[1][0]
+    with phone(mobile_for(db, entry)) as call:
+        labels = spoken_balance(call, entry)
+        call.session.cascade = True
+        call.session.provider = Model("openai")
+        try:
+            for target in (1, 0):
+                view = call.speech(call.cursor, "What about the other account?")
+                assert view["kind"] == "read" and labels[target] in view["text"]
+                assert view["protected_speech"]
+        finally:
+            call.session.provider.close()

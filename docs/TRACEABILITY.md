@@ -1,5 +1,7 @@
 # Requirement coverage
 
+[12d Fix 1](reports/12d-caller.md#fix-1--verified-balance-follow-ups) covers M2–M4, J2, TC1 and G4 with [live-adapter balance, ownership, expiry and topic-change cases](../tests/test_caller.py).
+
 [12d SIMULATED caller and bank records](reports/12d-caller.md) covers T4–T5, M1–M6, G1–G4 and TC1/TC5. See [all 100 callers, credential upgrade, guest handling, ownership, commit failure and independent persistence checks](../tests/test_caller.py), [reconnect isolation](../tests/test_demo.py), [Chrome refresh and stale state](../scripts/live_check.js), [HTTPS rehearsal](../scripts/demo_check.sh) and the [360 and 1280 screenshots](reports/12d-sheet.jpg).
 
 [12c ledger reliability](reports/12c-ledger.md) covers T1, E2 and D3 with [spend recovery and cap checks](../tests/test_ledger_recovery.py), [writer and audio cleanup](../tests/test_stream_lifetimes.py) and [SIMULATED barge-in during ledger writes](../tests/test_ledger_stress.py).

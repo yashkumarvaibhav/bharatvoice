@@ -184,6 +184,34 @@ def published(q, plan):
     )
 
 
+# A complete, short balance continuation. Requiring the entire utterance to
+# match keeps unrelated operations, owner changes and transaction filters out.
+_BALANCE_REFERENCE = re.compile(
+    r"(?:(?:and|aur|और|also|now|please|actually|अब|तो|अच्छा) )*"
+    r"(?:(?:what about|how about|what(?: is|'s)|show(?: me)?|tell me|check|how much is|"
+    r"can you (?:check|show me|tell me)|मुझे|मेरे|मेरा|mere|mera|mujhe) )?"
+    r"(?:(?:the|my|in|on|for|of|balance|money|बैलेंस|पैसे) )*"
+    r"(?:(?P<other>other|another|दूसर[ेा]|d(?:oo?|u)sr[ae])|"
+    r"(?P<first>first|primary|p[ae]hl[ae]|पहल[ेा])|"
+    r"(?P<second>second|secondary|द्वितीय|दूसरे नंबर (?:का|के)|doosre number (?:ka|ke))|"
+    r"(?P<third>third|teesr[ae]|tisr[ae]|तीसर[ेा]))"
+    r"(?: (?:savings?|account|one|खात[ेा]|अकाउंट|बचत|kha?at[ae]|wala|wale|वाल[ेा]|"
+    r"का|की|में|ka|ki|me|mein|balance|बैलेंस|बैलन्स|शेष|राशि|money|paise|paisa|पैस[ेा]|"
+    r"कितन[ेा]|है|हैं|क्या|kitn[ae]|hai|hain|kya|भी|bhi|बताओ|बताइए|बताएं|बताइये|"
+    r"batao|bataiye|bata do|dikhao|please|instead|too|as well))*"
+)
+
+
+def balance_reference(q):
+    """After a balance, distinguish an alternative from a fixed account slot."""
+    match = _BALANCE_REFERENCE.fullmatch(
+        " ".join(q.strip(" ?.!,।").replace(",", " ").split())
+    )
+    if not match:
+        return None
+    return {"first": 1, "second": 2, "third": 3, "other": "other"}[match.lastgroup]
+
+
 def personal_read(q, plan):
     from dialogue.questions import PRIVATE
 

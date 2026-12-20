@@ -370,8 +370,17 @@ class LocalCall:
                 reply = value
             elif action == "turn":
                 self.numbers.pending = None
+                q = redact(value)
+                balance_target = (
+                    self.plan.balance_target(q)
+                    if self.phase == "read" and self.proof
+                    else None
+                )
                 if (
-                    self.session.last_result or self.session.labels
+                    self.session.last_result
+                    or self.session.labels
+                    or self.proof
+                    and (self.plan.account_label or self.plan.slot)
                 ) and not verifier.authenticated(
                     self.control.conn,
                     self.control.key,
@@ -380,10 +389,14 @@ class LocalCall:
                     self.proof,
                 ):
                     self.session.last_result = None
-                    if self.session.labels:
+                    self.proof = None
+                    self.plan.slot = self.plan.account_label = None
+                    if self.plan.holding == "saving":
+                        self.plan.holding = self.plan.last_read = ""
+                        if self.phase == "read":
+                            self.session.active = None
+                    if self.session.labels or balance_target == "other":
                         self.session.clear()
-                        self.proof = None
-                        self.plan.slot = self.plan.account_label = None
                         self.plan.reset()
                         return self.view(
                             self.session.say(
@@ -393,9 +406,9 @@ class LocalCall:
                                 "Verification expire ho gaya. Apna sawaal repeat kijiye.",
                             )
                         )
+                    self.expired = True
                 # The microphone is paused in these phases. A replacement
                 # public text turn must void the old cursor and binding first.
-                q = redact(value)
                 if (
                     self.phase in {"verify", "confirm"}
                     and public_question(q, None)
@@ -421,11 +434,14 @@ class LocalCall:
 
                         token = current_claim.set(None)
                         try:
-                            reply = self.plan.start(value)
+                            reply = self.plan.start(
+                                value,
+                                balance_target=balance_target,
+                            )
                         finally:
                             current_claim.reset(token)
                     else:
-                        reply = self.plan.start(value)
+                        reply = self.plan.start(value, balance_target=balance_target)
             elif action == "verify" and self.phase == "verify":
                 reply = self.verify(value, words)
             elif action == "confirm" and self.phase == "confirm" and self.binding:

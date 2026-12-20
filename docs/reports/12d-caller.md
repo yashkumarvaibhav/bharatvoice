@@ -6,6 +6,14 @@ Implemented on `task/12d-caller` from `6920b31` against the supplied `12d-caller
 
 [Browser contact sheet at 360 and 1280](12d-sheet.jpg) · [PostgreSQL and call checks](../../tests/test_caller.py) · [Chrome driver](../../scripts/live_check.js) · [Local HTTPS rehearsal](../../scripts/demo_check.sh)
 
+## Fix 1 · Verified balance follow-ups
+
+The audit’s two failures reproduced at `1d7261a` through `live.open_call` and `call.speech`. After a verified choice, the previous ending was present. The English question fell through to a handoff and the Hindi question started an untargeted read. Both now use the immediately preceding completed balance read. On the first workbook customer, after selecting •••• 0001, “What about the other account?” and “दूसरे खाते का बैलेंस बताओ” both return the balance for •••• 0002 without another keypad prompt.
+
+The adapter checks proof expiry before reusing a selection. Control rechecks the current customer’s owned endings and authorizes each read. An explicit ordinal such as “second” always selects that slot. In a balance continuation, “other”, “दूसरे” and “doosre” ask for an alternative. “दूसरे नंबर के” explicitly means slot two. With three accounts, the original ordered menu is repeated so the ordinal positions stay stable. With one, the caller hears that there is no other savings account. Expired selections are cleared, and relative requests then require a fresh question. The narrow matcher leaves unrelated direct, transaction, EMI, product, owner and secret handling in place.
+
+[Regression evidence](../../tests/test_caller.py) uses final synthetic transcripts through the live adapter and a disposable PostgreSQL seed. All ten original follow-up cases failed before the fix. After the fix, `pytest -q tests/test_caller.py -k 'spoken_balance or every_caller'` passed 20 tests. These include all 100 customers starting from the last owned account, both directions of a two-account switch, an explicit second account, expiry, reconnect, and a product-mode test that fails if the follow-up invokes the writer. The broader caller, transfer, conversation, journey, language, local adapter and readback suites passed all 236 tests. No speech provider, paid call or admin change was required.
+
 ## Operator guide
 
 All data, verification, bank actions and queues are SIMULATED. Use an isolated PostgreSQL 16 database, a trusted computer and a private browser profile. Keep command tracing off. Never use real numbers or personal credentials. Avoid recording screens, network frames or request bodies. The local instructions use no external speech or model provider.
