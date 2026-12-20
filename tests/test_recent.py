@@ -7,6 +7,7 @@ from pydantic import ValidationError
 
 from app.contracts import Entities
 from dialogue.history import lookup
+from dialogue.session import redact
 from scripts.callers import mobile_for
 from tests.test_banking import postings  # noqa: F401
 from tests.test_caller import phone, turn, verify  # noqa: F401
@@ -154,3 +155,30 @@ def test_organiser_rows(phone, db, simulation, accounts, monkeypatch):  # noqa: 
             line = f"On {day(posted, 'en')}, ₹{number(amount)} was {verb} your account for {desc}."
             assert line in text
             text = text.split(line, 1)[1]
+
+
+def test_same_day_filtered_limit(db, verified, postings):  # noqa: F811
+    # One day has six matching transfers and a newer non-match. Only source
+    # order is known within a day. Do not infer a time for a singular request.
+    day = date(2026, 12, 1)
+    with db.transaction(force_rollback=True):
+        db.execute(
+            """INSERT INTO bank_transaction
+            SELECT -100+n, account_no, %s, 'UPI Transfer', 'Debit', 100+n
+            FROM savings CROSS JOIN generate_series(1,6) n
+            WHERE right(account_no,4)='0001'""",
+            (day,),
+        )
+        e = lookup(redact("last five UPI transactions today"), day, 1, None).entities
+        data = verified.propose("transactions", **e.model_dump(exclude_none=True))
+        assert [row["amount"] for row in data.fields["transactions"]] == [
+            106,
+            105,
+            104,
+            103,
+            102,
+        ]
+        assert (
+            verified.propose("transactions", slot=1, latest=True, category="upi").code
+            == "CLARIFY"
+        )

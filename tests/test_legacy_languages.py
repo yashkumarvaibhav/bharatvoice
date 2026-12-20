@@ -113,8 +113,9 @@ BANKING_LITERALS = {
             "ad23927cec015550faa3b4adeedda376ccc16e732701b82eacab4e3f735c4eff",
         },
     ),
+    # 13c expands multilingual transaction nouns and adds counted history replies.
     "dialogue/history.py": (
-        "43111e4b4d3bad67cd3d84318f3fe86488bdd55eccaa01b215fa0bcba86e9cb1",
+        "7128feaae17eeb1046f885f1e7b40bff9ee4ef09341777934c624d58841b0f5a",
         {
             "fa976ce178036877083ffb60cf6b88c0850d2dec27baa8cf68166bb97baad7ee",
             "8c08f0f6c89d683f4fc2b0e8e5d8b4be7849bfba19e4ccdf93eb1fe812134a0b",
