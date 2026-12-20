@@ -54,3 +54,37 @@ def test_explicit_marathi(text, first):
 def test_tag_alone_keeps_selected_language(current):
     assert preference("नमस्ते", current, "mr", True) == (current, False)
     assert preference("माझे खाते", current, "mr", False) == (current, False)
+
+
+@pytest.mark.parametrize("lang", ["gu", "pa"])
+def test_synthetic_regional_transcripts_do_not_override_selection(lang):
+    import json
+
+    from voice.providers import Transcript
+    from voice.recognition import retry_reason
+
+    data = json.loads(Path("bench/results-12-speech/regional.json").read_text())
+    row = data["languages"][lang]
+    for source in ("gnani_10a", "whisper"):
+        result = row[source]
+        text, tag = result["heard"], result["detected"]
+        assert preference(text, lang, tag, False) == (lang, False)
+        assert preference(text, "en", tag, True) == ("en", False)
+    for example in row["synthetic_intents"].values():
+        assert preference(example["reference"], "en", None, True) == (lang, False)
+        final = Transcript(example["heard"], example["detected"], True)
+        assert retry_reason(final, 15) == example["retry"]
+
+
+def test_corrupt_regional_decode_retries():
+    import json
+
+    from voice.providers import Transcript
+    from voice.recognition import retry_reason
+
+    data = json.loads(Path("bench/results-12-speech/regional.json").read_text())
+    result = data["languages"]["te"]["whisper"]
+    assert (
+        retry_reason(Transcript(result["heard"], result["detected"], True), 15)
+        == "noise"
+    )

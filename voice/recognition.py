@@ -58,6 +58,9 @@ def retry_reason(final, voiced_frames, *, accepting=False):
     text = unicodedata.normalize("NFKC", final.text).casefold().strip()
     if not text:
         return "empty"
+    # A truncated decoder token can leave a plausible fragment or number.
+    if "\ufffd" in text:
+        return "noise"
     # Preserve Devanagari combining marks. Python's \w splits vowel signs.
     words = "".join(
         c if c.isalnum() or unicodedata.category(c).startswith("M") else " "

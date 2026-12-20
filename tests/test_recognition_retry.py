@@ -48,6 +48,7 @@ async def turn(stream, final, count=10):
     ("text", "score", "reason"),
     [
         ("  ", None, "empty"),
+        ("FD 18\ufffd", 0.99, "noise"),
         ("[noise] ... um, uh!", None, "noise"),
         ("हम्म... उम्म", None, "noise"),
         ("temporarily block my debit card", 0.35, "low_confidence"),

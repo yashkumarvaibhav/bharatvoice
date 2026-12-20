@@ -1,0 +1,239 @@
+{
+  "bank": "SIMULATED",
+  "synthetic": true,
+  "recogniser": "faster-whisper 1.2.1 small CPU int8",
+  "languages": {
+    "bn": {
+      "wav_sha256": "528b669a04b6b0577bb4cc30749ceaea86ab8cfaeaec23e50b5f22070f7d2b3c",
+      "reference": "AU Recurring Deposit মাসে ₹100 থেকে নিয়মিত সঞ্চয়।",
+      "gnani_10a": {
+        "heard": "AU recurring deposit মাসে একশো টাকা থেকে নিয়মিত সঞ্চয়।",
+        "detected": "bn",
+        "words": 8,
+        "edits": 2,
+        "first_language": "bn"
+      },
+      "whisper": {
+        "heard": "आउ रिकरिंग दिपोजित माशे अग्ष्शो ताका ते के निवमितो शन्चोई",
+        "detected": "hi",
+        "words": 8,
+        "edits": 10,
+        "first_language": "en"
+      }
+    },
+    "gu": {
+      "wav_sha256": "d6a1e19f3c5337d31ab05f6bb67b8b3e2875d8c7f5e711185f25a8fa67a76a1e",
+      "reference": "AU Recurring Deposit મહિને ₹100 થી નિયમિત બચત.",
+      "gnani_10a": {
+        "heard": "AU recurring deposit महीने एक सौ रुपया थी नियमित बचत।",
+        "detected": "hinglish",
+        "words": 8,
+        "edits": 7,
+        "first_language": "en"
+      },
+      "whisper": {
+        "heard": "आईु रेकरिंग दिपोजट महीने एक सो रुप्या थी नियमित बचद",
+        "detected": "hi",
+        "words": 8,
+        "edits": 10,
+        "first_language": "en"
+      },
+      "synthetic_intents": {
+        "balance": {
+          "reference": "મારા બચત ખાતામાં કેટલા પૈસા છે?",
+          "pcm_sha256": "f1b16415098ee524a015bff2ebea4782e1be2f0b82095b3ef923b7a0cbc6cacc",
+          "heard": "Magamuchatka dama kita la preisachi",
+          "detected": "en",
+          "words": 6,
+          "edits": 6,
+          "first_language": "en",
+          "retry": null,
+          "expected": "what is my savings account balance",
+          "preselected_route": "magamuchatka dama kita la preisachi",
+          "preselected_match": false,
+          "auto_match": false
+        },
+        "block": {
+          "reference": "મારું ડેબિટ કાર્ડ હંગામી રીતે બ્લોક કરો.",
+          "pcm_sha256": "ee2b2b1d596531b8f2e274e96cc8324af6946990983e22d2d52a6ac472e72361",
+          "heard": "My name is",
+          "detected": "en",
+          "words": 7,
+          "edits": 7,
+          "first_language": "en",
+          "retry": null,
+          "expected": "temporarily block my debit card",
+          "preselected_route": "my name is",
+          "preselected_match": false,
+          "auto_match": false
+        },
+        "transfer": {
+          "reference": "મારે બેંકના પ્રતિનિધિ સાથે વાત કરવી છે.",
+          "pcm_sha256": "610c0969495cf7310c7a2794b6a63f4a80482a02908263e47605775aa7178ede",
+          "heard": "My name is Connor, I'm from the South of North Carolina.",
+          "detected": "en",
+          "words": 7,
+          "edits": 12,
+          "first_language": "en",
+          "retry": null,
+          "expected": "I want to speak to a human agent",
+          "preselected_route": "my name is connor, i'm from the south of north carolina.",
+          "preselected_match": false,
+          "auto_match": false
+        }
+      }
+    },
+    "kn": {
+      "wav_sha256": "ba33d56816286795521d3e6d8a1fe0fe096a0d9a4302b20524066013f01a89f9",
+      "reference": "AU Recurring Deposit ತಿಂಗಳಿಗೆ ₹100 ರಿಂದ ನಿಯಮಿತ ಉಳಿತಾಯ.",
+      "gnani_10a": {
+        "heard": "AU recurring deposit ತಿಂಗಳಿಗೆ ನೂರು ರೂಪಾಯಿ ರಿಂದ ನಿಯಮಿತ ಉಳಿತಾಯ.",
+        "detected": "kn",
+        "words": 8,
+        "edits": 2,
+        "first_language": "kn"
+      },
+      "whisper": {
+        "heard": "ஐயூ ரிக்ரிங் குழுவில்லையும் திங்கலிக்கு நூரு ரூப்பாய் இருந்த நியமித்த உளித்தாயா.",
+        "detected": "ta",
+        "words": 8,
+        "edits": 9,
+        "first_language": "ta"
+      }
+    },
+    "ml": {
+      "wav_sha256": "d6df4fa38f2b9293c0fdf5734adf9571ff109d295d1eb9bc6de6cea3d491ce10",
+      "reference": "AU Recurring Deposit മാസം ₹100 മുതൽ സ്ഥിരമായി സമ്പാദിക്കാം.",
+      "gnani_10a": {
+        "heard": "AU recurring deposit മാസം നൂറു രൂപ മുതൽ സ്ഥിരമായി സമ്പാദിക്കാം.",
+        "detected": "ml",
+        "words": 8,
+        "edits": 2,
+        "first_language": "ml"
+      },
+      "whisper": {
+        "heard": "Aayu recurring deposit, Maasam, 100 Rupees, can be earned from the money.",
+        "detected": "en",
+        "words": 8,
+        "edits": 9,
+        "first_language": "en"
+      }
+    },
+    "mr": {
+      "wav_sha256": "c7620a528f284080f788438ae136961dee623934744e54ebcf3746661e7172b1",
+      "reference": "AU Recurring Deposit महिना ₹100 पासून नियमित बचत.",
+      "gnani_10a": {
+        "heard": "AU recurring deposit, महिना शंभर RuPay पासून नियमित बचत.",
+        "detected": "hinglish",
+        "words": 8,
+        "edits": 2,
+        "first_language": "en"
+      },
+      "whisper": {
+        "heard": "आईु रिकरिंग दिपोजट महिना शमबर रुपै पासुन निमिद बचचत",
+        "detected": "hi",
+        "words": 8,
+        "edits": 8,
+        "first_language": "en"
+      }
+    },
+    "pa": {
+      "wav_sha256": "3be398e8891dec38b1ac2b4c970f20d69d68f6d88dc6abc486723112db207668",
+      "reference": "AU Recurring Deposit ਮਹੀਨੇ ਦੇ ₹100 ਤੋਂ ਨਿਯਮਤ ਬੱਚਤ।",
+      "gnani_10a": {
+        "heard": "AU recurring deposit महीने दे एक सौ रुपये तो नियमित बचत।",
+        "detected": "hinglish",
+        "words": 9,
+        "edits": 8,
+        "first_language": "en"
+      },
+      "whisper": {
+        "heard": "आईू रिकरिंग दिपोजट महीने दे एक सो रुपबहेतो नीमत बचत",
+        "detected": "hi",
+        "words": 9,
+        "edits": 10,
+        "first_language": "en"
+      },
+      "synthetic_intents": {
+        "balance": {
+          "reference": "ਮੇਰੇ ਬਚਤ ਖਾਤੇ ਵਿੱਚ ਕਿੰਨੇ ਪੈਸੇ ਹਨ?",
+          "pcm_sha256": "ca7c2a7fcd8f4279afc2e6c8df3e78d3a163c609694a9e8719a86935f2d7267f",
+          "heard": "Mi a csatka, de visszkelepenséken?",
+          "detected": "hu",
+          "words": 7,
+          "edits": 7,
+          "first_language": "en",
+          "retry": "language",
+          "expected": "what is my savings account balance",
+          "preselected_route": "UNAVAILABLE",
+          "preselected_match": false,
+          "auto_match": false
+        },
+        "block": {
+          "reference": "ਮੇਰਾ ਡੈਬਿਟ ਕਾਰਡ ਅਸਥਾਈ ਤੌਰ ਤੇ ਬਲਾਕ ਕਰੋ।",
+          "pcm_sha256": "286a653ab53196255c4175d5a79570a2b2573af9384640d9e95a86a8ef37d2ac",
+          "heard": "Mérhagyem itt károd a szatálytor, de malakáról.",
+          "detected": "hu",
+          "words": 8,
+          "edits": 8,
+          "first_language": "en",
+          "retry": "language",
+          "expected": "temporarily block my debit card",
+          "preselected_route": "UNAVAILABLE",
+          "preselected_match": false,
+          "auto_match": false
+        },
+        "transfer": {
+          "reference": "ਬੈਂਕ ਦੇ ਪ੍ਰਤੀਨਿਧੀ ਨਾਲ ਗੱਲ ਕਰਨੀ ਹੈ।",
+          "pcm_sha256": "08d639441899e704d5aad1fc5735e840c2a5b49719b151933c873286bad88a25",
+          "heard": "back the productivity of the economy.",
+          "detected": "en",
+          "words": 7,
+          "edits": 7,
+          "first_language": "en",
+          "retry": null,
+          "expected": "I want to speak to a human agent",
+          "preselected_route": "back the productivity of the economy.",
+          "preselected_match": false,
+          "auto_match": false
+        }
+      }
+    },
+    "ta": {
+      "wav_sha256": "6315e5bb333556a2c23e39f16dd794150a09d84d67a90a935961f65d40c69c09",
+      "reference": "AU Recurring Deposit மாதம் ₹100 முதல் தொடர்ந்து சேமிக்கலாம்.",
+      "gnani_10a": {
+        "heard": "AU Recurring Deposit மாதம் நூறு RuPay முதல் தொடர்ந்து சேமிக்கலாம்.",
+        "detected": "ta",
+        "words": 8,
+        "edits": 2,
+        "first_language": "ta"
+      },
+      "whisper": {
+        "heard": "ஏயூரி கறின்கில் மாதம் 100 ரூபாய் முதல் தொடர்ந்து சேமிக்கலாம்.",
+        "detected": "ta",
+        "words": 8,
+        "edits": 4,
+        "first_language": "ta"
+      }
+    },
+    "te": {
+      "wav_sha256": "a5e9969bcfa8411b206cc2ffa0553cb3878fbb139891f02cb547d5692ebb4404",
+      "reference": "AU Recurring Deposit నెలకు ₹100 నుంచి క్రమం తప్పకుండా పొదుపు.",
+      "gnani_10a": {
+        "heard": "AU recurring deposit నెలకు వంద రూపాయలు నుంచి క్రమం తప్పకుండా పొదుపు.",
+        "detected": "te",
+        "words": 9,
+        "edits": 2,
+        "first_language": "te"
+      },
+      "whisper": {
+        "heard": "వారినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినినిన�",
+        "detected": "te",
+        "words": 9,
+        "edits": 9,
+        "first_language": "te"
+      }
+    }
+  }
+}
