@@ -194,6 +194,7 @@ def client_for(model, provider):
 def read_stream(model, provider, url, request, deadline, events, cancelled):
     try:
         with (
+            model.stream_reader() if provider == "openai" else nullcontext(),
             client_for(model, provider) as client,
             client.stream(
                 "POST",
@@ -202,10 +203,8 @@ def read_stream(model, provider, url, request, deadline, events, cancelled):
                 timeout=max(0.01, deadline - monotonic()),
             ) as response,
         ):
-            if hasattr(model, "race"):
-                model.response = response
-                if model.cancel.is_set():
-                    return
+            if hasattr(model, "race") and model.cancel.is_set():
+                return
             if response.is_error:
                 response.read()
             response.raise_for_status()

@@ -582,19 +582,23 @@ class Stream:
             while (frame := await frames.get()) is not None:
                 yield frame
 
+        if hasattr(self.asr, "routes"):
+            self.asr.language = (
+                getattr(getattr(self.call, "regional", None), "language", None)
+                or self.call.session.language
+            )
+        async with aclosing(self.asr.listen(read())) as stream:
+            await self.consume_hypotheses(stream, generation)
+
+    async def consume_hypotheses(self, stream, generation):
         async def hypotheses():
-            async for result in self.asr.listen(read()):
+            async for result in stream:
                 yield result
                 if result.final:
                     return
             # A clean end with only provisional captions is not a usable final.
             yield Transcript("", "unknown", True)
 
-        if hasattr(self.asr, "routes"):
-            self.asr.language = (
-                getattr(getattr(self.call, "regional", None), "language", None)
-                or self.call.session.language
-            )
         async for hypothesis in hypotheses():
             if generation != self.generation:
                 continue

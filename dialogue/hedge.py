@@ -56,7 +56,7 @@ def run(model, history, data, diag, seconds, evaluate):
         trial.cancel = Event()
         trial.samples = []
         trial.inflight = None
-        trial.client = None
+        trial.init_client()
         state = deepcopy(history)
         trials.append(trial)
 
@@ -72,8 +72,7 @@ def run(model, history, data, diag, seconds, evaluate):
                 done.put((trial, state, None, []))
             finally:
                 current_claim.reset(token)
-                if trial.client:
-                    trial.client.close()
+                trial.close_client()
 
         Thread(target=attempt, daemon=True).start()
 
@@ -114,12 +113,11 @@ def run(model, history, data, diag, seconds, evaluate):
             if race.claim("grounding"):
                 launch(True)
     finally:
+        # Signal cancellation without closing another thread's live response.
         for trial in trials:
             trial.cancel.set()
             if wake := getattr(trial, "wake", None):
                 wake.put(TimeoutError())
-            if response := getattr(trial, "response", None):
-                Thread(target=response.close, daemon=True).start()
         for trial in sorted(trials, key=lambda t: bool(winner and winner[0] is t)):
             samples = list(trial.samples)
             active = trial.inflight

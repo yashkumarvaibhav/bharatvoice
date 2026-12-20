@@ -4,6 +4,8 @@ import json
 import os
 import re
 from concurrent.futures import ThreadPoolExecutor, wait
+from contextlib import contextmanager
+from threading import Lock
 from time import perf_counter
 from typing import Literal, Protocol, get_args
 
@@ -160,15 +162,47 @@ class Model:
         self.name = name
         self.stage = stage
         self.semantic = stage == "live"
-        self.client = None
+        self.init_client()
         self.samples = []
         self.worker = ThreadPoolExecutor(max_workers=1) if stage == "live" else None
+
+    def init_client(self):
+        self.client = None
+        self._client_lock = Lock()
+        self._readers = 0
+        self._closing = False
+
+    @contextmanager
+    def stream_reader(self):
+        # A result or deadline can reach the caller before TLS recv returns.
+        # Never close the underlying socket from under that reader.
+        with self._client_lock:
+            if self._closing:
+                raise Deadline
+            self._readers += 1
+        try:
+            yield
+        finally:
+            with self._client_lock:
+                self._readers -= 1
+                close = self._closing and not self._readers
+            if close and self.client:
+                self.client.close()
+
+    def close_client(self):
+        with self._client_lock:
+            if self._closing:
+                return
+            self._closing = True
+            if self._readers:
+                return
+        if self.client:
+            self.client.close()
 
     def close(self):
         if self.worker:
             self.worker.shutdown(cancel_futures=True)
-        if self.client:
-            self.client.close()
+        self.close_client()
 
     def connect(self):
         if os.getenv("CI") or os.getenv("GITHUB_ACTIONS"):

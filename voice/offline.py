@@ -3,9 +3,20 @@
 import asyncio
 import re
 import sys
+from contextlib import suppress
 
 from app.languages import REGIONAL, RUPEE
 from dialogue import accessibility
+
+
+async def stop_process(proc):
+    if proc.returncode is None:
+        with suppress(ProcessLookupError):
+            proc.kill()
+    # A child can already have exited with a paused stdout transport. Read
+    # through EOF to resume the pipe and let asyncio close its descriptor.
+    await proc.stdout.read()
+    await proc.wait()
 
 
 class Stock:
@@ -27,9 +38,8 @@ class Stock:
                 yield pcm[pos : pos + 3200]
                 await asyncio.sleep(0.06)
         finally:
-            if proc.returncode is None:
-                proc.kill()
-                await proc.wait()
+            if proc.returncode is None or not proc.stdout.at_eof():
+                await stop_process(proc)
 
 
 def spoken_numbers(text, language):

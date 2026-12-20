@@ -4,12 +4,12 @@ import asyncio
 import audioop
 import calendar
 import re
-from contextlib import aclosing, suppress
+from contextlib import aclosing
 
 from dialogue import accessibility
 from dialogue.personal_speech import HINDI_MONTHS
 from voice.install_piper import MODELS, directory
-from voice.offline import Stock, spoken_numbers
+from voice.offline import Stock, spoken_numbers, stop_process
 from voice.timing import mark
 
 # Match median Gnani cue levels without buffering or profiling callers.
@@ -173,6 +173,7 @@ async def piper(text, language):
         stderr=asyncio.subprocess.DEVNULL,
         env={"LANG": "C.UTF-8"},
     )
+    complete = False
     try:
         proc.stdin.write((" ".join(text.split()) + "\n").encode())
         proc.stdin.close()
@@ -188,12 +189,10 @@ async def piper(text, language):
                     yield audioop.mul(pcm, 2, GAIN[language])
         if await asyncio.wait_for(proc.wait(), timeout=2) or odd:
             raise RuntimeError("Incomplete local speech")
+        complete = True
     finally:
-        if proc.returncode is None:
-            with suppress(ProcessLookupError):
-                proc.kill()
-            # Drain any buffered output so subprocess shutdown cannot stall.
-            await proc.communicate()
+        if not complete:
+            await stop_process(proc)
 
 
 async def private_audio(text, language):

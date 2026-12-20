@@ -2,7 +2,7 @@
 
 import asyncio
 import re
-from contextlib import suppress
+from contextlib import aclosing, suppress
 
 from voice.timing import current, mark
 
@@ -25,8 +25,9 @@ async def sentences(tts, text, language, *, public=False, opening=None):
     parts = re.split(r"(?<=[.!?।])\s+", text, maxsplit=1)
     first = opening or tts
     if len(parts) == 1:
-        async for chunk in first.speak(text, language):
-            yield chunk
+        async with aclosing(first.speak(text, language)) as audio:
+            async for chunk in audio:
+                yield chunk
         return
 
     rest = asyncio.Queue(8)
@@ -34,16 +35,18 @@ async def sentences(tts, text, language, *, public=False, opening=None):
     async def prefetch():
         # Don't attribute the tail's first byte to the opening sentence.
         current.set(None)
-        async for chunk in tts.speak(parts[1], language):
-            await rest.put(chunk)
+        async with aclosing(tts.speak(parts[1], language)) as audio:
+            async for chunk in audio:
+                await rest.put(chunk)
         await rest.put(None)
 
     task = asyncio.create_task(prefetch())
     started = False
     try:
-        async for chunk in first.speak(parts[0], language):
-            started = True
-            yield chunk
+        async with aclosing(first.speak(parts[0], language)) as audio:
+            async for chunk in audio:
+                started = True
+                yield chunk
         if not started:
             raise RuntimeError("Missing first sentence")
         while True:
