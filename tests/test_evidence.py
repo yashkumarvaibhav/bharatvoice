@@ -318,3 +318,60 @@ def test_regular_product_word_cannot_override_customer_age():
     with pytest.raises(Rejected):
         check(q, p, p["text"], "regular 7.10%")
     assert "senior" in check(q, p, p["text"], "senior 7.60%")
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("How much is left in my savings account?", "en"),
+        ("Tell me the balance in my savings account.", "en"),
+        ("Temporarily block my debit card ending zero four two seven.", "keep"),
+        ("I meant the other card.", "keep"),
+        ("What is the rate for a three year fixed deposit?", "en"),
+        ("When is my next EMI due?", "en"),
+        ("Can we switch to Hindi?", "switch-hi"),
+        ("मेरे बचत खाते में कितना पैसा है?", "hi"),
+        ("दूसरे खाते का balance बताइए।", "banking"),
+        ("मेरा debit card खो गया है।", "banking"),
+        ("शून्य चार दो सात वाला कार्ड कुछ समय के लिए ब्लॉक कर दीजिए।", "keep"),
+        ("अ नहीं, मेरा मतलब पहले खाते से था।", "keep"),
+        ("तीन साल की सावधि जमा पर कितना ब्याज मिलेगा?", "hi"),
+        ("अगली किस्त कब देनी है?", "hi"),
+        ("मेरे savings account का balance बताओ।", "banking"),
+        (
+            "Debit card ending zero four two seven code temporarily block करो।",
+            "hinglish",
+        ),
+        ("अ नहीं, permanent block मत करना।", "hinglish"),
+        ("दो साल की FD का rate क्या है?", "banking"),
+        ("मेरी next EMI कब due है?", "hinglish"),
+        ("अब English में continue करते हैं।", "switch-en"),
+    ],
+    ids=[f"gnani-{i:02}" for i in range(1, 21)],
+)
+@pytest.mark.parametrize("selected", ["en", "hi", "hinglish"])
+def test_gnani_reply_language(text, expected, selected):
+    from dialogue.evidence import turn_language
+    from dialogue.session import Session
+
+    if expected.startswith("switch-"):
+        assert Session(None, selected).turn(text).language == expected.removeprefix(
+            "switch-"
+        )
+        if expected == "switch-hi":
+            assert turn_language(text, selected) == selected
+        return
+    if expected == "keep":
+        expected = selected
+    elif expected == "banking":
+        expected = "hinglish" if selected == "hinglish" else "hi"
+    assert turn_language(text, selected) == expected
+
+
+@pytest.mark.parametrize("selected", ["en", "hi", "hinglish"])
+def test_neutral_and_roman_turns(selected):
+    from dialogue.evidence import turn_language
+
+    for text in ("हाँ", "नहीं", "1234", "पहला account", "FD", "yes", "no"):
+        assert turn_language(text, selected) == selected
+    assert turn_language("मेरे account ka balance", selected) == "hinglish"

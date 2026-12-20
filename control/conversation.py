@@ -264,7 +264,7 @@ class Conversation:
                 if s.uncertain:
                     return stopped
             s.clear()
-            s.language = "hi" if re.search("[अ-ह]", q) else turn_language(q, s.language)
+            s.language = turn_language(q, s.language)
             self.items = [
                 Question(
                     1,

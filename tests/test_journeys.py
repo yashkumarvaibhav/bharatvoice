@@ -1032,6 +1032,11 @@ def test_personal_closure_requires_verification(ask, q, expected):
         ),
         (
             "hinglish",
+            "मेरा credit card खो गया है, अभी block करो",
+            "is call par credit card block nahi kar sakti",
+        ),
+        (
+            "hinglish",
             "Mera credit card nahi mil raha, abhi block kar do",
             "is call par credit card block nahi kar sakti",
         ),

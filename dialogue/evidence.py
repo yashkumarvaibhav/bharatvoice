@@ -28,16 +28,78 @@ ROMAN = re.compile(
 )
 
 
+BANKING_NOUNS = frozenset(
+    [
+        "balance",
+        "account",
+        "accounts",
+        "savings",
+        "current",
+        "card",
+        "cards",
+        "debit",
+        "credit",
+        "emi",
+        "emis",
+        "fd",
+        "fds",
+        "rd",
+        "rate",
+        "loan",
+        "loans",
+        "upi",
+        "neft",
+        "imps",
+        "rtgs",
+        "atm",
+        "kyc",
+        "cheque",
+        "pin",
+        "otp",
+        "interest",
+        "statement",
+        "branch",
+        "bank",
+        "salary",
+        "deposit",
+        "deposits",
+        "payment",
+        "payments",
+        "transaction",
+        "transactions",
+        "fee",
+        "charge",
+        "charges",
+    ]
+)
+
+
 def turn_language(q, selected):
-    """Keep the selected voice for short labels. Use the grammar of a new question."""
+    """Keep neutral labels in the selected language. Switch requests are handled by Session."""
     q = q.casefold()
-    if re.search(r"क्या|कितन|कौन|बताइ|बताएं|कैसे|मुझे|चाहिए|है", q):
-        return "hi"
-    if ROMAN.search(q) or re.search(
+    roman = ROMAN.search(q) or re.search(
         r"\b(?:batao|bataiye|kitn[aei]|kaise|mujhe|mera|meri|mere)\b", q
-    ):
+    )
+    english = re.search(r"\b(?:what|how|when|where|which|could you|tell me|can i)\b", q)
+    if re.search("[अ-ह]", q):
+        words = re.findall("[a-z]+", q)
+        if not (
+            roman
+            or english
+            or re.search(r"क्या|कितन|कौन|कब|बताइ|बताएं|बताओ|कैसे|मुझे|चाहिए|है|करो|करना", q)
+            or (words and re.search(r"दीजिए|कीजिए|\b(?:block|freeze)\b", q))
+        ):
+            return selected
+        if words and (
+            selected == "hinglish"
+            or roman
+            or any(word not in BANKING_NOUNS for word in words)
+        ):
+            return "hinglish"
+        return "hi"
+    if roman:
         return "hinglish"
-    if re.search(r"\b(?:what|how|when|where|which|could you|tell me|can i)\b", q):
+    if english:
         return "en"
     return selected
 
