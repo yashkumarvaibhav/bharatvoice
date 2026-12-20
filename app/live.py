@@ -964,6 +964,6 @@ def asset(name: str):
 
 @app.get("/assets/{name}")
 def landing_asset(name: str):
-    if name in {"voice.js", "grain.svg", "preview.css", "base.css", "previews.js"}:
+    if name in {"voice.js", "grain.svg", "preview.css", "base.css", "previews.js", "favicon.svg"}:
         return FileResponse("web/assets/" + name)
     return HTMLResponse("", 404)
