@@ -34,6 +34,30 @@ class Readback:
                 "Sahi number kya hai?",
             )
         normalized = numeric(safe)
+        # A single explicit duration needs no second turn just because
+        # the recogniser supplies no number score. Preserve low-score,
+        # multi-value and correction readbacks. Never infer a unit for "do".
+        if re.fullmatch(r"(?:do|दो)[?.!। ]*", safe) or re.search(
+            r"\b2 (?:or|ya|या) \d+ year\b|\b2, +year\b", normalized
+        ):
+            return "", say(
+                language,
+                "clarify",
+                "What number and unit did you mean?",
+                "कृपया संख्या और इकाई बताइए।",
+                "Number aur unit bataiye.",
+            )
+        if (
+            confidence is None
+            and re.search(r"(?<!\w)(?:do saal|दो साल|two years?)(?!\w)", safe)
+            and re.findall(r"\d+", normalized) == ["2"]
+            and re.search(r"\b2 year\b", normalized)
+            and not re.search(
+                r"\b(?:or|ya|not|nahi|instead|paune|sawa|saadhe)\b|(?:^| )या |नहीं|पौने|सवा|साढ़े",
+                safe,
+            )
+        ):
+            return text, None
         # Unscoped long digit runs are not amounts. The Session's secret
         # screen and last-four rules remain authoritative.
         values = []

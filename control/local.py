@@ -18,8 +18,14 @@ from dialogue.amounts import DIGITS
 from dialogue.answers import Reply, say
 from dialogue.indic.adapter import Regional
 from dialogue.indic.render import localize
-from dialogue.languages import preference, spoken_preference
+from dialogue.languages import (
+    preference,
+    spoken_language,
+    spoken_ordinal,
+    spoken_preference,
+)
 from dialogue.readback import Readback
+from dialogue.refusals import refusal
 from dialogue.rewrite import private_query, public_question
 from dialogue.session import Session, redact
 
@@ -45,7 +51,13 @@ def declined(text):
     return bool(
         DECLINE.fullmatch(words)
         or SPOKEN_DECLINE.fullmatch(words)
-        or (PERSON.search(words) and NEGATIVE.search(words))
+        or (
+            NEGATIVE.search(words)
+            and (
+                PERSON.search(words)
+                or re.search(r"\btransfer(?:red)?\b|ट्रांसफ़?र", words)
+            )
+        )
     )
 
 
@@ -299,8 +311,17 @@ class LocalCall:
                 or self.phase in {"verify", "confirm"}
             ):
                 raise Stale
-            self.plan.voice = True
+            self.plan.require_consent = True
             text = self.choice_input(text)
+            if (
+                self.phase == "clarify"
+                and self.proof
+                and self.session.labels
+                and self.session.active
+                and not self.session.active.action
+                and (ordinal := spoken_ordinal(text))
+            ):
+                text = ordinal
             if sensitive_speech(text):
                 text = "[redacted]"
             if reply := self.preference_reply(text):
@@ -341,7 +362,15 @@ class LocalCall:
                 self.numbers.pending = None
                 self.plan.reset()
                 self.plan.state.held.clear()
-                return self.view(self.observe(self.session.turn(text)))
+                # Never plan the discarded turn. Retain only an outstanding
+                # verified read choice, never a proposed change or a readback.
+                s = self.session
+                if not (self.proof and s.labels and s.active and not s.active.action):
+                    s.clear()
+                s.last_result = s.parsed = None
+                warning = s.finish(refusal(s.language, "secret", "Customer Support"))
+                return self.view(self.observe(warning))
+            self.session.language = spoken_language(text, self.session.language)
             value, clarification = self.numbers.hear(
                 text, self.session.language, confidence
             )
@@ -350,9 +379,20 @@ class LocalCall:
                 return self._step(cursor, "readback", clarification)
             return self._step(cursor, "turn", value)
 
+    def accepts_offer(self, text):
+        return bool(
+            (self.handoff.offer or self.plan.choices)
+            and re.fullmatch(
+                r"(?:yes|please do|sure|ok(?:ay)?|haan?|han|हाँ|हां|जी हाँ|जी हां)(?: please| ji| जी)?",
+                redact(text).strip(" .,!?।"),
+            )
+        )
+
     def _step(self, cursor, action, value, *, words=None):
         if self.session is not None and self.plan.session is not self.session:
+            require_consent = self.plan.require_consent
             self.plan = Conversation(self.session)
+            self.plan.require_consent = require_consent
         if not self.cursor or cursor != self.cursor:
             raise Stale
         if action in ("turn", "readback") and self.phase in (
@@ -389,15 +429,12 @@ class LocalCall:
             and (
                 self.handoff.offer
                 or self.plan.choices
-                or self.plan.voice
+                or self.plan.require_consent
                 and PERSON.search(redact(value))
             )
         ):
             answer = redact(value).strip(" .,!?।")
-            if (self.handoff.offer or self.plan.choices) and re.fullmatch(
-                r"(?:yes|please do|sure|ok(?:ay)?|haan?|han|हाँ|हां|जी हाँ|जी हां)(?: please| ji| जी)?",
-                answer,
-            ):
+            if self.accepts_offer(answer):
                 if self.plan.choices:
                     return self.view(self.plan.choice([], {}))
                 action = "accept"

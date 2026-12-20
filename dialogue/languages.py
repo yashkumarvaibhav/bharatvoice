@@ -70,3 +70,41 @@ def spoken_preference(text):
     ):
         return SPOKEN_NAMES.get(match[1])
     return None
+
+
+def spoken_language(text, current):
+    """Use grammar, not the ASR tag or English product nouns, for new questions."""
+    from dialogue.evidence import ROMAN, turn_language
+
+    q = text.casefold()
+    if len(q.split()) < 3 or re.search(
+        r"\b(?:english|hindi|hinglish)\b|हिंदी|हिन्दी|अंग्रेज|हिंग्लिश", q
+    ):
+        return current
+    # Mixed script with a Roman Hindi clause or conversational English.
+    # Hindi with just FD, EMI, available balance, last transactions, etc.
+    # remains Hindi unless the caller already selected Hinglish.
+    if re.search("[अ-ह]", q) and (
+        ROMAN.search(q)
+        or re.search(
+            r"\b(?:please|can you|could you|tell me|i want|how much|what is|batao|bataiye|mera|meri|mere|mujhe|kitn[aei])\b",
+            q,
+        )
+    ):
+        return "hinglish"
+    return turn_language(q, current)
+
+
+ORDINAL = re.compile(
+    r"(?:(?:no|actually|sorry|i meant|नहीं|नही|मेरा मतलब|nahin?|mera matlab) )*"
+    r"(?:the )?(first|second|third|पहल[ाे]|दूसर[ाे]|तीसर[ाे]|pehl[ae]|d(?:oo|u)sr[ae]|teesr[ae])"
+    r"(?: one| वाला| wala| account| खाता)?"
+)
+
+
+def spoken_ordinal(text):
+    """A complete choice or replacement. Reject negated or multiple targets."""
+    words = re.sub(r"[\s.,?!।…]+", " ", text.casefold()).strip()
+    if match := ORDINAL.fullmatch(words):
+        return match[1]
+    return None

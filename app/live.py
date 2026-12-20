@@ -625,7 +625,12 @@ class Stream:
                 async with self.serial:
                     if generation != self.generation:
                         return
-                    if reason := retry_reason(hypothesis, self.speech_frames):
+                    if reason := retry_reason(
+                        hypothesis,
+                        self.speech_frames,
+                        accepting=isinstance(self.call, LocalCall)
+                        and self.call.accepts_offer(hypothesis.text),
+                    ):
                         await self.recognition_retry(reason, generation)
                         return
                     self.recognition_failures = 0

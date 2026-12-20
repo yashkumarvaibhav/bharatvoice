@@ -6,7 +6,7 @@ import pytest
 
 from app.live import WELCOME, Stream
 from control.local import Stale
-from scripts.benchmark.pauses import LOUD
+from scripts.benchmark.pauses import LOUD, SILENCE
 from tests.test_cache_stream import fake
 from tests.test_live_correctness import live  # noqa: F401
 from tests.test_recognition_retry import Phone, turn
@@ -26,7 +26,9 @@ class Replay(Phone):
 
     async def send_json(self, event):
         self.events.append(event)
-        await super().send_json(event)
+        # A streamed checked claim emits view=None before the final adapter view.
+        if event.get("view") is not None:
+            await super().send_json(event)
 
     async def listen(self, frames):
         async for _ in frames:
@@ -151,7 +153,7 @@ def test_warning_recovery(replay, simulation, caplog, lang, choice, decline, bal
             replay.requests,
             call.session.public_history,
             call.session.provider.samples,
-            [e.get("text", e.get("view", {}).get("text")) for e in replay.events],
+            [e.get("text", (e.get("view") or {}).get("text")) for e in replay.events],
             b" ".join(replay.pcm).decode(),
             caplog.text,
         )
@@ -180,7 +182,219 @@ def test_exhaustion_and_consent(replay, lang, ask, no, yes):
         assert (await replay.say(""))["text"] == RETRY[lang]
         offer = await replay.say(ask)
         assert offer["kind"] == "handoff" and not replay.transfers()
+        assert (await replay.say(yes, score=0.2))["text"] == RETRY[lang]
+        assert not replay.transfers()
         assert (await replay.say(yes))["kind"] == "acknowledged"
         assert replay.transfers() == [(offer["team"],)]
 
     replay.run(lang, scenario)
+
+
+@pytest.mark.parametrize(
+    ("lang", "question", "ordinal", "correction"),
+    [
+        ("en", "What is my savings balance?", "first", "No, the second one."),
+        ("hi", "मेरे खाते का बैलेंस बताओ", "पहला।", "नहीं, दूसरा।"),
+        (
+            "hinglish",
+            "Mere savings account ka balance batao",
+            "pehla",
+            "Nahi, doosra wala",
+        ),
+    ],
+)
+@pytest.mark.parametrize("correct", [False, True])
+def test_silence_then_short_choice(
+    replay, simulation, lang, question, ordinal, correction, correct
+):
+    async def scenario():
+        assert (await replay.say(question))["kind"] == "verify"
+        assert (await replay.keypad("verify", simulation[1][0]["code"]))[
+            "kind"
+        ] == "clarify"
+        call = replay.call
+        labels = call.session.labels
+        proof = call.proof
+        cursor = call.cursor
+        previous = replay.stream.input
+        for _ in range(20):
+            await replay.stream.frame(SILENCE)
+        assert (
+            replay.stream.input is previous and replay.stream.recognition_failures == 0
+        )
+        assert (await replay.say(""))["text"] == RETRY[lang]
+        assert (await replay.say("[noise]"))["text"] == PERSON[lang]
+        assert (
+            call.cursor == cursor
+            and call.session.labels == labels
+            and call.proof == proof
+        )
+        assert not call.handoff.offer
+        view = await replay.say(correction if correct else ordinal, score=0.4)
+        assert view["kind"] == "read" and labels[int(correct)] in view["text"]
+        assert replay.stream.recognition_failures == 0 and not replay.transfers()
+        assert call.proof == proof and not call.binding
+
+    replay.run(lang, scenario)
+
+
+@pytest.mark.parametrize("lang", ["en", "hi"])
+def test_natural_switches_and_banking_nouns(replay, simulation, lang):
+    async def scenario():
+        v = await replay.say("मेरे account में available balance कितना है?")
+        assert (v["language"], v["kind"]) == ("hi", "verify")
+        assert (await replay.keypad("verify", simulation[1][0]["code"]))[
+            "kind"
+        ] == "clarify"
+        proof = replay.call.proof
+        switch = "English!" if lang == "en" else "हिन्दी।"
+        assert (await replay.say(switch))["language"] == lang
+        v = await replay.say("first")
+        assert v["kind"] == "read" and "0001" in v["text"]
+        for question, expected in [
+            ("मेरे दूसरे account ka balance कितना है?", "hinglish"),
+            ("मेरे पहले खाते में कितना पैसा है?", "hi"),
+            ("Mere doosre account ka balance batao", "hinglish"),
+            ("What is my first account balance?", "en"),
+        ]:
+            v = await replay.say(question)
+            assert (v["language"], v["kind"]) == (expected, "read")
+            assert replay.call.proof == proof
+        assert not replay.transfers()
+
+    replay.run(lang, scenario)
+
+
+@pytest.mark.parametrize(
+    ("lang", "clear", "unclear", "no"),
+    [
+        ("en", "Regular fixed deposit rate for two years?", "two or three years", "no"),
+        ("hi", "दो साल की रेगुलर एफडी पर ब्याज दर क्या है?", "दो या तीन साल", "नहीं"),
+        (
+            "hinglish",
+            "Do saal ki regular FD ka rate kya hai?",
+            "do ya teen saal",
+            "nahi",
+        ),
+    ],
+)
+def test_term_disambiguation(replay, lang, clear, unclear, no):
+    # Use the offline approved templates so the public answer can be checked.
+    replay.call.session.cascade = False
+    provider = replay.call.session.provider
+    replay.call.session.provider = None
+
+    async def scenario():
+        for question in ("do", unclear):
+            v = await replay.say(question)
+            assert v["kind"] == "clarify" and not v["team"]
+            assert not replay.call.numbers.pending and not v["sources"]
+        v = await replay.say(clear, number=0.35)
+        assert v["kind"] == "clarify" and replay.call.numbers.pending
+        assert (await replay.say(""))["text"] == RETRY[lang]
+        assert replay.call.numbers.pending
+        assert (await replay.say(no))["kind"] == "clarify"
+        assert not replay.call.numbers.pending
+        v = await replay.say(clear)
+        assert (
+            v["kind"] == "answer" and v["sources"] and not replay.call.numbers.pending
+        )
+        assert not replay.transfers()
+
+    try:
+        replay.run(lang, scenario)
+    finally:
+        replay.call.session.provider = provider
+
+
+def test_block_still_needs_keypad(replay, db, simulation):
+    call = replay.call
+
+    async def scenario():
+        assert (await replay.say("temporarily block my debit card"))["kind"] == "verify"
+        with pytest.raises(Stale):
+            call.speech(call.cursor, "yes")
+        v = await replay.keypad("verify", simulation[1][0]["code"])
+        assert v["kind"] == "confirm" and v["protected_speech"]
+        cursor = call.cursor
+        with pytest.raises(Stale):
+            call.speech(cursor, "haan")
+        assert not db.execute("SELECT 1 FROM card_write").fetchone()
+        v = await replay.keypad("confirm")
+        assert v["kind"] == "applied"
+        with pytest.raises(Stale):
+            call.step(cursor, "confirm")
+        assert db.execute("SELECT count(*) FROM card_write").fetchone() == (1,)
+        assert not replay.transfers()
+
+    replay.run("en", scenario)
+
+
+def test_decline_then_resume_verified_selection(replay, simulation):
+    async def scenario():
+        assert (await replay.say("What is my savings balance?"))["kind"] == "verify"
+        await replay.keypad("verify", simulation[1][0]["code"])
+        proof = replay.call.proof
+        before = len(replay.requests)
+        assert (await replay.say("nine nine nine nine"))["kind"] == "handoff"
+        assert not (await replay.say("No, thanks"))["team"]
+        assert replay.call.proof == proof
+        view = await replay.say("zero zero zero two")
+        assert view["kind"] == "read" and "0002" in view["text"]
+        assert len(replay.requests) == before and not replay.transfers()
+
+    replay.run("en", scenario)
+
+
+def test_lost_credit_is_an_offer_until_accepted(replay, db):
+    async def scenario():
+        v = await replay.say("I lost my credit card, block it now")
+        assert v["kind"] == "handoff" and v["team"] == "Cards" and "?" in v["text"]
+        assert not replay.transfers()
+        assert (await replay.say("No"))["kind"] == "clarify"
+        assert (
+            not replay.transfers()
+            and not db.execute("SELECT 1 FROM card_write").fetchone()
+        )
+
+    replay.run("en", scenario)
+
+
+def test_hindi_followups_after_spoken_ending(replay, simulation):
+    async def scenario():
+        assert (await replay.say("मेरे खाते का बैलेंस बताओ"))["kind"] == "verify"
+        await replay.keypad("verify", simulation[1][0]["code"])
+        proof = replay.call.proof
+        for question, field, ending in [
+            ("शून्य शून्य शून्य एक", "balance", "0001"),
+            ("दूसरे खाते का बैलेंस बताओ", "balance", "0002"),
+            ("उसी खाते से आखिरी कटौती कितनी थी?", "last_debit", "0002"),
+            ("मेरी अगली किस्त किस दिन है?", "emi_due", None),
+        ]:
+            v = await replay.say(question)
+            assert (v["language"], v["kind"]) == ("hi", "read")
+            assert v["protected_speech"] and replay.call.proof == proof
+            active = replay.call.session.active
+            assert active.intent == field
+            if ending:
+                assert active.entities.last4 == ending
+        assert not replay.transfers()
+
+    replay.run("hi", scenario)
+
+
+def test_public_question_after_warning(replay, monkeypatch):
+    from tests.test_cache_stream import QUESTION, VALID
+
+    requests = fake(monkeypatch, [VALID])
+
+    async def scenario():
+        assert (await replay.say("OTP synthetic-canary"))["kind"] == "handoff"
+        assert not (await replay.say("no"))["team"]
+        assert not requests
+        v = await replay.say(QUESTION)
+        assert v["kind"] == "answer" and v["sources"]
+        assert len(requests) == 1 and "synthetic-canary" not in str(requests)
+        assert not replay.transfers()
+
+    replay.run("en", scenario)

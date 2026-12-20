@@ -6,7 +6,7 @@ import unicodedata
 
 from app.languages import AGAIN, HELP, LANGUAGES, SCRIPTS
 from app.languages import code as normal_code
-from dialogue.languages import spoken_preference
+from dialogue.languages import spoken_ordinal, spoken_preference
 
 RETRY = {
     **AGAIN,
@@ -53,7 +53,7 @@ def unsupported(code):
     return normal_code(code) not in (*LANGUAGES, "", "und", "unknown", "auto", "indic")
 
 
-def retry_reason(final, voiced_frames):
+def retry_reason(final, voiced_frames, *, accepting=False):
     """Return only a closed audit category. One voiced frame is 100 ms."""
     text = unicodedata.normalize("NFKC", final.text).casefold().strip()
     if not text:
@@ -65,7 +65,12 @@ def retry_reason(final, voiced_frames):
     ).split()
     if not any(c.isalnum() for c in text) or all(FILLER.fullmatch(w) for w in words):
         return "noise"
-    if " ".join(words) in SHORT or spoken_preference(text):
+    # The short-answer exception must never authorise a transfer on a
+    # low-confidence final. A refusal remains safe to act on.
+    score = getattr(final, "confidence", None)
+    if accepting and score is not None and score < MIN_CONFIDENCE:
+        return "low_confidence"
+    if " ".join(words) in SHORT or spoken_preference(text) or spoken_ordinal(text):
         return None
     # All three modes accept code switching, Roman Hindi and banking terms.
     if unsupported(final.language) or any(
@@ -76,7 +81,6 @@ def retry_reason(final, voiced_frames):
         for c in text
     ):
         return "language"
-    score = getattr(final, "confidence", None)
     if score is not None:
         return "low_confidence" if score < MIN_CONFIDENCE else None
     if voiced_frames >= 10 and len("".join(words)) <= 2:

@@ -145,7 +145,7 @@ class Conversation:
         self.account_label = None
         self.planned = False
         self.dispositions = []
-        self.voice = False
+        self.require_consent = False
         self.items = []
         self.expected = ()
         self.current = None
@@ -318,7 +318,7 @@ class Conversation:
                 )
             ]
             self.unresolved = self.items.copy()
-            if self.voice:
+            if self.require_consent:
                 return self.transfer("Cards", [], {}, urgent=True)
             handoff = self.transfer("Cards", [], {})
             notice = s.say(
@@ -1370,7 +1370,7 @@ class Conversation:
     def transfer(self, target, lines, sources, *, urgent=False):
         # A writer gap, an inferred team and a lost-card report are never
         # consent. Keep this policy across verification and clarification.
-        self.direct = not self.voice
+        self.direct = not self.require_consent
         self.choices = []
         topics = list(
             dict.fromkeys(i.topic for i in self.unresolved if i.team == target)
@@ -1384,7 +1384,7 @@ class Conversation:
                 for i in self.unresolved
             )
         )
-        if self.voice:
+        if self.require_consent:
             message = {
                 "en": f"Would you like me to connect you to {target}?",
                 "hi": f"क्या मैं आपकी बात {target} की टीम से करवाऊँ?",
@@ -1423,7 +1423,7 @@ class Conversation:
             # All unresolved topics are in the durable summary. Preserve
             # each topic's specialist separately from the recipient.
             item.specialist = item.team
-            item.outcome = "offered" if self.voice else "transfer_pending"
+            item.outcome = "offered" if self.require_consent else "transfer_pending"
             item.team = target
         return Reply(
             self.session.language,
