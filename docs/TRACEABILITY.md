@@ -1,5 +1,7 @@
 # Requirement coverage
 
+[12-recovery](reports/12-recovery.md) covers T1–T2, T5–T6, M1–M5, J2–J3 and G2/G4/G5 with [synthetic speech, refusal, consent and keypad replays](../tests/test_recovery.py), [recognition retries](../tests/test_recognition_retry.py), [SIMULATED account checks](../tests/test_caller.py) and [banking regressions](../tests/test_banking.py). Real microphone capture remains unverified.
+
 [12-banking](reports/12-banking.md) covers T4–T6, M2–M6, G4, TC4.07, MTC.02 and TC6.04 with [SIMULATED cancellation, confirmation replay, seeded transaction checks and Accounts handoff](../tests/test_banking.py), [before and after traces](reports/12-banking-replay.json) and [calendar and cancellation checks](../tests/test_organiser_cases.py).
 
 [12d expanded SIMULATED records](reports/12d-caller.md#expanded-records) covers T4–T5, M4–M6, TC1–TC7 and G1/G4 with [masked snapshots](../bank/records.py), [authenticated routes](../app/admin.py), [full workbook reconciliation and duplicate test](../tests/test_records.py), [Chrome filters, switching and stale data](../scripts/records_check.js) and [360/1280 captures](reports/12d-sheet.jpg).
