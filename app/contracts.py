@@ -120,6 +120,7 @@ class Closed(BaseModel):
 
 
 class Entities(Closed):
+    single_account: Literal[True] | None = None
     card_kind: Literal["debit", "credit"] | None = None
     last4: Last4 | None = None
     slot: StrictInt | None = Field(None, ge=1, le=3)

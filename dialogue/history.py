@@ -7,7 +7,7 @@ from decimal import Decimal, InvalidOperation
 
 from app.contracts import Entities
 from dialogue.amounts import STRICT, WEEK, mention
-from dialogue.answers import say
+from dialogue.answers import Reply, say
 from dialogue.personal_speech import HINDI_MONTHS, choose, day, listing, number
 from dialogue.session import Request
 
@@ -57,7 +57,7 @@ CATEGORIES = {
     "refund": r"refund|रिफंड|पैसे वापस",
 }
 SALARY = CATEGORIES["salary"]
-TRANSACTION = r"transactions?|entries|statement history|लेन[ -]?देन|ट्रांजैक्शन"
+TRANSACTION = r"transactions?|entries|statement history|लेन[ -]?देन|ट्रांज़?ैक्शन"
 
 
 def period(q, today):
@@ -163,7 +163,7 @@ def lookup(q, today, slot, label):
     amount = int(amounts[0].replace(",", "")) if len(amounts) == 1 else None
     if money and re.search(r"lakh|lac|thousand|hazaar|हज़?ार|लाख", prices):
         amount = money[1]
-    if amount and amount > 99999999:
+    if amount is not None and amount > 99999999:
         return Request(intent="history_details")
     target = {"slot": slot, "last4": label}
     if not (
@@ -193,7 +193,10 @@ def lookup(q, today, slot, label):
     if (
         credit
         and not refund
-        and re.search(r"sender|\bfrom (?!my |the last|last |this )|के नाम|किसने", q)
+        and re.search(
+            r"sender|\bfrom (?!my |the last|last |this |(?:the )?(?:(?:first|second|third|savings?) )?accounts?\b)|के नाम|किसने",
+            q,
+        )
         and not (start and re.search("from [0-9]", q))
     ):
         return Request(intent="sender")
@@ -214,7 +217,8 @@ def lookup(q, today, slot, label):
     if not (
         start
         or latest
-        or amount
+        or amount is not None
+        or STRICT.search(q)
         or salary
         or refund
         or re.search(r"history|statement", q)
@@ -226,7 +230,7 @@ def lookup(q, today, slot, label):
     ):
         return Request(intent="history_details")
     if len(amounts) > 1 or re.search(
-        r"under|below|at least|less than|not above|से कम|\d+\.\d|before |after |since |between |से पहले|के बाद",
+        r"under|below|at least|less than|not (?:above|over|more than)|or (?:equal|above|more)|से कम|बराबर|या अधिक|\d+\.\d|before |after |since |between |से पहले|के बाद",
         q,
     ):
         return Request(intent="history_details")
@@ -239,8 +243,20 @@ def lookup(q, today, slot, label):
         return Request(intent="history_details")
     direction = "Credit" if credit else "Debit" if debit or payment else None
     if STRICT.search(q):
-        if not amount:
+        if (
+            amount is None
+            or re.search(
+                r"\b(?:fourth|other|another|ending|last four)\b|चौथ|अंतिम अंक|नहीं|[-−]\s*₹?\s*\d",
+                q,
+            )
+            or any(
+                "," in value and not re.fullmatch(r"\d{1,3}(?:,\d{2})*,\d{3}", value)
+                for value in amounts
+            )
+        ):
             return Request(intent="history_details")
+        if not slot and not label and re.search(r"\baccount\b|खात[ेा](?!ं)", q):
+            target["single_account"] = True
         return Request(
             intent="transactions" if category or not start else "large_transactions",
             entities=Entities(
@@ -368,6 +384,16 @@ def response(lang, request, decision):
         )
     team = "Payments" if e.category == "refund" else "Accounts"
     if "no_matching_records" in decision.gaps:
+        if e.above is not None:
+            return threshold_reply(
+                lang,
+                choose(
+                    lang,
+                    "I found no matching transaction in the available records.",
+                    "उपलब्ध रिकॉर्ड में ऐसा कोई लेनदेन नहीं मिला।",
+                    "Available records mein matching transaction nahi mila.",
+                ),
+            )
         return say(
             lang,
             "read",
@@ -417,6 +443,21 @@ def response(lang, request, decision):
                     or amount < 0
                 ):
                     return None
+                if e.above is not None:
+                    label = row["last4"]
+                    posted = date.fromisoformat(str(row["txn_date"]))
+                    if (
+                        not isinstance(label, str)
+                        or not re.fullmatch(r"[0-9]{4}", label)
+                        or e.last4 not in (None, label)
+                        or amount <= e.above
+                        or e.direction not in (None, direction)
+                        or e.start
+                        and posted < e.start
+                        or e.end
+                        and posted > e.end
+                    ):
+                        return None
                 amount = number(amount)
                 incoming = direction == "Credit"
                 verb = choose(
@@ -425,6 +466,16 @@ def response(lang, request, decision):
                     "जमा हुए" if incoming else "कटे",
                     "credit hue" if incoming else "debit hue",
                 )
+                if e.above is not None:
+                    lines.append(
+                        choose(
+                            lang,
+                            f"On {when}, ₹{amount} was {verb} account ending {label} for {desc}.",
+                            f"{when} को {label} वाले खाते {'में' if incoming else 'से'} {desc} के लिए ₹{amount} {verb}।",
+                            f"{when} ko {label} wale account mein {desc} ke liye ₹{amount} {verb}.",
+                        )
+                    )
+                    continue
                 lines.append(
                     choose(
                         lang,
@@ -435,6 +486,8 @@ def response(lang, request, decision):
                 )
             if not lines:
                 return None
+            if e.above is not None:
+                return threshold_reply(lang, " ".join(lines))
             data = " ".join(lines)
             if (
                 kind == "last_debit"
@@ -454,3 +507,14 @@ def response(lang, request, decision):
         )
     except (ValueError, TypeError, KeyError, InvalidOperation):
         return None
+
+
+def threshold_reply(lang, data):
+    # Keep the queue offer actionable even for an empty or single-row result.
+    text = choose(
+        lang,
+        "I can only see limited transaction history. Would you like me to connect you to Accounts for a complete statement?",
+        "मेरे पास लेनदेन का सीमित रिकॉर्ड है। पूरे स्टेटमेंट के लिए क्या मैं आपको Accounts से जोड़ूँ?",
+        "Mere paas limited transaction history hai. Poore statement ke liye Accounts se jodun?",
+    )
+    return Reply(lang, "read", f"{data} {text}", queue="Accounts")

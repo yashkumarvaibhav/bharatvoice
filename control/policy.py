@@ -32,6 +32,8 @@ def _valid_shape(p):
         allowed.update(("card_kind", "last4"))
     if intent == "switches":
         allowed.add("channels")
+    if intent in {"large_transactions", "transactions"} and e.above is not None:
+        allowed.add("single_account")
     if intent == "transactions":
         allowed.update(("above", "direction", "amount", "category", "latest"))
     if intent in {"salary_credit", "salary_latest"}:

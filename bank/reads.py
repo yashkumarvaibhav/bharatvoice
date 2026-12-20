@@ -311,6 +311,8 @@ def read(conn, customer, intent, e):
         if intent in GAPS:
             return facts(GAPS[intent])
         if intent in HISTORY:
+            if e.single_account and len(accounts) > 1:
+                return result("CHOOSE_ACCOUNT", labels=[a["last4"] for a in accounts])
             return _history(cur, cif, intent, e)
         if intent in SAVINGS:
             if intent == "balances" and len(accounts) == 2:

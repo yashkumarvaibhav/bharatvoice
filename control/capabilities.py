@@ -45,12 +45,14 @@ def account_slot(q, previous):
     """Prefer the most recent explicit ordinal, including an in-turn correction."""
     matches = list(
         re.finditer(
-            r"\b(primary|main(?= (?:account|saving|kha?at))|first|pehl[ae]|pahl[ae]|secondary|second|do?osr[ae]|dusr[ae])\b|मुख्य|पहल[ेा]|दूसर[ेा]",
+            r"\b(primary|main(?= (?:account|saving|kha?at))|first|pehl[ae]|pahl[ae]|secondary|second|do?osr[ae]|dusr[ae]|third|teesr[ae]|tisr[ae])\b|मुख्य|पहल[ेा]|दूसर[ेा]|तीसर[ेा]",
             q,
         )
     )
     if not matches:
         return previous
+    if re.match("t|त", matches[-1][0]):
+        return 3
     return 2 if re.match("se|d|द", matches[-1][0]) else 1
 
 

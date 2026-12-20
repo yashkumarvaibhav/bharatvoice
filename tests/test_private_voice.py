@@ -17,7 +17,9 @@ def forbidden(*args, **kw):
 
 
 @pytest.mark.parametrize("mode", ["gnani", "openai", "local"])
-@pytest.mark.parametrize("kind", ["read", "confirm", "applied", "clarify", "answer"])
+@pytest.mark.parametrize(
+    "kind", ["read", "confirm", "applied", "clarify", "answer", "cancelled"]
+)
 def test_protected_view_bypasses_every_public_path(mode, kind, monkeypatch):
     monkeypatch.setenv("SPEECH", mode)
     monkeypatch.setattr(live, "Whisper", object)

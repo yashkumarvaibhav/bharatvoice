@@ -103,13 +103,62 @@ RETIRED_SQL = {
 }
 
 
+# 12-banking changes these specific parser patterns and replaces the
+# three card inventory templates with scoped cancellation replies. Pin
+# the entire revised literal sets in addition to checking the old fixtures.
+BANKING_LITERALS = {
+    "control/capabilities.py": (
+        "802d08b7baf594c1aaefb1957c79b9b5b7817e6137d17ac6b0d8fd4d5735d78d",
+        {
+            "ad23927cec015550faa3b4adeedda376ccc16e732701b82eacab4e3f735c4eff",
+        },
+    ),
+    "dialogue/history.py": (
+        "43111e4b4d3bad67cd3d84318f3fe86488bdd55eccaa01b215fa0bcba86e9cb1",
+        {
+            "fa976ce178036877083ffb60cf6b88c0850d2dec27baa8cf68166bb97baad7ee",
+            "8c08f0f6c89d683f4fc2b0e8e5d8b4be7849bfba19e4ccdf93eb1fe812134a0b",
+            "c5ea9e32ed48d6eb9c495c4a2d6d374acfc915a1257aa7f082fb6a91aaaf76c8",
+        },
+    ),
+    "dialogue/personal.py": (
+        "0e0813b448e6ca358262eb98431566bbd80f40f17ffa4adc6bd889f94f9e18df",
+        {
+            "5390112a0f6307a7acd01e76d7936b564a08c8ec907af78b7c49ed917501a9de",
+            "03ce494633b4d6caccea028a23ebab2b25ebc7c96ec95b3a4234051f84500ab5",
+            "fe9845f1afeb0145a1d36c71be10268dff586abdb20f3675b4bf6cd50b8ec61f",
+        },
+    ),
+    "dialogue/session.py": (
+        "d07156667e4d5151bcc5d7e63e451ef56e0b6f5fc8c5a82b0180224499cbad43",
+        {
+            "b8afd601cf1a59c4da5984d91c662ace561d819dc3131cefa3d38846bea7e97a",
+            "13e50e2e1a90abc4d10597709d3dd4ec334e5fcfbebaed74a2cabb25a1003892",
+            "a8341401f8aff8b41170fd858f9dc0c040b4edf34dd62c19cd51d9c2f58762db",
+            "5e324451ed404d934a3ed6e3cc2037b79aa29c0a7e79f3246c1e3572c77d481a",
+            "0a240a06594ec0daafbca1ffdfb760d39f8ce1a420e2eea381676f547a0cbdca",
+            "1c18f1140988ab528d53c0879c22726aef136a929a0a42bec05e16086fe88e5c",
+            "3aa92310af2e43b5403caba8b18d75496303663239b3b51c0ed413b08cab2b20",
+            "1d1b1007ae6deae366c30390bf4d9f921d435c9789594a825fb6612320d339d1",
+            "a5e5b11f34182de2a7c54d46b3f148184937c04a71cab1ba0a4780f90072c7f3",
+            "b495e0bd5e6949eca8bbeeecb0a0b31f2d5324ee61b8140f93d2150d5158f907",
+        },
+    ),
+}
+
+
 def test_golden():
     expected = json.loads(GOLD.read_text())
     assert render() == expected["rendered"]
     for path, frozen in expected["literals"].items():
-        assert not (
-            missing := set(frozen) - literals(path) - set(RETIRED_SQL.get(path, ()))
-        ), (path, missing)
+        actual = literals(path)
+        missing = set(frozen) - actual - set(RETIRED_SQL.get(path, ()))
+        if path in BANKING_LITERALS:
+            revised, retired = BANKING_LITERALS[path]
+            assert digest(sorted(actual)) == revised, path
+            assert missing == retired, path
+        else:
+            assert not missing, (path, missing)
 
 
 if __name__ == "__main__":
@@ -158,9 +207,8 @@ def accessibility_baseline():
 
 def test_default_53103c9():
     expected = json.loads(Path("tests/fixtures/default_53103c9.json").read_text())
-    # The 12d PUBLIC_ONLY response adds a localized support offer. The
-    # golden check above still requires all the previous session literals.
-    expected["strings"]["dialogue/session.py"] = (
-        "8f09695f4b5a14362b777f382b20aa37e9633cf684176737f370e1b957ff2e5d"
-    )
+    # Includes the 12d PUBLIC_ONLY offer and scoped block cancellation.
+    expected["strings"]["dialogue/session.py"] = BANKING_LITERALS[
+        "dialogue/session.py"
+    ][0]
     assert accessibility_baseline() == expected

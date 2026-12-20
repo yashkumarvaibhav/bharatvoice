@@ -4,7 +4,8 @@ import re
 from dataclasses import replace
 
 from control.capabilities import account_slot
-from dialogue.history import lookup
+from dialogue.amounts import STRICT
+from dialogue.history import TRANSACTION, lookup
 from dialogue.questions import ACTION, URGENT
 from dialogue.refusals import forbidden
 from dialogue.session import Request
@@ -315,13 +316,23 @@ def personal_read(q, plan):
             return scope
         if kind := servicing(q, plan.holding):
             return Request(intent=kind)
-    if not denied and not URGENT.search(q) and (request := selection(q, plan.holding)):
+    # "पहले खाते" is an account ordinal, not a request to check card
+    # switches before making a change.
+    if (
+        not denied
+        and not URGENT.search(q)
+        and not (STRICT.search(q) and re.search(TRANSACTION, q))
+        and (request := selection(q, plan.holding))
+    ):
         return request
     if denied or URGENT.search(q) or ACTION.search(q):
         return
-    label = re.search(r"(?:ending|ends in|last four|अंतिम) (?:in )?(\d{4})", q)
+    label = re.search(
+        r"(?:ending|ends in|last four|अंतिम|आखिरी) (?:in |चार (?:अंक )?)?([0-9]{4})(?!\d)",
+        q,
+    )
     if label:
-        q = q.replace(label[0], "")
+        q = q[: label.start()] + q[label.end() :]
     if plan.session.product_model and (
         re.search("payment|paid|भुगतान|पेमेंट", q)
         and re.search("balance|बैलेंस", q)
@@ -339,17 +350,18 @@ def personal_read(q, plan):
         return Request(
             intent=kind, entities=Entities(last4=label[1] if label else None)
         )
-    slot = account_slot(q, plan.slot if plan.holding == "saving" else None)
-    request = lookup(
-        q,
-        plan.session.today,
-        slot,
-        label[1]
-        if label
-        else plan.account_label
-        if plan.holding == "saving" and not slot
-        else None,
-    )
+    slot = account_slot(q, None)
+    ending = label[1] if label else None
+    # An explicit target replaces both parts of the previous selection.
+    if (
+        not (slot or ending)
+        and plan.holding == "saving"
+        and not re.search(
+            r"(?:all|both) (?:my )?(?:savings? )?accounts|(?:सभी|दोनों) खात", q
+        )
+    ):
+        slot, ending = plan.slot, plan.account_label
+    request = lookup(q, plan.session.today, slot, ending)
     # Leave plain contextual reads with the existing account reference resolver.
     if (
         plan.holding == "saving"

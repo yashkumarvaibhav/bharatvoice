@@ -1053,6 +1053,7 @@ class Conversation:
             "account_opened",
             "balance",
             "transactions",
+            "large_transactions",
             "last_debit",
         }:
             self.holding = "saving"
@@ -1143,11 +1144,12 @@ class Conversation:
             if (
                 reply.kind == "read"
                 and s.active
-                and s.active.intent in ACCOUNT_READS
+                and s.active.intent in ACCOUNT_READS | {"large_transactions"}
                 and s.active.entities.last4
             ):
                 # Resolve a keypad-era account choice locally. Never put a
                 # last-four label in the public history or a writer request.
+                self.slot = s.active.entities.slot
                 self.account_label = s.active.entities.last4
                 self.last_read = s.active.intent
                 self.holding = "saving"
@@ -1296,6 +1298,15 @@ class Conversation:
             )
         if not last:
             return s.offer("General")
+        # Distinct postings can have identical display fields. Never
+        # deduplicate sentences in a verified statement.
+        if (
+            len(lines) == 1
+            and last.kind == "read"
+            and s.active
+            and s.active.entities.above is not None
+        ):
+            return last
         return replace(
             last,
             kind="clarify" if self.clarifications else "read" if private else last.kind,
