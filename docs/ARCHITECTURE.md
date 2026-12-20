@@ -1,6 +1,6 @@
 # D4 · How AU Voice Assist handles a call
 
-This describes the `1eb8f66` baseline with [12a language selection](reports/12a-hinglish.md) and [12b speech changes](reports/12b-voices.md). Banking, verification and queues are SIMULATED. The [browser](../web/) streams microphone audio over WSS to [FastAPI](../app/live.py). [LocalCall](../control/local.py) owns a call’s state, including its language, active question, verification proof and pending confirmation.
+This describes the `1eb8f66` baseline with [12a language selection](reports/12a-hinglish.md), [12b speech changes](reports/12b-voices.md) and [12d SIMULATED caller and bank controls](reports/12d-caller.md). Banking, verification and queues are SIMULATED. The [browser](../web/) streams microphone audio over WSS to [FastAPI](../app/live.py). [LocalCall](../control/local.py) owns a call’s state, including its language, active question, verification proof and pending confirmation.
 
 ## Call flow
 
@@ -51,10 +51,11 @@ For the eight additions, the [regional adapter](../dialogue/indic/adapter.py) re
 
 ## Verification and authority
 
+- Before microphone permission the browser sends a single ten-digit synthetic caller frame. The server validates ASCII digits and compares a transient lookup digest against the SIMULATED bank. Only a unique match binds a customer to the socket. There is no caller lookup endpoint. Unknown and ambiguous callers get public answers and support offers.
 - The invitation admits a demo call. Personal reads need separate [keypad verification](../control/verifier.py). Microphone forwarding pauses during keypad entry. Three failed attempts trigger a 15-minute lockout. A signed proof is scoped to call and customer for ten minutes.
 - The dialogue model receives filtered language, public context and evidence. It never receives keypad digits, proofs, bank records or balances from control. It has no bank tool or signing authority. Fixed handlers can serve direct requests without inference.
-- [Policy](../control/policy.py) checks the operation, proof, ownership and allowed fields. Multiple matches prompt selection by masked label. Before a debit block or channel change, the caller hears the action and consequence. A separate single-use confirmation binds the request, call, customer, action and card for 60 seconds. A changed request invalidates it.
-- On timeout, control checks the original request’s status. Only a verified result permits success wording. An unresolved outcome stays pending. Hang-up discards proof and pending state. These are application boundaries within the demo process. See the [control contract](CONTROL-LAYER.md).
+- [Policy](../control/policy.py) checks the operation, proof, ownership and allowed fields. Multiple matches prompt selection by masked label. Before a debit block or channel change, the caller hears the action and consequence. A separate single-use confirmation binds the request, call, customer, action and card for 60 seconds. A changed request invalidates it. A concurrent change advances the control revision, invalidating earlier confirmations for that card. The state change and receipt commit together.
+- On timeout, control checks the original request’s status. Only a verified result permits success wording. An unresolved outcome stays pending. Hang-up discards proof and pending state. These are application boundaries within the demo process. The separately authenticated [operator service](../app/admin.py) reads masked repeatable-read snapshots. It has no phone, console or mutation routes. Only receipts explicitly marked durable appear in committed history. See the [control contract](CONTROL-LAYER.md).
 
 ## Personal journeys
 

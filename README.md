@@ -33,6 +33,8 @@ See the [evaluation and limitations](docs/EVALUATION.md) and [presentation](deck
 
 ## Quick start
 
+For the [12d SIMULATED caller and admin guide](docs/reports/12d-caller.md), use only the workbook or a made-up guest number on the pre-call keypad. Verification is separate. Card changes persist between calls. Keep the operator file private.
+
 For a free local browser call on Linux, install Docker Compose v2.20.2+, uv, Python 3.12, Node 22 or 24, Chrome, curl and OpenSSL. Free ports 80 and 443. From the repository root run
 
 ```sh

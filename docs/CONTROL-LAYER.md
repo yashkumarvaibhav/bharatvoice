@@ -20,7 +20,7 @@ cancellations immediately. Only an independent keypad event can reach confirmati
   raw utterances. Unlabelled digits in an otherwise valid last-four slot cannot be distinguished
   from a real suffix by syntax alone. The upstream adapter must suppress unsolicited secrets too.
 - Seed provisions random eight-digit SIMULATED codes with individual 16-byte salts and scrypt
-  digests. Only the first five are exported, mode 0600. Keypad submissions require a separate
+  digests. The [private operator export](reports/12d-caller.md#operator-guide) has all 100 entries, mode 0600. A 12d upgrade preserves the five previously issued credentials and customer lockouts. Keypad submissions require a separate
   server key. Three failed code checks lock the customer across calls for 15 minutes. A new attempt
   revokes the call's old session. Verification returns HMAC-SHA256 over call, customer, random
   nonce and expiry. Check the stored session, lockout, ten-minute expiry and signature on each
