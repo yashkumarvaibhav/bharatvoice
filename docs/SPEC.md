@@ -1,5 +1,11 @@
 # BharatVoice acceptance criteria
 
+## Planned 12d · Simulated incoming calls and bank records
+
+Before mic start, take ten digits by keypad as simulated caller ID. Use synthetic numbers only. Match privately against the 100 seeded mobiles. Never retain input beyond lookup. A valid unmatched number starts a public-only call. Keep the opening neutral and use the selected language. A match grants no access by itself. Verify personal requests separately on the silent keypad. Preserve scoped authentication across valid follow-ups. Select the only account directly or offer the two or three owned endings when needed.
+
+Use persistent bank controls with seeded flags and atomic receipts. Confirm writes separately and announce success only after verified commit. A separate authenticated read-only admin view must show masked customer and card state, committed before/after history and refresh status after hang-up. Historical receipts may predate persistent controls and must not be mistaken for current state.
+
 The UC3 case study (§§4–8, 11), Test Cases.docx and phase 3 AU Voice Assist dialogues define
 the target below. All banking, verification and queues are SIMULATED. Brackets in scripts
 are runtime substitutions from verified results. See [coverage](TRACEABILITY.md) for implementation status.
