@@ -10,6 +10,7 @@ node_modules/
 .demo-codes*
 bench/owner/audio/
 docs/reports/*-screens/
+docs/reports/13a-*.png
 
 bench/results-04b/fake/
 local-demo.crt

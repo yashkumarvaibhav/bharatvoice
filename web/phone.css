@@ -142,6 +142,23 @@ footer button{display:grid;justify-items:center;gap:10px;background:none;border:
 body[data-reply]:not([data-reply=""]) #detail{font-size:13px;line-height:1.4;overflow-wrap:anywhere}
 body[data-reply="answer"] .orbx{display:none}
 body[data-reply="verify"] .keys button:last-child{background:var(--purple);color:#fff}
+#otp{width:100%;padding:10px 14px;border-radius:16px;border:1px solid #f6c9af;background:#fff8f3;text-align:left;color:var(--purple);font-size:14px;line-height:1.4}
+#otp>div{text-wrap:balance}
+#otp strong{color:#a83810;font-size:13px}
+#otp-mobile{white-space:nowrap;font-weight:700}
+.otp-digits{display:block;margin:4px 0 6px;font-size:29px;line-height:1.2;letter-spacing:.14em!important}
+#otp p{font-size:13px;line-height:1.4;color:#554861}
+#otp:not([hidden]) + .dots:not(.extended) i:nth-child(n+7){display:none}
+.screen:has(#otp:not([hidden])){
+  .callbar{min-height:52px}
+  main{gap:8px;padding-block:12px}
+  #prompt{padding:10px 14px;line-height:1.4}
+  .dots{margin-block:2px}
+  .keys{gap:8px}
+  .keys button{height:46px}
+  footer button{gap:5px}
+  .rb{width:52px;height:52px}
+}
 body[data-reply="confirm"] #action{background:var(--orange);color:white;box-shadow:none}
 .dots{display:flex;gap:11px;justify-content:center;margin:6px 0}
 .dots i{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--purple-2)}

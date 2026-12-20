@@ -1,6 +1,7 @@
 // Shared by the local test bridge and live loopback transport.
 const localPhone = (() => {
   let view, owner, digits = '', busy = false
+  let expiry
   const labels = {
     language:'Language selected', answer:'Product terms', clarify:'Clarification', verify:'Microphone paused',
     read:'Account details', confirm:'Confirm on keypad', applied:'Bank confirmed',
@@ -8,11 +9,30 @@ const localPhone = (() => {
     receipt_pending:'Receipt pending', acknowledged:'Request received'
   }
 
+  function clearOtp() {
+    clearTimeout(expiry)
+    $('#otp').hidden = true
+    $('#otp-code').textContent = ''
+    $('#otp-mobile').textContent = ''
+  }
+
+  // The code lives only in the dedicated card, outside the view and event feed.
+  function showOtp({code, mobile_last4}) {
+    if (view?.kind !== 'verify' || session.state !== 'keypad' ||
+        !/^[0-9]{6}$/.test(code) || !/^[0-9]{4}$/.test(mobile_last4)) return
+    clearOtp()
+    $('#otp-mobile').textContent = '••••' + mobile_last4
+    $('#otp-code').textContent = code
+    $('#otp').hidden = false
+    expiry = setTimeout(clearOtp, 5 * 60 * 1000)
+  }
+
   async function send(action, value, expected = view) {
     const call = session.call
     if (!call || !session.endpoint || busy || expected !== view) return
     busy = true
     digits = ''
+    if (action === 'cancel') clearOtp()
     session.interrupt()
     try {
       const result = await window.localEvent(action, value, expected?.cursor)
@@ -46,6 +66,7 @@ const localPhone = (() => {
       busy = false
       owner = current.call
     }
+    if (view?.kind !== 'verify') clearOtp()
     const keys = $('.keys'), action = $('#action')
     keys.replaceChildren()
     $('#pad').hidden = true
@@ -82,13 +103,13 @@ const localPhone = (() => {
       action.onclick = () => send(event, null, expected)
     }
     if (verify) {
-      const prompt = $('#prompt')
       const mask = document.createElement('div')
       mask.className = 'dots'
-      prompt.after(mask)
+      keys.before(mask)
       for (let i=0;i<8;i++) mask.append(document.createElement('i'))
       function dots() {
         Array.from(mask.children).forEach((dot,i)=>dot.classList.toggle('f',i<digits.length))
+        mask.classList.toggle('extended', digits.length > 6)
       }
       dots()
       for (const key of '123456789⌫0✓') {
@@ -97,7 +118,7 @@ const localPhone = (() => {
         b.onclick = () => {
           if (busy || expected !== view || current.state !== 'keypad') return
           if (key === '✓') {
-            if (digits.length === 8) send('verify', digits, expected)
+            if (digits.length === 6 || digits.length === 8) send('verify', digits, expected)
           } else if (key === '⌫') digits = digits.slice(0,-1)
           else if (digits.length < 8) digits += key
           dots()
@@ -126,5 +147,5 @@ const localPhone = (() => {
   }
 
   if (window.localEvent && !window.liveMode) window.syntheticTurn = key => send('turn', key)
-  return {apply,paint, current:()=>view, label:reply=>labels[reply.kind]}
+  return {apply,paint,showOtp, current:()=>view, label:reply=>labels[reply.kind]}
 })()

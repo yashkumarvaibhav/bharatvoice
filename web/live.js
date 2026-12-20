@@ -159,7 +159,9 @@ const live = {
         return
       }
       const event = JSON.parse(data)
-      if (event.type === 'stop') {
+      if (event.type === 'simulated_otp') {
+        localPhone.showOtp(event)
+      } else if (event.type === 'stop') {
         stop()
         waiting = !!event.listening
         if (session.state === 'speaking') session.show('interrupted')

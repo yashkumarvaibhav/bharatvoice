@@ -2,6 +2,7 @@
 const {chromium} = require('playwright-core')
 const fs = require('node:fs')
 const assert = require('node:assert/strict')
+const otp = require('./otp_check')
 const {installMic} = require('../tests/voice-fixture')
 const fixtures = JSON.parse(fs.readFileSync(0,'utf8'))
 let digits, mobile
@@ -30,7 +31,7 @@ async function shot(p,name,fullPage=true) {
   if (!process.env.CAPTURE) return
   const dir = 'docs/reports/06a-screens/'+width
   fs.mkdirSync(dir,{recursive:true})
-  await p.screenshot({path:dir+'/'+name+'.jpg',quality:85,fullPage})
+  await otp.screenshot(p,{path:dir+'/'+name+'.jpg',quality:85,fullPage})
 }
 
 async function dial(p,key=code) {
@@ -46,11 +47,15 @@ async function speak(p) {
   await p.waitForFunction(()=>document.querySelector('#detail').textContent.includes('Listening…'))
   await p.evaluate(()=>{fake.volume.gain.value=0})
 }
-async function verify(p) {
+async function verify(p,operator=false) {
+  await otp.checkCard(p,mobile)
   assert.equal(await p.evaluate(()=>fake.tracks.at(-1).enabled),false)
-  for (const digit of digits) await p.evaluate(d=>[...document.querySelectorAll('.keys button')].find(b=>b.textContent===d).click(),digit)
+  if (operator) {
+    for (const digit of digits) await p.evaluate(d=>[...document.querySelectorAll('.keys button')].find(b=>b.textContent===d).click(),digit)
+  } else await otp.enterOtp(p)
   await p.getByRole('button',{name:'✓'}).click()
   await reply(p,'confirm')
+  await otp.cleared(p)
 }
 
 async function check(browser,width) {
@@ -93,6 +98,7 @@ async function check(browser,width) {
   }
   await speak(p)
   await reply(p,'verify')
+  await otp.checkCard(p,mobile)
   await shot(p,'07-keypad')
   await verify(p)
   await shot(p,'08-confirm')
@@ -102,7 +108,7 @@ async function check(browser,width) {
   if (second) {
     await speak(second)
     await reply(second,'verify')
-    await verify(second)
+    await verify(second,true)
     await second.click('#action')
     await reply(second,'pending')
     await second.close()
@@ -120,6 +126,20 @@ async function check(browser,width) {
   await state(p,'limit')
   assert.equal(await p.evaluate(()=>fake.tracks.at(-1).readyState),'ended')
   await shot(p,'11-limit')
+  if (width===390) {
+    await p.evaluate(()=>{fake.volume.gain.value=0})
+    await dial(p)
+    await state(p,'ready')
+    await speak(p)
+    await otp.checkCard(p,mobile)
+    await p.click('#action')
+    await reply(p,'cancelled')
+    await otp.cleared(p)
+    await speak(p)
+    await otp.checkCard(p,mobile)
+    await p.click('#end')
+    await otp.cleared(p)
+  }
   await p.close()
   assert.deepEqual(errors,[])
   console.log('SIMULATED HTTPS/WSS passed at',width)

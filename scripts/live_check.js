@@ -2,6 +2,7 @@ const fs = require('node:fs')
 const assert = require('node:assert/strict')
 const {launch} = require('./phone')
 const records = require('./records_check')
+const otp = require('./otp_check')
 const {installMic} = require('../tests/voice-fixture')
 const capture = process.env.CAPTURE === '1'
 const fixtures = JSON.parse(fs.readFileSync(0,'utf8'))
@@ -11,7 +12,7 @@ async function evidence(page,width,name) {
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   const dir = 'docs/reports/12d-screens/'+width
   fs.mkdirSync(dir,{recursive:true})
-  await page.screenshot({path:dir+'/'+name+'.jpg',quality:90,fullPage:true})
+  await otp.screenshot(page,{path:dir+'/'+name+'.jpg',quality:90,fullPage:true})
 }
 
 async function check(browser,width,lang) {
@@ -27,7 +28,7 @@ async function check(browser,width,lang) {
     fs.mkdirSync(dir,{recursive:true})
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
       document.querySelector('.screen').scrollHeight<=document.querySelector('.screen').clientHeight+1),name)
-    await p.screenshot({path:dir+'/'+name+'.jpg',quality:85,fullPage:true})
+    await otp.screenshot(p,{path:dir+'/'+name+'.jpg',quality:85,fullPage:true})
   }
   const state = name=>p.waitForSelector('body[data-state="'+name+'"]')
   await shot('idle')
@@ -69,15 +70,27 @@ async function check(browser,width,lang) {
   const stopMs = await p.evaluate(()=>{fake.volume.gain.value=0;return window.stopMs})
   assert.ok(stopMs>0)
   await p.waitForSelector('body[data-reply=verify]')
+  await otp.checkCard(p,mobile)
   await shot('verify')
+  if (capture && [390,1440].includes(width)) {
+    const dir = 'docs/reports/13a-screens/'+width
+    fs.mkdirSync(dir,{recursive:true})
+    await p.setViewportSize({width,height:width===390?844:960})
+    await otp.screenshot(p,{path:dir+'/keypad.png',animations:'disabled'})
+    fs.copyFileSync(dir+'/keypad.png','docs/reports/13a-'+width+'.png')
+    await p.setViewportSize({width,height:960})
+  }
   assert.equal(await p.evaluate(()=>fake.tracks[0].enabled),false)
   await p.evaluate(()=>fake.volume.gain.value=.4)
-  for (const digit of digits) await p.evaluate(d=>[...document.querySelectorAll('.keys button')].find(b=>b.textContent===d).click(),digit)
+  if (width===360) {
+    for (const digit of digits) await p.evaluate(d=>[...document.querySelectorAll('.keys button')].find(b=>b.textContent===d).click(),digit)
+  } else await otp.enterOtp(p)
   await shot('masked')
   await evidence(p,width,'02-verify')
   assert.ok(!(await p.content()).includes(digits))
   await p.getByRole('button',{name:'✓'}).click()
   await p.waitForSelector('body[data-reply=confirm]')
+  await otp.cleared(p)
   assert.equal(await p.evaluate(()=>fake.tracks[0].enabled),false)
   await shot('confirm')
   await p.evaluate(()=>fake.volume.gain.value=0)
