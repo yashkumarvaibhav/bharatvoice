@@ -1,5 +1,7 @@
 # Requirement coverage
 
+[13a SIMULATED SMS](reports/13a-otp.md) covers T5, M3, M7, J2–J3 and G1–G2/G4. See [call and customer binding, expiry, replay, lockout and audit checks](../tests/test_otp.py), [live keypad checks](../scripts/live_check.js), [HTTPS cancellation and hang-up checks](../scripts/demo_check.js) and the [390 and 1440 px contact sheet](reports/13a-sheet.jpg).
+
 [12-regional-text](reports/12-regional-text.md) covers T2, T5–T6, M2–M3, M5, G4–G5 and D5 in part with [saved Gujarati and Punjabi routes](../tests/test_regional_evidence.py) and [SIMULATED paraphrase, negation, wrong-intent, keypad and transfer consent checks](../tests/test_regional_text.py). Five clean references changed. Ambiguous Gujarati dues still clarify. Speech evidence is unchanged.
 
 [12-regional](reports/12-regional.md) covers T1–T2, T5–T6, M2–M3, M5, E1, G4–G5 and D5 in part with [paired synthetic decoding](../bench/results-12-regional/pairs.json), [replay of the saved finals](../tests/test_regional_evidence.py) and [SIMULATED refusal, consent and keypad regressions](../tests/test_regional_pairs.py). Gujarati and Punjabi listening and real task completion remain open.
