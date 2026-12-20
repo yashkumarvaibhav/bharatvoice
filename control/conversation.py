@@ -264,7 +264,7 @@ class Conversation:
                 if s.uncertain:
                     return stopped
             s.clear()
-            s.language = turn_language(q, s.language)
+            s.language = turn_language(q, s.language, lost_credit=True)
             self.items = [
                 Question(
                     1,

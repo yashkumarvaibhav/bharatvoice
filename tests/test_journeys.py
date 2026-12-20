@@ -1018,32 +1018,43 @@ def test_personal_closure_requires_verification(ask, q, expected):
 
 
 @pytest.mark.parametrize(
-    "lang,q,notice",
+    "start,lang,q,notice",
     [
         (
+            "en",
             "en",
             "My credit card is lost, block it immediately",
             "can't block a credit card on this call",
         ),
         (
+            "en",
             "hi",
             "मेरा क्रेडिट कार्ड खो गया है, इसे तुरंत ब्लॉक कर दो",
             "इस कॉल पर क्रेडिट कार्ड ब्लॉक नहीं कर सकती",
         ),
         (
+            "en",
+            "hi",
+            "credit card खो गया, अभी block करो",
+            "इस कॉल पर क्रेडिट कार्ड ब्लॉक नहीं कर सकती",
+        ),
+        (
+            "hinglish",
             "hinglish",
             "मेरा credit card खो गया है, अभी block करो",
             "is call par credit card block nahi kar sakti",
         ),
         (
+            "en",
             "hinglish",
             "Mera credit card nahi mil raha, abhi block kar do",
             "is call par credit card block nahi kar sakti",
         ),
     ],
 )
-def test_lost_credit_card_direct_transfer(ask, db, lang, q, notice):
+def test_lost_credit_card_direct_transfer(ask, db, start, lang, q, notice):
     call = ask.call
+    call.session.language = start
     result = call.step(call.cursor, "turn", q)
     assert result["language"] == lang and notice in result["text"]
     assert result["kind"] == "acknowledged" and result["team"] == "Cards"
