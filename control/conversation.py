@@ -1364,7 +1364,7 @@ class Conversation:
             len(lines) == 1
             and last.kind == "read"
             and s.active
-            and s.active.entities.above is not None
+            and (s.active.entities.above is not None or s.active.entities.count)
         ):
             return last
         return replace(

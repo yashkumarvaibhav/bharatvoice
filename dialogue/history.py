@@ -57,7 +57,14 @@ CATEGORIES = {
     "refund": r"refund|रिफंड|पैसे वापस",
 }
 SALARY = CATEGORIES["salary"]
-TRANSACTION = r"transactions?|entries|statement history|लेन[ -]?देन|ट्रांज़?ैक्शन"
+TRANSACTION = r"transactions?|entries|statement history|लेन[ -]?देन|ट्रा[ंन][जज़स]़?[ैे]क्शन|\blen[ -]?den\b"
+FIVE = r"(?:5|५|five|paa?nch|पा[ँं]च)"
+# Bind only a quantity attached to a posting noun. Keep calendar and money
+# expressions intact, even when both occur in the same request.
+RECENT_FIVE = re.compile(
+    rf"(?<!\w)(?:last|latest|recent|past|aa?khi?ri|pichh?l[aei]|पिछल[ेीा]|आख़?ि?री|अंतिम|लास्ट)\s+{FIVE}\s+"
+    rf"(?=(?:(?:debit|credit|incoming|outgoing|डेबिट|क्रेडिट|{'|'.join(CATEGORIES)})\s+)*(?:{TRANSACTION}|debits?\b|credits?\b|डेबिट|क्रेडिट))"
+)
 
 
 def period(q, today):
@@ -121,6 +128,9 @@ def lookup(q, today, slot, label):
         r"\b(?:emis?|instal+ments?|kisht\w*)\b|ईएमआई|किस्त", q
     ) and not re.search(r"transaction|history|लेनदेन|(?:emi|किस्त) (?:debit|कटौती)", q):
         return
+    q, matched = RECENT_FIVE.subn("", q, count=1)
+    count = 5 if matched else None
+    q = re.sub(rf"(?<!\w){FIVE}(?= (?:days?\b|दिन|din\b))", "5", q)
     refund = re.search(CATEGORIES["refund"], q)
     charge = re.search(r"\b(?:charges?|charged|fees?)\b|शुल्क", q) and re.search(
         DEBIT + r"|charged|posted|कटा|लगा|bank charge|मेरे खाते|latest|last |deduction", q
@@ -215,7 +225,8 @@ def lookup(q, today, slot, label):
     if not (txn or debit or credit or categories or charge):
         return
     if not (
-        start
+        count
+        or start
         or latest
         or amount is not None
         or STRICT.search(q)
@@ -258,17 +269,20 @@ def lookup(q, today, slot, label):
         if not slot and not label and re.search(r"\baccount\b|खात[ेा](?!ं)", q):
             target["single_account"] = True
         return Request(
-            intent="transactions" if category or not start else "large_transactions",
+            intent="transactions"
+            if count or category or not start
+            else "large_transactions",
             entities=Entities(
                 **target,
                 start=start,
                 end=end,
                 above=amount,
+                count=count,
                 direction=direction,
                 category=category,
             ),
         )
-    if salary and not debit:
+    if salary and not debit and not count:
         return Request(
             intent="salary_credit"
             if start and not re.search("last salary|latest salary", q)
@@ -277,6 +291,7 @@ def lookup(q, today, slot, label):
         )
     if (
         upi
+        and not count
         and not credit
         and not amount
         and re.search(r"total|sum|spent|spend|खर्च|कुल|kitna", q)
@@ -289,6 +304,7 @@ def lookup(q, today, slot, label):
     # a constrained request into an unqualified latest-row read.
     if (
         latest
+        and not count
         and not (category or amount or start)
         and re.search(
             r"\b(?!(?:last|recent|latest|credit|debit|a|the|my|account|savings|saving|incoming|outgoing|credited|debited|card|cash|which|what|was|that|only|me|mera|meri|mere|ka|ki)\b)[a-z]+ (?:transaction|debit|credit)\b",
@@ -296,13 +312,13 @@ def lookup(q, today, slot, label):
         )
     ):
         return Request(intent="history_details")
-    if latest and debit and not (amount or category or start):
+    if latest and debit and not count and not (amount or category or start):
         return Request(intent="last_debit", entities=Entities(**target))
     # "last seven days" describes a window, not a request for a single row.
     newest = re.search(
         LATEST, re.sub(r"last (?:month|week|night|(?:seven|\d+) days?)", "", q)
     )
-    if not (start or category or direction or amount or newest):
+    if not (count or start or category or direction or amount or newest):
         return Request(intent="history_details")
     return Request(
         intent="transactions",
@@ -313,7 +329,8 @@ def lookup(q, today, slot, label):
             direction=direction,
             amount=amount,
             category=category,
-            latest=True if newest else None,
+            count=count,
+            latest=True if newest and not count else None,
         ),
     )
 
@@ -373,7 +390,7 @@ def response(lang, request, decision):
             "Sender details aur receipt confirmation file mein nahi hain.",
             "Payments",
         )
-    if e.category == "refund" and (not e.amount or not e.start):
+    if e.category == "refund" and not e.count and (not e.amount or not e.start):
         return say(
             lang,
             "clarify",
@@ -423,6 +440,7 @@ def response(lang, request, decision):
             rows = f["transactions"]
             if kind == "transactions" and not (
                 e.latest
+                or e.count
                 or e.start
                 or e.end
                 or e.direction
@@ -484,8 +502,21 @@ def response(lang, request, decision):
                         f"{when} ko {desc} ke liye ₹{amount} {verb}.",
                     )
                 )
-            if not lines:
+            if not lines or (e.count and len(lines) > e.count):
                 return None
+            if e.count and len(lines) < e.count:
+                n = len(lines)
+                lines.insert(
+                    0,
+                    choose(
+                        lang,
+                        "Only 1 matching entry is on file."
+                        if n == 1
+                        else f"Only {n} matching entries are on file.",
+                        f"पाँच में से सिर्फ़ {n} लेनदेन का रिकॉर्ड उपलब्ध है।",
+                        f"Paanch mein se sirf {n} ka record mila.",
+                    ),
+                )
             if e.above is not None:
                 return threshold_reply(lang, " ".join(lines))
             data = " ".join(lines)

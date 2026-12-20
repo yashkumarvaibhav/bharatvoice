@@ -35,7 +35,9 @@ def _valid_shape(p):
     if intent in {"large_transactions", "transactions"} and e.above is not None:
         allowed.add("single_account")
     if intent == "transactions":
-        allowed.update(("above", "direction", "amount", "category", "latest"))
+        allowed.update(("above", "direction", "amount", "category", "latest", "count"))
+        if e.count and (e.latest or (e.amount is not None and e.above is not None)):
+            return False
     if intent in {"salary_credit", "salary_latest"}:
         allowed.add("amount")
     if intent == "large_transactions":

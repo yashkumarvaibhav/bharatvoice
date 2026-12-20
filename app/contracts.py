@@ -153,6 +153,7 @@ class Entities(Closed):
         | None
     ) = None
     latest: Literal[True] | None = None
+    count: StrictInt | None = Field(None, ge=5, le=5)
     above: StrictInt | None = Field(None, ge=0, le=99999999)
 
     @field_validator("start", "end", mode="before")

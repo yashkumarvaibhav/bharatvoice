@@ -183,8 +183,8 @@ def _history(cur, cif, intent, e):
         """SELECT right(s.account_no,4) AS last4,txn_date,description,txn_type,amount
         FROM bank_transaction JOIN savings s USING(account_no) WHERE """
         + " AND ".join(filters)
-        + " ORDER BY txn_date DESC,source_row DESC",
-        params,
+        + " ORDER BY txn_date DESC,source_row DESC LIMIT %s",
+        [*params, e.count],
     ).fetchall()
     if not rows:
         return facts("no_matching_records", "partial_history")
@@ -311,7 +311,7 @@ def read(conn, customer, intent, e):
         if intent in GAPS:
             return facts(GAPS[intent])
         if intent in HISTORY:
-            if e.single_account and len(accounts) > 1:
+            if (e.single_account or e.count) and len(accounts) > 1:
                 return result("CHOOSE_ACCOUNT", labels=[a["last4"] for a in accounts])
             return _history(cur, cif, intent, e)
         if intent in SAVINGS:
