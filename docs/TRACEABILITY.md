@@ -1,5 +1,7 @@
 # Requirement coverage
 
+[12d expanded SIMULATED records](reports/12d-caller.md#expanded-records) covers T4–T5, M4–M6, TC1–TC7 and G1/G4 with [masked snapshots](../bank/records.py), [authenticated routes](../app/admin.py), [full workbook reconciliation and duplicate test](../tests/test_records.py), [Chrome filters, switching and stale data](../scripts/records_check.js) and [360/1280 captures](reports/12d-sheet.jpg).
+
 [12d Fix 1](reports/12d-caller.md#fix-1--verified-balance-follow-ups) covers M2–M4, J2, TC1 and G4 with [live-adapter balance, ownership, expiry and topic-change cases](../tests/test_caller.py).
 
 [12d SIMULATED caller and bank records](reports/12d-caller.md) covers T4–T5, M1–M6, G1–G4 and TC1/TC5. See [all 100 callers, credential upgrade, guest handling, ownership, commit failure and independent persistence checks](../tests/test_caller.py), [reconnect isolation](../tests/test_demo.py), [Chrome refresh and stale state](../scripts/live_check.js), [HTTPS rehearsal](../scripts/demo_check.sh) and the [360 and 1280 screenshots](reports/12d-sheet.jpg).

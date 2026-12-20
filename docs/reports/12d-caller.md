@@ -6,6 +6,8 @@ Implemented on `task/12d-caller` from `6920b31` against the supplied `12d-caller
 
 [Browser contact sheet at 360 and 1280](12d-sheet.jpg) · [PostgreSQL and call checks](../../tests/test_caller.py) · [Chrome driver](../../scripts/live_check.js) · [Local HTTPS rehearsal](../../scripts/demo_check.sh)
 
+The [fix 1 commit](https://github.com/yashkumarvaibhav/bharatvoice/commit/7f5ca00c020e4f39192c2eaf6c57e2e8e1eb11a6) passed [CI 50624236810](https://github.com/yashkumarvaibhav/bharatvoice/actions/runs/50624236810) with 2,095 Python tests and eight Node tests. The subsequent records extension follows the approved `12d-records.png` and expanded checklist. The mock’s example values are illustrative. All displayed records come from the selected SIMULATED database.
+
 ## Fix 1 · Verified balance follow-ups
 
 The audit’s two failures reproduced at `1d7261a` through `live.open_call` and `call.speech`. After a verified choice, the previous ending was present. The English question fell through to a handoff and the Hindi question started an untargeted read. Both now use the immediately preceding completed balance read. On the first workbook customer, after selecting •••• 0001, “What about the other account?” and “दूसरे खाते का बैलेंस बताओ” both return the balance for •••• 0002 without another keypad prompt.
@@ -42,7 +44,7 @@ All data, verification, bank actions and queues are SIMULATED. Use an isolated P
    SPEECH=fake DIALOGUE=rules uv run --frozen uvicorn app.live:app --host 127.0.0.1 --port 8000 --no-access-log
    ```
 
-4. In another terminal supply the same database location. Generate an independent random admin key of at least 32 characters in a password manager. Enter it at the silent prompt below. Keep it separate from invitation, keypad and signing keys. For regular viewing, use a database role granted only SELECT on customer, savings, debit_card, card_controls and card_write.
+4. In another terminal supply the same database location. Generate an independent random admin key of at least 32 characters in a password manager. Enter it at the silent prompt below. Keep it separate from invitation, keypad and signing keys. For regular viewing, use a database role granted only SELECT on `customer`, `savings`, `savings_labels`, `bank_transaction`, `debit_card`, `card_controls` and `card_write`. The viewer needs no access to keypad credentials or verification tables.
 
    ```sh
    set +x
@@ -52,7 +54,26 @@ All data, verification, bank actions and queues are SIMULATED. Use an isolated P
    unset BV_ADMIN_KEY
    ```
 
-   Open `http://127.0.0.1:8012/` as `admin` with that key. The browser uses HTTP Basic authentication. Leave this service on loopback and close the private profile to clear cached credentials. It is absent from the public phone and agent console. Change customer selects a masked ordinal. Current controls and receipts come from a single read-only, repeatable-read snapshot. The viewer checks every five seconds and on Refresh. A failed request marks a previous snapshot stale. Changing customer clears the old snapshot immediately. Times are IST. Legacy receipts have their own section because pre-migration calls could use temporary controls.
+   Open `http://127.0.0.1:8012/` as `admin` with that key. The browser uses HTTP Basic authentication. Leave this service on loopback and close the private profile to clear cached credentials. It is absent from the public phone and agent console.
+
+5. Choose **Find customer**. Search by synthetic name, customer number (for example, Customer 037), or the last four digits shown for the mobile or CIF. Search matches stay in the authenticated browser. Only the selected ordinal goes in the record URL. Check the name and both masked endings if there are multiple matches.
+6. **Account transactions** starts with every account and both directions. Use either filter or combine them. The count is the number of matched rows out of all stored rows for that customer. Scroll inside the ledger for more. On narrow screens each posting shows its direction beside the rupee amount. **Refresh** and the five-second automatic check keep filters. Selecting another customer immediately clears the old profile, postings, filters and history. Failed refreshes flag retained data as stale. If the new customer cannot load, the viewer shows no previous records.
+7. For a confirmed action, compare the current debit state with **Committed changes** after hang-up. Each row shows the IST timestamp, masked card, action and changed field’s before/after values. The **Legacy receipts** section appears only when earlier receipts exist. Those entries cannot establish the current state.
+
+## Expanded records
+
+[The authenticated reconciliation](../../tests/test_records.py) reads the original `Customer_Master` and `Last_5_Transactions` cells independently of the bank seed parser. It checks the directory and each customer response, including all product fields and calendar dates, against the source. The ledger comparison counts each occurrence of each row per customer and account. A separate test inserts an exact duplicate in a disposable schema and checks that only its owner sees the extra posting. No additional records are seeded into the app.
+
+| Source comparison | Observed |
+|---|---|
+| Customer profiles and savings | 100 profiles and 177 accounts matched, including names, masked endings, types and balances. |
+| Deposits and loans | 67 FDs and 52 loans matched, including rates, maturity, EMI schedule and counts. |
+| Cards | 79 debit cards and 82 credit cards matched. The source omits 25 credit card types and has 26 due dates earlier than the corresponding bill dates. The viewer marks missing types and flags date conflicts without changing values. |
+| Transactions | 1,742 matched across all 177 accounts, comprising 986 debits and 756 credits. The viewer includes every stored date from 1 January to 31 December 2026. The voice service’s date and history limits remain separate. |
+
+The [bank projection](../../bank/records.py) joins postings to the selected owner using full keys inside PostgreSQL before returning masked labels. It uses a read-only repeatable-read transaction, newest date first and original workbook order within a day. It returns decimal strings and displays transaction amounts to two places in INR. The FD field is labelled **Balance** because the workbook does not identify an original principal. No payment history is inferred from the EMI counts.
+
+[Chrome checks](../../scripts/records_check.js) compare the ledger cells and counts for every account/direction combination on Customer 001. They also cover a zero-match combination on Customer 023, missing products on Customer 011, a delayed response during a switch, filter persistence, refresh failure, recovery and cleared browser storage. The API tests deny anonymous access, caller credentials and mutation methods. The public phone exposes neither the directory nor the records endpoint. Only the authenticated finder receives the masked directory. The browser discards it when the dialog closes.
 
 ## Evidence
 
@@ -66,7 +87,7 @@ All data, verification, bank actions and queues are SIMULATED. Use an isolated P
 | Failed and concurrent writes | A deferred trigger rejected COMMIT. A missing receipt forced rollback. Neither produced success. Stale revisions and replay were denied. [Control tests](../../tests/test_control.py) also exercise concurrent duplicate delivery, cancellation, expiry, permanent block, lockout, timeout before write and lost reply after commit. |
 | Browser | Chrome used a synthetic mic, a real WebSocket and the real verifier. The masked caller pad precedes capture. Verification and confirmation pause the input track. The viewer observed the committed change on an automatic check after hang-up, accepted manual refresh and flagged an interrupted refresh. The TLS driver checked caller denial of admin paths and scanned logs for private inputs. |
 
-The [contact sheet](12d-sheet.jpg) shows caller entry, silent verification, confirmation, Customer 001 after a separate confirmed temporary block, a channel change and the stale state. Full captures are ignored in `docs/reports/12d-screens/{360,1280}/` and uploaded by CI in `screens-<sha>`.
+The [contact sheet](12d-sheet.jpg) shows caller entry, silent verification, confirmation, Customer 001 after a separate confirmed temporary block, a channel change, stale data, a filtered ledger and missing products. Full captures are ignored in `docs/reports/12d-screens/{360,1280}/` and uploaded by CI in `screens-<sha>`.
 
 ### Reproduce
 
@@ -75,6 +96,7 @@ Use a disposable pgvector-enabled PostgreSQL 16 database via `DATABASE_URL`, Nod
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
 npm test
+uv run --frozen pytest -q tests/test_records.py
 make test
 uv run --frozen python -m scripts.integration
 CAPTURE=1 uv run --frozen python -m scripts.live_check

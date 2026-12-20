@@ -1,10 +1,18 @@
 # BharatVoice acceptance criteria
 
-## Planned 12d · Simulated incoming calls and bank records
+## 12d · SIMULATED incoming calls and bank records
 
 Before mic start, take ten digits by keypad as simulated caller ID. Use synthetic numbers only. Match privately against the 100 seeded mobiles. Never retain input beyond lookup. A valid unmatched number starts a public-only call. Keep the opening neutral and use the selected language. A match grants no access by itself. Verify personal requests separately on the silent keypad. Preserve scoped authentication across valid follow-ups. Select the only account directly or offer the two or three owned endings when needed.
 
 Use persistent bank controls with seeded flags and atomic receipts. Confirm writes separately and announce success only after verified commit. A separate authenticated read-only admin view must show masked customer and card state, committed before/after history and refresh status after hang-up. Historical receipts may predate persistent controls and must not be mistaken for current state.
+
+After a verified balance, an explicit ordinal selects that owned slot. Resolve “other” only when there is exactly one different owned account. Ask when more than one remains. Expired context cannot supply an ending for another read.
+
+### 12d records extension
+
+Keep the authenticated SIMULATED bank viewer separate from the call service and agent console. Allow only read access. Find any of the 100 synthetic customers by name, ordinal or masked mobile/CIF ending. Display the synthetic name and only last-four labels for all identifiers. Show every savings account’s type and balance, FD balance, rate and maturity, loan balance, EMI amount, due date and paid/remaining counts, debit controls, and credit card type, outstanding, limit, bill and due dates. Show missing fields and missing products explicitly. Preserve recorded dates even when inconsistent.
+
+Include every stored transaction for the selected owner with its calendar date, masked account, description, direction and exact INR amount. Preserve duplicate rows. Start with all accounts and both directions. Filter locally by account and direction with matched and total counts. Reconcile all 177 accounts and 1,742 postings, including 986 debits and 756 credits, against the workbook. Show durable changes separately with IST time, masked target and before/after values. Keep legacy receipts distinct. Support automatic and manual refresh, stale and unavailable states, immediate clearing on customer switch and rejection of late responses. Test both 360 and 1280 pixel layouts.
 
 The UC3 case study (§§4–8, 11), Test Cases.docx and phase 3 AU Voice Assist dialogues define
 the target below. All banking, verification and queues are SIMULATED. Brackets in scripts
