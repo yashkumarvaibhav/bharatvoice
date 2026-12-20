@@ -72,12 +72,20 @@ async function check(browser,width,lang) {
   await p.waitForSelector('body[data-reply=verify]')
   await otp.checkCard(p,mobile)
   await shot('verify')
-  if (capture && [390,1440].includes(width)) {
-    const dir = 'docs/reports/13a-screens/'+width
-    fs.mkdirSync(dir,{recursive:true})
-    await p.setViewportSize({width,height:width===390?844:960})
-    await otp.screenshot(p,{path:dir+'/keypad.png',animations:'disabled'})
-    fs.copyFileSync(dir+'/keypad.png','docs/reports/13a-'+width+'.png')
+  // Compare the same English call at both sizes. CI lacks Devanagari fonts.
+  if (capture && width===360) {
+    for (const [size,height] of [[390,844],[1440,960]]) {
+      const dir = 'docs/reports/13a-screens/'+size
+      fs.mkdirSync(dir,{recursive:true})
+      await p.setViewportSize({width:size,height})
+      assert.ok(await p.evaluate(()=>{
+        const screen = document.querySelector('.screen')
+        return screen.scrollHeight <= screen.clientHeight+1 &&
+          document.querySelector('footer').getBoundingClientRect().bottom <= innerHeight
+      }))
+      await otp.screenshot(p,{path:dir+'/keypad.png',animations:'disabled'})
+      fs.copyFileSync(dir+'/keypad.png','docs/reports/13a-'+size+'.png')
+    }
     await p.setViewportSize({width,height:960})
   }
   assert.equal(await p.evaluate(()=>fake.tracks[0].enabled),false)
