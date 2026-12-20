@@ -66,7 +66,7 @@ def team(q):
         "पेमेंट्स",
     }:
         return "Payments"
-    if words & {"mf", "एमएफ", "बीमा", "insurance", "mutual", "निवेश"}:
+    if "एसआईपी" in q or words & {"mf", "एमएफ", "बीमा", "insurance", "mutual", "निवेश"}:
         return INVESTMENTS
     if words & {"loans", "emi", "loan", "ऋण", "लोन"}:
         return "Loans"

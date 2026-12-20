@@ -180,6 +180,21 @@ def execute(entry, lang):
                     "Published table mein yeh option nahi hai.",
                 )
             )
+            if (
+                q.family == "deposit"
+                and m.get("callable") is False
+                and isinstance(m.get("amount"), int)
+                and m["amount"] < 10_001_000
+                and any(i in citations for i in ("rates-2-0-2", "rates-2-0-20"))
+            ):
+                lines.append(
+                    choose(
+                        lang,
+                        "The non-callable minimum is ₹1,00,01,000.",
+                        "नॉन-कॉलेबल के लिए न्यूनतम ₹1,00,01,000 है।",
+                        "Non-callable minimum ₹1,00,01,000 hai.",
+                    )
+                )
             continue
         # A common price across several slabs still has just one multiplier.
         operands.extend(r["id"] for r in match.applicable)

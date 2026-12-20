@@ -776,6 +776,7 @@ def derived(rows, q, frame, lang, op=""):
     display = r["display_text"]
     price = Decimal(str(r["value"]))
     total = None
+    detail = ""
     count = quantity(r, q)
     if count > 1 and r["unit"] == "INR":
         total = price * count
@@ -797,6 +798,16 @@ def derived(rows, q, frame, lang, op=""):
         }
     ):
         total = price * frame["amount"][0] / 100
+        if r["attribute"] in ("emi conversion", "cash advance"):
+            principal = number(frame["amount"][0])
+            detail = f"{number(price)}% × ₹{principal} = ₹{number(total)}. "
+        if r["attribute"] == "cash advance" and r["variant"] == "other":
+            detail += local(
+                lang,
+                "Only Zenith+ and Traverse (NRI) have zero cash advance fees. Standard Zenith is outside this waiver. ",
+                "केवल Zenith+ और Traverse (NRI) पर नकद निकासी शुल्क शून्य है। सामान्य Zenith पर यह छूट नहीं है। ",
+                "Sirf Zenith+ aur Traverse (NRI) par cash advance fee zero hai. Standard Zenith par yeh waiver nahi hai. ",
+            )
         for label, limit in re.findall(
             r"(min(?:imum)?|maximum|or)\s*₹\s*([\d,]+)", display, re.IGNORECASE
         ):
@@ -832,7 +843,7 @@ def derived(rows, q, frame, lang, op=""):
         )
     if count > 1:
         value = f"{count} × ₹{number(price)} = {value}"
-    return local(
+    return detail + local(
         lang, f"That comes to {value}.", f"कुल {value} है।", f"Total {value} hai."
     )
 

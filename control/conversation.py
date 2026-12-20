@@ -6,6 +6,7 @@ from dataclasses import replace
 from app.contracts import Entities
 from control import agenda
 from control.capabilities import ACCOUNT_READS, account_slot, capability
+from dialogue import public_terms
 from dialogue.actions import NEG, UNSUPPORTED, channel_change
 from dialogue.answers import Reply, say
 from dialogue.holdings import intent
@@ -140,6 +141,7 @@ class Conversation:
     def __init__(self, session):
         self.session = session
         self.state = session.public_history
+        self.terms = public_terms.Context()
         self.holding = self.public_subject = self.last_read = ""
         self.slot = None
         self.account_label = None
@@ -221,6 +223,7 @@ class Conversation:
     def start(self, text, *, balance_target=None):
         s = self.session
         q = redact(text)
+        previous_terms, self.terms = self.terms, public_terms.Context()
         if (
             self.planned
             and s.pending
@@ -440,6 +443,16 @@ class Conversation:
                 self.unresolved = self.items.copy()
                 self.transfer_source = "human"
                 return self.transfer(target, [], {})
+            local = None
+            focused = (
+                not mixed_parts
+                and not mixed
+                and getattr(s.provider, "knowledge_mode", None) == "compact"
+            )
+            if focused and forbidden(q) == "owner":
+                local = public_terms.possessive_markup(
+                    q, turn_language(q, s.language), previous_terms, self.terms
+                )
             protected = (
                 not q
                 or forbidden(q)
@@ -449,6 +462,7 @@ class Conversation:
                         product_terms(q)
                         or public_scope(q)
                         or public_reference(q, self.state.frame)
+                        or local
                     )
                     and not re.search(
                         r"outstanding|dues?|actual balance|balance in|account balance|बकाया|बैलेंस बत",
@@ -469,7 +483,9 @@ class Conversation:
                 or len(ACTION.findall(q)) > 1
                 or re.search(
                     r"\b(human|agent|executive|english|hindi|hinglish|stop|cancel)\b|हिंदी|अंग्रेजी|रद्द",
-                    q,
+                    re.sub(r"\bstop (?:earning )?savings interest\b", "", q)
+                    if public_terms.trade_terms(q)
+                    else q,
                 )
             )
             can_plan = not protected and public_only(q, planning=True)
@@ -496,24 +512,52 @@ class Conversation:
                 from dialogue import budget
                 from dialogue.generation import Part
 
-                try:
-                    parts = propose(
-                        s.provider,
-                        q,
-                        s.language,
-                        s.previous_public or self.holding,
-                        s.public_history,
+                if focused and not local:
+                    local = public_terms.resolve(
+                        q, s.language, previous_terms, self.terms
                     )
-                except (budget.Limit, TimeoutError):
-                    parts = [
-                        Part(
-                            q,
-                            "public",
-                            replace(clarify(s.language), reason="Service unavailable"),
+                if local:
+                    self.state.requests = {}
+                    self.state.clear_legacy()
+                    self.state.append((can_plan, local.text))
+                    del self.state[:-8]
+                    parts = [Part(q, "public", replace(local, queue=None))]
+                    if local.queue:
+                        parts.append(
+                            Part(
+                                q,
+                                "public",
+                                Reply(
+                                    s.language,
+                                    "handoff",
+                                    "",
+                                    local.queue,
+                                    public_gap=True,
+                                ),
+                            )
                         )
-                    ]
+                else:
+                    try:
+                        parts = propose(
+                            s.provider,
+                            q,
+                            s.language,
+                            s.previous_public or self.holding,
+                            s.public_history,
+                        )
+                    except (budget.Limit, TimeoutError):
+                        parts = [
+                            Part(
+                                q,
+                                "public",
+                                replace(
+                                    clarify(s.language), reason="Service unavailable"
+                                ),
+                            )
+                        ]
                 requests = self.state.requests
                 parts = self.review_plan(q, parts)
+                public_terms.remember(previous_terms, self.terms, parts)
                 s.previous_public = " ".join(
                     p.question for p in parts if p.kind == "public"
                 )
@@ -802,6 +846,13 @@ class Conversation:
                 span = ""
             elif not span or span not in caller:
                 span = ""
+            if (
+                gap
+                and span
+                and (fact := public_terms.mutual_minimum(span, self.session.language))
+            ):
+                reviewed.append(Part(span, "public", fact, origin=part.origin))
+                continue
             field = capability(span, self.holding, self.last_read) if span else None
             if field in READS.values() or field in ACTIONS:
                 kind = "action" if field in ACTIONS else "personal"

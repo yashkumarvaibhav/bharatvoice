@@ -192,6 +192,8 @@ def replan_public(model, parts, data, diag, complete, instruction, schema):
     retry.pop("request", None)
     diag.update(retries=1, recovery="public_spans")
     try:
+        if (race := getattr(model, "race", None)) and not race.claim("recovery"):
+            return result
         answers = complete(model, "writer", instruction, retry, schema, 1200)["parts"]
         diag["recovery_provider"] = retry.get("answered_by")
         for i, text in positions.items():
@@ -262,6 +264,8 @@ def recover(model, parts, data, diag, complete, instruction, schema):
             }
             if diag.get("partitioned_gap"):
                 retry.pop("request", None)
+            if (race := getattr(model, "race", None)) and not race.claim("recovery"):
+                raise Rejected("recovery slot used")
             diag["retries"] = 1
             repaired = complete(model, "writer", instruction, retry, schema, 1200)[
                 "parts"

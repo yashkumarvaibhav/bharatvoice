@@ -77,7 +77,9 @@ def run(model, history, data, diag, seconds, evaluate):
         Thread(target=attempt, daemon=True).start()
 
     launch(False)
-    point = monotonic() + seconds
+    # Even a short per-turn deadline must leave time for a second attempt.
+    now = monotonic()
+    point = min(now + seconds, now + max(0, race.deadline - now) * 0.65)
     winner = fallback = None
     finished = 0
     try:
@@ -91,6 +93,8 @@ def run(model, history, data, diag, seconds, evaluate):
                 if race.claim("hedge"):
                     launch(True)
                 continue
+            if monotonic() >= race.deadline:
+                break
             finished += 1
             trial, state, result, claims = item
             if result:
@@ -142,7 +146,7 @@ def run(model, history, data, diag, seconds, evaluate):
     diag.update(check)
     data["answered_by"] = check.get("answered_by") if winner else None
     data["fallback_reason"] = check.get("fallback_reason")
-    if history is not None:
+    if winner and history is not None:
         history[:] = state
         if hasattr(history, "__dict__"):
             history.__dict__.update(state.__dict__)

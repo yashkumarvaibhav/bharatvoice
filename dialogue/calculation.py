@@ -100,7 +100,11 @@ def quantity(r, q):
             r"(?<![₹\d])\b(\d{1,3}) (?:(?:successful|reward|physical|credit card|क्रेडिट कार्ड|duplicate[ds]?|paper|extra|separate|alag|सफल|डुप्लीकेट|डुप्लिकेट|फिजिकल|अलग) )*(?:"
             + forms
             + r")(?![\wऀ-ॣ])",
-            digits(number_words(q)),
+            re.sub(
+                r"\b(?:old|previous|purane|purani)\b +|पुराने |पुरानी ",
+                "",
+                digits(number_words(q)),
+            ),
         )
         if len(matches) == 1 and 1 < int(matches[0]) <= 100:
             return int(matches[0])
