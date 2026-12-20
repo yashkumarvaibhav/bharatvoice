@@ -1,5 +1,7 @@
 # Requirement coverage
 
+[12-speech](reports/12-speech.md) covers T1, T5, M1, M3–M4, TC2–TC3, G1–G2, E1–E2 and D5 with [local protected reads and keypad checks](../tests/test_private_voice.py), [public speech controls](../tests/test_gnani.py), [matched trials](../bench/results-12-speech/paired.json) and [synthetic regional recognition](../bench/results-12-speech/regional.json). Native listening and real regional task outcomes remain open.
+
 [12-accuracy](reports/12-accuracy.md) covers T2–T3, T5–T6, M2–M3, M6, TC1–TC2, TC8, G1/G3/G5 and E2/D5 with [SIMULATED clarification, fee and recovery tests](../tests/test_accuracy.py), [offline replay](../scripts/benchmark/accuracy.py) and [normal, simple, regional and retry evidence](reports/12-accuracy-replay.json). Independent semantic and speech evaluation remain open.
 
 [12-recovery](reports/12-recovery.md) covers T1–T2, T5–T6, M1–M5, J2–J3 and G2/G4/G5 with [synthetic speech, refusal, consent and keypad replays](../tests/test_recovery.py), [recognition retries](../tests/test_recognition_retry.py), [SIMULATED account checks](../tests/test_caller.py) and [banking regressions](../tests/test_banking.py). Real microphone capture remains unverified.

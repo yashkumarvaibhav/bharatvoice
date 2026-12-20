@@ -60,7 +60,7 @@ The [10a pilot](reports/10a-languages.md) covered Bengali (`bn`), Gujarati (`gu`
 
 **Regional speech evidence is synthetic only.** Gujarati and Punjabi recognition was weak. Machine-drafted wording awaits native-speaker review. Neither the typed scores nor a synthetic round trip establishes intelligibility on a phone.
 
-Callers in all 11 languages can independently request slower speech and simpler answers. The [10b checks](reports/10b-accessibility.md) found no demonstrated slowdown in the Hinglish sample. The limited comparisons cannot establish readability or preservation of every condition.
+Callers in all 11 languages can independently request slower speech and simpler answers. The [10b checks](reports/10b-accessibility.md) found no demonstrated slowdown in the provider’s Hinglish sample. The [12-speech offline replay](reports/12-speech.md) checks a local tempo adjustment on the same recorded PCM, paired protected reads and the pronunciation of “mahine”. It also reports separate Gujarati and Punjabi recognition failures and the remaining listening gaps for each regional language. The limited comparisons cannot establish readability or preservation of every condition.
 
 ## Speech and interruptions
 

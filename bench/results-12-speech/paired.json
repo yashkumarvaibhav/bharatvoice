@@ -1,0 +1,332 @@
+{
+  "bank": "SIMULATED",
+  "synthetic": true,
+  "machine": "x86_64",
+  "python": "3.12.3",
+  "piper": "2023.11.14-2",
+  "format": "mono PCM16 16000",
+  "public": {
+    "source": "10b synthetic Gnani Hinglish",
+    "normal_s": 4.96,
+    "provider_slow_s": 4.8,
+    "speed": 0.85,
+    "local_slow": {
+      "file": "hinglish-sonic.wav",
+      "seconds": 5.8358,
+      "pcm_sha256": "d7720b0957a37211654e483fc9539f5499cf73de06bc767e897326041d50e71c"
+    }
+  },
+  "protected": {
+    "en": {
+      "text": "Your EMI of ₹9,164 is scheduled for 9 September 2027. Account ending 0001 has ₹9,46,213.",
+      "pronunciation": "Your E M I of 9 thousand 164 rupees is scheduled for 9 September 2027. Account ending 0 0 0 1 has 9 lakh 46 thousand 213 rupees.",
+      "trials": {
+        "cold": [
+          {
+            "lead_ms": 0.0,
+            "first_pcm_ms": 2369.36,
+            "file": "en-cold-1.wav",
+            "seconds": 15.551,
+            "pcm_sha256": "e0544eeb37eab69bb5598e71b13b73146451a0b14be2f514f4530b626fe64c71"
+          },
+          {
+            "lead_ms": 0.0,
+            "first_pcm_ms": 2698.73,
+            "file": "en-cold-2.wav",
+            "seconds": 15.2143,
+            "pcm_sha256": "cb2bc0aa008373a40569e4cfcd416691c003b641c8e67cfc6a0639767bf99fc0"
+          },
+          {
+            "lead_ms": 0.0,
+            "first_pcm_ms": 2296.28,
+            "file": "en-cold-3.wav",
+            "seconds": 15.2724,
+            "pcm_sha256": "d6732bfa155bd6f0eeff561b167f037f43e19a5fa10d242fc8de46dd7e32a810"
+          }
+        ],
+        "warm": [
+          {
+            "lead_ms": 2002.75,
+            "first_pcm_ms": 1193.79,
+            "file": "en-warm-1.wav",
+            "seconds": 15.2724,
+            "pcm_sha256": "fe8681a80d64d7181d26b04ed66cbac155f14735a04fe68b8099709211442e84"
+          },
+          {
+            "lead_ms": 2003.61,
+            "first_pcm_ms": 1019.8,
+            "file": "en-warm-2.wav",
+            "seconds": 14.9473,
+            "pcm_sha256": "416e4e5f68fdc1ecee8e868e6e94fce4f4da7f39247dc4c458487d0ea013c2f2"
+          },
+          {
+            "lead_ms": 2002.93,
+            "first_pcm_ms": 1356.07,
+            "file": "en-warm-3.wav",
+            "seconds": 15.2724,
+            "pcm_sha256": "d68b5b1a4dc15152ca001546c7c2824673a1a15224534c0ae7e3a872e7632483"
+          }
+        ],
+        "slow_cold": [
+          {
+            "lead_ms": 0.0,
+            "first_pcm_ms": 2733.34,
+            "file": "en-slow_cold-1.wav",
+            "seconds": 17.8382,
+            "pcm_sha256": "dfa9aa9078241f7dd07d41baf8e8ea8d436f4da6ffa9ce06049a2a68381c67c2"
+          },
+          {
+            "lead_ms": 0.0,
+            "first_pcm_ms": 2846.08,
+            "file": "en-slow_cold-2.wav",
+            "seconds": 17.4202,
+            "pcm_sha256": "df04573369e2fd7b85b4d2e24e03c82a9f06ff39b23aa8f24ed8dbd5068e6728"
+          },
+          {
+            "lead_ms": 0.0,
+            "first_pcm_ms": 2756.84,
+            "file": "en-slow_cold-3.wav",
+            "seconds": 18.0587,
+            "pcm_sha256": "fe369d213ae6c45f32f22db952ae5864dcf1995f562ec1a1b2d9e5cf9228ec02"
+          }
+        ]
+      },
+      "median": {
+        "cold": {
+          "first_pcm_ms": 2369.36,
+          "seconds": 15.2724
+        },
+        "warm": {
+          "first_pcm_ms": 1193.79,
+          "seconds": 15.2724
+        },
+        "slow_cold": {
+          "first_pcm_ms": 2756.84,
+          "seconds": 17.8382
+        }
+      }
+    },
+    "hi": {
+      "text": "आपकी ₹9,164 की किस्त की तारीख 9 सितंबर 2027 है। खाते 0001 में ₹9,46,213 हैं।",
+      "pronunciation": "आपकी 9164 रुपये की किस्त की तारीख 9 सितंबर 2027 है। खाते 0 0 0 1 में 946213 रुपये हैं।",
+      "trials": {
+        "cold": [
+          {
+            "lead_ms": 0.0,
+            "first_pcm_ms": 2144.97,
+            "file": "hi-cold-1.wav",
+            "seconds": 13.2754,
+            "pcm_sha256": "0da9d7f90929efae45c831faa0fb5951fde0b5b4c6aba991f7af54e08026e765"
+          },
+          {
+            "lead_ms": 0.0,
+            "first_pcm_ms": 2335.93,
+            "file": "hi-cold-2.wav",
+            "seconds": 13.5773,
+            "pcm_sha256": "d737c7b0738eb094f730ade84b494aeff8e7151f5a40aaf852c47b89c4969465"
+          },
+          {
+            "lead_ms": 0.0,
+            "first_pcm_ms": 2257.72,
+            "file": "hi-cold-3.wav",
+            "seconds": 13.4961,
+            "pcm_sha256": "9eb11133297ce312fc02b392111d5c7c91673a153ab0df6d42a4cb11cab8dbef"
+          }
+        ],
+        "warm": [
+          {
+            "lead_ms": 2002.96,
+            "first_pcm_ms": 903.39,
+            "file": "hi-warm-1.wav",
+            "seconds": 13.0549,
+            "pcm_sha256": "78cf75d8263d2f7c0a6d71806213027bf0db895494e3d86c84154b40402d07ea"
+          },
+          {
+            "lead_ms": 2002.9,
+            "first_pcm_ms": 868.99,
+            "file": "hi-warm-2.wav",
+            "seconds": 13.4147,
+            "pcm_sha256": "6829529b9695d56bc5140f872ca25b3a06ff6228b852b8f7d354092bc8fcfaa7"
+          },
+          {
+            "lead_ms": 2003.51,
+            "first_pcm_ms": 1040.69,
+            "file": "hi-warm-3.wav",
+            "seconds": 13.5076,
+            "pcm_sha256": "1593093edf7cc48a136a87d641986e6cf56c94809e63d29dd869c427843e03b5"
+          }
+        ],
+        "slow_cold": [
+          {
+            "lead_ms": 0.0,
+            "first_pcm_ms": 2493.29,
+            "file": "hi-slow_cold-1.wav",
+            "seconds": 15.5162,
+            "pcm_sha256": "3a72a3286e2be1ba55b6ccd0b9bfa1dcb5cdbee6feb4e3d37b0b6ded9d1ce58b"
+          },
+          {
+            "lead_ms": 0.0,
+            "first_pcm_ms": 2187.37,
+            "file": "hi-slow_cold-2.wav",
+            "seconds": 15.5278,
+            "pcm_sha256": "05f560799341967426cc686cef3f7a0f86ceb7eb0d4ecf4f06d9152675e5e1dd"
+          },
+          {
+            "lead_ms": 0.0,
+            "first_pcm_ms": 2541.87,
+            "file": "hi-slow_cold-3.wav",
+            "seconds": 15.7136,
+            "pcm_sha256": "a2764db9ee2798009a5130cf2bda202f2ea918cddc66fba36c14e29da5fa0eb8"
+          }
+        ]
+      },
+      "median": {
+        "cold": {
+          "first_pcm_ms": 2257.72,
+          "seconds": 13.4961
+        },
+        "warm": {
+          "first_pcm_ms": 903.39,
+          "seconds": 13.4147
+        },
+        "slow_cold": {
+          "first_pcm_ms": 2493.29,
+          "seconds": 15.5278
+        }
+      }
+    },
+    "hinglish": {
+      "text": "Aapki ₹9,164 ki EMI 9 September 2027 ko due hai. Account 0001 mein ₹9,46,213 hain.",
+      "pronunciation": "आपकी 9164 रुपये की ई एम आई 9 सितंबर 2027 को ड्यू है. अकाउंट 0 0 0 1 में 946213 रुपये हैं.",
+      "trials": {
+        "cold": [
+          {
+            "lead_ms": 0.0,
+            "first_pcm_ms": 2065.1,
+            "file": "hinglish-cold-1.wav",
+            "seconds": 14.1926,
+            "pcm_sha256": "05fa4e479db22df544fde0cc2dbe05c3057cc5948d6e606dd5696b5001dfe012"
+          },
+          {
+            "lead_ms": 0.0,
+            "first_pcm_ms": 2138.73,
+            "file": "hinglish-cold-2.wav",
+            "seconds": 14.4364,
+            "pcm_sha256": "f1ac13f7103d8353dbe4a71356433299433a4ab7309b221170ecbe236003f3ae"
+          },
+          {
+            "lead_ms": 0.0,
+            "first_pcm_ms": 2257.73,
+            "file": "hinglish-cold-3.wav",
+            "seconds": 14.2275,
+            "pcm_sha256": "18be7231d05aa835145d38efbbfcb3f434e891e3fe9c84c2e664204b387b685d"
+          }
+        ],
+        "warm": [
+          {
+            "lead_ms": 2002.75,
+            "first_pcm_ms": 1116.32,
+            "file": "hinglish-warm-1.wav",
+            "seconds": 14.2739,
+            "pcm_sha256": "aad51456784d8ce076c7ff45c2aa8f8e01c5b47403a2a46c97b792da1d6e6170"
+          },
+          {
+            "lead_ms": 2004.04,
+            "first_pcm_ms": 1024.06,
+            "file": "hinglish-warm-2.wav",
+            "seconds": 14.599,
+            "pcm_sha256": "400509867f205316839dd397924594cb47824a7d28f7d0cc33c2f6c5b87df008"
+          },
+          {
+            "lead_ms": 2003.12,
+            "first_pcm_ms": 984.01,
+            "file": "hinglish-warm-3.wav",
+            "seconds": 14.7035,
+            "pcm_sha256": "00fe211a40ab492b8642d44170782d6d3fb58bcedcf64c06afcf992a1dcb4cea"
+          }
+        ],
+        "slow_cold": [
+          {
+            "lead_ms": 0.0,
+            "first_pcm_ms": 2492.2,
+            "file": "hinglish-slow_cold-1.wav",
+            "seconds": 16.8165,
+            "pcm_sha256": "68302cd60e29759ca90b9c889a74f27bf361b55a5e92f8790572187390ce7179"
+          },
+          {
+            "lead_ms": 0.0,
+            "first_pcm_ms": 2193.94,
+            "file": "hinglish-slow_cold-2.wav",
+            "seconds": 16.0967,
+            "pcm_sha256": "7cf8c89032226ba5b9b3cd04405bcb1f75c353e7cc9c2975dd620a1b0c6a05b4"
+          },
+          {
+            "lead_ms": 0.0,
+            "first_pcm_ms": 2599.6,
+            "file": "hinglish-slow_cold-3.wav",
+            "seconds": 16.4914,
+            "pcm_sha256": "c2741042ad76952792565c1bbb5d16b288bf9167be9712b29a5db83320326a54"
+          }
+        ]
+      },
+      "median": {
+        "cold": {
+          "first_pcm_ms": 2138.73,
+          "seconds": 14.2275
+        },
+        "warm": {
+          "first_pcm_ms": 1024.06,
+          "seconds": 14.599
+        },
+        "slow_cold": {
+          "first_pcm_ms": 2492.2,
+          "seconds": 16.4914
+        }
+      }
+    }
+  },
+  "hinglish_phrases": {
+    "fd": {
+      "text": "18 mahine ki FD?",
+      "public_hint": "18 महीने ki FD?",
+      "pronunciation": "18 महीने की एफ डी?",
+      "before": "ʌʈʰˈaːɾəh mˈahaɪn ki ˈeːpʰ ɖˈi?",
+      "after": "ʌʈʰˈaːɾəh məhˈiːneː ki ˈeːpʰ ɖˈi?",
+      "normal": {
+        "lead_ms": 0.0,
+        "first_pcm_ms": 1369.36,
+        "file": "fd-normal.wav",
+        "seconds": 2.3711,
+        "pcm_sha256": "e619f6ab22c6a71d7f1a339a25f7691ebbb79e402e9020c6829a82e483132475"
+      },
+      "slow": {
+        "lead_ms": 0.0,
+        "first_pcm_ms": 1817.83,
+        "file": "fd-slow.wav",
+        "seconds": 2.7426,
+        "pcm_sha256": "7bcabe6cdff22297bbcc133d2c06a35d0eae56280d3869dc7cefd9a0f754372c"
+      }
+    },
+    "emi": {
+      "text": "Aapki EMI har mahine ₹9,164 hai.",
+      "public_hint": "Aapki EMI har महीने ₹9,164 hai.",
+      "pronunciation": "आपकी ई एम आई हर महीने 9164 रुपये है.",
+      "before": "ˌaːpkˌi ˈi ˈeːm ˈaːi hˈʌɾ mˈahaɪn nˈɔː hˈʌɟaːɾ ˈeːksˈɔː cˈɔ̃səʈʰ ɾˈʊpjˌeː hɛː.",
+      "after": "ˌaːpkˌi ˈi ˈeːm ˈaːi hˈʌɾ məhˈiːneː nˈɔː hˈʌɟaːɾ ˈeːksˈɔː cˈɔ̃səʈʰ ɾˈʊpjˌeː hɛː.",
+      "normal": {
+        "lead_ms": 0.0,
+        "first_pcm_ms": 1730.52,
+        "file": "emi-normal.wav",
+        "seconds": 4.9833,
+        "pcm_sha256": "8bb0acf3630d4e689ab61f76c9b67dffb4980a794eda6ee337b55cd1765e5e0f"
+      },
+      "slow": {
+        "lead_ms": 0.0,
+        "first_pcm_ms": 2023.07,
+        "file": "emi-slow.wav",
+        "seconds": 5.9237,
+        "pcm_sha256": "0e9dee6b2b7f6ccc0b45d6835be95f549d16390a7fdadb9fd0c37e2cb926b2a2"
+      }
+    }
+  }
+}
