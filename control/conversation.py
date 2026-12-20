@@ -145,6 +145,7 @@ class Conversation:
         self.account_label = None
         self.planned = False
         self.dispositions = []
+        self.voice = False
         self.items = []
         self.expected = ()
         self.current = None
@@ -317,6 +318,8 @@ class Conversation:
                 )
             ]
             self.unresolved = self.items.copy()
+            if self.voice:
+                return self.transfer("Cards", [], {}, urgent=True)
             handoff = self.transfer("Cards", [], {})
             notice = s.say(
                 "handoff",
@@ -1364,8 +1367,10 @@ class Conversation:
             return self.choice([], {})
         return self.transfer(matches[0], [], {})
 
-    def transfer(self, target, lines, sources):
-        self.direct = True
+    def transfer(self, target, lines, sources, *, urgent=False):
+        # A writer gap, an inferred team and a lost-card report are never
+        # consent. Keep this policy across verification and clarification.
+        self.direct = not self.voice
         self.choices = []
         topics = list(
             dict.fromkeys(i.topic for i in self.unresolved if i.team == target)
@@ -1379,7 +1384,29 @@ class Conversation:
                 for i in self.unresolved
             )
         )
-        if public_gap:
+        if self.voice:
+            message = {
+                "en": f"Would you like me to connect you to {target}?",
+                "hi": f"क्या मैं आपकी बात {target} की टीम से करवाऊँ?",
+                "hinglish": f"Kya main aapko {target} team se connect karoon?",
+            }
+            if urgent:
+                lines.append(
+                    {
+                        "en": "I can't block a credit card on this call. This needs urgent help.",
+                        "hi": "मैं इस कॉल पर क्रेडिट कार्ड ब्लॉक नहीं कर सकती। तुरंत मदद ज़रूरी है।",
+                        "hinglish": "Main is call par credit card block nahi kar sakti. Urgent help chahiye.",
+                    }[self.session.language]
+                )
+            elif public_gap:
+                lines.append(
+                    {
+                        "en": "I couldn't verify that detail.",
+                        "hi": "मैं इसकी पुष्टि नहीं कर सकती।",
+                        "hinglish": "Main iski pushti nahi kar sakti.",
+                    }[self.session.language]
+                )
+        elif public_gap:
             message = {
                 "en": f"I don't have that detail in the information I can check here. I'll pass your question to a specialist in {target}.",
                 "hi": f"यहाँ मैं जो जानकारी देख सकती हूँ, उसमें मुझे यह बात नहीं मिली। मैं आपका सवाल {target} के विशेषज्ञ को भेजती हूँ।",
@@ -1396,7 +1423,7 @@ class Conversation:
             # All unresolved topics are in the durable summary. Preserve
             # each topic's specialist separately from the recipient.
             item.specialist = item.team
-            item.outcome = "transfer_pending"
+            item.outcome = "offered" if self.voice else "transfer_pending"
             item.team = target
         return Reply(
             self.session.language,

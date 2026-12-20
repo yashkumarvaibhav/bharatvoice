@@ -18,10 +18,59 @@ from dialogue.amounts import DIGITS
 from dialogue.answers import Reply, say
 from dialogue.indic.adapter import Regional
 from dialogue.indic.render import localize
-from dialogue.languages import preference
+from dialogue.languages import preference, spoken_preference
 from dialogue.readback import Readback
 from dialogue.rewrite import private_query, public_question
 from dialogue.session import Session, redact
+
+# The ASR can mix digit words, scripts and punctuation within a single code.
+UNIT = r"(?:\d|" + "|".join(DIGITS) + r"|छः|char|che|chhah|sunya)"
+DIGIT_RUN = re.compile(rf"(?<!\w){UNIT}(?:[\s,.-]*{UNIT}){{3,}}(?!\w)")
+DECLINE = re.compile(r"(?:no|nope|nahi[n]?|नहीं|नही|मत)(?: thanks| thank you| ji| जी)?")
+SPOKEN_DECLINE = re.compile(
+    r"(?:(?:na|ना|जी नहीं|जी नही|नहीं|नही|nahin?)"
+    r"(?: धन्यवाद| शुक्रिया| shukriya)?|"
+    r"(?:no |please )?(?:don['’]?t|do not|never) (?:connect|transfer)(?: me)?|"
+    r"(?:नहीं |nahi )?(?:transfer|ट्रांसफर|ट्रांसफ़र) (?:mat karo|मत करो|मत कीजिए))"
+)
+PERSON = re.compile(
+    r"\b(?:agent|human|person|representative|specialist|executive|support team|insaan)\b"
+    r"|प्रतिनिधि|इंसान|सहायता टीम"
+)
+NEGATIVE = re.compile(r"\b(?:no|not|never|don['’]?t|nahin?|mat)\b|नहीं|नही|मत ")
+
+
+def declined(text):
+    words = re.sub(r"[\s.,?!।…]+", " ", text).strip()
+    return bool(
+        DECLINE.fullmatch(words)
+        or SPOKEN_DECLINE.fullmatch(words)
+        or (PERSON.search(words) and NEGATIVE.search(words))
+    )
+
+
+def sensitive_speech(text):
+    """Check mixed/spaced runs before number readback, after offered choices."""
+    value = redact(text)
+    if not value:
+        return bool(text.strip())
+    for match in DIGIT_RUN.finditer(value):
+        # redact already checked longer runs and adjacent monetary labels.
+        if re.fullmatch(r"\d{1,3}(?:,\d{2})*,\d{3}|\d{5,}", match[0]):
+            continue
+        if re.fullmatch(r"\d{4}", match[0]) and (
+            re.search(
+                r"(?:ending(?: in)?|last four|आखिरी|अंतिम चार|₹|rupees?|inr|rs\.?) *$",
+                value[: match.start()],
+            )
+            or re.match(
+                r" *(?:वाले (?:डेबिट कार्ड|खाते)|rupees?|रुपये?|lakh|crore)",
+                value[match.end() :],
+            )
+        ):
+            continue
+        return True
+    return False
 
 
 class Stale(ValueError):
@@ -250,9 +299,31 @@ class LocalCall:
                 or self.phase in {"verify", "confirm"}
             ):
                 raise Stale
+            self.plan.voice = True
             text = self.choice_input(text)
+            if sensitive_speech(text):
+                text = "[redacted]"
             if reply := self.preference_reply(text):
                 return reply
+            if self.session.language not in REGIONAL and (
+                language := spoken_preference(text)
+            ):
+                self.first_words = False
+                self.session.detected = None
+                self.session.language = language
+                reply = self.session.say(
+                    "language",
+                    "Let's continue in English.",
+                    "हिंदी में बात करते हैं।",
+                    "Hinglish mein baat karte hain.",
+                )
+                # Preserve an outstanding choice or read context, but a language
+                # acknowledgement is never an invitation to accept an old offer.
+                phase = self.phase
+                view = self.view(self.observe(reply), include_plan=False)
+                if phase in {"clarify", "read"}:
+                    self.phase = phase
+                return view
             explicit = self.select_language(text)
             if self.session.language in REGIONAL:
                 return self.regional.step(
@@ -266,6 +337,11 @@ class LocalCall:
                     explicit=explicit,
                 )
             self.regional.language = None
+            if text == "[redacted]" and not self.session.uncertain:
+                self.numbers.pending = None
+                self.plan.reset()
+                self.plan.state.held.clear()
+                return self.view(self.observe(self.session.turn(text)))
             value, clarification = self.numbers.hear(
                 text, self.session.language, confidence
             )
@@ -309,20 +385,23 @@ class LocalCall:
         if (
             action == "turn"
             and not self.session.return_offered
-            and (self.handoff.offer or self.plan.choices)
+            and self.phase not in {"confirm", "verify"}
+            and (
+                self.handoff.offer
+                or self.plan.choices
+                or self.plan.voice
+                and PERSON.search(redact(value))
+            )
         ):
             answer = redact(value).strip(" .,!?।")
-            if re.fullmatch(
+            if (self.handoff.offer or self.plan.choices) and re.fullmatch(
                 r"(?:yes|please do|sure|ok(?:ay)?|haan?|han|हाँ|हां|जी हाँ|जी हां)(?: please| ji| जी)?",
                 answer,
             ):
                 if self.plan.choices:
                     return self.view(self.plan.choice([], {}))
                 action = "accept"
-            elif re.fullmatch(
-                r"(?:no|nope|nahi[n]?|नहीं|नही|मत)(?: thanks| thank you| ji| जी)?",
-                answer,
-            ):
+            elif declined(answer):
                 for item in self.plan.unresolved:
                     item.outcome = "failed"
                     item.failure = "declined"
@@ -335,6 +414,7 @@ class LocalCall:
                 )
                 response = self.view(self.observe(reply))
                 self.plan.reset()
+                self.plan.state.held.clear()
                 return response
         if action == "retry" and self.phase == "answer" and self.pending_offer:
             self.handoff.offer = self.pending_offer

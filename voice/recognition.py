@@ -6,6 +6,7 @@ import unicodedata
 
 from app.languages import AGAIN, HELP, LANGUAGES, SCRIPTS
 from app.languages import code as normal_code
+from dialogue.languages import spoken_preference
 
 RETRY = {
     **AGAIN,
@@ -64,7 +65,7 @@ def retry_reason(final, voiced_frames):
     ).split()
     if not any(c.isalnum() for c in text) or all(FILLER.fullmatch(w) for w in words):
         return "noise"
-    if " ".join(words) in SHORT:
+    if " ".join(words) in SHORT or spoken_preference(text):
         return None
     # All three modes accept code switching, Roman Hindi and banking terms.
     if unsupported(final.language) or any(

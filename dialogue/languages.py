@@ -44,3 +44,29 @@ def preference(text, current, detected, first):
         if regional := script_language(q):
             return regional, False
     return current, False
+
+
+# A language-only reply is a preference, even with an ASR sentence terminator.
+# Match the whole utterance so a simultaneous request still reaches dialogue.
+SPOKEN_NAMES = {
+    "english": "en",
+    "अंग्रेजी": "en",
+    "अंग्रेज़ी": "en",
+    "इंग्लिश": "en",
+    "hindi": "hi",
+    "हिंदी": "hi",
+    "हिन्दी": "hi",
+    "hinglish": "hinglish",
+    "हिंग्लिश": "hinglish",
+}
+
+
+def spoken_preference(text):
+    words = re.sub(r"[\s.,!?।॥…:;，？！]+", " ", text.casefold()).strip()
+    if match := re.fullmatch(
+        r"(?:(?:please|switch to|speak|in|जी|हाँ|जी हाँ) )?"
+        r"(\S+)(?: (?:please|ji|जी|में|में बोलिए|में बात करें|mein|mein bolo))?",
+        words,
+    ):
+        return SPOKEN_NAMES.get(match[1])
+    return None
