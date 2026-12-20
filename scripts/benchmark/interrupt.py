@@ -225,7 +225,8 @@ async def play(db, entry, row, paid, tts, dialogue="rules"):
     asr = routing.RoutedRecogniser(tts.routes) if paid else Scripted()
     product = dialogue == "product"
     if product:
-        call = open_call(token_bytes(32), lookup_key(mobile_for(db, entry)))
+        identity = lookup_key(mobile_for(db, entry)) if entry is not None else None
+        call = open_call(token_bytes(32), identity)
         db = call.control.conn
         call.session.language = lang
     else:

@@ -25,8 +25,10 @@ services:
       KEYPAD_KEY: ${KEYPAD_KEY:?set KEYPAD_KEY}
     volumes:
       - socket:/var/run/postgresql
+      - state:/state
     ports:
       - "127.0.0.1:8000:8000"
 volumes:
   dbdata:
+  state:
   socket:
