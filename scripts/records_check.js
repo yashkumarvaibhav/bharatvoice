@@ -1,5 +1,6 @@
 // Real Chrome and the authenticated loopback SIMULATED viewer.
 const assert = require('node:assert/strict')
+const fs = require('node:fs')
 
 async function choose(page, number) {
   const label = 'Customer '+String(number).padStart(3,'0')
@@ -8,14 +9,65 @@ async function choose(page, number) {
   await page.locator('#results button').filter({hasText:label}).click()
 }
 
-async function openRecords(browser,url,width,shot) {
-  const page = await browser.newPage({
-    viewport:{width,height:900},httpCredentials:{username:'admin',password:process.env.BV_ADMIN_KEY}
-  })
-  page.setDefaultTimeout(9000)
-  const loading = page.waitForResponse(r=>r.url().endsWith('/records/1') && r.ok())
-  await page.goto(url)
+async function signIn(page,url,capture=false) {
+  const response = await page.goto(url)
+  const base = new URL('/admin/',url).href
+  assert.equal(page.url(),base)
+  assert.equal(response.status(),200)
+  assert.equal(response.headers()['cache-control'],'no-store')
+  assert.ok(response.headers()['content-security-policy'].includes("frame-ancestors 'none'"))
+  assert.equal(response.headers()['www-authenticate'],undefined)
+  await page.getByRole('heading',{name:'Bank records'}).waitFor()
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
+    [...document.querySelectorAll('input')].every(input=>!input.value)))
+  assert.equal(await page.getAttribute('#password','type'),'password')
+  if (capture && process.env.CAPTURE) {
+    const dir = 'docs/reports/13c-screens/'+page.viewportSize().width
+    fs.mkdirSync(dir,{recursive:true})
+    await page.screenshot({path:dir+'/sign-in.jpg',quality:92,fullPage:true})
+  }
+  for (const path of ['customers','records/1']) {
+    const denied = await page.evaluate(async path=>{
+      const r = await fetch(path)
+      return [r.status,r.headers.has('www-authenticate')]
+    },path)
+    assert.deepEqual(denied,[401,false])
+  }
+  await page.fill('#user','admin')
+  await page.fill('#password','wrong')
+  await page.click('button[type=submit]')
+  await page.getByRole('alert').getByText(/Incorrect/).waitFor()
+  assert.ok(await page.evaluate(()=>!document.querySelector('#password').value))
+  assert.equal(page.url(),base)
+  const loading = page.waitForResponse(r=>r.url()===base+'records/1' && r.ok())
+  await page.fill('#password',process.env.BV_ADMIN_KEY)
+  await page.press('#password','Enter')
   const data = await (await loading).json()
+  await page.locator('#records').waitFor()
+  const cookies = await page.context().cookies()
+  assert.ok(cookies.some(c=>c.httpOnly && c.secure && c.sameSite==='Strict' && c.path==='/admin/'))
+  assert.equal((await page.context().cookies(new URL('/call',base).href)).length,0)
+  await page.reload()
+  await page.locator('#records').waitFor()
+  assert.ok(await page.evaluate(()=>!document.cookie && !localStorage.length && !sessionStorage.length))
+  assert.equal(page.url(),base)
+  return data
+}
+
+async function signOut(page) {
+  await page.getByRole('button',{name:'Sign out'}).click()
+  await page.locator('#password').waitFor()
+  assert.equal(await page.locator('#records').count(),0)
+  for (const path of ['customers','records/1']) {
+    assert.equal(await page.evaluate(async path=>(await fetch(path)).status,path),401)
+  }
+  assert.equal((await page.context().cookies()).length,0)
+}
+
+async function openRecords(browser,url,width,shot) {
+  const page = await browser.newPage({viewport:{width,height:900}})
+  page.setDefaultTimeout(9000)
+  const data = await signIn(page,url)
   await page.locator('article').getByText('Temporarily blocked',{exact:true}).waitFor()
   await shot(page,width,'04-block')
 
@@ -137,6 +189,7 @@ async function checkRefresh(page,number,width,shot) {
   await page.locator('#records').waitFor()
   assert.ok((await page.textContent('h1')).startsWith('Customer 100'))
   assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0)
+  await signOut(page)
   await page.close()
 }
-module.exports = {openRecords,choose,checkRefresh}
+module.exports = {signIn,signOut,openRecords,choose,checkRefresh}

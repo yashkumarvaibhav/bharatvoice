@@ -315,13 +315,51 @@ def test_public_admin_mount(public_app, monkeypatch, simulation):
     monkeypatch.setenv("BV_ADMIN_KEY", key)
     monkeypatch.setenv("DATABASE_URL", simulation[0])
     client = public_app()
-    for path in ("", "admin.js", "admin.css", "customers", "records/12"):
-        url = "/admin/" + path
-        denied = client.get(url)
-        assert denied.status_code == 401
-        assert denied.headers["www-authenticate"].startswith("Basic ")
-        assert client.get(url, auth=("admin", "wrong")).status_code == 401
-    client.auth = ("admin", key)
+    from app import admin
+
+    origin = {"Origin": str(client.base_url).rstrip("/")}
+
+    def login(user="admin", password=key, headers=origin):
+        return client.post(
+            "/admin/login", json={"user": user, "password": password}, headers=headers
+        )
+
+    def locked():
+        home = client.get("/admin/")
+        assert home.status_code == 200 and 'type="password"' in home.text
+        assert "Customer 001" not in home.text
+        for path in ("admin.js", "customers", "records/12", "records/invalid"):
+            denied = client.get("/admin/" + path)
+            assert denied.status_code == 401
+            assert "www-authenticate" not in denied.headers
+            assert denied.headers["cache-control"] == "no-store"
+            assert "frame-ancestors 'none'" in denied.headers["content-security-policy"]
+
+    locked()
+    assert client.get("/admin/customers", auth=("admin", key)).status_code == 401
+    assert login(headers={}).status_code == 403
+    assert login(headers={"Origin": "https://example.org"}).status_code == 403
+    assert client.post("/admin/login", headers=origin, content="bad").status_code == 403
+    assert login(password="wrong").status_code == login(user="wrong").status_code == 401
+    assert login(password={"bad": True}).status_code == 401
+    locked()
+    result = login()
+    assert result.status_code == 204 and not result.content
+    assert result.headers["cache-control"] == "no-store"
+    cookie = result.headers["set-cookie"].lower()
+    assert all(
+        flag in cookie
+        for flag in (
+            "secure",
+            "httponly",
+            "samesite=strict",
+            "path=/admin/",
+            "max-age=600",
+        )
+    )
+    assert key not in cookie
+    assert "cookie" not in client.build_request("GET", "/call").headers
+    assert "cookie" not in client.build_request("GET", "/administer").headers
     home = client.get("/admin/")
     assert home.status_code == 200
     assert home.headers["cache-control"] == "no-store"
@@ -334,5 +372,20 @@ def test_public_admin_mount(public_app, monkeypatch, simulation):
     assert client.get("/admin/customers").json()["customers"][11]["number"] == 12
     assert client.get("/admin/records/12").json()["number"] == 12
     assert client.get("/admin/", headers={"Host": "example.org"}).status_code == 400
+    saved = client.cookies.get(admin.COOKIE)
+    assert client.post("/admin/logout", json={}).status_code == 403
+    assert client.post("/admin/logout", headers=origin, json={}).status_code == 204
+    assert admin.COOKIE not in client.cookies
+    locked()
+    client.cookies.set(admin.COOKIE, saved, path="/admin/")
+    locked()
+    client.cookies.clear()
+    assert login().status_code == 204
+    now = admin.monotonic()
+    monkeypatch.setattr(admin, "monotonic", lambda: now + admin.TTL + 1)
+    locked()
+    assert login().status_code == 204
+    monkeypatch.setenv("BV_ADMIN_KEY", secrets.token_urlsafe(32))
+    locked()
     monkeypatch.delenv("BV_ADMIN_KEY")
     assert client.get("/admin/").status_code == 503

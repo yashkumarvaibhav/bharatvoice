@@ -42,9 +42,11 @@ test "$(curl -sS --retry 10 --retry-connrefused -o /dev/null -w '%{redirect_url}
 docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt "$tmp/ca.crt"
 curl --cacert "$tmp/ca.crt" -fsS "$DEMO_ORIGINS/healthz" | grep -q SIMULATED
 test "$(curl --cacert "$tmp/ca.crt" -sS -o /dev/null -w '%{redirect_url}' "$DEMO_ORIGINS/admin")" = "$DEMO_ORIGINS/admin/"
-for path in admin/ admin/admin.css admin/admin.js admin/customers admin/records/12; do
+for path in admin/ admin/admin.css admin/login.js; do
+  curl --cacert "$tmp/ca.crt" -fsS -o /dev/null "$DEMO_ORIGINS/$path"
+done
+for path in admin/admin.js admin/customers admin/records/12; do
   test "$(curl --cacert "$tmp/ca.crt" -sS -o /dev/null -w '%{http_code}' "$DEMO_ORIGINS/$path")" = 401
-  printf 'user = "admin:%s"\n' "$BV_ADMIN_KEY" | curl --config - --cacert "$tmp/ca.crt" -fsS -o /dev/null "$DEMO_ORIGINS/$path"
 done
 for path in admin.js admin.css customers records/1 web/admin.html web/admin.js console console.html console.js web/console.html web/console.js queue internal/calls/demo/keypad docs openapi.json; do
   test "$(curl --cacert "$tmp/ca.crt" -sS -o /dev/null -w '%{http_code}' "$DEMO_ORIGINS/$path")" = 404

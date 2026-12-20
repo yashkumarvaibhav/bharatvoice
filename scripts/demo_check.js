@@ -3,6 +3,7 @@ const {chromium} = require('playwright-core')
 const fs = require('node:fs')
 const assert = require('node:assert/strict')
 const otp = require('./otp_check')
+const records = require('./records_check')
 const {installMic} = require('../tests/voice-fixture')
 const fixtures = JSON.parse(fs.readFileSync(0,'utf8'))
 let digits, mobile
@@ -60,6 +61,12 @@ async function verify(p,operator=false) {
 
 async function check(browser,width) {
   ;({mobile,code:digits}=fixtures.shift())
+  if ([390,1440].includes(width)) {
+    const admin = await page(browser,width)
+    await records.signIn(admin,origin+'/admin',true)
+    await records.signOut(admin)
+    await admin.close()
+  }
   const p = await page(browser,width)
   const response = await p.goto(origin)
   assert.equal(response.status(),200)
@@ -151,6 +158,6 @@ async function check(browser,width) {
     for (const width of widths) await check(browser,width)
   } finally { await browser.close() }
 })().catch(e=>{
-  console.error(e.message.replaceAll(code,'REDACTED').replaceAll(digits,'REDACTED').replaceAll(mobile,'REDACTED'))
+  console.error(e.message.replaceAll(process.env.BV_ADMIN_KEY,'REDACTED').replaceAll(code,'REDACTED').replaceAll(digits,'REDACTED').replaceAll(mobile,'REDACTED'))
   process.exitCode=1
 })

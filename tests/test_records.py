@@ -165,6 +165,8 @@ def test_records_reject_mutation_and_wrong_role(records, monkeypatch):  # noqa: 
     for path in ("/customers", "/records/1"):
         for method in ("POST", "PUT", "PATCH", "DELETE"):
             assert records.request(method, path).status_code == 405
+    records.cookies.clear()
+    for path in ("/customers", "/records/1"):
         assert (
             records.get(path, auth=("admin", "ordinary-invitation")).status_code == 401
         )

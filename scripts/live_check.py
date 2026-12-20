@@ -11,6 +11,8 @@ import time
 from pathlib import Path
 
 import uvicorn
+from starlette.applications import Starlette
+from starlette.routing import Mount
 
 from app import admin, live
 from control.local import LocalCall
@@ -63,7 +65,7 @@ def run():
     os.environ["BV_ADMIN_KEY"] = secrets.token_urlsafe(32)
     with (
         sandbox() as (db, demo),
-        console(admin.app) as records,
+        console(Starlette(routes=[Mount("/admin", app=admin.app)])) as records,
         socket.socket() as sock,
     ):
         # The mock's admin example uses customer 001 after a confirmed block.
@@ -88,7 +90,12 @@ def run():
                 time.sleep(0.02)
             callers = fixtures(db, demo)
             child = subprocess.run(
-                ["node", "scripts/live_check.js", str(sock.getsockname()[1]), records],
+                [
+                    "node",
+                    "scripts/live_check.js",
+                    str(sock.getsockname()[1]),
+                    records + "admin/",
+                ],
                 input=json.dumps(callers),
                 capture_output=True,
                 check=False,

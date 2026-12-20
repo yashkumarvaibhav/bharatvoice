@@ -258,14 +258,21 @@ def test_concurrent_owners(phone, db, simulation):
 def records(monkeypatch, phone):
     key = secrets.token_urlsafe(32)
     monkeypatch.setenv("BV_ADMIN_KEY", key)
-    with TestClient(admin.app, base_url="http://localhost") as client:
-        client.auth = ("admin", key)
+    with TestClient(
+        admin.app, base_url="https://localhost/admin/", root_path="/admin"
+    ) as client:
+        result = client.post(
+            "login",
+            headers={"Origin": "https://localhost"},
+            json={"user": "admin", "password": key},
+        )
+        assert result.status_code == 204
         yield client
 
 
 def test_admin_is_separate_and_read_only(records, db, monkeypatch):
     with TestClient(admin.app, base_url="http://localhost") as anonymous:
-        for path in ("/", "/admin.css", "/admin.js", "/records/1", "/customers"):
+        for path in ("/admin.js", "/records/1", "/customers"):
             assert anonymous.get(path).status_code == 401
             assert (
                 anonymous.get(path, auth=("admin", secrets.token_hex(32))).status_code

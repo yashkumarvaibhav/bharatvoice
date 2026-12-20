@@ -166,7 +166,35 @@ function stale() {
   $('footer').classList.add('stale')
   statusLine.textContent = lastCheck ? 'Stale data · Last checked at '+lastTime+' IST' : 'Database unavailable'
 }
+let locked = false
+function lockViewer() {
+  locked = true
+  clearRecord()
+  finder.close()
+  clearDirectory()
+  $('main').hidden = true
+}
+function signIn() {
+  lockViewer()
+  location.replace('./')
+}
+$('#logout').onclick = async () => {
+  lockViewer()
+  $('#logout').disabled = true
+  try {
+    const response = await fetch('logout',{
+      method:'POST',headers:{'Content-Type':'application/json'},body:'{}',
+      cache:'no-store',redirect:'error',signal:AbortSignal.timeout(8000)
+    })
+    if (response.status !== 204) throw Error()
+    location.replace('./')
+  } catch {
+    $('#logout').disabled = false
+    $('#logout').textContent = 'Retry sign out'
+  }
+}
 async function refresh() {
+  if (locked) return
   request?.abort()
   const controller = request = new AbortController()
   const timeout = setTimeout(()=>controller.abort(),4500)
@@ -174,10 +202,7 @@ async function refresh() {
     const response = await fetch('records/'+selected,{signal:controller.signal,cache:'no-store'})
     if (request !== controller) return
     if (response.status===401 || response.status===403) {
-      clearRecord()
-      finder.close()
-      statusLine.textContent = 'Admin sign-in required.'
-      return
+      return signIn()
     }
     if (!response.ok) throw Error()
     const data = await response.json()
@@ -216,8 +241,7 @@ $('#find').onclick = async () => {
     const response = await fetch('customers',{signal:controller.signal,cache:'no-store'})
     if (controller !== searchRequest) return
     if (response.status===401 || response.status===403) {
-      clearRecord()
-      statusLine.textContent = 'Admin sign-in required.'
+      return signIn()
     }
     if (!response.ok) throw Error()
     const data = await response.json()
@@ -230,20 +254,22 @@ $('#find').onclick = async () => {
 }
 query.oninput = search
 $('#close').onclick = () => finder.close()
-finder.onclose = () => {
+function clearDirectory() {
   searchRequest?.abort()
   searchRequest = null
   directory = []
   query.value = ''
+  $('#matches').textContent = ''
   $('#results').replaceChildren()
 }
+finder.onclose = clearDirectory
 $('#refresh').onclick = refresh
 function poll() {
   if (lastCheck && Date.now()-lastCheck>10000) stale()
   refresh()
 }
 document.addEventListener('visibilitychange',()=>{ if (!document.hidden) poll() })
-window.addEventListener('pagehide',()=>{ finder.close(); clearRecord() })
-window.addEventListener('pageshow',event=>{ if (event.persisted) refresh() })
+window.addEventListener('pagehide',lockViewer)
+window.addEventListener('pageshow',event=>{ if (event.persisted) location.reload() })
 setInterval(poll,5000)
 refresh()
