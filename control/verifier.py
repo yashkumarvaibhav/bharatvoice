@@ -20,34 +20,85 @@ def _digest(code, salt):
     return hashlib.scrypt(code.encode(), salt=salt, n=2**14, r=8, p=1)
 
 
-def provision(cur, cifs, rotate=False):
-    """Called within seed transaction. Discard plaintext outside the five demo rows."""
-    existing = dict(cur.execute("SELECT cif,customer_id FROM keypad_credential"))
-    demo = []
-    for index, cif in enumerate(cifs):
-        if cif in existing and not (rotate and index < 5):
-            continue
-        customer = existing.get(cif, uuid4())
-        salt = secrets.token_bytes(16)
-        code = f"{secrets.randbelow(10**8):08}"
-        cur.execute(
-            """INSERT INTO keypad_credential(customer_id,cif,salt,digest)
-               VALUES (%s,%s,%s,%s) ON CONFLICT(cif) DO UPDATE SET
-               salt=excluded.salt,digest=excluded.digest,failures=0,locked_until=NULL""",
-            (customer, cif, salt, _digest(code, salt)),
+def provision(cur, cifs, rotate=False, *, previous=DEMO_FILE):
+    """SIMULATED operator export in workbook order. Never reset a lock on seed."""
+    cur.execute("LOCK TABLE keypad_credential IN SHARE ROW EXCLUSIVE MODE")
+    existing = {
+        cif: (customer, salt, digest, issued)
+        for cif, customer, salt, digest, issued in cur.execute(
+            "SELECT cif,customer_id,salt,digest,issued FROM keypad_credential"
         )
-        if index < 5:
-            cur.execute("DELETE FROM verified_call WHERE customer_id=%s", (customer,))
-            demo.append({"customer_id": str(customer), "code": code})
+    }
+    if not rotate and all(cif in existing and existing[cif][3] for cif in cifs):
+        return []
+
+    # Pre-12d only the first five codes were issued. Verify the operator
+    # copy against this database before retaining any of its entries.
+    kept = {}
+    if existing and not rotate:
+        try:
+            records = json.loads(previous.read_text())
+            for row in records:
+                code = row["code"]
+                if not (len(code) == 8 and code.isascii() and code.isdigit()):
+                    raise ValueError
+                kept[row["customer_id"]] = code
+            if len(set(kept.values())) != len(records):
+                raise ValueError
+            for i, cif in enumerate(cifs):
+                if cif not in existing:
+                    continue
+                customer, salt, digest, issued = existing[cif]
+                if (
+                    i < 5 or issued or str(customer) in kept
+                ) and not hmac.compare_digest(
+                    _digest(kept[str(customer)], salt), digest
+                ):
+                    raise ValueError
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            raise ValueError(
+                "SIMULATED upgrade requires the matching private operator file"
+            ) from None
+
+    used = set(kept.values())
+    demo = []
+    for cif in cifs:
+        customer = existing[cif][0] if cif in existing else uuid4()
+        code = kept.get(str(customer))
+        if code:
+            cur.execute(
+                "UPDATE keypad_credential SET issued=true WHERE customer_id=%s",
+                (customer,),
+            )
+        else:
+            while True:
+                code = f"{secrets.randbelow(10**8):08}"
+                if code not in used:
+                    break
+            used.add(code)
+            salt = secrets.token_bytes(16)
+            cur.execute(
+                """INSERT INTO keypad_credential(customer_id,cif,salt,digest,issued)
+                   VALUES (%s,%s,%s,%s,true) ON CONFLICT(cif) DO UPDATE SET
+                   salt=excluded.salt,digest=excluded.digest,issued=true""",
+                (customer, cif, salt, _digest(code, salt)),
+            )
+            if cif in existing:
+                cur.execute(
+                    "DELETE FROM verified_call WHERE customer_id=%s", (customer,)
+                )
+        demo.append({"customer_id": str(customer), "code": code})
     return demo
 
 
 def save_demo(demo, path=DEMO_FILE):
-    if len(demo) == 5:
+    if demo:
         with tempfile.NamedTemporaryFile(
             "w", dir=path.parent, prefix=".demo-codes-", delete=False
         ) as f:
             json.dump(demo, f, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
         os.replace(f.name, path)
 
 

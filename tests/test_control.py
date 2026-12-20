@@ -211,7 +211,7 @@ def test_missing_receipt_and_unavailable_status(verified, db, monkeypatch):
     def outage(*args):
         raise TimeoutError
 
-    monkeypatch.setattr(writes, "apply", lambda *_: None)
+    monkeypatch.setattr(writes, "apply", lambda *_, **kwargs: None)
     monkeypatch.setattr(writes, "reconcile", outage)
     assert verified.confirm(verified.prepare()).code == "PENDING"
     assert ("error", "RECONCILIATION_ERROR") in events(db, verified)

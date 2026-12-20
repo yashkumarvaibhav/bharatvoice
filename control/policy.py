@@ -79,11 +79,11 @@ class Control:
     def _consume(self, call, *, invalidate=False):
         row = self.conn.execute(
             """DELETE FROM pending_action WHERE call_id=%s
-            RETURNING customer_id,request_id,action,last4,expires_at<=clock_timestamp()""",
+            RETURNING customer_id,request_id,action,last4,expires_at<=clock_timestamp(),revision""",
             (call,),
         ).fetchone()
         if row:
-            _, request, action, label, expired = row
+            _, request, action, label, expired, _ = row
             if expired or invalidate:
                 self._audit(
                     call,
@@ -187,8 +187,12 @@ class Control:
         request = uuid4()
         expires = self.conn.execute(
             """INSERT INTO pending_action
-            VALUES (%s,%s,%s,%s,%s,clock_timestamp()+%s) RETURNING expires_at""",
-            (call, p.customer_id, request, p.action, label, CONFIRM_TTL),
+            (call_id,customer_id,request_id,action,last4,expires_at,revision)
+            SELECT %s,customer_id,%s,%s,last4,clock_timestamp()+%s,revision
+            FROM card_controls JOIN debit_card USING(card_id)
+            JOIN keypad_credential USING(cif) WHERE customer_id=%s AND last4=%s
+            RETURNING expires_at""",
+            (call, request, p.action, CONFIRM_TTL, p.customer_id, label),
         ).fetchone()[0]
         self._audit(call, "confirmation_issued", p.action, request, label)
         return result(
@@ -200,6 +204,22 @@ class Control:
         )
 
     def confirm(self, event: Confirmation, signature: str | None = None) -> Decision:
+        # An outer transaction would make a successful savepoint look like
+        # a verified commit. The confirmation must own the transaction.
+        if self.conn.info.transaction_status != psycopg.pq.TransactionStatus.IDLE:
+            return result("PENDING")
+        try:
+            return self._confirm(event, signature)
+        except psycopg.Error:
+            # COMMIT may have lost its reply. Never retry the write.
+            if not self.conn.closed:
+                try:
+                    return self._recover(event, "WRITE_ERROR")
+                except psycopg.Error:
+                    pass
+            return result("PENDING", request_id=event.request_id)
+
+    def _confirm(self, event, signature):
         call = event.call_id
         with self._serial(call):
             row = self._consume(call)
@@ -230,7 +250,7 @@ class Control:
                     raise TimeoutError
                 if self.fault == "fail":
                     raise RuntimeError
-                response = writes.apply(self.conn, event)
+                response = writes.apply(self.conn, event, expected_revision=row[5])
                 if not isinstance(response, Decision):
                     raise TypeError("missing write result")
                 if response.code == "APPLIED":
@@ -258,6 +278,12 @@ class Control:
     def _recover(self, event, failure):
         call = event.call_id
         with self._serial(call):
+            # A failed COMMIT also rolled back consumption. Invalidate only
+            # this request, never a later replacement on the same call.
+            self.conn.execute(
+                "DELETE FROM pending_action WHERE call_id=%s AND request_id=%s",
+                (call, event.request_id),
+            )
             self._audit(call, "bank_result", failure, event.request_id)
             self._audit(call, "error", failure, event.request_id)
             self._audit(call, "bank_call", "RECONCILE", event.request_id)
@@ -276,31 +302,3 @@ class Control:
                     **status.fields,
                 ),
             )
-
-
-def demo_customer(conn):
-    """Install a SIMULATED customer copy for this socket's dedicated connection.
-
-    PostgreSQL resolves these temporary tables before the persistent relations.
-    They disappear even on process death. Never pool or reuse this connection.
-    """
-    with conn.transaction():
-        conn.execute("""
-            CREATE TEMP TABLE demo_identity (LIKE keypad_credential INCLUDING ALL);
-            INSERT INTO demo_identity (customer_id,cif,salt,digest)
-                SELECT gen_random_uuid(),cif,salt,digest FROM keypad_credential
-                ORDER BY cif LIMIT 1;
-            ALTER TABLE demo_identity RENAME TO keypad_credential;
-            CREATE TEMP TABLE verified_call (LIKE verified_call INCLUDING ALL);
-            CREATE TEMP TABLE pending_action (LIKE pending_action INCLUDING ALL);
-            ALTER TABLE pending_action ADD FOREIGN KEY (call_id)
-                REFERENCES verified_call ON DELETE CASCADE;
-            CREATE TEMP TABLE card_controls (LIKE card_controls INCLUDING ALL);
-            INSERT INTO card_controls(card_id,ecom,pos,atm)
-                SELECT card_id,true,true,true FROM debit_card
-                JOIN keypad_credential USING(cif);
-        """)
-        (customer,) = conn.execute(
-            "SELECT customer_id FROM keypad_credential"
-        ).fetchone()
-    return customer

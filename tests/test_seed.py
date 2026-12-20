@@ -68,7 +68,7 @@ def test_reseed():
         schema = "seed_" + uuid4().hex
         conn.execute(f"CREATE SCHEMA {schema}")
         conn.execute(f"SET LOCAL search_path TO {schema}")
-        assert len(seed(conn)) == 5
+        assert len(seed(conn)) == 100
         conn.execute("UPDATE card_controls SET block_state='TEMPORARY', ecom=false")
         assert seed(conn) == []
         assert conn.execute(
@@ -108,7 +108,7 @@ def test_rotation_and_private_file(simulation, db, tmp_path):
         rotated = seed(db, rotate=True)
         save_demo(rotated, path)
         assert path.stat().st_mode & 0o777 == 0o600
-        assert len(json.loads(path.read_text())) == 5
+        assert len(json.loads(path.read_text())) == 100
         changed = {
             str(customer)
             for customer, digest in db.execute(

@@ -121,3 +121,10 @@ CREATE OR REPLACE VIEW journey_report AS
  sum(clarifications)::bigint AS clarifications,
  NULL::numeric AS median_audio_ms
  FROM journey GROUP BY language,reason;
+
+-- SIMULATED 12d. Old receipts may describe connection-local controls.
+-- Only the durable writer can attest to the new provenance.
+ALTER TABLE card_write ADD COLUMN IF NOT EXISTS durable boolean NOT NULL DEFAULT false;
+ALTER TABLE keypad_credential ADD COLUMN IF NOT EXISTS issued boolean NOT NULL DEFAULT false;
+ALTER TABLE card_controls ADD COLUMN IF NOT EXISTS revision bigint NOT NULL DEFAULT 0;
+ALTER TABLE pending_action ADD COLUMN IF NOT EXISTS revision bigint;

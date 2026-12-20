@@ -9,7 +9,7 @@ from pathlib import Path
 import openpyxl
 import psycopg
 
-from control.verifier import provision, save_demo
+from control.verifier import DEMO_FILE, provision, save_demo
 
 ROOT = Path(__file__).resolve().parents[1]
 BOOK = ROOT / "data/organiser/Inbound_Voice_Agent_Dummy_Data.xlsx"
@@ -183,7 +183,7 @@ def validate(book):
     return products, customers, accounts, cards, txns
 
 
-def seed(conn, path=BOOK, *, rotate=False):
+def seed(conn, path=BOOK, *, rotate=False, previous=DEMO_FILE):
     products, customers, accounts, cards, txns = validate(
         openpyxl.load_workbook(path, data_only=True)
     )
@@ -212,7 +212,7 @@ def seed(conn, path=BOOK, *, rotate=False):
             "SELECT count(DISTINCT cif) FROM debit_product_candidates JOIN card_controls USING(card_id) JOIN debit_card USING(card_id)"
         )
         check(cur.fetchone()[0] == len(cards), "mapped controls")
-        return provision(cur, [r[0] for r in customers], rotate)
+        return provision(cur, [r[0] for r in customers], rotate, previous=previous)
 
 
 if __name__ == "__main__":
@@ -222,9 +222,13 @@ if __name__ == "__main__":
     try:
         with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
             demo = seed(conn, rotate=args.rotate_demo)
-        save_demo(demo)
-    except psycopg.Error:
+            # Stage before commit so a file error cannot strand new credentials.
+            staging = DEMO_FILE.with_suffix(".pending")
+            save_demo(demo, staging)
+        if demo:
+            staging.replace(DEMO_FILE)
+    except (psycopg.Error, OSError, ValueError):
         raise SystemExit(
-            "SIMULATED bank seed failed. Check database and schema."
+            "SIMULATED bank seed failed. Check database, workbook and private operator file."
         ) from None
     print("SIMULATED bank seeded")
