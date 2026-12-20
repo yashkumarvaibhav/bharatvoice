@@ -360,7 +360,8 @@ def personal_read(q, plan):
             r"(?:all|both) (?:my )?(?:savings? )?accounts|(?:सभी|दोनों) खात", q
         )
     ):
-        slot, ending = plan.slot, plan.account_label
+        slot = plan.slot
+        ending = None if slot else plan.account_label
     request = lookup(q, plan.session.today, slot, ending)
     # Leave plain contextual reads with the existing account reference resolver.
     if (

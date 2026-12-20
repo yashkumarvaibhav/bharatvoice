@@ -382,3 +382,31 @@ def test_ambiguous_filters(filter_text):
         ).intent
         == "history_details"
     )
+
+
+def test_balance_slot_to_history_then_new_ending(phone, db, postings):  # noqa: F811
+    with phone(mobile_for(db, postings)) as call:
+        assert turn(call, "My second savings account balance")["kind"] == "verify"
+        assert "0002" in verify(call, postings)["text"]
+        assert_history(
+            turn(call, CASES["TC6.04-en"]),
+            "en",
+            [("0002", "2026-11-27", "Test Posting", "Credit", 6001)],
+        )
+        assert call.session.active.entities.slot == 2
+        assert_history(
+            turn(
+                call,
+                "Credit transactions above ₹5000 from account ending 0001 last seven days",
+            ),
+            "en",
+            [("0001", "2026-12-01", "Test Posting", "Credit", 5002)],
+        )
+        assert call.session.active.entities.slot is None
+        db.execute(
+            "UPDATE verified_call SET expires_at=now() WHERE call_id=%s",
+            (call.ids["call_id"],),
+        )
+        expired = turn(call, CASES["TC6.04-en"])
+        assert expired["kind"] == "verify" and not re.search(r"₹|\d", expired["text"])
+        assert not call.session.active.entities.last4 and not call.plan.slot

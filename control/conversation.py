@@ -1149,7 +1149,6 @@ class Conversation:
             ):
                 # Resolve a keypad-era account choice locally. Never put a
                 # last-four label in the public history or a writer request.
-                self.slot = s.active.entities.slot
                 self.account_label = s.active.entities.last4
                 self.last_read = s.active.intent
                 self.holding = "saving"
