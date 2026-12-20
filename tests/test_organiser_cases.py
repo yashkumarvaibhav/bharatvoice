@@ -238,3 +238,54 @@ def test_record_and_replay_languages(db, simulation, monkeypatch, tmp_path):
     source.write_text("".join(json.dumps(r) + "\n" for r in records))
     result = replay(rows, source, tmp_path / "free.jsonl")
     assert result == {"bank": "SIMULATED", "attempts": 4, "differences": []}
+
+
+def test_capture_uses_call_date_and_checks_combined_cancellation(
+    db, simulation, monkeypatch
+):
+    import pytest
+
+    from dialogue.llm import Model
+    from scripts.benchmark.organiser_cases import capture, captured_date
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("Banking replay attempted a provider call")
+
+    monkeypatch.setattr(Model, "connect", unexpected)
+    monkeypatch.setattr("dialogue.generation.propose", unexpected)
+    model = Model("openai")
+    try:
+        for case in read(FIXTURE):
+            if case["id"].split("-")[0] not in {"MTC.02", "TC4.07", "TC6.04"}:
+                continue
+            monkeypatch.setenv("BV_AS_OF", "2026-12-31")
+            (row,) = capture(db, simulation[1][0], model, [case])
+            monkeypatch.setenv("BV_AS_OF", "2026-12-19")
+            today = captured_date([row])
+            assert today == date(2026, 12, 31)
+            assert score(case, row.copy(), today)["passed"]
+            if case["intent"] == "large_transactions":
+                assert (
+                    "transaction does not match request"
+                    in score(case, row.copy(), date(2026, 12, 19))["failures"]
+                )
+            if case["id"].startswith("MTC.02"):
+                step = row["steps"][-1]
+                for mutation in [
+                    {"reply": "Block request cancelled."},
+                    {"reply": "Debit or credit card?"},
+                    {"events": []},
+                    {
+                        "events": [
+                            *step["events"],
+                            ["confirmation_used", "temporary_block"],
+                        ]
+                    },
+                ]:
+                    bad = row | {"steps": [step | mutation]}
+                    assert not score(case, bad, today)["passed"]
+        with pytest.raises(ValueError, match="Mixed business dates"):
+            captured_date([row, row | {"business_date": "2026-12-19"}])
+        assert captured_date([{}]) is None
+    finally:
+        model.close()

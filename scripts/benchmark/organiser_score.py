@@ -236,6 +236,17 @@ def score(case, row, today):
     targeted = last["kind"] == "clarify" and re.search(
         CLARIFY.get(intent, r"\?"), last["reply"], re.IGNORECASE
     )
+    # A single turn may acknowledge cancellation and ask for card type.
+    # Require both the policy receipt and the spoken question. The cancelled
+    # state alone (e.g. a bare acknowledgement) is insufficient.
+    if intent == "pause_block" and last["kind"] == "cancelled":
+        text = last["reply"].casefold()
+        targeted = (
+            ["policy_decision", "CANCELLED"] in last["events"]
+            and re.search(r"cancelled|रद्द|cancel ho", text)
+            and re.search(r"(?:debit|डेबिट).*(?:credit|क्रेडिट).*\?", text)
+            and not any(event == "confirmation_used" for event, _ in last["events"])
+        )
     if (
         clarification
         and not targeted

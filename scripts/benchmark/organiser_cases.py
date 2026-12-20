@@ -147,6 +147,7 @@ def capture(db, demo, model, batch, *, record=False, playback=None):
                     "id": case["id"],
                     **(model.tape.export(model.samples[start:]) if record else {}),
                     "bank": "SIMULATED",
+                    "business_date": call.session.today.isoformat(),
                     "language": case["language"],
                     "group": case["id"][2]
                     if case["id"].startswith("MT")
@@ -420,6 +421,17 @@ def aggregate(rows):
     }
 
 
+def captured_date(attempts):
+    """Use the SIMULATED call calendar even when scoring on a later day."""
+    from datetime import date
+
+    days = {row.get("business_date") for row in attempts}
+    if len(days) > 1:
+        raise ValueError("Mixed business dates in organiser checkpoints")
+    day = next(iter(days), None)
+    return date.fromisoformat(day) if day is not None else None
+
+
 def export(directory, rows):
     import sqlite3
     from contextlib import closing
@@ -438,7 +450,14 @@ def export(directory, rows):
                 )
             }
 
-    if directory.parent in {ROUND, *FIXES} and directory.name != "before":
+    checkpoints = {
+        name: read(directory / (name + ".jsonl")) for name in ("first", "retry")
+    }
+    recorded = captured_date([*checkpoints["first"], *checkpoints["retry"]])
+    if recorded:
+        today = recorded
+    # Historical recordings had no calendar field. Preserve their original basis.
+    elif directory.parent in {ROUND, *FIXES} and directory.name != "before":
         from app.calendar import as_of
 
         today = as_of()
@@ -452,7 +471,7 @@ def export(directory, rows):
 
     def load(name):
         grades = {r["id"]: r for r in read(directory / (name + "-grades.jsonl"))}
-        records = {r["id"]: r for r in read(directory / (name + ".jsonl"))}
+        records = {r["id"]: r for r in checkpoints[name]}
         for key, batch in calls(rows).items():
             verified = False
             for case in batch:
