@@ -1,6 +1,6 @@
 # Requirement coverage
 
-[12a mixed-script replies](reports/12a-hinglish.md) covers T2 and M1 with [Gnani transcript tests](../tests/test_evidence.py) and a [SIMULATED lost-card transfer](../tests/test_journeys.py).
+[12a mixed-script replies](reports/12a-hinglish.md) covers T2 and M1 with zero English and Hindi routing changes against `061c0f1`, [Gnani transcript tests](../tests/test_evidence.py) and a [SIMULATED lost-card transfer](../tests/test_journeys.py).
 
 [08d softphone disclosure](reports/08d-disclosure.md) covers G6 with [desktop and mobile screenshots](reports/08d-sheet.jpg).
 
