@@ -134,7 +134,7 @@ class RoutedSynthesiser:
         # caller-supplied text on a cache miss.
         return self.clips.get((language, text))
 
-    async def warm_fillers(self):
+    async def warm_fillers(self, *, cache_only=False):
         directory = speech_usage.PATH.parent / "waiting"
         slots = asyncio.Semaphore(3)
 
@@ -147,6 +147,8 @@ class RoutedSynthesiser:
                     self.clips[language, text] = pcm
                     return
 
+            if cache_only:
+                return
             async with slots:
                 try:
                     # Bypass reply fallback, including retries through OpenAI.

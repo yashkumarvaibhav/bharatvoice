@@ -86,6 +86,8 @@ def test_gnani_fillers_only_reviewed_clips_and_persistent_reuse(monkeypatch, tmp
     assert router.acknowledgement("hi", "arbitrary") is None
     calls.clear()
     restarted = routing.providers()[1]
+    asyncio.run(restarted.warm_fillers(cache_only=True))
+    assert not calls and restarted.clips == router.clips
     asyncio.run(restarted.warm_fillers())
     assert calls == [bad]
     assert all(restarted.acknowledgement(*k) == b"abcd" for k in pairs - {bad})

@@ -162,7 +162,8 @@ def test_stdin_only_resampling_and_slow_voice(monkeypatch):
         accessibility.slow_voice.set(True)
         return b"".join([x async for x in private.piper("SIMULATED", "hinglish")])
 
-    assert asyncio.run(run()) == audioop.ratecv(raw, 2, 1, 22050, 16000, None)[0]
+    expected = audioop.ratecv(raw, 2, 1, 22050, 16000, None)[0]
+    assert asyncio.run(run()) == audioop.mul(expected, 2, 0.57)
     assert writes == [b"SIMULATED\n"]
 
 

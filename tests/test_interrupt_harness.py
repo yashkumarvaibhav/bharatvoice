@@ -123,18 +123,27 @@ def test_product_stream_calls_frozen_writer_with_fallback(monkeypatch, simulatio
     )
     requests = fake(monkeypatch, [httpx.ReadTimeout("timeout"), VALID, VALID, VALID])
 
+    # This fixture asserts an intermediate final view at both cuts. A zero-cost
+    # mock can otherwise publish PCM while the worker is still building that
+    # view. Keep the 10 ms cuts relative to the first PCM in each turn.
+    view_ready = asyncio.Event()
+
     class Audio:
         async def speak(self, *args):
+            await view_ready.wait()
             yield b"\x00\x10" * 16000
 
     async def synth(*args):
         return [b"\x00\x10" * 1600] * 5 + [bytes(3200)] * 15
 
     async def feed(stream, frames, text, lang):
+        view_ready.clear()
         stream.asr.reference = interrupt.Transcript(text, lang, True)
         for frame in frames:
             await stream.frame(frame)
             await asyncio.sleep(0)
+        await stream.input
+        view_ready.set()
 
     monkeypatch.setattr(interrupt, "synth", synth)
     monkeypatch.setattr(interrupt, "feed", feed)

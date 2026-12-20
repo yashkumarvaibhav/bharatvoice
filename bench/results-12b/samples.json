@@ -1,0 +1,42 @@
+{
+  "bank": "SIMULATED",
+  "format": "s16le mono 16000",
+  "samples": {
+    "gnani-en.wav": {
+      "seconds": 1.36,
+      "rms": 1309,
+      "peak": 10015,
+      "pcm_sha256": "a9a6a15d048e63df1a9377dc59a76aa0ea3fc917182f1ed2aa223b1535c4291c"
+    },
+    "gnani-hi.wav": {
+      "seconds": 1.68,
+      "rms": 1092,
+      "peak": 6629,
+      "pcm_sha256": "2f822413de2209d3d7ace9f72956fc419d02cc17400fc1459db4025c6099f533"
+    },
+    "gnani-hinglish.wav": {
+      "seconds": 1.44,
+      "rms": 3408,
+      "peak": 28143,
+      "pcm_sha256": "62147d4cc87e9df2c097bd42a4a8a69adeafcd184369f48528c60f6e69c08ef5"
+    },
+    "piper-en.wav": {
+      "seconds": 15.272,
+      "rms": 716,
+      "peak": 8117,
+      "pcm_sha256": "b26df832788fb69095b3e36ae5e599fe301c7b9e6db4f5f242d7ab5dadef70cd"
+    },
+    "piper-hi.wav": {
+      "seconds": 13.415,
+      "rms": 1107,
+      "peak": 5494,
+      "pcm_sha256": "045fae7247f605ae87a82c24032f1ecef590300d723f59096361964177adfcac"
+    },
+    "piper-hinglish.wav": {
+      "seconds": 14.854,
+      "rms": 3612,
+      "peak": 18518,
+      "pcm_sha256": "b860e34dfe33ea893440e95f0bedac379f66f619eb6bdb24942ef9bb3b458fe2"
+    }
+  }
+}

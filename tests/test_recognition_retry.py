@@ -123,9 +123,14 @@ def test_short_replies_reset_streak_and_person_is_only_offered(caller, db, lang)
 
 
 @pytest.mark.parametrize("lang", LEGACY)
-def test_keypad_stays_in_control(caller, lang):
+def test_keypad_stays_in_control(caller, lang, monkeypatch):
     call = LocalCall(caller.control, caller.entry.customer_id, lang)
     phone = Phone()
+    # Exercise the private path without requiring installed voices in unit CI.
+    monkeypatch.setattr("voice.private.piper", phone.speak)
+    phone.speak = Mock(
+        side_effect=AssertionError("Protected choice reached public TTS")
+    )
 
     async def run():
         call.step(call.cursor, "turn", "What is my balance?")
@@ -138,6 +143,7 @@ def test_keypad_stays_in_control(caller, lang):
                 {"action": "verify", "cursor": call.cursor, "value": caller.entry.code}
             )
             assert call.proof and not stream.recognition_failures
+        assert phone.pcm
 
     try:
         asyncio.run(run())

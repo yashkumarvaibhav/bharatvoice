@@ -12,6 +12,10 @@ from voice.install_piper import MODELS, directory
 from voice.offline import Stock, spoken_numbers
 from voice.timing import mark
 
+# Match median Gnani cue levels without buffering or profiling callers.
+# Derived from the SIMULATED listening run in bench/results-12b/levels.json.
+GAIN = {"en": 0.25, "hi": 0.17, "hinglish": 0.57}
+
 # Pronunciation, not translation. Hindi phonemisation otherwise switches to
 # English for entire Roman sequences (including "mein", "hai" and "ki").
 # Limit rewrites to words in the fixed local templates. Preserve other names.
@@ -181,7 +185,7 @@ async def piper(text, language):
             if size:
                 pcm, state = audioop.ratecv(raw[:size], 2, 1, 22050, 16000, state)
                 if pcm:
-                    yield pcm
+                    yield audioop.mul(pcm, 2, GAIN[language])
         if await asyncio.wait_for(proc.wait(), timeout=2) or odd:
             raise RuntimeError("Incomplete local speech")
     finally:
