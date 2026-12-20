@@ -189,13 +189,13 @@ class Proposal(Call):
 
 
 class Keypad(Call):
-    code: SecretStr = Field(min_length=8, max_length=8, repr=False)
+    code: SecretStr = Field(min_length=6, max_length=8, repr=False)
 
     @field_validator("code")
     @classmethod
     def digits(cls, value):
         raw = value.get_secret_value()
-        if not (raw.isascii() and raw.isdigit()):
+        if not (len(raw) in (6, 8) and raw.isascii() and raw.isdigit()):
             raise ValueError("invalid keypad input")
         return value
 

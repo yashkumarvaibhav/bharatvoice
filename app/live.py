@@ -415,6 +415,19 @@ class Stream:
         if self.output is asyncio.current_task():
             await self.ws.send_json({"type": "done"})
 
+    async def send_view(self, view):
+        # The keypad gets a separate, transient frame. Never add digits to the
+        # dialogue view, including the final view after streamed public claims.
+        sms = None
+        if view.get("kind") == "verify" and isinstance(self.call, LocalCall):
+            sms = await asyncio.to_thread(self.call.issue_otp, view["cursor"])
+            if self.call.cursor != view["cursor"]:
+                return False
+        await self.ws.send_json({"type": "reply", "view": view})
+        if sms and self.call.cursor == view["cursor"]:
+            await self.ws.send_json(sms)
+        return True
+
     async def reply(self, view, ended=None):
         generation = self.generation
         self.paused = self.call.phase in PAUSED
@@ -432,8 +445,7 @@ class Stream:
             await self.stop()
             if generation != self.generation:
                 return
-            await self.ws.send_json({"type": "reply", "view": view})
-            if generation != self.generation:
+            if not await self.send_view(view) or generation != self.generation:
                 return
         self.pre.clear()
         self.play_until = 0
@@ -503,7 +515,8 @@ class Stream:
                 self.end_wait()
                 if not spoken:
                     await self.ws.send_json({"type": "stop"})
-                await self.ws.send_json({"type": "reply", "view": view})
+                if not await self.send_view(view):
+                    return
                 if tail:
                     await self.speak(
                         tail,

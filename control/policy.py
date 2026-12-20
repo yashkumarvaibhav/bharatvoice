@@ -113,14 +113,23 @@ class Control:
             self._audit(call, "error", "INVALID_INPUT")
             return self._decision(call, result("DENIED_INPUT"))
 
-    def keypad(self, event: Keypad) -> Decision:
+    def issue_otp(self, call, customer, otp):
+        with self._serial(call):
+            last4 = caller.registered_ending(self.conn, customer)
+            if not last4:
+                return None
+            code = otp.issue(call, customer)
+            self._audit(call, "otp_issued")
+            return {"type": "simulated_otp", "mobile_last4": last4, "code": code}
+
+    def keypad(self, event: Keypad, *, otp=None) -> Decision:
         call = event.call_id
         with self._serial(call):
             self._audit(call, "verification_attempt")
             self._consume(call, invalidate=True)
             self.conn.execute("DELETE FROM verified_call WHERE call_id=%s", (call,))
             code, fields = verifier.verify(
-                self.conn, self.key, call, event.customer_id, event.code
+                self.conn, self.key, call, event.customer_id, event.code, otp=otp
             )
             self._audit(call, "verification_result", code)
             return self._decision(call, result(code, **fields))

@@ -94,6 +94,7 @@ class LocalCall:
         self.lock = Lock()
         self.control = control
         self.ids = {"call_id": uuid4(), "customer_id": customer}
+        self.otp = verifier.OneTimeCode()
         self.handoff = Handoff(control, self.ids["call_id"])
         self.proof = self.binding = None
         self.session = Session(self.submit, language, today=as_of())
@@ -141,13 +142,31 @@ class LocalCall:
             )
         return decision
 
-    def verify(self, digits, words=None):
+    def issue_otp(self, cursor):
+        """Only the socket adapter requests delivery. A retry keeps the same code."""
+        with self.lock:
+            customer = self.ids["customer_id"]
+            if (
+                not customer
+                or not self.cursor
+                or self.cursor != cursor
+                or self.phase != "verify"
+                or self.otp.active()
+            ):
+                return None
+            return self.control.issue_otp(self.ids["call_id"], customer, self.otp)
+
+    def verify(self, digits):
         self.proof = None
-        decision = self.control.keypad(Keypad(**self.ids, code=digits))
+        decision = self.control.keypad(Keypad(**self.ids, code=digits), otp=self.otp)
         if decision.code == "VERIFIED":
             self.proof = decision.fields["signature"]
+        return decision.code
+
+    def verification_reply(self, status, words):
+        if status == "VERIFIED" and self.proof:
             return self.plan.resume_verified(words)
-        if decision.code == "LOCKED":
+        if status == "LOCKED":
             self.session.clear()
             self.plan.pending_reads.clear()
             self.plan.remaining.clear()
@@ -291,6 +310,9 @@ class LocalCall:
         with self.lock, accessibility.writing(self.simple):
             if not cursor or cursor != self.cursor:
                 raise Stale
+            if action == "verify":
+                # Even the regional dialogue adapter sees only the outcome.
+                value = self.verify(value) if self.phase == "verify" else None
             if action == "turn":
                 value = self.choice_input(value)
             if action == "turn" and (reply := self.preference_reply(value)):
@@ -560,7 +582,7 @@ class LocalCall:
                     else:
                         reply = self.plan.start(value, balance_target=balance_target)
             elif action == "verify" and self.phase == "verify":
-                reply = self.verify(value, words)
+                reply = self.verification_reply(value, words)
             elif action == "confirm" and self.phase == "confirm" and self.binding:
                 reply = self.confirm()
                 self.session.last_result = reply
@@ -695,6 +717,8 @@ class LocalCall:
                 "question_outcome",
                 f"{item['number']} {item['topic']} {item['state']} {item.get('reason', '')}".rstrip(),
             )
+        if reply.kind != "verify":
+            self.otp.clear()
         self.phase = reply.kind
         self.cursor = token_urlsafe()
         sources = [
@@ -733,6 +757,7 @@ class LocalCall:
                 self._close()
 
     def _close(self):
+        self.otp.clear()
         self.cursor = self.binding = self.proof = self.session = self.plan = (
             self.numbers
         ) = None

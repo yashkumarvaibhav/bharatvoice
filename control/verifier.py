@@ -8,9 +8,11 @@ import secrets
 import tempfile
 from datetime import timedelta
 from pathlib import Path
+from time import monotonic
 from uuid import uuid4
 
 SESSION_TTL = timedelta(minutes=10)
+OTP_SECONDS = 5 * 60
 LOCKOUT = timedelta(minutes=15)
 MAX_FAILURES = 3
 DEMO_FILE = Path(".demo-codes.json")
@@ -18,6 +20,38 @@ DEMO_FILE = Path(".demo-codes.json")
 
 def _digest(code, salt):
     return hashlib.scrypt(code.encode(), salt=salt, n=2**14, r=8, p=1)
+
+
+class OneTimeCode:
+    """One SIMULATED challenge per socket, accessed under the LocalCall lock."""
+
+    def __init__(self):
+        self.clear()
+
+    def clear(self):
+        self.binding = self.salt = self.digest = None
+        self.deadline = 0
+
+    def active(self):
+        if monotonic() >= self.deadline:
+            self.clear()
+        return self.digest is not None
+
+    def issue(self, call, customer):
+        self.clear()
+        code = f"{secrets.randbelow(10**6):06}"
+        self.salt = secrets.token_bytes(16)
+        self.digest = _digest(code, self.salt)
+        self.binding = (call, str(customer))
+        self.deadline = monotonic() + OTP_SECONDS
+        return code
+
+    def matches(self, call, customer, code):
+        return (
+            self.active()
+            and self.binding == (call, str(customer))
+            and hmac.compare_digest(_digest(code, self.salt), self.digest)
+        )
 
 
 def provision(cur, cifs, rotate=False, *, previous=DEMO_FILE):
@@ -107,7 +141,7 @@ def _sign(key, call, customer, nonce, expiry):
     return hmac.digest(key, payload, "sha256").hex()
 
 
-def verify(conn, key, call, customer, code):
+def verify(conn, key, call, customer, code, *, otp=None):
     row = conn.execute(
         """SELECT salt,digest,failures,locked_until,clock_timestamp()
         FROM keypad_credential WHERE customer_id=%s FOR UPDATE""",
@@ -117,15 +151,27 @@ def verify(conn, key, call, customer, code):
         return "VERIFICATION_FAILED", {}
     salt, digest, failures, locked, now = row
     if locked and locked > now:
+        if otp:
+            otp.clear()
         return "LOCKED", {}
-    if not hmac.compare_digest(_digest(code.get_secret_value(), salt), digest):
+    raw = code.get_secret_value()
+    valid = (
+        otp is not None and otp.matches(call, customer, raw)
+        if len(raw) == 6
+        else hmac.compare_digest(_digest(raw, salt), digest)
+    )
+    if not valid:
         attempts = 1 if locked else failures + 1
         until = now + LOCKOUT if attempts >= MAX_FAILURES else None
         conn.execute(
             "UPDATE keypad_credential SET failures=%s,locked_until=%s WHERE customer_id=%s",
             (attempts, until, customer),
         )
+        if until and otp:
+            otp.clear()
         return ("LOCKED" if until else "VERIFICATION_FAILED"), {}
+    if otp:
+        otp.clear()
     conn.execute(
         "UPDATE keypad_credential SET failures=0,locked_until=NULL WHERE customer_id=%s",
         (customer,),

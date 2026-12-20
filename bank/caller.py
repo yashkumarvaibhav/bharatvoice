@@ -17,3 +17,14 @@ def match(conn, key):
         (key,),
     ).fetchall()
     return rows[0][0] if len(rows) == 1 else None
+
+
+def registered_ending(conn, customer):
+    """Only the registered mobile suffix may leave the SIMULATED bank."""
+    row = conn.execute(
+        """SELECT right(mobile,4) FROM customer JOIN keypad_credential USING(cif)
+           WHERE customer_id=%s AND mobile ~ '^[0-9]{10}$'
+           AND (locked_until IS NULL OR locked_until<=clock_timestamp())""",
+        (customer,),
+    ).fetchone()
+    return row[0] if row else None
