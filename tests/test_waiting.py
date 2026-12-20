@@ -93,3 +93,50 @@ def test_gnani_fillers_only_reviewed_clips_and_persistent_reuse(monkeypatch, tmp
     monkeypatch.setitem(routing.VOICES, "hi", ("changed", "voice", "hi-IN"))
     asyncio.run(routing.RoutedSynthesiser({"hi": "gnani"}).warm_fillers())
     assert set(calls) == {k for k in pairs if k[0] == "hi"}
+
+
+def test_backpressured_cue_cannot_follow_streamed_claim():
+    class Phone:
+        phase = "answer"
+        session = SimpleNamespace(language="en")
+
+        def acknowledgement(self, language, text):
+            return b"cue"
+
+        async def send_json(self, event):
+            if event["type"] == "ack":
+                header.set()
+                try:
+                    await asyncio.Future()
+                except asyncio.CancelledError:
+                    # Simulate a transport which finished despite cancellation.
+                    await sent.wait()
+
+        async def send_bytes(self, data):
+            audio.append(data)
+            sent.set()
+
+        async def speak(self, text, language):
+            yield b"claim"
+
+    audio = []
+    header, sent = asyncio.Event(), asyncio.Event()
+
+    async def run():
+        p = Phone()
+        stream = Stream(p, p, p, p)
+        stream.last_voice = monotonic() - 4
+        stream.busy = True
+        queue = asyncio.Queue()
+        async with asyncio.TaskGroup() as stream.tasks:
+            stream.ack = stream.tasks.create_task(stream.acknowledge(0))
+            await header.wait()
+            queue.put_nowait(("Claim.", "en"))
+            stream.output = stream.tasks.create_task(stream.play_claims(queue, 0))
+            await sent.wait()
+            # The writer is still busy when a second timer would fire.
+            await stream.acknowledge(0)
+            queue.put_nowait(({"text": "Claim.", "kind": "answer"}, "en"))
+
+    asyncio.run(asyncio.wait_for(run(), 2))
+    assert audio == [b"claim"]

@@ -173,3 +173,62 @@ test('active timer, bounded event feed and desktop controls follow the call', as
   assert.doesNotMatch(await feed.innerText(), /Keypad preview|Call ended|Microphone muted/)
   assert.match(await feed.innerText(), /Connected · listen only/)
 })
+
+test('live player cuts queued and playing cues before reply PCM and on barge-in', async t => {
+  const page = await browser.newPage()
+  t.after(() => page.close())
+  await page.route('https://phone.test/**', route => route.fulfill({
+    contentType:route.request().url().endsWith('.js') ? 'text/javascript' : 'text/html',
+    body:''
+  }))
+  await page.goto('https://phone.test/')
+  await page.addScriptTag({path:'web/live.js'})
+  const result = await page.evaluate(async () => {
+    let wire
+    // No microphone in this playback test. Keep the real AudioContext and sources.
+    AudioWorklet.prototype.addModule = async () => {}
+    window.WebSocket = class {
+      constructor() { wire = this; queueMicrotask(() => this.onopen()) }
+      send() {}
+      close() {}
+    }
+    window.session = {state:'ready', show(state) { this.state = state }}
+    const starts = [], stops = []
+    const proto = AudioBufferSourceNode.prototype
+    const {start, stop} = proto
+    proto.start = function(when) {
+      starts.push([this.buffer.length, when - this.context.currentTime, stops.length])
+      return start.call(this, when)
+    }
+    proto.stop = function() {
+      stops.push(performance.now())
+      return stop.call(this)
+    }
+    const endpoint = await live.open(false, null, new AbortController().signal)
+    const event = (type, fields) => wire.onmessage({data:JSON.stringify({type,...fields})})
+    const audio = size => wire.onmessage({data:new Int16Array(size).buffer})
+    const cue = () => { event('ack'); audio(32000) }
+    event('stop', {listening:true})
+    cue()
+    cue()
+    await new Promise(resolve => setTimeout(resolve, 30))
+    const reply = performance.now()
+    event('reply') // Even if the preceding stop is missing.
+    audio(1600)
+    cue()
+    event('reply') // Final view after streamed claim.
+    audio(800)
+    event('stop', {listening:true})
+    cue()
+    const cut = performance.now()
+    endpoint.stop()
+    cue()
+    endpoint.close()
+    return {starts, stops, reply, cut}
+  })
+  assert.deepEqual(result.starts.map(([n,,count]) => [n,count]),
+    [[32000,0],[32000,0],[1600,2],[800,2],[32000,4]])
+  assert.ok(result.starts[2][1] <= 0.05)
+  assert.ok(result.stops[1] - result.reply <= 50)
+  assert.ok(result.stops[4] - result.cut <= 50)
+})

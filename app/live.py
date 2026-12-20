@@ -246,6 +246,7 @@ class Stream:
         self.early = None
         self.cancel_notice = None
         self.last_phrase = None
+        self.reply_started = False
         self.wait_context = "product"
         self.play_until = 0
         self.public_playback = False
@@ -270,7 +271,11 @@ class Stream:
             self.ack.cancel()
             self.ack = None
 
-    async def stop(self):
+    def begin_reply(self):
+        self.reply_started = True
+        self.end_wait()
+
+    async def stop(self, *, listening=False):
         if self.public_playback and (
             monotonic() < self.play_until or self.output and not self.output.done()
         ):
@@ -285,7 +290,7 @@ class Stream:
             output.cancel()
         if opening:
             self.tasks.create_task(self.close_opening(opening, output))
-        await self.ws.send_json({"type": "stop"})
+        await self.ws.send_json({"type": "stop", "listening": listening})
 
     async def produce(self, play, *args, **kwargs):
         token = accessibility.slow_voice.set(getattr(self.call, "slow", False))
@@ -318,6 +323,7 @@ class Stream:
             await asyncio.sleep(max(0, end + delay - monotonic()))
             if (
                 generation != self.generation
+                or self.reply_started
                 or not self.busy
                 or self.paused
                 or self.call.phase in PAUSED
@@ -338,6 +344,9 @@ class Stream:
             if pcm:
                 self.last_phrase = phrase
                 await self.ws.send_json({"type": "ack"})
+                # A backpressured header may have yielded to a reply or a cut.
+                if generation != self.generation or self.reply_started:
+                    return
                 await self.ws.send_bytes(pcm)
 
     async def speak(
@@ -363,11 +372,12 @@ class Stream:
             async for chunk in pcm:
                 if self.output is not asyncio.current_task():
                     return
+                if not self.reply_started:
+                    self.begin_reply()
                 mark("pcm")
                 if deferred is not None:
                     # Cut any waiting audio as soon as the checked first buffer
                     # arrives. Never queue the answer behind a filler.
-                    self.end_wait()
                     self.busy = False
                     await self.ws.send_json({"type": "stop"})
                     await self.ws.send_json({"type": "reply", "view": deferred})
@@ -499,7 +509,7 @@ class Stream:
                     if not chunk:
                         continue
                     if not spoken and not audible:
-                        self.end_wait()
+                        self.begin_reply()
                         self.public_playback = True
                         self.play_until = 0
                         await self.ws.send_json({"type": "stop"})
@@ -714,7 +724,8 @@ class Stream:
             self.clear_guard()
             self.generation += 1
             self.busy = False
-            await self.stop()
+            self.reply_started = False
+            await self.stop(listening=True)
             self.frames = asyncio.Queue(310)
             self.wait_context = "product"
             self.timer = {}

@@ -29,12 +29,13 @@ const live = {
     socket.binaryType = 'arraybuffer'
     const sources = new Set()
     let lastSpeech, meaningful = false
+    let waiting = false, filler = false, discardCue = false
     let stream, input, node, next = 0, accepting = false, finished = false
     function send(action, value, cursor) {
       if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({action,value,cursor}))
     }
     function stop() {
-      accepting = false
+      accepting = waiting = filler = discardCue = false
       next = 0
       for (const s of sources) {
         s.stop()
@@ -79,6 +80,9 @@ const live = {
     socket.onmessage = ({data}) => {
       if (signal.aborted) return
       if (data instanceof ArrayBuffer) {
+        // Each ack owns exactly one binary frame. Ignore a late pair without
+        // interrupting a streaming answer.
+        if (discardCue) { discardCue = false; return }
         if (!accepting) return
         const pcm = new Int16Array(data)
         const buffer = context.createBuffer(1,pcm.length,16000)
@@ -102,16 +106,22 @@ const live = {
       const event = JSON.parse(data)
       if (event.type === 'stop') {
         stop()
+        waiting = !!event.listening
         if (session.state === 'speaking') session.show('interrupted')
       } else if (event.type === 'partial') {
         if (session.state !== 'keypad' && !session.muted) $('#detail').textContent = event.text ? event.text + '…' : 'Listening…'
       } else if (event.type === 'ack') {
-        accepting = true
+        if (!waiting) { discardCue = true; return }
+        filler = accepting = true
         finished = meaningful = false
       } else if (event.type === 'done') {
         finished = true
         settled()
       } else if (event.type === 'reply' || event.type === 'start') {
+        // Flush both playing and scheduled cues synchronously. A final view
+        // following streamed claims must leave those claims playing.
+        if (filler) stop()
+        waiting = discardCue = false
         meaningful = !!event.view
         if (event.view) localPhone.apply(event.view)
         accepting = true
