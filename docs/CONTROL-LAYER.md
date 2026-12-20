@@ -1,6 +1,6 @@
 # SIMULATED bank and control service
 
-Registered callers can enter a six-digit [SIMULATED SMS challenge](reports/13a-otp.md) on the keypad. The same browser displays it. The challenge expires after five minutes and shares the three-attempt limit with the legacy operator code. A guest receives no challenge. [Judge access](reports/13b-wording-admin.md) is separate and read-only.
+Registered callers can enter a six-digit [SIMULATED SMS challenge](reports/13a-otp.md) on the keypad. The same browser displays it. The challenge expires after five minutes and shares the three-attempt limit with the legacy operator code. A guest receives no challenge. [Judge access](reports/13c-admin-history.md) uses a separate read-only session. Sign in at `/admin/` and use Sign out to end the session before its ten-minute expiry.
 
 ## Trust boundary
 
@@ -52,7 +52,7 @@ cancellations immediately. Only an independent keypad event can reach confirmati
 | loan_outstanding, emi_due, emi_counts, emi_funding | Return only the requested aggregate, schedule or counts. Never infer settlement or sufficient funding. |
 | cc_summary, cc_payment, cc_dues, cc_available, statement, due_first | Distinguish current outstanding, assigned limit and billed amounts. Withhold contradictory bill and due dates. |
 | switches, pos_status, debit_status | Return requested saved flags or block state with the owned suffix. Decline reason unavailable. |
-| transactions, large_transactions, salary_credit, salary_latest, upi_total, last_debit | Inclusive start and end dates, strict above threshold. transactions also accepts direction. Scope to the customer's accounts or one owned selection. Salary and UPI require matching description and direction. Latest debit ties need clarification. History is incomplete. |
+| transactions, large_transactions, salary_credit, salary_latest, upi_total, last_debit | Inclusive start and end dates, strict above threshold. The transactions intent also accepts direction, category and exact amount. A count of five requires one owned account and excludes the singular latest flag. Apply the limit after filtering and preserve duplicate postings. Scope to the customer's accounts or one owned selection. Salary and UPI require matching description and direction. Latest debit ties need clarification. History is incomplete. |
 | products, deposits, deposits_loans, largest, upcoming, masked_summary | Sum each recorded balance once, keep loans and credit separate, flag missing evidence. Supply explicit dates for upcoming. |
 
 Require both dates for large_transactions, salary_credit, upi_total, unclear_debit and upcoming.
