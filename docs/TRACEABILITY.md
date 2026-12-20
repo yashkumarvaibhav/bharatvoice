@@ -1,5 +1,7 @@
 # Requirement coverage
 
+[12a mixed-script replies](reports/12a-hinglish.md) covers T2 and M1 with [Gnani transcript tests](../tests/test_evidence.py) and a [SIMULATED lost-card transfer](../tests/test_journeys.py).
+
 [08d softphone disclosure](reports/08d-disclosure.md) covers G6 with [desktop and mobile screenshots](reports/08d-sheet.jpg).
 
 [08c final documentation](reports/08c-final-docs.md) covers G6 and D4–D5, D7–D8 for `1eb8f66`. See the [typed results](EVALUATION.md) and [deck contact sheet](reports/08c-deck-sheet.jpg).

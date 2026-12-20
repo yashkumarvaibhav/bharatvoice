@@ -106,4 +106,6 @@ Use the [local checks](../README.md#quick-start) for browser and policy regressi
 
 ## Known failure modes
 
+[Mixed-script speech](reports/12a-hinglish.md) can be ambiguous. When the only English words in a Hindi question are banking nouns, the reply is Hindi unless Hinglish is already selected. A short label alone keeps the current language.
+
 Earlier hand checks found missed clauses in mixed-language openings, lost subjects after a comparison, unnecessary clarification, omitted totals or qualifiers, and misread relative amounts that could change a fee. Unsupported questions could elicit a nearby fact or a confusing verification prompt. Multi-part calls could also reach the wrong team or transfer too early. These are regression risks from earlier builds. Their final frequency remains unmeasured here.
