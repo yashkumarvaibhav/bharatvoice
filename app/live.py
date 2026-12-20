@@ -151,7 +151,12 @@ def providers():
 async def lifespan(app):
     app.state.engines = providers()
     app.state.ack = {}
-    if not hasattr(app.state.engines[1], "acknowledgement"):
+    tts = app.state.engines[1]
+    warm = None
+    if hasattr(tts, "warm_fillers"):
+        # One service-wide warmup. A slow provider must not block readiness.
+        warm = asyncio.create_task(tts.warm_fillers())
+    elif not hasattr(tts, "acknowledgement"):
 
         async def prepare(lang, words):
             app.state.ack[lang, words] = b"".join(
@@ -164,7 +169,10 @@ async def lifespan(app):
     try:
         yield
     finally:
-        tts = app.state.engines[1]
+        if warm:
+            warm.cancel()
+            with suppress(asyncio.CancelledError):
+                await warm
         if hasattr(tts, "close"):
             await tts.close()
 

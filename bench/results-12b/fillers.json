@@ -1,0 +1,269 @@
+{
+  "scope": "12b-voices",
+  "clips": 37,
+  "restart_requests": 0,
+  "requests": 37,
+  "characters": 705,
+  "nanocredits": 1269000000,
+  "ledger": [
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 17,
+      "status": "settled",
+      "cost": 30600000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 26,
+      "status": "settled",
+      "cost": 46800000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 22,
+      "status": "settled",
+      "cost": 39600000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 19,
+      "status": "settled",
+      "cost": 34200000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 22,
+      "status": "settled",
+      "cost": 39600000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 19,
+      "status": "settled",
+      "cost": 34200000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 29,
+      "status": "settled",
+      "cost": 52200000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 13,
+      "status": "settled",
+      "cost": 23400000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 18,
+      "status": "settled",
+      "cost": 32400000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 18,
+      "status": "settled",
+      "cost": 32400000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 11,
+      "status": "settled",
+      "cost": 19800000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 10,
+      "status": "settled",
+      "cost": 18000000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 22,
+      "status": "settled",
+      "cost": 39600000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 23,
+      "status": "settled",
+      "cost": 41400000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 18,
+      "status": "settled",
+      "cost": 32400000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 27,
+      "status": "settled",
+      "cost": 48600000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 17,
+      "status": "settled",
+      "cost": 30600000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 14,
+      "status": "settled",
+      "cost": 25200000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 14,
+      "status": "settled",
+      "cost": 25200000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 23,
+      "status": "settled",
+      "cost": 41400000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 26,
+      "status": "settled",
+      "cost": 46800000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 18,
+      "status": "settled",
+      "cost": 32400000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 22,
+      "status": "settled",
+      "cost": 39600000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 13,
+      "status": "settled",
+      "cost": 23400000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 18,
+      "status": "settled",
+      "cost": 32400000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 14,
+      "status": "settled",
+      "cost": 25200000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 23,
+      "status": "settled",
+      "cost": 41400000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 18,
+      "status": "settled",
+      "cost": 32400000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 22,
+      "status": "settled",
+      "cost": 39600000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 11,
+      "status": "settled",
+      "cost": 19800000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 22,
+      "status": "settled",
+      "cost": 39600000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 13,
+      "status": "settled",
+      "cost": 23400000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 15,
+      "status": "settled",
+      "cost": 27000000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 20,
+      "status": "settled",
+      "cost": 36000000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 23,
+      "status": "settled",
+      "cost": 41400000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 19,
+      "status": "settled",
+      "cost": 34200000
+    },
+    {
+      "provider": "gnani",
+      "stage": "tts",
+      "units": 26,
+      "status": "settled",
+      "cost": 46800000
+    }
+  ]
+}

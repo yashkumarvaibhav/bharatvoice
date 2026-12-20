@@ -46,3 +46,50 @@ def test_second_phrase_and_paused_silence():
         assert len(p.sent) == 2
 
     asyncio.run(run())
+
+
+def test_gnani_fillers_only_reviewed_clips_and_persistent_reuse(monkeypatch, tmp_path):
+    import pytest
+
+    from voice import routing, speech_usage
+    from voice.waiting import library
+
+    monkeypatch.setattr(speech_usage, "PATH", tmp_path / "ledger")
+    pairs = {(lang, text) for lang in PHRASES for text in library(lang)}
+    calls = []
+    bad = ("en", library("en")[0])
+    active = peak = 0
+
+    async def render(self, text, lang):
+        nonlocal active, peak
+        calls.append((lang, text))
+        active += 1
+        peak = max(peak, active)
+        await asyncio.sleep(0)
+        active -= 1
+        yield b"ab"
+        if (lang, text) == bad:
+            raise TimeoutError
+        yield b"cd"
+
+    def forbidden(*args):
+        pytest.fail("unexpected fallback")
+
+    monkeypatch.setattr(routing.GnaniSynthesiser, "speak", render)
+    monkeypatch.setattr(routing.Stock, "speak", forbidden)
+    monkeypatch.setattr(routing.DemoMiniSpeech, "speak", forbidden)
+    router = routing.providers()[1]
+    asyncio.run(router.warm_fillers())
+    assert 1 < peak <= 3
+    assert set(calls) == pairs and len(calls) == len(pairs)
+    assert router.acknowledgement(*bad) is None
+    assert router.acknowledgement("hi", "arbitrary") is None
+    calls.clear()
+    restarted = routing.providers()[1]
+    asyncio.run(restarted.warm_fillers())
+    assert calls == [bad]
+    assert all(restarted.acknowledgement(*k) == b"abcd" for k in pairs - {bad})
+    calls.clear()
+    monkeypatch.setitem(routing.VOICES, "hi", ("changed", "voice", "hi-IN"))
+    asyncio.run(routing.RoutedSynthesiser({"hi": "gnani"}).warm_fillers())
+    assert set(calls) == {k for k in pairs if k[0] == "hi"}

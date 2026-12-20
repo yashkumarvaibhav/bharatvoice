@@ -1,15 +1,20 @@
 """Language selection and single-attempt fallback at the speech boundary."""
 
 import asyncio
+import hashlib
+import json
 import os
-from contextlib import aclosing
+from contextlib import aclosing, suppress
+from tempfile import NamedTemporaryFile
 
 from app.languages import LANGUAGES
 from dialogue.budget import Limit
-from voice.gnani import GnaniRecogniser, GnaniSynthesiser
+from voice import speech_usage
+from voice.gnani import VOICES, GnaniRecogniser, GnaniSynthesiser
 from voice.offline import Stock
 from voice.openai_speech import DemoMiniSpeech, Realtime
 from voice.timing import mark
+from voice.waiting import library
 
 DEFAULTS = dict.fromkeys(LANGUAGES, "gnani")
 MAX_BYTES = 31 * 32000
@@ -122,6 +127,52 @@ class RoutedSynthesiser:
         self.gnani = GnaniSynthesiser()
         self.openai = DemoMiniSpeech()
         self.timeout = 5
+        self.clips = {}
+
+    def acknowledgement(self, language, text):
+        # Only reviewed clips are admitted by warm_fillers. Never synthesise
+        # caller-supplied text on a cache miss.
+        return self.clips.get((language, text))
+
+    async def warm_fillers(self):
+        directory = speech_usage.PATH.parent / "waiting"
+        slots = asyncio.Semaphore(3)
+
+        async def prepare(language, text):
+            key = json.dumps([VOICES[language], language, text, "mono-s16le-16000"])
+            path = directory / (hashlib.sha256(key.encode()).hexdigest() + ".pcm")
+            with suppress(OSError):
+                pcm = path.read_bytes()
+                if pcm and len(pcm) % 2 == 0:
+                    self.clips[language, text] = pcm
+                    return
+
+            async with slots:
+                try:
+                    # Bypass reply fallback, including retries through OpenAI.
+                    async with asyncio.timeout(12):
+                        pcm = b"".join(
+                            [chunk async for chunk in self.gnani.speak(text, language)]
+                        )
+                except Exception:  # noqa: BLE001 - provider boundary, skip cue
+                    return
+            if not pcm or len(pcm) % 2:
+                return
+            self.clips[language, text] = pcm
+            with suppress(OSError):
+                directory.mkdir(parents=True, exist_ok=True)
+                with NamedTemporaryFile(dir=directory, delete=False) as tmp:
+                    tmp.write(pcm)
+                os.replace(tmp.name, path)
+
+        await asyncio.gather(
+            *(
+                prepare(lang, text)
+                for lang, route in self.routes.items()
+                if route == "gnani"
+                for text in library(lang)
+            )
+        )
 
     async def close(self):
         await self.openai.close()
