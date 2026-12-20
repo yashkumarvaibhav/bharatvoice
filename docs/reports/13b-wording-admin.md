@@ -1,5 +1,7 @@
 # 13b · Judge access and SIMULATED video calls
 
+The [13c sign-in form](13c-admin-history.md) supersedes the browser challenge described below.
+
 ## Progress
 
 - Kept `cefa3c1` for callers whose mobile is unregistered.

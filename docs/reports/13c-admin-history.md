@@ -2,7 +2,7 @@
 
 ## Progress
 
-The SIMULATED viewer now has a sign-in form and revocable sessions. Counted transaction reads now ask for one owned account and retain matching duplicate entries. These are task-branch changes only. See the [empty sign-in screens](13c-sheet.jpg) and [branch CI runs](https://github.com/yashkumarvaibhav/bharatvoice/actions?query=branch%3Atask%2F13c-admin-history).
+The SIMULATED viewer now has a sign-in form and revocable sessions. Counted transaction reads now ask for one owned account and retain matching duplicate entries. See the [empty sign-in screens](13c-sheet.jpg) and [branch CI runs](https://github.com/yashkumarvaibhav/bharatvoice/actions?query=branch%3Atask%2F13c-admin-history).
 
 ## Bank records
 

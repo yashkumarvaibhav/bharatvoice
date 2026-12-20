@@ -9,6 +9,6 @@ The video shows two live browser calls on `c96eaea`. All customers, bank records
 | 2:23 | The presenter checks the bank record, calls as a registered customer, verifies with simulated SMS, switches language and confirms a temporary card block. The admin view shows the change. |
 | 5:56 | The agent completed 183/184 organiser turns in a typed replay. |
 | 6:02 | The agent answered 152/160 sealed public questions fully correctly. |
-| 6:09 | Repository and live demo |
+| 6:09 | Repository and credits |
 
 The [evaluation](../EVALUATION.md) separates the typed scores on `abd14cb` from voice performance. See the [rehearsal guide](SCRIPT-v2.md) for caller prompts.

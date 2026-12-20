@@ -50,11 +50,11 @@ All data, verification, bank actions and queues are SIMULATED. Use an isolated P
    set +x
    read -rsp 'Bank viewer key ' BV_ADMIN_KEY
    export BV_ADMIN_KEY
-   uv run --frozen uvicorn app.admin:app --host 127.0.0.1 --port 8012 --no-access-log
+   uv run --frozen python -c 'from app.admin import app; from starlette.applications import Starlette; from starlette.routing import Mount; import uvicorn; uvicorn.run(Starlette(routes=[Mount("/admin", app=app)]), host="127.0.0.1", port=8012, access_log=False)'
    unset BV_ADMIN_KEY
    ```
 
-   Open `http://127.0.0.1:8012/` as `admin` with that key. The browser uses HTTP Basic authentication. Leave this service on loopback and close the private profile to clear cached credentials. It is absent from the public phone and agent console.
+   Open `http://127.0.0.1:8012/admin/` in Chrome and use the [sign-in form](13c-admin-history.md) as `admin` with that key. Keep this development server on loopback. Sign out after use. The hosted viewer has its own HTTPS route.
 
 5. Choose **Find customer**. Search by synthetic name, customer number (for example, Customer 037), or the last four digits shown for the mobile or CIF. Search matches stay in the authenticated browser. Only the selected ordinal goes in the record URL. Check the name and both masked endings if there are multiple matches.
 6. **Account transactions** starts with every account and both directions. Use either filter or combine them. The count is the number of matched rows out of all stored rows for that customer. Scroll inside the ledger for more. On narrow screens each posting shows its direction beside the rupee amount. **Refresh** and the five-second automatic check keep filters. Selecting another customer immediately clears the old profile, postings, filters and history. Failed refreshes flag retained data as stale. If the new customer cannot load, the viewer shows no previous records.

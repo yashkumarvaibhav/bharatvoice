@@ -2,7 +2,7 @@
 
 ## Submission results
 
-On 2026-12-20, **typed** tests on `abd14cb` used a simulated bank. The demo runs `c96eaea`, which adds regional routing changes, simulated SMS verification, judge access to bank records and revised caller guidance. Speech recognition and playback are outside these scores.
+On 2026-12-20, **typed** tests on `abd14cb` used a simulated bank. The video shows `c96eaea`, which adds regional routing changes, simulated SMS verification, judge access to bank records and revised caller guidance. Speech recognition and playback are outside these scores. The [subsequent sign-in and transaction changes](reports/13c-admin-history.md) have separate regression tests.
 
 | Test | Result |
 |---|---|

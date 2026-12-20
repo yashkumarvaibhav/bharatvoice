@@ -47,8 +47,8 @@ The boot script reads the optional SecureString `/bharatvoice/admin-key` into
 `BV_ADMIN_KEY` for the app only. Use a separate random password of at least 32
 characters, distinct from the invitation and both control keys. With no valid
 key at startup, `/admin/` returns 404. With a key, open `https://<site>/admin/`
-in a private window and sign in as `admin` over HTTPS. Close the window after
-use to clear cached Basic authentication. This read-only viewer has separate
+in a private window and sign in as `admin` on the HTTPS form. Use **Sign out** to revoke the session.
+Sessions expire after ten minutes and app restarts invalidate them. This read-only viewer has separate
 access from the phone invitation and remains available after invitation expiry
 while the app runs. The agent console remains private.
 

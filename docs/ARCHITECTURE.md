@@ -1,6 +1,6 @@
 # D4 · How AU Voice Assist handles a call
 
-The hosted application at `c96eaea` includes [simulated SMS](reports/13a-otp.md), [read-only judge access](reports/13b-wording-admin.md), [12a language selection](reports/12a-hinglish.md), [12b speech changes](reports/12b-voices.md) and [12d SIMULATED caller and bank controls](reports/12d-caller.md). Banking, verification and queues are SIMULATED. The [browser](../web/) streams microphone audio over WSS to [FastAPI](../app/live.py). [LocalCall](../control/local.py) owns a call’s state, including its language, active question, verification proof and pending confirmation.
+The application adds [bank record sessions and counted history reads](reports/13c-admin-history.md) to the recorded build `c96eaea`. The recorded build includes [simulated SMS](reports/13a-otp.md), [read-only judge access](reports/13b-wording-admin.md), [12a language selection](reports/12a-hinglish.md), [12b speech changes](reports/12b-voices.md) and [12d SIMULATED caller and bank controls](reports/12d-caller.md). Banking, verification and queues are SIMULATED. The [browser](../web/) streams microphone audio over WSS to [FastAPI](../app/live.py). [LocalCall](../control/local.py) owns a call’s state, including its language, active question, verification proof and pending confirmation.
 
 ## Call flow
 

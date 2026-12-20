@@ -18,7 +18,7 @@ Call from a browser in **11 languages**. Choose English, Hindi or Hinglish, or t
 
 ## Results
 
-On 2026-12-20, **typed** tests on `abd14cb` used a simulated bank. The demo runs `c96eaea`, which adds regional routing changes, simulated SMS verification, judge access to bank records and revised caller guidance. Speech recognition and playback are outside these scores.
+On 2026-12-20, **typed** tests on `abd14cb` used a simulated bank. The video shows `c96eaea`, which adds regional routing changes, simulated SMS verification, judge access to bank records and revised caller guidance. Speech recognition and playback are outside these scores. The [subsequent sign-in and transaction changes](docs/reports/13c-admin-history.md) have separate regression tests.
 
 | Test | Result |
 |---|---|
@@ -35,7 +35,7 @@ See the [evaluation and limitations](docs/EVALUATION.md) and [presentation](deck
 
 [Open the hosted demo](https://bharatvoice.yashkumarvaibhav.in) in Chrome and allow microphone access. Use the private invitation and synthetic numbers in the submission instructions. Choose a language and enter a number on **Calling from**. A guest can ask public questions. A recognised number selects a simulated customer.
 
-When prompted, type the six digits from the **SIMULATED SMS** card on the keypad. The microphone pauses during entry. This demonstrates the flow without proving possession of a real phone. Confirm card changes separately. They persist across calls. The [read-only admin view](docs/reports/13b-wording-admin.md) requires separate credentials. See the [two recorded calls](docs/video/SCRIPT.md) and [verification design](docs/reports/13a-otp.md).
+When prompted, type the six digits from the **SIMULATED SMS** card on the keypad. The microphone pauses during entry. This demonstrates the flow without proving possession of a real phone. Confirm card changes separately. They persist across calls. Ask “What are my last five transactions?” and select an account if prompted. The bank returns up to five matching entries, newest first. Open [bank records](https://bharatvoice.yashkumarvaibhav.in/admin/) in a separate tab, use the sign-in form with the credentials in the submission instructions and sign out when finished. The viewer is read-only and expires after ten minutes. See the [two recorded calls](docs/video/SCRIPT.md) and [verification design](docs/reports/13a-otp.md).
 
 For a free local browser call on Linux, install Docker Compose v2.20.2+, uv, Python 3.12, Node 22 or 24, Chrome, curl and OpenSSL. Free ports 80 and 443. From the repository root run
 
