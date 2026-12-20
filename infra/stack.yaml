@@ -162,6 +162,8 @@ Resources:
           HMAC_KEY=$(get hmac-key)
           KEYPAD_KEY=$(get keypad-key)
           DEMO_ACCESS_CODE=$(get demo-access-code)
+          BV_ADMIN_KEY=$(get admin-key 2>/dev/null || true)
+          export BV_ADMIN_KEY
           OPENAI_API_KEY_DEMO=$(get openai-api-key-demo)
           GNANI_API_KEY=$(get gnani-api-key)
           META_MODEL_API_KEY=$(get meta-model-api-key)

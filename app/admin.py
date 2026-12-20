@@ -1,4 +1,4 @@
-"""Separate loopback-only SIMULATED bank viewer. Never mounted on the phone or console."""
+"""Read-only SIMULATED bank viewer with separate Basic authentication."""
 
 import base64
 import hmac
@@ -14,7 +14,15 @@ from control.policy import admin_records
 
 WEB = Path(__file__).resolve().parents[1] / "web"
 app = FastAPI(openapi_url=None, redirect_slashes=False)
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+app.add_middleware(
+    TrustedHostMiddleware,
+    allowed_hosts=[
+        "localhost",
+        "127.0.0.1",
+        os.getenv("SITE", "bharatvoice.yashkumarvaibhav.in").split(":")[0],
+    ],
+    www_redirect=False,
+)
 
 
 def error(status):
@@ -23,14 +31,21 @@ def error(status):
     )
 
 
-@app.middleware("http")
-async def authenticate(request, call_next):
+def admin_key():
     token = os.getenv("BV_ADMIN_KEY", "")
     if len(token) < 32 or token in (
         os.getenv("DEMO_ACCESS_CODE"),
         os.getenv("KEYPAD_KEY"),
         os.getenv("HMAC_KEY"),
     ):
+        return None
+    return token
+
+
+@app.middleware("http")
+async def authenticate(request, call_next):
+    token = admin_key()
+    if token is None:
         response = error(503)
     elif not hmac.compare_digest(
         request.headers.get("Authorization", "").encode(),

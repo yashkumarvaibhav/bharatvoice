@@ -20,7 +20,8 @@
 		Cache-Control no-store
 		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; frame-src 'self'; connect-src 'self' wss://{$SITE:bharatvoice.yashkumarvaibhav.in}; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 	}
-	@public path / /healthz /softphone /call /web/* /assets/* /voice/*
+	redir /admin /admin/ 308
+	@public path / /admin /admin/* /healthz /softphone /call /web/* /assets/* /voice/*
 	handle @public {
 		reverse_proxy app:8000
 	}

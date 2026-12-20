@@ -28,6 +28,8 @@ services:
       DATABASE_URL: postgresql://demo@/demo?host=/var/run/postgresql
       HMAC_KEY: ${HMAC_KEY:?set HMAC_KEY}
       KEYPAD_KEY: ${KEYPAD_KEY:?set KEYPAD_KEY}
+      BV_ADMIN_KEY: ${BV_ADMIN_KEY:-}
+      SITE: ${SITE:-bharatvoice.yashkumarvaibhav.in}
       DEMO_ORIGINS: ${DEMO_ORIGINS:-https://bharatvoice.yashkumarvaibhav.in}
       DEMO_ACCESS_CODE: ${DEMO_ACCESS_CODE:?set DEMO_ACCESS_CODE}
       DEMO_EXPIRES_AT: ${DEMO_EXPIRES_AT:?set DEMO_EXPIRES_AT}

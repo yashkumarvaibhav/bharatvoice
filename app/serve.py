@@ -17,7 +17,7 @@ from dialogue.answers import approved
 
 def application():
     os.environ["BV_HOSTED"] = "1"
-    from app import live
+    from app import admin, live
 
     speech = live.speech_mode()
     if not live.demo or speech not in {"fake", "gnani"} or not approved():
@@ -37,6 +37,8 @@ def application():
     main.app.add_middleware(
         TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"]
     )
+    if admin.admin_key():
+        live.app.mount("/admin", admin.app)
     main.app.mount("/", console.app)
 
     @asynccontextmanager

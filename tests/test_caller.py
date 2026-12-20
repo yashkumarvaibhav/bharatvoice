@@ -718,3 +718,35 @@ def test_spoken_balance_product_path_stays_local(phone, db, simulation, monkeypa
                 assert view["protected_speech"]
         finally:
             call.session.provider.close()
+
+
+def test_guest_writer_balance_keeps_registered_mobile_prompt(
+    phone, db, monkeypatch, simulation
+):
+    from kb import compact
+    from tests.test_binding import raw
+    from tests.test_cache_stream import fake
+
+    monkeypatch.setattr(
+        compact, "retrieve_compact", lambda *_: compact.pack([["assets-p9"]])
+    )
+    question = "what is my account balance?"
+    requests = fake(
+        monkeypatch,
+        [raw({"type": "personal", "question": question, "intent": "account.balance"})],
+    )
+    with phone("0" * 10) as call:
+        call.session.provider = live.product_writer(simulation[0])
+        call.session.cascade = True
+        try:
+            view = call.speech(call.cursor, live.spoken_turn(question))
+        finally:
+            call.session.provider.close()
+        assert requests and call.plan.planned and not call.plan.local_reads
+        assert view["kind"] == "handoff" and view["team"]
+        assert "call from your registered mobile number" in view["text"]
+        assert not view["protected_speech"] and not call.proof
+        assert not db.execute(
+            "SELECT 1 FROM audit_event WHERE call_id=%s AND event='bank_call'",
+            (call.ids["call_id"],),
+        ).fetchone()

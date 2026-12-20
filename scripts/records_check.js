@@ -80,7 +80,7 @@ async function openRecords(browser,url,width,shot) {
   await page.evaluate(()=>{
     const realFetch = window.fetch
     window.fetch = async (url,options)=>{
-      if (url !== '/records/37') return realFetch(url,options)
+      if (url !== 'records/37') return realFetch(url,options)
       const result = await realFetch(url,{cache:'no-store'})
       await new Promise(resolve=>{window.releaseRecords=resolve})
       return result
