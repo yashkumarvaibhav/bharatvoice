@@ -1,5 +1,7 @@
 # BharatVoice acceptance criteria
 
+Registered callers can enter a six-digit [SIMULATED SMS challenge](reports/13a-otp.md) on the keypad. The same browser displays it. The challenge expires after five minutes and shares the three-attempt limit with the legacy operator code. A guest receives no challenge. [Judge access](reports/13b-wording-admin.md) is separate and read-only.
+
 ## 12d · SIMULATED incoming calls and bank records
 
 Before mic start, take ten digits by keypad as simulated caller ID. Use synthetic numbers only. Match privately against the 100 seeded mobiles. Never retain input beyond lookup. A valid unmatched number starts a public-only call. Keep the opening neutral and use the selected language. A match grants no access by itself. Verify personal requests separately on the silent keypad. Preserve scoped authentication across valid follow-ups. Select the only account directly or offer the two or three owned endings when needed.

@@ -1,5 +1,7 @@
 # AU Voice Assist · two demo calls
 
+These are rehearsal prompts. The [recorded walkthrough](SCRIPT.md) follows the actual calls.
+
 All customers, bank records, verification and transfers are **SIMULATED**.
 Record narration separately so the phone hears only the **Say** lines.
 Wait for each reply. Keep sign-in, invitation and private keypad entry off camera.

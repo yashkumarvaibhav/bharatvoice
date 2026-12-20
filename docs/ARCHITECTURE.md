@@ -1,6 +1,6 @@
 # D4 · How AU Voice Assist handles a call
 
-This describes the `1eb8f66` baseline with [12a language selection](reports/12a-hinglish.md), [12b speech changes](reports/12b-voices.md) and [12d SIMULATED caller and bank controls](reports/12d-caller.md). Banking, verification and queues are SIMULATED. The [browser](../web/) streams microphone audio over WSS to [FastAPI](../app/live.py). [LocalCall](../control/local.py) owns a call’s state, including its language, active question, verification proof and pending confirmation.
+The hosted application at `c96eaea` includes [simulated SMS](reports/13a-otp.md), [read-only judge access](reports/13b-wording-admin.md), [12a language selection](reports/12a-hinglish.md), [12b speech changes](reports/12b-voices.md) and [12d SIMULATED caller and bank controls](reports/12d-caller.md). Banking, verification and queues are SIMULATED. The [browser](../web/) streams microphone audio over WSS to [FastAPI](../app/live.py). [LocalCall](../control/local.py) owns a call’s state, including its language, active question, verification proof and pending confirmation.
 
 ## Call flow
 
@@ -50,6 +50,8 @@ For the eight additions, the [regional adapter](../dialogue/indic/adapter.py) re
 [Call preferences](../dialogue/accessibility.py) let callers request slower speech and simpler answers independently in all 11 languages. Each setting lasts until reset or hang-up. The audit records the flags without caller text. Slow mode adjusts synthesis speed, including a Piper length scale of 1.25 for protected speech, and skips normal-speed clips, cached audio and speculative openings. Simple mode guides the public writer, its backup and regional translation. Fixed templates, evidence requirements and confirmation rules stay unchanged. After the [10b mismatch](reports/10b-accessibility.md), public Gnani Hinglish uses [Sonic](../voice/tempo.py) at 0.85 on normal PCM when available. Without Sonic the previous provider setting remains. A [speech hint](reports/12-speech.md) spells the Hinglish word “mahine” as “महीने” for synthesis only.
 
 ## Verification and authority
+
+The simulated SMS challenge expires after five minutes and binds to a call and a customer. The same browser displays and accepts the challenge. This demonstrates verification without proving possession of a phone.
 
 - Before microphone permission the browser sends a single ten-digit synthetic caller frame. The server validates ASCII digits and compares a transient lookup digest against the SIMULATED bank. Only a unique match binds a customer to the socket. There is no caller lookup endpoint. Unknown and ambiguous callers get public answers and support offers.
 - The invitation admits a demo call. Personal reads need separate [keypad verification](../control/verifier.py). Microphone forwarding pauses during keypad entry. Three failed attempts trigger a 15-minute lockout. A signed proof is scoped to call and customer for ten minutes.

@@ -1,5 +1,7 @@
 # 08c · Final documentation and presentation
 
+Historical report. The linked presentation now contains 15 slides. See the [current results](../EVALUATION.md#submission-results).
+
 ## Progress
 
 - Updated the [overview and disclosures](../../README.md), [architecture](../ARCHITECTURE.md) and [evaluation](../EVALUATION.md) for build `1eb8f66`. The orchestrator supplied the 19 December 2026 aggregates. The organiser replay reached 170/184 and the private set reached 139/160 after one rerun of 11 timed-out calls. Both measured typed input with SIMULATED banking. No private questions or individual replies are included.

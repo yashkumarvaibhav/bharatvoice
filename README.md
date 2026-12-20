@@ -18,22 +18,24 @@ Call from a browser in **11 languages**. Choose English, Hindi or Hinglish, or t
 
 ## Results
 
-The orchestrator measured the **typed** product path on `1eb8f66` on 19 December 2026. These scores exclude speech recognition and playback.
+On 2026-12-20, **typed** tests on `abd14cb` used a simulated bank. The demo runs `c96eaea`, which adds regional routing changes, simulated SMS verification, judge access to bank records and revised caller guidance. Speech recognition and playback are outside these scores.
 
 | Test | Result |
 |---|---|
-| Organiser full task success | **170/184 (92.4 %)**, with 0 disclosures before verification and 0 unconfirmed writes |
-| Private public-answer set | **139/160 (86.9 %)** fully correct after one rerun of 11 timed-out calls |
-| Difficult calls | **12/21 (57.1 %)** passed every answerable turn |
-| Private factual checks | 0 wrong figures, 1 of 193 graded turns flagged for a false claim |
-| Private text latency | p50 2.22 s, p95 5.32 s |
-| Earlier regional pilot | 65/80 typed knowledge answers, 32/32 banking journeys and 8/8 transfers |
+| Organiser tasks | **183/184 (99.5%)**. One Hindi fixed-deposit turn missed the requested rate options. |
+| Sealed public banking questions | **152/160 (95%)** fully correct. English 50/51, Hindi 53/56, Hinglish 49/53. |
+| Difficult calls | **17/21** passed every answerable turn. |
+| Factual review | No incorrect figures found in those 160 replies. One conflicting tariff required human review. |
+| Sealed text latency across 255 turns | Median 2.1 seconds, 95th percentile 4.2 seconds. |
+| Earlier regional pilot | 65/80 typed knowledge answers, 32/32 banking journeys and 8/8 transfers. |
 
-See the [evaluation and limitations](docs/EVALUATION.md) and [presentation](deck/AU-Voice-Assist.pptx).
+See the [evaluation and limitations](docs/EVALUATION.md) and [presentation](deck/AU-Voice-Assist.pptx) ([version notes](deck/README.md)).
 
 ## Quick start
 
-For the [12d SIMULATED caller and admin guide](docs/reports/12d-caller.md), use only the workbook or a made-up guest number on the pre-call keypad. Verification is separate. Card changes persist between calls. Keep the operator file private.
+[Open the hosted demo](https://bharatvoice.yashkumarvaibhav.in) in Chrome and allow microphone access. Use the private invitation and synthetic numbers in the submission instructions. Choose a language and enter a number on **Calling from**. A guest can ask public questions. A recognised number selects a simulated customer.
+
+When prompted, type the six digits from the **SIMULATED SMS** card on the keypad. The microphone pauses during entry. This demonstrates the flow without proving possession of a real phone. Confirm card changes separately. They persist across calls. The [read-only admin view](docs/reports/13b-wording-admin.md) requires separate credentials. See the [two recorded calls](docs/video/SCRIPT.md) and [verification design](docs/reports/13a-otp.md).
 
 For a free local browser call on Linux, install Docker Compose v2.20.2+, uv, Python 3.12, Node 22 or 24, Chrome, curl and OpenSSL. Free ports 80 and 443. From the repository root run
 
@@ -90,11 +92,13 @@ The [six acceptance scripts](docs/SPEC.md#demo-scripts) also cover refusal and t
 
 ## Known limitations
 
-The projected ₹2.33 per connected minute excludes hosting, carrier fees, taxes and retries. Multi-part questions, changing subjects and implied amounts can produce incomplete or incorrect replies. Regional replies are slower (typed p50 4.7–8.0 s). Gujarati and Punjabi recognition was weak. The Hinglish sample did not demonstrate slower playback. Piper and Gnani use different female voices. The [listening samples](docs/reports/12b-voices.md#local-listening-files) need human review. Review [provider exposure](docs/ARCHITECTURE.md) and [measurement limits](docs/EVALUATION.md) before a live demonstration.
+The projected ₹2.33 per connected minute excludes hosting, carrier fees, taxes and retries. Multi-part questions, changing subjects and implied amounts can produce incomplete or incorrect replies. Regional replies are slower (typed p50 4.7–8.0 s). Gujarati and Punjabi recognition was weak. The Hinglish sample did not demonstrate slower playback. Piper and Gnani use different female voices. One live request for transactions in a date range led to a merchant-status question despite passing in a typed rehearsal. The [listening samples](docs/reports/12b-voices.md#local-listening-files) need human review. Review [provider exposure](docs/ARCHITECTURE.md) and [measurement limits](docs/EVALUATION.md) before a live demonstration.
 
 ## Walkthrough edit
 
-Follow the [recording guide](docs/video/RECORDING-GUIDE.md) and [script](docs/video/SCRIPT.md).
+This example reproduces an earlier edit. For the submitted video see the [two-call timeline](docs/video/SCRIPT.md).
+
+See the [earlier recording guide](docs/video/RECORDING-GUIDE.md).
 Install LibreOffice Impress, Poppler utilities, FFmpeg with libass and libx264,
 and a Devanagari font such as Noto Sans Devanagari. Keep media outside Git.
 Save a plan like this as `~/Videos/aureka/cuts.json`.

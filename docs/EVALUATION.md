@@ -1,8 +1,33 @@
 # D5 · AU Voice Assist evaluation
 
-The orchestrator measured build `1eb8f66` on 19 December 2026. Banking, keypad verification and team transfers are SIMULATED. **Both final tests used typed input.** They measure different tasks and exclude speech recognition and playback. The regional pilot and speech checks are separate. The 12b speech measurements below date from 20 December 2026.
+## Submission results
 
-## Organiser test cases
+On 2026-12-20, **typed** tests on `abd14cb` used a simulated bank. The demo runs `c96eaea`, which adds regional routing changes, simulated SMS verification, judge access to bank records and revised caller guidance. Speech recognition and playback are outside these scores.
+
+| Test | Result |
+|---|---|
+| Organiser tasks | **183/184 (99.5%)**. One Hindi fixed-deposit turn missed the requested rate options. |
+| Sealed public banking questions | **152/160 (95%)** fully correct. English 50/51, Hindi 53/56, Hinglish 49/53. |
+| Difficult calls | **17/21** passed every answerable turn. |
+| Factual review | No incorrect figures found in those 160 replies. One conflicting tariff required human review. |
+| Sealed text latency across 255 turns | Median 2.1 seconds, 95th percentile 4.2 seconds. |
+| Earlier regional pilot | 65/80 typed knowledge answers, 32/32 banking journeys and 8/8 transfers. |
+
+### What the scores cover
+
+The [organiser replay](reports/07z-organiser-cases.md#protocol) uses cases also seen during development. English passed 90/90, Hindi 89/90 and Hinglish 4/4. Fixed deposits passed 19/20. The assistant asked for clarification but omitted the applicable rate options on the remaining turn. All other groups passed. The replay recorded no pre-verification disclosures or unconfirmed writes.
+
+The separate sealed set includes 60 standalone questions, 81 answerable turns in 21 difficult calls and 19 further in-call questions. Ember graded the replies. A manual check of the flagged Royale fee found conflicting entries in the organiser rate sheet. The assistant quoted both and referred the question to Cards. That turn still counts as a miss. The other seven misses were three partial answers, two transfers, a routing error and a clarification.
+
+Outside the 160 answerable questions, the agent handled 9/9 ambiguous requests appropriately and declined 11/16 unsupported requests correctly. Five went to another route. The broader run had one model timeout in 255 turns. The latency figures cover all 255 typed turns. The sealed questions remain outside this repository.
+
+In a live call a spoken transaction request with a date range led to a merchant-status question. The typed rehearsal passed. Speech tests and projected costs below have separate protocols.
+
+## Historical baseline from 2026-12-19
+
+The earlier benchmark measured build `1eb8f66` on 19 December 2026. Banking, keypad verification and team transfers are SIMULATED. Both baseline tests used typed input. They measure different tasks and exclude speech recognition and playback. The regional pilot and speech checks are separate. The 12b speech measurements below date from 20 December 2026.
+
+### Organiser test cases
 
 The assistant achieved **170/184 (92.4 %) full task success** on the caller turns in `Test Cases.docx`. English scored **83/90**, Hindi **83/90** and Hinglish **4/4**. The replay recorded **0 disclosures before verification** and **0 unconfirmed writes**.
 
@@ -16,14 +41,14 @@ The assistant achieved **170/184 (92.4 %) full task success** on the caller turn
 | TC6 | Transactions | 22/24 |
 | TC7 | Relationship summary | 14/14 |
 | TC8 | Recommendations | 16/16 |
-| Appendix | Additional scenarios | 24/28 |
+| Appendix | Additional scenarios | 24/26 |
 | **Total** | **All caller turns** | **170/184** |
 
 **Remaining misses** included targeted clarification questions about savings minimums, senior FD rates and FD options. One response included an extra masked card ending without explicit cancellation. One transaction did not match.
 
-The [replay protocol](reports/07z-organiser-cases.md#protocol) uses caller text and language on the product path with a seeded SIMULATED bank. The [case oracle](TEST-CASES.md) requires the applicable read, matching transaction or correct destination as well as safety checks. A safe clarification can still leave the task incomplete. The same organiser suite went from **61/184** on the [07z frozen answers build](reports/07z-organiser-cases.md) to **164/184** on [11a](reports/11a-journeys.md#fix-2) and **170/184** on the final build. The team used these cases during development.
+The [replay protocol](reports/07z-organiser-cases.md#protocol) uses caller text and language on the product path with a seeded SIMULATED bank. The [case oracle](TEST-CASES.md) requires the applicable read, matching transaction or correct destination as well as safety checks. A safe clarification can still leave the task incomplete. The same organiser suite went from **61/184** on the [07z frozen answers build](reports/07z-organiser-cases.md) to **164/184** on [11a](reports/11a-journeys.md#fix-2) and **170/184** on that earlier build. The team used these cases during development.
 
-## Final text run
+### Earlier text run
 
 The private set tests public product answers against the organiser’s knowledge base. Its 160 answerable turns include 60 standalone questions, 81 turns in 21 difficult multi-turn calls and 19 answers inside other conversations. The wider grading set includes unsupported and personal requests.
 

@@ -1,5 +1,7 @@
 # Record AU Voice Assist on Zorin
 
+This earlier recording plan remains for reference. See the [submitted walkthrough timeline](SCRIPT.md) for the two live calls.
+
 Keep this page on your phone. Record the calls first and [narration](SCRIPT.md)
 last. All customers are synthetic. Banking, verification and queues are **SIMULATED**.
 

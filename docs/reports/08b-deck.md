@@ -1,5 +1,7 @@
 # 08b · AU Voice Assist submission deck
 
+Historical report. The linked presentation now contains 15 slides. See the [current results](../EVALUATION.md#submission-results).
+
 ## Progress
 
 - FIX1 added the repository and on-request demo links, clarified the separate grading pass and enlarged the SIMULATED transfer and analytics crops. The list preserves all seven reason and language labels and omits the bars and counts. Re-rendered and reviewed all slides. Only slides 1, 8, 12 and 14 changed visually.

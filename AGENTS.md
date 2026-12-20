@@ -2,7 +2,7 @@
 
 Our entry for AU Small Finance Bank's AUreka hackathon, use case 3: a multilingual (English, Hindi, Hinglish)
 inbound voice agent for banking, demonstrated to judges. Owner: Yash Kumar Vaibhav (team GitBooster, solo).
-Private repo until the owner decides otherwise.
+This repository is public. Keep operator credentials and private evaluation inputs outside it.
 
 Read first: `docs/SPEC.md` (requirement IDs), `docs/TRACEABILITY.md`, and the prompt for your step.
 

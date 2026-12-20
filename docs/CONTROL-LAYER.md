@@ -1,5 +1,7 @@
 # SIMULATED bank and control service
 
+Registered callers can enter a six-digit [SIMULATED SMS challenge](reports/13a-otp.md) on the keypad. The same browser displays it. The challenge expires after five minutes and shares the three-attempt limit with the legacy operator code. A guest receives no challenge. [Judge access](reports/13b-wording-admin.md) is separate and read-only.
+
 ## Trust boundary
 
 The [internal HTTP contract](../app/contracts.py) terminates at
