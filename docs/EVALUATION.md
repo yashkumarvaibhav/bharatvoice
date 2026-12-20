@@ -75,7 +75,7 @@ Callers in all 11 languages can independently request slower speech and simpler 
 | Hinglish · 6 lines, 39 words | 5.1% | 28.2% |
 | All · 20 lines, 138 words | 5.8% | 9.4% |
 
-Median time to the final transcript was 1.0 s for Gnani and 1.3 s for OpenAI.
+Median time to the final transcript was 1.0 s for Gnani and 1.3 s for OpenAI. Much of the gap is spelling style rather than mishearing: Gnani writes English loan words in Latin script inside Hindi ("debit card"), while OpenAI writes them in Devanagari inside Hinglish ("सेविंग्स अकाउंट"). In a second pass that kept the transcripts locally, Gnani misheard 3 of 20 lines ("second account" as "savings account", a dropped "Sorry", "को" as "code") and added a filler sound twice; OpenAI misheard 1 ("शून्य" as "सुनने" in a card number). Ignoring spelling style, OpenAI was slightly more accurate on this speaker.
 
 **Organiser recordings** (unverified references; the sole English recording has two speakers):
 
