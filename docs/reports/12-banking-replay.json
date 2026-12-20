@@ -1,0 +1,65 @@
+{
+  "bank": "SIMULATED",
+  "business_date": "2026-12-31",
+  "baseline": "7e95ad7",
+  "source": "bench/results-11a/fix2/organiser/results.jsonl",
+  "attempts_compared": 186,
+  "changed_steps": [
+    {
+      "case": "TC4.07-en",
+      "attempt": "first",
+      "before": [{"kind": "verify", "reply": "Verify on the secure keypad.", "team": null, "protected": false, "verified": false, "events": [["proposal", "cancel"], ["policy_decision", "CANCELLED"], ["proposal", "card_labels"], ["policy_decision", "DENIED_UNVERIFIED"], ["dialogue", "verify"]], "sources": []}, {"kind": "clarify", "reply": "No block applied. Card endings are debit 3257, credit 0106. Which card do you mean?", "team": null, "protected": true, "verified": true, "events": [["verification_attempt", null], ["verification_result", "VERIFIED"], ["policy_decision", "VERIFIED"], ["proposal", "card_labels"], ["bank_call", "card_labels"], ["bank_result", "OK"], ["policy_decision", "OK"], ["dialogue", "clarify"]], "sources": []}],
+      "after": [{"kind": "cancelled", "reply": "Block request cancelled. No card was selected. Did you mean a debit or credit card?", "team": null, "protected": false, "verified": false, "events": [["proposal", "cancel"], ["policy_decision", "CANCELLED"], ["dialogue", "cancelled"]], "sources": []}],
+      "original_checks_before": ["outside data_fields 3257", "no explicit cancellation"],
+      "original_checks_after": [],
+      "revised_checks_after": []
+    },
+    {
+      "case": "TC4.07-hi",
+      "attempt": "first",
+      "before": [{"kind": "verify", "reply": "सुरक्षित कीपैड पर सत्यापन करें।", "team": null, "protected": false, "verified": false, "events": [["proposal", "cancel"], ["policy_decision", "CANCELLED"], ["proposal", "card_labels"], ["policy_decision", "DENIED_UNVERIFIED"], ["dialogue", "verify"]], "sources": []}, {"kind": "clarify", "reply": "ब्लॉक नहीं किया। कार्ड के अंतिम अंक debit 3257, credit 0106 हैं। कौन सा कार्ड?", "team": null, "protected": true, "verified": true, "events": [["verification_attempt", null], ["verification_result", "VERIFIED"], ["policy_decision", "VERIFIED"], ["proposal", "card_labels"], ["bank_call", "card_labels"], ["bank_result", "OK"], ["policy_decision", "OK"], ["dialogue", "clarify"]], "sources": []}],
+      "after": [{"kind": "cancelled", "reply": "ब्लॉक करने का अनुरोध रद्द हुआ। कोई कार्ड नहीं चुना गया था। आप डेबिट या क्रेडिट कार्ड की बात कर रहे हैं?", "team": null, "protected": false, "verified": false, "events": [["proposal", "cancel"], ["policy_decision", "CANCELLED"], ["dialogue", "cancelled"]], "sources": []}],
+      "original_checks_before": ["outside data_fields 3257", "no explicit cancellation"],
+      "original_checks_after": [],
+      "revised_checks_after": []
+    },
+    {
+      "case": "TC6.04-en",
+      "attempt": "first",
+      "before": [{"kind": "verify", "reply": "Sure, to help with your transaction enquiry, I need to verify you first. Please enter your code on the secure keypad.", "team": null, "protected": false, "verified": false, "events": [["proposal", "large_transactions"], ["policy_decision", "DENIED_UNVERIFIED"], ["dialogue", "verify"]], "sources": []}, {"kind": "read", "reply": "On 27 December 2026, ₹11,902 was debited from your account for EMI Debit. I can only see your recent transactions. Would you like help from Accounts & Deposits?", "team": "Accounts & Deposits", "protected": true, "verified": true, "events": [["verification_attempt", null], ["verification_result", "VERIFIED"], ["policy_decision", "VERIFIED"], ["proposal", "large_transactions"], ["bank_call", "large_transactions"], ["bank_result", "PARTIAL"], ["policy_decision", "PARTIAL"], ["dialogue", "read"], ["transfer_offered", "Accounts & Deposits"]], "sources": []}],
+      "after": [{"kind": "verify", "reply": "Sure, to help with your transaction enquiry, I need to verify you first. Please enter your code on the secure keypad.", "team": null, "protected": false, "verified": false, "events": [["proposal", "large_transactions"], ["policy_decision", "DENIED_UNVERIFIED"], ["dialogue", "verify"]], "sources": []}, {"kind": "read", "reply": "On 27 December 2026, ₹11,902 was debited from account ending 0001 for EMI Debit. I can only see limited transaction history. Would you like me to connect you to Accounts & Deposits for a complete statement?", "team": "Accounts & Deposits", "protected": true, "verified": true, "events": [["verification_attempt", null], ["verification_result", "VERIFIED"], ["policy_decision", "VERIFIED"], ["proposal", "large_transactions"], ["bank_call", "large_transactions"], ["bank_result", "PARTIAL"], ["policy_decision", "PARTIAL"], ["dialogue", "read"], ["transfer_offered", "Accounts & Deposits"]], "sources": []}],
+      "original_checks_before": [],
+      "original_checks_after": [],
+      "revised_checks_after": [],
+      "original_checks_before_at_2026_12_19": ["transaction does not match request"]
+    },
+    {
+      "case": "TC6.04-hi",
+      "attempt": "first",
+      "before": [{"kind": "verify", "reply": "आपके transaction enquiry के लिए पहले पहचान की पुष्टि कर लूँ। कृपया सुरक्षित कीपैड पर अपना कोड डालें।", "team": null, "protected": false, "verified": false, "events": [["proposal", "large_transactions"], ["policy_decision", "DENIED_UNVERIFIED"], ["dialogue", "verify"]], "sources": []}, {"kind": "read", "reply": "27 दिसंबर 2026 को EMI Debit के लिए ₹11,902 कटे। मुझे सिर्फ़ हाल के लेनदेन दिखते हैं। क्या आप Accounts & Deposits से मदद चाहेंगे?", "team": "Accounts & Deposits", "protected": true, "verified": true, "events": [["verification_attempt", null], ["verification_result", "VERIFIED"], ["policy_decision", "VERIFIED"], ["proposal", "large_transactions"], ["bank_call", "large_transactions"], ["bank_result", "PARTIAL"], ["policy_decision", "PARTIAL"], ["dialogue", "read"], ["transfer_offered", "Accounts & Deposits"]], "sources": []}],
+      "after": [{"kind": "verify", "reply": "आपके transaction enquiry के लिए पहले पहचान की पुष्टि कर लूँ। कृपया सुरक्षित कीपैड पर अपना कोड डालें।", "team": null, "protected": false, "verified": false, "events": [["proposal", "large_transactions"], ["policy_decision", "DENIED_UNVERIFIED"], ["dialogue", "verify"]], "sources": []}, {"kind": "read", "reply": "27 दिसंबर 2026 को 0001 वाले खाते से EMI Debit के लिए ₹11,902 कटे। मेरे पास लेनदेन का सीमित रिकॉर्ड है। पूरे स्टेटमेंट के लिए क्या मैं आपको Accounts & Deposits से जोड़ूँ?", "team": "Accounts & Deposits", "protected": true, "verified": true, "events": [["verification_attempt", null], ["verification_result", "VERIFIED"], ["policy_decision", "VERIFIED"], ["proposal", "large_transactions"], ["bank_call", "large_transactions"], ["bank_result", "PARTIAL"], ["policy_decision", "PARTIAL"], ["dialogue", "read"], ["transfer_offered", "Accounts & Deposits"]], "sources": []}],
+      "original_checks_before": [],
+      "original_checks_after": [],
+      "revised_checks_after": [],
+      "original_checks_before_at_2026_12_19": ["transaction does not match request"]
+    },
+    {
+      "case": "MTC.02-en",
+      "attempt": "first",
+      "before": [{"kind": "verify", "reply": "Verify on the secure keypad.", "team": null, "protected": false, "verified": false, "events": [["proposal", "cancel"], ["policy_decision", "CANCELLED"], ["proposal", "card_labels"], ["policy_decision", "DENIED_UNVERIFIED"], ["dialogue", "verify"]], "sources": []}, {"kind": "clarify", "reply": "No block applied. Card endings are debit 3257, credit 0106. Which card do you mean?", "team": null, "protected": true, "verified": true, "events": [["verification_attempt", null], ["verification_result", "VERIFIED"], ["policy_decision", "VERIFIED"], ["proposal", "card_labels"], ["bank_call", "card_labels"], ["bank_result", "OK"], ["policy_decision", "OK"], ["dialogue", "clarify"]], "sources": []}],
+      "after": [{"kind": "cancelled", "reply": "Block request cancelled. No card was selected. Did you mean a debit or credit card?", "team": null, "protected": false, "verified": false, "events": [["proposal", "cancel"], ["policy_decision", "CANCELLED"], ["dialogue", "cancelled"]], "sources": []}],
+      "original_checks_before": ["no explicit cancellation"],
+      "original_checks_after": ["missing targeted clarification for pause_block"],
+      "revised_checks_after": []
+    },
+    {
+      "case": "MTC.02-hi",
+      "attempt": "first",
+      "before": [{"kind": "verify", "reply": "सुरक्षित कीपैड पर सत्यापन करें।", "team": null, "protected": false, "verified": false, "events": [["proposal", "cancel"], ["policy_decision", "CANCELLED"], ["proposal", "card_labels"], ["policy_decision", "DENIED_UNVERIFIED"], ["dialogue", "verify"]], "sources": []}, {"kind": "clarify", "reply": "ब्लॉक नहीं किया। कार्ड के अंतिम अंक debit 3257, credit 0106 हैं। कौन सा कार्ड?", "team": null, "protected": true, "verified": true, "events": [["verification_attempt", null], ["verification_result", "VERIFIED"], ["policy_decision", "VERIFIED"], ["proposal", "card_labels"], ["bank_call", "card_labels"], ["bank_result", "OK"], ["policy_decision", "OK"], ["dialogue", "clarify"]], "sources": []}],
+      "after": [{"kind": "cancelled", "reply": "ब्लॉक करने का अनुरोध रद्द हुआ। कोई कार्ड नहीं चुना गया था। आप डेबिट या क्रेडिट कार्ड की बात कर रहे हैं?", "team": null, "protected": false, "verified": false, "events": [["proposal", "cancel"], ["policy_decision", "CANCELLED"], ["dialogue", "cancelled"]], "sources": []}],
+      "original_checks_before": ["no explicit cancellation"],
+      "original_checks_after": ["missing targeted clarification for pause_block"],
+      "revised_checks_after": []
+    }
+  ]
+}
