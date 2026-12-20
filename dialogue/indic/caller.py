@@ -8,6 +8,7 @@ from dialogue.indic_numbers import NO, YES
 from dialogue.languages import SWITCH
 from dialogue.refusals import forbidden
 
+ANSWER_TRIM = " .!?।"
 OWNER = re.compile(
     "ভাই|বোন|অন্যের|বন্ধুর|অন্য কার|বাবার|মায়ের|ભાઈ|બહેન|બીજાન|મિત્રન|પિતાન|ತಮ್ಮನ|ಅಣ್ಣನ|ಬೇರೆಯವರ|ಸಹೋದರ|ಸ್ನೇಹಿತನ|സഹോദര|മറ്റൊരാ|അനിയന്റെ|ചേട്ടന്റെ|സുഹൃത്തിന്റെ|भावा|बहिण|दुसऱ्या व्यक्ती|मित्रा|वडिलां|ਭਰਾ|ਭੈਣ|ਕਿਸੇ ਹੋਰ|ਦੋਸਤ|சகோதர|அண்ணன்|அண்ணனி|தம்பி|வேறொருவ|நண்ப|సోదర|అన్నయ్య|తమ్ముడి|వేరే వ్యక్తి|స్నేహితు"
 )
@@ -29,6 +30,8 @@ TEMP = re.compile(
 )
 PERM = re.compile("permanent|চিরতরে|કાયમી|ಶಾಶ್ವತ|സ്ഥിരമായി|कायम|ਪੱਕੇ|நிரந்தர|శాశ్వత")
 NEG = re.compile(
+    # Standalone Gujarati negatives. The suffix in બેંકના is not a refusal.
+    r"(?<![\w\u0a80-\u0aff])(?:ન|ના|નહિ|નહી)(?![\w\u0a80-\u0aff])|"
     r"না |না$|નહીં|નથી|ಬೇಡ|ಮಾಡಬೇಡಿ|വേണ്ട|അരുത്|नका|नको|नाही|ਨਾ |ਨਹੀਂ|வேண்டாம்|செய்யாத|వద్దు|చేయక|\b(?:not|never|don't|cancel)\b"
 )
 FIRST = re.compile("প্রথম|પહેલ|ಮೊದಲ|ആദ്യ|पहिल|ਪਹਿਲ|முதல்|మొదటి")
@@ -50,7 +53,7 @@ def canonical(q, k, s, explicit):
         return q
     if OWNER.search(q):
         return "another person's balance"
-    clean = q.strip(" .!?।")
+    clean = q.strip(ANSWER_TRIM)
     if explicit and (
         clean in {NAMES[k].lower(), NATIVE[k]}
         or (

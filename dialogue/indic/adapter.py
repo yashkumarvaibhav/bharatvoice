@@ -3,8 +3,8 @@
 from app.languages import REGIONAL
 from dialogue.answers import Reply
 from dialogue.indic import phrases
-from dialogue.indic.caller import canonical
-from dialogue.indic_numbers import ASK, Numbers
+from dialogue.indic.caller import ANSWER_TRIM, canonical
+from dialogue.indic_numbers import ASK, YES, Numbers
 from voice.early import current_claim, current_opening
 
 
@@ -41,7 +41,16 @@ class Regional:
                 value, k, speech=speech, confidence=confidence
             )
             if not clarification:
+                original = value
                 value = canonical(safe, k, s, explicit)
+                # Only the caller can accept an offer. A translation of a
+                # question or refusal can otherwise become an isolated "yes".
+                if (
+                    call.accepts_offer(value)
+                    and not call.accepts_offer(original)
+                    and original.strip(ANSWER_TRIM) != YES[k]
+                ):
+                    value = "UNAVAILABLE"
                 if value == "UNKNOWN_NUMBER":
                     self.numbers.retry = True
                     clarification = Reply(k, "clarify", ASK[k])
