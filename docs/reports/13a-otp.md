@@ -8,7 +8,9 @@ Implemented on `task/13a-otp` from `f6e9919`. The control and socket changes are
 
 When an identified caller reaches verification, the softphone pauses the microphone and shows a SIMULATED SMS above the keypad. It shows the last four digits of the registered mobile and explains why the code is visible. Enter the six digits and tap ✓. The existing eight-digit operator code also works. Card changes still require a separate confirmation. A guest cannot receive a code.
 
-[View the 390 and 1440 px contact sheet](13a-sheet.jpg). The [Chrome driver](../../scripts/otp_check.js) enters the issued code directly from the card. For screenshots only, it substitutes illustrative digits so the captures never retain an issued credential. Local PNGs are `docs/reports/13a-390.png` and `docs/reports/13a-1440.png`. CI includes the same views under `13a-screens/{390,1440}/keypad.png` in its screenshots artifact.
+[View the 390 and 1440 px contact sheet](13a-sheet.jpg). The [Chrome driver](../../scripts/otp_check.js) tests both the issued code and the operator code. For screenshots only, it substitutes illustrative digits so the captures never retain an issued credential. Local PNGs are `docs/reports/13a-390.png` and `docs/reports/13a-1440.png`. CI includes the same views under `13a-screens/{390,1440}/keypad.png` in its screenshots artifact.
+
+The first CI mobile capture showed missing Devanagari glyphs in the prompt. Both 13a screenshots now show the same English call, with a fit check at each size. The seven-width browser run continues to exercise English, Hindi and Hinglish.
 
 ## Verification and privacy
 
