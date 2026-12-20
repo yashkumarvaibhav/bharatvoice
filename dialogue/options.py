@@ -499,3 +499,59 @@ def linked_fees(claims, frame, caller):
     ):
         return []
     return group
+
+
+def transfer_trio(caller, book):
+    """Compare a third rail against two consecutive channels on one known principal."""
+    if not (
+        re.search(r"all three|teeno|तीनों", caller, re.IGNORECASE)
+        and re.search(r"compare|तुलना", caller, re.IGNORECASE)
+        and re.search(r"sending|outward|भेजने", caller, re.IGNORECASE)
+        and not re.search(
+            r"inward|receiv|मिलने|total|cheaper|difference|\d|lakh|thousand|crore|लाख|हजार",
+            caller,
+            re.IGNORECASE,
+        )
+    ):
+        return
+    named = set(re.findall(r"\b(?:imps|neft|rtgs)\b", caller.lower()))
+    if len(named) != 1:
+        return
+    prior = {}
+    amount = None
+    for entry in reversed(book.entries.values()):
+        if entry.query.family != "transfer" or len(entry.members) != 1:
+            break
+        member = entry.effective(0)
+        if (
+            not isinstance(member.get("amount"), int)
+            or member.get("quantity", 1) != 1
+            or amount is not None
+            and member["amount"] != amount
+        ):
+            break
+        amount = member["amount"]
+        if member.get("direction") == "outward" and member.get("channel") in {
+            "imps",
+            "neft",
+            "rtgs",
+        }:
+            prior.setdefault(member["channel"], entry.name)
+        if len(prior) == 2:
+            break
+    if len(prior) != 2 or named.intersection(prior):
+        return
+    latest = next(iter(prior.values()))
+    return {
+        "family": "transfer",
+        "operation": "compare",
+        "fact": "fee",
+        "alternatives": [
+            *({"ref": ref, "retain": ["*"]} for ref in reversed(prior.values())),
+            {
+                "ref": latest,
+                "retain": ["*"],
+                "fields": {"channel": [named.pop(), caller]},
+            },
+        ],
+    }

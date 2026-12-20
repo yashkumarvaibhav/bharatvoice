@@ -62,7 +62,9 @@ def test_organiser(product, db, lang, simple):
         x in view["text"] for x in ("Urban", "Core")
     )
     assert "Urban" in ask(product, "Value" if lang == "en" else "वैल्यू")["text"]
-    assert "₹5,000 AMB" in ask(product, "Core" if lang == "en" else "कोर")["text"]
+    balance = ask(product, "Core" if lang == "en" else "कोर")["text"]
+    assert "₹5,000" in balance and "AMB" in balance
+    assert ("(AMB)" in balance) == simple
     for k, detail, rate in [
         ("TC2.08", "resident, two lakh" if lang == "en" else "निवासी, दो लाख", "6.85%"),
         ("TC2.09", "regular domestic" if lang == "en" else "सामान्य घरेलू", "7.25%"),
@@ -151,3 +153,136 @@ def test_short_deadline_bounded_recovery(live, monkeypatch, recover):  # noqa: F
     assert backup.is_set() and len(deadlines) == 2 and len(set(deadlines)) == 1
     assert v["kind"] == ("answer" if recover else "clarify")
     assert bool(v["sources"]) == recover and not v["team"]
+
+
+def test_regional_knowledge(product):
+    from dialogue.accessibility import SIMPLE
+    from scripts.benchmark.accuracy import read, regional
+
+    cases = read(Path("bench/results-10a/public.jsonl"))
+    assert len(cases) == 80
+    with (
+        patch("dialogue.indic.caller.translate", side_effect=AssertionError),
+        patch("dialogue.indic.render.translate", side_effect=AssertionError),
+    ):
+        for row in cases:
+            lang = row["language"]
+            product.session.language = lang
+            product.simple = False
+            normal = regional(product, row)
+            ask(product, SIMPLE[lang][0].split("|")[0])
+            assert product.simple
+            assert regional(product, row) == normal
+
+
+def test_transfer_comparison_requires_shared_principal():
+    from dialogue.queries import Book
+    from dialogue.query_executor import run
+    from scripts.benchmark.query_edges import query
+
+    book = Book()
+    for channel in ("rtgs", "neft"):
+        run(
+            book,
+            query(
+                "transfer", "fee", channel=channel, amount=250000, direction="outward"
+            ),
+            "fixture",
+            "en",
+        )
+    raw = {
+        "family": "transfer",
+        "operation": "compare",
+        "fact": "fee",
+        "alternatives": [{"ref": "bad"}, {"ref": "worse"}],
+    }
+    q = "Include IMPS and compare all three outward fees"
+    result = run(book, raw, q, "en", wire=True)
+    assert len(result.rows) == 3
+    assert all(k in result.reply.text for k in ("RTGS", "NEFT", "IMPS", "₹ 15"))
+    from dialogue.options import transfer_trio
+
+    assert not transfer_trio(q + " for ₹500", book)
+    assert not transfer_trio(q, Book())
+
+
+def test_condition_and_source_checks():
+    from dialogue.bound import mentions_subject
+
+    assert not mentions_subject(
+        "किस्त की तारीख बदलवाने का शुल्क", [approved_passages()["assets-p48"]]
+    )
+    for question, expected in [
+        ("What is the minimum balance for this account?", ("Urban", "Core")),
+        (
+            "Do I lose interest when I place a 3-in-1 trade order?",
+            ("available balance", "temporarily"),
+        ),
+        (
+            "Which parent can manage the kids account?",
+            ("parent or legal guardian", "limits"),
+        ),
+        (
+            "Charges for outward cheque returns for both savings and current accounts?",
+            ("₹200", "₹100"),
+        ),
+    ]:
+        reply = resolve(question, "en", Context(), Context())
+        assert reply and all(term in reply.text for term in expected)
+    with patch("dialogue.public_terms.approved", return_value=False):
+        assert not resolve(
+            "Standard RTGS sender or recipient fees?", "en", Context(), Context()
+        )
+
+
+def test_markup_selection_does_not_cross_products():
+    old = Context("markup", {"cards": ["nomo", "spont"]})
+    assert not resolve(
+        "What is the difference between two loan interest rates?", "en", old, Context()
+    )
+    assert not resolve("Can you block that other card?", "en", old, Context())
+    assert not resolve("Tell me his credit limit", "en", old, Context())
+
+
+def test_recovery_and_timer_have_one_slot():
+    from time import monotonic
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from dialogue.hedge import Race
+    from dialogue.recovery import replan_public
+
+    deadline = monotonic() + 8
+    race = Race(deadline, None)
+    assert race.claim("hedge")
+    complete = Mock(side_effect=AssertionError)
+    data = {"deadline": deadline, "caller": "fd tenure? and savings minimum?"}
+    parts = [
+        {"type": "not_in_kb", "question": q} for q in ("fd tenure", "savings minimum")
+    ]
+    result = replan_public(
+        SimpleNamespace(race=race), parts, data, {}, complete, "", {}
+    )
+    assert all(p.get("status") == "clarify" for p in result)
+    complete.assert_not_called()
+
+
+def test_explicit_joining_and_renewal_sum(product):
+    v = ask(product, "Total for one NOMO joining fee and one SPONT annual fee")
+    assert v["kind"] == "answer" and all(
+        term in v["text"] for term in ("NOMO", "199", "SPONT", "299", "498")
+    )
+    assert {p["id"] for p in v["sources"]} == {"rates-5-0-24", "rates-5-0-25"}
+    for ambiguous in (
+        "NOMO joining and SPONT annual total for two years",
+        "NOMO annual and SPONT joining fees combined, one each",
+    ):
+        assert not resolve(ambiguous, "en", Context(), Context())
+
+
+def test_exact_card_age_conflict():
+    reply = resolve(
+        "Can a 10 year old child get the kids debit card?", "en", Context(), Context()
+    )
+    assert reply.queue == "Cards" and "10+" in reply.text and "above 10" in reply.text
+    assert {"casa-p409", "casa-t14-3"} <= {p["id"] for p in reply.citations}

@@ -853,6 +853,7 @@ def derived(rows, q, frame, lang, op=""):
 SERVICES = tuple(
     re.compile(pattern, re.IGNORECASE)
     for pattern in (
+        r"(?:emi|instal+ment|किस्त).{0,16}(?:date|तारीख).{0,15}(?:change|shift|बदल)|reschedul|change.{0,15}(?:emi|instal+ment) date",
         r"\bpass[ -]?books?\b|पास\s*बुक",
         r"\b(?:cheque|check)[ -]?books?\b|चेक\s*बुक",
         r"\b(?:demand draft|bank draft)s?\b|डिमांड ड्राफ्ट",

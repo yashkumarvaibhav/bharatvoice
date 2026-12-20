@@ -100,6 +100,21 @@ def canonical(q, k, s, explicit):
             and not (BLOCK.search(q) or DEBIT.search(q) or re.search(r"\d", q))
         ) and (ACCOUNT.search(q) or len(q.split()) <= 5):
             return "what is my savings account balance"
+    from dialogue.regional_terms import question
+
+    if (
+        s.product_model
+        and not (
+            s.pending
+            or s.awaiting
+            or s.labels
+            or BLOCK.search(q)
+            or any(NEG.match(w) for w in q.split())
+            or BALANCE.search(q)
+        )
+        and (local := question(q))
+    ):
+        return local
     translated = translate(s.provider, k, q) if s.product_model else None
     if translated and re.search(
         r"\b(?:block|unblock|disable|enable|deactivate|activate)\b",

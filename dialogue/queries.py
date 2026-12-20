@@ -559,7 +559,10 @@ class Book:
             and not raw.get("reset")
         ):
             from dialogue.calculation import requested
+            from dialogue.options import transfer_trio
 
+            if raw.get("operation") == "compare" and raw.get("fact") == "fee":
+                raw = transfer_trio(caller, self) or raw
             # A bare comparison names only the new channel. Preserve the single
             # previous direction and amount even if the proposed refs are invalid.
             prior = self.choices("transfer")

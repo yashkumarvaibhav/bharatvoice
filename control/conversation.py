@@ -1241,7 +1241,8 @@ class Conversation:
                         and not PRIVATE.search(gap.text)
                     ):
                         lines.append(
-                            {
+                            public_terms.gap_notice(gap.text, s.language)
+                            or {
                                 "en": "I can’t confirm that part from the published terms.",
                                 "hi": "प्रकाशित शर्तों से मैं इस हिस्से की पुष्टि नहीं कर सकती।",
                                 "hinglish": "Published terms se main yeh hissa confirm nahi kar sakti.",

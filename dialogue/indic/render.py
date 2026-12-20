@@ -25,6 +25,10 @@ def public(reply, k, model):
             text = catalogue(key, k, reply.queue or "General")
             if grounded_numbers(text, reply.citations):
                 return text
+    from dialogue.regional_terms import localized
+
+    if fixed := localized(reply, k):
+        return fixed
     if reply.citations:
         return translate(model, k, reply.text, sources=reply.citations)
 

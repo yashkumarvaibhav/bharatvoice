@@ -1,7 +1,7 @@
 {
   "files": {
     "dialogue/planner.py": "138cacc9f84b0dc3f9ff9f8db63321670207ac32c8b667531b3222f8f2a1a264",
-    "dialogue/queries.py": "3100c63b5e48d59f20d57a6042d227fa318265924acc18de4b9f05b775bd3210",
+    "dialogue/queries.py": "4146e17c8dec64b8bce481c4d6a7376aa093ee345a86047dadb55cdd218811c4",
     "dialogue/generation.py": "7f580e07c04ae54ce1ac80941b621d3f9698ac1ad3ceaab9004fc7289b96a103",
     "dialogue/cache_writer.py": "9960e8e4e5ca1a6ca9a51b4fcf8f08a515e620d72abab9c5e3129431da1724fe",
     "dialogue/writer.py": "60290bfee5dc1f3d2d60eb3f902ee5101150d1764ecc37030df66df63e29187b",
@@ -16,7 +16,7 @@
     "dialogue/public_cache.py": "d81c6c7be67d9f95ed3f063ea7892d64aaae8a31642c8e3f94f24f842995673c",
     "dialogue/claims.py": "0b209a6e8bff3abc2021ecfa3b1f8a418ffcb7f7a7a182344d06ff5480c86a31",
     "dialogue/binding.py": "f0bf898a5e5b70be6f7df2dba27bdd2ca265464d0a1c5d908fc4dbc5dffb586f",
-    "dialogue/bound.py": "a59499fce596a2d7322ed40fea2ffb8a023d9a655d76c0fdae46467f725af564",
+    "dialogue/bound.py": "e3a647cfae6a3bf7474a70a1d193cc2db379e01cce292dc419dfd9159228a2bd",
     "dialogue/calculation.py": "c7ea25bf9d5f506e17a3b15f000d6c8d5736ee5dd073a2ca9dc72e571f882fd9",
     "dialogue/cache_checks.py": "a64440679f9302f0d31b4135d9f3e2589b87f7d8e5bc4144239d931b3a9e6926",
     "dialogue/completeness.py": "069831e83c3c88e60bdc110c1cd7e7108220b3ece9d5c7206c170a14f954e082",

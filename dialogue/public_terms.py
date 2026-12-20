@@ -4,6 +4,7 @@ import os
 import re
 from dataclasses import dataclass, field
 
+from dialogue.accessibility import simple_answers
 from dialogue.answers import Reply, approved, approved_passages
 from dialogue.bound import index
 from dialogue.cache_writer import public_only
@@ -40,7 +41,7 @@ def savings(q, lang, old, new, fresh):
     follow = old.family == "savings"
     if not (
         re.search(
-            r"minimum balance|औसत मासिक|न्यूनतम (?:शेष|बैलेंस)|kam se kam balance|\bamb\b|\baqb\b",
+            r"minimum (?:account )?balance|(?:monthly|quarterly) average balance|average (?:monthly|quarterly) balance|औसत मासिक|न्यूनतम (?:शेष|बैलेंस)|kam se kam balance|\bamb\b|\baqb\b",
             q,
         )
         or follow
@@ -52,7 +53,7 @@ def savings(q, lang, old, new, fresh):
     ):
         return
     if set(fresh.get("products", ())) - {"savings"} or re.search(
-        r"interest|shortfall|penalt|charge|fee|waive|salary|current|nre|nro|शुल्क|जुर्माना|ब्याज|वेतन",
+        r"interest|shortfall|penalt|charge|fee|waive|salary|current|nri|nre|nro|शुल्क|जुर्माना|ब्याज|वेतन",
         q,
     ):
         return
@@ -60,7 +61,9 @@ def savings(q, lang, old, new, fresh):
     places = fresh.get("location_category") or (
         old.slots.get("places") if follow else None
     )
-    if re.search(r"both (?:places|locations|branches)|दोनों जगह|dono jagah", q):
+    if re.search(r"both (?:places|locations|branches)|दोनों जगह|dono jagah", q) or (
+        follow and q.strip(" ?.।") in ("both", "dono", "दोनों")
+    ):
         places = ["urban", "core"]
     new.family = "savings"
     new.slots = {"variants": variants, "places": places}
@@ -86,7 +89,12 @@ def savings(q, lang, old, new, fresh):
     if {key(r["variant"]) for r in rows} != set(variants):
         new.family = ""
         return
-    if not places and len({r["value"] for r in rows}) > 1 and len(variants) == 1:
+    if (
+        follow
+        and not places
+        and len({r["value"] for r in rows}) > 1
+        and len(variants) == 1
+    ):
         return Reply(
             lang,
             "clarify",
@@ -98,7 +106,7 @@ def savings(q, lang, old, new, fresh):
             ),
         )
     if not follow and not places and len(variants) == 1:
-        # A named variant with a single applicable price uses the normal lookup.
+        # A standalone named variant can give both prices via the normal lookup.
         new.family = ""
         return
     # Keep both locations in comparisons and explicitly name the averaging basis.
@@ -110,7 +118,26 @@ def savings(q, lang, old, new, fresh):
             and len({v["value"] for v in rows}) > 1
         ):
             continue
-        lines.append(sentence(r, lang))
+        text = sentence(r, lang)
+        if simple_answers.get():
+            text = text.replace(
+                "AMB",
+                choose(
+                    lang,
+                    "average each month (AMB)",
+                    "हर महीने का औसत (AMB)",
+                    "har mahine ka average (AMB)",
+                ),
+            ).replace(
+                "AQB",
+                choose(
+                    lang,
+                    "average each quarter (AQB)",
+                    "हर तिमाही का औसत (AQB)",
+                    "har quarter ka average (AQB)",
+                ),
+            )
+        lines.append(text)
     if not lines:
         return
     return cited(
@@ -189,6 +216,8 @@ def deposits(q, lang, old, new, fresh):
     elif re.search("भारत में (?:निवासी|रहत)|भारतीय निवासी|^निवासी", q):
         fresh["residency"] = ["domestic"]
     slots = old.slots.copy() if follow else {}
+    if "options" in slots:
+        slots["options"] = slots["options"].copy()
     # Keep explicit alternatives unresolved until the caller selects one.
     options = slots.setdefault("options", {})
     for name, ordinal in (("first", 0), ("second", 1), ("third", 2)):
@@ -217,6 +246,13 @@ def deposits(q, lang, old, new, fresh):
         "सामान्य एफडी ₹1,000 से, 7 दिन से 10 साल तक की है।",
         "Standard FD ₹1,000 se, 7 din se 10 saal tak hai.",
     )
+    if simple_answers.get():
+        intro = choose(
+            lang,
+            "Start with at least ₹1,000. The FD can run from 7 days to 10 years.",
+            "कम से कम ₹1,000 जमा करें। एफडी 7 दिन से 10 साल तक की हो सकती है।",
+            "Minimum ₹1,000 hai. FD 7 din se 10 saal tak ho sakti hai.",
+        )
     ids = ["casa-p948", "casa-p949"]
     if missing:
         fields = ", ".join(choose(lang, *ASK[k]) for k in missing)
@@ -278,7 +314,7 @@ def resolve(caller, lang, old, new):
         or os.getenv("BV_STRUCTURED_QUERIES", "1") == "0"
         or (
             len(spans := split(q)) > 1
-            and (not trade_terms(q) or any(s.private for s in spans))
+            and (not (trade_terms(q) or each_fee(q)) or any(s.private for s in spans))
         )
         or ACTION.search(q)
         or URGENT.search(q)
@@ -290,6 +326,11 @@ def resolve(caller, lang, old, new):
         or not approved()
     ):
         return
+    if lang == "en":
+        from dialogue.regional_terms import bundle
+
+        if fixed := bundle(q):
+            return fixed
     fresh = update({}, q)
     return (
         savings(q, lang, old, new, fresh)
@@ -332,6 +373,48 @@ def card_terms(q, lang, old, new, fresh):
         if r["product"] == "credit card"
         and r["attribute"] in ("joining fee", "annual fee")
     ]
+    if len(names) == 2 and each_fee(q):
+        selected_fees = [
+            r
+            for r in fees
+            if key(r["variant"]) in names
+            and r["unit"] == "INR"
+            and type(r["value"]) is int
+            and not re.search(
+                "tax|gst|custom|monthly", r["display_text"], re.IGNORECASE
+            )
+        ]
+        if (
+            len(selected_fees) == 2
+            and {r["attribute"] for r in selected_fees} == {"annual fee", "joining fee"}
+            and all(
+                re.search(
+                    r"\b"
+                    + re.escape(key(r["variant"]))
+                    + r" (?:card )?"
+                    + (
+                        "joining"
+                        if r["attribute"] == "joining fee"
+                        else "(?:annual|renewal)"
+                    ),
+                    q,
+                )
+                for r in selected_fees
+            )
+        ):
+            total = sum(r["value"] for r in selected_fees)
+            lines = [sentence(r, lang) for r in selected_fees]
+            lines.append(
+                choose(
+                    lang,
+                    f"One charge of each totals ₹{total}.",
+                    f"एक-एक शुल्क का कुल ₹{total} है।",
+                    f"Ek ek baar ka total ₹{total} hai.",
+                )
+            )
+            return cited(
+                lang, " ".join(lines), [r["source_passages"][0] for r in selected_fees]
+            )
     prior = [r for r in fees if r["source_passages"][0] in old.sources]
     pair = (
         old.slots.get("cards", [])
@@ -342,7 +425,7 @@ def card_terms(q, lang, old, new, fresh):
         forex
         and len(pair) == 2
         and not names
-        and re.search(r"\b(?:that|us|which|its|uska)\b|उस कार्ड", q)
+        and re.search(r"\b(?:that|us|its|uska)\b|उस कार्ड", q)
     ):
         new.family = "markup"
         new.slots = {"cards": pair}
@@ -393,6 +476,13 @@ def card_terms(q, lang, old, new, fresh):
         ]
         if len(extra) != len(names):
             return
+    elif (
+        old.family == "markup"
+        and len(names) == 1
+        and names[0] in pair
+        and key(q.strip(" ?.।")) == names[0]
+    ):
+        selected = names
     elif forex and len(pair) == 1 and not names and not re.search("both|dono|दोनों", q):
         selected = pair
     else:
@@ -420,6 +510,23 @@ def card_terms(q, lang, old, new, fresh):
 
 
 def product_facts(q, lang, old, new, fresh):
+    if (
+        "rates-5-0-27" in old.sources
+        and re.search("waiv|exception|zero fee|छूट", q)
+        and re.search("other|which|कौन", q)
+        and not re.search("forex|annual|joining|late|emi", q)
+    ):
+        return cited(
+            lang,
+            choose(
+                lang,
+                "Only Zenith+ and Traverse (NRI) have zero cash withdrawal fees. Other credit cards pay the higher of 2.5% of the withdrawal or ₹500.",
+                "केवल Zenith+ और Traverse (NRI) पर नकद निकासी शुल्क शून्य है। अन्य क्रेडिट कार्ड पर निकासी का 2.5% या ₹500, जो अधिक हो, लगता है।",
+                "Sirf Zenith+ aur Traverse (NRI) par cash withdrawal free hai. Baaki credit cards par withdrawal ka 2.5% ya ₹500, jo zyada ho, lagta hai.",
+            ),
+            ["rates-5-0-27"],
+        )
+
     if (
         re.search(r"\brtgs\b", q)
         and re.search("recipient|receiver|inward", q)
@@ -467,20 +574,45 @@ def product_facts(q, lang, old, new, fresh):
         )
     kids = any(
         i in old.sources for i in ("casa-p408", "casa-p409", "casa-p411", "casa-p439")
-    ) or re.search("kids|children|बच्च", q)
+    ) or re.search(r"\bkids?\b|children|child|बच्च", q)
     if (
         kids
+        and re.search("debit|डेबिट|वही कार्ड|that card|same card", q)
         and re.search("card|कार्ड", q)
         and re.search("age|old|उम्र|साल|saal", q)
         and not re.search("fee|limit|शुल्क|सीमा", q)
     ):
+        from dialogue.quantities import ages
+
+        years = {n for n, unit in ages(q) if not unit}
+        if 10 in years:
+            return cited(
+                lang,
+                choose(
+                    lang,
+                    "The Visa Gold debit card description says above 10, but the comparison says 10+. I can't confirm eligibility at exactly 10.",
+                    "Visa Gold डेबिट कार्ड के विवरण में 10 साल से अधिक और तुलना में 10+ लिखा है। ठीक 10 साल पर पात्रता की पुष्टि नहीं कर सकती।",
+                    "Visa Gold debit card description mein above 10 hai, comparison mein 10+. Exactly 10 par eligibility confirm nahi kar sakti.",
+                ),
+                ["casa-p408", "casa-p409", "casa-t14-3"],
+                queue="Cards",
+            )
+        prefix = ""
+        if len(years) == 1 and min(years) < 10:
+            prefix = choose(
+                lang,
+                "That age is below the card threshold. ",
+                "इस उम्र में कार्ड की शर्त पूरी नहीं होती। ",
+                "Is age par card ki shart poori nahi hoti. ",
+            )
         return cited(
             lang,
-            choose(
+            prefix
+            + choose(
                 lang,
-                "AU Kids Savings offers a Visa Gold debit card only for children above 10. The child must be an Indian resident under 18 with the required KYC documents.",
-                "AU Kids Savings में Visa Gold डेबिट कार्ड केवल 10 साल से बड़े बच्चे को मिल सकता है। बच्चा भारत का निवासी हो, 18 साल से कम उम्र का हो और उसके ज़रूरी KYC दस्तावेज़ हों।",
-                "AU Kids Savings mein Visa Gold debit card sirf 10 saal se bade bachche ko mil sakta hai. Bachcha India ka resident ho, 18 se chhota ho aur required KYC documents hon.",
+                "AU Kids Savings offers a Visa Gold debit card for children above 10 according to the card description. The child must be an Indian resident under 18 with the required KYC documents.",
+                "AU Kids Savings में Visa Gold डेबिट कार्ड विवरण के अनुसार 10 साल से बड़े बच्चे को मिल सकता है। बच्चा भारत का निवासी हो, 18 साल से कम उम्र का हो और उसके ज़रूरी KYC दस्तावेज़ हों।",
+                "AU Kids Savings mein Visa Gold debit card description ke mutabik 10 saal se bade bachche ko mil sakta hai. Bachcha India ka resident ho, 18 se chhota ho aur required KYC documents hon.",
             ),
             [
                 "casa-p401",
@@ -509,9 +641,12 @@ def product_facts(q, lang, old, new, fresh):
     if (
         re.search("royale", q)
         and re.search("debit", q)
-        and re.search("savings", q)
+        and re.search("royale savings|savings royale", q)
         and re.search("fee|charge|शुल्क", q)
-        and not re.search("replacement|lost|forex|markup|salary|nre|current|lounge", q)
+        and not re.search(
+            "replacement|lost|forex|markup|salary|nre|current|lounge|platinum|ivy|gold",
+            q,
+        )
     ):
         return cited(
             lang,
@@ -525,7 +660,7 @@ def product_facts(q, lang, old, new, fresh):
         )
     if (
         re.search("planet first|प्लैनेट फर्स्ट|green fd", q)
-        and not re.search("rate|tenure|interest|ब्याज", q)
+        and not re.search("rate|tenure|interest|ब्याज|penalty|withdraw", q)
         and ("casa-t28-2" in old.sources or re.search("minimum|न्यूनतम", q))
     ):
         from dialogue.recommendations import SOURCES, TEXT
@@ -595,3 +730,36 @@ def trade_terms(q):
             "fee|brokerage|commission|charge|eligib|open|my |balance in", q
         )
     )
+
+
+def each_fee(q):
+    """A one-off sum requires one occurrence of each different fee."""
+    return (
+        re.search(r"\b(?:total|combined|sum|kul)\b|कुल", q)
+        and "joining" in q
+        and re.search(r"annual|renewal", q)
+        and (
+            re.search(r"one (?:of )?each|ek ek baar|एक.एक", q)
+            or len(re.findall(r"\bone\b", q)) == 2
+        )
+        and not re.search(
+            r"tax|gst|markup|forex|years?|monthly|twice|two|three|\d|replacement|late|waiv|not |except|without|free|discount|other",
+            q,
+        )
+    )
+
+
+def gap_notice(span, lang):
+    """Identify the unsupported topic before asking for a separate verified read."""
+    for pattern, en, hi, mix in (
+        (r"\bupi\b|यूपीआई", "UPI", "यूपीआई", "UPI"),
+        (r"insurance|बीम|प्रसूति", "insurance", "बीमा", "insurance"),
+        (r"emi|instal+ment|किस्त", "instalments", "किस्त", "EMI"),
+    ):
+        if re.search(pattern, span, re.IGNORECASE):
+            return choose(
+                lang,
+                f"I can’t confirm the {en} detail from the published terms.",
+                f"प्रकाशित शर्तों से मैं {hi} की जानकारी की पुष्टि नहीं कर सकती।",
+                f"Published terms se main {mix} ki detail confirm nahi kar sakti.",
+            )
