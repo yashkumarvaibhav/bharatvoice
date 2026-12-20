@@ -158,7 +158,12 @@ class LocalCall:
 
     def verify(self, digits):
         self.proof = None
-        decision = self.control.keypad(Keypad(**self.ids, code=digits), otp=self.otp)
+        event = Keypad(**self.ids, code=digits)
+        decision = (
+            self.control.keypad(event, otp=self.otp)
+            if self.otp.active()
+            else self.control.keypad(event)
+        )
         if decision.code == "VERIFIED":
             self.proof = decision.fields["signature"]
         return decision.code
