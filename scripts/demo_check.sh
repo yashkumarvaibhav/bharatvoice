@@ -40,7 +40,7 @@ PY
 test "$(curl -sS --retry 10 --retry-connrefused -o /dev/null -w '%{redirect_url}' "http://$SITE/")" = "$DEMO_ORIGINS/"
 docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt "$tmp/ca.crt"
 curl --cacert "$tmp/ca.crt" -fsS "$DEMO_ORIGINS/healthz" | grep -q SIMULATED
-for path in admin admin.js admin.css records/1 web/admin.html web/admin.js console console.html console.js web/console.html web/console.js queue internal/calls/demo/keypad docs openapi.json; do
+for path in admin admin.js admin.css customers records/1 web/admin.html web/admin.js console console.html console.js web/console.html web/console.js queue internal/calls/demo/keypad docs openapi.json; do
   test "$(curl --cacert "$tmp/ca.crt" -sS -o /dev/null -w '%{http_code}' "$DEMO_ORIGINS/$path")" = 404
 done
 uv run --frozen python - "$tmp/ca.crt" <<'PY'

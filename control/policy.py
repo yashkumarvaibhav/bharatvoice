@@ -317,4 +317,6 @@ def identify(conn, key):
 
 def admin_records(conn, number):
     """Only for the separately authenticated read-only operator service."""
+    if number is None:
+        return records.directory(conn)
     return records.snapshot(conn, number)

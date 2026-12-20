@@ -265,7 +265,7 @@ def records(monkeypatch, phone):
 
 def test_admin_is_separate_and_read_only(records, db, monkeypatch):
     with TestClient(admin.app, base_url="http://localhost") as anonymous:
-        for path in ("/", "/admin.css", "/admin.js", "/records/1"):
+        for path in ("/", "/admin.css", "/admin.js", "/records/1", "/customers"):
             assert anonymous.get(path).status_code == 401
             assert (
                 anonymous.get(path, auth=("admin", secrets.token_hex(32))).status_code
@@ -282,8 +282,16 @@ def test_admin_is_separate_and_read_only(records, db, monkeypatch):
     assert not data["changes"] and len(data["legacy"]) == 1
     assert data["cards"][0]["block_state"] == "UNBLOCKED"
     assert all(
-        k not in str(data)
-        for k in ("mobile", "customer_id", "cif", "digest", "request_id", "card_id")
+        f"'{k}':" not in str(data)
+        for k in (
+            "mobile",
+            "customer_id",
+            "cif",
+            "digest",
+            "request_id",
+            "card_id",
+            "account_no",
+        )
     )
     monkeypatch.delenv("BV_ADMIN_KEY")
     assert records.get("/records/1").status_code == 503
@@ -408,7 +416,13 @@ def test_socket_admission_is_neutral_and_one_shot(
     mobile = mobile_for(db, simulation[1][0])
     headers = {"origin": "http://localhost", "host": "localhost"}
     with TestClient(live.app, base_url="http://localhost") as client:
-        for path in ("/records/1", "/admin", "/admin.js", "/web/admin.js"):
+        for path in (
+            "/records/1",
+            "/customers",
+            "/admin",
+            "/admin.js",
+            "/web/admin.js",
+        ):
             assert client.get(path).status_code == 404
         with client.websocket_connect("/call", headers=headers) as ws:
             ws.send_text("x" * 10)

@@ -68,14 +68,23 @@ def javascript():
     return FileResponse(WEB / "admin.js")
 
 
+def _read(number):
+    try:
+        with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=3) as conn:
+            return admin_records(conn, number) or error(404)
+    except (psycopg.Error, KeyError, ValueError):
+        return error(503)
+
+
+@app.get("/customers")
+def customers():
+    return _read(None)
+
+
 @app.get("/records/{number}")
 def records(number: str):
     if not (
         number.isascii() and number.isdigit() and 1 <= len(number) <= 3 and int(number)
     ):
         return error(404)
-    try:
-        with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=3) as conn:
-            return admin_records(conn, int(number)) or error(404)
-    except (psycopg.Error, KeyError, ValueError):
-        return error(503)
+    return _read(int(number))
