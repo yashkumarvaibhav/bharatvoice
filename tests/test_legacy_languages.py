@@ -130,7 +130,7 @@ BANKING_LITERALS = {
         },
     ),
     "dialogue/session.py": (
-        "d07156667e4d5151bcc5d7e63e451ef56e0b6f5fc8c5a82b0180224499cbad43",
+        "359cbbf6de90feca65f74a25ec55c0744d916e09ee08a2d83791f430ef51df4d",
         {
             "b8afd601cf1a59c4da5984d91c662ace561d819dc3131cefa3d38846bea7e97a",
             "13e50e2e1a90abc4d10597709d3dd4ec334e5fcfbebaed74a2cabb25a1003892",

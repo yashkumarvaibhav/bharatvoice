@@ -1362,9 +1362,9 @@ class Session:
             self.clear()
             return self.say(
                 "handoff",
-                "I can help with general questions. For personal requests, I can connect you to support.",
-                "मैं सामान्य सवालों में मदद कर सकती हूँ। निजी अनुरोध के लिए सहायता टीम से जोड़ सकती हूँ।",
-                "Main general sawaalon mein help kar sakti hoon. Personal request ke liye support se connect kar sakti hoon.",
+                "I can help with general questions. For your account details, please call from your registered mobile number, or I can connect you to support.",
+                "मैं सामान्य सवालों में मदद कर सकती हूँ। अपने खाते की जानकारी के लिए कृपया अपने रजिस्टर्ड मोबाइल नंबर से कॉल करें, या मैं आपको सहायता टीम से जोड़ सकती हूँ।",
+                "Main general sawaalon mein help kar sakti hoon. Account ki details ke liye apne registered mobile number se call karein, ya main aapko support se connect kar sakti hoon.",
                 "General",
             )
         if code == "DENIED_UNVERIFIED":
